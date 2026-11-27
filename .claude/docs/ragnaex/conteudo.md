@@ -246,6 +246,9 @@
   bot sem cristal volta/renasce no povoado com cristal da faixa (`home_map`, `BOT_HOME_STEP_UP`; no grupo do jogador = casa do jogador, via `PortalSystem.home_of(e, sim)`);
   à toa em povoado de faixa baixa sai para caçar (`below_band`); ponto de encontro com menos gente (`BotBrain._pick_hangout`). Medir: `sim_probe.tscn -- --ticks=18000 --census` (`BAND`/`BANDAVG`); check `_check_bot_band`.
 - **Quest**: `quests_catalog.gd` (KILL/COLLECT/TALK/CRAFT/REACH; NPC giver precisa existir em algum `MapDef.npcs`). `prereq_all` junta ramos, `reward_gear_tier` dá peça vestível, `repeatable` é recompensa de quadro.
+  **Código** (2026-11-27): toda missão tem `QuestDef.code` (`Q1-07`; repetível `Q1-R07`; ato pela seção do catálogo) da tabela congelada
+  `data/catalog/quest_codes.gd`, mostrado no rastreador, na janela L e no NPC (`QuestDef.coded_title()`). Missão nova: rode
+  `--headless --path . tools/tests/quest_codes.tscn` (só acrescenta, nunca renumera). Check `_check_quest_codes`.
 - **Mapa/zona**: siga "Layout de zonas" abaixo (`/layout-zone`). O `MapDef` continua sendo a verdade da sim
   (obstáculos = colisão, portais, spawners, NPCs); o visual da zona vem do Blender (`map_<zona>.glb`).
 - **Som**: banco em `assets/audio/sfx/<nome>_<n>.<ogg|wav>`, todo gerado por `python tools/audio/build_sfx.py [--only=<nome>,...]` (+ `--import`; `--only` refaz só esses nomes): `CC0` = arquivos dos pacotes

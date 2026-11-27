@@ -5,6 +5,7 @@ enum Type { KILL, COLLECT, TALK, CRAFT, REACH, DEFEND, TASK }     ## DEFEND: lev
 ## TASK: tarefa de introdução (`target_id` = tarefa de UnlockSystem.TASKS; progresso pelo estado do personagem)
 
 @export var id: String = ""
+@export var code: String = ""            ## código curto para citar a missão (Q1-07, Q2-R03); vem de QuestCodes.CODES, nunca escrito no catálogo
 @export var title: String = ""
 @export var description: String = ""
 @export var giver_npc: String = ""        ## NPC que dá a quest
@@ -28,6 +29,10 @@ enum Type { KILL, COLLECT, TALK, CRAFT, REACH, DEFEND, TASK }     ## DEFEND: lev
 @export var dialog_offer: String = ""
 @export var dialog_progress: String = ""
 @export var dialog_complete: String = ""
+
+## Título com o código na frente ("Q1-07 · Praga Gelatinosa"); sem código = só o título.
+func coded_title() -> String:
+	return "%s · %s" % [code, title] if code != "" else title
 
 func turnin() -> String:
 	return turnin_npc if turnin_npc != "" else giver_npc

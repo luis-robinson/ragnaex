@@ -3784,8 +3784,11 @@ const HOSTILE_HUBS := ["elf_city"]     # zonas cujo hub é a cidade inimiga (sem
 const HUBLESS_ZONES := ["field_crab_beach"]     # área de farm sem hub no centro (o centro do mapa é a baía): a regra dos 40 m do hub não vale; a folga da chegada e do NPC é conferida no check da zona
 const TEST_SLOT := 90       # espaço só dos testes (fora dos SLOTS da tela inicial): nunca toca nos personagens do jogador
 # performance da simulação: 3000 ticks levam ~36 s com a máquina quieta (2026-11-21, com os 3 mapas do Ato III; antes ~25,6 s);
-# limite subido de 32 s para 40 s por decisão do usuário (2026-11-23): ~10% de folga sobre a medida
-const PERF_SIM_LIMIT_MS := 40000.0
+# limite subido de 32 s para 40 s por decisão do usuário (2026-11-23): ~10% de folga sobre a medida.
+# 2026-11-27 (decisão do usuário, WP0 do Ato IV): o mundo cresceu (+13% de entidades: Brejo das Teias, Campo dos Juramentos,
+# Arquivo, Viveiro, praia e Hollow mais cheios) e cada entidade custa ~15% a mais; sem ponto quente único. Medidas normalizadas
+# (ms / lentidão): 43,5 s (master 2faccd2), 41,7 e 41,2 s → limite 48 s (pior + ~10%).
+const PERF_SIM_LIMIT_MS := 48000.0
 const PERF_CAL_QUIET_MS := 36.0      # mediana do laço de calibração com a máquina quieta (medida nesta máquina, 2026-11-12)
 const PERF_MAX_SLOWDOWN := 3.0       # teto: máquina mais de 3x mais lenta já não é um teste justo
 
@@ -5612,6 +5615,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_dash_nodes(gd, sim)
 	_check_web_early_reach(gd)
 	_check_quest_low_level(gd)
+	_check_quest_codes(gd)
 	_check_crab_beach_more(gd)
 	_check_bot_raid(gd, sim)
 	_check_bot_opener(gd, sim)
@@ -20823,6 +20827,35 @@ func _check_crab_beach_more(gd) -> void:
 	for mid in ["crab", "crab_hermit", "crab_sand"]:
 		var q: QuestDef = gd.quests.get("h_" + mid)
 		check(q != null and q.giver_npc == "beach_fisher" and q.repeatable, "crab_beach: caçada de %s com o Pescador Joca (%s)" % [mid, q.giver_npc if q else "sem quest"])
+
+## Código de missão (pedido do usuário 2026-11-27): toda missão tem código "Q<ato>-<nº>" (repetível "Q<ato>-R<nº>") da tabela
+## congelada QuestCodes.CODES, sem repetir; Ato II/III pela seção do catálogo; título com código na UI. `--only=quest_codes`
+func _check_quest_codes(gd) -> void:
+	var re := RegEx.create_from_string("^Q[1-9]-R?[0-9]{2,}$")
+	var seen := {}
+	var missing: Array = []
+	for qid in gd.quests:
+		var q: QuestDef = gd.quests[qid]
+		if q.code == "":
+			missing.append(qid)
+			continue
+		check(re.search(q.code) != null, "quest_codes: %s tem código no formato Q1-07 / Q1-R07 (%s)" % [qid, q.code])
+		check(q.code.contains("-R") == q.repeatable, "quest_codes: %s repetível <-> código R (%s)" % [qid, q.code])
+		check(not seen.has(q.code), "quest_codes: código %s único (%s e %s)" % [q.code, qid, seen.get(q.code, "")])
+		seen[q.code] = qid
+	check(missing.is_empty(), "quest_codes: toda missão tem código; sem código: %s (rode tools/tests/quest_codes.tscn)" % str(missing.slice(0, 8)))
+	var vals: Array = QuestCodes.CODES.values()
+	var uniq := {}
+	for c in vals:
+		uniq[c] = true
+	check(uniq.size() == vals.size(), "quest_codes: a tabela não repete código (%d de %d)" % [uniq.size(), vals.size()])
+	for q in QuestsCatalog.act2_kharzun():
+		check(str(QuestCodes.CODES.get(q.id, "")).begins_with("Q2-"), "quest_codes: %s (Kharzun) é do Ato II" % q.id)
+	for q in QuestsCatalog.act3_lumeria():
+		check(str(QuestCodes.CODES.get(q.id, "")).begins_with("Q3-"), "quest_codes: %s (Lumeria) é do Ato III" % q.id)
+	check(QuestCodes.CODES.get("q01_welcome", "") == "Q1-01", "quest_codes: a 1ª missão do jogo é Q1-01")
+	var w: QuestDef = gd.quests["q01_welcome"]
+	check(w.coded_title() == "Q1-01 · " + w.title, "quest_codes: título na UI leva o código (%s)" % w.coded_title())
 
 ## Repetível de nível baixo (2026-11-24, pedido do usuário): personagem > nível da repetível + QUEST_LOW_LEVEL_GAP = baixa
 ## (só repetível); by_relevance põe as baixas no fim mantendo a ordem dos dois grupos (NPC, painel do HUD, janela L).

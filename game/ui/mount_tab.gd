@@ -21,7 +21,7 @@ static func kind_source(kind: String) -> String:
 	var q := str(d.get("quest", ""))
 	if q != "":
 		var qd: QuestDef = GameData.quests.get(q)
-		return "Missão \"%s\" (Tratadora de Lobos, Kharzun)" % (qd.title if qd else q)
+		return "Missão \"%s\" (Tratadora de Lobos, Kharzun)" % (qd.coded_title() if qd else q)
 	return ""
 
 ## [{kind, name, owned, using, source}] na ordem de Balance.MOUNT_KINDS.

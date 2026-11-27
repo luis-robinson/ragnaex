@@ -1369,7 +1369,7 @@ func _on_quest_accepted(id: int, qid: String) -> void:
 		tracked_quest_id = qid
 		var q: QuestDef = GameData.quests.get(qid)
 		if q and q.repeatable:
-			_notify("Quest repetível aceita: %s" % q.title)
+			_notify("Quest repetível aceita: %s" % q.coded_title())
 	refresh_quest_tracker()
 
 func _on_track_clicked(meta: Variant) -> void:
@@ -1403,7 +1403,7 @@ func refresh_quest_tracker() -> void:
 		var done := prog >= q.count
 		var col := "#9f9" if done else ("#ffd966" if qid == tracked else "#eee")
 		var rep := ("  [color=#888]↻ nível baixo[/color]" if QuestSystem.is_low_level(p, q) else "  [color=#59bfff]↻ repetível[/color]") if q.repeatable else ""
-		t += "[url=%s][color=%s]%s%s[/color][/url]  %d/%d%s%s\n" % [qid, col, "▶ " if qid == tracked else "", q.title, prog, q.count, rep, "  ✔ entregar" if done else ""]
+		t += "[url=%s][color=%s]%s%s[/color][/url]  %d/%d%s%s\n" % [qid, col, "▶ " if qid == tracked else "", ("[color=#9a94a8]%s[/color] " % q.code if q.code != "" else "") + q.title, prog, q.count, rep, "  ✔ entregar" if done else ""]
 		para += 1
 		if not done:
 			t += "   [color=#888]%s[/color]\n" % q.map_hint

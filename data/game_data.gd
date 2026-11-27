@@ -109,6 +109,7 @@ func load_all() -> void:
 	for q in QuestsCatalog.hunts(monsters, maps, quests):     # caçadas repetíveis geradas
 		quests[q.id] = q
 	QuestsCatalog.scale_xp(quests)             # quests dão ~45% da XP de cada faixa (Balance.XP_QUEST_SHARE)
+	QuestCodes.assign(quests)                  # código curto fixo por missão (Q1-07): tabela congelada em quest_codes.gd
 	bot_names = BotsCatalog.NAMES.duplicate()
 	bot_lines = BotsCatalog.LINES
 	bot_chat = BotsCatalog.pools()

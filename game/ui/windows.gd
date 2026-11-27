@@ -1895,7 +1895,7 @@ func _quests(body: VBoxContainer) -> void:
 		body.add_child(card)
 		var v := VBoxContainer.new()
 		card.add_child(v)
-		v.add_child(UiKit.label("%s   %d/%d%s" % [q.title, prog, q.count, "  ✔" if prog >= q.count else ""], 14, Color(0.6, 1, 0.6) if prog >= q.count else UiKit.TEXT))
+		v.add_child(UiKit.label("%s   %d/%d%s" % [q.coded_title(), prog, q.count, "  ✔" if prog >= q.count else ""], 14, Color(0.6, 1, 0.6) if prog >= q.count else UiKit.TEXT))
 		if q.repeatable:
 			v.add_child(UiKit.repeat_label(q, 11))
 		v.add_child(UiKit.para(q.description, 11))
@@ -1906,12 +1906,12 @@ func _quests(body: VBoxContainer) -> void:
 	var again: Array = p.quests_completed.filter(func(id): return GameData.quests.has(id) and GameData.quests[id].repeatable)
 	body.add_child(UiKit.label("Concluídas: %d" % once.size(), 13, UiKit.MUTED))
 	for qid in once:
-		body.add_child(UiKit.label("✔ " + GameData.quests[qid].title, 11, UiKit.MUTED))
+		body.add_child(UiKit.label("✔ " + GameData.quests[qid].coded_title(), 11, UiKit.MUTED))
 	if not again.is_empty():
 		body.add_child(UiKit.label("Repetíveis já feitas (pegue de novo):", 13, UiKit.QUEST_REPEAT))
 		for qid in again:
 			var rq: QuestDef = GameData.quests[qid]
-			var l := UiKit.label("↻ %s  —  %s" % [rq.title, QuestSystem.npc_name(rq.giver_npc)], 11, UiKit.QUEST_REPEAT)
+			var l := UiKit.label("↻ %s  —  %s" % [rq.coded_title(), QuestSystem.npc_name(rq.giver_npc)], 11, UiKit.QUEST_REPEAT)
 			l.add_theme_font_override("font", UiKit.mark_font())
 			body.add_child(l)
 

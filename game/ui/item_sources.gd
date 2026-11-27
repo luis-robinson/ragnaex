@@ -92,5 +92,5 @@ static func _build() -> void:
 	for qid in GameData.quests:
 		var q: QuestDef = GameData.quests[qid]
 		for iid in q.reward_items:
-			_add(str(iid), "quest", "Missão: %s" % q.title)
+			_add(str(iid), "quest", "Missão: %s" % q.coded_title())
 	_built = true

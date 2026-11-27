@@ -372,7 +372,7 @@ func _dialog(body: VBoxContainer) -> void:
 		body.add_child(card)
 		var cv := VBoxContainer.new()
 		card.add_child(cv)
-		cv.add_child(UiKit.label("✔ %s" % q.title, 14, Color(0.6, 1, 0.6)))
+		cv.add_child(UiKit.label("✔ %s" % q.coded_title(), 14, Color(0.6, 1, 0.6)))
 		if q.repeatable:
 			cv.add_child(UiKit.repeat_label(q, 11))
 		cv.add_child(UiKit.para('"%s"' % q.dialog_complete, 12))
@@ -392,7 +392,7 @@ func _dialog(body: VBoxContainer) -> void:
 			body.add_child(card)
 			var cv := VBoxContainer.new()
 			card.add_child(cv)
-			cv.add_child(UiKit.label("… %s (%d/%d)" % [q.title, QuestSystem.progress(p, q), q.count], 13, UiKit.GOLD))
+			cv.add_child(UiKit.label("… %s (%d/%d)" % [q.coded_title(), QuestSystem.progress(p, q), q.count], 13, UiKit.GOLD))
 			if q.repeatable:
 				cv.add_child(UiKit.repeat_label(q, 11))
 			cv.add_child(UiKit.para('"%s"' % q.dialog_progress, 12))
@@ -404,12 +404,12 @@ func _dialog(body: VBoxContainer) -> void:
 		var cv := VBoxContainer.new()
 		card.add_child(cv)
 		if q.repeatable:                      # repetível: azul, com o símbolo e o lembrete (cinza se de nível baixo)
-			var t := UiKit.label("↻ %s  (Lv %d)  ·  %s" % [q.title, q.level_req, "Nível baixo" if low else "Repetível"], 14, UiKit.MUTED if low else UiKit.QUEST_REPEAT)
+			var t := UiKit.label("↻ %s  (Lv %d)  ·  %s" % [q.coded_title(), q.level_req, "Nível baixo" if low else "Repetível"], 14, UiKit.MUTED if low else UiKit.QUEST_REPEAT)
 			t.add_theme_font_override("font", UiKit.mark_font())
 			cv.add_child(t)
 			cv.add_child(UiKit.para("Pode fazer de novo quantas vezes quiser; a recompensa vem toda vez.", 11, UiKit.MUTED if low else UiKit.QUEST_REPEAT))
 		else:
-			cv.add_child(UiKit.label("! %s  (Lv %d)" % [q.title, q.level_req], 14, UiKit.GOLD))
+			cv.add_child(UiKit.label("! %s  (Lv %d)" % [q.coded_title(), q.level_req], 14, UiKit.GOLD))
 		cv.add_child(UiKit.para('"%s"' % q.dialog_offer, 12))
 		cv.add_child(UiKit.para(q.description + "  —  " + q.map_hint, 11, UiKit.MUTED))
 		cv.add_child(UiKit.button("Aceitar", func(): QuestSystem.accept(p, q); _rebuild(), 120))
@@ -419,12 +419,12 @@ func _dialog(body: VBoxContainer) -> void:
 		body.add_child(card)
 		var cv := VBoxContainer.new()
 		card.add_child(cv)
-		cv.add_child(UiKit.label("%s  (Lv %d)  ·  trancada" % [q.title, q.level_req], 14, UiKit.MUTED))
+		cv.add_child(UiKit.label("%s  (Lv %d)  ·  trancada" % [q.coded_title(), q.level_req], 14, UiKit.MUTED))
 		for rid in QuestSystem.missing_prereqs(p, q):
 			var r: QuestDef = GameData.quests[rid]
 			var who := QuestSystem.npc_name(r.giver_npc)
 			var state := "em andamento" if p.quests_active.has(rid) else "ainda não feita"
-			cv.add_child(UiKit.para("Antes: %s (%s, %s)" % [r.title, who, state], 12, Color(1.0, 0.75, 0.5)))
+			cv.add_child(UiKit.para("Antes: %s (%s, %s)" % [r.coded_title(), who, state], 12, Color(1.0, 0.75, 0.5)))
 	# falas
 	var lines: Array = npc.get("dialog", [])
 	var after: Dictionary = npc.get("dialog_after", {})      # falas novas depois de uma missão (a última da lista que vale)
@@ -598,7 +598,7 @@ static func mount_options(sim: WorldSim, p: SimEntity) -> Array:
 			var qid: String = Balance.MOUNT_KINDS[mk]["quest"]
 			var qd: QuestDef = GameData.quests.get(qid)
 			text = "%s (travado)" % mname
-			tip = "Libera com a missão \"%s\"." % qd.title if qd else "Ainda não liberada."
+			tip = "Libera com a missão \"%s\"." % qd.coded_title() if qd else "Ainda não liberada."
 		out.append({"kind": mk, "text": text, "disabled": using or not free, "locked": not free, "tip": tip})
 	return out
 
