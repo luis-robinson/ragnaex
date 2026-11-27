@@ -165,7 +165,8 @@ const SIG_EFFECT := {
 	"mob_wb_rhino_trample": "troll_slam", "mob_wb_wolf_hunt": "troll_slam", "mob_wb_stag_flare": "mirror_flash",
 	BossSignatures.MIRROR_RISE_FX: "mirror_hum", BossSignatures.MIRROR_CRACK_FX: "mirror_crack",
 }
-const AURA_SOUND := {"agitator": "drum_beat", "agitator_boss": "drum_beat", "clan_wolf": "drum_beat", "festim": "festim_bell", "sede": "thirst_sigh", "sense_sight": "drum_beat"}
+const AURA_SOUND := {"agitator": "drum_beat", "agitator_boss": "drum_beat", "clan_wolf": "drum_beat", "festim": "festim_bell", "sede": "thirst_sigh", "sense_sight": "drum_beat",
+	"synapse": "thirst_sigh", "synapse_link": "thirst_sigh", "synapse_great": "thirst_sigh", "choir": "thirst_sigh"}     # Ato IV: provisório (som próprio no WP de som)
 const AURA_BEAT := 0.6           # s entre batidas do laço da aura
 ## Monstro sem aura que soa em laço enquanto vive (id -> som): o Incensário chiando o Fumo Doce.
 const MOB_LOOP := {"living_censer": "smoke_hiss"}

@@ -520,3 +520,7 @@ Todos em `data/balance.gd` (prefixo `SIEGE_`), exceto o que é conteúdo (rotas,
   83% repelidas, ~1 Chamas por meia hora, leva a cada ~135 s (a guarnição sozinha não fecha a leva em 90 s), evento a cada ~70 s; `presos` 0; no
   máximo 14 invasores (p = 3) e 3 círculos vivos. AC-13 (XP do cerco × caça) e AC-15 (`--perf`) e os
   experienciais AC-17 a AC-19 **não foram medidos**.
+
+---
+
+**Ligação com o Ato IV** ([`ato4-enxame-50-55.md`](ato4-enxame-50-55.md) §5, 2026-11-27): o Forte Semeadura usa o `SiegeSystem` como cerco de **um trecho só** (`trincheira`, pressão fixa 1, só no estágio S0); a DEFEND da missão Q4-02 conta pelo mesmo caminho.

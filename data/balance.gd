@@ -475,7 +475,51 @@ const MOB_AURAS := {
 	# Pedestal da Visão (Eco de Amarante F2): o Eco e os outros pedestais em volta golpeiam mais forte. Sem esquiva de monstro (D4 = b):
 	# no lugar do "+esquiva" do GDD §4.1. Buff do Ato II como visual provisório (WP12)
 	"sense_sight": {"id": "horde_fury", "radius": 30.0, "ally": {"atk_pct": 15.0, "aspd_pct": 0.0, "speed_pct": 0.0}},
+	# Ato IV (ato4-enxame-50-55 §7.2/§9.2): sinapses do enxame. `elo` = o bando no raio pega o alvo da sinapse quando está
+	# sem alvo (AuraSystem.mob_aura); `feral` no desânimo = o bando larga alvo/ameaça e foge sem atacar (MonsterBrain)
+	"synapse": {"id": "elo", "radius": 12.0, "elo": true, "ally": {"atk_pct": 15.0, "aspd_pct": 10.0, "speed_pct": 0.0},
+		"demoralize": {"id": "ferino", "atk_pct": -30.0, "speed_pct": 0.0, "dr_pct": -20.0, "duration": 4.0, "radius": 14.0, "feral": true}},
+	"synapse_link": {"id": "elo", "radius": 16.0, "elo": true, "ally": {"atk_pct": 15.0, "aspd_pct": 10.0, "speed_pct": 0.0},
+		"demoralize": {"id": "ferino", "atk_pct": -30.0, "speed_pct": 0.0, "dr_pct": -20.0, "duration": 4.0, "radius": 18.0, "feral": true}},
+	"synapse_great": {"id": "elo", "radius": 16.0, "elo": true, "ally": {"atk_pct": 20.0, "aspd_pct": 15.0, "speed_pct": 0.0},
+		"demoralize": {"id": "ferino", "atk_pct": -30.0, "speed_pct": 0.0, "dr_pct": -20.0, "duration": 5.0, "radius": 18.0, "feral": true}},
+	"choir": {"id": "elo", "radius": 40.0, "elo": true, "ally": {"atk_pct": 10.0, "aspd_pct": 0.0, "speed_pct": 0.0}},
 }
+## Sinapse (§7.2): troca de alvo do elo só se o alvo atual está mais que isto mais longe que o da sinapse; fuga do ferino.
+const SYNAPSE_RETARGET_M := 6.0
+const SYNAPSE_FERAL_FLEE_S := 1.5
+
+## Biomassa do enxame (CreepSystem; ato4-enxame-50-55 §7.1, §9.3). F-C1: t_cheio = ceil(casas / (GROW × k_mãe)) × TICK;
+## t_limpo = ceil(casas / RECEDE) × TICK (nó de 20 m ≈ 79 casas: cheio 80 s, limpo 40 s).
+const CREEP_CELL := 4.0                 # m por casa (3–6)
+const CREEP_TICK_S := 2.0               # s entre passos de crescer/recuar (1–4)
+const CREEP_GROW_CELLS := 2             # casas por passo, nó vivo (1–6)
+const CREEP_RECEDE_CELLS := 4           # casas por passo, nó morto (2–10)
+const CREEP_MOTHER_MULT := 2.0          # × no crescimento com nó-mãe vivo no mapa (1,5–3)
+const CREEP_FULL_SPAWN_DIST := 40.0     # m: nó que renasce com o jogador mais longe que isto já nasce cheio (30–60)
+const CREEP_TOWN_MARGIN := 8.0          # m além do town_radius sem biomassa (4–16)
+const CREEP_SAFE_R := 10.0              # m em volta de cristal, chegada, ponto seguro e NPC de serviço (4–16)
+const CREEP_EFFECT_S := 0.5             # s entre passadas do efeito (= DOT_PULSE_S; 0,25–1)
+const CREEP_STATUS_KEEP := 1.0          # s que biomassa/devorar duram depois de sair (0,5–2)
+const CREEP_SWARM_SPEED_PCT := 15.0     # enxame em cima: +% de velocidade (0…+25)
+const CREEP_SWARM_REGEN_PCT := 1.0      # enxame em cima: % da vida máx. por s (0–2)
+const CREEP_SLOW_PCT := -20.0           # personagem em cima: % de velocidade (−10…−35; chão, não controle: cc_resist não corta)
+const CREEP_DRAIN_PCT := 1.0            # personagem em cima: % da vida máx. por s (0,5–2)
+const CREEP_DRAIN_FLOOR := 0.10         # fração da vida em que o dreno para (5–30%)
+const CREEP_SMOKE_S := 30.0             # Fumo de Fungo: s sem devorar (15–60)
+const CREEP_SPAWN_TRIES := 6            # spawner creep_only: sorteios por passo (3–10)
+const CREEP_WITHER_S := 3.0             # s fora da biomassa até a Boca-de-Raiz murchar (1–6)
+const NODE_RESPAWN_S := 90.0            # s para o nó da colmeia renascer (60–180)
+const CREEP_SWARM_FACTION := "swarm"    # facção que a biomassa fortalece
+const CREEP_SWARM_BUFF := "biomassa"
+const CREEP_DEBUFF := "devorar"
+const CREEP_SMOKE_BUFF := "fumo_de_fungo"
+## Bots (WP9; números da §9.3, regras ainda não feitas)
+const BOT_CREEP_NODE_R := 18.0
+const BOT_CREEP_NODE_WEIGHT := 3.0
+const BOT_SYNAPSE_WEIGHT := 2.5
+const BOT_FERAL_CHASE_M := 8.0
+const BOT_CREEP_DETOUR := 1.3
 
 ## F3: regeneração do troll (MonsterDef.regen × isto × vida máxima por segundo; MobSystem.update_regen). Zero enquanto queima
 ## ou está envenenado (qualquer dano no tempo que não seja sangramento) e por TROLL_REGEN_LINGER s depois do último efeito.

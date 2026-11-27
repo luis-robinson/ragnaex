@@ -387,3 +387,7 @@ Desvios do texto acima (para o game-designer revisar):
 - Bots: só os 2 mais perto vão (não "todo bot não-tanque a ≤ 15 m"), partem na hora (não quando a marca aparece) e o marcado só para
   no fim: ir todos e na hora perdia o estandarte, a cura e o dano por 5 s a cada machado.
 - Estandartes: já têm modelo próprio por clã (`mob_clan_banner_wolf/stone/forge`); o `prop_horde_warbanner_sig` não foi ligado a eles.
+
+---
+
+**Ligação com o Ato IV** ([`ato4-enxame-50-55.md`](ato4-enxame-50-55.md) §7.1.6, 2026-11-27): o R-A ganha a flag `on_creep` (no impacto, só acerta quem está em casa com biomassa) e a forma `creep_all` (acerta todos na biomassa num raio); a biomassa também tem sobreposição de arena instantânea (`CreepSystem.set_region`).

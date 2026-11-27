@@ -168,6 +168,7 @@ func load_map(def: MapDef) -> Dictionary:
 		"kills": {}, "elites": {}}         # abates por monstro e o Rei vivo de cada um (Balance.ELITE_*)
 	maps[def.id] = m
 	MapGeometry.build_collider_grid(self, m)
+	CreepSystem.build(self, m)                 # biomassa: só mapa com spawner de nó (Ato IV)
 	m["gather"] = GatherSystem.spread_gather(self, def)          # pontos de colheita (depois da colisão: só em chão livre)
 	for sp in def.spawners:
 		m["spawners"].append({"def": sp, "alive": [], "timer": 0.0, "primed": false})     # primed: já encheu a 1ª vez
@@ -269,6 +270,8 @@ func spawn_monster(mdef: MonsterDef, map_id: String, pos: Vector3, spawner = nul
 	if spawner != null:
 		spawner["alive"].append(e.id)
 		e.spawner_ref = spawner
+	if not mdef.creep_node.is_empty():
+		CreepSystem.on_node_spawn(self, e, spawner)
 	return e
 
 func _add_skills(e: SimEntity, ids: Array) -> void:
@@ -635,6 +638,11 @@ func tick(dt: float) -> void:
 		FusionEffects.tick(self, m)                # Posto Avançado (Ápice do Atirador): regenera perto da torreta
 		ElementalSystem.tick(self, m, mdt)
 		ChoirSystem.tick(self, m, mdt)
+		if m.has("creep"):
+			var ct := Time.get_ticks_usec() if profile else 0
+			CreepSystem.tick(self, m, mdt)           # biomassa: crescer/recuar e efeito em quem pisa
+			if profile:
+				_prof("creep", ct)
 		LootSystem.update_loot(self, m, mdt)
 		if profile:
 			_prof("r_loot", pt); pt = Time.get_ticks_usec()
@@ -2070,7 +2078,7 @@ func _deal_damage(attacker: SimEntity, target: SimEntity, amount: int, crit: boo
 		amount = NecroAscension.pact_damage(attacker, amount)       # Pacto dos Mortos: a invocação bate mais
 	if target.ward > 0.0 and attacker != target:          # chefe com lacaios vivos: escudo da fase ("ward")
 		amount = maxi(1, int(round(amount * (1.0 - target.ward))))
-	if target.stats.dr_pct > 0.0 and attacker != target:      # aura do tanque: menos dano em quem está no grupo dele
+	if target.stats.dr_pct != 0.0 and attacker != target:      # aura do tanque (negativo: ferino apanha mais): menos dano em quem está no grupo dele
 		amount = maxi(1, int(round(amount * (1.0 - minf(target.stats.dr_pct, Balance.DR_CAP) / 100.0))))
 	if target.is_character() and attacker != target and target.stats.low_dr > 0.0:
 		amount = Combat.core_low_dr(target, amount)           # Firme na Queda (fora do DR_CAP, teto próprio)
@@ -2294,6 +2302,10 @@ func _kill(e: SimEntity, killer: SimEntity) -> void:
 		GvgSystem.on_death(self, e, killer)        # Guerra de Guildas: placar, renascer, portão caído, cristal quebrado
 	if e.kind == SimEntity.Kind.MONSTER:
 		AuraSystem.on_mob_death(self, e)
+		if not e.monster_def.creep_node.is_empty():
+			CreepSystem.on_node_death(self, e)     # biomassa passa a recuar
+		if e.monster_def.is_boss:
+			CreepSystem.release(self, e)           # arena forçada volta ao normal
 		if roster_on:
 			RosterSystem.on_kill(self, e, killer)      # salvou (algoz), grupo/corrida/notícia do rival no chefe
 		LootSystem.on_monster_killed(self, e, killer)
@@ -3352,3 +3364,10 @@ func auction_trend(item_id: String) -> int:
 ## Está perto de um Leiloeiro?
 func auction_near(e: SimEntity) -> bool:
 	return AuctionSystem.near(self, e)
+
+## Biomassa do enxame (CreepSystem): o ponto tem biomassa? / estado só de leitura ({} = mapa sem nó).
+func creep_at(map_id: String, pos: Vector3) -> bool:
+	return CreepSystem.creep_at(self, map_id, pos)
+
+func creep_grid(map_id: String) -> Dictionary:
+	return CreepSystem.creep_grid(self, map_id)

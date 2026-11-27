@@ -70,9 +70,16 @@ extends Resource
 @export var shift_forms: Array = []
 @export var shift_cast: float = 0.0
 @export var shift_stealth: bool = false    ## forma: entra furtiva (Balance.SHIFT_STEALTH_S); o 1º golpe é emboscada × Balance.SHIFT_AMBUSH_MULT
+## Ato IV: nó da colmeia ({radius (m), mother (bool)}): espalha biomassa em volta (CreepSystem; ato4-enxame §7.1.4).
+@export var creep_node: Dictionary = {}
+## Ato IV: família do monstro (cartas, missões "da família"); "" = o próprio id (family_id()).
+@export var family: String = ""
 @export var kite: bool = false             ## atirador que recua entre os tiros se o alvo chegar a menos de Balance.SHIFT_KITE_DIST m (gavião)
 
 ## Chefe de verdade resiste a controle (atordoa 40%, provocar 50%, não é puxado/empurrado). O Rei (elite, `elite_of`)
 ## é `is_boss` para loot/barra/IA, mas leva o controle cheio (decisão 2026-11-17).
+func family_id() -> String:
+	return family if family != "" else id
+
 func resists_cc() -> bool:
 	return is_boss and elite_of == ""

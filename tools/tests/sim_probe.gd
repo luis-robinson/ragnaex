@@ -4,6 +4,7 @@ extends Node
 ## otimização da sim que não muda comportamento tem de dar a MESMA soma antes e depois.
 ##   godot --headless --path . tools/tests/sim_probe.tscn -- [--ticks=1200] [--warm=300] [--phases] [--at=x,z] [--map=<id>] [--suite] [--census] [--hops]
 ## --hops: registra cada troca de mapa dos bots (HOP) e conta idas e voltas A->B->A em menos de HOP_BOUNCE_S (vai-e-volta de portal).
+## --creep_test: soma o mapa creep_probe (2 nós de teste, CreepFixtures) para medir a fase `creep`.
 ## --phases liga o Sim.profile (ms/tick por fase; o próprio perfil custa um pouco).
 
 const DT := 1.0 / 60.0
@@ -13,6 +14,10 @@ func _ready() -> void:
 	Sim.running = false
 	seed(4242)
 	Sim.rng.seed = 1337
+	if DevArgs.has("--creep_test"):          # Ato IV: mapa de laboratório com 2 nós de teste + enxame (fase `creep` com --phases --map=creep_probe)
+		CreepFixtures.install(GameData)
+		GameData.maps["creep_probe"] = CreepFixtures.lab("creep_probe", [Vector3(-18, 0, 2), Vector3(14, 0, 2)],
+			[{"monster_id": "test_swarm_mob", "pos": Vector3(0, 0, 2), "radius": 20.0, "count": 12, "respawn": 10.0}])
 	for mid in GameData.maps:
 		Sim.load_map(GameData.maps[mid])
 	var suite := DevArgs.has("--suite")       # o mundo do teste longo do run_tests (bots no ponto de entrada, classes em rodízio)
@@ -63,6 +68,8 @@ func _ready() -> void:
 		keys.sort_custom(func(a, b): return Sim.prof[a] > Sim.prof[b])
 		for k in keys.slice(0, 60):
 			print("SIM   %-24s %.3f ms/tick" % [k, Sim.prof[k] / n / 1000.0])
+		if Sim.prof.has("creep"):
+			print("SIM creep_phase %.4f ms/tick (biomassa, todos os mapas)" % [Sim.prof["creep"] / n / 1000.0])
 	print("SIM checksum=%s alive=%d" % [_checksum(), Sim.entities.values().filter(func(e): return e.is_alive()).size()])
 	if DevArgs.has("--census"):               # por mapa: entidades por tipo, monstros dormindo, loot no chão
 		for mid in Sim.maps:

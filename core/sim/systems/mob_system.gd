@@ -305,6 +305,7 @@ static func reset_boss(sim: WorldSim, e: SimEntity) -> void:
 	e.threat.clear()
 	e.damage_by.clear()
 	e.taunt_left = 0.0
+	CreepSystem.release(sim, e)                  # arena de biomassa forçada volta ao normal
 	BossSignatures.reset(sim, e)                 # marcas, canal, sequência, Muralha, Têmpera, pedregulhos (AC-S4)
 	if sim.maps.has(e.map_id):
 		var hz: Array = sim.maps[e.map_id].get("hazards", [])
@@ -400,6 +401,9 @@ static func place_barrage(sim: WorldSim, e: SimEntity, s: SkillDef, aim: Vector3
 			return
 		"cortege":
 			BossSignatures.place_cortege(sim, e, s, power, bd, fx)
+			return
+		"creep_all":
+			BossSignatures.place_creep_all(sim, e, s, power, bd, fx)
 			return
 	var spots: Array = [Vector3(aim.x, 0, aim.z)]
 	if bd.get("on_self", false):                    # Têmpera na Lava: o 1º círculo (poça) cai embaixo do chefe
@@ -531,6 +535,11 @@ static func update_spawners(sim: WorldSim, m: Dictionary, dt: float) -> void:
 				var mdef: MonsterDef = GameData.monsters.get(sdef["monster_id"])
 				if mdef:
 					var pos := MapGeometry.random_walkable(sim, def, sdef["pos"], float(sdef.get("radius", 6.0)))
+					if sdef.get("creep_only", false):      # Boca-de-Raiz: só em casa com biomassa; sem casa, tenta no próximo passo
+						pos = CreepSystem.creep_spawn_point(sim, m, sdef["pos"], float(sdef.get("radius", 6.0)))
+						if pos == Vector3.INF:
+							sp["timer"] = Balance.CREEP_TICK_S
+							continue
 					var em = sdef.get("emerge")
 					if em is Array and em.size() >= 3:      # sai do lago: nasce na beira d'água e anda até o lugar dele
 						var c := Vector3(float(em[0]), 0, float(em[1]))

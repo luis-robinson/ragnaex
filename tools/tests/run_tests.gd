@@ -5626,6 +5626,12 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_boss_crowd_cocoon(gd, sim)
 	_check_monster_shift(gd, sim)
 	_check_training_dummy(gd, sim)
+	_reseed(sim, "_check_creep")
+	_check_creep(gd, sim)
+	_reseed(sim, "_check_creep_hazards")
+	_check_creep_hazards(gd, sim)
+	_reseed(sim, "_check_synapse")
+	_check_synapse(gd, sim)
 	_check_keep_buffs(gd)
 	_check_heavy_startup(gd)
 	_check_dps_spread(gd, sim)
@@ -38094,3 +38100,328 @@ func _check_auction_rng(gd, _sim, _save, _ctx: Dictionary) -> void:
 		ws.free()
 	check(states[0][0] == states[1][0] and states[0][1] == states[1][1], "auction: mercado ligado não muda o combate nem o sim.rng")
 	check(int(states[1][2]) > 0, "auction: com o mercado ligado a vitrine andou (%d anúncios)" % int(states[1][2]))
+
+# ---------------------------------------------------------------------------
+# Ato IV: biomassa (CreepSystem) e sinapse (ato4-enxame-50-55 §7, AC4-05/AC4-06). Monstros e mapas de teste: CreepFixtures.
+# ---------------------------------------------------------------------------
+var _creep_saved := {}
+
+func _creep_begin(gd, sim, labs: Array) -> void:
+	_creep_saved = {"maps": sim.maps, "player": sim.player, "away": sim.away_every}
+	CreepFixtures.install(gd)
+	sim.maps = {}
+	sim.away_every = 1
+	sim.player = null
+	for d in labs:
+		sim.load_map(d)
+
+func _creep_end(gd, sim) -> void:
+	for mid in sim.maps:
+		for e: SimEntity in (sim.maps[mid]["entities"] as Array).duplicate():
+			sim.despawn(e)
+	sim.maps = _creep_saved["maps"]
+	sim.player = _creep_saved["player"]
+	sim.away_every = _creep_saved["away"]
+	CreepFixtures.uninstall(gd)
+
+func _creep_run(sim, secs: float, dt: float = 0.1) -> void:
+	for i in int(round(secs / dt)):
+		sim.tick(dt)
+
+func _has_state(list: Array, id: String) -> bool:
+	return list.any(func(b): return b.get("id") == id)
+
+func _check_creep(gd, sim) -> void:
+	check(Balance.CREEP_CELL == 4.0 and Balance.CREEP_TICK_S == 2.0 and Balance.CREEP_GROW_CELLS == 2 and Balance.CREEP_RECEDE_CELLS == 4
+		and Balance.CREEP_MOTHER_MULT == 2.0 and Balance.CREEP_DRAIN_FLOOR == 0.1 and Balance.CREEP_SAFE_R == 10.0 and Balance.CREEP_TOWN_MARGIN == 8.0,
+		"biomassa: números da §9.3 no Balance")
+	var real_bad: Array = []
+	for mid in sim.maps:
+		var mm: Dictionary = sim.maps[mid]
+		if mm.has("creep") != CreepSystem.map_has_nodes(mm["def"]):
+			real_bad.append(mid)
+		elif mm.has("creep"):            # spawner de nó com o centro em casa mascarada = erro de dado (§7.5)
+			for sp in (mm["def"] as MapDef).spawners:
+				var md: MonsterDef = gd.monsters.get(str(sp["monster_id"]))
+				var ci := CreepSystem.cell_of(mm["creep"], sp["pos"])
+				if md and not md.creep_node.is_empty() and (ci < 0 or (mm["creep"]["mask"] as PackedByteArray)[ci] == 0):
+					real_bad.append("%s/%s" % [mid, md.id])
+	check(real_bad.is_empty(), "biomassa: só mapa com nó tem m[creep] e nó nenhum nasce em casa mascarada (%s)" % ", ".join(real_bad))
+	var A := CreepFixtures.lab("creep_lab_a", [Vector3(2, 0, 2)])
+	var none := CreepFixtures.lab("creep_lab_none", [])
+	var K := CreepFixtures.lab("creep_lab_mask", [Vector3(2, 0, 2)])
+	K.town_center = Vector3(-38, 0, -38)
+	K.town_radius = 10.0
+	K.water = [{"kind": "lake", "pos": Vector2(38, -38), "r": 10.0}]
+	K.obstacles = [{"kind": "house", "pos": Vector3(-38, 0, 38), "size": Vector3(10, 4, 10)}]
+	K.portals = [{"pos": Vector3(-20, 0, 20), "to": "creep_lab_a", "to_pos": Vector3.ZERO}]
+	_creep_begin(gd, sim, [A, none, K])
+	sim.tick(0.1)                          # enchimento do spawner: o nó nasce (sem jogador = começo cheio)
+	check(not sim.maps["creep_lab_none"].has("creep") and sim.creep_grid("creep_lab_none").is_empty(), "biomassa: mapa sem nó não cria m[creep]")
+	var c: Dictionary = sim.creep_grid("creep_lab_a")
+	check(not c.is_empty() and int(c["w"]) == 30 and int(c["h"]) == 30 and (c["mask"] as PackedByteArray).size() == 900, "biomassa: grade de 30 x 30 casas de 4 m")
+	var nodeA: SimEntity = null
+	for e: SimEntity in sim.maps["creep_lab_a"]["entities"]:
+		if e.monster_def and e.monster_def.id == "test_hive_node":
+			nodeA = e
+	check(nodeA != null, "biomassa: o spawner de nó pôs o nó")
+	if nodeA == null:
+		_creep_end(gd, sim)
+		return
+	var rec: Dictionary = c["nodes"].get(nodeA.id, {})
+	var n: int = (rec.get("cells", PackedInt32Array()) as PackedInt32Array).size()
+	check(n >= 70 and n <= 90, "biomassa: nó de 20 m tem ~79 casas (%d)" % n)
+	check(int(rec.get("grown", -1)) == n, "biomassa: começo cheio no load_map (%d/%d)" % [int(rec.get("grown", -1)), n])
+	check(sim.creep_at("creep_lab_a", Vector3(2, 0, 2)) and sim.creep_at("creep_lab_a", Vector3(2, 0, 17)) and not sim.creep_at("creep_lab_a", Vector3(2, 0, 27)),
+		"biomassa: há no raio do nó e não fora")
+	# máscara: vila + margem, lago, sólido, chegada (spawn_point) e portal
+	var ck: Dictionary = sim.creep_grid("creep_lab_mask")
+	var bad := 0
+	var free := 0
+	var shore: float = 10.0 - MapGeometry.WATER_SHORE - 0.2
+	for iz in int(ck["h"]):
+		for ix in int(ck["w"]):
+			var i: int = iz * int(ck["w"]) + ix
+			var p := Vector3(-60.0 + (ix + 0.5) * 4.0, 0, -60.0 + (iz + 0.5) * 4.0)
+			var masked: bool = (ck["mask"] as PackedByteArray)[i] == 0
+			var must := Vector2(p.x + 38, p.z + 38).length() <= 18.0 or Vector2(p.x - 38, p.z + 38).length() <= shore \
+				or (absf(p.x + 38) < 4.8 and absf(p.z - 38) < 4.8) or Vector2(p.x - 50, p.z - 50).length() <= 10.0 or Vector2(p.x + 20, p.z - 20).length() <= 10.0
+			if must and not masked:
+				bad += 1
+			if must and (ck["cover"] as PackedByteArray)[i] > 0:
+				bad += 1
+			if not masked:
+				free += 1
+	check(bad == 0 and free > 600, "biomassa: 0 casa em vila/água/sólido/chegada/portal (ruins %d, livres %d)" % [bad, free])
+	# crescer à vista (F-C1) e recuar depois de morto
+	var bot: SimEntity = sim.spawn_bot(gd.classes["berserker"], "CreepPe", "creep_lab_a", Vector3(-38, 0, -38), 50)
+	bot.brain = null
+	sim.player = bot
+	var nodeB: SimEntity = sim.spawn_monster(gd.monsters["test_hive_node"], "creep_lab_a", Vector3(-38, 0, -38))
+	var rb: Dictionary = c["nodes"][nodeB.id]
+	var nb: int = (rb["cells"] as PackedInt32Array).size()
+	check(int(rb["grown"]) == 0, "biomassa: nó que nasce à vista começa do zero")
+	var t := 0.0
+	while int(rb["grown"]) < nb and t < 400.0:
+		sim.tick(0.1)
+		t += 0.1
+	var full_t := ceilf(float(nb) / Balance.CREEP_GROW_CELLS) * Balance.CREEP_TICK_S
+	check(absf(t - full_t) <= Balance.CREEP_TICK_S + 0.15, "F-C1: cheio em %.1f s (t_cheio %.0f s ±1 passo, %d casas)" % [t, full_t, nb])
+	sim._kill(nodeB, bot)
+	t = 0.0
+	while (c["nodes"] as Dictionary).has(nodeB.id) and t < 400.0:
+		sim.tick(0.1)
+		t += 0.1
+	var clean_t := ceilf(float(nb) / Balance.CREEP_RECEDE_CELLS) * Balance.CREEP_TICK_S
+	check(absf(t - clean_t) <= Balance.CREEP_TICK_S + 0.15 and not sim.creep_at("creep_lab_a", Vector3(-38, 0, -38)), "F-C1: limpo em %.1f s (t_limpo %.0f s ±1 passo)" % [t, clean_t])
+	sim.player = null
+	# efeito: enxame ganha biomassa, personagem ganha devorar (lento + dreno até o piso), fumo bloqueia
+	var at := Vector3(2, 0, 2)
+	var mob: SimEntity = sim.spawn_monster(gd.monsters["test_swarm_mob"], "creep_lab_a", at + Vector3(1, 0, 0))
+	mob.brain = null
+	var b2: SimEntity = sim.spawn_bot(gd.classes["berserker"], "CreepDreno", "creep_lab_a", at + Vector3(-1, 0, 0), 50)
+	b2.brain = null
+	var b3: SimEntity = sim.spawn_bot(gd.classes["berserker"], "CreepFumo", "creep_lab_a", at + Vector3(0, 0, 1), 50)
+	b3.brain = null
+	b3.put_buff({"id": Balance.CREEP_SMOKE_BUFF, "remaining": Balance.CREEP_SMOKE_S})
+	var spd0: float = mob.stats.move_speed
+	_creep_run(sim, 1.0)
+	check(_has_state(mob.buffs, Balance.CREEP_SWARM_BUFF) and mob.stats.move_speed > spd0 * 1.1, "biomassa: enxame em cima ganha biomassa (+velocidade)")
+	check(_has_state(b2.debuffs, Balance.CREEP_DEBUFF) and absf(b2.slow_factor() - 0.8) < 0.01, "biomassa: personagem em cima ganha devorar (lento %.2f)" % b2.slow_factor())
+	check(not _has_state(b3.debuffs, Balance.CREEP_DEBUFF), "biomassa: com fumo_de_fungo não há devorar")
+	var am: Dictionary = sim.maps["creep_lab_a"]
+	b2.hp = b2.stats.max_hp
+	CreepSystem._effects(sim, am, c)
+	var want: float = b2.stats.max_hp * Balance.CREEP_DRAIN_PCT / 100.0 * Balance.CREEP_EFFECT_S
+	check(absf(b2.stats.max_hp - b2.hp - want) < 0.01, "biomassa: dreno de 1%%/s em pulsos (%.1f, esperado %.1f)" % [b2.stats.max_hp - b2.hp, want])
+	b2.hp = b2.stats.max_hp * 0.105
+	for i in 20:
+		CreepSystem._effects(sim, am, c)
+	check(b2.is_alive() and absf(b2.hp - b2.stats.max_hp * Balance.CREEP_DRAIN_FLOOR) < 0.5, "biomassa: dreno para no piso de 10%% (%.3f)" % (b2.hp / b2.stats.max_hp))
+	b3.hp = b3.stats.max_hp * 0.5
+	var h3: float = b3.hp
+	CreepSystem._effects(sim, am, c)
+	check(b3.hp == h3, "biomassa: fumo_de_fungo não drena")
+	mob.hp = mob.stats.max_hp * 0.5
+	CreepSystem._effects(sim, am, c)
+	check(absf(mob.hp / mob.stats.max_hp - 0.5 - Balance.CREEP_SWARM_REGEN_PCT / 100.0 * Balance.CREEP_EFFECT_S) < 0.0001, "biomassa: enxame regenera 1%%/s em cima")
+	b2.position = Vector3(30, 0, 40)
+	_creep_run(sim, 1.5)
+	check(not _has_state(b2.debuffs, Balance.CREEP_DEBUFF), "biomassa: devorar cai depois de sair")
+	# sobreposição de arena: instantânea, meio disco, e o reset do chefe zera
+	var ev := [0]
+	var on_c := func(_mid: String): ev[0] += 1
+	Events.creep_changed.connect(on_c)
+	var boss: SimEntity = sim.spawn_monster(gd.monsters["test_swarm_mob"], "creep_lab_a", Vector3(-38, 0, 38))
+	boss.brain = null
+	CreepSystem.set_region(sim, "creep_lab_a", Vector3(-38, 0, 38), 12.0, "N", CreepSystem.FORCE_ON, boss.id)
+	check(ev[0] == 1 and sim.creep_at("creep_lab_a", Vector3(-38, 0, 30)) and not sim.creep_at("creep_lab_a", Vector3(-38, 0, 46)),
+		"set_region: liga na hora só a metade norte (-z) e posta creep_changed")
+	CreepSystem.set_region(sim, "creep_lab_a", at, 8.0, "", CreepSystem.FORCE_OFF, boss.id)
+	check(not sim.creep_at("creep_lab_a", at), "set_region: limpa forçada vence o nó")
+	MobSystem.reset_boss(sim, boss)
+	var forced := 0
+	for v in (c["force"] as PackedByteArray):
+		forced += 1 if v != 0 else 0
+	check(forced == 0 and sim.creep_at("creep_lab_a", at) and not sim.creep_at("creep_lab_a", Vector3(-38, 0, 30)), "set_region: reset do chefe devolve a arena ao normal")
+	Events.creep_changed.disconnect(on_c)
+	# dois nós na mesma casa: só limpa quando os dois recuam
+	var nodeC: SimEntity = sim.spawn_monster(gd.monsters["test_hive_node"], "creep_lab_a", Vector3(14, 0, 2))
+	var mid_i := CreepSystem.cell_of(c, Vector3(8, 0, 2))
+	check((c["cover"] as PackedByteArray)[mid_i] == 2, "biomassa: casa sob dois nós tem cover 2")
+	sim._kill(nodeA, bot)
+	t = 0.0
+	while (c["nodes"] as Dictionary).has(nodeA.id) and t < 400.0:
+		sim.tick(0.1)
+		t += 0.1
+	check(sim.creep_at("creep_lab_a", Vector3(8, 0, 2)), "biomassa: um nó recuou e a casa do outro continua")
+	sim._kill(nodeC, bot)
+	t = 0.0
+	while (c["nodes"] as Dictionary).has(nodeC.id) and t < 400.0:
+		sim.tick(0.1)
+		t += 0.1
+	check(not sim.creep_at("creep_lab_a", Vector3(8, 0, 2)), "biomassa: os dois recuaram, a casa limpa")
+	_creep_end(gd, sim)
+
+func _check_creep_hazards(gd, sim) -> void:
+	var L := CreepFixtures.lab("creep_lab_hz", [Vector3(2, 0, 2)], [
+		{"monster_id": "test_root_mouth", "pos": Vector3(6, 0, 2), "radius": 4.0, "count": 3, "respawn": 1.0, "creep_only": true},
+		{"monster_id": "test_root_mouth", "pos": Vector3(-38, 0, 38), "radius": 4.0, "count": 2, "respawn": 1.0, "creep_only": true}])
+	_creep_begin(gd, sim, [L])
+	_creep_run(sim, 3.0)
+	var m: Dictionary = sim.maps["creep_lab_hz"]
+	var near_n := 0
+	var far_n := 0
+	var all_on := true
+	var mouth: SimEntity = null
+	for e: SimEntity in m["entities"]:
+		if e.monster_def and e.monster_def.id == "test_root_mouth" and e.is_alive():
+			if e.position.distance_to(Vector3(6, 0, 2)) < 10.0:
+				near_n += 1
+				all_on = all_on and CreepSystem.creep_on(m, e.position)
+				mouth = e
+			else:
+				far_n += 1
+	check(near_n == 3 and all_on, "creep_only: nasce só em casa com biomassa (%d)" % near_n)
+	check(far_n == 0, "creep_only: sem biomassa não nasce (%d)" % far_n)
+	var bot: SimEntity = sim.spawn_bot(gd.classes["berserker"], "CreepHz", "creep_lab_hz", Vector3(30, 0, 40), 50)
+	bot.brain = null
+	if mouth:
+		mouth.brain = null
+		mouth.dormant = false
+		var xp0: int = bot.xp
+		var loot0: int = (m["loot"] as Array).size()
+		mouth.position = Vector3(40, 0, -40)
+		_creep_run(sim, 2.0)
+		check(mouth.is_alive(), "Boca-de-Raiz: viva com 2 s fora da biomassa")
+		_creep_run(sim, 1.5)
+		check(not mouth.is_alive() and bot.xp == xp0 and (m["loot"] as Array).size() == loot0, "Boca-de-Raiz: murcha depois de 3 s fora, sem XP nem saque")
+	# on_creep: no impacto só quem está na biomassa (sair durante o aviso salva; fumo não protege da assinatura)
+	var boss: SimEntity = sim.spawn_monster(gd.monsters["test_swarm_mob"], "creep_lab_hz", Vector3(-38, 0, -38))
+	boss.brain = null
+	var on1: SimEntity = sim.spawn_bot(gd.classes["berserker"], "CreepOn", "creep_lab_hz", Vector3(2, 0, 6), 50)
+	on1.brain = null
+	on1.put_buff({"id": Balance.CREEP_SMOKE_BUFF, "remaining": Balance.CREEP_SMOKE_S})
+	var off1: SimEntity = sim.spawn_bot(gd.classes["berserker"], "CreepOff", "creep_lab_hz", Vector3(2, 0, 27), 50)
+	off1.brain = null
+	var esc: SimEntity = sim.spawn_bot(gd.classes["berserker"], "CreepFoge", "creep_lab_hz", Vector3(-2, 0, 2), 50)
+	esc.brain = null
+	var hits: Array = []
+	var on_dmg := func(src: int, tid: int, _a: int, _c: bool, _b: bool, _k: String): hits.append([src, tid])
+	Events.damage_dealt.connect(on_dmg)
+	var hit := func(t: SimEntity) -> bool: return hits.any(func(h): return int(h[0]) == boss.id and int(h[1]) == t.id)
+	BossSignatures.add_hazard(m, {"owner": boss.id, "pos": Vector3(2, 0, 10), "radius": 30.0, "at": sim.time + 0.5, "power": 1.0,
+		"kind": SkillDef.Kind.PHYSICAL, "effects": {}, "skill": "test_on_creep", "on_creep": true}, sim.time)
+	check(CreepSystem.creep_on(m, esc.position), "on_creep: quem vai fugir começa na biomassa")
+	esc.position = Vector3(8, 0, 27)
+	_creep_run(sim, 1.0)
+	check(hit.call(on1) and not hit.call(off1) and not hit.call(esc), "on_creep: acerta só quem está na biomassa no impacto (na %s, fora %s, fugiu %s)" % [hit.call(on1), hit.call(off1), hit.call(esc)])
+	var sk := SkillDef.new()
+	sk.id = "test_creep_all"
+	sk.kind = SkillDef.Kind.PHYSICAL
+	sk.effects = {"barrage": {"shape": "creep_all", "radius": 0.0, "warn": 0.5}}
+	MobSystem.place_barrage(sim, boss, sk, boss.position, 1.0, sk.effects)
+	check((m["hazards"] as Array).any(func(h): return h["shape"] == "creep_all"), "creep_all: o golpe vira hazard sem círculo")
+	hits.clear()
+	_creep_run(sim, 1.0)
+	check(hit.call(on1) and not hit.call(off1), "creep_all: acerta todo alvo na biomassa (raio 0 = mapa inteiro) e ninguém fora")
+	var sk2 := SkillDef.new()
+	sk2.id = "test_on_creep_barrage"
+	sk2.kind = SkillDef.Kind.PHYSICAL
+	sk2.effects = {"barrage": {"count": 1, "radius": 3.0, "delay": 0.5, "on_creep": true}}
+	MobSystem.place_barrage(sim, boss, sk2, on1.position, 1.0, sk2.effects)
+	check((m["hazards"] as Array).any(func(h): return h.get("on_creep", false) and h["skill"] == "test_on_creep_barrage"), "on_creep: chave da barrage chega ao hazard")
+	Events.damage_dealt.disconnect(on_dmg)
+	_creep_end(gd, sim)
+
+func _check_synapse(gd, sim) -> void:
+	for k in ["synapse", "synapse_link", "synapse_great", "choir"]:
+		check(Balance.MOB_AURAS.has(k) and Balance.MOB_AURAS[k]["id"] == "elo" and Balance.MOB_AURAS[k].get("elo", false), "sinapse: aura %s com elo" % k)
+	check(Balance.MOB_AURAS["synapse"]["demoralize"]["dr_pct"] == -20.0 and Balance.MOB_AURAS["synapse_great"]["demoralize"]["duration"] == 5.0
+		and not Balance.MOB_AURAS["choir"].has("demoralize") and Balance.SYNAPSE_RETARGET_M == 6.0 and Balance.SYNAPSE_FERAL_FLEE_S == 1.5, "sinapse: números da §9.2")
+	var L := CreepFixtures.lab("syn_lab", [])
+	_creep_begin(gd, sim, [L])
+	var dt := 1.0 / 60.0
+	var S: SimEntity = sim.spawn_monster(gd.monsters["test_synapse"], "syn_lab", Vector3(0, 0, 0))
+	S.brain = null
+	var A: SimEntity = sim.spawn_monster(gd.monsters["test_swarm_mob"], "syn_lab", Vector3(5, 0, 0))
+	var F: SimEntity = sim.spawn_monster(gd.monsters["test_swarm_mob"], "syn_lab", Vector3(30, 0, 0))
+	var V: SimEntity = sim.spawn_bot(gd.classes["berserker"], "SinapseAlvo", "syn_lab", Vector3(0, 0, 8), 50)
+	V.brain = null
+	V.stats.max_hp = 10000000.0
+	V.hp = V.stats.max_hp
+	var T: SimEntity = sim.spawn_bot(gd.classes["paladin"], "SinapseTanque", "syn_lab", Vector3(7, 0, -2), 50)
+	T.brain = null
+	T.stats.max_hp = 10000000.0
+	T.hp = T.stats.max_hp
+	var A2: SimEntity = sim.spawn_monster(gd.monsters["test_swarm_mob"], "syn_lab", Vector3(6, 0, -1))
+	A2.aggro_target = T.id
+	A2.threat[T.id] = 500.0
+	A2.aggro_timer = Balance.AGGRO_LOSE_TIME
+	S.aggro_target = V.id
+	S.aggro_timer = Balance.AGGRO_LOSE_TIME      # sem cérebro: o relógio do aggro não renova sozinho
+	_creep_run(sim, 1.0, dt)
+	check(_has_state(A.buffs, "elo") and A.aggro_target == V.id, "sinapse: enxame no raio ganha elo e, sem alvo, pega o alvo da sinapse")
+	check(not _has_state(F.buffs, "elo") and F.aggro_target < 0, "sinapse: fora do raio, sem elo e sem alvo")
+	check(A2.aggro_target == T.id, "sinapse: o elo não arranca do tanque quem tem ameaça")
+	check(not _has_state(V.buffs, "elo"), "sinapse: personagem nunca recebe elo")
+	var S2: SimEntity = sim.spawn_monster(gd.monsters["test_synapse"], "syn_lab", Vector3(12, 0, 0))
+	S2.brain = null
+	S2.aggro_target = V.id
+	S2.aggro_timer = Balance.AGGRO_LOSE_TIME
+	_creep_run(sim, 0.6, dt)
+	var hits: Array = []
+	var on_dmg := func(src: int, tid: int, amount: int, _c: bool, _b: bool, _k: String): hits.append([src, tid, amount])
+	Events.damage_dealt.connect(on_dmg)
+	T.position = Vector3(45, 0, -45)          # a fuga se mede do único personagem perto
+	sim._kill(S, V)
+	check(AuraSystem.is_feral(A) and A.aggro_target < 0 and A.threat.is_empty(), "sinapse morta: quem está no raio fica ferino e larga o alvo")
+	check(not AuraSystem.is_feral(F), "sinapse morta: quem está fora do raio não fica ferino")
+	check(not _has_state(V.buffs, "ferino") and not _has_state(T.buffs, "ferino"), "sinapse morta: personagem nunca recebe ferino")
+	check(is_equal_approx(A.stats.dr_pct, -20.0), "ferino: dr_pct -20 (%.1f)" % A.stats.dr_pct)
+	var d0: float = A.position.distance_to(V.position)
+	var d_flee := d0
+	var t := 0.0
+	var k := 0
+	while t < 3.9:
+		sim.tick(dt)
+		t += dt
+		k += 1
+		if k % 30 == 0 and k > 90:
+			sim._deal_damage(V, A, 10, false, false, "physical")      # depois da fuga: apanhar não tira do ferino
+		if k == 90:
+			d_flee = A.position.distance_to(V.position)
+	var from_a: Array = hits.filter(func(h): return int(h[0]) == A.id or int(h[0]) == A2.id)
+	check(from_a.is_empty(), "ferino: sem atacar ninguém a duração toda, mesmo apanhando (%d golpes)" % from_a.size())
+	check(AuraSystem.is_feral(A) and _has_state(A.buffs, "elo"), "ferino vence o elo de outra sinapse viva")
+	check(d_flee > d0 + 1.0, "ferino: foge do personagem mais perto (%.1f -> %.1f m)" % [d0, d_flee])
+	var ha: float = A.hp
+	var hf: float = F.hp
+	sim._deal_damage(V, A, 1000, false, false, "physical")
+	sim._deal_damage(V, F, 1000, false, false, "physical")
+	var ratio: float = (ha - A.hp) / maxf(1.0, hf - F.hp)
+	check(absf(ratio - 1.2) < 0.01, "ferino: +20%% de dano recebido (x%.3f)" % ratio)
+	_creep_run(sim, 1.0, dt)
+	check(not AuraSystem.is_feral(A), "ferino: some no fim da duração")
+	Events.damage_dealt.disconnect(on_dmg)
+	_creep_end(gd, sim)

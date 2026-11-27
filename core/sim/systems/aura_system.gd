@@ -136,6 +136,11 @@ static func mob_aura(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 		return
 	var R: float = float(au["radius"])
 	var r2 := R * R
+	var link: SimEntity = null                 # sinapse (Ato IV §7.2): alvo dela para quem está sem alvo
+	if au.get("elo", false) and e.aggro_target >= 0:
+		link = sim.entities.get(e.aggro_target)
+		if link != null and (not link.is_alive() or link.map_id != e.map_id):
+			link = null
 	for t: SimEntity in m["entities"]:
 		if t == e or t.kind != SimEntity.Kind.MONSTER or t.position.distance_squared_to(e.position) > r2:
 			continue
@@ -146,6 +151,30 @@ static func mob_aura(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 		ally["aura_from"] = e.id
 		ally["mob_stat"] = true
 		_keep(t, ally)
+		if link != null and t.aggro_target != link.id and not is_feral(t):
+			_link_target(sim, t, link)
+
+## Elo: sem alvo, ou alvo atual mais que SYNAPSE_RETARGET_M m mais longe que o da sinapse e sem ameaça que segure
+## (não arranca o bando do tanque).
+static func _link_target(sim: WorldSim, t: SimEntity, link: SimEntity) -> void:
+	if t.aggro_target >= 0:
+		if not t.threat.is_empty():
+			return
+		var cur: SimEntity = sim.entities.get(t.aggro_target)
+		if cur != null and cur.is_alive() and cur.map_id == t.map_id and t.position.distance_to(cur.position) <= t.position.distance_to(link.position) + Balance.SYNAPSE_RETARGET_M:
+			return
+	t.aggro_target = link.id
+	t.aggro_timer = Balance.AGGRO_LOSE_TIME
+
+## Monstro ferino (sinapse morta perto): o buff com `feral` ({} = não).
+static func feral_buff(e: SimEntity) -> Dictionary:
+	for b in e.buffs:
+		if b.get("feral", false):
+			return b
+	return {}
+
+static func is_feral(e: SimEntity) -> bool:
+	return not e.buffs.is_empty() and not feral_buff(e).is_empty()
 
 ## Dono de aura de facção morreu: quem da facção está a `demoralize.radius` m fica desanimado (renova, não soma).
 static func on_mob_death(sim: WorldSim, e: SimEntity) -> void:
@@ -162,6 +191,12 @@ static func on_mob_death(sim: WorldSim, e: SimEntity) -> void:
 		if t.position.distance_squared_to(e.position) > r2:
 			continue
 		t.put_buff({"id": dm["id"], "remaining": float(dm["duration"]), "duration": float(dm["duration"]), "atk_pct": float(dm["atk_pct"]),
-			"speed_pct": float(dm["speed_pct"]), "mob_stat": true})
+			"speed_pct": float(dm["speed_pct"]), "dr_pct": float(dm.get("dr_pct", 0.0)), "feral": bool(dm.get("feral", false)), "mob_stat": true})
 		t.recompute_stats()
+		if dm.get("feral", false):                 # ferino: larga alvo e ameaça e para o golpe que preparava (MonsterBrain foge)
+			t.aggro_target = -1
+			t.threat.clear()
+			t.taunt_left = 0.0
+			if t.state == SimEntity.State.CASTING:
+				sim._cancel_cast(t)
 		Events.post(&"buff_applied", t.id, str(dm["id"]), float(dm["duration"]))

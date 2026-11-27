@@ -20311,7 +20311,23 @@
    "dungeon": "dg_mirrors"
   }
  ],
- "future_portals": [],
+ "future_portals": [
+  {
+   "id": "to_city_semeadura",
+   "pos": [
+    15.96,
+    89.57
+   ],
+   "arrive": [
+    17.98,
+    84.36
+   ],
+   "target_map": "city_semeadura",
+   "label": "Forte Semeadura (Lv 50-55)",
+   "level": 50,
+   "if": "hx3_epilogue"
+  }
+ ],
  "stage_tags": [
   {
    "tag": "lum_acesa_a",
@@ -20579,10 +20595,10 @@
   ],
   "note": "calcamento creme; o Bairro e os largos pintam por cima"
  },
- "turn": 0.0,
  "portal_gate_hint": {
   "to_dg_mirrors": {
    "if": "hx3_bells"
   }
- }
+ },
+ "turn": 0.0
 }

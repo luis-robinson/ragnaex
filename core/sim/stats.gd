@@ -18,7 +18,7 @@ const STAT_KEYS := ["atk_pct", "matk_pct", "def_pct", "speed_pct", "heal_pct", "
 const BUFF_META := ["id", "duration", "toggle", "end_cast", "end_power", "oath_lock",
 	"scale", "wound_hold", "keep_hp", "form_bound",
 	"riposte_arc", "riposte_gain", "riposte_gap", "momentum_fill", "mob_stat",
-	"duel_cap", "hit_gain", "hit_cap", "duel_per", "minion_share", "keep_death", "map"]     # Duelo Supremo: contador do Duelo (RiposteSystem.duel_hit). onda B1: escala do boneco, feridas presas, % de vida mantida, some com a forma
+	"duel_cap", "hit_gain", "hit_cap", "duel_per", "minion_share", "keep_death", "map", "feral"]     # Duelo Supremo: contador do Duelo (RiposteSystem.duel_hit). onda B1: escala do boneco, feridas presas, % de vida mantida, some com a forma
 ## Chaves de bônus de conjunto que não são stat (SetDef: atributos e bônus por skill).
 const SET_BONUS_META := ["attrs", "skill_dmg", "skill_cdr", "fusion"]
 

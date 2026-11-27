@@ -15,6 +15,7 @@ de porcelana e confete em TONS DO PRÓPRIO CHÃO (anel/mancha saturada no chão 
 
 Tudo que é visual vai em lote pelo `Dress` (célula de 36 m, cor no vértice); a sim recebe só colisores ocultos.
 Os mapas vizinhos ainda não existem: field_perfume, field_parade e dg_mirrors saem em data["future_portals"].
+Ato IV: o postigo sul (`SOUTH_*`, portal `to_city_semeadura` em future_portals até o mapa entrar no catálogo: act4_ready).
 
 Pilha de planos do chão (mm): manchas do calçamento 0,8/1,6/2,4 · relva de fora da muralha 4,6 · chão de bairro
 (`Zone.patch`) 6,0 · relva do jardim 7,2 · rua 12 · praça 14 · confete 15,2 · canteiro/tapete 20+.
@@ -29,7 +30,7 @@ Estágios (WorldState, só o que muda no cenário; a lista vai em data["stage_ta
 
     set RAGNAEX_ROOT=<projeto ou worktree>
     blender -b --factory-startup --python tools/blender/zones/run_zone.py -- build_lumeria <pasta_png> --export
-    (LUMERIA_POI=<praca|bairro|mercado|opera|jardim|relojoeiro|capela|portao_n|portao_se|chegada> escolhe o alvo da CAM_poi;
+    (LUMERIA_POI=<praca|bairro|mercado|opera|jardim|relojoeiro|capela|portao_n|portao_se|chegada|postigo> escolhe o alvo da CAM_poi;
      LUMERIA_CAM=<o mesmo> troca o alvo da CAM_game, que por padrão olha o Bairro)
 """
 import math
@@ -40,6 +41,8 @@ from mathutils import Vector
 
 import act2_dress
 import act3_ready
+import act4_dress
+import act4_ready
 import nature
 import town_dress
 import zone_lib
@@ -66,6 +69,11 @@ OPERA_STAGE = (39.5, -15.5)             # palco do largo da Ópera
 GATE_W, GATE_N, GATE_SE = 180.0, -90.0, 40.0        # graus do jogo (x = cos, z = sin; -90 = norte)
 B_GATES = [(0.0, 3.2), (180.0, 2.6), (-52.0, 2.3), (52.0, 2.3)]      # portões do Bairro (grau em volta de BC, meia-largura m)
 KHARZUN_ARRIVE = (96.7, -20.6)          # chegada em field_kharzun (build_kharzun imprime "BACK lumeria")
+# Ato IV (GDD ato4-enxame-50-55 §2.1): o postigo sul, portal para o Forte Semeadura. Fica DENTRO da muralha, no beco entre
+# duas casas do anel sul (rumo 170): nada da cidade muda (muralha, casas, ruas e sorteios iguais; o JSON só ganha o portal).
+SOUTH_POSTERN, SOUTH_DIR = (15.1, 91.8), (0.36, -0.93)     # o arco e para onde ele olha (o Jardim das Fontes)
+SOUTH_PORTAL = (15.96, 89.57)            # = SOUTH_POSTERN + 2,4 m
+SOUTH_ARRIVE = (17.98, 84.36)            # quem volta do Forte aparece aqui (= build_semeadura.LUMERIA_ARRIVE)
 
 Q_BELLS, Q_MIRRORS, Q_VEIL = "hx3_bells", "hx3_mirrors", "hx3_veil"
 # ids do elenco (MonstersCatalog.ACT3_MOBS)
@@ -1139,9 +1147,16 @@ def build(export=False):
     ]
     z.data["ground_hint"] = {"ground_color": list(PAVING), "note": "calcamento creme; o Bairro e os largos pintam por cima"}
 
+    # Ato IV: o postigo sul (lote próprio, só visual, sem tag de estágio: o portão do portal é do catálogo, nível 50 + hx3_epilogue)
+    d_south = Dress(z, seed=111, tag="postigo_sul")
+    act4_dress.postern(d_south, SOUTH_POSTERN, facing(*SOUTH_DIR), STONE, STONE_D)
+    z.data["future_portals"].append({"id": "to_city_semeadura", "pos": list(SOUTH_PORTAL), "arrive": list(SOUTH_ARRIVE), "target_map": "city_semeadura",
+                                     "label": "Forte Semeadura (Lv 50-55)", "level": 50, "if": "hx3_epilogue"})
+
     act3_ready.promote(z.data)       # future_portals de mapa já registrado viram portal (act3_ready.READY)
-    for d in (dn, dA, dB, d_bar, d_open, d_pal, d_dwarf, d_conf, d_morn, d_duke):
+    act4_ready.promote(z.data)       # idem para o Ato IV (act4_ready.READY)
+    for d in (dn, dA, dB, d_bar, d_open, d_pal, d_dwarf, d_conf, d_morn, d_duke, d_south):
         d.flush()
     poi = {"praca": (0.0, 4.0), "bairro": BC, "mercado": MARKET, "opera": FORECOURT, "jardim": GARDEN, "relojoeiro": clock_front, "capela": chapel_front,
-           "portao_n": n_in, "portao_se": se_in, "chegada": w_in}[os.environ.get("LUMERIA_POI", "praca")]
+           "portao_n": n_in, "portao_se": se_in, "chegada": w_in, "postigo": SOUTH_ARRIVE}[os.environ.get("LUMERIA_POI", "praca")]
     return z.finish(export, poi=poi, ground=PAVING)

@@ -231,6 +231,7 @@ var gvg_side: String = ""            # Guerra de Guildas (GvgSystem): lado "N"/"
 var gvg_obj: String = ""             # objeto de cerco: "gate" | "ram" | "cannon" | "crystal" ("" = combatente)
 var gvg_inv := false                 # objeto intocável (canhão, portão/cristal do castelo de quem ataca)
 var war_insignias: int = 0           # Insígnias de Guerra (moeda da loja de guerra, fora da bolsa)
+var creep_off := 0.0                # s fora da biomassa (monstro de spawner creep_only; CreepSystem)
 var dormant := false                 # monstro sem ninguém por perto: não pensa nem anda (WorldSim._dormant)
 var dorm_seen := false               # _dormant já fez a 1ª conferência (era um meta: has_meta por monstro acordado por tick)
 var spawner_ref: Dictionary = {}     # spawner que o criou (despawn marca a lista `alive` dele para refazer; {} = nenhum)
@@ -382,6 +383,7 @@ func recompute_stats() -> void:
 				stats.move_speed *= 1.0 + float(b.get("speed_pct", 0)) / 100.0
 				stats.attack_speed += float(b.get("aspd_pct", 0))
 				stats.cc_resist_pct += float(b.get("cc_resist_pct", 0))     # Laço Selvagem: o lince resiste a controle
+				stats.dr_pct += float(b.get("dr_pct", 0))     # ferino (sinapse morta): negativo = apanha mais
 		if kind == Kind.SUMMON:
 			stats.max_hp *= 1.0 + 0.1 * level
 			if summon_patk > 0.0:            # ataque do dono vale para golpe e magia da invocação
@@ -432,7 +434,7 @@ func has_debuff(kind: String) -> bool:
 func slow_factor() -> float:
 	var f := 1.0
 	for d in debuffs:
-		if d.get("kind") == "slow":
+		if d.get("kind") == "slow" or d.get("kind") == Balance.CREEP_DEBUFF:     # devorar: lentidão do chão (CreepSystem)
 			f *= 1.0 - float(d.get("pct", 0)) / 100.0
 	return maxf(f, 0.1)
 

@@ -912,3 +912,7 @@ checam a mecânica, e cada número é calibrado pela sonda na fase em que entra.
 | 15 | Conjuntos híbridos ainda não implementados: as 24 Fusões (medir `G_5n` primeiro), a face Xamã da D3 e a revisão fina das fichas pelo autor | autor + systems-designer | lendário 35 |
 | 16 | Estepes (fase 2): layout, monstros 35–40, 3 chefes de forte, 26 missões (desertores com `QuestDef.excludes`), progressão até 40 e teia externa 31–45 feitos (2026-11-11, integração em andamento). Faltam o portão E5 (várias missões), as investidas da estepe com 0 bots e o Mestre Besteiro (90%, faixa 65–85%) | fase 2 | loops de qualidade |
 | 17 | Kharzun (fase 3): nomes finais dos chefes (Durgash, Shazka, Ulgra, Gorbash, Kragmar, Presa-de-Cinza são provisórios), Prova 45 com algo visível além do título, porto e acampamento como hubs de fim de jogo — ver `kharzun-fase3-plan.md` §12 | autor + narrative-director | antes do WP9 fechar |
+
+---
+
+**Ligação com o Ato IV** ([`ato4-enxame-50-55.md`](ato4-enxame-50-55.md) §7.2, 2026-11-27): a aura de facção (F4, `MOB_AURAS`) ganha a chave `feral` no desânimo (o monstro larga o alvo e não ataca enquanto durar) e a regra do **alvo do elo** (aliado sem alvo pega o alvo do dono da aura). Usadas pelas sinapses do Enxame.

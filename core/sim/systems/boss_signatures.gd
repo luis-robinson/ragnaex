@@ -68,6 +68,8 @@ static func inside(h: Dictionary, p: Vector3, pad: float = 0.0) -> bool:
 		"ring":
 			var l := d.length()
 			return l + pad >= float(h["inner"]) and l - pad <= float(h["radius"])
+		"creep_all":
+			return false                             # não é forma no chão: quem decide é a biomassa (_hits)
 		_:
 			return d.length() <= float(h["radius"]) + pad
 
@@ -119,7 +121,9 @@ static func barrage_extra(bd: Dictionary) -> Dictionary:
 	if bd.get("pull") is Dictionary:
 		x["press"] = true                            # sonda: quem a Prensa esmagou (press_hits)
 	if bd.get("warn_all", false):
-		x["warn_all"] = true                         # anéis: todos os que caem logo aparecem na gramática de perigo (BossSigView)
+		x["warn_all"] = true
+	if bd.get("on_creep", false):
+		x["on_creep"] = true                         # Ato IV: no impacto só vale para quem está na biomassa                         # anéis: todos os que caem logo aparecem na gramática de perigo (BossSigView)
 	return x
 
 ## Prensa (Dona Vindima): antes do círculo em volta dela, puxa para junto todo personagem a até `radius` m
@@ -426,12 +430,35 @@ static func _follow(sim: WorldSim, owner: SimEntity, h: Dictionary) -> void:
 	else:
 		h.erase("follow")
 
+## Quem o hazard pega no impacto: a forma e, com `on_creep`, só quem está na biomassa; `creep_all` = todo alvo em
+## casa com biomassa a `radius` m do ponto (0 = mapa inteiro). Ato IV §7.1.6.
+static func _hits(m: Dictionary, h: Dictionary, o: SimEntity) -> bool:
+	if str(h.get("shape", "circle")) == "creep_all":
+		var r := float(h["radius"])
+		var c: Vector3 = h["pos"]
+		if r > 0.0 and Vector2(o.position.x - c.x, o.position.z - c.z).length() > r + o.radius:
+			return false
+		return CreepSystem.creep_on(m, o.position)
+	if not inside(h, o.position, o.radius):
+		return false
+	return not h.get("on_creep", false) or CreepSystem.creep_on(m, o.position)
+
+## Golpe `creep_all` (Pulso do Coração, Maré Viva): sem círculo; cai `warn` s depois em todo alvo na biomassa.
+static func place_creep_all(sim: WorldSim, e: SimEntity, s: SkillDef, power: float, bd: Dictionary, fx: Dictionary) -> void:
+	var m: Dictionary = sim.maps[e.map_id]
+	var delay := float(bd.get("warn", bd.get("delay", Balance.BOSS_HAZARD_DELAY)))
+	var r := float(bd.get("radius", 0.0))
+	var p := _ground(e.position)
+	add_hazard(m, {"owner": e.id, "pos": p, "radius": r, "at": sim.time + delay, "power": power, "kind": s.kind, "effects": fx,
+		"skill": s.id, "shape": "creep_all"}, sim.time)
+	Events.post(&"hazard_placed", e.map_id, p, r, delay, s.id)
+
 static func _land(sim: WorldSim, m: Dictionary, owner: SimEntity, h: Dictionary) -> void:
 	var pos: Vector3 = h["pos"]
 	var kind: int = h["kind"]
 	var hit: Array = []
 	for o: SimEntity in m["entities"]:
-		if o.is_alive() and owner.is_hostile_to(o) and inside(h, o.position, o.radius):
+		if o.is_alive() and owner.is_hostile_to(o) and _hits(m, h, o):
 			if ChoirSystem.shelters(sim, owner, o):
 				continue                     # Barreira Sagrada: a chuva de fora não entra na cúpula
 			hit.append(o)

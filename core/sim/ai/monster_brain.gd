@@ -39,6 +39,10 @@ func think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 	cmd.aim = e.position + e.forward()      # sem alvo: mantém o rumo (padrão do comando é a origem do mundo)
 	if e.monster_def.dummy:                 # boneco de treino: fica parado
 		return cmd
+	if not e.buffs.is_empty() and e.kind == SimEntity.Kind.MONSTER:
+		var fb := AuraSystem.feral_buff(e)
+		if not fb.is_empty():
+			return _feral(e, sim, m, fb, cmd)
 	timer -= dt
 	skill_timer -= dt
 	calm -= dt
@@ -448,3 +452,25 @@ static func _dir_to(e: SimEntity, p: Vector3) -> Vector2:
 	var d := p - e.position
 	var v := Vector2(d.x, d.z)
 	return v.normalized() if v.length() > 0.05 else Vector2.ZERO
+
+## Ferino (sinapse morta, Ato IV §7.2): sem alvo e sem ameaça; foge do personagem mais perto por SYNAPSE_FERAL_FLEE_S
+## e depois vaga para casa até o fim do debuff. Nunca ataca (apanhar não o tira do ferino).
+func _feral(e: SimEntity, sim, m: Dictionary, fb: Dictionary, cmd: InputCommand) -> InputCommand:
+	e.aggro_target = -1
+	e.threat.clear()
+	e.taunt_left = 0.0
+	var elapsed: float = float(fb.get("duration", 0.0)) - float(fb.get("remaining", 0.0))
+	if elapsed < Balance.SYNAPSE_FERAL_FLEE_S:
+		var near: SimEntity = Combat.nearest_hostile(e, m.get("chars", m["entities"]), e.monster_def.leash_range)
+		if near != null:
+			var away := e.position - near.position
+			away.y = 0.0
+			if away.length_squared() > 0.0001:
+				away = away.normalized()
+				cmd.move = Vector2(away.x, away.z)
+				cmd.aim = e.position + away
+			return cmd
+	if e.position.distance_to(e.home_position) > 2.0:
+		cmd.move = _dir_to(e, e.home_position)
+		cmd.aim = e.home_position
+	return cmd

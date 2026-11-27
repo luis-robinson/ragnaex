@@ -45,6 +45,7 @@ const LOOKS := {
 	"sky_eyes": ["speed", "wind"],          # Olhos do Céu (Falcoeiro): o grupo corre mais e acerta a Presa
 	"pack": ["power", "nature"], "overload": ["power", "lightning"], "blood_instinct": ["power", "blood"], "black_flag": ["power", "fire"], "fist_fury": ["power", "blood"],
 	"horde_fury": ["power", "blood"], "war_cry": ["power", "blood"], "clan_wolf": ["speed", "blood"],
+	"elo": ["power", "blood"], "ferino": ["dark", "shadow"], "biomassa": ["speed", "blood"], "devorar": ["dark", "shadow"], "fumo_de_fungo": ["dark", "shadow"],     # Ato IV: provisórios
 	"mob_frenzy": ["power", "blood"], "boss_channel": ["power", "blood"], "boss_temper": ["power", "fire"],     # assinaturas de chefe
 	"ghar_wall": ["armor", "earth"],
 	"troll_regen": ["holy", "nature"],
@@ -153,6 +154,11 @@ const SYSTEM_BUFFS := {
 	"boss_berserk": "MobSystem (chefe enlouquecido: berserk_after)",
 	"horde_fury": "AuraSystem.mob_aura (aura do Agitador nos monstros da Horda)",
 	"horde_dismay": "AuraSystem.on_mob_death (bando desanimado: Agitador morto)",
+	"elo": "AuraSystem.mob_aura (elo da sinapse do enxame: o bando pega o alvo dela)",
+	"ferino": "AuraSystem.on_mob_death (sinapse morta: o bando foge sem atacar)",
+	"biomassa": "CreepSystem (enxame em cima da biomassa: corre e regenera)",
+	"devorar": "CreepSystem (personagem em cima da biomassa: lento e drenado)",
+	"fumo_de_fungo": "Fumo de Fungo (consumível do Ato IV, Q4-24): a biomassa não pega",
 	"clan_wolf": "AuraSystem.mob_aura (Estandarte do Clã do Lobo do Durgash: a Horda corre e golpeia mais rápido)",
 	"war_cry": "MobSystem.rally (grito de guerra do Guerreiro Orc / Ghar no bando da Horda)",
 	"boss_channel": "BossSignatures.channel_start (canal interrompível do chefe: Rufar da Turba)",

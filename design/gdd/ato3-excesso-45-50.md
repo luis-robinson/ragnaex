@@ -552,3 +552,7 @@ Check = `check(...)` em `tools/tests/run_tests.gd` (nomes **propostos**). Evidê
 7. Montaria nova (Galgo de Seda) na parte 1, ou fica para a parte 2 (D12)?
 8. A raide dá algo visível (aura/insígnia) além do título e da Coroa Vazia?
 9. ~~A 4ª cor dos conjuntos~~ — **aprovada pelo usuário em 2026-11-23** ("porcelana e ouro velho" + epíteto "da Aurora Clara").
+
+---
+
+**Ligação com o Ato IV** ([`ato4-enxame-50-55.md`](ato4-enxame-50-55.md), 2026-11-27): o `city_lumeria` ganha um **portão sul** (só abre em L4; nível 50 + `hx3_epilogue`) para o Forte Semeadura, e o epílogo `hx3_epilogue` ganha 1 linha de gancho ("caíram estrelas verdes ao sul"). F1/F2/F10 seguem até 55 pelas mesmas fórmulas.
