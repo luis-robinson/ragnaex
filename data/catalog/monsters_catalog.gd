@@ -482,6 +482,7 @@ static func build() -> Array:
 	L.append_array(_act3_adds())
 	L.append_array(_act3_field_bosses())
 	L.append_array(_act3_wp6_bosses())
+	L.append_array(_act4())
 	L.append_array(_marsh())
 	L.append_array(_viveiro())
 	L.append_array(_archive())
@@ -1107,6 +1108,170 @@ static func _act3_wp6_bosses() -> Array:
 		 "radius": 1.0, "scale": 1.25, "color": Color(0.86, 0.84, 0.94), "shape": "capsule", "loot_table": "", "gold_min": 0, "gold_max": 0, "model": act3_boss_model("boss_sylvare_echo")},
 	]
 
+## Ato IV — o Enxame Vivo (50-55; design/gdd/ato4-enxame-50-55.md §3, WP3). Seis famílias com ninhadas I/II/III
+## (id <família>_b1|b2|b3, MonsterDef.family: missão KILL "family:<f>" conta as três), as sinapses (auras synapse*) e o Nó
+## da Colmeia (creep_node). Números pela F2: mod do monstro × SWARM_UNIT_MOD (sinapses não) × BROOD_MODS (_act4_mods).
+## Spawners ficam com os mapas (WP5, × SWARM_SPAWN_MULT). Cortados (sem ferramenta): poça do Roedor Ácido, Roedores na morte
+## do Camponês e o ferino pela metade da Sinapse-Elo. `repeat` (R-D) é de chefe: Duplo/Rolante = bote de recarga curta.
+## id -> [ninhada, família]
+const ACT4_BROOD := {
+	"gnawer_b1": [1, "gnawer"], "gnawer_b2": [2, "gnawer"], "gnawer_b3": [3, "gnawer"],
+	"leaper_b1": [1, "leaper"], "leaper_b2": [2, "leaper"], "leaper_b3": [3, "leaper"],
+	"sporecaster_b1": [1, "sporecaster"], "sporecaster_b2": [2, "sporecaster"], "sporecaster_b3": [3, "sporecaster"],
+	"carapace_b1": [1, "carapace"], "carapace_b2": [2, "carapace"], "carapace_b3": [3, "carapace"],
+	"taken_farmer_b1": [1, "taken"], "taken_ox_b2": [2, "taken"],
+	"root_maw_b1": [1, "root_maw"], "root_maw_b2": [2, "root_maw"], "root_maw_b3": [3, "root_maw"],
+	"synapse_b2": [2, "synapse"], "synapse_link": [2, "synapse"], "grand_synapse_b3": [3, "synapse"],
+	"hive_node": [1, "hive_node"],
+	"gnawer_spawn": [1, "gnawer_spawn"],     # lacaio 0 XP (Boca-de-Raiz Antiga, Nó): família própria, não conta "mate N Roedores"
+}
+const ACT4_SYNAPSES := ["synapse_b2", "synapse_link", "grand_synapse_b3"]
+## Substituto de hoje (modelo que existe), por família ou prefixo do id.
+const ACT4_STANDIN := {"gnawer": "mob_crab", "leaper": "mob_spider", "sporecaster": "mob_sap_sprout", "carapace": "mob_crab_hermit",
+	"taken_farmer": "mob_zombie", "taken_ox": "mob_boar", "root_maw": "mob_thirsty_vine", "synapse": "mob_web_cocoon", "hive_node": "mob_hive",
+	"gnawer_spawn": "mob_crab"}
+## Modelo final (WP7) fora da regra "mob_<família>" (ninhada I) / "mob_<família>_b2|b3" (malha base + peças mutadas).
+const ACT4_FINAL := {"taken_farmer_b1": "mob_taken_farmer", "taken_ox_b2": "mob_taken_ox", "synapse_b2": "mob_synapse",
+	"synapse_link": "mob_synapse_link", "grand_synapse_b3": "mob_grand_synapse", "hive_node": "mob_hive_node", "gnawer_spawn": "mob_gnawer"}
+
+static func act4_final(id: String) -> String:
+	if ACT4_FINAL.has(id):
+		return ACT4_FINAL[id]
+	var fam: String = ACT4_BROOD[id][1]
+	var b := int(ACT4_BROOD[id][0])
+	return "mob_%s" % fam if b == 1 else "mob_%s_b%d" % [fam, b]
+
+static func act4_standin(id: String) -> String:
+	for k in ["taken_farmer", "taken_ox", "gnawer_spawn"]:
+		if id.begins_with(k):
+			return ACT4_STANDIN[k]
+	return ACT4_STANDIN[ACT4_BROOD[id][1]]
+
+## Final se o GLB existir (da ninhada ou da base da família), senão o substituto: nada a trocar quando o WP7 entregar.
+static func swarm_model(id: String) -> String:
+	for want in [act4_final(id), "mob_%s" % ACT4_BROOD[id][1]]:
+		if ResourceLoader.exists("res://assets/models/%s.glb" % want):
+			return want
+	return act4_standin(id)
+
+## mod_unidade final do Ato IV: o do monstro × enxame (não nas sinapses) × ninhada, piso ACT3_MOD_FLOOR (0 = sem ataque).
+static func _act4_mods(d: Dictionary) -> Dictionary:
+	var id: String = d["id"]
+	var brood: Dictionary = Balance.BROOD_MODS[int(ACT4_BROOD[id][0])]
+	var swarm: bool = not id in ACT4_SYNAPSES
+	var mods: Dictionary = (d.get("unit_mods", {}) as Dictionary).duplicate()
+	for k in ["hp", "atk"]:
+		var v := float(mods.get(k, 1.0)) * float(brood[k]) * (float(Balance.SWARM_UNIT_MOD[k]) if swarm else 1.0)
+		mods[k] = 0.0 if v == 0.0 else maxf(Balance.ACT3_MOD_FLOOR, snappedf(v, 0.001))
+	d["unit_mods"] = mods
+	d["family"] = ACT4_BROOD[id][1]
+	d["faction"] = Balance.CREEP_SWARM_FACTION
+	d["model"] = swarm_model(id)
+	return d
+
+static func _act4() -> Array:
+	var sw := {"aggro_range": 10.0, "leash_range": 24.0, "attack_startup": 0.32}
+	var L := [
+		# ---- Roedores (infantaria): mordida rápida; II = placa (DEF ×1,5); III = mordida ácida ----
+		{"id": "gnawer_b1", "name": "Roedor", "level": 50, "stat_role": "comum", "move_speed": 5.4, "attack_range": 1.8, "attack_cooldown": 1.4 * 0.8, "xp": 1600,
+		 "radius": 0.5, "scale": 1.0, "color": Color(0.78, 0.8, 0.62), "shape": "box", "loot_table": "lt_swarm_gnawer", "gold_min": 70, "gold_max": 140},
+		{"id": "gnawer_b2", "name": "Roedor Couraçado", "level": 52, "stat_role": "comum", "unit_mods": {"def": 1.5}, "move_speed": 5.2, "attack_range": 1.8, "attack_cooldown": 1.4 * 0.8, "xp": 1700,
+		 "radius": 0.55, "scale": 1.1, "color": Color(0.7, 0.74, 0.55), "shape": "box", "loot_table": "lt_swarm_gnawer", "gold_min": 74, "gold_max": 148},
+		{"id": "gnawer_b3", "name": "Roedor Ácido", "level": 54, "stat_role": "comum", "move_speed": 5.4, "attack_range": 1.8, "attack_cooldown": 1.4 * 0.8, "xp": 1800,
+		 "radius": 0.55, "scale": 1.1, "color": Color(0.62, 0.78, 0.3), "shape": "box", "loot_table": "lt_swarm_gnawer", "gold_min": 78, "gold_max": 156,
+		 "skill_ids": ["mob_acid_gnaw"] as Array[String]},
+		# ---- Saltadores: Salto (dash 8 m); II = pouso enraíza; III = salto de recarga curta ----
+		{"id": "leaper_b1", "name": "Saltador", "level": 50, "stat_role": "comum", "unit_mods": {"hp": 0.8, "atk": 1.15}, "move_speed": 5.8, "attack_range": 1.8, "attack_cooldown": 1.3, "xp": 1600,
+		 "radius": 0.5, "scale": 1.0, "color": Color(0.74, 0.7, 0.5), "shape": "box", "loot_table": "lt_swarm_leaper", "gold_min": 70, "gold_max": 140,
+		 "skill_ids": ["mob_swarm_leap"] as Array[String]},
+		{"id": "leaper_b2", "name": "Saltador Enraizante", "level": 52, "stat_role": "comum", "unit_mods": {"hp": 0.8, "atk": 1.15}, "move_speed": 5.8, "attack_range": 1.8, "attack_cooldown": 1.3, "xp": 1700,
+		 "radius": 0.5, "scale": 1.05, "color": Color(0.6, 0.68, 0.42), "shape": "box", "loot_table": "lt_swarm_leaper", "gold_min": 74, "gold_max": 148,
+		 "skill_ids": ["mob_rooting_leap"] as Array[String]},
+		{"id": "leaper_b3", "name": "Saltador Duplo", "level": 54, "stat_role": "comum", "unit_mods": {"hp": 0.8, "atk": 1.15}, "move_speed": 6.0, "attack_range": 1.8, "attack_cooldown": 1.3, "xp": 1800,
+		 "radius": 0.5, "scale": 1.1, "color": Color(0.8, 0.6, 0.3), "shape": "box", "loot_table": "lt_swarm_leaper", "gold_min": 78, "gold_max": 156,
+		 "skill_ids": ["mob_double_leap"] as Array[String]},
+		# ---- Esporeiros (à distância, recuam): Esporo que retarda; II = nuvem que fica; III = nuvem com veneno ----
+		{"id": "sporecaster_b1", "name": "Esporeiro", "level": 52, "stat_role": "comum", "matk_mult": 1.0, "ranged": true, "kite": true, "move_speed": 4.6, "attack_range": 9.0, "attack_cooldown": 1.6, "xp": 1700,
+		 "radius": 0.5, "scale": 1.0, "color": Color(0.92, 0.7, 0.35), "shape": "cone", "loot_table": "lt_swarm_sporecaster", "gold_min": 74, "gold_max": 148,
+		 "skill_ids": ["mob_spore_shot"] as Array[String]},
+		{"id": "sporecaster_b2", "name": "Esporeiro Nebuloso", "level": 53, "stat_role": "comum", "matk_mult": 1.0, "ranged": true, "kite": true, "move_speed": 4.6, "attack_range": 9.0, "attack_cooldown": 1.6, "xp": 1750,
+		 "radius": 0.5, "scale": 1.05, "color": Color(0.85, 0.75, 0.5), "shape": "cone", "loot_table": "lt_swarm_sporecaster", "gold_min": 76, "gold_max": 152,
+		 "skill_ids": ["mob_spore_cloud", "mob_spore_shot"] as Array[String]},
+		{"id": "sporecaster_b3", "name": "Esporeiro Pestilento", "level": 54, "stat_role": "comum", "matk_mult": 1.0, "ranged": true, "kite": true, "move_speed": 4.6, "attack_range": 9.0, "attack_cooldown": 1.6, "xp": 1800,
+		 "radius": 0.5, "scale": 1.1, "color": Color(0.7, 0.8, 0.3), "shape": "cone", "loot_table": "lt_swarm_sporecaster", "gold_min": 78, "gold_max": 156,
+		 "skill_ids": ["mob_plague_cloud", "mob_spore_shot"] as Array[String]},
+		# ---- Couraças (brutos): investida que atordoa o 1º; II = sangra; III = rola de novo logo ----
+		{"id": "carapace_b1", "name": "Couraça", "level": 50, "stat_role": "bruto", "unit_mods": {"hp": 1.6}, "move_speed": 4.2, "attack_range": 2.4, "attack_cooldown": 1.6, "attack_startup": 0.45, "xp": 2250,
+		 "radius": 0.9, "scale": 1.4, "color": Color(0.76, 0.76, 0.6), "shape": "box", "loot_table": "lt_swarm_carapace", "gold_min": 90, "gold_max": 180,
+		 "skill_ids": ["mob_carapace_charge"] as Array[String]},
+		{"id": "carapace_b2", "name": "Couraça Espinhenta", "level": 53, "stat_role": "bruto", "unit_mods": {"hp": 1.6}, "move_speed": 4.2, "attack_range": 2.4, "attack_cooldown": 1.6, "attack_startup": 0.45, "xp": 2450,
+		 "radius": 0.9, "scale": 1.45, "color": Color(0.66, 0.7, 0.5), "shape": "box", "loot_table": "lt_swarm_carapace", "gold_min": 96, "gold_max": 192,
+		 "skill_ids": ["mob_thorn_charge"] as Array[String]},
+		{"id": "carapace_b3", "name": "Couraça Rolante", "level": 54, "stat_role": "bruto", "unit_mods": {"hp": 1.6}, "move_speed": 4.4, "attack_range": 2.4, "attack_cooldown": 1.6, "attack_startup": 0.45, "xp": 2500,
+		 "radius": 0.95, "scale": 1.5, "color": Color(0.8, 0.64, 0.4), "shape": "box", "loot_table": "lt_swarm_carapace", "gold_min": 100, "gold_max": 200,
+		 "skill_ids": ["mob_rolling_charge"] as Array[String]},
+		# ---- Tomados (só field_living, somem em S2): Camponês lento com foice; Boi com investida ----
+		{"id": "taken_farmer_b1", "name": "Camponês Tomado", "level": 50, "stat_role": "comum", "move_speed": 3.8, "attack_range": 2.2, "attack_cooldown": 1.6, "attack_startup": 0.45, "xp": 1600,
+		 "radius": 0.45, "scale": 1.0, "color": Color(0.62, 0.6, 0.45), "shape": "capsule", "loot_table": "lt_swarm_taken", "gold_min": 70, "gold_max": 140,
+		 "skill_ids": ["mob_taken_reap"] as Array[String]},
+		{"id": "taken_ox_b2", "name": "Boi Tomado", "level": 51, "stat_role": "bruto", "unit_mods": {"hp": 1.4}, "move_speed": 4.6, "attack_range": 2.4, "attack_cooldown": 1.6, "attack_startup": 0.45, "xp": 2300,
+		 "radius": 0.9, "scale": 1.4, "color": Color(0.55, 0.45, 0.35), "shape": "box", "loot_table": "lt_swarm_taken", "gold_min": 90, "gold_max": 180,
+		 "skill_ids": ["mob_taken_charge"] as Array[String]},
+		# ---- Bocas-de-Raiz (paradas, só na biomassa: spawner creep_only no WP5): prende e puxa o mais longe; II regenera; III brota Roedores ----
+		{"id": "root_maw_b1", "name": "Boca-de-Raiz", "level": 51, "stat_role": "bruto", "unit_mods": {"hp": 1.6}, "move_speed": 0.0, "attack_range": 3.0, "attack_cooldown": 1.5, "attack_startup": 0.45, "xp": 2300, "aggro_range": 9.0, "leash_range": 20.0,
+		 "radius": 0.8, "scale": 1.3, "color": Color(0.7, 0.5, 0.4), "shape": "cone", "loot_table": "lt_swarm_root", "gold_min": 90, "gold_max": 180,
+		 "skill_ids": ["mob_root_grasp"] as Array[String]},
+		{"id": "root_maw_b2", "name": "Boca-de-Raiz Faminta", "level": 52, "stat_role": "bruto", "unit_mods": {"hp": 1.6}, "regen": 0.3, "move_speed": 0.0, "attack_range": 3.0, "attack_cooldown": 1.5, "attack_startup": 0.45, "xp": 2400, "aggro_range": 9.0, "leash_range": 20.0,
+		 "radius": 0.8, "scale": 1.35, "color": Color(0.75, 0.42, 0.35), "shape": "cone", "loot_table": "lt_swarm_root", "gold_min": 94, "gold_max": 188,
+		 "skill_ids": ["mob_root_grasp"] as Array[String]},
+		{"id": "root_maw_b3", "name": "Boca-de-Raiz Antiga", "level": 54, "stat_role": "bruto", "unit_mods": {"hp": 1.6}, "regen": 0.3, "move_speed": 0.0, "attack_range": 3.0, "attack_cooldown": 1.5, "attack_startup": 0.45, "xp": 2500, "aggro_range": 10.0, "leash_range": 20.0,
+		 "radius": 0.85, "scale": 1.45, "color": Color(0.8, 0.36, 0.3), "shape": "cone", "loot_table": "lt_swarm_root", "gold_min": 100, "gold_max": 200,
+		 "skill_ids": ["mob_root_brood", "mob_root_grasp"] as Array[String]},
+		# ---- Sinapses (§3.1): elite, atrás do bando (kite), aura synapse*; mate o elo e o bando desmancha ----
+		{"id": "synapse_b2", "name": "Sinapse", "level": 52, "stat_role": "elite", "unit_mods": {"hp": 0.8}, "aura": "synapse", "matk_mult": 1.0, "ranged": true, "kite": true,
+		 "move_speed": 4.6, "attack_range": 10.0, "attack_cooldown": 1.8, "attack_startup": 0.4, "xp": 4000, "aggro_range": 12.0, "leash_range": 26.0,
+		 "radius": 0.6, "scale": 1.2, "color": Color(0.98, 0.72, 0.35), "shape": "capsule", "loot_table": "lt_swarm_synapse", "gold_min": 180, "gold_max": 360,
+		 "skill_ids": ["mob_synapse_pulse"] as Array[String],
+		 "escort": {"id": "gnawer_b2", "count": 5, "ids": ["gnawer_b2", "gnawer_b2", "gnawer_b2", "gnawer_b2", "leaper_b2"]}},
+		{"id": "synapse_link", "name": "Sinapse-Elo", "level": 53, "stat_role": "elite", "aura": "synapse_link", "matk_mult": 1.0, "ranged": true, "kite": true,
+		 "move_speed": 4.6, "attack_range": 10.0, "attack_cooldown": 1.8, "attack_startup": 0.4, "xp": 4200, "aggro_range": 12.0, "leash_range": 26.0,
+		 "radius": 0.65, "scale": 1.35, "color": Color(1.0, 0.66, 0.3), "shape": "capsule", "loot_table": "lt_swarm_synapse", "gold_min": 190, "gold_max": 380,
+		 "skill_ids": ["mob_link_pulse"] as Array[String],
+		 "escort": {"id": "carapace_b2", "count": 4, "ids": ["carapace_b2", "carapace_b2", "sporecaster_b2", "sporecaster_b2"]}},
+		{"id": "grand_synapse_b3", "name": "Grande Sinapse", "level": 54, "stat_role": "elite", "aura": "synapse_great", "matk_mult": 1.0, "ranged": true, "kite": true,
+		 "move_speed": 4.6, "attack_range": 10.0, "attack_cooldown": 1.8, "attack_startup": 0.4, "xp": 4400, "aggro_range": 12.0, "leash_range": 26.0,
+		 "radius": 0.7, "scale": 1.5, "color": Color(1.0, 0.6, 0.25), "shape": "capsule", "loot_table": "lt_swarm_synapse", "gold_min": 200, "gold_max": 400,
+		 "skill_ids": ["mob_choir_pulse", "mob_link_pulse"] as Array[String],
+		 "escort": {"id": "leaper_b3", "count": 5, "ids": ["leaper_b3", "leaper_b3", "leaper_b3", "sporecaster_b3", "sporecaster_b3"]}},
+		# ---- Nó da Colmeia (§3.2, §7.1.4): parado, 0 de ataque, DEF ×0,5; espalha a biomassa e cospe Roedores com o jogador perto ----
+		{"id": "hive_node", "name": "Nó da Colmeia", "level": 51, "stat_role": "bruto", "unit_mods": {"hp": 2.0, "atk": 0.0, "def": 0.5}, "creep_node": {"radius": 20.0, "mother": false},
+		 "move_speed": 0.0, "attack_range": 0.5, "attack_cooldown": 3.0, "xp": 1650, "aggro_range": 10.0, "leash_range": 12.0,
+		 "radius": 1.2, "scale": 1.3, "color": Color(0.85, 0.6, 0.45), "shape": "cone", "loot_table": "lt_hive_node", "gold_min": 70, "gold_max": 140,
+		 "skill_ids": ["mob_node_spit"] as Array[String]},
+		# lacaio (0 XP, sem saque) da Boca-de-Raiz Antiga e do Nó
+		{"id": "gnawer_spawn", "name": "Roedor", "level": 50, "stat_role": "comum", "move_speed": 5.4, "attack_range": 1.8, "attack_cooldown": 1.4 * 0.8, "xp": 0, "aggro_range": 14.0, "leash_range": 30.0,
+		 "radius": 0.45, "scale": 0.9, "color": Color(0.78, 0.8, 0.62), "shape": "box", "loot_table": "", "gold_min": 0, "gold_max": 0},
+	]
+	var out: Array = []
+	for d in L:
+		var full: Dictionary = sw.duplicate()
+		full.merge(d, true)
+		out.append(_act4_mods(full))
+	return out
+
+## Saque do enxame: Quitina Viva (comum) / Glândula de Sinapse (rara). Sem equipamento (cai pelo gear_pool do tier).
+static func _act4_loot() -> Array:
+	return [
+		_lt("lt_swarm_gnawer", [{"item": "living_chitin", "chance": 0.5, "min": 1, "max": 2}, {"item": "synapse_gland", "chance": 0.04}, {"item": "potion_hp_m", "chance": 0.1}]),
+		_lt("lt_swarm_leaper", [{"item": "living_chitin", "chance": 0.5, "min": 1, "max": 2}, {"item": "synapse_gland", "chance": 0.04}, {"item": "potion_hp_m", "chance": 0.1}]),
+		_lt("lt_swarm_sporecaster", [{"item": "living_chitin", "chance": 0.45}, {"item": "synapse_gland", "chance": 0.06}, {"item": "potion_mp_m", "chance": 0.12}]),
+		_lt("lt_swarm_carapace", [{"item": "living_chitin", "chance": 0.65, "min": 1, "max": 3}, {"item": "synapse_gland", "chance": 0.08}, {"item": "potion_hp_m", "chance": 0.12}]),
+		_lt("lt_swarm_taken", [{"item": "living_chitin", "chance": 0.4}, {"item": "herb_green", "chance": 0.4, "min": 1, "max": 2}, {"item": "potion_hp_m", "chance": 0.12}]),
+		_lt("lt_swarm_root", [{"item": "living_chitin", "chance": 0.55, "min": 1, "max": 2}, {"item": "herb_green", "chance": 0.5, "min": 1, "max": 3}, {"item": "synapse_gland", "chance": 0.06}]),
+		_lt("lt_swarm_synapse", [{"item": "synapse_gland", "chance": 0.6, "min": 1, "max": 2}, {"item": "living_chitin", "chance": 0.5, "min": 1, "max": 3}, {"item": "elixir_might", "chance": 0.03}]),
+		_lt("lt_hive_node", [{"item": "living_chitin", "chance": Balance.NODE_CHITIN_CHANCE}]),
+	]
+
 static func build_loot() -> Array:
 	return [
 		_lt("lt_slime", [{"item": "slime_gel", "chance": 0.7, "min": 1, "max": 2}, {"item": "herb_green", "chance": 0.25}, {"item": "ring_gel", "chance": 0.03}]),
@@ -1233,7 +1398,7 @@ static func build_loot() -> Array:
 		_lt("lt_vessaline", [{"item": "hostess_fan", "chance": 1.0}, {"item": "weeping_porcelain", "chance": 1.0, "min": 3, "max": 4}, {"item": "festim_ribbon", "chance": 1.0, "min": 5, "max": 8}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.6}]),
 		_lt("lt_sylvare_echo", [{"item": "empty_crown", "chance": 1.0}, {"item": "weeping_porcelain", "chance": 1.0, "min": 4, "max": 5}, {"item": "festim_ribbon", "chance": 1.0, "min": 6, "max": 9}, {"item": "elixir_stone", "chance": 1.0}, {"item": "legend_coin", "chance": 1.0, "min": 1, "max": 2}]),
 		_lt("lt_dragonling", [{"item": "dragon_scale", "chance": 1.0, "min": 2, "max": 4}, {"item": "golem_core", "chance": 1.0, "min": 1, "max": 2}, {"item": "amulet_golem", "chance": 0.5}, {"item": "elixir_might", "chance": 1.0, "min": 1, "max": 2}, {"item": "crown_spectral", "chance": 0.4}]),
-	] + _marsh_loot() + _viveiro_loot() + _archive_loot() + _oaths_loot() + _dawn_echo_loot() + _world_boss_loot() + _chain_loot()
+	] + _act4_loot() + _marsh_loot() + _viveiro_loot() + _archive_loot() + _oaths_loot() + _dawn_echo_loot() + _world_boss_loot() + _chain_loot()
 
 # ======== Brejo das Teias (field_marsh, 12-16, campo opcional ao sul da Floresta; GDD design/gdd/brejo-das-teias.md §3.3) ========
 ## Modelos novos pedidos ao Blender (BLENDER REQUEST C); até o GLB existir, o monstro usa o modelo de reserva recolorido.

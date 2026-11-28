@@ -110,9 +110,11 @@ static func is_complete(e: SimEntity, q: QuestDef) -> bool:
 	return e.quests_active.has(q.id) and progress(e, q) >= q.count
 
 static func on_kill(e: SimEntity, monster_id: String) -> void:
+	var md: MonsterDef = GameData.monsters.get(monster_id)
+	var fam: String = ("family:" + md.family_id()) if md else ""     # Ato IV: "mate N <família>" conta toda ninhada
 	for qid in e.quests_active.keys():
 		var q: QuestDef = GameData.quests.get(qid)
-		if q and q.type == QuestDef.Type.KILL and (q.target_id == monster_id or monster_id in q.also_counts):
+		if q and q.type == QuestDef.Type.KILL and (q.target_id == monster_id or q.target_id == fam or monster_id in q.also_counts):
 			var cur := mini(int(e.quests_active[qid]) + 1, q.count)
 			e.quests_active[qid] = cur
 			Events.post(&"quest_progress", e.id, qid, cur, q.count)

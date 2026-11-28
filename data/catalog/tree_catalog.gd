@@ -449,6 +449,7 @@ static func _class_tree(cls: ClassDef, skills: Dictionary, talents: Dictionary) 
 	_role_notables(cls, nodes)
 	_outer_web(cls, nodes, branches, hubs, used_cells, sector_of, out_clusters, far)
 	_rim_web(cls, nodes, branches, hubs, used_cells, sector_of, out_clusters)
+	_rim_web(cls, nodes, branches, hubs, used_cells, sector_of, out_clusters, true)          # Orla Funda (Ato IV, 51-55)
 	_core_ring(cls, nodes, start)
 	_class_picks(cls, nodes)
 	return {"start": start, "nodes": nodes, "panes": panes, "clusters": out_clusters}
@@ -852,20 +853,44 @@ const RIM_BUILD_NAMES := {
 	"raio": "Trovão Longo", "invocador": "Exército Fiel", "ceifador": "Foice Faminta", "pestilento": "Névoa Doce",
 }
 
-static func _rim_cells(bi: int) -> int:
-	return Balance.WEB_RIM_GERAL_CELLS if bi == 0 else Balance.WEB_RIM_CELLS
+## --- Orla Funda (Ato IV, níveis 51-55; GDD ato4-enxame-50-55 §6.5) ---
+## 2º anel por fora da Orla (Balance.WEB_DEEP_RIM_MIN_K a WEB_DEEP_RIM_GRID_K), mesma construção e sorteio próprio (`<classe>_teia_ato4`):
+## a teia do 50 não muda. Nível WEB_DEEP_RIM_LEVEL (51 perto -> 54 longe); pedra-angular "Profunda" no fundo.
+const DEEP_RIM_BUILD_NAMES := {
+	"guardiao": "Muralha da Colheita", "cruzado": "Fé de Casco", "templario": "Brasa Guardada", "carniceiro": "Ceifa Rodada",
+	"executor": "Último Corte", "punhos": "Punho de Quitina", "sacerdote": "Graça da Semente", "inquisidor": "Luz que Queima a Fome",
+	"batalha": "Fé de Trincheira", "guardiao_verde": "Raiz Funda", "fera": "Faro da Matilha", "xama": "Chuva de Brotos",
+	"cacador": "Olho da Lavoura", "atirador": "Pólvora Seca", "lanceiro": "Ponta de Âmbar", "laminas": "Fio de Seiva",
+	"duelista": "Passo Leve", "corsario": "Maré de Âmbar", "fogo": "Queimada", "gelo": "Geada da Colheita",
+	"raio": "Trovão de Sinapse", "invocador": "Exército da Terra", "ceifador": "Foice da Colheita", "pestilento": "Esporo Doce",
+}
+
+## Números de um anel da borda: a Orla (Ato III) e a Orla Funda (Ato IV), mesma construção.
+static func _rim_params(deep: bool) -> Dictionary:
+	if deep:
+		return {"seed": "_teia_ato4", "k2": Balance.WEB_DEEP_RIM_GRID_K, "min_k": Balance.WEB_DEEP_RIM_MIN_K, "cells": Balance.WEB_DEEP_RIM_CELLS,
+			"geral": Balance.WEB_DEEP_RIM_GERAL_CELLS, "level": Balance.WEB_DEEP_RIM_LEVEL, "ks_level": Balance.WEB_DEEP_RIM_KEYSTONE_LEVEL,
+			"ks_scale": Balance.WEB_DEEP_RIM_KEYSTONE_SCALE, "ks_attr": Balance.WEB_DEEP_RIM_KEYSTONE_ATTR, "ks_suffix": " Profunda",
+			"attr": Balance.WEB_DEEP_RIM_NOTABLE_ATTR, "mult": Balance.WEB_DEEP_RIM_PASSIVE_MULT, "label": "Orla Funda", "names": DEEP_RIM_BUILD_NAMES,
+			"arm_suffix": " Profunda", "tag": 2}
+	return {"seed": "_teia_ato3", "k2": Balance.WEB_RIM_GRID_K, "min_k": Balance.WEB_RIM_MIN_K, "cells": Balance.WEB_RIM_CELLS,
+		"geral": Balance.WEB_RIM_GERAL_CELLS, "level": Balance.WEB_RIM_LEVEL, "ks_level": Balance.WEB_RIM_KEYSTONE_LEVEL,
+		"ks_scale": Balance.WEB_RIM_KEYSTONE_SCALE, "ks_attr": Balance.WEB_RIM_KEYSTONE_ATTR, "ks_suffix": " Menor",
+		"attr": Balance.WEB_RIM_NOTABLE_ATTR, "mult": Balance.WEB_RIM_PASSIVE_MULT, "label": "Orla", "names": RIM_BUILD_NAMES,
+		"arm_suffix": " Maior", "tag": true}
 
 static func _rim_web(cls: ClassDef, nodes: Dictionary, branches: Array, hubs: Dictionary, used_cells: Dictionary,
-		sector_of: Callable, out_clusters: Array) -> void:
+		sector_of: Callable, out_clusters: Array, deep: bool = false) -> void:
+	var pr := _rim_params(deep)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(cls.id + "_teia_ato3")
-	var k2: int = Balance.WEB_RIM_GRID_K
-	var r_in: float = Balance.WEB_RIM_MIN_K * CELL
+	rng.seed = hash(cls.id + str(pr["seed"]))
+	var k2: int = pr["k2"]
+	var r_in: float = float(pr["min_k"]) * CELL
 	var r_out := k2 * CELL
-	var lv_span: Array = Balance.WEB_RIM_LEVEL
+	var lv_span: Array = pr["level"]
 	var level_at := func(p: Vector2) -> int:
 		return roundi(lerpf(lv_span[0], lv_span[1], clampf((p.length() - r_in) / maxf(1.0, r_out - r_in), 0.0, 1.0)))
-	var plan := _grow(cls, nodes, branches, hubs, used_cells, sector_of, rng, k2, r_in, Balance.WEB_RIM_GERAL_CELLS, Balance.WEB_RIM_CELLS, level_at, "Orla", true)
+	var plan := _grow(cls, nodes, branches, hubs, used_cells, sector_of, rng, k2, r_in, int(pr["geral"]), int(pr["cells"]), level_at, str(pr["label"]), true)
 	var arm_i := rng.randi() % 4
 	var elo_done := {}
 	for pl in plan:
@@ -881,10 +906,9 @@ static func _rim_web(cls: ClassDef, nodes: Dictionary, branches: Array, hubs: Di
 		var cid := "%s_%d_%d" % [tag, cell["i"] + 50, cell["j"] + 50]
 		var lv: int = level_at.call(c)
 		var main := "attr_" + str(br["attr"])
-		var ring := _wheel(cls, nodes, hubs, br, c, cid, corner, far_corner, base_a, lv, "Orla")
-		if slot == _rim_cells(bi) - 1:           # última casa do ramo: pedra-angular menor
-			_keystone_pair(cls, nodes, br, c, cid, base_a, ring, Balance.WEB_RIM_KEYSTONE_LEVEL, Balance.WEB_RIM_KEYSTONE_SCALE,
-				Balance.WEB_RIM_KEYSTONE_ATTR, " Menor")
+		var ring := _wheel(cls, nodes, hubs, br, c, cid, corner, far_corner, base_a, lv, str(pr["label"]))
+		if slot == (int(pr["geral"]) if bi == 0 else int(pr["cells"])) - 1:           # última casa do ramo: pedra-angular menor
+			_keystone_pair(cls, nodes, br, c, cid, base_a, ring, int(pr["ks_level"]), float(pr["ks_scale"]), int(pr["ks_attr"]), str(pr["ks_suffix"]))
 			out_clusters.append({"center": c, "r": WHEEL_R, "kind": "keystone", "branch": br["id"]})
 			continue
 		var nname := ""
@@ -893,14 +917,14 @@ static func _rim_web(cls: ClassDef, nodes: Dictionary, branches: Array, hubs: Di
 		if other >= 0 and elo_done.has(Vector2i(bi, other)):
 			other = -1
 		if bi > 0 and slot == 0:
-			nname = str(RIM_BUILD_NAMES.get(br["id"], br["name"]))
-			nst = _build_stats(br, cls, [2, 3], Balance.WEB_RIM_PASSIVE_MULT)
-			nst[main] = int(nst.get(main, 0)) + Balance.WEB_RIM_NOTABLE_ATTR
+			nname = str((pr["names"] as Dictionary).get(br["id"], br["name"]))
+			nst = _build_stats(br, cls, [2, 3], float(pr["mult"]))
+			nst[main] = int(nst.get(main, 0)) + int(pr["attr"])
 		elif other >= 0:
 			elo_done[Vector2i(bi, other)] = true
 			var ob: Dictionary = branches[other]
 			nname = "Elo: %s e %s" % [br["name"], ob["name"]]
-			nst = _build_stats(ob, cls, [1], Balance.WEB_RIM_PASSIVE_MULT)
+			nst = _build_stats(ob, cls, [1], float(pr["mult"]))
 			nst[main] = int(nst.get(main, 0)) + Balance.WEB_HYBRID_ATTR
 			var om := "attr_" + str(ob["attr"])
 			nst[om] = int(nst.get(om, 0)) + Balance.WEB_HYBRID_ATTR
@@ -908,14 +932,14 @@ static func _rim_web(cls: ClassDef, nodes: Dictionary, branches: Array, hubs: Di
 			var arm: Array = ARM_NOTABLES.get(br["role"], ARM_NOTABLES[""])
 			var pick: Array = arm[arm_i % arm.size()]
 			arm_i += 1
-			nname = str(pick[0]) + " Maior"
+			nname = str(pick[0]) + str(pr["arm_suffix"])
 			nst = _build_power(_scaled(pick[1], Balance.WEB_OUTER_ARM_SCALE), br, cls)
-			nst[main] = int(nst.get(main, 0)) + Balance.WEB_RIM_NOTABLE_ATTR
+			nst[main] = int(nst.get(main, 0)) + int(pr["attr"])
 		var nn := "%s_n_%s_x" % [cls.id, cid]
-		nodes[nn] = _node(nn, "notable", "", nname, "Notável da Orla: %s." % stat_text(nst), lv, 1, c)
+		nodes[nn] = _node(nn, "notable", "", nname, "Notável da %s: %s." % [pr["label"], stat_text(nst)], lv, 1, c)
 		nodes[nn]["stats"] = nst
 		nodes[nn]["branch"] = br["id"]
-		nodes[nn]["rim"] = true
+		nodes[nn]["rim"] = pr["tag"]          # true = Orla, 2 = Orla Funda
 		_link(nodes, nn, ring[2])
 		_link(nodes, nn, ring[3])
 		out_clusters.append({"center": c, "r": WHEEL_R, "kind": "notable", "branch": br["id"]})

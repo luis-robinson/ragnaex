@@ -39,10 +39,10 @@ const WEAPON_NAMES := {
 }
 ## tipos que ganham versão comum gerada (os outros já existem em items_catalog)
 const NEW_COMMON_TYPES := ["sword2h", "mace", "mace2h", "axe", "orb", "scepter", "rifle", "spear", "pistol", "claw"]
-const COMMON_TIER_NAMES := ["de Bronze", "de Ferro", "de Mitril", "de Obsidiana", "de Adamante", "de Oricalco", "de Astralita"]     # 48: Ato III
+const COMMON_TIER_NAMES := ["de Bronze", "de Ferro", "de Mitril", "de Obsidiana", "de Adamante", "de Oricalco", "de Astralita", "de Quitina-Ferro"]     # 48: Ato III; 54: Ato IV
 ## Cor própria de um tier comum (sem entrada = a mistura de sempre): o 32 e o 40 dividem a raridade épica e a mistura
 ## para no tier 3, então o tier do 40 (Oricalco) ganha o dourado-cobre dele para não sair igual ao de Adamante.
-const COMMON_TIER_TINT := {5: Color(0.93, 0.7, 0.42), 6: Color(0.74, 0.84, 1.0)}     # 6 (48, Astralita): azul-estrela claro
+const COMMON_TIER_TINT := {5: Color(0.93, 0.7, 0.42), 6: Color(0.74, 0.84, 1.0), 7: Color(0.76, 0.82, 0.62)}     # 6 (48, Astralita): azul-estrela claro; 7 (54, Quitina-Ferro): osso-esverdeado (D14)
 ## Tiers comuns sem armas/armaduras escritas à mão (items_catalog só vai até o tier 3): ganham TODAS as armas
 ## (WEAPONS) e cabeça/peito/luvas/botas por tipo de armadura geradas aqui (Ato II: tiers do 32 e do 40).
 const HAND_WRITTEN_TIERS := 4
@@ -99,7 +99,7 @@ const SHIELD_AFFINITY := {"bastiao": "paladin", "juramento": "paladin", "sol": "
 	"bis_b5": "bishop", "bis_b10": "bishop", "bis_b15": "bishop", "bis_b20": "bishop", "bis_b25": "bishop", "bis_b30": "bishop"}     # escudos de conjunto
 ## epíteto por nível lendário (5..30; Ato II: 35, 40 e 45; Ato III: 50)
 const TIER_EPITHETS := ["da Alvorada", "do Juramento", "da Vanguarda", "da Glória", "da Lenda", "da Eternidade", "da Ascensão", "do Triunfo", "do Apogeu",
-	"da Aurora Clara"]     # 50: Ato III (§8; aprovado pelo usuário 2026-11-23)
+	"da Aurora Clara", "da Colheita Guardada"]     # 50: Ato III (§8; aprovado pelo usuário 2026-11-23); 55: Ato IV (§8.3, placeholder)
 ## Último nível lendário com visual próprio por build (SET_VISUALS). Acima (Ato II, fatia 1) o conjunto reaproveita o
 ## visual do último nível com visual (visual_of), com o nome genérico da regra; modelos próprios vêm no polimento.
 const OWN_VISUALS_UNTIL := 30
@@ -448,6 +448,8 @@ static func visual_of(sid: String) -> Dictionary:
 			v["reuse"] = base + str(olv)
 			var a2: Dictionary = ACT2_VISUALS.get(bid_of_set(sid), {})
 			var li := Balance.ACT2_SET_LEVELS.find(lv)
+			if lv == Balance.ACT4_SET_LEVEL:          # Ato IV (55): parte do 50 (nome, escudo); malha e cor vêm de act4_of abaixo
+				li = Balance.ACT2_SET_LEVELS.size() - 1
 			if not a2.is_empty() and li >= 0:          # Ato II: malha nova da build, cor do nível (nomes e ícones seguem a regra do reaproveitado)
 				v["shield"] = a2.get("shield", v["style"])
 				v["style"] = a2["style"]
@@ -466,6 +468,8 @@ static func visual_of(sid: String) -> Dictionary:
 					if a2.has("nouns"):
 						v["nouns"] = a2["nouns"]
 			var a3 := act3_of(sid)
+			if a3.is_empty():
+				a3 = act4_of(sid)          # Ato IV (55): a mesma malha do 50 na cor "quitina e âmbar"
 			if not a3.is_empty():          # Ato III (50): malha própria da build (kit extra _a3), cor/destaque/brilho e ícones dela; arma e escudo seguem os de cima
 				v["style"] = a3["style"]
 				v["color"] = a3["color"]
@@ -473,6 +477,8 @@ static func visual_of(sid: String) -> Dictionary:
 				v["glow"] = a3["glow"]
 				v["icon"] = a3["icon"]
 				v["act3"] = true
+				if a3.has("act4"):
+					v["act4"] = true
 				v["wpn"] = a3.get("wpn", a3["style"])          # arma desperta (onda 4): wpn_<mão>_<tipo>_<estilo do 50> no _a3; sem a malha o KitModel cai na do Ato II/30
 			return v
 	return {}
@@ -496,9 +502,37 @@ static func act3_of(sid: String) -> Dictionary:
 		return {}
 	return ACT3_VISUALS.get(bid_of_set(sid), {})
 
+## Chave "<classe>_<build>" de um conjunto (de build, Ápice ou híbrido; `second` = a 2ª build do par do híbrido). "" = sem par.
+static func pair_key(sid: String, second: bool = false) -> String:
+	var key := bid_of_set(sid).replace("_apex_", "_")
+	var mix := key.find("_mix_")
+	if mix > 0:
+		var cid := key.substr(0, mix)
+		var rest := key.substr(mix + 5)
+		key = ""
+		for k: String in ACT2_VISUALS:
+			var b := k.trim_prefix(cid + "_")
+			if k.begins_with(cid + "_") and (rest.ends_with("_" + b) if second else rest.begins_with(b + "_")):
+				key = k
+	return key
+
+## Ato IV (55, §8.3 opção (a)): a malha do 50 da build (ACT3_VISUALS) na cor de Balance.ACT4_COLORS. Vale para o conjunto da
+## build e o híbrido do 55 (`second` = cor da 2ª build do par). {} = outro nível ou build sem visual do 50 (fica no visual do 50/Ato II).
+static func act4_of(sid: String, second: bool = false) -> Dictionary:
+	if int(sid.get_slice("_", sid.get_slice_count("_") - 1)) != Balance.ACT4_SET_LEVEL:
+		return {}
+	var key := pair_key(sid, second)
+	var a3: Dictionary = ACT3_VISUALS.get(key, {})
+	var cols: Array = Balance.ACT4_COLORS.get(key, [])
+	if a3.is_empty() or cols.size() < 3:
+		return {}
+	return {"style": a3["style"], "icon": a3["icon"], "wpn": a3.get("wpn", a3["style"]), "color": cols[0], "accent": cols[1], "glow": cols[2], "act4": true}
+
 ## Cor das peças acesas (tint_glow*) de um conjunto do Ato II no nível dele; alfa 0 = o kit fica com a cor da malha.
 static func set_glow(sid: String) -> Color:
 	var a3 := act3_of(sid)
+	if a3.is_empty():
+		a3 = act4_of(sid)
 	if not a3.is_empty():
 		return a3["glow"]
 	var a2 := act2_of(sid)
@@ -511,6 +545,8 @@ static func set_glow(sid: String) -> Color:
 ## Híbrido: a armadura veste a cor da 2ª build do par, então o destaque também é o dela.
 static func set_accent(sid: String) -> Color:
 	var a3 := act3_of(sid)
+	if a3.is_empty():
+		a3 = act4_of(sid, true)
 	if not a3.is_empty():
 		return a3["accent"]
 	var li := Balance.ACT2_SET_LEVELS.find(int(sid.get_slice("_", sid.get_slice_count("_") - 1)))
@@ -1028,7 +1064,7 @@ static func kharzun_jewels() -> Array:
 static func lumeria_jewels() -> Array:
 	var out: Array = []
 	var lv: int = Balance.LUMERIA_JEWEL_LEVEL
-	var top: int = Balance.COMMON_TIER_LEVELS.size() - 1
+	var top := common_tier_at(lv)          # papéis/mana do tier comum do nível (48), não do último tier
 	for piece in THEME_PIECES:
 		for theme in THEMES:
 			var t: Array = THEMES[theme]
@@ -1043,6 +1079,14 @@ static func lumeria_jewels() -> Array:
 			acc_roles(it, piece, top, theme in Balance.MANA_SAGE_THEMES)
 			out.append(it)
 	return out
+
+## Maior tier comum (índice em Balance.COMMON_TIER_LEVELS) que o nível alcança. Ex.: common_tier_at(50) = 6 (48).
+static func common_tier_at(level: int) -> int:
+	var t := 0
+	for i in range(Balance.COMMON_TIER_LEVELS.size()):
+		if level >= int(Balance.COMMON_TIER_LEVELS[i]):
+			t = i
+	return t
 
 ## Joias de mana por tier (`tier` = índice em COMMON_TIER_LEVELS, -1 = k45). Corpo a corpo (Balance.MANA_ACC_THEMES): amuleto
 ## devolve mana ao abater, capa regenera mana em combate. Sábio (MANA_SAGE_THEMES): o amuleto regenera mana em combate. Anel nada.
@@ -1355,8 +1399,9 @@ static func hybrid_sets(classes: Dictionary, skills: Dictionary) -> Dictionary:
 			var bb: Dictionary = cls.build_by_id(pair[1])
 			var fid := "%s+%s" % pair
 			var fu: Dictionary = FUSIONS[fid]
-			for hi in range(Balance.HYBRID_LEVELS.size()):
-				var lv: int = Balance.HYBRID_LEVELS[hi]
+			var hlv: Array = Balance.HYBRID_LEVELS + Balance.HYBRID_LATE_LEVELS          # 55: Ato IV (§8.3), sem Ápice
+			for hi in range(hlv.size()):
+				var lv: int = hlv[hi]
 				var tier := Balance.legend_tier(lv)
 				var tail := "%s %s" % [fu["of"], HYBRID_NUMERALS[hi]]
 				var sd := SetDef.new()
@@ -1550,7 +1595,7 @@ static func apex_sets(classes: Dictionary, skills: Dictionary) -> Dictionary:
 	return {"items": items, "sets": sets}
 
 ## Acessórios lendários (spec production/qa/legendary-accessories-spec-2026-11-16.md, re-base da rev2): por build e nível de
-## Balance.ACT2_SET_LEVELS (35/40/45/50), Manto/Medalhão/Anel/Sinete. Não são conjunto (set_id ""). Atributos/DEF pela curva F1/F2 x
+## Balance.LEG_ACC_LEVELS (35/40/45/50/55), Manto/Medalhão/Anel/Sinete. Não são conjunto (set_id ""). Atributos/DEF pela curva F1/F2 x
 ## LEGENDARY_MULT; papéis no valor k45 (anel ATK ou MATK, amuleto vida %); mana herdada do k45 (FOR/AGI: tema guerreiro,
 ## INT/WILL: sábio; VIT nada); bônus da build por Balance.LEG_ACC_BUILDS/LEG_ACC_STEP. Id `leg_acc_<classe>_<build>_<nível>_<peça>`.
 const LEG_ACC_NAMES := {"cape": "Manto", "amulet": "Medalhão", "ring": "Anel", "signet": "Sinete"}
@@ -1579,8 +1624,8 @@ static func legendary_accessories(classes: Dictionary) -> Array:
 			var magic: bool = str(build["attr"]) in ["INT", "WILL"] or build["stat"] == "matk_pct"
 			var theme := leg_acc_theme(build)
 			var bmult := float(Balance.LEG_ACC_BUILD_MULT.get(bid, 1.0))
-			for hi in range(Balance.ACT2_SET_LEVELS.size()):
-				var lv: int = Balance.ACT2_SET_LEVELS[hi]
+			for hi in range(Balance.LEG_ACC_LEVELS.size()):
+				var lv: int = Balance.LEG_ACC_LEVELS[hi]
 				var tail := "%s %s" % [build["of"], TIER_EPITHETS[Balance.legend_tier(lv)]]
 				for piece in Balance.LEG_ACC_PIECES:
 					var base_piece: String = "ring" if piece == "signet" else piece
@@ -1974,7 +2019,7 @@ static func build(classes: Dictionary, skills: Dictionary) -> Dictionary:
 						it.description = "%sArma do %s (%s): não conta nas peças; %s" % [hands, sd.name, cls.name, "tem efeito lendário próprio." if not it.legend_effect.is_empty() else "acompanha o conjunto."] + role_note(it, bid)
 					elif not sd.armor.has(it.id):
 						sd.armor.append(it.id)
-					if lv == Balance.LEG50_LEVEL:          # Lendário do 50: efeito próprio da peça (GDD ato3-lendarios-50)
+					if lv >= Balance.LEG50_LEVEL:          # Lendário do 50 (e do 55, Ato IV §8.3): efeito próprio da peça (GDD ato3-lendarios-50)
 						var pk: String = "weapon2" if alts.has(it.id) else it.id.get_slice("_", it.id.get_slice_count("_") - 1)
 						it.piece_fx = leg50_fx(bid, pk)
 					items.append(it)

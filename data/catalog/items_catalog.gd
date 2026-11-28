@@ -222,6 +222,9 @@ static func build() -> Array:
 		# Ato III, o Excesso (45-50; ato3-excesso-45-50 §3/§8): material comum e raro dos monstros (joias 48 e rank de skill no WP11)
 		_mat("festim_ribbon", "Fita do Festim", 68, "Fita de seda que nunca desbota. Ainda cheira a vinho e a música velha.", Color(0.92, 0.58, 0.68)),
 		_mat("weeping_porcelain", "Porcelana Chorosa", 140, "Caco de máscara branca com uma lágrima pintada. Está sempre um pouco úmido.", Color(0.94, 0.9, 0.84)),
+		# Ato IV (GDD ato4 §8.2): materiais do tier comum 54 (joias, capas e ranks da faixa 50-55)
+		_mat("living_chitin", "Quitina Viva", 80, "Placa de casco do enxame. Ainda se mexe um pouco quando ninguém olha.", Color(0.74, 0.8, 0.58)),
+		_mat("synapse_gland", "Glândula de Sinapse", 160, "Bolsa âmbar que zumbe baixinho. Era por aqui que o enxame pensava junto.", Color(0.86, 0.62, 0.26)),
 		# troféu da raide (O Eco de Amarante, missão hx3_echo; D9): joias/capas 50 no WP11
 		_mat("empty_crown", "Coroa Vazia", 400, "A coroa que flutuava sobre o Eco de Amarante. Fria, leve, e ninguém consegue usá-la por muito tempo.", Color(0.9, 0.82, 0.6)),
 		# troféus dos chefes do Ato III (joias e capas 50, RecipesCatalog.LUMERIA_TROPHIES; caem dos chefes)

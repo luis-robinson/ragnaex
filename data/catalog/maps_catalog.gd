@@ -767,7 +767,7 @@ static func _interior(id: String, doors: Dictionary) -> MapDef:
 static func interior_shop(key: String) -> Array:
 	var out: Array = []
 	if key == "jewels48":
-		var top: int = Balance.COMMON_TIER_LEVELS.size() - 1
+		var top: int = Balance.COMMON_TIER_LEVELS.find(48)          # a Joalheira do Duque vende o 48 (o 54 do Ato IV não)
 		for piece in GearCatalog.THEME_PIECES:
 			for theme in GearCatalog.THEMES:
 				out.append("%s_%s_t%d" % [piece, theme, top])

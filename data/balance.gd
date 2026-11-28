@@ -1,7 +1,7 @@
 extends Node
 ## Todas as constantes de balanceamento num lugar só (autoload `Balance`).
 
-const MAX_LEVEL := 50                # Ato III parte 1 (design/gdd/ato3-excesso-45-50.md §8; Lumeria 45-50). Era 45 (Ato II)
+const MAX_LEVEL := 55                # Ato IV (design/gdd/ato4-enxame-50-55.md §8.1; Semeadura 50-55). Era 50 (Ato III), 45 (Ato II)
 const ASC_LEVEL := 35                # ascensão de classe libera neste nível (com a missão hx_asc_<classe>)
 const ATTRS := ["FOR", "AGI", "VIT", "WILL", "INT"]
 ## Escala dos atributos: cada ponto vale 1/ATTR_SCALE do antigo (a teia dá +1 na estrada e +5..+10 nos círculos).
@@ -217,7 +217,7 @@ const XP_MOB_PER_LEVEL := 4.5
 const XP_QUEST_SHARE := 0.45             # quests (não repetíveis) dão ~45% da faixa; abates, caçadas e quadros o resto
 ## 1-10: mais quests no 6-7; 10-20: quests pedem mais abates e pagam mais; 20-30: a guarnição e o grupo matam muito,
 ## então a guerra paga mais por quest; 30-35, 35-40 e 40-45 (Ato II, (H) do GDD F1); 45-50 (Ato III §6.1) igual ao 40-45
-const XP_QUEST_SHARE_BAND := {1: 0.5, 10: 0.55, 20: 0.78, 30: 0.55, 35: 0.55, 40: 0.5, 45: 0.5}
+const XP_QUEST_SHARE_BAND := {1: 0.5, 10: 0.55, 20: 0.78, 30: 0.55, 35: 0.55, 40: 0.5, 45: 0.5, 50: 0.5}     # 50-55: Ato IV §6.1
 ## Ato II (GDD F1, "achatar"): do nível XP_ACT2_FROM em diante o tempo por nível cresce XP_MIN_PER_LEVEL_ACT2 por nível
 const XP_ACT2_FROM := 30
 const XP_MIN_PER_LEVEL_ACT2 := 0.75
@@ -225,14 +225,14 @@ const XP_MIN_PER_LEVEL_ACT2 := 0.75
 ## Parte da XP da faixa que começa em `band_start` que vem de quests.
 static func quest_share(band_start: int) -> float:
 	return float(XP_QUEST_SHARE_BAND.get(band_start, XP_QUEST_SHARE))
-const XP_BANDS := [[1, 10], [10, 20], [20, 30], [30, 35], [35, 40], [40, 45], [45, 50]]
+const XP_BANDS := [[1, 10], [10, 20], [20, 30], [30, 35], [35, 40], [40, 45], [45, 50], [50, 55]]
 const DEATH_XP_PENALTY := 0.03
 # pontos da teia (estilo Path of Exile): aprimoramentos das skills, evoluções, atributos e notáveis. 7 por nível (+1 no 10/20/30/40)
 # = 206 no 30, 241 no 35, 277 no 40, 312 no 45 e 348 no 50, numa teia de ~250-360 nós: muita liberdade, mas não dá para pegar tudo.
 # 8 -> 7 (2026-11-18): a maestria saiu da teia (rank no Mestre de Skills), os ~45-65 pontos dela no 30 iam para atributos
 # (web_probe no 30 com 8: ATK x1,38 HP x1,39 > faixa); por círculo de skill o jogador gasta <= 2 (Aprimorada + Ágil).
 const MASTERY_POINTS_PER_LEVEL := 7
-const MASTERY_BONUS_LEVELS := [10, 20, 30, 40, 50]  # +1 ponto extra (40: Ato II, GDD R7; 50: Ato III §6.5)
+const MASTERY_BONUS_LEVELS := [10, 20, 30, 40, 50, 55]  # +1 ponto extra (40: Ato II, GDD R7; 50: Ato III §6.5; 55: Ato IV §6.5 = 384 pontos)
 const MASTERY_MAX := 5
 const MASTERY_BONUS_PCT := 0.1     # cada nível de maestria: +10% nos bônus de buff e forma (só os positivos; tempo não muda)
 const SKILL_LEARN_COST := 1               # custo do nó "<Skill> Aprimorada" (o antigo nó da skill; skills vêm pelo nível desde 2026-11-18)
@@ -252,11 +252,12 @@ const SKILL_CHARGE_COST := 1
 const SKILL_TRAINER_ROLES := ["trainer"]   # papel do NPC que sobe o rank (MapDef.npcs[].role; Mestre de Skills)
 const SKILL_RANK_LEVEL_STEP := 3           # rank r pede nível >= nível da skill + STEP × (r-1) (teto MAX_LEVEL)
 const SKILL_RANK_GOLD_BASE := 40           # ouro = base × (tier da skill + 1) × rank^1.5 (tier por COMMON_TIER_LEVELS)
-## Materiais por tier da skill (COMMON_TIER_LEVELS: 1, 8, 16, 24, 32, 40, 48), os mesmos das joias (RecipesCatalog.JEWEL_MATS):
+## Materiais por tier da skill (COMMON_TIER_LEVELS: 1, 8, 16, 24, 32, 40, 48, 54), os mesmos das joias (RecipesCatalog.JEWEL_MATS):
 ## [comum, raro]. Rank r pede r + 1 do comum; do rank SKILL_RANK_RARE_FROM em diante, (r - FROM + 1) do raro.
 const SKILL_RANK_MATS := [["iron_ore", "crab_shell"], ["spider_silk", "grave_dust"], ["bone_shard", "bandit_badge"],
 	["star_ore", "ancient_relic"], ["orc_tusk", "goblin_fang"], ["orc_steel", "troll_tusk"],
-	["festim_ribbon", "weeping_porcelain"]]     # 48: Ato III (Fita do Festim / Porcelana Chorosa, GDD ato3 §3/§8)
+	["festim_ribbon", "weeping_porcelain"],     # 48: Ato III (Fita do Festim / Porcelana Chorosa, GDD ato3 §3/§8)
+	["living_chitin", "synapse_gland"]]         # 54: Ato IV (Quitina Viva / Glândula de Sinapse, GDD ato4 §8.2)
 const SKILL_RANK_RARE_FROM := 4
 ## Bots não pagam rank: rank = nível / BOT_SKILL_RANK_PER_LEVELS (o antigo nível/6 da maestria), até o que o nível
 ## liberaria para um jogador (SKILL_RANK_LEVEL_STEP), nas skills da build. Começo rápido usa a mesma conta.
@@ -280,10 +281,11 @@ const WEB_GAIN_LATE := {
 	40: {"atk": [1.3, 1.6], "hp": [1.12, 1.42], "build": [1.25, 2.5]},     # hp 1,35 -> 1,42: anel de base (2026-11-21)
 	45: {"atk": [1.35, 1.7], "hp": [1.12, 1.4], "build": [1.3, 2.8]},
 	50: {"atk": [1.35, 1.75], "hp": [1.12, 1.42], "build": [1.35, 3.0]},     # Ato III §6.5 (Orla). atk 1,4 -> 1,35 (2026-11-23, C5: a cauda da INT/AGI faz a INT/AGI da teia render menos no topo; média x1,38)
+	55: {"atk": [1.45, 1.85], "hp": [1.14, 1.46], "build": [1.35, 3.2]},     # Ato IV §6.5 (Orla Funda) (H)
 }
 ## Teto próprio de ATK×HP por classe e nível (no lugar do "build" acima): o Elementalista tem a vida base mais baixa e o anel
 ## de base dele é todo sobrevivência (Mana em Carne + HP), então a razão de HP sobe mais (medido 2,4-2,8 no 30; 2026-11-21).
-const WEB_GAIN_BUILD_CLASS := {"elementalist": {30: [1.2, 2.9], 40: [1.25, 3.0], 45: [1.3, 3.1], 50: [1.35, 3.2]}}
+const WEB_GAIN_BUILD_CLASS := {"elementalist": {30: [1.2, 2.9], 40: [1.25, 3.0], 45: [1.3, 3.1], 50: [1.35, 3.2], 55: [1.35, 3.4]}}
 ## Fronteira (data/catalog/tree_catalog.gd `_outer_web`): casas livres até WEB_OUTER_GRID_K (a teia do 30 vai até 5), tudo do 31 em diante.
 const WEB_OUTER_GRID_K := 7
 const WEB_OUTER_CELLS := 6                 # casas por setor de build: 2 notáveis da build, 1 de elo, 1 de elo/papel, pedra-angular, Ápice
@@ -315,6 +317,17 @@ const WEB_RIM_KEYSTONE_SCALE := 0.5        # pedra-angular menor = KEYSTONES x i
 const WEB_RIM_KEYSTONE_ATTR := 4
 const WEB_RIM_NOTABLE_ATTR := 10           # atributo principal nos notáveis da Orla
 const WEB_RIM_PASSIVE_MULT := 0.6          # notável da build da Orla = passivo da build x isto (2 passivos)
+## Orla Funda (Ato IV §6.5, níveis 51-55; tree_catalog `_deep_rim_web`): 2º anel por fora da Orla, mesma construção, sorteio próprio.
+const WEB_DEEP_RIM_GRID_K := 13            # casas livres até isto (a Orla vai até WEB_RIM_GRID_K)
+const WEB_DEEP_RIM_MIN_K := 9.0            # ... e a partir disto: fica por fora da Orla
+const WEB_DEEP_RIM_CELLS := 3
+const WEB_DEEP_RIM_GERAL_CELLS := 2
+const WEB_DEEP_RIM_LEVEL := [51, 54]       # nível exigido: borda de dentro -> fundo
+const WEB_DEEP_RIM_KEYSTONE_LEVEL := 53
+const WEB_DEEP_RIM_KEYSTONE_SCALE := 0.5   # pedra-angular "Profunda" = KEYSTONES x isto
+const WEB_DEEP_RIM_KEYSTONE_ATTR := 6
+const WEB_DEEP_RIM_NOTABLE_ATTR := 16      # atributo principal nos notáveis da Orla Funda
+const WEB_DEEP_RIM_PASSIVE_MULT := 1.0     # notável da build da Orla Funda = passivo da build x isto (2 passivos)
 const BOT_WEB_SPEND_GUARD := 500           # compras de passivo por chamada do bot_spend (era 200: no 45 sobravam pontos)
 const SKILL_SLOTS := 6
 const LOADOUT_TOWN_ONLY := false            # true = trocar skills da barra só na cidade (2026-11-16: liberado em qualquer lugar)
@@ -511,6 +524,12 @@ const CREEP_SPAWN_TRIES := 6            # spawner creep_only: sorteios por passo
 const CREEP_WITHER_S := 3.0             # s fora da biomassa até a Boca-de-Raiz murchar (1–6)
 const NODE_RESPAWN_S := 90.0            # s para o nó da colmeia renascer (60–180)
 const CREEP_SWARM_FACTION := "swarm"    # facção que a biomassa fortalece
+## Monstros do enxame (ato4-enxame-50-55 §6.2/§9.2; WP3). mod_unidade "enxame" (sinapses não levam) × mod_ninhada,
+## por cima do mod do monstro (MonstersCatalog._act4_mods, piso ACT3_MOD_FLOOR). Ninhada: faixa segura 1,0–1,5 (check).
+const SWARM_UNIT_MOD := {"hp": 0.7, "atk": 1.0}
+const BROOD_MODS := {1: {"hp": 1.0, "atk": 1.0}, 2: {"hp": 1.15, "atk": 1.1}, 3: {"hp": 1.3, "atk": 1.2}}
+const SWARM_SPAWN_MULT := 1.5           # spawners do enxame nascem com × isto (WP5; 1,0–2,0)
+const NODE_CHITIN_CHANCE := 0.25        # Nó da Colmeia: chance de 1 Quitina Viva (0,1–0,5)
 const CREEP_SWARM_BUFF := "biomassa"
 const CREEP_DEBUFF := "devorar"
 const CREEP_SMOKE_BUFF := "fumo_de_fungo"
@@ -581,6 +600,8 @@ static func horde_stat(role: String, stat: String, level: int, mods: Dictionary 
 		"atk":
 			var late: float = float(HORDE_ATK_35.get(role, 1.0)) if level >= HORDE_ATK_35_LEVEL else 1.0
 			return base * (1.0 + HORDE_K_ATK * dl) * float(mods.get("atk", 1.0)) * late * horde_late(role, "atk", level)   # 45+: ACT3_LATE_45.atk
+		"def":                             # Ato IV: placa (×1,5) e nó frágil (×0,5) pelo mod "def"
+			return (base + (HORDE_D_DEF_COMMON if role == "comum" else HORDE_D_DEF) * dl) * float(mods.get("def", 1.0))
 		_:
 			return base + (HORDE_D_DEF_COMMON if role == "comum" else HORDE_D_DEF) * dl
 const PATROL_PACE := 0.45              # líder em ronda anda devagar (a escolta acompanha)
@@ -1413,41 +1434,43 @@ const REGEN_HP_PCT := 0.02                 # fora de combate: % da vida por segu
 const REGEN_MP_PCT := 0.015                # fora de combate: % da mana por segundo (+ REGEN_MP_FLAT)
 const REGEN_MP_FLAT := 1.0
 ## Joias de mana (pedido do jogador 2026-11-16: "o Berserker fica sem mana"; tools/tests/mana_probe.tscn). Por tier de
-## COMMON_TIER_LEVELS [1, 8, 16, 24, 32, 40, 48]; nos temas corpo a corpo (GearCatalog.THEMES). Amuleto: % da mana máxima a cada
+## COMMON_TIER_LEVELS [1, 8, 16, 24, 32, 40, 48, 54]; nos temas corpo a corpo (GearCatalog.THEMES). Amuleto: % da mana máxima a cada
 ## abate (Stats.mp_on_kill). Capa: % da mana máxima por s a mais só em combate (Stats.mp_regen_combat). Anéis ficam sem.
 const MANA_ACC_THEMES := ["guerreiro", "cacador"]
-const MANA_KILL_PCT := [4.0, 5.0, 6.0, 7.0, 8.0, 10.0, 12.0]     # 48 = k45
+const MANA_KILL_PCT := [4.0, 5.0, 6.0, 7.0, 8.0, 10.0, 12.0, 14.0]     # 48 = k45; 54: Ato IV
 const MANA_KILL_PCT_K45 := 12.0
-const MANA_COMBAT_REGEN := [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0]
+const MANA_COMBAT_REGEN := [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0, 1.2]
 const MANA_COMBAT_REGEN_K45 := 1.0
 ## Sábio: a mana do tema fica no amuleto, regen em combate (% da mana máxima por s; base REGEN_MP_PCT 1,5). Spec acessórios F5.
 const MANA_SAGE_THEMES := ["sabio"]
-const MANA_SAGE_REGEN := [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5]
+const MANA_SAGE_REGEN := [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.6]
 const MANA_SAGE_REGEN_K45 := 0.5
 ## Acessórios (capa, amuleto, anel; spec production/qa/accessory-rework-spec-2026-11-17.md). Atributo = linear de hoje no nível
 ## ACC_CURVE_REF_LEVEL (t2) x GROWTH^((nível - REF) / STEP): ~+50% por tier, nenhum tier abaixo da fórmula linear antiga.
 const ACC_CURVE_REF_LEVEL := 16.0          # F1/F2: nível onde a curva nova = a linear antiga (fixo por decisão)
 const ACC_CURVE_GROWTH := 1.5              # F1/F2: x por passo (faixa segura 1,4-1,6)
 const ACC_CURVE_STEP := 8.0                # F1/F2: níveis por passo (= distância entre tiers)
-const ACC_RING_ATK := [0, 1, 2, 3, 4, 5, 6]   # (48 = k45) F3: ATK plano (guerreiro/caçador) ou MATK (sábio) do anel por tier (spec; alavanca 3/3/4 desfeita 2026-11-17)
+const ACC_RING_ATK := [0, 1, 2, 3, 4, 5, 6, 7]   # (48 = k45; 54: Ato IV) F3: ATK plano (guerreiro/caçador) ou MATK (sábio) do anel por tier (spec; alavanca 3/3/4 desfeita 2026-11-17)
 const ACC_RING_ATK_K45 := 6
-const ACC_AMULET_HP_PCT := [1.0, 1.5, 2.0, 2.5, 3.0, 3.0, 3.0]   # F4: vida % do amuleto (todos os temas), por tier
+const ACC_AMULET_HP_PCT := [1.0, 1.5, 2.0, 2.5, 3.0, 3.0, 3.0, 3.0]   # F4: vida % do amuleto (todos os temas), por tier
 const ACC_AMULET_HP_PCT_K45 := 3.0
 const ACC_UNIQUE_MULT := 1.25              # F6: único = x a comum do mesmo slot e nível...
 const ACC_UNIQUE_NEXT_CAP := 0.9           # ...limitado a x a comum do tier seguinte
 ## Acessórios lendários por build (spec production/qa/legendary-accessories-spec-2026-11-16.md, re-base da rev2 dos acessórios):
 ## Manto/Medalhão/Anel/Sinete nos níveis ACT2_SET_LEVELS; atributos/DEF pela curva F1/F2 x LEGENDARY_MULT; papéis e mana no valor k45.
-## LEG_ACC_STEP = valor de cada stat por nível de ACT2_SET_LEVELS [35, 40, 45, 50] (50 = 45 + passo do 40->45, Ato III §6.4);
+## LEG_ACC_STEP = valor de cada stat por nível de LEG_ACC_LEVELS [35, 40, 45, 50, 55] (50 = 45 + passo do 40->45, Ato III §6.4;
+## 55 = 50 + passo do 45->50, Ato IV §6.4; tetos CRIT_DMG_CAP etc. valem na soma);
 ## LEG_ACC_BUILDS = stat de cada peça por build.
 const LEG_ACC_PIECES := ["cape", "amulet", "ring", "signet"]
+const LEG_ACC_LEVELS := [35, 40, 45, 50, 55]     # níveis dos acessórios lendários (55: Ato IV §8.3; a malha/cor do Ato II segue ACT2_SET_LEVELS)
 const LEG_ACC_STEP := {
-	"atk_pct": [1.5, 2.0, 2.5, 3.0], "matk_pct": [1.5, 2.0, 2.5, 3.0], "aspd_pct": [2.5, 3.0, 4.0, 5.0], "crit": [1.5, 2.0, 2.5, 3.0],
-	"crit_dmg_pct": [5.0, 6.5, 8.0, 9.5], "lifesteal": [1.0, 1.5, 2.0, 2.5], "hp_pct": [3.0, 4.0, 5.0, 6.0], "def_pct": [3.0, 4.0, 5.0, 6.0],
-	"dr_pct": [2.0, 2.5, 3.0, 3.5], "block": [2.0, 3.0, 4.0, 5.0], "evasion": [1.5, 2.0, 2.5, 3.0], "threat_pct": [10.0, 15.0, 20.0, 25.0],
-	"heal_pct": [3.0, 4.0, 5.0, 6.0], "buff_pct": [6.0, 8.0, 10.0, 12.0], "radiance": [2.0, 3.0, 4.0, 5.0], "pet_pct": [5.0, 6.5, 8.0, 9.5],
-	"fire_pct": [2.5, 3.0, 4.0, 5.0], "frost_pct": [2.5, 3.0, 4.0, 5.0], "storm_pct": [2.5, 3.0, 4.0, 5.0], "backstab": [4.0, 5.0, 6.0, 7.0],
-	"cdr": [1.5, 2.0, 2.5, 3.0], "speed_pct": [3.0, 4.0, 5.0, 6.0], "dot_pct": [6.0, 8.0, 10.0, 12.0], "cc_resist_pct": [10.0, 15.0, 20.0, 25.0],
-	"mp_cost_pct": [4.0, 5.0, 6.0, 7.0], "summon_time_pct": [10.0, 15.0, 20.0, 25.0],
+	"atk_pct": [1.5, 2.0, 2.5, 3.0, 3.5], "matk_pct": [1.5, 2.0, 2.5, 3.0, 3.5], "aspd_pct": [2.5, 3.0, 4.0, 5.0, 6.0], "crit": [1.5, 2.0, 2.5, 3.0, 3.5],
+	"crit_dmg_pct": [5.0, 6.5, 8.0, 9.5, 11.0], "lifesteal": [1.0, 1.5, 2.0, 2.5, 3.0], "hp_pct": [3.0, 4.0, 5.0, 6.0, 7.0], "def_pct": [3.0, 4.0, 5.0, 6.0, 7.0],
+	"dr_pct": [2.0, 2.5, 3.0, 3.5, 4.0], "block": [2.0, 3.0, 4.0, 5.0, 6.0], "evasion": [1.5, 2.0, 2.5, 3.0, 3.5], "threat_pct": [10.0, 15.0, 20.0, 25.0, 30.0],
+	"heal_pct": [3.0, 4.0, 5.0, 6.0, 7.0], "buff_pct": [6.0, 8.0, 10.0, 12.0, 14.0], "radiance": [2.0, 3.0, 4.0, 5.0, 6.0], "pet_pct": [5.0, 6.5, 8.0, 9.5, 11.0],
+	"fire_pct": [2.5, 3.0, 4.0, 5.0, 6.0], "frost_pct": [2.5, 3.0, 4.0, 5.0, 6.0], "storm_pct": [2.5, 3.0, 4.0, 5.0, 6.0], "backstab": [4.0, 5.0, 6.0, 7.0, 8.0],
+	"cdr": [1.5, 2.0, 2.5, 3.0, 3.5], "speed_pct": [3.0, 4.0, 5.0, 6.0, 7.0], "dot_pct": [6.0, 8.0, 10.0, 12.0, 14.0], "cc_resist_pct": [10.0, 15.0, 20.0, 25.0, 30.0],
+	"mp_cost_pct": [4.0, 5.0, 6.0, 7.0, 8.0], "summon_time_pct": [10.0, 15.0, 20.0, 25.0, 30.0],
 }
 const LEG_ACC_BUILDS := {
 	"guardiao": {"cape": "dr_pct", "amulet": "threat_pct", "ring": "block", "signet": "cc_resist_pct"},
@@ -1476,7 +1499,7 @@ const LEG_ACC_BUILDS := {
 	"pestilento": {"cape": "mp_cost_pct", "amulet": "dot_pct", "ring": "matk_pct", "signet": "cdr"},
 }
 const LEG_ACC_BUILD_MULT := {}            # ajuste fino por build (sem entrada = 1,0); F-LA1: G_acc > 0,08 = baixar
-const LEG_ACC_DROP_SHARE := 0.25          # chance do lendário sorteado no 35/40/45/50 ser um acessório (como SHIELD_LEGENDARY_SHARE)
+const LEG_ACC_DROP_SHARE := 0.25          # chance do lendário sorteado no 35/40/45/50/55 ser um acessório (como SHIELD_LEGENDARY_SHARE)
 ## Stats novos dos acessórios lendários (spec §3): tetos.
 const CRIT_DMG_CAP := 40.0                # % a mais no multiplicador do crítico (CRIT_MULT 1,5 -> até 1,9)
 const DOT_PCT_CAP := 60.0                 # % a mais de dano no tempo que você aplica
@@ -1495,7 +1518,7 @@ const GEAR_REF_LEVEL := 24.0
 const GEAR_LEVEL_OFFSET := 4.0
 const GEAR_ATTR_PRIMARY_PER_LEVEL := 0.62     # pontos do atributo principal por nível (peça de peso 1)
 const GEAR_ATTR_SECONDARY_PER_LEVEL := 0.3
-const COMMON_TIER_LEVELS := [1, 8, 16, 24, 32, 40, 48]     # 32 e 40: Ato II (GDD F10); 48: Ato III (§6.3)
+const COMMON_TIER_LEVELS := [1, 8, 16, 24, 32, 40, 48, 54]     # 32 e 40: Ato II (GDD F10); 48: Ato III (§6.3); 54: Ato IV (§6.3, "de Quitina-Ferro")
 ## Preços e números dos catálogos (antes soltos em gear/items/skills_catalog, game_data e stats; mesmos valores)
 const STARTER_WEAPON_PRICES := [40, 220, 700, 1800]     # armas comuns escritas à mão, por tier (COMMON_TIER_LEVELS)
 const STARTER_ARMOR_PRICES := [30, 180, 600, 1500]
@@ -1518,7 +1541,7 @@ const OFFHAND_WEAPON_ATK_MULT := 0.6          # empunhando duas: a 2ª arma soma
 const GEAR_DROP_CHANCE := 0.02                # calça/capa/amuleto/anel comum, por monstro morto
 const GEAR_DROP_CHANCE_BOSS := 0.5
 const GEAR_SHOP_TIERS := 2                    # mercador vende esses tiers; os de cima só caem de monstro
-const LEGENDARY_LEVELS := [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]     # 35, 40 e 45: Ato II (GDD F10); 50: Ato III (§6.3, tier 9, 10 moedas)
+const LEGENDARY_LEVELS := [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]     # 35, 40 e 45: Ato II (GDD F10); 50: Ato III (§6.3, tier 9, 10 moedas); 55: Ato IV (§6.3, tier 10, 11 moedas)
 const LEGENDARY_MULT := 1.2                   # ATK/DEF/atributos vs. item comum do mesmo nível
 const LEGENDARY_DROP_CHANCE := 0.01           # por monstro morto (1 em 100); cada membro do grupo rola o seu
 const LEGENDARY_DROP_CHANCE_BOSS := 0.4
@@ -1553,6 +1576,36 @@ const LEG_WOUND_TIME := 5.0                 # Ferida Aberta (Lanceiro): feridas 
 ## skill só age se o personagem a tem. Números SÓ aqui: LEG50_NUMBERS[<build>][<peça>] = {x, y, icd, n} (n = max_hits do on_trigger hit:<skill>; no GDD "LEG50_<BUILD>_<PEÇA>").
 ## Orçamento F-L50a: armadura 0,01-0,03, arma 0,02-0,04, mão sec. 0,01-0,02, soma <= LEG50_GAIN_MAX (boss_probe --l50_off=all).
 const LEG50_LEVEL := 50
+## Ato IV (§8.3, opção (a) aprovada 2026-11-27): o conjunto de build do 55 veste a malha do 50 (kit extra _a3) numa 5ª cor da
+## escada, "quitina e âmbar": osso-esverdeado, destaque âmbar fosco, brilho verde-musgo (nada de roxo, D14). Peças do 55 levam
+## os mesmos efeitos de peça do 50 (LEG50/LEG50_NUMBERS). Por build ("<classe>_<build>"): [cor, destaque, brilho].
+const ACT4_SET_LEVEL := 55
+const ACT4_COLORS := {
+	"paladin_guardiao": [Color(0.8, 0.84, 0.68), Color(0.7, 0.5, 0.22), Color(0.55, 0.78, 0.34)],
+	"paladin_cruzado": [Color(0.82, 0.85, 0.7), Color(0.74, 0.54, 0.24), Color(0.6, 0.82, 0.36)],
+	"paladin_templario": [Color(0.78, 0.82, 0.66), Color(0.66, 0.44, 0.18), Color(0.58, 0.8, 0.3)],
+	"berserker_carniceiro": [Color(0.74, 0.78, 0.62), Color(0.62, 0.4, 0.18), Color(0.52, 0.74, 0.3)],
+	"berserker_executor": [Color(0.78, 0.82, 0.66), Color(0.66, 0.46, 0.2), Color(0.55, 0.78, 0.32)],
+	"berserker_punhos": [Color(0.76, 0.8, 0.64), Color(0.7, 0.5, 0.22), Color(0.58, 0.8, 0.34)],
+	"bishop_sacerdote": [Color(0.84, 0.87, 0.74), Color(0.76, 0.58, 0.3), Color(0.62, 0.84, 0.42)],
+	"bishop_inquisidor": [Color(0.8, 0.84, 0.7), Color(0.72, 0.52, 0.24), Color(0.6, 0.82, 0.38)],
+	"bishop_batalha": [Color(0.8, 0.83, 0.68), Color(0.7, 0.5, 0.22), Color(0.56, 0.8, 0.34)],
+	"druid_guardiao_verde": [Color(0.74, 0.8, 0.6), Color(0.62, 0.42, 0.18), Color(0.5, 0.76, 0.3)],
+	"druid_fera": [Color(0.76, 0.8, 0.62), Color(0.68, 0.46, 0.2), Color(0.54, 0.78, 0.32)],
+	"druid_xama": [Color(0.8, 0.84, 0.68), Color(0.72, 0.52, 0.26), Color(0.6, 0.82, 0.38)],
+	"ranger_cacador": [Color(0.78, 0.82, 0.64), Color(0.7, 0.5, 0.22), Color(0.56, 0.8, 0.34)],
+	"ranger_atirador": [Color(0.76, 0.8, 0.64), Color(0.66, 0.44, 0.2), Color(0.54, 0.78, 0.32)],
+	"ranger_lanceiro": [Color(0.78, 0.81, 0.64), Color(0.7, 0.48, 0.2), Color(0.56, 0.78, 0.3)],
+	"assassin_laminas": [Color(0.72, 0.77, 0.6), Color(0.62, 0.42, 0.18), Color(0.5, 0.76, 0.28)],
+	"assassin_duelista": [Color(0.78, 0.82, 0.66), Color(0.7, 0.5, 0.22), Color(0.56, 0.8, 0.34)],
+	"assassin_corsario": [Color(0.76, 0.8, 0.64), Color(0.68, 0.46, 0.2), Color(0.54, 0.78, 0.32)],
+	"elementalist_fogo": [Color(0.8, 0.83, 0.66), Color(0.76, 0.52, 0.2), Color(0.6, 0.8, 0.32)],
+	"elementalist_gelo": [Color(0.82, 0.86, 0.72), Color(0.72, 0.54, 0.28), Color(0.6, 0.84, 0.42)],
+	"elementalist_raio": [Color(0.8, 0.84, 0.68), Color(0.74, 0.54, 0.24), Color(0.62, 0.84, 0.36)],
+	"necromancer_invocador": [Color(0.74, 0.78, 0.62), Color(0.64, 0.44, 0.2), Color(0.52, 0.76, 0.3)],
+	"necromancer_ceifador": [Color(0.72, 0.76, 0.6), Color(0.62, 0.4, 0.18), Color(0.5, 0.74, 0.28)],
+	"necromancer_pestilento": [Color(0.74, 0.79, 0.6), Color(0.64, 0.44, 0.2), Color(0.54, 0.78, 0.3)],
+}
 const LEG50_GAIN_MAX := 0.12
 const LEG50_CHARGE_BONUS := 1                 # luvas de Cargas com o nó da teia já comprado: +1 carga...
 const LEG50_CHARGE_CAP := 4                   # ... até isto (sem o nó: SKILL_CHARGE_MAX)
@@ -1624,6 +1677,8 @@ const KHARZUN_JEWEL_GOLD := 1500              # ouro da receita (tier 40 cobra 7
 ## Joias e capas 50 de Lumeria (Ato III §8, WP11): receita com troféu de chefe do Excesso (RecipesCatalog.lumeria_recipes).
 const LUMERIA_JEWEL_LEVEL := 50
 const LUMERIA_JEWEL_MULT := 1.1               # sobre a peça comum do mesmo nível (como o k45): o troféu pesa
+## Joias e capas 55 "da Semeadura" (Ato IV §8.2; as peças e receitas são do WP11): sobre a comum do mesmo nível. Faixa 1,0-1,2.
+const SEMEADURA_JEWEL_MULT := 1.1
 const LUMERIA_JEWEL_GOLD := 2400              # ouro da receita (tier 48 cobra 980, k45 1500)
 const LUMERIA_JEWEL_RIBBON := 10              # Fitas do Festim por receita
 const LUMERIA_JEWEL_PORCELAIN := 6            # Porcelanas Chorosas por receita
@@ -1653,6 +1708,9 @@ const SET_5PC_CDR_PER_TIER := 2.0
 ## classe (A+B, B+C, C+A) em cada nível abaixo; o índice do tier segue LEGENDARY_LEVELS (35 = 6, 40 = 7, 45 = 8: legend_tier).
 ## Nível acima do MAX_LEVEL fica nos dados mas não cai nem aparece na Relicária (ItemSystem.relic_levels).
 const HYBRID_LEVELS := [35, 40, 45]          # Ato III D6: híbridos e Ápice NÃO vão ao 50 (parte 2 decide)
+## Ato IV §8.3: híbridos voltam no 55 (o mesmo laço, numeral "IV"), Ápice não. Lista à parte para o Ápice e as tabelas do
+## Ato II (cor por nível de ACT2_SET_LEVELS) não mudarem.
+const HYBRID_LATE_LEVELS := [55]
 ## Níveis com a malha do Ato II (GearCatalog.ACT2_VISUALS: "colors"/"accents"/"glows" na ordem desta lista) e com acessórios
 ## lendários (Manto/Medalhão/Anel/Sinete). 50 = Ato III parte 1 (D6: só conjunto da build e acessórios, sem híbrido/Ápice).
 const ACT2_SET_LEVELS := [35, 40, 45, 50]
@@ -2470,7 +2528,7 @@ const CARD_CHANCE_BOSS := 1.0 / 12.0       # núcleo de chefe
 const CARD_CHANCE_ECHO := 1.0 / 24.0       # Eco de chefe: a carta do chefe original
 const CARD_ELITE_MULT := 10.0              # Rei (elite_of) da base
 const CARD_CORE_MAX := 2                   # núcleos encaixados ao mesmo tempo (D8)
-const CARD_TIER_LEVELS := [10, 20, 30, 37] # nível do monstro <= 10 = T1, <= 20 = T2, <= 30 = T3, <= 37 = T4 (Ato II), acima = T5
+const CARD_TIER_LEVELS := [10, 20, 30, 37, 49] # nível do monstro <= 10 = T1, <= 20 = T2, <= 30 = T3, <= 37 = T4 (Ato II), <= 49 = T5, acima = T6 (Ato IV §3.3)
 const CARD_ELITE_ROLE_MULT := 10.0         # núcleo de monstro elite (MonsterDef.stat_role "elite", Ato II; usuário 2026-11-27: x10, medir em grupo antes de subir)
 const CARD_FAMILY_DEF_CAP := 25.0          # teto do -% de dano recebido de uma família
 const CARD_POISON_ATK_PCT := 15.0          # proc_poison: dps = % do maior entre ATK/MATK
@@ -2482,26 +2540,26 @@ const CARD_PRICE_COMMON := 30              # preço da carta (o mercador paga a 
 const CARD_PRICE_CORE := 120
 const CARD_LOOT_TIME := 120.0              # s que o baú da carta fica no chão
 const CARD_LOCK_TIME := 110.0              # s presa ao dono (regra do lendário)
-## Efeito comum -> [T1, T2, T3, T4, T5] (T4/T5 = Ato II, cartas-ato2.md: T3 + k×passo, k = 1 ou 0,5 nos efeitos com teto/controle;
+## Efeito comum -> [T1, T2, T3, T4, T5, T6] (T6 = Ato IV: T5 + passo do T4->T5; T4/T5 = Ato II, cartas-ato2.md: T3 + k×passo, k = 1 ou 0,5 nos efeitos com teto/controle;
 ## ranged_def/regen_cut T1-T3 só completam a tabela)
 const CARD_COMMON := {
-	"family_dmg": [6.0, 8.0, 10.0, 12.0, 14.0], "family_def": [5.0, 7.0, 9.0, 10.0, 11.0], "ranged_def": [5.0, 7.0, 9.0, 10.0, 11.0], "proc_poison": [6.0, 8.0, 10.0, 12.0, 14.0],
-	"proc_slow": [8.0, 10.0, 12.0, 14.0, 16.0], "regen_cut": [1.0, 1.5, 2.0, 2.5, 3.0], "crit": [1.0, 1.5, 2.0, 2.5, 3.0], "thorns": [4.0, 6.0, 8.0, 10.0, 12.0],
-	"block": [2.0, 3.0, 4.0, 4.5, 5.0], "cc_resist_pct": [8.0, 10.0, 12.0, 13.0, 14.0], "mp_regen_combat": [0.2, 0.3, 0.4, 0.5, 0.6], "xp_pct": [3.0, 4.0, 5.0, 6.0, 7.0],
-	"hp_pct": [2.0, 3.0, 4.0, 5.0, 6.0], "def_pct": [3.0, 4.0, 5.0, 6.0, 7.0], "heal_taken_pct": [4.0, 5.0, 6.0, 7.0, 8.0], "speed_pct": [3.0, 4.0, 5.0, 5.5, 6.0],
-	"dash_pct": [8.0, 10.0, 12.0, 14.0, 16.0], "evasion": [1.0, 1.5, 2.0, 2.25, 2.5], "gold_pct": [6.0, 8.0, 10.0, 12.0, 14.0], "mp_on_kill": [2.0, 3.0, 4.0, 5.0, 6.0],
-	"lifesteal": [0.5, 0.75, 1.0, 1.25, 1.5]}
-## Efeito de núcleo -> [T1, T2, T3, T4, T5] (mesma regra; storm_pct e leader_dmg entram no Ato II)
+	"family_dmg": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0], "family_def": [5.0, 7.0, 9.0, 10.0, 11.0, 12.0], "ranged_def": [5.0, 7.0, 9.0, 10.0, 11.0, 12.0], "proc_poison": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0],
+	"proc_slow": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0], "regen_cut": [1.0, 1.5, 2.0, 2.5, 3.0, 3.5], "crit": [1.0, 1.5, 2.0, 2.5, 3.0, 3.5], "thorns": [4.0, 6.0, 8.0, 10.0, 12.0, 14.0],
+	"block": [2.0, 3.0, 4.0, 4.5, 5.0, 5.5], "cc_resist_pct": [8.0, 10.0, 12.0, 13.0, 14.0, 15.0], "mp_regen_combat": [0.2, 0.3, 0.4, 0.5, 0.6, 0.7], "xp_pct": [3.0, 4.0, 5.0, 6.0, 7.0, 8.0],
+	"hp_pct": [2.0, 3.0, 4.0, 5.0, 6.0, 7.0], "def_pct": [3.0, 4.0, 5.0, 6.0, 7.0, 8.0], "heal_taken_pct": [4.0, 5.0, 6.0, 7.0, 8.0, 9.0], "speed_pct": [3.0, 4.0, 5.0, 5.5, 6.0, 6.5],
+	"dash_pct": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0], "evasion": [1.0, 1.5, 2.0, 2.25, 2.5, 2.75], "gold_pct": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0], "mp_on_kill": [2.0, 3.0, 4.0, 5.0, 6.0, 7.0],
+	"lifesteal": [0.5, 0.75, 1.0, 1.25, 1.5, 1.75]}
+## Efeito de núcleo -> [T1, T2, T3, T4, T5, T6] (mesma regra; storm_pct e leader_dmg entram no Ato II)
 const CARD_CORE := {
-	"dr_pct": [6.0, 8.0, 10.0, 11.0, 12.0], "kill_heal": [2.0, 3.0, 4.0, 5.0, 6.0], "proc_stun": [3.0, 4.0, 5.0, 5.5, 6.0], "hp_pct": [5.0, 7.0, 9.0, 11.0, 13.0],
-	"def_pct": [8.0, 10.0, 12.0, 14.0, 16.0], "atk_pct": [4.0, 5.0, 6.0, 7.0, 8.0], "matk_pct": [4.0, 5.0, 6.0, 7.0, 8.0], "lifesteal": [2.0, 3.0, 4.0, 5.0, 6.0],
-	"cdr": [4.0, 6.0, 8.0, 9.0, 10.0], "crit": [3.0, 4.0, 5.0, 6.0, 7.0], "crit_dmg_pct": [10.0, 15.0, 20.0, 25.0, 30.0], "aspd_pct": [5.0, 7.0, 9.0, 11.0, 13.0],
-	"dot_pct": [8.0, 12.0, 16.0, 20.0, 24.0], "low_dr": [10.0, 15.0, 20.0, 22.5, 25.0], "low_leech": [4.0, 5.0, 6.0, 7.0, 8.0], "cc_resist_pct": [20.0, 25.0, 30.0, 32.5, 35.0],
-	"heal_pct": [5.0, 7.0, 9.0, 11.0, 13.0], "heal_taken_pct": [8.0, 10.0, 12.0, 14.0, 16.0], "buff_pct": [10.0, 15.0, 20.0, 25.0, 30.0], "summon_time_pct": [10.0, 15.0, 20.0, 25.0, 30.0],
-	"pet_pct": [8.0, 12.0, 16.0, 20.0, 24.0], "mp_cost_pct": [6.0, 9.0, 12.0, 13.5, 15.0], "mp_regen_combat": [0.6, 0.8, 1.0, 1.2, 1.4], "frost_pct": [6.0, 8.0, 10.0, 12.0, 14.0],
-	"fire_pct": [6.0, 8.0, 10.0, 12.0, 14.0], "storm_pct": [6.0, 8.0, 10.0, 12.0, 14.0], "thorns": [10.0, 15.0, 20.0, 25.0, 30.0], "block": [4.0, 6.0, 8.0, 9.0, 10.0],
-	"speed_pct": [6.0, 8.0, 10.0, 11.0, 12.0], "evasion": [3.0, 4.0, 5.0, 5.5, 6.0], "threat_pct": [15.0, 20.0, 25.0, 30.0, 35.0], "backstab": [8.0, 10.0, 12.0, 14.0, 16.0],
-	"gold_pct": [15.0, 20.0, 25.0, 30.0, 35.0], "leader_dmg": [8.0, 10.0, 12.0, 14.0, 16.0]}
+	"dr_pct": [6.0, 8.0, 10.0, 11.0, 12.0, 13.0], "kill_heal": [2.0, 3.0, 4.0, 5.0, 6.0, 7.0], "proc_stun": [3.0, 4.0, 5.0, 5.5, 6.0, 6.5], "hp_pct": [5.0, 7.0, 9.0, 11.0, 13.0, 15.0],
+	"def_pct": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0], "atk_pct": [4.0, 5.0, 6.0, 7.0, 8.0, 9.0], "matk_pct": [4.0, 5.0, 6.0, 7.0, 8.0, 9.0], "lifesteal": [2.0, 3.0, 4.0, 5.0, 6.0, 7.0],
+	"cdr": [4.0, 6.0, 8.0, 9.0, 10.0, 11.0], "crit": [3.0, 4.0, 5.0, 6.0, 7.0, 8.0], "crit_dmg_pct": [10.0, 15.0, 20.0, 25.0, 30.0, 35.0], "aspd_pct": [5.0, 7.0, 9.0, 11.0, 13.0, 15.0],
+	"dot_pct": [8.0, 12.0, 16.0, 20.0, 24.0, 28.0], "low_dr": [10.0, 15.0, 20.0, 22.5, 25.0, 27.5], "low_leech": [4.0, 5.0, 6.0, 7.0, 8.0, 9.0], "cc_resist_pct": [20.0, 25.0, 30.0, 32.5, 35.0, 37.5],
+	"heal_pct": [5.0, 7.0, 9.0, 11.0, 13.0, 15.0], "heal_taken_pct": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0], "buff_pct": [10.0, 15.0, 20.0, 25.0, 30.0, 35.0], "summon_time_pct": [10.0, 15.0, 20.0, 25.0, 30.0, 35.0],
+	"pet_pct": [8.0, 12.0, 16.0, 20.0, 24.0, 28.0], "mp_cost_pct": [6.0, 9.0, 12.0, 13.5, 15.0, 16.5], "mp_regen_combat": [0.6, 0.8, 1.0, 1.2, 1.4, 1.6], "frost_pct": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0],
+	"fire_pct": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0], "storm_pct": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0], "thorns": [10.0, 15.0, 20.0, 25.0, 30.0, 35.0], "block": [4.0, 6.0, 8.0, 9.0, 10.0, 11.0],
+	"speed_pct": [6.0, 8.0, 10.0, 11.0, 12.0, 13.0], "evasion": [3.0, 4.0, 5.0, 5.5, 6.0, 6.5], "threat_pct": [15.0, 20.0, 25.0, 30.0, 35.0, 40.0], "backstab": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0],
+	"gold_pct": [15.0, 20.0, 25.0, 30.0, 35.0, 40.0], "leader_dmg": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0]}
 ## Combos (D7): grupo -> [bônus com 2 do grupo, bônus a mais com as 3]. Chaves de Stats.STAT_KEYS ou ganchos das cartas
 ## (family_dmg/family_def = {família: %}).
 const CARD_GROUP_BONUS := {

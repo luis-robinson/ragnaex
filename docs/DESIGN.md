@@ -670,6 +670,10 @@ sorteio próprio `<classe>_teia_ato3`: a teia do 45 não muda; a escolha de casa
 nível `WEB_RIM_KEYSTONE_LEVEL` 48); o Geral 2 (notável "Maior" + pedra menor). Casas de `WEB_RIM_MIN_K` a `WEB_RIM_GRID_K` casas do
 centro, nível `WEB_RIM_LEVEL` (46 perto, 49 longe). Pontos: 7 por nível + 1 no 50 = 348 no 50. Faixa `WEB_GAIN_LATE[50]` (ATK x1,4-1,75,
 HP x1,12-1,42, build x1,35-3,0; Elementalista x1,35-3,2). Checks `_check_web_rim`, `_check_web_strength`.
+**Orla Funda (Ato IV, níveis 51-55; GDD `ato4-enxame-50-55` §6.5)**: 2º anel por fora da Orla, mesma construção (`TreeCatalog._rim_web(..., deep=true)`,
+parâmetros em `_rim_params`, sorteio `<classe>_teia_ato4`: a teia do 50 não muda). `WEB_DEEP_RIM_CELLS` 3 por setor de build + 2 no Geral, casas de
+`WEB_DEEP_RIM_MIN_K` (9) a `WEB_DEEP_RIM_GRID_K` (13), nível `WEB_DEEP_RIM_LEVEL` (51 perto, 54 longe), notáveis `DEEP_RIM_BUILD_NAMES`,
+pedra-angular "... Profunda" (nível 53). Pontos: +1 no 55 = 384 no 55. Faixa `WEB_GAIN_LATE[55]`. Check `_check_act4_progression`.
 
 ## Lendários com visual próprio (`GearCatalog.SET_VISUALS`)
 Arte de referência em `reference/<classe>/set_N/` (frente, costas, ícones). Cada um vira um estilo do kit (`chibi_kit.SET_STYLES`,
@@ -694,6 +698,13 @@ crescem pela metade (`Balance.set_pct_tier`: 4 peças 42% no 35, 44% no 40, 46% 
 param no 45 (`Balance.HYBRID_LEVELS` = 35/40/45). A malha é a do Ato II da build numa 4ª cor da escada (`Balance.ACT2_SET_LEVELS` =
 35/40/45/50 indexa `colors`/`accents`/`glows` de `GearCatalog.ACT2_VISUALS`; 50 = "porcelana e ouro velho", marfim + ouro velho + brilho
 rosa-pó, PROVISÓRIA e igual em todas as builds até a paleta ser aprovada), epíteto "da Aurora Clara" (provisório).
+**Ato IV, 55 (GDD `ato4-enxame-50-55` §8.3, opção (a) aprovada 2026-11-27)**: conjunto da build 55 (tier 10, 11 moedas, 4 peças 50%) com a
+malha do 50 (kit extra `_a3`, `ACT3_VISUALS`) na cor "quitina e âmbar" de `Balance.ACT4_COLORS` (`GearCatalog.act4_of`; sem entrada cai no
+visual do 50/Ato II), epíteto "da Colheita Guardada", efeitos de peça do 50 (`LEG50`) também no 55; híbridos voltam no 55
+(`Balance.HYBRID_LATE_LEVELS`, numeral IV, malha do 50 da 1ª build na cor da 2ª), Ápice não; acessórios lendários em `Balance.LEG_ACC_LEVELS`
+(35..55, passo constante). Tier comum 54 "de Quitina-Ferro" (cai de monstro 52+, folga `LEGENDARY_LEVEL_SLACK`); materiais Quitina Viva e
+Glândula de Sinapse (joias/capas 54 e ranks da faixa); cartas T6 acima do 49. Teto `MAX_LEVEL` 55 (F1: 50→51 = 182 080 ... 54→55 = 204 400
+exigidos). Começo rápido 50 (`StartCatalog.PRESETS[50]`, Lumeria até o Forte Semeadura entrar).
 **35/40/45: mais dois tipos coexistem com o da build** (138 conjuntos): **híbridos** (só P3 Templário+Guardião, Bi3 Batalha+Sacerdote e os
 3 pares do Elementalista e do Necromante; 5 peças = Fusão) e **Ápices** (`design/gdd/apice-sets.md`; 14 builds: as 3 do Berserker, Ranger,
 Druida e Assassino, mais Cruzado e Iluminado). Ápice = armadura/atributos da build, as armas da build como peças alternativas (efeito

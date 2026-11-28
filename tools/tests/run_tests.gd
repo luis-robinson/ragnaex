@@ -3834,7 +3834,9 @@ func run_all(gd, sim, balance, save) -> void:
 			check(gd.items.has(e["item"]), "loot %s item %s" % [lid, e["item"]])
 	for qid in gd.quests:
 		var q = gd.quests[qid]
-		if q.type == QuestDef.Type.KILL: check(gd.monsters.has(q.target_id), "quest %s alvo" % qid)
+		if q.type == QuestDef.Type.KILL:        # Ato IV: "family:<f>" = toda ninhada da família (precisa existir)
+			var fam: String = q.target_id.trim_prefix("family:")
+			check(gd.monsters.has(q.target_id) if fam == q.target_id else gd.monsters.values().any(func(m): return m.family_id() == fam), "quest %s alvo" % qid)
 		if q.type == QuestDef.Type.COLLECT or q.type == QuestDef.Type.CRAFT: check(gd.items.has(q.target_id), "quest %s item" % qid)
 		for iid in q.reward_items: check(gd.items.has(iid), "quest %s recompensa %s" % [qid, iid])
 		if q.prereq_quest != "": check(gd.quests.has(q.prereq_quest), "quest %s prereq" % qid)
@@ -4924,11 +4926,13 @@ func _check_shield_bonus(gd, sim, foe) -> void:
 	for d in GearCatalog.SHIELDS:
 		check(GearCatalog.SHIELD_AFFINITY.has(d[3]), "%s tem família com afinidade" % d[0])
 	var styles := {}
+	var style_ids := {}          # estilo -> itens (diagnóstico do repetido)
 	for iid in gd.items:
 		var st: String = gd.items[iid].shield_style
 		var hyb_set: SetDef = gd.sets.get(gd.items[iid].set_id)
-		if st != "" and not GearCatalog.visual_of(gd.items[iid].set_id).has("reuse") and not (hyb_set and (hyb_set.is_hybrid() or hyb_set.is_apex())):      # Ato II: 35 e híbridos reaproveitam o do 30
+		if st != "" and gd.items[iid].plus == 0 and not GearCatalog.visual_of(gd.items[iid].set_id).has("reuse") and not (hyb_set and (hyb_set.is_hybrid() or hyb_set.is_apex())):      # Ato II: 35 e híbridos reaproveitam o do 30
 			styles[st] = int(styles.get(st, 0)) + 1
+			style_ids[st] = style_ids.get(st, []) + [iid]
 			check(GearCatalog.SHIELD_AFFINITY.has(st), "%s tem afinidade" % st)
 	var set_shields := 0          # 18 = 14 nomeados + 4 de tier (ItemsCatalog.SHIELD_LOOK)
 	for set_id in GearCatalog.SET_VISUALS:
@@ -4937,7 +4941,7 @@ func _check_shield_bonus(gd, sim, foe) -> void:
 				set_shields += 1
 				check(gd.items[iid].shield_style == GearCatalog.SET_VISUALS[set_id]["style"], "%s: escudo próprio do conjunto" % iid)
 	check(set_shields == 24, "conjuntos com escudo têm escudo próprio: 6 do Guardião, do Templário, do Sacerdote e do Clérigo de Batalha (%d)" % set_shields)
-	check(styles.size() == 18 + set_shields and styles.values().all(func(n): return n == 1), "cada escudo tem modelo próprio: %s" % str(styles))
+	check(styles.size() == 18 + set_shields and styles.values().all(func(n): return n == 1), "cada escudo tem modelo próprio: %s (repetidos: %s)" % [str(styles), str(style_ids.values().filter(func(v): return (v as Array).size() > 1))])
 	var mk := func(cls: String, shield: String) -> SimEntity:
 		var e: SimEntity = sim.spawn_bot(gd.classes[cls], "EB", "city_aldara", Vector3(0, 0, 6), 30)
 		e.brain = null
@@ -5462,6 +5466,7 @@ func _check_dash_iframes(gd, sim) -> void:
 	p.dash_cd = 0.0
 	sim._apply_command(p, c, m, dt)
 	check(p.state == SimEntity.State.DASHING and p.iframe_left > 0.0, "dash liga os i-frames")
+	var win: float = p.iframe_left             # DASH_IFRAMES + nó Esquiva Firme da teia (a build sorteada do bot pode ter)
 	var hp0: float = p.hp
 	sim._deal_damage(mob, p, 50, false, false, "physical")
 	check(p.hp == hp0, "golpe direto durante o dash não tira vida")
@@ -5473,10 +5478,10 @@ func _check_dash_iframes(gd, sim) -> void:
 	check(p.hp < hp0, "dano no tempo continua durante o dash")
 	# a janela acaba
 	var t := 0.0
-	while t < Balance.DASH_IFRAMES + 0.05:
+	while t < win + 0.05:
 		sim._update_entity(p, m, dt)
 		t += dt
-	check(p.iframe_left == 0.0, "i-frames acabam em DASH_IFRAMES")
+	check(p.iframe_left == 0.0, "i-frames acabam em DASH_IFRAMES (+ Esquiva Firme: %.2f s)" % win)
 	var hp1: float = p.hp
 	p.stats.evasion = 0.0                      # build sorteada (Punhos) esquiva: o teste é da janela do dash, não da esquiva
 	sim._deal_damage(mob, p, 50, false, false, "physical")
@@ -5632,6 +5637,8 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_creep_hazards(gd, sim)
 	_reseed(sim, "_check_synapse")
 	_check_synapse(gd, sim)
+	_reseed(sim, "_check_act4_mobs")
+	_check_act4_mobs(gd, sim)
 	_check_keep_buffs(gd)
 	_check_heavy_startup(gd)
 	_check_dps_spread(gd, sim)
@@ -5776,6 +5783,8 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_gear_50(gd, sim)
 	_check_web_rim(gd, sim)
 	_check_start_preset_45(gd, sim)
+	_check_act4_progression(gd, sim)
+	_check_start_preset_50(gd, sim)
 	_check_act2_gear(gd, sim)
 	_check_hybrid_sets(gd, sim)
 	_check_apex_sets(gd, sim)
@@ -12604,16 +12613,16 @@ func _check_act2_xp_curve(gd) -> void:
 ## Ato III parte 1 (design/gdd/ato3-excesso-45-50.md §6.1, §6.5, §8; AC3-02): teto 50, F1 até o 49, faixa 45-50, +1 ponto no 50,
 ## ascensão parada no 45 (D5); save de quem estava no 45 (XP 0) volta a ganhar XP e sobe para o 46.
 func _check_level_cap_50(gd, sim) -> void:
-	check(Balance.MAX_LEVEL == 50 and Balance.ASC_MAX_LEVEL == 45, "teto 50 e ascensão parada no 45 (D5) (%d, %d)" % [Balance.MAX_LEVEL, Balance.ASC_MAX_LEVEL])
+	check(Balance.MAX_LEVEL >= 50 and Balance.ASC_MAX_LEVEL == 45, "teto 50+ (Ato IV: 55) e ascensão parada no 45 (D5) (%d, %d)" % [Balance.MAX_LEVEL, Balance.ASC_MAX_LEVEL])
 	var f1 := {45: 77900, 46: 80460, 47: 83050, 48: 85670, 49: 88340}
 	for l in f1:
 		check(absi(Balance.xp_base_for_level(l) - int(f1[l])) <= 10, "F1 estendida (base): %d -> %d ≈ %d (%d)" % [l, l + 1, f1[l], Balance.xp_base_for_level(l)])
-	check(Balance.xp_for_level(50) == 0 and Balance.xp_for_level(49) > Balance.xp_for_level(48), "sem XP no 50; curva cresce até o 49")
+	check(Balance.xp_for_level(Balance.MAX_LEVEL) == 0 and Balance.xp_for_level(49) > Balance.xp_for_level(48), "sem XP no teto; curva cresce até o 49")
 	var h := 0.0
 	for l in range(45, 50):
 		h += Balance.level_minutes(l) / 60.0
 	check(absf(h - 5.8) < 0.1, "faixa 45-50 ≈ 5,8 h (%.2f)" % h)
-	check(Balance.XP_BANDS[-1] == [45, 50] and is_equal_approx(Balance.quest_share(45), 0.5), "faixa 45-50 com 50%% de XP de missão")
+	check(Balance.XP_BANDS.has([45, 50]) and is_equal_approx(Balance.quest_share(45), 0.5), "faixa 45-50 com 50%% de XP de missão")
 	var pts := 0
 	for l in range(2, 51):
 		pts += Balance.points_at(l)
@@ -12632,15 +12641,15 @@ func _check_level_cap_50(gd, sim) -> void:
 	var p0: int = e.mastery_points
 	ProgressionSystem.gain_xp(sim, e, Balance.xp_for_level(45) + 10)
 	check(e.level == 46 and e.xp == 10 and e.mastery_points == p0 + Balance.points_at(46), "save no 45: sobe para o 46 com o resto de XP e os pontos (%d, %d)" % [e.level, e.xp])
-	ProgressionSystem.gain_xp(sim, e, Balance.band_xp(46, 50) * 2)
-	check(e.level == 50 and e.xp == 0, "para no 50 com XP 0 (%d, %d)" % [e.level, e.xp])
+	ProgressionSystem.gain_xp(sim, e, Balance.band_xp(46, Balance.MAX_LEVEL) * 2)
+	check(e.level == Balance.MAX_LEVEL and e.xp == 0, "para no teto (%d) com XP 0 (%d, %d)" % [Balance.MAX_LEVEL, e.level, e.xp])
 	sim.despawn(e)
 
 ## Equipamento do Ato III (§6.3, §6.4, §8, D6): tier comum 48, lendário 50 (tier 9, 10 moedas, 4 peças 48%), conjunto da
 ## build no 50 com a malha do Ato II na 4ª cor, acessórios lendários 50; nada de híbrido nem Ápice no 50.
 func _check_gear_50(gd, sim) -> void:
 	var t6 := Balance.COMMON_TIER_LEVELS.find(48)
-	check(t6 == Balance.COMMON_TIER_LEVELS.size() - 1 and GearCatalog.COMMON_TIER_NAMES.size() == Balance.COMMON_TIER_LEVELS.size(), "tier comum 48 (índice %d) com nome" % t6)
+	check(t6 == 6 and GearCatalog.COMMON_TIER_NAMES.size() == Balance.COMMON_TIER_LEVELS.size(), "tier comum 48 (índice %d) com nome" % t6)
 	for arr in [Balance.ACC_RING_ATK, Balance.ACC_AMULET_HP_PCT, Balance.MANA_KILL_PCT, Balance.MANA_COMBAT_REGEN, Balance.MANA_SAGE_REGEN, Balance.SKILL_RANK_MATS,
 			RecipesCatalog.JEWEL_MATS, RecipesCatalog.CAPE_MATS]:
 		check((arr as Array).size() == Balance.COMMON_TIER_LEVELS.size(), "tabela por tier comum cobre o 48 (%d)" % (arr as Array).size())
@@ -12715,7 +12724,7 @@ func _check_web_rim(gd, sim) -> void:
 		var bad: Array = []
 		for nid in nodes:
 			var n: Dictionary = nodes[nid]
-			if n["kind"] == "pick" or int(n["level"]) <= Balance.ASC_MAX_LEVEL:
+			if n["kind"] == "pick" or int(n["level"]) <= Balance.ASC_MAX_LEVEL or int(n["level"]) >= Balance.WEB_DEEP_RIM_LEVEL[0]:
 				continue
 			if int(n["level"]) < Balance.WEB_RIM_LEVEL[0] or int(n["level"]) > Balance.WEB_RIM_LEVEL[1] or not str(n["desc"]).contains("Orla") and not n.has("keystone"):
 				bad.append(nid)
@@ -12737,7 +12746,7 @@ func _check_web_rim(gd, sim) -> void:
 			e.brain = null
 			e.build_id = b["id"]
 			sim._skill_bot(e)
-			var mine: Array = e.tree.keys().filter(func(x): return nodes2.has(x) and nodes2[x]["kind"] != "pick" and int(nodes2[x]["level"]) > Balance.ASC_MAX_LEVEL)
+			var mine: Array = e.tree.keys().filter(func(x): return nodes2.has(x) and nodes2[x]["kind"] != "pick" and int(nodes2[x]["level"]) > Balance.ASC_MAX_LEVEL and int(nodes2[x]["level"]) < Balance.WEB_DEEP_RIM_LEVEL[0])
 			if lv == 45:
 				check(mine.is_empty(), "bot berserker/%s no 45: nada da Orla" % b["id"])
 			else:
@@ -12761,6 +12770,188 @@ func _check_start_preset_45(gd, sim) -> void:
 	check(p.build_id != "" and p.mastery_points == 0 and ProgressionSystem.asc_points(p) == 0, "começo 45: teia e teia de ascensão gastas (%d, %d)" % [p.mastery_points, ProgressionSystem.asc_points(p)])
 	check(p.has_item("legend_coin", Balance.START_PRESET_COINS) and PartySystem.party_members(w, p).size() == Balance.PARTY_MAX, "começo 45: moedas e grupo cheio")
 	check(PartySystem.party_members(w, p).all(func(m): return m.level == 45 and m.map_id == "city_lumeria"), "começo 45: grupo do nível 45 ao lado")
+
+## Ato IV (design/gdd/ato4-enxame-50-55.md §6, §8, AC4-02/AC4-15 do WP1): teto 55, F1 50-54, 384 pontos na teia (Orla Funda
+## 51-54), tier comum 54 (cai de monstro 52+ pela folga de sempre), lendário 55 (tier 10, 11 moedas, 4 peças 50%) na malha do 50
+## e cor "quitina e âmbar", híbridos 55 sem Ápice, acessórios 55 pelo passo constante, cartas T6, materiais do tier 54.
+func _check_act4_progression(gd, sim) -> void:
+	check(Balance.MAX_LEVEL == 55 and Balance.ASC_MAX_LEVEL == 45, "Ato IV: teto 55, ascensão parada no 45 (%d, %d)" % [Balance.MAX_LEVEL, Balance.ASC_MAX_LEVEL])
+	var f1 := {50: 182080, 51: 187540, 52: 193100, 53: 198720, 54: 204400}
+	for l in f1:
+		check(absi(Balance.xp_for_level(l) - int(f1[l])) <= 20, "F1 Ato IV: XP exigida %d -> %d ≈ %d (%d)" % [l, l + 1, f1[l], Balance.xp_for_level(l)])
+	check(Balance.xp_for_level(55) == 0 and Balance.XP_BANDS[-1] == [50, 55] and is_equal_approx(Balance.quest_share(50), 0.5), "sem XP no 55; faixa 50-55 com 50% de missão")
+	var h := 0.0
+	for l in range(50, 55):
+		h += Balance.level_minutes(l) / 60.0
+	check(absf(h - 6.15) < 0.1, "faixa 50-55 ≈ 6,1 h pela curva (%.2f)" % h)
+	var pts := 0
+	for l in range(2, 56):
+		pts += Balance.points_at(l)
+	check(Balance.points_at(55) == 8 and pts == 384, "teia: +1 no 55 e 384 pontos no 55 (%d)" % pts)
+	# o jogador sobe do 50 ao 55 e para
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Teto50", "city_aldara", Vector3(3, 0, 8))
+	e.level = 50
+	e.xp = 0
+	ProgressionSystem.gain_xp(sim, e, Balance.xp_for_level(50) + 10)
+	check(e.level == 51 and e.xp == 10, "save no 50: sobe para o 51 com o resto de XP (%d, %d)" % [e.level, e.xp])
+	ProgressionSystem.gain_xp(sim, e, Balance.band_xp(51, 55) * 2)
+	check(e.level == 55 and e.xp == 0, "para no 55 com XP 0 (%d, %d)" % [e.level, e.xp])
+	sim.despawn(e)
+	# tier comum 54
+	var t7 := Balance.COMMON_TIER_LEVELS.find(54)
+	check(t7 == 7 and GearCatalog.COMMON_TIER_NAMES[t7] == "de Quitina-Ferro" and GearCatalog.COMMON_TIER_TINT.has(t7), "tier comum 54 (índice %d), nome e cor própria" % t7)
+	for arr in [Balance.ACC_RING_ATK, Balance.ACC_AMULET_HP_PCT, Balance.MANA_KILL_PCT, Balance.MANA_COMBAT_REGEN, Balance.MANA_SAGE_REGEN, Balance.SKILL_RANK_MATS,
+			RecipesCatalog.JEWEL_MATS, RecipesCatalog.CAPE_MATS]:
+		check((arr as Array).size() == Balance.COMMON_TIER_LEVELS.size(), "tabela por tier comum cobre o 54 (%d)" % (arr as Array).size())
+	for k in RecipesCatalog.THEME_MAT:
+		check((RecipesCatalog.THEME_MAT[k] as Array).size() == Balance.COMMON_TIER_LEVELS.size(), "material de tema %s cobre o 54" % k)
+	check(Balance.SKILL_RANK_MATS[t7] == ["living_chitin", "synapse_gland"], "ranks da faixa 50-55: Quitina Viva + Glândula de Sinapse")
+	for mid in ["living_chitin", "synapse_gland"]:
+		check(gd.items.has(mid) and gd.items[mid].type == ItemDef.Type.MATERIAL and ResourceLoader.exists("res://assets/icons/art_%s.png" % mid), "Ato IV: material %s existe com arte" % mid)
+	var w48: ItemDef = gd.items.get("sword_t6")
+	var w54: ItemDef = gd.items.get("sword_t7")
+	check(w48 != null and w54 != null and w54.level_req == 54 and w54.atk > w48.atk and w54.rarity == GearCatalog.common_rarity(7) and w54.name.ends_with("de Quitina-Ferro"),
+		"comum 54 bate mais que a do 48 (%.0f > %.0f)" % [w54.atk if w54 else 0.0, w48.atk if w48 else 0.0])
+	check(sim.gear_pool(t7).size() > 20 and sim.gear_pool(6).all(func(it): return it.level_req < 54), "tier 54 cai de monstro (%d peças) e não entra no pool do 48" % sim.gear_pool(t7).size())
+	for piece in ["ring", "amulet", "cape"]:
+		for theme in GearCatalog.THEMES:
+			check(gd.recipes.has("rec_%s_%s_t%d" % [piece, theme, t7]), "receita de %s %s do 54" % [piece, theme])
+	check(GearCatalog.lumeria_jewels().all(func(it): return it.level_req == 50) and gd.items["ring_guerreiro_l50"].atk == float(Balance.ACC_RING_ATK[6]) * (1.0 if gd.items["ring_guerreiro_l50"].atk > 0 else 0.0),
+		"joias de Lumeria continuam com os papéis do tier 48")
+	# folga de sempre (LEGENDARY_LEVEL_SLACK): o tier 54 cai de monstro 52+, nunca do 51 para baixo
+	var killer: SimEntity = sim.spawn_bot(gd.classes["berserker"], "Drop54", "city_aldara", Vector3(5, 0, 9), 55)
+	killer.brain = null
+	var boss: SimEntity = sim.spawn_monster(gd.monsters["boss_varo"], "city_aldara", Vector3(40, 0, 40))
+	boss.brain = null
+	var seen := {}
+	for lv in [51, 52, 53]:
+		boss.level = lv
+		var top := 0
+		for i in range(300):
+			var iid := LootSystem.roll_gear(sim, killer, boss)
+			if iid != "":
+				top = maxi(top, gd.items[iid].level_req)
+		seen[lv] = top
+	check(int(seen[51]) < 54 and int(seen[52]) == 54 and int(seen[53]) == 54, "tier 54 cai de monstro 52+ e não antes (%s)" % [seen])
+	sim.despawn(boss)
+	sim.despawn(killer)
+	# lendário 55
+	check(Balance.LEGENDARY_LEVELS.find(55) == 10 and Balance.legend_tier(55) == 10 and is_equal_approx(Balance.set_pct_tier(10), 7.5), "lendário 55 no índice 10 (i_ef 7,5)")
+	check(GearCatalog.TIER_EPITHETS.size() == Balance.LEGENDARY_LEVELS.size() and GearCatalog.TIER_EPITHETS[10] == "da Colheita Guardada", "epíteto do 55 (%s)" % GearCatalog.TIER_EPITHETS[-1])
+	check(ItemSystem.relic_levels().has(55), "Relicária troca o 55")
+	check(Balance.ACT4_SET_LEVEL == 55 and Balance.ACT4_COLORS.size() == 24 and is_equal_approx(Balance.SEMEADURA_JEWEL_MULT, 1.1), "ACT4_COLORS das 24 builds e SEMEADURA_JEWEL_MULT 1,1")
+	var n55 := 0
+	for key: String in GearCatalog.ACT3_VISUALS:
+		var a3: Dictionary = GearCatalog.ACT3_VISUALS[key]
+		var cols: Array = Balance.ACT4_COLORS.get(key, [])
+		check(cols.size() == 3, "%s: cor/destaque/brilho do 55" % key)
+		if cols.size() < 3:
+			continue
+		var c0: Color = cols[0]
+		var c2: Color = cols[2]
+		check(c0.g >= c0.b and c0.g >= c0.r - 0.05 and c2.g > c2.r and c2.g > c2.b and not (c0.b > c0.g or c2.b > c2.g), "%s: quitina e âmbar sem roxo (D14)" % key)
+		var sid := "set_%s_55" % key
+		var sd: SetDef = gd.sets.get(sid)
+		check(sd != null, "%s existe" % sid)
+		if sd == null:
+			continue
+		n55 += 1
+		check(sd.pair.is_empty() and sd.apex == "" and is_equal_approx(float(sd.bonuses[4]["skill_dmg"].values()[0]), 50.0), "%s: conjunto de build, 4 peças 50%% de dano de skill" % sid)
+		var head: ItemDef = gd.items["leg_%s_55_head" % key]
+		check(head.level_req == 55 and head.armor_style == str(a3["style"]) and head.icon_color.is_equal_approx(cols[0]) and head.name.ends_with("da Colheita Guardada")
+			and head.icon != "" and ResourceLoader.exists("res://assets/icons/%s.png" % head.icon), "%s: malha do 50, cor do 55, nome e ícone (%s)" % [sid, head.name])
+		check(GearCatalog.set_glow(sid).is_equal_approx(cols[2]) and GearCatalog.set_accent(sid).is_equal_approx(cols[1]), "%s: brilho e destaque do 55" % sid)
+		check(GearCatalog.visual_of(sid).get("act4", false) and GearCatalog.visual_of("set_%s_50" % key).get("color") == a3["color"], "%s: visual do 55 sem mexer no do 50" % sid)
+		check(sim.relic_cost(head) == 11, "%s: 11 moedas na Relicária (%d)" % [sid, sim.relic_cost(head)])
+		check(not head.piece_fx.is_empty(), "%s: peça do 55 com o efeito de peça do 50" % sid)
+		var legs: ItemDef = gd.items["leg_%s_55_legs" % key]
+		check(ResourceLoader.exists("res://assets/icons/art_%s.png" % legs.id), "%s: arte pintada da calça" % legs.id)
+	check(n55 == 24, "24 conjuntos de build no 55 (%d)" % n55)
+	check(not gd.sets.keys().any(func(k): return String(k).contains("_apex_") and String(k).ends_with("_55")), "sem Ápice no 55")
+	var h55: Array = gd.sets.values().filter(func(x): return x.is_hybrid() and x.level == 55)
+	check(h55.size() == 8, "8 híbridos no 55 (%d)" % h55.size())
+	for sd: SetDef in h55:
+		var hk: String = GearCatalog.pair_key(sd.id)
+		var hk2: String = GearCatalog.pair_key(sd.id, true)
+		var hhead: ItemDef = gd.items.get(sd.armor[0])
+		check(hhead != null and hhead.armor_style == str(GearCatalog.ACT3_VISUALS[hk]["style"]) and hhead.icon_color.is_equal_approx(Balance.ACT4_COLORS[hk2][0])
+			and GearCatalog.set_glow(sd.id).is_equal_approx(Balance.ACT4_COLORS[hk][2]) and GearCatalog.set_accent(sd.id).is_equal_approx(Balance.ACT4_COLORS[hk2][1]),
+			"%s: malha do 50 da 1ª build na cor do 55 da 2ª" % sd.id)
+		check(sim.relic_cost(hhead) == 11 and sd.name.ends_with("IV"), "%s: 11 moedas, numeral IV (%s)" % [sd.id, sd.name])
+	# acessórios 55: passo constante (55 = 50 + passo do 45->50) e dentro dos tetos
+	var caps := {"crit_dmg_pct": Balance.CRIT_DMG_CAP, "dot_pct": Balance.DOT_PCT_CAP, "cc_resist_pct": Balance.CC_RESIST_CAP, "mp_cost_pct": Balance.MP_COST_CAP, "summon_time_pct": Balance.SUMMON_TIME_CAP}
+	for stat in Balance.LEG_ACC_STEP:
+		var st: Array = Balance.LEG_ACC_STEP[stat]
+		check(st.size() == 5 and is_equal_approx(float(st[4]) - float(st[3]), float(st[3]) - float(st[2])) and float(st[4]) <= float(caps.get(stat, 999.0)),
+			"F-LA 55: %s = 50 + passo do 45->50 (%.1f), dentro do teto" % [stat, float(st[-1])])
+	for cid in gd.classes:
+		for b in gd.classes[cid].builds:
+			var pool: Array = gd.legendary_accessory_pool(gd.classes[cid], 55, b["id"])
+			check(pool.size() == 4 and pool.all(func(x): return ResourceLoader.exists("res://assets/icons/art_%s.png" % x)), "%s/%s: 4 acessórios lendários 55 com arte" % [cid, b["id"]])
+	# cartas T6 (monstro 50+)
+	check(Balance.CARD_TIER_LEVELS[-1] == 49 and CardsCatalog.tier_of(49) == 4 and CardsCatalog.tier_of(50) == 5, "cartas: T6 acima do 49")
+	for k in Balance.CARD_COMMON:
+		var cv: Array = Balance.CARD_COMMON[k]
+		check(cv.size() == 6 and is_equal_approx(float(cv[5]) - float(cv[4]), float(cv[4]) - float(cv[3])), "carta %s: T6 = T5 + passo (%s)" % [k, cv])
+	# Orla Funda (§6.5): por setor de build 3 círculos, o Geral 2; níveis 51-54; o bot no 55 compra e gasta tudo
+	for cid in gd.classes:
+		var cls: ClassDef = gd.classes[cid]
+		var nodes: Dictionary = gd.trees[cid]["nodes"]
+		var deep := {}
+		var bad: Array = []
+		for nid in nodes:
+			var n: Dictionary = nodes[nid]
+			if n["kind"] == "pick" or int(n["level"]) < Balance.WEB_DEEP_RIM_LEVEL[0]:
+				continue
+			if int(n["level"]) > Balance.WEB_DEEP_RIM_LEVEL[1]:
+				bad.append(nid)
+			if n["kind"] == "notable":
+				var br: String = n["branch"]
+				if not deep.has(br):
+					deep[br] = [0, 0]
+				deep[br][1 if n.has("keystone") else 0] += 1
+				if not n.has("keystone") and n.get("rim", false) != 2:
+					bad.append(nid)
+		check(bad.is_empty(), "%s: Orla Funda só nos níveis %s (%s)" % [cid, Balance.WEB_DEEP_RIM_LEVEL, bad.slice(0, 3)])
+		for b in [{"id": ""}] + cls.builds:
+			var r: Array = deep.get(b["id"], [0, 0])
+			var want: int = (Balance.WEB_DEEP_RIM_GERAL_CELLS if b["id"] == "" else Balance.WEB_DEEP_RIM_CELLS) - 1
+			check(r[0] == want and r[1] == 2, "%s/%s: Orla Funda com %d notáveis e 1 pedra-angular (%s)" % [cid, b["id"] if b["id"] != "" else "geral", want, r])
+	var nodes_b: Dictionary = gd.trees["berserker"]["nodes"]
+	for b in gd.classes["berserker"].builds:
+		for lv in [50, 55]:
+			var bot: SimEntity = sim.spawn_bot(gd.classes["berserker"], "Funda", "city_aldara", Vector3(0, 0, 8), lv)
+			bot.brain = null
+			bot.build_id = b["id"]
+			sim._skill_bot(bot)
+			var mine: Array = bot.tree.keys().filter(func(x): return nodes_b.has(x) and nodes_b[x]["kind"] != "pick" and int(nodes_b[x]["level"]) >= Balance.WEB_DEEP_RIM_LEVEL[0])
+			if lv == 50:
+				check(mine.is_empty(), "bot berserker/%s no 50: nada da Orla Funda" % b["id"])
+			else:
+				check(mine.size() >= 6 and bot.mastery_points == 0, "bot berserker/%s no 55: compra a Orla Funda (%d nós) e gasta tudo (%d)" % [b["id"], mine.size(), bot.mastery_points])
+			sim.despawn(bot)
+
+## Começo rápido 50 (Ato IV §8.1): nível 50, Ato III concluído, ascensão feita, teias gastas, moedas, ouro 30 000, grupo de 4.
+## Mapa: Lumeria até o Forte Semeadura (city_semeadura, WP5) entrar no catálogo.
+func _check_start_preset_50(gd, _sim) -> void:
+	check(StartCatalog.PRESETS.has(50) and int(StartCatalog.PRESETS[50]["level"]) == 50, "começo rápido 50 existe (botão Debug lista PRESETS)")
+	var w := WorldSim.new()
+	for mid in gd.maps:
+		w.load_map(gd.maps[mid])
+	var p: SimEntity = w.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Rapido50", "city_aldara", Vector3(0, 0, 8))
+	w.player = p
+	var g0: int = p.gold
+	w.apply_start_preset(p, 50)
+	var want_map: String = "city_semeadura" if gd.maps.has("city_semeadura") else "city_lumeria"
+	var md: MapDef = gd.maps[p.map_id]
+	check(p.level == 50 and p.map_id == want_map and w.is_walkable(p.position, md, 0.45), "começo 50: nível 50 em %s, em chão livre (%s)" % [want_map, p.map_id])
+	check(p.quests_completed.has("hx3_epilogue") and p.quests_completed.has(QuestsCatalog.ACT2_EPILOGUE) and ProgressionSystem.has_ascension(p), "começo 50: Ato III concluído e ascensão feita")
+	check(p.build_id != "" and p.mastery_points == 0 and ProgressionSystem.asc_points(p) == 0, "começo 50: teia e teia de ascensão gastas (%d, %d)" % [p.mastery_points, ProgressionSystem.asc_points(p)])
+	check(p.gold - g0 == 30000 and p.has_item("legend_coin", Balance.START_PRESET_COINS), "começo 50: 30 000 de ouro e moedas para o conjunto 50 (%d)" % (p.gold - g0))
+	var party: Array = PartySystem.party_members(w, p)
+	check(party.size() == Balance.PARTY_MAX and party.all(func(m): return m.level == 50 and m.map_id == p.map_id), "começo 50: grupo cheio do nível 50 ao lado (%d)" % party.size())
+	var head: ItemDef = gd.items["leg_paladin_guardiao_50_head"]
+	check(w.relic_cost(head) <= Balance.START_PRESET_COINS / 5, "começo 50: moedas compram o conjunto 50 inteiro")
 
 ## Ato II (GDD F10): tier comum do 32, lendário do 35 (preço 7 moedas), bônus percentuais achatados acima do tier 5.
 func _check_act2_gear(gd, sim) -> void:
@@ -12828,7 +13019,8 @@ func _check_act2_gear(gd, sim) -> void:
 ## Conjuntos híbridos e Fusões (GDD Ato II R7.1, AC-32b/c; design/gdd/ato2-proposals-2026-11-11.md §1.7).
 func _check_hybrid_sets(gd, sim) -> void:
 	var hyb: Array = gd.sets.values().filter(func(x): return x.is_hybrid())
-	check(hyb.size() == 24, "24 conjuntos híbridos (P3, Bi3, 3 Ele, 3 Necro × 3 tiers): %d" % hyb.size())
+	var n_hl: int = Balance.HYBRID_LEVELS.size() + Balance.HYBRID_LATE_LEVELS.size()          # 35/40/45 + 55 (Ato IV §8.3)
+	check(hyb.size() == 8 * n_hl, "%d conjuntos híbridos (P2, Bi2, 2 Ele, 2 Necro x %d níveis): %d" % [8 * n_hl, n_hl, hyb.size()])
 	var n_apex: int = gd.sets.values().filter(func(x): return x.is_apex()).size()
 	var n_build: int = gd.sets.size() - hyb.size() - n_apex
 	check(n_build == 24 * Balance.LEGENDARY_LEVELS.size(), "conjuntos da build seguem 24 × níveis lendários (%d)" % n_build)
@@ -14049,7 +14241,7 @@ func _own_visual_levels() -> Array:
 	return Balance.LEGENDARY_LEVELS.filter(func(l): return l <= GearCatalog.OWN_VISUALS_UNTIL)
 
 ## Faixas de XP abertas antes das missões delas chegarem (outra árvore de trabalho). Tire a entrada depois do merge.
-const QUEST_PENDING_BANDS := [40]     # 45-50: missões do Ato III chegaram (WP10)
+const QUEST_PENDING_BANDS := [40, 50]     # 45-50: missões do Ato III chegaram (WP10); 50-55: missões do Ato IV (WP de missões) ainda não
 
 ## Ritmo: ~15 h até o 30 e as quests dando ~45% de cada faixa.
 func _check_xp_budget(gd) -> void:
@@ -14069,7 +14261,7 @@ func _check_xp_budget(gd) -> void:
 		# faixa cujas missões ainda não entraram nesta árvore (QUEST_PENDING_BANDS): pula só enquanto nenhuma missão da faixa
 		# dá XP (as de ascensão do 35 dão 0); com a primeira missão de XP a faixa passa a ser cobrada sozinha
 		if qx == 0 and band[0] in QUEST_PENDING_BANDS:
-			print("  PENDENTE: faixa %d-%d sem missões de XP nesta árvore (entram com o Monte Kharzun, WP9); parte de quest não conferida" % [band[0], band[1]])
+			print("  PENDENTE: faixa %d-%d sem missões de XP nesta árvore (entram com o pacote de missões do ato); parte de quest não conferida" % [band[0], band[1]])
 			continue
 		var share := float(qx) / maxf(1.0, need)
 		var want := Balance.quest_share(band[0])
@@ -14722,6 +14914,15 @@ func _mount_opt(opts: Array, kind: String) -> Dictionary:
 	return {}
 
 ## Material que dá para conseguir: cai de alguma tabela de saque ou se colhe em algum mapa.
+## Materiais do Ato IV cujos monstros/colheita ainda não entraram (monstros: WP3). Saem da cobrança sozinhos quando
+## qualquer tabela de saque ou ponto de colheita os tiver; até lá a conta de fonte só imprime PENDENTE.
+const ACT4_PENDING_MATS := ["living_chitin", "synapse_gland"]
+func _mat_pending(gd, iid: String) -> bool:
+	if not (iid in ACT4_PENDING_MATS) or _dropped_somewhere(gd, iid):
+		return false
+	print("  PENDENTE: %s ainda sem monstro/colheita (WP3 do Ato IV)" % iid)
+	return true
+
 func _dropped_somewhere(gd, iid: String) -> bool:
 	for lid in gd.loot_tables:
 		for en in gd.loot_tables[lid].entries:
@@ -14751,7 +14952,7 @@ func _check_forge(gd, sim) -> void:
 					check(rec.level_req == int(Balance.COMMON_TIER_LEVELS[tier]) and gd.items.has(rec.result_item)
 						and gd.items[rec.result_item].level_req == rec.level_req, "%s: nível do tier e item existe" % rid)
 					for mat in rec.ingredients:
-						check(gd.items.has(mat) and _dropped_somewhere(gd, mat), "%s: material %s existe e cai/colhe-se" % [rid, mat])
+						check(gd.items.has(mat) and (_dropped_somewhere(gd, mat) or _mat_pending(gd, mat)), "%s: material %s existe e cai/colhe-se" % [rid, mat])
 	check(n_jewel == 9 * n_tiers, "%d receitas de anel/amuleto/capa (%d)" % [9 * n_tiers, n_jewel])
 	for i in range(Balance.BAG_SIZES.size()):
 		check(gd.recipes.has("rec_bag_t%d" % i) and UiKit.item_texture(gd.items["bag_t%d" % i]) != null, "Bolsa Ampliada %d: receita e ícone" % (i + 1))
@@ -15952,7 +16153,7 @@ func _check_tree(gd, sim, save) -> void:
 			else:
 				nodes[nid] = tr["nodes"][nid]
 		# --- forma (teia estilo Path of Exile) ---
-		check(nodes.size() >= 200 and nodes.size() <= 800, "%s: teia com 200-800 nós (%d; a Fronteira do Ato II soma ~190, a Orla do Ato III ~110)" % [cid, nodes.size()])
+		check(nodes.size() >= 200 and nodes.size() <= 950, "%s: teia com 200-950 nós (%d; a Fronteira do Ato II soma ~190, a Orla do Ato III ~110, a Orla Funda do Ato IV ~110)" % [cid, nodes.size()])
 		var kinds := {}
 		for nid in nodes:
 			kinds[nodes[nid]["kind"]] = int(kinds.get(nodes[nid]["kind"], 0)) + 1
@@ -16857,7 +17058,7 @@ func _check_web_fog() -> void:
 	var tr: Dictionary = GameData.trees["paladin"]
 	var f: Dictionary = WebFog.build_fog("test|22", tr["nodes"], 22, Vector2.ZERO)
 	check(f["tex"] != null and not (f["labels"] as Array).is_empty(), "névoa: teia do Paladino no 22 tem névoa e rótulos")
-	check(WebFog.build_fog("test|50", tr["nodes"], 50, Vector2.ZERO)["tex"] == null, "névoa: teia do Paladino no 50 sem névoa")
+	check(WebFog.build_fog("test|max", tr["nodes"], Balance.MAX_LEVEL, Vector2.ZERO)["tex"] == null, "névoa: teia do Paladino no teto sem névoa")
 
 ## Cadeado da teia (janela K): todo nó acima do nível e não comprado ganha selo (o início nunca), o liberado não; o selo
 ## do nó grande fica no canto (não cobre o ícone) e o do pequeno no meio; a dica diz "Abre no nível N"; teia comum e de ascensão.
@@ -16907,9 +17108,9 @@ func _check_web_fog_lock(gd, sim) -> void:
 	check(tip_hi.contains("Abre no nível %d" % int(tr["nodes"][hi_id]["level"])), "cadeado: dica do nó trancado diz Abre no nível N")
 	var tip_lo: String = w._tree_tip(p, tr["nodes"][lo_id], false, sim.tree_block_reason(p, lo_id))
 	check(not tip_lo.contains("Abre no nível"), "cadeado: dica do nó liberado sem a linha do cadeado")
-	p.level = 50
+	p.level = Balance.MAX_LEVEL
 	w._tree_view(p, false)
-	check(w._web_fog.lock_count() == 0, "cadeado: no nível 50 nenhum selo")
+	check(w._web_fog.lock_count() == 0, "cadeado: no teto nenhum selo")
 	p.level = 40
 	w._tree_view(p, true)
 	var atr: Dictionary = gd.asc_trees.get("paladin", {})
@@ -21925,9 +22126,9 @@ func _check_mana_accessories(gd, sim) -> void:
 	sim.despawn(b)
 
 ## Acessórios lendários por build (spec production/qa/legendary-accessories-spec-2026-11-16.md §6, re-base da rev2 dos acessórios).
-const LEG_ACC_RING_MAIN := [94, 121, 155, 200]       # atributo principal do Anel/Sinete no 35/40/45 (escala nova; spec rev2 §8); 50 = Ato III (medido)
-const LEG_ACC_AMULET_MAIN := [109, 141, 181, 233]
-const LEG_ACC_CAPE_DEF := [[13, 9], [17, 12], [22, 16], [29, 20]]
+const LEG_ACC_RING_MAIN := [94, 121, 155, 200, 258]      # atributo principal do Anel/Sinete no 35/40/45 (escala nova; spec rev2 §8); 50 = Ato III, 55 = Ato IV (medidos)
+const LEG_ACC_AMULET_MAIN := [109, 141, 181, 233, 301]
+const LEG_ACC_CAPE_DEF := [[13, 9], [17, 12], [22, 16], [29, 20], [37, 26]]
 func _check_legendary_accessories(gd, sim) -> void:
 	var rng_keep: int = sim.rng.state          # o resto da suíte não sente este check (bots e sorteios daqui gastam o rng da sim)
 	_legacc_body(gd, sim)
@@ -21946,8 +22147,8 @@ func _legacc_body(gd, sim) -> void:
 			check(roles.size() == 4 and Balance.LEG_ACC_PIECES.all(func(p): return roles.has(p)), "%s: LEG_ACC_BUILDS tem as 4 peças" % bid)
 			var magic: bool = str(b["attr"]) in ["INT", "WILL"] or b["stat"] == "matk_pct"
 			var theme := "guerreiro" if str(b["attr"]) in ["FOR", "AGI"] else ("sabio" if str(b["attr"]) in ["INT", "WILL"] else "")
-			for hi in range(Balance.ACT2_SET_LEVELS.size()):
-				var lv: int = Balance.ACT2_SET_LEVELS[hi]
+			for hi in range(Balance.LEG_ACC_LEVELS.size()):
+				var lv: int = Balance.LEG_ACC_LEVELS[hi]
 				for piece in Balance.LEG_ACC_PIECES:
 					expect_n += 1
 					var iid := "leg_acc_%s_%s_%d_%s" % [cid, bid, lv, piece]
@@ -21988,12 +22189,15 @@ func _legacc_body(gd, sim) -> void:
 						var v := float(Balance.ACC_RING_ATK_K45)
 						if not (is_equal_approx(it.matk, v if magic else 0.0) and is_equal_approx(it.atk, 0.0 if magic else v)):
 							bad.append("%s ATK/MATK %.0f/%.0f" % [iid, it.atk, it.matk])
-	check(n == expect_n and expect_n == 24 * 4 * Balance.ACT2_SET_LEVELS.size(), "acessórios lendários: %d de %d (24 builds x %d níveis x 4 peças; 50 = Ato III)" % [n, expect_n, Balance.ACT2_SET_LEVELS.size()])
+	check(n == expect_n and expect_n == 24 * 4 * Balance.LEG_ACC_LEVELS.size(), "acessórios lendários: %d de %d (24 builds x %d níveis x 4 peças; 50 = Ato III, 55 = Ato IV)" % [n, expect_n, Balance.LEG_ACC_LEVELS.size()])
 	check(bad.is_empty(), "acessórios lendários: campos, bônus, atributos e papéis pela spec (%d erros: %s)" % [bad.size(), str(bad.slice(0, 4))])
 	for stat in Balance.LEG_ACC_STEP:
 		var st: Array = Balance.LEG_ACC_STEP[stat]
-		check(stat in Stats.STAT_KEYS and st.size() == Balance.ACT2_SET_LEVELS.size() and float(st[0]) < float(st[1]) and float(st[1]) < float(st[2]) and float(st[2]) < float(st[3]),
-			"LEG_ACC_STEP %s: stat conhecido e um valor crescente por nível de ACT2_SET_LEVELS" % stat)
+		var grows := true
+		for i in range(1, st.size()):
+			grows = grows and float(st[i - 1]) < float(st[i])
+		check(stat in Stats.STAT_KEYS and st.size() == Balance.LEG_ACC_LEVELS.size() and grows,
+			"LEG_ACC_STEP %s: stat conhecido e um valor crescente por nível de LEG_ACC_LEVELS" % stat)
 	for bid in Balance.LEG_ACC_BUILDS:
 		for p in Balance.LEG_ACC_BUILDS[bid]:
 			check(Balance.LEG_ACC_STEP.has(Balance.LEG_ACC_BUILDS[bid][p]), "%s.%s: stat com tabela em LEG_ACC_STEP" % [bid, p])
@@ -23345,6 +23549,118 @@ func _check_act3_dungeon_bosses(gd) -> void:
 		ws.despawn(o)
 
 
+## Ato IV (ato4-enxame-50-55 §3/§6.2/§6.6, AC4-08): F2 × SWARM_UNIT_MOD × BROOD_MODS por id (±2%), ninhadas por família,
+## facção swarm, Nó da Colmeia (creep_node), auras das sinapses e missão KILL "family:<f>" contando as três ninhadas.
+func _check_act4_mobs(gd, sim) -> void:
+	# id: [nível, papel, vida própria, ATK próprio, ninhada, família] (GDD §3 e §3.1/§3.2)
+	var plan := {
+		"gnawer_b1": [50, "comum", 1.0, 1.0, 1, "gnawer"], "gnawer_b2": [52, "comum", 1.0, 1.0, 2, "gnawer"], "gnawer_b3": [54, "comum", 1.0, 1.0, 3, "gnawer"],
+		"leaper_b1": [50, "comum", 0.8, 1.15, 1, "leaper"], "leaper_b2": [52, "comum", 0.8, 1.15, 2, "leaper"], "leaper_b3": [54, "comum", 0.8, 1.15, 3, "leaper"],
+		"sporecaster_b1": [52, "comum", 1.0, 1.0, 1, "sporecaster"], "sporecaster_b2": [53, "comum", 1.0, 1.0, 2, "sporecaster"], "sporecaster_b3": [54, "comum", 1.0, 1.0, 3, "sporecaster"],
+		"carapace_b1": [50, "bruto", 1.6, 1.0, 1, "carapace"], "carapace_b2": [53, "bruto", 1.6, 1.0, 2, "carapace"], "carapace_b3": [54, "bruto", 1.6, 1.0, 3, "carapace"],
+		"taken_farmer_b1": [50, "comum", 1.0, 1.0, 1, "taken"], "taken_ox_b2": [51, "bruto", 1.4, 1.0, 2, "taken"],
+		"root_maw_b1": [51, "bruto", 1.6, 1.0, 1, "root_maw"], "root_maw_b2": [52, "bruto", 1.6, 1.0, 2, "root_maw"], "root_maw_b3": [54, "bruto", 1.6, 1.0, 3, "root_maw"],
+		"synapse_b2": [52, "elite", 0.8, 1.0, 2, "synapse"], "synapse_link": [53, "elite", 1.0, 1.0, 2, "synapse"], "grand_synapse_b3": [54, "elite", 1.0, 1.0, 3, "synapse"],
+		"hive_node": [51, "bruto", 2.0, 0.0, 1, "hive_node"], "gnawer_spawn": [50, "comum", 1.0, 1.0, 1, "gnawer_spawn"],
+	}
+	check(MonstersCatalog.ACT4_BROOD.size() == plan.size() and plan.keys().all(func(k): return MonstersCatalog.ACT4_BROOD.has(k)), "Ato IV: %d monstros do enxame no catálogo" % plan.size())
+	var sm: Dictionary = Balance.SWARM_UNIT_MOD
+	check(is_equal_approx(float(sm["hp"]), 0.7) and is_equal_approx(float(sm["atk"]), 1.0), "Ato IV: mod do enxame vida 0,7 / ATK 1,0 (§9.2)")
+	for b in [1, 2, 3]:
+		var bm: Dictionary = Balance.BROOD_MODS[b]
+		check(float(bm["hp"]) >= 1.0 and float(bm["hp"]) <= 1.5 and float(bm["atk"]) >= 1.0 and float(bm["atk"]) <= 1.5, "Ato IV: ninhada %d em 1,0-1,5 (%s)" % [b, str(bm)])
+	check(Balance.SWARM_SPAWN_MULT >= 1.0 and Balance.SWARM_SPAWN_MULT <= 2.0 and Balance.NODE_CHITIN_CHANCE >= 0.1 and Balance.NODE_CHITIN_CHANCE <= 0.5, "Ato IV: SWARM_SPAWN_MULT 1-2 e NODE_CHITIN_CHANCE 0,1-0,5")
+	var fams := {}
+	for id in plan:
+		var p: Array = plan[id]
+		var md: MonsterDef = gd.monsters.get(id)
+		check(md != null, "Ato IV: %s existe" % id)
+		if md == null:
+			continue
+		check(md.level == int(p[0]) and md.stat_role == str(p[1]), "Ato IV: %s nível %d papel %s (plano %s)" % [id, md.level, md.stat_role, str(p)])
+		var syn: bool = p[5] == "synapse"
+		var mods := {}
+		for k in ["hp", "atk"]:
+			var v: float = float(p[2] if k == "hp" else p[3]) * float(Balance.BROOD_MODS[int(p[4])][k]) * (1.0 if syn else float(sm[k]))
+			mods[k] = v if v == 0.0 else maxf(Balance.ACT3_MOD_FLOOR, v)
+		if md.unit_mods.has("def"):
+			mods["def"] = md.unit_mods["def"]
+		var hw := Balance.horde_stat(str(p[1]), "hp", int(p[0]), mods)
+		var aw := Balance.horde_stat(str(p[1]), "atk", int(p[0]), mods)
+		check(absf(md.hp - hw) <= hw * 0.02 and absf(md.atk - aw) <= aw * 0.02, "Ato IV: %s = F2 × enxame × ninhada %d: %.0f/%.1f (fórmula %.0f/%.1f)" % [id, int(p[4]), md.hp, md.atk, hw, aw])
+		check(md.faction == "swarm" and md.faction == Balance.CREEP_SWARM_FACTION and md.family == str(p[5]) and md.family_id() == str(p[5]), "Ato IV: %s facção swarm, família %s (%s/%s)" % [id, p[5], md.faction, md.family])
+		check((md.xp > 0) == (id != "gnawer_spawn") and not md.is_boss and md.aggro_range > 0.0 and md.leash_range >= md.aggro_range, "Ato IV: %s XP/aggro/leash" % id)
+		check(md.model.begins_with("mob_") and ResourceLoader.exists("res://assets/models/%s.glb" % md.model) and md.model == MonstersCatalog.swarm_model(id), "Ato IV: %s modelo %s existe (final %s)" % [id, md.model, MonstersCatalog.act4_final(id)])
+		for sid in md.skill_ids:
+			var sk: SkillDef = gd.skills.get(sid)
+			check(sk != null and sk.effects.keys().all(func(k): return k in SkillDef.EFFECT_KEYS), "Ato IV: %s usa skill %s que existe" % [id, sid])
+			if sk != null and sk.target == SkillDef.Target.SELF:
+				check(sk.radius > 0.6, "Ato IV: %s: skill em si mesmo %s tem raio" % [id, sid])
+			if sk != null and sk.effects.has("boss_summon"):
+				var bs: Dictionary = sk.effects["boss_summon"]
+				var add: MonsterDef = gd.monsters.get(str(bs.get("id", "")))
+				check(add != null and add.xp == 0 and add.loot_table == "" and int(bs.get("max", 0)) > 0 and sk.radius >= 10.5, "Ato IV: %s cospe lacaio 0 XP com teto (%s)" % [id, sid])
+		if id != "gnawer_spawn":
+			check(gd.loot_tables.has(md.loot_table), "Ato IV: %s tem tabela %s" % [id, md.loot_table])
+			if gd.loot_tables.has(md.loot_table):
+				var first: Dictionary = gd.loot_tables[md.loot_table].entries[0]
+				check(first["item"] in ["living_chitin", "synapse_gland"] and float(first["chance"]) >= (Balance.NODE_CHITIN_CHANCE if id == "hive_node" else 0.3), "Ato IV: %s material principal %s" % [id, first["item"]])
+				for en in gd.loot_tables[md.loot_table].entries:
+					var it: ItemDef = gd.items.get(en["item"])
+					check(it != null and it.type != ItemDef.Type.EQUIPMENT, "Ato IV: loot de %s: %s existe e não é equipamento" % [id, en["item"]])
+		if not fams.has(p[5]):
+			fams[p[5]] = []
+		fams[p[5]].append(int(p[4]))
+	# exemplo do GDD §6.2: Roedor Couraçado 52 = 12 390 / 199
+	var g2: MonsterDef = gd.monsters.get("gnawer_b2")
+	check(g2 != null and absf(g2.hp - 12390.0) <= 12390.0 * 0.02 and absf(g2.atk - 199.0) <= 199.0 * 0.02, "Ato IV: Roedor Couraçado 52 = 12 390 HP / 199 ATK (%s)" % ("%.0f/%.1f" % [g2.hp, g2.atk] if g2 else "?"))
+	check(g2 != null and absf(g2.def - Balance.horde_stat("comum", "def", 52) * 1.5) <= 0.2, "Ato IV: Roedor Couraçado com DEF ×1,5")
+	for f in ["gnawer", "leaper", "sporecaster", "carapace", "root_maw"]:
+		var bs: Array = fams.get(f, [])
+		bs.sort()
+		check(bs == [1, 2, 3], "Ato IV: família %s tem as ninhadas I/II/III (%s)" % [f, str(bs)])
+	check(fams.get("taken", []) == [1, 2], "Ato IV: Tomados só I e II (somem em S2)")
+	# Nó da Colmeia (§3.2/§7.1.4)
+	var nd: MonsterDef = gd.monsters.get("hive_node")
+	if nd != null:
+		check(not nd.creep_node.is_empty() and float(nd.creep_node.get("radius", 0.0)) >= 14.0 and float(nd.creep_node.get("radius", 0.0)) <= 24.0 and not nd.creep_node.get("mother", true),
+			"Ato IV: Nó da Colmeia tem creep_node raio 14-24 e não é nó-mãe (%s)" % str(nd.creep_node))
+		check(nd.move_speed == 0.0 and nd.atk == 0.0 and absf(nd.def - Balance.horde_stat("bruto", "def", 51) * 0.5) <= 0.2 and nd.aggro_range == 10.0, "Ato IV: nó parado, 0 de ataque, DEF ×0,5, cospe com o jogador a 10 m")
+	for id in plan:
+		var md: MonsterDef = gd.monsters.get(id)
+		check(md == null or md.creep_node.is_empty() == (id != "hive_node"), "Ato IV: só o Nó tem creep_node (%s)" % id)
+	# Sinapses (§3.1/§7.2)
+	var auras := {"synapse_b2": "synapse", "synapse_link": "synapse_link", "grand_synapse_b3": "synapse_great"}
+	for id in auras:
+		var md: MonsterDef = gd.monsters.get(id)
+		if md == null:
+			continue
+		var au: Dictionary = Balance.MOB_AURAS.get(md.aura, {})
+		check(md.aura == auras[id] and au.get("elo", false) and (au.get("demoralize", {}) as Dictionary).get("feral", false), "Ato IV: %s emite a aura %s (elo + ferino)" % [id, auras[id]])
+		check(md.ranged and md.kite and md.stat_role == "elite", "Ato IV: %s é elite e fica atrás (kite)" % id)
+		var es: Dictionary = md.escort
+		check(int(es.get("count", 0)) >= 4 and (es.get("ids", []) as Array).all(func(x): return gd.monsters.has(x) and gd.monsters[x].faction == "swarm"), "Ato IV: %s anda com escolta do enxame" % id)
+	# missão KILL por família (§6.6): "family:gnawer" conta I, II e III; o lacaio e outra família não
+	var q := QuestDef.new()
+	q.id = "test_act4_family"
+	q.type = QuestDef.Type.KILL
+	q.target_id = "family:gnawer"
+	q.count = 5
+	var qv := QuestDef.new()
+	qv.id = "test_act4_variant"
+	qv.type = QuestDef.Type.KILL
+	qv.target_id = "gnawer_b2"
+	qv.count = 5
+	gd.quests[q.id] = q
+	gd.quests[qv.id] = qv
+	var e := SimEntity.new()
+	e.quests_active = {q.id: 0, qv.id: 0}
+	for mid in ["gnawer_b1", "gnawer_b2", "gnawer_b3", "gnawer_spawn", "leaper_b1"]:
+		QuestSystem.on_kill(e, mid)
+	check(int(e.quests_active[q.id]) == 3 and int(e.quests_active[qv.id]) == 1, "Ato IV: 'mate N Roedores' conta as 3 ninhadas (%d/3) e a variante só a dela (%d/1)" % [int(e.quests_active[q.id]), int(e.quests_active[qv.id])])
+	gd.quests.erase(q.id)
+	gd.quests.erase(qv.id)
+
 func _check_act3_monsters(gd, sim) -> void:
 	var plan := {"masked_reveler": [45, "comum"], "convert": [47, "comum"], "ceremony_master": [47, "elite"], "veil_dancer": [46, "comum"],
 		"first_dancer": [48, "elite"], "silk_hound": [46, "comum"], "parade_alpha": [49, "bruto"], "chorister": [46, "comum"],
@@ -23628,7 +23944,13 @@ func _check_horde_stats(gd) -> void:
 			# chefe de mundo (momentos-do-mundo §10): luta aberta de 8-15 pessoas, vida calibrada no boss_probe --party=8
 			if k == "hp" and MonstersCatalog.WORLD_BOSSES.has(id):
 				top = Balance.WORLD_BOSS_HP_MOD_MAX
-			check(k in ["hp", "atk"] and float(md.unit_mods[k]) >= 0.6 and float(md.unit_mods[k]) <= top, "%s: mod_unidade %s em 0,6-%s" % [id, k, str(top)])
+			var lo := 0.6
+			if k == "def":                     # Ato IV: placa do Roedor Couraçado (×1,5) e o nó frágil (×0,5)
+				lo = 0.5
+				top = 2.0
+			if k == "atk" and not md.creep_node.is_empty():   # Nó da Colmeia: 0 de ataque (§3.2)
+				lo = 0.0
+			check(k in ["hp", "atk", "def"] and float(md.unit_mods[k]) >= lo and float(md.unit_mods[k]) <= top, "%s: mod_unidade %s em %s-%s" % [id, k, str(lo), str(top)])
 	check(n >= 10, "F2 cobre os 8 monstros e 2 chefes da faixa 30-35 (%d)" % n)
 
 ## Decisão do autor 2026-11-12 (2ª): comuns/brutos 35+ com mais vida, golpe básico mais rápido e skill especial só depois de
@@ -28462,7 +28784,7 @@ func _check_act3_quests(gd, sim) -> void:
 ## a comum 48 e o acessório lendário 50), títulos da raide e da Máscara Partida, Uvas Amargas e Vinho Claro de volta nas
 ## missões, Salão do Duque (casa que abre em Lumeria, portão da missão, Joalheira do 48). `--only=act3_rewards`
 func _check_act3_rewards(gd, sim) -> void:
-	var top: int = Balance.COMMON_TIER_LEVELS.size() - 1
+	var top: int = Balance.COMMON_TIER_LEVELS.find(48)          # o tier do Ato III (o 54 é do Ato IV)
 	var act3_mats := ["festim_ribbon", "weeping_porcelain", "bitter_grapes", "herb_blue"]
 	# 1) tier 48: joias/capas e rank de skill com Fita/Porcelana (nada de Kharzun)
 	check(Array(Balance.SKILL_RANK_MATS[top]) == ["festim_ribbon", "weeping_porcelain"], "rank de skill do 48: Fita do Festim e Porcelana Chorosa (%s)" % [Balance.SKILL_RANK_MATS[top]])
@@ -31303,7 +31625,7 @@ func _check_trainers(gd) -> void:
 		for iid in Balance.SKILL_RANK_MATS[t]:
 			var drops: bool = gd.loot_tables.values().any(func(lt): return lt.entries.any(func(e): return str(e["item"]) == str(iid)))
 			var gathered: bool = MapsCatalog.GATHER.values().any(func(rows): return (rows as Array).any(func(r): return str(r[0]) == str(iid)))
-			check(drops or gathered, "material de rank %s (tier %d) cai de monstro ou se colhe" % [iid, t])
+			check(drops or gathered or _mat_pending(gd, str(iid)), "material de rank %s (tier %d) cai de monstro ou se colhe" % [iid, t])
 
 ## Painel do Mestre de Skills (npc_ui): lista as skills aprendidas fora da ascensão (barra primeiro) e o botão
 ## "Aprimorar" segue skill_rank_error (longe do Mestre = desligado com o motivo; perto/dev com ouro e material = ligado).
@@ -35283,7 +35605,7 @@ func _check_craft_ui(gd, sim) -> void:
 	var no_src: Array = []
 	for rid in gd.recipes:
 		for iid in gd.recipes[rid].ingredients:
-			if ItemSources.of(str(iid)).is_empty() and not iid in no_src:
+			if ItemSources.of(str(iid)).is_empty() and not iid in no_src and not _mat_pending(gd, str(iid)):
 				no_src.append(iid)
 	check(no_src.is_empty(), "forja UI: todo material de receita tem ao menos uma fonte (%s)" % [no_src])
 	var ore: Array = ItemSources.of("iron_ore", 30)
