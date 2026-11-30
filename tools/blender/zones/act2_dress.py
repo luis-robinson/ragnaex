@@ -510,11 +510,15 @@ def port(z, sea_c, sea_r, town_c, town_r, plaza_r, gates, gate_half, farm, shipy
         q = (sea_c[0] + math.cos(a) * rr, sea_c[1] + math.sin(a) * rr)
         if any(abs(q[0] - p[0][0]) < 4.0 and q[1] < p[1][1] + 6.0 for p in piers) or (Vector(q) - Vector(ship_c)).length < ship_L:
             continue
+        d.swing(q, 0.0, "boia")                            # boia: malha própria, o jogo a faz subir e balançar
         d.cyl("mar3d", buoy, q, 0.34, 0.2, 0.7, 0.0, 6)
         d.cyl("mar3d", buoy2, q, 0.2, 0.1, 0.35, 0.7, 6)
+        d.swing()
         d.blob("mar", foam, q, 0.75, 0.0362, 0.2)
     for c, rot, col in (((-30.0, 78.0), 30.0, (0.36, 0.46, 0.6)), ((33.0, 80.0), 110.0, (0.62, 0.3, 0.24)), ((2.0, 88.0), 70.0, (0.5, 0.36, 0.24))):
+        d.swing(c, 0.0, "bote")                            # bote ancorado: balança na água (MapBuilder._make_swings)
         d.rowboat(c, rot, 4.4, col, y0=-0.12)
+        d.swing()
         d.blob("mar", foam, c, 2.4, 0.0362, 0.2, sx=1.5, rot=rot)
     # ---- quebra-mar: mais pedras e espuma ----
     stone = d.m("pedra_mar", (0.38, 0.38, 0.4))

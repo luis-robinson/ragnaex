@@ -22566,6 +22566,16 @@ func _check_env_wind(gd) -> void:
 	var swings: Array = MapBuilder._make_swings(hang)
 	check(swings.size() == 1 and swings[0]["mode"] == "swing" and (swings[0]["base"] as Transform3D).origin.is_equal_approx(Vector3(3, 3.75, -2)),
 		"sino: peça pendurada balança em volta da origem (ponto de pendurar)")
+	var buoy := MeshInstance3D.new()
+	buoy.name = "Z_t_det_balanco_boia_2_0"
+	buoy.mesh = BoxMesh.new()
+	hang.add_child(buoy)
+	var floats: Array = MapBuilder._make_swings(hang)
+	var buoy_e: Dictionary = {}
+	for f in floats:
+		if (f["node"] as Node) == buoy:
+			buoy_e = f
+	check(buoy_e.get("mode", "") == "rock" and float(buoy_e.get("amp", 0.0)) > 1.0, "boia: sobe, desce e balança na água (modo rock, mais que o navio)")
 	hang.free()
 	var wm: ShaderMaterial = MapBuilder._vcol_material(true, false, true)
 	check(float(wm.get_shader_parameter("cloth_wave")) > 0.0 and float((wm.next_pass as ShaderMaterial).get_shader_parameter("cloth_wave")) > 0.0,

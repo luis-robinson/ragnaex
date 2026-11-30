@@ -129,12 +129,20 @@ static func _make_spinners(model: Node) -> Array:
 	return out
 
 ## Peça pendurada do acabamento (`Dress.swing`: objeto `*det_balanco_<nome>_N`, origem no ponto de pendurar, ex. o sino
-## rachado de Juramentos): o `EnvMotion` a balança em volta da origem com o vento.
+## rachado de Juramentos): o `EnvMotion` a balança em volta da origem com o vento. O que boia (`boia`, `bote`: origem na
+## linha d'água) sobe, desce e balança como o navio (modo `rock`), com o ganho de `FLOAT_AMP`.
+const FLOAT_AMP := {"boia": 4.0, "bote": 2.5}
 static func _make_swings(model: Node) -> Array:
 	var out: Array = []
 	for n in model.find_children("*det_balanco_*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
-		out.append({"node": mi, "mode": "swing", "base": mi.transform, "phase": float(absi(str(mi.name).hash()) % 628) / 100.0})
+		var nm := str(mi.name)
+		var entry := {"node": mi, "mode": "swing", "base": mi.transform, "phase": float(absi(nm.hash()) % 628) / 100.0}
+		for k in FLOAT_AMP:
+			if nm.contains("det_balanco_" + k):
+				entry["mode"] = "rock"
+				entry["amp"] = FLOAT_AMP[k]
+		out.append(entry)
 	return out
 
 ## Navio ancorado (`sea.ship`: peças `<navio>_casco`, `_conves`, `_popa`, `_ponta_*`, `_mastro_*`, `_vela_*`): todas num pivô
