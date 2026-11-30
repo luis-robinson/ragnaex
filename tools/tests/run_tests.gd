@@ -4246,6 +4246,9 @@ func run_all(gd, sim, balance, save) -> void:
 		var sk = gd.skills[sid]
 		if sid.begins_with("ber_") and sk.build == "carniceiro":
 			check(sk.requires == ["dual"], "%s vale para qualquer par de armas de 1 mão" % sid)
+	# por último: congelar/descongelar mexe no mundo (monstros a mais na estepe, ids) e a força da teia no 55 está na borda
+	_reseed(sim, "_check_sim_tiers")
+	_check_sim_tiers(gd, sim)
 
 
 # ---------------------------------------------------------------------------
@@ -31230,6 +31233,145 @@ func _check_keep_buffs(gd) -> void:
 
 ## Boneco de treino (MonsterDef.dummy, MapsCatalog.TRAINING_DUMMIES): em Aldara, no pátio de treino do Quartel (norte da praça); não morre,
 ## se recompõe parado, só o jogador (e as invocações dele) o acertam; bots/sentinelas/monstros o ignoram. `--only=dummy`
+## Mapas congelados (design/gdd/desempenho-fps.md, Parte C; TierSystem): desligado não muda nada; ligado, só o mapa do
+## jogador (e o do grupo) roda, o resto para depois de TIER_DEMOTE_S e volta com no máximo TIER_THAW_MAX_S de avanço.
+func _check_sim_tiers(gd, sim) -> void:
+	check(Balance.TIER_THAW_MAX_S > 0.0 and Balance.TIER_THAW_MAX_S <= 300.0 and Balance.TIER_DEMOTE_S >= 10.0 and Balance.TIER_REFRESH_S > 0.0,
+		"camadas: números no Balance dentro das faixas da spec")
+	var old_player: SimEntity = sim.player
+	var old_on: bool = sim.tiers_on
+	var old_pending: Array = sim._pending_map_changes.duplicate()
+	var home := "city_aldara"
+	var far := "field_steppe"
+	var p: SimEntity = sim.spawn_bot(gd.classes["paladin"], "Camadas", home, gd.maps[home].spawn_point, 20)
+	p.brain = null
+	p.kind = SimEntity.Kind.PLAYER
+	sim.player = p
+	var fm: Dictionary = sim.maps[far]
+	for i in 200:                                  # mundo frio (--only): enche os spawners do mapa longe antes
+		MobSystem.update_spawners(sim, fm, 0.5)
+	# desligado (testes, servidor): nada congela
+	sim.tiers_on = false
+	TierSystem.refresh(sim, true)
+	sim._pending_map_changes.clear()          # o pump não leva ninguém de verdade aqui
+	check(not TierSystem.frozen(fm), "camadas: desligado, nenhum mapa congela")
+	# ligado: o mapa do jogador roda, o longe congela; sem pressa, só depois de TIER_DEMOTE_S
+	sim.tiers_on = true
+	fm.erase("active_at")
+	TierSystem.refresh(sim)
+	sim._pending_map_changes.clear()          # o pump não leva ninguém de verdade aqui
+	check(not TierSystem.frozen(fm), "camadas: o longe ainda roda antes de TIER_DEMOTE_S")
+	fm["active_at"] = sim.time - Balance.TIER_DEMOTE_S - 1.0
+	TierSystem.refresh(sim)
+	sim._pending_map_changes.clear()          # o pump não leva ninguém de verdade aqui
+	check(TierSystem.frozen(fm) and not TierSystem.frozen(sim.maps[home]), "camadas: longe congela depois de TIER_DEMOTE_S; o do jogador roda")
+	# congelado: ninguém se mexe
+	var mob: SimEntity = null
+	for e: SimEntity in fm["entities"]:
+		if e.kind == SimEntity.Kind.MONSTER and e.is_alive():
+			mob = e
+			break
+	var bot: SimEntity = sim.spawn_bot(gd.classes["ranger"], "CamadasBot", far, gd.maps[far].spawn_point, 32)
+	var xp0: int = bot.xp
+	var lv0: int = bot.level
+	var mob_pos: Vector3 = mob.position if mob else Vector3.ZERO
+	var bot_pos: Vector3 = bot.position
+	bot.cooldowns["teste_camadas"] = 50.0          # relógio que só anda se o mapa rodar
+	sim._tier_t = 0.0                              # 120 ticks = 2 s < TIER_REFRESH_S: nenhum recálculo (nem pump) no meio
+	for i in 120:
+		sim.tick(1.0 / WorldSim.TICK_RATE)
+	check(mob != null and mob.position == mob_pos and bot.position == bot_pos and float(bot.cooldowns["teste_camadas"]) == 50.0,
+		"camadas: no mapa congelado nada anda (posições e recargas paradas em 120 ticks)")
+	bot.cooldowns.erase("teste_camadas")
+	# descongelar depois de 600 s: avança só TIER_THAW_MAX_S
+	var sp: Dictionary = {}
+	for s2: Dictionary in fm["spawners"]:
+		if int(s2["def"].get("count", 1)) >= 2 and float(s2["def"].get("respawn", 10.0)) <= 30.0 and (s2["alive"] as Array).size() >= 2:
+			sp = s2
+			break
+	check(not sp.is_empty(), "camadas: achou um spawner cheio no mapa longe")
+	var killed := 0
+	if not sp.is_empty():
+		for id in (sp["alive"] as Array).duplicate():
+			if sim.entities.has(id):
+				sim.despawn(sim.entities[id])
+				killed += 1
+	var l_short := {"timer": 60.0, "test_tier": true}
+	var l_long := {"timer": 300.0, "test_tier": true}
+	fm["loot"].append(l_short)
+	fm["loot"].append(l_long)
+	bot.hp = 1.0
+	fm["frozen_at"] = sim.time - 600.0
+	sim._change_map(p, far, gd.maps[far].spawn_point)
+	sim._pending_map_changes.clear()          # o pump não leva ninguém de verdade aqui
+	check(not TierSystem.frozen(fm), "camadas: o jogador chegando descongela o mapa na hora")
+	check(not fm["loot"].has(l_short) and fm["loot"].has(l_long) and is_equal_approx(float(l_long["timer"]), 300.0 - Balance.TIER_THAW_MAX_S),
+		"camadas: loot de 60 s some, o de 300 s fica com 300 - %.0f s (avanço curto, não os 600 s)" % Balance.TIER_THAW_MAX_S)
+	if not sp.is_empty():
+		var alive := (sp["alive"] as Array).filter(func(id): return sim.entities.has(id)).size()
+		check(killed >= 2 and alive >= mini(int(sp["def"]["count"]), killed), "camadas: spawner esvaziado volta a encher no descongelar (%d/%d)" % [alive, int(sp["def"]["count"])])
+	check(bot.xp == xp0 and bot.level == lv0 and bot.position == bot_pos, "camadas: bot congelado não ganha XP nem viaja")
+	check(bot.hp > 1.0, "camadas: bot regenera o tempo do avanço")
+	check(fm["hazards"].is_empty() and fm["projectiles"].is_empty(), "camadas: avisos e projéteis velhos não disparam juntos")
+	# grupo: o mapa do companheiro roda mesmo longe
+	sim._change_map(p, home, gd.maps[home].spawn_point)
+	sim._pending_map_changes.clear()          # o pump não leva ninguém de verdade aqui
+	var mate: SimEntity = sim.spawn_bot(gd.classes["bishop"], "CamadasGrupo", far, gd.maps[far].spawn_point, 20)
+	sim.party_invite(p, mate)
+	sim.party_accept(mate)
+	fm["active_at"] = sim.time - Balance.TIER_DEMOTE_S - 1.0
+	TierSystem.refresh(sim, true)
+	sim._pending_map_changes.clear()          # o pump não leva ninguém de verdade aqui
+	check(p.party_id >= 0 and not TierSystem.frozen(fm), "camadas: mapa com alguém do grupo do jogador não congela")
+	# bots voltam: mapa do jogador abaixo do normal puxa um bot da faixa de um vizinho congelado, pelo portal
+	if p.party_id >= 0:
+		sim.party_leave(mate)
+	var hdef: MapDef = gd.maps[home]
+	var nb := "field_hollow"
+	var arrive := Vector3.INF
+	for po in gd.maps[nb].portals:
+		if str(po["target_map"]) == home:
+			arrive = po["target_pos"]
+	var band := BotBandSystem.spawn_levels(hdef)
+	var walker: SimEntity = sim.spawn_bot(gd.classes["druid"], "CamadasVolta", nb, gd.maps[nb].spawn_point, band.x)
+	var keep_pop := hdef.bot_population
+	hdef.bot_population = 9999                   # força "abaixo do normal"
+	sim.maps[nb]["active_at"] = sim.time - Balance.TIER_DEMOTE_S - 1.0
+	TierSystem.refresh(sim, true)
+	sim._pending_map_changes.clear()          # o pump não leva ninguém de verdade aqui
+	check(arrive != Vector3.INF and TierSystem.frozen(sim.maps[nb]), "camadas: vizinho %s congelado, com portal para %s" % [nb, home])
+	sim._pending_map_changes.clear()
+	var moved := TierSystem.pump_bots(sim)
+	var ch: Dictionary = sim._pending_map_changes[0] if not sim._pending_map_changes.is_empty() else {}
+	var from_arrive := Vector3.INF                 # o bot pode vir de qualquer vizinho congelado: chega no portal DO mapa dele
+	var from_map: String = (ch["e"] as SimEntity).map_id if not ch.is_empty() else ""
+	if from_map != "":
+		for po in gd.maps[from_map].portals:
+			if str(po["target_map"]) == home:
+				from_arrive = po["target_pos"]
+	check(moved == Balance.TIER_PUMP_PER_REFRESH and not ch.is_empty() and ch["map"] == home and TierSystem.frozen(sim.maps[from_map])
+		and from_arrive != Vector3.INF and (ch["pos"] as Vector3).distance_to(from_arrive) <= 2.5
+		and (ch["e"] as SimEntity).level >= band.x and (ch["e"] as SimEntity).level <= band.y,
+		"camadas: um bot da faixa vem de um vizinho congelado e chega no portal dele (%s)" % from_map)
+	sim._pending_map_changes.clear()
+	hdef.bot_population = 0
+	check(TierSystem.pump_bots(sim) == 0, "camadas: mapa sem população de bots (masmorra) não puxa ninguém")
+	hdef.bot_population = keep_pop
+	check(TierSystem.pump_bots(sim) <= Balance.TIER_PUMP_PER_REFRESH, "camadas: nunca mais que TIER_PUMP_PER_REFRESH por vez")
+	sim._pending_map_changes.clear()
+	sim.despawn(walker)
+	# limpa: tudo rodando, como os outros checks esperam
+	for l in [l_short, l_long]:
+		fm["loot"].erase(l)
+	for mid in sim.maps:
+		var mm: Dictionary = sim.maps[mid]
+		mm.erase("frozen"); mm.erase("frozen_at"); mm.erase("active_at")
+	sim.tiers_on = old_on
+	sim.player = old_player
+	for e in [p, bot, mate]:
+		sim.despawn(e)
+	sim._pending_map_changes = old_pending
+
 ## Jogador "chegando" atrás da tela de carregamento (design/gdd/desempenho-fps.md B4): só com a guarda ligada pela
 ## apresentação; ninguém o acha, nada pega (nem dano no tempo nem controle), não age; sai por arrival_done ou no teto.
 func _check_arrival(gd, sim) -> void:

@@ -82,6 +82,17 @@ static func tick(sim: WorldSim, dt: float) -> void:
 			warn(sim, bid)
 			return
 
+## Mapa do Chefe de Mundo avisado ou vivo ("" = nenhum): TierSystem mantém esse mapa rodando.
+static func event_map(sim: WorldSim) -> String:
+	var st: Dictionary = sim.world_boss
+	var a: Dictionary = st.get("active", {})
+	if not a.is_empty():
+		return str(a.get("map", ""))
+	var w: Dictionary = st.get("warn", {})
+	if not w.is_empty():
+		return str(MonstersCatalog.WORLD_BOSSES.get(str(w.get("boss", "")), {}).get("map", ""))
+	return ""
+
 ## Outro chefe de mundo vivo, mapa fora do mundo ou cerco/investida no mapa dele (§5): espera.
 static func blocked(sim: WorldSim, bid: String) -> bool:
 	if not (sim.world_boss.get("active", {}) as Dictionary).is_empty():
@@ -90,6 +101,8 @@ static func blocked(sim: WorldSim, bid: String) -> bool:
 	if not sim.maps.has(map_id):
 		return true
 	var m: Dictionary = sim.maps[map_id]
+	if TierSystem.map_frozen(sim, map_id):
+		return false                             # congelado: a leva/assédio que ficou lá não anda e não pode segurar o chefe para sempre
 	return RoadEventSystem.raid_on(m) or not ((m.get("raid", {}) as Dictionary).get("ids", []) as Array).is_empty() or not ((m.get("siege", {}) as Dictionary).get("shooters", []) as Array).is_empty()     # leva de cerco = rota de investida; assédio = atiradores
 
 ## Aviso WORLD_BOSS_WARN_S s antes: chat de todos os mapas; o relógio da faixa recomeça já.

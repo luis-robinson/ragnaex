@@ -884,6 +884,11 @@ const AWAY_MAP_EVERY := 4
 ## Tela de carregamento entre mapas (design/gdd/desempenho-fps.md B4): teto do estado "chegando" do jogador
 ## (ninguém mira, nada pega, não age) se a apresentação não avisar o fim da tela (Sim.arrival_done).
 const ARRIVAL_MAX_S := 5.0
+## Mapas congelados (design/gdd/desempenho-fps.md, Parte C; TierSystem): só roda o mapa do jogador e as exceções.
+const TIER_DEMOTE_S := 30.0          # s fora antes de congelar (ir e voltar pela mesma porta não congela)
+const TIER_REFRESH_S := 5.0          # recálculo de quem roda (além da troca de mapa do jogador)
+const TIER_THAW_MAX_S := 120.0       # o mapa avança no máximo isso ao descongelar (decisão do usuário: "só um pouco")
+const TIER_PUMP_PER_REFRESH := 1     # bots trazidos de mapa congelado vizinho por recálculo, se o do jogador está abaixo do normal
 ## Densidade de monstros (multiplica os spawners exportados do Blender, sem mexer nas zonas)
 const SPAWN_COUNT_MULT := 1.6            # campos e vale da cidade
 const SPAWN_COUNT_MULT_DUNGEON := 2.0    # dungeons: salões cheios para grupo (laço em MapsCatalog sobre os spawners do JSON)

@@ -887,6 +887,15 @@ está **chegando** (`SimEntity.arrive_left`): ninguém o mira, nada pega (nem da
 `Sim.arrival_done()` no fim da tela ou em `Balance.ARRIVAL_MAX_S` (5 s). Só vale com `Sim.arrival_guard` (ligado pelo jogo;
 testes e servidor: desligado). Bots nunca ficam chegando. Check `_check_arrival`.
 
+**Mapas congelados** (2026-11-30; spec `design/gdd/desempenho-fps.md` C; `TierSystem`): com `Sim.tiers_on` (ligado pelo jogo)
+só roda o mapa do jogador, o de quem está no grupo dele e o do Chefe de Mundo avisado/vivo. Os outros param por inteiro
+`Balance.TIER_DEMOTE_S` (30 s) depois de sair da lista; ao voltar (atrás da tela de carregamento) avançam no máximo
+`Balance.TIER_THAW_MAX_S` (120 s) numa passada: spawners enchem, loot vencido some, efeitos e recargas descontam, monstro
+solta o alvo e volta cheio, personagem regenera; bot congelado não ganha XP nem viaja. Para o mapa do jogador não esvaziar,
+se ele tem menos bots que o normal (`bot_population`), um bot da faixa de um vizinho congelado entra pelo portal a cada
+`TIER_REFRESH_S` (`TierSystem.pump_bots`). Investida/cerco/evento de estrada/cadeia não avançam no descongelar (os relógios
+deles só andam com o jogador no mapa). Checks `_check_sim_tiers`.
+
 **Direção de layout (estilo Erenshor, câmera alta de sempre)** — regras em `CLAUDE.md` → "Layout de zonas":
 cada zona é um vale fechado de ~240 m com borda natural, vila murada circular no hub, 3–5 POIs a 60–120 m ligados
 por estradas curvas, rio/lago com pontes e um landmark; layout feito no Blender (`/layout-zone`) com nota ≥ 8.

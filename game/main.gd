@@ -121,6 +121,7 @@ func _ready() -> void:
 		add_child(dev)
 		zone_screen_on = not dev._review_shots() or DevArgs.flag("--zone_shot")      # foto/filme/tour: o mapa aparece na hora, sem o overlay
 	Sim.arrival_guard = zone_screen_on            # o jogador que troca de mapa fica "chegando" até a tela sumir
+	Sim.tiers_on = not DevArgs.has("--no_tiers")  # mapas longe do jogador congelam (TierSystem); --no_tiers = como antes (medir A/B)
 	if start_req.dev:
 		_enter_sync()
 	else:

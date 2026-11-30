@@ -59,6 +59,10 @@ no chat. É o retorno social para as conquistas.
 - Guilda com bot de afinidade que caiu abaixo de 0: ele sai da guilda com uma fala.
 - Elenco nunca mais de `ROSTER_MAX` (12): bots com afinidade 0 e sem lembrança há muito tempo podem ser trocados.
 
+- **Mapas congelados** (2026-11-30, `design/gdd/desempenho-fps.md` P2): bot do elenco num mapa congelado não caça, então
+  os amigos do elenco só sobem de nível perto do jogador (o rival segue no relógio dele, sem mudança); pedido de socorro de bot
+  num mapa congelado mostra a situação parada até o jogador chegar (o mapa descongela atrás da tela de carregamento).
+
 ## 6. Dependencies
 
 `BotBrain` (pedido de socorro, ir à saída de guilda), `BotsCatalog` (falas por personalidade e por lembrança),

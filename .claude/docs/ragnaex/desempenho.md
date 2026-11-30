@@ -3,7 +3,7 @@
 ## Desempenho
 
 - `KitModel`: peça que não aparece sai da árvore (`_show`) e só ganha material toon ao aparecer; procure peças com `kit.pieces("<glob>")`,
-  não com `find_children` (só acha as ligadas). Mapas sem o jogador simulam a cada `Balance.AWAY_MAP_EVERY` ticks (`Sim.away_every`).
+  não com `find_children` (só acha as ligadas). Mapas sem o jogador simulam a cada `Balance.AWAY_MAP_EVERY` ticks (`Sim.away_every`) quando rodam (com `Sim.tiers_on` a maioria fica congelada).
 - Draw calls: peças ligadas do kit viram 1 malha (`KitModel._remerge`) e monstros/cavalo de peças rígidas também (`RigidMerge`, malha guardada por modelo);
   bonecos a mais de 58 m somem e param de processar (`main._cull_views`), props têm distância de desenho (`MapBuilder.set_vis_range`).
   Bonecos nascem pela **fila de views** (`ViewQueue`, `main._drain_views`): cada quadro cria até `main.view_budget_ms` (3,5 ms), grupo/alvo e
@@ -11,6 +11,7 @@
   entidade: sempre `views.has/get`. Fotos de revisão (`*shot*`, `*film*`, `--tour`...) criam tudo de uma vez; `--view_budget=<ms>` (0 = como antes).
   Ação de 1 vez no `InputCommand` (montar, voltar) precisa ser zerada no comando repetido entre pensamentos (`WorldSim.tick`).
 - **Bancada** (spec `design/gdd/desempenho-fps.md`): `.\tools\godot.ps1 --path . -- --bench[=aldara,field_fight,siege,lumeria,dungeon] [--bench_tag=<texto>]` (`PerfBench`, game/dev/perf_bench.gd; jogador nível 30, mede 10 s por cena depois de assentar): linha `BENCH <cena> fps= p1= frame_p95_ms= sim_tick_ms= ticks_per_frame= sync_ms= views_ms= gpu_ms= draws=` por cena + `BENCH map_change <de>-><para> build_ms=` por troca, e tudo acrescentado em `production/qa/perf/bench.csv` (data, commit, rodada). Mudança de desempenho = bancada antes/depois em pares alternados. Painel no jogo: `-- --perf_hud` (`PerfHud`: FPS, tick, ticks/quadro, espera do sync, draws, GPU, mapas; só por linha de comando). Espera do sync acumulada em `Sim.sync_wait_usec` (só cresce; quem mede guarda o início).
+- **Mapas congelados** (`TierSystem`, core/sim/systems/tier_system.gd; `Sim.tiers_on`, ligado no `main`): só o mapa do jogador (+ grupo, Chefe de Mundo) roda; os outros param e descongelam com até `Balance.TIER_THAW_MAX_S` de avanço; `pump_bots` traz bots da faixa pelos portais. `--no_tiers` = como antes (A/B na bancada); `sim_probe -- --tiers` mede o tick como no jogo (`TIERS rodando= congelados= ms=`; `--census` mostra `estado=` por mapa). Sistema novo que precisa de um mapa longe vivo: entra em `TierSystem.active_maps`.
 - Lentidão que só aparece jogando: `PerfWatch` (game/dev/perf_watch.gd) grava em `user://perf_log.txt` (AppData/Roaming/Godot/app_userdata/RagnaEx) cada trecho < 25 FPS com
   mapa, monstros acordados, draws, GPU e as fases da sim; reproduzir com `-- --soak=<s> [--soak_map=<dungeon>]` (joga sozinho e imprime FPS a cada 5 s).
 - Qualidade de imagem: `GraphicsSettings` (game/visual/graphics_settings.gd, menu Esc → Gráficos, salvo em `user://settings.cfg`): Nítido (125%, 100% em tela grande)

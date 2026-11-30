@@ -10,6 +10,8 @@ static func party_catchup(sim: WorldSim, dt: float) -> void:
 		var leader: SimEntity = sim.entities.get(p["leader"])
 		if leader == null or not leader.is_alive():
 			continue
+		if sim.tiers_on and TierSystem.frozen(sim.maps.get(leader.map_id, {})) and not p["members"].has(sim.player.id if sim.player else -1):
+			continue                       # grupo só de bots com líder num mapa congelado: não puxa ninguém para lá
 		for id in p["members"]:
 			var o: SimEntity = sim.entities.get(id)
 			if o == null or o == leader or o.kind != SimEntity.Kind.BOT:

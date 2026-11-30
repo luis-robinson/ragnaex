@@ -12,6 +12,8 @@ var sync_wait_usec := 0.0            # soma (só cresce) das esperas do sync (th
 var sync_waits := 0                  # quantas esperas entraram na soma
 var arrival_guard := false           # a apresentação mostra a tela entre mapas: o jogador que troca de mapa fica "chegando" (testes: false)
 var _idle_cmd := InputCommand.new()  # comando vazio do jogador chegando (não age)
+var tiers_on := false                # mapas longe do jogador congelam (TierSystem; o jogo liga, testes/servidor: desligado)
+var _tier_t := 0.0                   # relógio do recálculo das camadas (Balance.TIER_REFRESH_S)
 var away_every: int = Balance.AWAY_MAP_EVERY     # mapas sem o jogador: 1 = ritmo cheio (--no_away, para medir)
 
 var running: bool = false
@@ -557,6 +559,8 @@ func tick(dt: float) -> void:
 	for map_id in maps:
 		mi += 1
 		var mdt := dt
+		if tiers_on and map_id != focus and TierSystem.frozen(maps[map_id]):
+			continue                        # congelado: nada roda (TierSystem.thaw avança um pouco na volta)
 		if focus != "" and map_id != focus and away_every > 1:
 			if (tick_count + mi) % away_every != 0:
 				continue
@@ -667,6 +671,11 @@ func tick(dt: float) -> void:
 	player_cmd.ultimate = false
 	PortalSystem.process_map_changes(self)
 	PartySystem.party_catchup(self, dt)
+	if tiers_on:
+		_tier_t += dt
+		if _tier_t >= Balance.TIER_REFRESH_S:
+			_tier_t = 0.0
+			TierSystem.refresh(self)
 	BotChat.update(self)
 	if player != null:
 		WorldBossSystem.tick(self, dt)       # Chefes de Mundo: relógio por faixa (só no ato do jogador), aviso, vida

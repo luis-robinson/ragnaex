@@ -1,6 +1,6 @@
 # Desempenho: medir o FPS, tela de carregamento entre mapas e mapas congelados
 
-> Status: **APROVADA PARA IMPLEMENTAR** (decisões em §9; P0 e P1 feitas 2026-11-30, próxima P2) (2026-11-30, pedido do usuário: "criar uma spec
+> Status: **APROVADA PARA IMPLEMENTAR** (decisões em §9; P0, P1 e P2 feitas 2026-11-30) (2026-11-30, pedido do usuário: "criar uma spec
 > para checar o FPS e formas de melhorar; talvez as áreas onde o jogador não está possam ser lazy loading"; depois: "tela de
 > carregamento toda vez que o jogador entra numa masmorra ou outro mapa; congelar, sem avançar o tempo todo, só um pouco;
 > painel por opção de linha de comando"). Nada implementado. Histórico: `docs/otimizacao.md`.
@@ -53,6 +53,43 @@ Tela em toda troca de mapa do jogador + estado "chegando". `--zone_shot`: Aldara
 Aldara → Taverna 605 ms (montagem 39 ms; segura o mínimo de 0,6 s). Fotos em `production/qa/evidence/perf/zone/`. De quebra:
 a dica da tela mostrava `{move}`/`{ui_skills}` crus (também no Carregamento do início); agora passa por `KeyBindings.fill`.
 Desvio do texto de B5/edge cases: no `--headless` a tela roda igual (não há atalho próprio); quem pula a tela são as fotos/filmes/tours.
+
+### P2 feita (2026-11-30): mapas congelados
+
+`TierSystem` (core/sim/systems/tier_system.gd), ligado por `Sim.tiers_on` (o jogo liga; `--no_tiers` desliga; testes,
+servidor e sondas: desligado, a não ser `sim_probe -- --tiers`). Com ele desligado a soma de conferência do `sim_probe` é a
+mesma de antes (`f91c971a`, AC-7).
+
+- **Quem roda**: o mapa do jogador, o de quem está no grupo dele e o do **Chefe de Mundo** avisado ou vivo. As exceções de
+  Guerra de Guildas e corrida do rival saíram: a auditoria (C5) mostrou que a guerra sempre roda no mapa do jogador e a corrida
+  do rival é só relógio, sem mapa.
+- **Auditoria C5, o que foi tratado**: (1) bots saíam do mapa do jogador para um congelado e não voltavam (Aldara 14 → 3 bots
+  em 5 min) → **decisão do usuário: trazer de volta** (`TierSystem.pump_bots`: mapa do jogador abaixo do `bot_population`
+  dele puxa 1 bot da faixa de um vizinho congelado a cada recálculo, chegando pelo portal; `Balance.TIER_PUMP_PER_REFRESH`);
+  (2) leva de investida/assédio congelada no mapa de um Chefe de Mundo o segurava para sempre → `WorldBossSystem.blocked`
+  ignora mapa congelado; (3) mapa do Chefe de Mundo roda enquanto ele está avisado/vivo (`WorldBossSystem.event_map`);
+  (4) o descongelar só roda spawners (não os relógios de investida/cerco/evento/cadeia, que pulariam até 120 s na chegada);
+  (5) `party_catchup` não puxa bot para grupo só de bots com líder em mapa congelado.
+- **Aceito sem mudar** (minor): conversa global fica com os bots do mapa do jogador; amigos do elenco sobem menos de nível
+  (só ganham XP caçando); pedido de socorro de bot num mapa congelado mostra a situação parada; a biomassa do Ato IV avança só
+  os 120 s; o assalto aliado do WorldState pausa.
+- **Números** (`sim_probe`, 18.000 ticks = 5 min de jogo, jogador em Aldara): tick 13,6 → **2,0 ms**; bots em Aldara (média)
+  6,8 sem congelar, 5,2 congelando sem trazer de volta, **6,3** com `pump_bots`.
+- **Bancada** (`--bench`, janela, pares alternados; com camadas a bancada congela já na troca de cena, regime de jogo):
+
+  | Cena | `--no_tiers` (2 rodadas) | camadas (2 rodadas) | tick (ms) antes → depois |
+  |---|---|---|---|
+  | aldara | 27,2 / 26,4 | **74,7 / 80,0** | 13,0 → 3,7 |
+  | field_fight | 27,1 / 27,3 | **101,5 / 112,6** | 14,2 → 4,3 |
+  | siege | 25,5 / 27,0 | **81,5 / 83,6** | 13,5 → 2,5 |
+  | lumeria | 27,1 / 28,6 | **155,2 / 134,9** | 15,0 → 2,5 |
+  | dungeon | 41,6 / 40,8 | **143,3 / 158,6** | 13,5 → 1,4 |
+
+  Espera do sync: 22-27 → 0,04-0,5 ms/quadro. AC-1 (Aldara ≥ 58 FPS, tick ≤ 6 ms, ticks/quadro ≤ 1,1, espera ≤ 3 ms) e AC-2 (≥ 50 FPS; siege tick ≤ 10 ms) passam. AC-3 (tela ≤ 1,5 s):
+  0,7-1,1 s na maioria, **Ruínas → Porto 1,9-2,0 s** e Porto → Lumeria 1,5 s ainda acima/na borda → P4 (pré-carga) fica como opção.
+- **Testes**: `_check_sim_tiers` roda no FIM da suíte (mexe no mundo: monstros a mais na estepe, ids). Rodando antes, a média
+  da teia no 55 (`_check_web_strength`, ATK x1,45 com alvo [1,45; 1,85]) caía da borda: o número está colado no piso e vira com
+  qualquer mudança pequena do mundo do teste (ponto a rever na próxima calibração da teia).
 
 ## 1. Overview
 
@@ -272,5 +309,6 @@ Medidos com `--bench` em pares alternados (base `--no_tiers` / novo), 1920x1080,
    ~2,9 ms em Aldara). **Aprovado pelo usuário (2026-11-30).**
 3. ~~Tecla do painel~~ → **só opção de linha de comando `--perf_hud`** (2026-11-30).
 4. **Ordem**: P0 → P1 → P2 em sequência, uma bancada por fase. **Aprovado (2026-11-30).**
+6. ~~Bots que saem para mapa congelado não voltam~~ → **trazer de volta** pelo portal, um por recálculo (2026-11-30). Feito em `TierSystem.pump_bots`.
 5. Tela também nas casas (interiores)? Pedido: "toda vez que o jogador entra numa masmorra ou outro mapa" → sim, com o degradê
    (casas não têm arte própria) e mínimo de 0,6 s. Decisão minha, registrada; mudar se ficar chato.

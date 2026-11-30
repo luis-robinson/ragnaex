@@ -43,6 +43,9 @@ func _ready() -> void:
 	var n := int(DevArgs.value("--ticks", "1200"))
 	for i in warm:
 		Sim.tick(DT)
+	if DevArgs.has("--tiers"):              # mapas longe congelados (TierSystem), já de cara: mede o tick como no jogo
+		Sim.tiers_on = true
+		TierSystem.refresh(Sim, true)
 	Sim.profile = DevArgs.has("--phases")
 	Sim.prof.clear()
 	var hops := DevArgs.has("--hops")
@@ -70,6 +73,10 @@ func _ready() -> void:
 			print("SIM   %-24s %.3f ms/tick" % [k, Sim.prof[k] / n / 1000.0])
 		if Sim.prof.has("creep"):
 			print("SIM creep_phase %.4f ms/tick (biomassa, todos os mapas)" % [Sim.prof["creep"] / n / 1000.0])
+	var frozen_n := 0
+	for mid in Sim.maps:
+		frozen_n += 1 if TierSystem.frozen(Sim.maps[mid]) else 0
+	print("TIERS rodando=%d congelados=%d ms=%.3f" % [Sim.maps.size() - frozen_n, frozen_n, total / n / 1000.0])
 	print("SIM checksum=%s alive=%d" % [_checksum(), Sim.entities.values().filter(func(e): return e.is_alive()).size()])
 	if DevArgs.has("--census"):               # por mapa: entidades por tipo, monstros dormindo, loot no chão
 		for mid in Sim.maps:
@@ -80,8 +87,8 @@ func _ready() -> void:
 				c[e.kind] += 1
 				if e.dormant:
 					asleep += 1
-			print("SIM   %-18s n=%d bots=%d mobs=%d (dormindo %d) npcs=%d summons=%d loot=%d proj=%d" % [mid, m["entities"].size(), c[1], c[2], asleep, c[3], c[4],
-				m["loot"].size(), m["projectiles"].size()])
+			print("SIM   %-18s n=%d bots=%d mobs=%d (dormindo %d) npcs=%d summons=%d loot=%d proj=%d estado=%s" % [mid, m["entities"].size(), c[1], c[2], asleep, c[3], c[4],
+				m["loot"].size(), m["projectiles"].size(), "congelado" if TierSystem.frozen(m) else "rodando"])
 			_band_line(mid, m)
 		_band_report()
 	if hops:

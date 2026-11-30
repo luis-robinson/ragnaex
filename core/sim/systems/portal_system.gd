@@ -282,6 +282,8 @@ static func change_map(sim: WorldSim, e: SimEntity, map_id: String, pos: Vector3
 	if e == sim.player and sim.arrival_guard:          # tela de carregamento na frente: ninguém mira, nada pega, não age
 		e.arrive_left = Balance.ARRIVAL_MAX_S
 	sim.maps[map_id]["entities"].append(e)
+	if e == sim.player and sim.tiers_on and TierSystem.frozen(sim.maps[map_id]):
+		TierSystem.refresh(sim)                   # mapa congelado: descongela já (atrás da tela de carregamento)
 	Events.post(&"entity_changed_map", e.id, map_id)
 	if e == sim.player and e.party_id >= 0:              # o grupo comenta a chegada (dungeon ou mapa novo)
 		var nd: MapDef = sim.maps[map_id]["def"]

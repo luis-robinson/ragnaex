@@ -64,6 +64,8 @@ func _scene(sc: Dictionary) -> void:
 		var screen: float = main.zone_screen_ms if main.zone_screen_on else 0.0
 		print("BENCH map_change %s->%s build_ms=%.0f screen_ms=%.0f" % [from, mid, main.map_build_ms, screen])
 		_rows.append(_row("change:%s->%s" % [from, mid], {"build_ms": main.map_build_ms, "screen_ms": screen}))
+	if Sim.tiers_on:
+		TierSystem.refresh(Sim, true)            # mapas congelados já no regime de jogo (sem esperar TIER_DEMOTE_S)
 	if sc.get("fight", false):
 		p.position = busiest_spawner(Sim.maps[mid])
 	if sc.get("boss", false):
