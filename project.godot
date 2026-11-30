@@ -248,3 +248,18 @@ environment/ssao/quality=2
 environment/ssil/quality=2
 environment/glow/upscale_mode=1
 environment/defaults/default_clear_color=Color(0.07, 0.08, 0.12, 1)
+
+[shader_globals]
+
+wind_dir={
+"type": "vec2",
+"value": Vector2(0.8, 0.6)
+}
+wind_strength={
+"type": "float",
+"value": 1.0
+}
+wind_speed={
+"type": "float",
+"value": 1.0
+}

@@ -69,15 +69,33 @@ func _process(_delta: float) -> void:
 func is_open(name: String = "") -> bool:
 	return wins.has(name) if name != "" else not wins.is_empty()
 
+## Por que a janela `name` ainda está fechada na introdução e como abrir (aviso quando a tecla é apertada).
+## Ex.: "Grupo: abre no nível 6 com a missão de Capitão Bran (ou sozinho no nível 8)."
+static func locked_hint(p: SimEntity, name: String) -> String:
+	var sys := str(UnlockSystem.WINDOW_SYSTEM.get(name, ""))
+	var title: String = "Mapa" if name == "@map" else str(TITLES.get(name, name))
+	if sys == "basics":
+		return "%s: aceite uma missão de um NPC com \"!\" para abrir." % title
+	var lv := UnlockSystem.level_of(sys)
+	var qid: String = QuestsCatalog.INTRO.get(sys, "")
+	var q: QuestDef = GameData.quests.get(qid)
+	if q == null or p == null:
+		return "%s: abre no nível %d." % [title, lv]
+	if p.level < lv:
+		return "%s: abre no nível %d com a missão de %s (ou sozinho no nível %d)." % [title, lv, QuestSystem.npc_name(q.giver_npc), lv + Balance.UNLOCK_GRACE_LEVELS]
+	return "%s: fale com %s para abrir (ou espere o nível %d)." % [title, QuestSystem.npc_name(q.giver_npc), lv + Balance.UNLOCK_GRACE_LEVELS]
+
 func toggle(name: String) -> void:
 	if wins.has(name):
 		close(name)
 		Sfx.ui("ui_close")
 	else:
 		if Sim.player and not UnlockSystem.window_open(Sim.player, name):
-			return                 # introdução: sistema ainda não liberado (a tecla não abre)
+			Events.notification.emit(locked_hint(Sim.player, name))     # introdução: a tecla não abre, mas diz por quê
+			return
 		if name == "guild" and not GuildUi.available(Sim.player):
-			return                 # guilda: só a partir do nível dela ou com guilda/convite (GuildUi.available)
+			Events.notification.emit("Guilda: abre no nível %d (ou com um convite)." % GuildUi.guild_level())
+			return
 		open_name = name
 		_picks_jump = true
 		_rebuild(name)

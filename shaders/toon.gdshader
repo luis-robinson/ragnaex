@@ -12,6 +12,9 @@ uniform float emission_amount : hint_range(0.0, 2.0) = 0.0;
 uniform vec4 plus_glow : source_color = vec4(0.0, 0.0, 0.0, 0.0);   // aprimoramento +5/+9: cor + força em alpha (borda pulsando)
 uniform float paint : hint_range(0.0, 1.0) = 0.0;   // personagens: pintura à mão (pés mais escuros, manchas suaves)
 uniform bool vcol_srgb = false;
+uniform float sway = 0.0;          // vento (copa, arbusto, junco, capim): metros que o topo anda; 0 = parado (Materials.foliage)
+uniform float sway_height = 4.0;   // altura (m, mundo) em que a planta dobra inteira
+uniform float cloth_wave = 0.0;   // pano ao vento (Materials.cloth_wave): metros da onda; 0 = parado
 uniform vec4 buff_rim : source_color = vec4(0.0, 0.0, 0.0, 0.0);   // buff ativo (BuffAura): cor + força em alpha
 uniform float buff_style = 0.0;   // 0 borda, 1 cristal de gelo, 2 pedra/osso, 3 chama tremendo, 4 casca, 5 brilho sagrado, 6 fumaça   // boneco fundido (KitModel._remerge): a cor de cada peça vem no COLOR do vértice, em sRGB
 
@@ -20,9 +23,18 @@ varying float vspec;
 
 #define TOON_VSPEC
 #include "res://shaders/toon_light.gdshaderinc"
+#include "res://shaders/wind.gdshaderinc"
 
 void vertex() {
 	obj_pos = VERTEX;
+	if (sway > 0.0) {
+		vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		VERTEX += wind_to_local(MODEL_MATRIX, foliage_sway(wp, sway, sway_height));
+	}
+	if (cloth_wave > 0.0) {
+		vec3 cp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		VERTEX += wind_to_local(MODEL_MATRIX, cloth_ripple(cp, cloth_wave));
+	}
 }
 
 float blot(vec3 p) {

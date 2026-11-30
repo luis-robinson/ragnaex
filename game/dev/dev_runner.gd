@@ -395,6 +395,9 @@ func after_start() -> void:
 	if DevArgs.flag("--boss_bar_shot"):  # --boss_bar_shot=<pasta> [--boss=<id>]: barra do chefe no topo do HUD (C4 2026-11-23)
 		_smoke_test = false
 		_boss_bar_shot.call_deferred(DevArgs.value("--boss_bar_shot"))
+	if DevArgs.flag("--env_film"):      # --env_film=<pasta> [--env_map=<id>] [--env_fire=N | --env_at=x,z]: vento e fogueira (quadros a cada 0,12 s perto da N-ésima fogueira)
+		_smoke_test = false
+		_env_film.call_deferred(DevArgs.value("--env_film"))
 	if DevArgs.flag("--react_film"):    # --react_film=<pasta> [--boss=<id>] [--mob=<id>] [--part=flinch,poise,cc]: retorno no corpo (C3 2026-11-23)
 		_smoke_test = false
 		_react_film.call_deferred(DevArgs.value("--react_film"))
@@ -4655,3 +4658,42 @@ func _moments_png(dir: String, fname: String) -> void:
 	_wb_hide_popups()
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, fname])
+
+## Filme do ambiente: o jogador ao lado de uma fogueira do mapa, 10 quadros (copas, grama, chama, faíscas, fumaça).
+## Imprime `ENV_FILM fires=<n> lights=<n>` para conferir quantas fogueiras o MapBuilder achou.
+func _env_film(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var p: SimEntity = Sim.player
+	p.brain = null
+	var map_id: String = DevArgs.value("--env_map", "city_aldara")
+	Sim.sync()
+	Sim._change_map(p, map_id, p.position if p.map_id == map_id else GameData.maps[map_id].spawn_point)
+	await get_tree().create_timer(1.0).timeout
+	var fx: FireFx = main.map_node.get_node_or_null("FireFx") if main.map_node else null
+	var lights: Array = fx.find_children("*", "OmniLight3D", false, false) if fx else []
+	print("ENV_FILM fires=%d lights=%d" % [lights.size(), lights.size()])
+	if DevArgs.flag("--env_at"):          # --env_at=x,z: ponto fixo (árvores, grama) no lugar da fogueira
+		var xz := DevArgs.value("--env_at").split(",")
+		Sim.sync()
+		p.position = Vector3(float(xz[0]), 0.0, float(xz[1]))
+	elif not lights.is_empty():
+		var k: int = clampi(int(DevArgs.value("--env_fire", "0")), 0, lights.size() - 1)
+		var lp: Vector3 = (lights[k] as Node3D).global_position
+		Sim.sync()
+		p.position = Vector3(lp.x + 2.5, 0.0, lp.z + 2.5)
+	await get_tree().create_timer(2.5).timeout
+	var shots: Array[Image] = []
+	for i in range(6):
+		var img := get_viewport().get_texture().get_image()
+		img.save_png(dir.path_join("env_%02d.png" % i))
+		shots.append(img)
+		await get_tree().create_timer(0.2).timeout
+	# folha 3x2 do miolo da tela (perto do jogador), para comparar os quadros lado a lado
+	var sz := shots[0].get_size()
+	var crop := Rect2i(sz.x / 2 - 420, sz.y / 2 - 300, 840, 520)
+	var sheet := Image.create(crop.size.x * 3, crop.size.y * 2, false, shots[0].get_format())
+	for i in range(shots.size()):
+		sheet.blit_rect(shots[i], crop, Vector2i((i % 3) * crop.size.x, (i / 3) * crop.size.y))
+	sheet.save_png(dir.path_join("env_sheet.png"))
+	print("ENV_FILM_END")
+	get_tree().quit()

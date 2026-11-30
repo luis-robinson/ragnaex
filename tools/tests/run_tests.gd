@@ -5715,6 +5715,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_assault_routes(gd, sim)
 	_check_assault_march(gd)
 	_check_music(gd)
+	_check_env_wind(gd)
 	_check_boot_splash()
 	_check_act2_maps(gd, sim)
 	_check_water_tints(gd)
@@ -22458,6 +22459,72 @@ func _check_assault_march(gd) -> void:
 
 ## Música: todo mapa que não é interior tem tema, todo tema tem faixa no banco (assets/audio/music, build_music.py) e os
 ## créditos citam cada uma; os 4 barramentos existem para o menu Som.
+## Vento e fogueiras (só visual): sem vento em casa/masmorra, plantas com balanço no toon E no contorno,
+## a chama do GLB vira um ponto por fogueira (lava grande fica fora). `--only=env_wind`
+func _check_env_wind(gd) -> void:
+	var inside := ""
+	var outside := ""
+	for mid in gd.maps:
+		var d: MapDef = gd.maps[mid]
+		if d.interior and inside == "":
+			inside = mid
+		elif not d.interior and not MapBuilder.is_dungeon(d) and outside == "":
+			outside = mid
+	check(inside != "" and Wind.strength_for(gd.maps[inside]) == 0.0, "vento: casa sem vento (%s)" % inside)
+	check(outside != "" and Wind.strength_for(gd.maps[outside]) > 0.0, "vento: campo com vento (%s)" % outside)
+	for g in ["wind_dir", "wind_strength", "wind_speed"]:
+		check(ProjectSettings.has_setting("shader_globals/" + g), "vento: global de shader %s no project.godot" % g)
+	var fm := Materials.foliage(Color(0.3, 0.6, 0.3), true, 0.0, 0.2, 4.0)
+	check(is_equal_approx(float(fm.get_shader_parameter("sway")), 0.2) and fm.next_pass != null
+		and is_equal_approx(float((fm.next_pass as ShaderMaterial).get_shader_parameter("sway")), 0.2),
+		"vento: copa balança no toon e no contorno (o contorno não descola)")
+	var plain: Variant = Materials.toon(Color(0.3, 0.6, 0.3)).get_shader_parameter("sway")
+	check(plain == null or float(plain) == 0.0, "vento: toon comum parado")
+	for k in ["tree", "pine", "bush", "reeds"]:
+		check(MapBuilder.FOLIAGE_SWAY.has(k), "vento: prop %s balança" % k)
+	# duas fogueiras a 6 m + uma vala de brasa de 8 m: 2 pontos, a vala fica fora
+	MapBuilder._fires = []
+	var v := PackedVector3Array()
+	for c in [Vector3(0, 0, 0), Vector3(6, 0, 0)]:
+		v.append_array(PackedVector3Array([c + Vector3(-0.3, 0, 0), c + Vector3(0.3, 0, 0.2), c + Vector3(0, 0.9, 0)]))
+	for i in range(17):          # vala: vértice a cada 0,5 m (malha densa como a do dress.py)
+		v.append(Vector3(20.0 + i * 0.5, 0, 0))
+	MapBuilder._cluster_fires(v, Transform3D.IDENTITY, null)
+	var fires: Array = MapBuilder._fires
+	check(fires.size() == 2 and absf(float(fires[0]["top"]) - 0.9) < 0.01, "fogueira: uma por chama, topo certo, vala grande fora (%d)" % fires.size())
+	var fx := FireFx.create(fires)
+	check(fx.find_children("*", "OmniLight3D", false, false).size() == 2
+		and fx.find_children("*", "GPUParticles3D", false, false).size() == 4, "fogueira: luz + faíscas + fumaça por ponto")
+	fx.free()
+	MapBuilder._fires = []
+	# Ato I: chama de espírito/alma/vela, brilho que respira, pano ao vento, pás do moinho
+	check(MapBuilder.fire_kind("glow_espirito_tocha") == "spirit" and MapBuilder.fire_kind("soul") == "spirit"
+		and MapBuilder.fire_kind("glow_vela") == "candle" and MapBuilder.fire_kind("glow_brasa_chao") == "fire"
+		and MapBuilder.fire_kind("glow_seiva") == "", "fogueira: espírito, alma, vela e brasa viram chama; seiva não")
+	var sp := FireFx.create([{"pos": Vector3.ZERO, "top": 1.0, "w": 0.6, "kind": "spirit", "color": Color(0.4, 0.9, 1.0)},
+		{"pos": Vector3(5, 0, 0), "top": 0.2, "w": 0.1, "kind": "candle", "color": Color(1, 0.9, 0.7)}])
+	check(sp.find_children("*", "OmniLight3D", false, false).size() == 2 and sp.find_children("*", "GPUParticles3D", false, false).size() == 1,
+		"fogueira: espírito com faíscas e sem fumaça, vela só com luz")
+	sp.free()
+	var pm := Materials.glow_pulse(Color(0.5, 0.8, 1.0))
+	check(pm.shader != null and pm.shader.code.contains("TIME"), "brilho: cristal/runa respira")
+	var cm: ShaderMaterial = MapBuilder._cloth_material(Color(0.7, 0.2, 0.2))
+	check(float(cm.get_shader_parameter("cloth_wave")) > 0.0 and float((cm.next_pass as ShaderMaterial).get_shader_parameter("cloth_wave")) > 0.0
+, "pano: bandeira_/pano_ ondula ao vento (toon e contorno)")
+	var holder := Node3D.new()
+	var blade := MeshInstance3D.new()
+	blade.name = "Z_t_moinho_pas"
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.1, 8.0, 8.0)
+	blade.mesh = bm
+	blade.position = Vector3(3, 7, 1)
+	holder.add_child(blade)
+	var spins: Array = MapBuilder._make_spinners(holder)
+	check(spins.size() == 1 and (spins[0]["axis"] as Vector3) == Vector3.RIGHT
+		and (spins[0]["node"] as Node3D).position.is_equal_approx(Vector3(3, 7, 1)) and blade.position.is_equal_approx(Vector3.ZERO),
+		"moinho: pás num pivô no cubo, girando no eixo fino")
+	holder.free()
+
 func _check_music(gd) -> void:
 	var missing: Array[String] = []
 	for mid in gd.maps:
@@ -35748,6 +35815,12 @@ func _check_system_unlocks(gd, sim) -> void:
 			shown.append(m[2])
 	check(shown == ["inventory", "character", "@menu"], "introdução: no nível 1 o HUD mostra só bolsa, personagem e menu (%s)" % [shown])
 	check(UnlockNotice.text_for(e).contains("Capitã Mira"), "introdução: no nível 1 o aviso chama a Capitã Mira (%s)" % UnlockNotice.text_for(e))
+	# tecla de janela fechada não fica muda: diz o nível e o NPC (antes P/J/K/L não faziam nada e pareciam quebrados)
+	var win_script: GDScript = load("res://game/ui/windows.gd")
+	var hint_party: String = win_script.locked_hint(e, "party")
+	var party_npc := QuestSystem.npc_name(gd.quests[QuestsCatalog.INTRO["party"]].giver_npc)
+	check(hint_party.contains("nível %d" % Balance.UNLOCK_LEVELS["party"]) and hint_party.contains(party_npc), "introdução: P fechado avisa nível e NPC (%s)" % hint_party)
+	check(str(win_script.locked_hint(e, "quests")).contains("missão"), "introdução: L fechado manda aceitar uma missão")
 	# aceitar qualquer quest abre o básico (quests e mapa)
 	QuestSystem.accept(e, gd.quests["in_basics"])
 	check(UnlockSystem.window_open(e, "quests") and UnlockSystem.window_open(e, "@map") and not UnlockSystem.window_open(e, "skills"), "introdução: tarefa da Capitã abre quests e mapa, teia ainda fechada")

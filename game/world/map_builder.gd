@@ -8,6 +8,8 @@ static func build(def: MapDef) -> Node3D:
 	_moss = def.ground_color.lerp(Color(0.42, 0.6, 0.32), 0.35)      # musgo das props puxa a grama da zona
 	var root := Node3D.new()
 	root.name = "Map_" + def.id
+	Wind.apply(def)
+	_fires = []
 
 	# --- luz e ambiente ---
 	var sun := DirectionalLight3D.new()
@@ -44,7 +46,11 @@ static func build(def: MapDef) -> Node3D:
 			_water = WaterFx.create(model, def)
 		if zone:
 			_zone_materials(model, def)
+		_collect_fires(model, Transform3D.IDENTITY)
+		var spinners := _make_spinners(model)
 		root.add_child(model)
+		if not spinners.is_empty():
+			root.add_child(EnvMotion.create(spinners))
 		if _water != null:
 			root.add_child(_water)
 			root.set_meta("water_fx", _water)
@@ -90,8 +96,98 @@ static func build(def: MapDef) -> Node3D:
 		if p.get("door", false):
 			door_labels.append(pn.get_child(pn.get_child_count() - 1))   # o Label3D é o último filho do capacho
 	root.set_meta("door_labels", door_labels)
+	for ob in def.obstacles:
+		if ob.get("kind", "") == "fireplace" and not ob.get("hidden", false):
+			var fp: Vector3 = ob["pos"]
+			_fires.append({"pos": fp + Vector3(0, 0.3, 0), "top": fp.y + 0.9, "w": 0.8, "src": null, "energy": 2.2, "range": 6.0})
+	if not _fires.is_empty():
+		root.add_child(FireFx.create(_fires))
 	apply_conquest(root)
 	return root
+
+## Pás de moinho (`*_moinho_pas`, peça própria no GLB): ganham um pivô no cubo (centro da caixa: pás em X simétricas)
+## girando no eixo mais fino da caixa (o eixo do moinho). Devolve os pivôs + eixo para o `EnvMotion`.
+const SPINNER_NAMES := ["moinho_pas"]
+static func _make_spinners(model: Node) -> Array:
+	var out: Array = []
+	for pat in SPINNER_NAMES:
+		for n in model.find_children("*" + pat + "*", "MeshInstance3D", true, false):
+			var mi := n as MeshInstance3D
+			var box := mi.get_aabb()
+			var hub := box.get_center()
+			var sz := box.size
+			var axis := Vector3.RIGHT if sz.x <= sz.y and sz.x <= sz.z else (Vector3.UP if sz.y <= sz.z else Vector3.BACK)
+			var parent := mi.get_parent()
+			var pivot := Node3D.new()
+			pivot.name = str(mi.name) + "_pivo"
+			pivot.transform = mi.transform * Transform3D(Basis.IDENTITY, hub)
+			parent.add_child(pivot)
+			parent.remove_child(mi)
+			pivot.add_child(mi)
+			mi.transform = Transform3D(Basis.IDENTITY, -hub)
+			out.append({"node": pivot, "axis": axis})
+	return out
+
+## Fogueiras do mapa em construção (pontos do `FireFx`: luz, faíscas, fumaça).
+static var _fires: Array = []
+const FIRE_JOIN := 0.9          # m: vértices de chama mais perto que isto são a mesma fogueira
+const FIRE_MAX_SPAN := 3.5      # m: mancha maior que isto (vala de brasa, chão de lava) não é fogueira
+
+## Acha as chamas no GLB da zona e agrupa por proximidade: um ponto por fogueira/braseiro/vela.
+## `glow_brasa*`/`fire` = fogo comum (com fumaça); `glow_espirito*` (Bosque) e `soul` (Cidadela) = chama fria sem fumaça;
+## `glow_vela` = vela (luz pequena, sem fumaça).
+static func _collect_fires(node: Node, xf: Transform3D) -> void:
+	var t := xf * (node as Node3D).transform if node is Node3D else xf
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		var mi := node as MeshInstance3D
+		for i in range(mi.mesh.get_surface_count()):
+			var src := mi.mesh.surface_get_material(i)
+			var mname := src.resource_name if src else ""
+			var kind := fire_kind(mname)
+			if kind != "":
+				var col := (src as BaseMaterial3D).albedo_color.srgb_to_linear() if src is BaseMaterial3D else FireFx.LIGHT_COLOR
+				_cluster_fires(mi.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX], t, mi, kind, col)
+	for c in node.get_children():
+		_collect_fires(c, t)
+
+## Tipo de chama pelo nome do material do GLB: "fire" | "spirit" | "candle" | "" (não é chama).
+static func fire_kind(mname: String) -> String:
+	if mname.begins_with("glow_brasa") or mname == "fire":
+		return "fire"
+	if mname.begins_with("glow_espirito") or mname == "soul":
+		return "spirit"
+	if mname.begins_with("glow_vela"):
+		return "candle"
+	return ""
+
+static func _cluster_fires(verts: PackedVector3Array, t: Transform3D, src: Node3D, kind: String = "fire", color: Color = FireFx.LIGHT_COLOR) -> void:
+	var boxes: Array[AABB] = []
+	for v in verts:
+		var p := t * v
+		var hit := -1
+		for k in range(boxes.size()):
+			if boxes[k].grow(FIRE_JOIN).has_point(p):
+				hit = k
+				break
+		if hit < 0:
+			boxes.append(AABB(p, Vector3.ZERO))
+		else:
+			boxes[hit] = boxes[hit].expand(p)
+	var merged := true
+	while merged:                      # caixas que cresceram e se encostaram viram uma
+		merged = false
+		for a in range(boxes.size()):
+			for b in range(boxes.size() - 1, a, -1):
+				if boxes[a].grow(FIRE_JOIN).intersects(boxes[b]):
+					boxes[a] = boxes[a].merge(boxes[b])
+					boxes.remove_at(b)
+					merged = true
+	for bx in boxes:
+		if maxf(bx.size.x, bx.size.z) > FIRE_MAX_SPAN:
+			continue
+		var c := bx.get_center()
+		_fires.append({"pos": Vector3(c.x, bx.position.y, c.z), "top": bx.end.y, "w": maxf(bx.size.x, bx.size.z), "src": src,
+			"kind": kind, "color": color})
 
 ## Mostra/esconde o que muda com a conquista (front sujo, acampamento pútrido, front limpo) pelas quests do jogador.
 static func apply_conquest(root: Node) -> void:
@@ -189,9 +285,9 @@ static func _interior_lights(def: MapDef, root: Node3D) -> void:
 		l.position = Vector3(x, 3.2, 0.0)
 		root.add_child(l)
 	for ob in def.obstacles:
-		if ob.get("kind", "") in ["fireplace", "cauldron"]:
+		if ob.get("kind", "") == "cauldron":          # lareira: luz que tremula no FireFx
 			var f := OmniLight3D.new()
-			f.light_color = Color(1.0, 0.55, 0.25) if ob["kind"] == "fireplace" else Color(0.45, 1.0, 0.5)
+			f.light_color = Color(0.45, 1.0, 0.5)
 			f.light_energy = 2.2
 			f.omni_range = 6.0
 			f.position = (ob["pos"] as Vector3) + Vector3(0, 0.9, 0.8)
@@ -444,25 +540,38 @@ static func _mask_blocked(mask: Dictionary, p: Vector3) -> bool:
 static var _vcol_mats := {}
 
 ## Toon branco que lê a cor do vértice (sRGB): o material único dos lotes de detalhe da zona (tools/blender/zones/dress.py).
-static func _vcol_material(outline: bool) -> ShaderMaterial:
-	if not _vcol_mats.has(outline):
-		var m: ShaderMaterial = Materials.toon(Color.WHITE, outline).duplicate()
+static func _vcol_material(outline: bool, sway: bool = false) -> ShaderMaterial:
+	var key := Vector2i(int(outline), int(sway))
+	if not _vcol_mats.has(key):
+		var m: ShaderMaterial = (Materials.foliage(Color.WHITE, outline, 0.0, MINI_SWAY.x, MINI_SWAY.y) if sway else Materials.toon(Color.WHITE, outline)).duplicate()
 		m.set_shader_parameter("vcol_srgb", true)
-		_vcol_mats[outline] = m
-	return _vcol_mats[outline]
+		_vcol_mats[key] = m
+	return _vcol_mats[key]
+
+## Miudeza do acabamento (capim, junco, flor; seixos quase não sobem, então quase não andam): vento baixo.
+const MINI_SWAY := Vector2(0.05, 0.6)
+## Árvore modelada na zona (`Z_<zona>_arvore_*`, palmeira): copa grande balança devagar.
+const ZONE_TREE_SWAY := Vector2(0.2, 9.0)
 
 static var _water: WaterFx = null        # água do mapa em construção (materiais + margem)
 
 static var _cloth_mats := {}
 const CLOTH_BAND_SOFT := 0.3            # pano (bandeira/estandarte): terminador bem largo, as dobras do Blender viram degradê
+const CLOTH_WAVE := 0.07               # pano ao vento: metros da onda com vento 1
 const CLOTH_SHADOW := 0.55              # pano: sombra um pouco mais funda que o toon comum (dobra lê de cima)
 
 ## Toon do pano das bandeiras (`pano_*`, `bandeira_*` do horde.cloth): com o terminador estreito do toon as dobras
 ## (±35°) caíam todas no mesmo tom e a bandeira lia como placa chapada; aqui a transição é larga.
-static func _cloth_material(c: Color) -> ShaderMaterial:
-	var key := c.to_html()
+## `wave` = ondula com o vento (`CLOTH_WAVE`, também no contorno, senão a borda preta descola do pano).
+static func _cloth_material(c: Color, wave: bool = true) -> ShaderMaterial:
+	var key := c.to_html() + ("" if wave else "_still")
 	if not _cloth_mats.has(key):
 		var m: ShaderMaterial = Materials.toon(c).duplicate()
+		if wave:
+			m.set_shader_parameter("cloth_wave", CLOTH_WAVE)
+			var o: ShaderMaterial = m.next_pass.duplicate()
+			o.set_shader_parameter("cloth_wave", CLOTH_WAVE)
+			m.next_pass = o
 		m.set_shader_parameter("band_softness", CLOTH_BAND_SOFT)
 		m.set_shader_parameter("shadow_strength", CLOTH_SHADOW)
 		_cloth_mats[key] = m
@@ -488,7 +597,7 @@ static func _zone_materials(node: Node, def: MapDef) -> void:
 				continue
 			if mname.begins_with("det_vcol"):      # lotes do dress.py: a cor vem no vértice, um material por zona
 				var flat := mname == "det_vcol_chao"                 # manchas de chão: sem contorno e sem sombra
-				mi.set_surface_override_material(i, _vcol_material(not flat))
+				mi.set_surface_override_material(i, _vcol_material(not flat, mname == "det_vcol_mini"))
 				if flat or mname == "det_vcol_mini":                 # miudeza (capim, seixo, flor): contorno sim, sombra não
 					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue
@@ -496,12 +605,18 @@ static func _zone_materials(node: Node, def: MapDef) -> void:
 				mi.set_surface_override_material(i, Materials.fire(base.srgb_to_linear()))
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue
-			if mname.begins_with("glow_"):        # brasa, runa, cogumelo, cristal (dress.py / horde.py): brilha, sem sombra
-				mi.set_surface_override_material(i, Materials.glow(base.srgb_to_linear(), 1.5))
+			if mname.begins_with("glow_espirito") or mname.begins_with("glow_vela"):  # chama de espírito (Bosque) e vela: lambe como o fogo
+				var fc := base.srgb_to_linear()
+				var core := fc.lightened(0.6) if mname.begins_with("glow_espirito") else Materials.FIRE_CORE
+				mi.set_surface_override_material(i, Materials.fire(fc, 1.5, core))
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue
-			if mname.begins_with("pano_") or mname.begins_with("bandeira_"):     # pano dobrado (horde.cloth): degradê nas dobras
-				mi.set_surface_override_material(i, _cloth_material(base))
+			if mname.begins_with("glow_"):        # runa, cogumelo, cristal, seiva (dress.py / horde.py): brilho que respira, sem sombra
+				mi.set_surface_override_material(i, Materials.glow_pulse(base.srgb_to_linear(), 1.5))
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				continue
+			if mname.begins_with("pano_") or mname.begins_with("bandeira_"):     # pano dobrado (horde.cloth): degradê nas dobras, ondula ao vento
+				mi.set_surface_override_material(i, _cloth_material(base, not mname.contains("toldo")))     # toldo = lona esticada, parada
 				continue
 			if _water != null and WaterFx.is_water(mname):      # água: shader próprio (ondas, margem, espuma)
 				var wbase := base if (mname == "water" or mname == "water_dark" or mname.begins_with("agua_")) else base.srgb_to_linear()
@@ -527,8 +642,8 @@ static func _zone_materials(node: Node, def: MapDef) -> void:
 				"icewater":                # água escura nos buracos do gelo (Torre do Mago Gélido)
 					mat = Materials.toon(base.srgb_to_linear(), false, 0.1)
 					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				"soul":                    # chama de almas (Cidadela do Lich): verde que brilha no escuro
-					mat = Materials.glow(base.srgb_to_linear(), 1.6)
+				"soul":                    # chama de almas (Cidadela do Lich): verde, lambe como o fogo (FireFx dá a luz)
+					mat = Materials.fire(base.srgb_to_linear(), 1.6, base.srgb_to_linear().lightened(0.6))
 					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				"soulwater":               # poço de almas (Cidadela do Lich): verde-escuro com brilho fraco
 					mat = Materials.toon(base.srgb_to_linear(), false, 0.35)
@@ -552,7 +667,11 @@ static func _zone_materials(node: Node, def: MapDef) -> void:
 				"roof":
 					mat = Materials.toon(base, false)
 				_:
-					mat = Materials.toon(base)
+					var nm := str(mi.name)
+					if nm.contains("_arvore_") or nm.contains("palm"):      # árvore da zona: vento na copa
+						mat = Materials.foliage(base, true, 0.0, ZONE_TREE_SWAY.x, ZONE_TREE_SWAY.y)
+					else:
+						mat = Materials.toon(base)
 			mi.set_surface_override_material(i, mat)
 	for c in node.get_children():
 		_zone_materials(c, def)
@@ -655,6 +774,11 @@ static func _sphere(radius: float, color: Color, segments: int = 8) -> MeshInsta
 	return mi
 
 static var _prop_cache: Dictionary = {}
+## Vento nos props de planta: tipo -> (metros que o topo anda com vento 1, altura em que dobra inteira).
+const FOLIAGE_SWAY := {
+	"tree": Vector2(0.22, 4.5), "pine": Vector2(0.15, 6.0), "dead_tree": Vector2(0.06, 4.5),
+	"bush": Vector2(0.07, 1.3), "reeds": Vector2(0.16, 1.5), "flowers": Vector2(0.06, 0.5),
+}
 ## Props somem além disto (medido da câmera, que fica ~19 m acima do chão); grandes vão mais longe.
 const PROP_VIS_RANGE := 78.0
 const BIG_VIS_RANGE := 150.0
@@ -718,7 +842,15 @@ static func _prop_model(kind: String, size: Vector3, ob: Dictionary = {}) -> Nod
 				col = tent_cloth(ob["color"], mname == "p_cloth_r")     # cada acampamento com a sua lona
 			var emission: float = base.emission_energy_multiplier if (base is BaseMaterial3D and base.emission_enabled) else 0.0
 			# telhas não levam contorno: o casco invertido desenharia uma borda preta em cada telha
-			m.set_surface_override_material(i, Materials.toon(col, kind != "path" and mname != "roof", minf(emission, 2.0)))
+			var outline := kind != "path" and mname != "roof"
+			if kind == "fireplace" and mname == "glow":          # chama da lareira: tremula e lambe como a fogueira
+				m.set_surface_override_material(i, Materials.fire(Color(1.0, 0.56, 0.2)))
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			elif FOLIAGE_SWAY.has(kind):                         # planta: balança com o vento do mundo
+				var fs: Vector2 = FOLIAGE_SWAY[kind]
+				m.set_surface_override_material(i, Materials.foliage(col, outline, minf(emission, 2.0), fs.x, fs.y))
+			else:
+				m.set_surface_override_material(i, Materials.toon(col, outline, minf(emission, 2.0)))
 	if first or aabb.size.x < 0.001 or aabb.size.y < 0.001 or aabb.size.z < 0.001:
 		return inst
 	var holder := Node3D.new()

@@ -1040,6 +1040,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_map") and not event.is_echo():
 		if Sim.player == null or UnlockSystem.window_open(Sim.player, "@map"):     # introdução: mapa abre com o básico
 			toggle_world_map()
+		else:
+			Events.notification.emit(windows_script.locked_hint(Sim.player, "@map"))
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_inventory"): windows_script.toggle("inventory")
