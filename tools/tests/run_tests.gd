@@ -22543,6 +22543,13 @@ func _check_env_wind(gd) -> void:
 	check(beams.size() == 1 and str((beams[0]["node"] as Node).name).contains("farol_luz") and float(beams[0]["speed"]) > 0.0,
 		"farol: facho gira e leva o nome da lanterna (a conquista liga/desliga junto)")
 	bay.free()
+	# Ato III: lanterna de papel tremula (e balança), o Véu ondula, o Coração bate; o resto respira
+	check(Materials.glow_style_of("glow_lanterna_rosa") == "flicker" and Materials.glow_style_of("glow_veu_borda") == "veil"
+		and Materials.glow_style_of("glow_coracao") == "heart" and Materials.glow_style_of("glow_cristal_borda") == "breathe",
+		"brilho: estilo pelo nome do material (lanterna, Véu, Coração, cristal)")
+	var lm := Materials.glow_pulse(Color(1.0, 0.84, 0.55), 1.5, "flicker")
+	check(int(lm.get_shader_parameter("style")) == Materials.GLOW_STYLES["flicker"] and lm != Materials.glow_pulse(Color(1.0, 0.84, 0.55), 1.5),
+		"brilho: lanterna tem material próprio (não divide com o cristal da mesma cor)")
 
 func _check_music(gd) -> void:
 	var missing: Array[String] = []

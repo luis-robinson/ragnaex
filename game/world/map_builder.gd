@@ -675,8 +675,8 @@ static func _zone_materials(node: Node, def: MapDef) -> void:
 				mi.set_surface_override_material(i, Materials.fire(fc, 1.5, core))
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue
-			if mname.begins_with("glow_"):        # runa, cogumelo, cristal, seiva (dress.py / horde.py): brilho que respira, sem sombra
-				mi.set_surface_override_material(i, Materials.glow_pulse(base.srgb_to_linear(), 1.5))
+			if mname.begins_with("glow_"):        # runa, cristal, seiva respiram; lanterna tremula, Véu ondula, Coração bate (Materials.glow_style_of)
+				mi.set_surface_override_material(i, Materials.glow_pulse(base.srgb_to_linear(), 1.5, Materials.glow_style_of(mname)))
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue
 			if mname.begins_with("pano_") or mname.begins_with("bandeira_") or mname.begins_with("vela_"):     # pano dobrado (horde.cloth) e vela de navio: degradê nas dobras, ondula ao vento

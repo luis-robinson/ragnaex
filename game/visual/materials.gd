@@ -124,10 +124,13 @@ void fragment() {
 }
 """
 
-## Brilho que respira (cristal, runa, seiva, relíquia do GLB da zona): como `glow`, mas o brilho sobe e desce devagar,
-## cada peça na sua fase (pela posição no mundo). Ex.: `Materials.glow_pulse(Color(0.5, 0.8, 1.0))`.
-static func glow_pulse(color: Color, energy: float = 1.5) -> ShaderMaterial:
-	var key := "pulse_%s_%.2f" % [color.to_html(), energy]
+## Brilho vivo das peças `glow_*` do GLB da zona. `style`:
+## "breathe" (padrão: cristal, runa, seiva sobem e descem devagar), "flicker" (lanterna de papel: vela tremendo lá dentro e o
+## corpo balançando no cordão com o vento), "veil" (o Véu: ondula como pano e cintila), "heart" (o Coração: bate "tum-tum",
+## todo junto). Ex.: `Materials.glow_pulse(Color(1.0, 0.84, 0.55), 1.5, "flicker")`.
+const GLOW_STYLES := {"breathe": 0, "flicker": 1, "veil": 2, "heart": 3}
+static func glow_pulse(color: Color, energy: float = 1.5, style: String = "breathe") -> ShaderMaterial:
+	var key := "pulse_%s_%.2f_%s" % [color.to_html(), energy, style]
 	if _cache.has(key):
 		return _cache[key]
 	if _pulse_shader == null:
@@ -137,24 +140,58 @@ static func glow_pulse(color: Color, energy: float = 1.5) -> ShaderMaterial:
 	m.shader = _pulse_shader
 	m.set_shader_parameter("color", color)
 	m.set_shader_parameter("energy", energy)
+	m.set_shader_parameter("style", int(GLOW_STYLES.get(style, 0)))
 	_cache[key] = m
 	return m
 
+## Estilo de brilho pelo nome do material do GLB (`glow_lanterna_*` = lanterna, `glow_veu*` = Véu, `glow_coracao` = Coração).
+static func glow_style_of(mname: String) -> String:
+	if mname.begins_with("glow_lanterna"):
+		return "flicker"
+	if mname.begins_with("glow_veu"):
+		return "veil"
+	if mname.begins_with("glow_coracao"):
+		return "heart"
+	return "breathe"
+
 static var _pulse_shader: Shader = null
 const PULSE_SHADER := """shader_type spatial;
-render_mode unshaded, shadows_disabled;
+render_mode unshaded, shadows_disabled, cull_disabled;
 uniform vec4 color : source_color = vec4(0.5, 0.8, 1.0, 1.0);
 uniform float energy = 1.5;
-uniform float depth = 0.2;      // quanto o brilho desce no vale (0..1)
-uniform float speed = 1.3;      // rad/s
+uniform int style = 0;          // 0 respira, 1 lanterna, 2 Véu, 3 Coração (Materials.GLOW_STYLES)
+uniform float lantern_sway = 0.05;   // m que a lanterna anda no cordão com vento 1
+uniform float veil_wave = 0.12;      // m da onda do Véu
+#include "res://shaders/wind.gdshaderinc"
 varying float phase;
 void vertex() {
-	// fase pela origem da peça (lote inteiro na mesma fase seria um piscar só): mistura com a posição do vértice, em faixas largas
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	phase = dot(floor(wp.xz * 0.25), vec2(1.7, 2.3)) + wp.y * 0.6;
+	// fase contínua no mundo (peça grande não se parte em metades fora de passo; vizinhas ficam diferentes)
+	phase = dot(wp.xz, vec2(0.17, 0.23)) + wp.y * 0.6;
+	vec3 off = vec3(0.0);
+	if (style == 1) {
+		off = wind_offset(wp, dot(wp.xz, vec2(0.9, 0.7)), 1.6) * lantern_sway;
+	} else if (style == 2) {
+		off = cloth_ripple(wp, veil_wave);
+	}
+	VERTEX += wind_to_local(MODEL_MATRIX, off);
 }
 void fragment() {
-	float b = 1.0 - depth * (0.5 + 0.5 * sin(TIME * speed + phase));
+	float t = TIME;
+	float b;
+	if (style == 1) {
+		// vela dentro do papel: três senos quebrados (sem padrão) e fase que corre pela lanterna (a chama mexe lá dentro)
+		float n = sin(t * 7.3 + phase * 4.0) * 0.5 + sin(t * 13.1 + phase * 6.8) * 0.3 + sin(t * 21.7 + phase * 1.2) * 0.2;
+		b = 0.88 + 0.12 * n;
+	} else if (style == 2) {
+		b = 0.85 + 0.15 * sin(t * 1.7 + phase * 3.0) + 0.1 * sin(t * 4.3 - phase * 5.0);
+	} else if (style == 3) {
+		// "tum-tum" a cada ~1,1 s, o coração inteiro junto (sem fase)
+		float x = fract(t * 0.9);
+		b = 0.8 + 0.45 * exp(-pow((x - 0.06) * 16.0, 2.0)) + 0.3 * exp(-pow((x - 0.24) * 16.0, 2.0));
+	} else {
+		b = 0.9 + 0.1 * sin(t * 1.3 + phase);
+	}
 	ALBEDO = color.rgb;
 	EMISSION = color.rgb * energy * b;
 }
