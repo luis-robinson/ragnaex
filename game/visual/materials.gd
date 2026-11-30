@@ -127,8 +127,9 @@ void fragment() {
 ## Brilho vivo das peças `glow_*` do GLB da zona. `style`:
 ## "breathe" (padrão: cristal, runa, seiva sobem e descem devagar), "flicker" (lanterna de papel: vela tremendo lá dentro e o
 ## corpo balançando no cordão com o vento), "veil" (o Véu: ondula como pano e cintila), "heart" (o Coração: bate "tum-tum",
-## todo junto). Ex.: `Materials.glow_pulse(Color(1.0, 0.84, 0.55), 1.5, "flicker")`.
-const GLOW_STYLES := {"breathe": 0, "flicker": 1, "veil": 2, "heart": 3}
+## todo junto), "sac" (bolsa âmbar da Colmeia: incha e murcha devagar, cada uma no seu ritmo), "maw" (boca do ninho/coração:
+## pulsa fundo e devagar). Ex.: `Materials.glow_pulse(Color(1.0, 0.84, 0.55), 1.5, "flicker")`.
+const GLOW_STYLES := {"breathe": 0, "flicker": 1, "veil": 2, "heart": 3, "sac": 4, "maw": 5}
 static func glow_pulse(color: Color, energy: float = 1.5, style: String = "breathe") -> ShaderMaterial:
 	var key := "pulse_%s_%.2f_%s" % [color.to_html(), energy, style]
 	if _cache.has(key):
@@ -152,6 +153,10 @@ static func glow_style_of(mname: String) -> String:
 		return "veil"
 	if mname.begins_with("glow_coracao"):
 		return "heart"
+	if mname.begins_with("glow_bolsa"):
+		return "sac"
+	if mname.begins_with("glow_boca"):
+		return "maw"
 	return "breathe"
 
 static var _pulse_shader: Shader = null
@@ -162,17 +167,28 @@ uniform float energy = 1.5;
 uniform int style = 0;          // 0 respira, 1 lanterna, 2 Véu, 3 Coração (Materials.GLOW_STYLES)
 uniform float lantern_sway = 0.05;   // m que a lanterna anda no cordão com vento 1
 uniform float veil_wave = 0.12;      // m da onda do Véu
+uniform float sac_swell = 0.05;      // m que a bolsa âmbar incha (pela normal)
+uniform float maw_swell = 0.09;      // m que a boca do ninho pulsa
 #include "res://shaders/wind.gdshaderinc"
 varying float phase;
+varying float sphase;           // fase do inchaço (a mesma no vértice e no brilho)
+// inchar/murchar: 0..1 no tempo (bolsa: ~4 s, cada uma na sua fase; boca: ~6 s, respiração funda)
+float swell(float t, float ph, int st) {
+	return st == 4 ? 0.5 + 0.5 * sin(t * 1.6 + ph * 2.5) : pow(0.5 + 0.5 * sin(t * 1.05 + ph), 2.0);
+}
 void vertex() {
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	// fase contínua no mundo (peça grande não se parte em metades fora de passo; vizinhas ficam diferentes)
 	phase = dot(wp.xz, vec2(0.17, 0.23)) + wp.y * 0.6;
+	sphase = dot(wp.xz, vec2(0.17, 0.23));
 	vec3 off = vec3(0.0);
 	if (style == 1) {
 		off = wind_offset(wp, dot(wp.xz, vec2(0.9, 0.7)), 1.6) * lantern_sway;
 	} else if (style == 2) {
 		off = cloth_ripple(wp, veil_wave);
+	} else if (style == 4 || style == 5) {
+		float k = swell(TIME, sphase, style) * (style == 4 ? sac_swell : maw_swell);
+		VERTEX += NORMAL * k;
 	}
 	VERTEX += wind_to_local(MODEL_MATRIX, off);
 }
@@ -189,6 +205,8 @@ void fragment() {
 		// "tum-tum" a cada ~1,1 s, o coração inteiro junto (sem fase)
 		float x = fract(t * 0.9);
 		b = 0.8 + 0.45 * exp(-pow((x - 0.06) * 16.0, 2.0)) + 0.3 * exp(-pow((x - 0.24) * 16.0, 2.0));
+	} else if (style == 4 || style == 5) {
+		b = 0.75 + 0.45 * swell(t, sphase, style);    // mais cheia = mais acesa
 	} else {
 		b = 0.9 + 0.1 * sin(t * 1.3 + phase);
 	}

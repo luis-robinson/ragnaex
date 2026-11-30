@@ -22550,6 +22550,12 @@ func _check_env_wind(gd) -> void:
 	var lm := Materials.glow_pulse(Color(1.0, 0.84, 0.55), 1.5, "flicker")
 	check(int(lm.get_shader_parameter("style")) == Materials.GLOW_STYLES["flicker"] and lm != Materials.glow_pulse(Color(1.0, 0.84, 0.55), 1.5),
 		"brilho: lanterna tem material próprio (não divide com o cristal da mesma cor)")
+	# Ato IV: bolsa âmbar incha, boca do ninho pulsa, fogo do farol é fogueira, ácido borbulha
+	check(Materials.glow_style_of("glow_bolsa_ambar") == "sac" and Materials.glow_style_of("glow_boca_coracao") == "maw",
+		"brilho: bolsa âmbar incha e boca do ninho pulsa")
+	check(MapBuilder.fire_kind("glow_farol_fogo") == "fire", "fogueira: fogo do farol de Semeadura é chama (luz, faíscas, fumaça)")
+	check(WaterFx.BUBBLE_AMOUNT > 0.0 and (load("res://shaders/spatial_env_water.gdshader") as Shader).code.contains("bubble_amount"),
+		"água: ácido da Colmeia e bile borbulham")
 
 func _check_music(gd) -> void:
 	var missing: Array[String] = []

@@ -216,7 +216,7 @@ static func _collect_fires(node: Node, xf: Transform3D) -> void:
 
 ## Tipo de chama pelo nome do material do GLB: "fire" | "spirit" | "candle" | "" (não é chama).
 static func fire_kind(mname: String) -> String:
-	if mname.begins_with("glow_brasa") or mname == "fire":
+	if mname.begins_with("glow_brasa") or mname == "fire" or (mname.begins_with("glow_") and mname.contains("fogo")):
 		return "fire"
 	if mname.begins_with("glow_espirito") or mname == "soul":
 		return "spirit"
@@ -665,7 +665,7 @@ static func _zone_materials(node: Node, def: MapDef) -> void:
 				if flat or mname == "det_vcol_mini":                 # miudeza (capim, seixo, flor): contorno sim, sombra não
 					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue
-			if mname.begins_with("glow_brasa") or mname.begins_with("glow_lava"):     # fogueira/braseiro: chama com miolo claro e tremor
+			if mname.begins_with("glow_brasa") or mname.begins_with("glow_lava") or fire_kind(mname) == "fire":     # fogueira/braseiro/fogo do farol: chama com miolo claro e tremor
 				mi.set_surface_override_material(i, Materials.fire(base.srgb_to_linear()))
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue

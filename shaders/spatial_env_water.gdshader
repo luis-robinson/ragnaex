@@ -21,6 +21,7 @@ uniform float sparkle_amount : hint_range(0.0, 1.0) = 0.7;
 uniform float foam_amount : hint_range(0.0, 1.0) = 1.0;
 uniform float surf_amount : hint_range(0.0, 1.0) = 0.0;   // mar de praia: cristas que rolam até a areia (WaterFx.SURF_MAPS); 0 = sem
 uniform float glow_amount : hint_range(0.0, 2.0) = 0.0;  // água que brilha (poço de almas)
+uniform float bubble_amount : hint_range(0.0, 1.0) = 0.0;  // bolhas que crescem e estouram (ácido da Colmeia, bile); 0 = sem
 uniform vec4 glow_color : source_color = vec4(0.3, 1.0, 0.5, 1.0);
 uniform sampler2D shore_tex : filter_linear, repeat_disable, hint_default_white;
 uniform vec2 shore_origin = vec2(-1000.0);              // canto (x, z) da textura no mundo
@@ -127,6 +128,20 @@ void fragment() {
 		}
 	}
 	f = max(f * foam_amount, clamp(ring, 0.0, 1.0) * 0.9);
+
+	// bolhas (bubble_amount > 0): célula de 0,9 m, ~45% delas com uma bolha que cresce, fica um instante e estoura;
+	// cada célula no seu tempo (hash), longe da margem. Sem amostra nova.
+	if (bubble_amount > 0.0) {
+		vec2 bg = w / 0.9;
+		vec2 bcell = floor(bg);
+		float hb = hash21(bcell + 11.3);
+		float cyc = fract(t * 0.45 + hb * 7.0);
+		vec2 bo = (vec2(hash21(bcell + 1.7), hash21(bcell + 5.3)) - 0.5) * 0.5;
+		float br = length(fract(bg) - 0.5 - bo) * 0.9;
+		float brad = 0.04 + cyc * 0.14;
+		float rim = (1.0 - smoothstep(0.0, 0.025, abs(br - brad))) * step(0.55, hb) * smoothstep(0.0, 0.1, cyc) * (1.0 - smoothstep(0.85, 1.0, cyc));
+		f = max(f, rim * bubble_amount * smoothstep(0.3, 1.0, d));
+	}
 
 	col = mix(col, foam_color.rgb, f);
 	ALBEDO = col;

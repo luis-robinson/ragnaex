@@ -57,6 +57,7 @@ static func create(model: Node, map_def: MapDef) -> WaterFx:
 	w._prepare_shapes()
 	return w
 
+const BUBBLE_AMOUNT := 0.8          # ácido da Colmeia (`agua_acida*`) e bile: bolhas que estouram na superfície
 ## Nome de material do GLB que vira água.
 static func is_water(mname: String) -> bool:
 	return mname in ["water", "water_dark", "icewater", "soulwater", "bile"] or mname.begins_with("agua_")
@@ -122,6 +123,7 @@ func material_for(mname: String, base: Color) -> ShaderMaterial:
 	m.set_shader_parameter("flow_speed", speed)
 	m.set_shader_parameter("sparkle_amount", sparkle)
 	m.set_shader_parameter("glow_amount", glow)
+	m.set_shader_parameter("bubble_amount", BUBBLE_AMOUNT if (key.begins_with("agua_acida") or key == "bile") else 0.0)
 	m.set_shader_parameter("glow_color", shallow.lerp(Color(0.3, 1.0, 0.5), 0.5))
 	m.set_shader_parameter("alpha_base", alpha)
 	m.set_shader_parameter("shore_max", SHORE_MAX)
