@@ -2,13 +2,16 @@ class_name EnvMotion
 extends Node3D
 ## Peças do cenário que se mexem sozinhas (só apresentação). O `MapBuilder` põe cada uma num pivô e passa aqui:
 ## - giro (padrão): pás de moinho na velocidade do vento (`Wind.strength`; sem vento, paradas) ou `speed` fixo (facho do farol);
-## - "rock": navio ancorado balança na água (rolar, arfar, subir e descer) em volta do `base`.
+## - "rock": navio ancorado balança na água (rolar, arfar, subir e descer) em volta do `base`;
+## - "swing": peça pendurada (sino) vai e vem em volta da origem (o ponto de pendurar), mais com o vento.
 
 const SPIN_RAD_S := 0.55       # pás do moinho: rad/s com vento 1 (uma volta a cada ~11 s)
 const ROCK_ROLL := 0.025       # rad (~1,4°) de um bordo ao outro
 const ROCK_PITCH := 0.01       # rad de proa a popa
 const ROCK_HEAVE := 0.06       # m que o casco sobe e desce
 const ROCK_SPEED := 0.8        # rad/s do balanço (ondas da baía)
+const SWING_ANGLE := 0.06      # rad (~3,4°) que o sino vai e vem com vento 1
+const SWING_SPEED := 1.4       # rad/s (pêndulo curto e pesado)
 
 var _movers: Array = []        # {node, axis, speed?} | {node, mode: "rock", base, phase}
 var _t := 0.0
@@ -24,6 +27,11 @@ func _process(delta: float) -> void:
 	for s in _movers:
 		var n: Node3D = s["node"]
 		if not is_instance_valid(n) or not n.is_visible_in_tree():
+			continue
+		if s.get("mode", "") == "swing":
+			var st := _t * SWING_SPEED + float(s["phase"])
+			var amp := SWING_ANGLE * (0.35 + 0.65 * Wind.strength)
+			n.transform = (s["base"] as Transform3D) * Transform3D(Basis.from_euler(Vector3(sin(st) * amp, 0.0, sin(st * 0.61 + 1.3) * amp * 0.4)))
 			continue
 		if s.get("mode", "") == "rock":
 			var ph: float = s["phase"]

@@ -25,6 +25,9 @@ import zone_lib
 from zone_lib import B, catmull, mat, mat_c, poly_dist
 
 CELL = 36.0
+# teia (véu, fio, lençol: material `teia*`): lote próprio `det_vcol_teia` por célula, que o jogo ondula ao vento
+# (MapBuilder: material com `cloth_wave`). Só agrupa: cor, malha e sorteios iguais, o JSON da zona não muda.
+WEB_MATS = ("teia",)
 # grupos de miudeza (capim, seixo, flor, osso): malha própria por célula, SEM sombra (cada malha com sombra custa um
 # draw por cascata do sol; a sombra de um tufo não se vê)
 MINI = ("campo", "beira3d", "praia3d", "ossos", "mamutes", "gruta", "flechas", "casas3d", "horta3d", "mangue3d", "rio3d",
@@ -71,8 +74,9 @@ class Dress:
         self.colors = {}
         self._dups = set()           # cores que colidiram no nome (m())
         self._solid = None
-        self._tall = None            # lote da peça alta em construção (tall())
+        self._tall = None            # lote da peça alta em construção (tall() / swing())
         self._talls = 0
+        self._swings = 0
 
     # ------------------------------------------------------------------ infra
     def m(self, name, color):
@@ -91,6 +95,17 @@ class Dress:
             print("DRESS_COR %s: '%s' ja era %s, %s virou '%s'" % (self.z.zone, base, self.colors[base], col, name))
         return name
 
+    def swing(self, c=None, h=0.0, name="peca"):
+        """Peça que balança pendurada (sino no cavalete): `swing(c, h, nome)` abre uma malha só dela com a origem no ponto
+        de pendurar (c no chão, altura h); `swing()` fecha. Objeto `det_balanco_<nome>_N`: o jogo gira a peça em volta da
+        origem com o vento (MapBuilder._make_swings). Não sorteia: o JSON da zona não muda."""
+        if c is None:
+            self._tall = None
+            return
+        self._swings += 1
+        self._tall = self.bufs[("balanco_" + name, self._swings, 0)] = _Buf()
+        self._tall.origin = (c[0], -c[1], h)
+
     def tall(self, c=None):
         """Peça alta (copa que tapa o boneco): `tall(c)` abre uma malha só dela, com a origem no pé; `tall()` fecha.
         O jogo a deixa translúcida quando fica entre a câmera e o jogador (MapBuilder: nome `det_alto`)."""
@@ -106,7 +121,8 @@ class Dress:
             self._tall.col = self.colors[m]
             return self._tall
         # o grupo `g` é só leitura do código: junta-se tudo da célula (chão sem sombra à parte do resto; brilho à parte)
-        kind = m if m.startswith("glow_") else ("chao" if m.startswith("patch_") else ("mini" if g in MINI else "obj"))
+        kind = m if m.startswith("glow_") else ("chao" if m.startswith("patch_") else ("mini" if g in MINI else
+                ("teia" if m.startswith(WEB_MATS) else "obj")))
         key = (kind, int(math.floor(x / CELL)), int(math.floor(z / CELL)))
         b = self.bufs.get(key)
         if b is None:
@@ -136,7 +152,7 @@ class Dress:
                 continue
             me = bpy.data.meshes.new("det_mesh")
             org = getattr(b, "origin", None)
-            me.from_pydata([(v[0] - org[0], v[1] - org[1], v[2]) for v in b.v] if org else b.v, [], b.f)
+            me.from_pydata([(v[0] - org[0], v[1] - org[1], v[2] - org[2]) for v in b.v] if org else b.v, [], b.f)
             bm = bmesh.new()
             bm.from_mesh(me)
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
@@ -169,7 +185,7 @@ class Dress:
                 att.data.foreach_set("color", vals)
                 me.color_attributes.active_color = att
                 me.color_attributes.render_color_index = 0
-                me.materials.append(mat({"chao": "det_vcol_chao", "mini": "det_vcol_mini"}.get(kind, "det_vcol"), (1.0, 1.0, 1.0)))
+                me.materials.append(mat({"chao": "det_vcol_chao", "mini": "det_vcol_mini", "teia": "det_vcol_teia"}.get(kind, "det_vcol"), (1.0, 1.0, 1.0)))
             o = bpy.data.objects.new("%sdet_%s%s_%d_%d" % (self.z.P, self.tag + "_" if self.tag else "", kind, cx, cz), me)
             if org:
                 o.location = org

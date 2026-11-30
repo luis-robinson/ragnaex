@@ -22556,6 +22556,33 @@ func _check_env_wind(gd) -> void:
 	check(MapBuilder.fire_kind("glow_farol_fogo") == "fire", "fogueira: fogo do farol de Semeadura é chama (luz, faíscas, fumaça)")
 	check(WaterFx.BUBBLE_AMOUNT > 0.0 and (load("res://shaders/spatial_env_water.gdshader") as Shader).code.contains("bubble_amount"),
 		"água: ácido da Colmeia e bile borbulham")
+	# sino de Juramentos (Dress.swing) balança no ponto de pendurar; teia do Brejo (det_vcol_teia) ondula
+	var hang := Node3D.new()
+	var bell := MeshInstance3D.new()
+	bell.name = "Z_t_det_balanco_sino_1_0"
+	bell.mesh = BoxMesh.new()
+	bell.position = Vector3(3, 3.75, -2)
+	hang.add_child(bell)
+	var swings: Array = MapBuilder._make_swings(hang)
+	check(swings.size() == 1 and swings[0]["mode"] == "swing" and (swings[0]["base"] as Transform3D).origin.is_equal_approx(Vector3(3, 3.75, -2)),
+		"sino: peça pendurada balança em volta da origem (ponto de pendurar)")
+	hang.free()
+	var wm: ShaderMaterial = MapBuilder._vcol_material(true, false, true)
+	check(float(wm.get_shader_parameter("cloth_wave")) > 0.0 and float((wm.next_pass as ShaderMaterial).get_shader_parameter("cloth_wave")) > 0.0,
+		"teia: lote det_vcol_teia ondula (toon e contorno)")
+	var oaths: Node = (load("res://assets/models/map_field_oaths.glb") as PackedScene).instantiate()
+	check(not oaths.find_children("*det_balanco_sino*", "MeshInstance3D", true, false).is_empty(), "Juramentos: o sino é peça própria no GLB (balança)")
+	oaths.free()
+	var marsh: Node = (load("res://assets/models/map_field_marsh.glb") as PackedScene).instantiate()
+	var web_lots := 0
+	for mi in marsh.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		for si in range(mesh.get_surface_count() if mesh else 0):
+			var sm := mesh.surface_get_material(si)
+			if sm and sm.resource_name == "det_vcol_teia":
+				web_lots += 1
+	check(web_lots > 0, "Brejo: as teias estão no lote det_vcol_teia (%d)" % web_lots)
+	marsh.free()
 
 func _check_music(gd) -> void:
 	var missing: Array[String] = []

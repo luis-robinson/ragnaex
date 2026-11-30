@@ -47,7 +47,7 @@ static func build(def: MapDef) -> Node3D:
 		if zone:
 			_zone_materials(model, def)
 		_collect_fires(model, Transform3D.IDENTITY)
-		var spinners := _make_spinners(model) + _make_ships(model) + _make_beams(model)
+		var spinners := _make_spinners(model) + _make_ships(model) + _make_beams(model) + _make_swings(model)
 		root.add_child(model)
 		if not spinners.is_empty():
 			root.add_child(EnvMotion.create(spinners))
@@ -126,6 +126,15 @@ static func _make_spinners(model: Node) -> Array:
 			pivot.add_child(mi)
 			mi.transform = Transform3D(Basis.IDENTITY, -hub)
 			out.append({"node": pivot, "axis": axis})
+	return out
+
+## Peça pendurada do acabamento (`Dress.swing`: objeto `*det_balanco_<nome>_N`, origem no ponto de pendurar, ex. o sino
+## rachado de Juramentos): o `EnvMotion` a balança em volta da origem com o vento.
+static func _make_swings(model: Node) -> Array:
+	var out: Array = []
+	for n in model.find_children("*det_balanco_*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		out.append({"node": mi, "mode": "swing", "base": mi.transform, "phase": float(absi(str(mi.name).hash()) % 628) / 100.0})
 	return out
 
 ## Navio ancorado (`sea.ship`: peças `<navio>_casco`, `_conves`, `_popa`, `_ponta_*`, `_mastro_*`, `_vela_*`): todas num pivô
@@ -604,14 +613,22 @@ static func _mask_blocked(mask: Dictionary, p: Vector3) -> bool:
 static var _vcol_mats := {}
 
 ## Toon branco que lê a cor do vértice (sRGB): o material único dos lotes de detalhe da zona (tools/blender/zones/dress.py).
-static func _vcol_material(outline: bool, sway: bool = false) -> ShaderMaterial:
-	var key := Vector2i(int(outline), int(sway))
+## `wave` = lote de teia (`det_vcol_teia` do Dress): véus e fios ondulam com o vento (`WEB_WAVE`, toon e contorno).
+static func _vcol_material(outline: bool, sway: bool = false, wave: bool = false) -> ShaderMaterial:
+	var key := Vector3i(int(outline), int(sway), int(wave))
 	if not _vcol_mats.has(key):
 		var m: ShaderMaterial = (Materials.foliage(Color.WHITE, outline, 0.0, MINI_SWAY.x, MINI_SWAY.y) if sway else Materials.toon(Color.WHITE, outline)).duplicate()
 		m.set_shader_parameter("vcol_srgb", true)
+		if wave:
+			m.set_shader_parameter("cloth_wave", WEB_WAVE)
+			if m.next_pass:
+				var o: ShaderMaterial = m.next_pass.duplicate()
+				o.set_shader_parameter("cloth_wave", WEB_WAVE)
+				m.next_pass = o
 		_vcol_mats[key] = m
 	return _vcol_mats[key]
 
+const WEB_WAVE := 0.06                 # teia ao vento: metros da onda com vento 1
 ## Miudeza do acabamento (capim, junco, flor; seixos quase não sobem, então quase não andam): vento baixo.
 const MINI_SWAY := Vector2(0.05, 0.6)
 ## Árvore modelada na zona (`Z_<zona>_arvore_*`, palmeira): copa grande balança devagar.
@@ -661,7 +678,7 @@ static func _zone_materials(node: Node, def: MapDef) -> void:
 				continue
 			if mname.begins_with("det_vcol"):      # lotes do dress.py: a cor vem no vértice, um material por zona
 				var flat := mname == "det_vcol_chao"                 # manchas de chão: sem contorno e sem sombra
-				mi.set_surface_override_material(i, _vcol_material(not flat, mname == "det_vcol_mini"))
+				mi.set_surface_override_material(i, _vcol_material(not flat, mname == "det_vcol_mini", mname == "det_vcol_teia"))
 				if flat or mname == "det_vcol_mini":                 # miudeza (capim, seixo, flor): contorno sim, sombra não
 					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue

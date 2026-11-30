@@ -153,12 +153,14 @@ def bell_gantry(z, d, c, rot):
             d.cyl("sino", wood, P(sx * 1.5, sy * 0.45), 0.12, 0.1, 3.9, 0.0, 5, rot, tilt=(-sy * 7.0, 0))
     p0, p1 = P(-1.8, 0.0), P(1.8, 0.0)
     d.tube("sino", wood, [(p0[0], 3.75, p0[1]), (p1[0], 3.8, p1[1])], 0.13, 0.12, 6)            # travessa
+    d.swing(c, 3.75, "sino")                                                # o sino balança na travessa (MapBuilder._make_swings)
     d.cyl("sino", bronze, c, 0.34, 0.34, 0.12, 3.05, 8)                    # coroa
     d.cyl("sino", bronze, c, 0.82, 0.42, 1.1, 2.0, 9)                      # corpo (boca para baixo)
     d.cyl("sino", d.m("sino_boca", (0.2, 0.16, 0.12)), c, 0.8, 0.8, 0.04, 1.98, 9)
     d.box("sino", d.m("sino_racha", (0.14, 0.11, 0.08)), P(0.0, 0.66), (0.08, 0.9, 0.06), rot, 2.1, tilt=(0, 12))
     r0, r1 = P(0.3, 0.0), P(0.75, 0.35)
     d.tube("sino", d.m("corda", (0.66, 0.58, 0.44)), [(r0[0], 2.1, r0[1]), (r1[0], 1.0, r1[1])], 0.03, 0.03, 4)   # corda
+    d.swing()
     d.solid(c[0], c[1], 3.4, 1.4, 3.8, rot)
     wall_box(z, c, 3.4, 1.2, 3.8, rot)
 
