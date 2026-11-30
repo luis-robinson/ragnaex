@@ -302,6 +302,25 @@ ZONES = {
                    "hall": {"focus": (5, 47), "fill": 0.5},
                    "boss": {"id": "boss_azhar_scribe", "clip": "cast_channel", "frame": 14, "turn": 18, "foot": 1.6, "foot_col": (0.98, 0.82, 0.55)},
                    "cam": {"at": (5, 44.5), "h": 2.6, "az": -20, "dist": 18, "elev": 12, "pitch": 7, "fov": 46}},
+    # Ato IV (WP5): Forte Semeadura em S0 (Trincheira em obra), os Campos Vivos e a Mata de Esporos antes da colheita
+    "city_semeadura": {"name": "Forte Semeadura", "ground": (0.5, 0.44, 0.35), "mood": "dawn", "hide": ["pal_trincheira_pronta", "s1_lucidos", "s4_trigo"],
+                       "cam": {"at": (0, 10), "az": -20, "dist": 140, "elev": 25, "pitch": 15, "fov": 50}},
+    "field_living": {"name": "Campos Vivos", "ground": (0.68, 0.66, 0.44), "mood": "day", "hide": ["s2_colheita", "s4_trigo"],
+                     "cam": {"at": (10, 10), "az": -30, "dist": 135, "elev": 25, "pitch": 15, "fov": 50}},
+    "field_spore": {"name": "Mata de Esporos", "ground": (0.58, 0.58, 0.45), "mood": "forest", "hide": ["s2_cristal", "s3_boca"],
+                    "cam": {"at": (0, 10), "az": -20, "dist": 140, "elev": 25, "pitch": 15, "fov": 50}},
+    # Ato IV WP6: o Ninho (S3, porta do Coração fechada) e as masmorras/raide (chefes ainda substitutos: sem chefe na foto até o WP8)
+    "hive_core": {"name": "O Ninho", "ground": (0.5, 0.52, 0.4), "mood": "forest", "hide": ["s4_cristal", "s4_porta"],
+                  "cam": {"at": (0, 20), "az": -15, "dist": 140, "elev": 25, "pitch": 15, "fov": 50}},
+    "dg_brood": {"name": "Túneis da Ninhada", "ground": (0.34, 0.3, 0.24), "mood": "dungeon", "ambient": (0.86, 0.82, 0.66),
+                 "hall": {"focus": (7.5, 45), "fill": 0.4},
+                 "cam": {"at": (7.5, 30), "h": 1.5, "az": -10, "dist": 30, "elev": 12, "pitch": 9, "fov": 44}},
+    "dg_digest": {"name": "Câmaras de Digestão", "ground": (0.42, 0.44, 0.34), "mood": "dungeon", "ambient": (0.86, 0.9, 0.72),
+                  "hall": {"focus": (7.5, 45), "fill": 0.4},
+                  "cam": {"at": (7.5, 30), "h": 1.5, "az": -10, "dist": 30, "elev": 12, "pitch": 9, "fov": 44}},
+    "hive_heart": {"name": "O Coração do Coro", "ground": (0.44, 0.46, 0.36), "mood": "dungeon", "ambient": (0.95, 0.9, 0.75),
+                   "hall": {"focus": (0, 17.5), "fill": 0.45},
+                   "cam": {"at": (0, 4), "h": 1.5, "az": 0, "dist": 30, "elev": 12, "pitch": 9, "fov": 44}},
 }
 
 

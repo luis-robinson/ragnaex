@@ -74,7 +74,7 @@ static func build(def: MapDef) -> Node3D:
 			if n:
 				root.add_child(n)
 				set_vis_range(n)
-				if ob.has("if") or ob.has("unless"):
+				if ob.has("if") or ob.has("unless") or ob.has("mark") or ob.has("no_mark"):      # marca de mundo: válvula do Ato IV
 					var tl: Array = root.get_meta("conquest", [])
 					tl.append([n, ob])
 					root.set_meta("conquest", tl)

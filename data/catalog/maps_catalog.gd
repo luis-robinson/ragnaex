@@ -42,7 +42,7 @@ static func _sp(monster: String, x: float, z: float, radius: float, count: int, 
 	return {"monster_id": monster, "pos": Vector3(x, 0, z), "radius": radius, "count": count, "respawn": respawn}
 
 static func build() -> Array:
-	var out: Array = [_aldara(), _hollow(), _crab_beach(), _grove(), _forest(), _ruins(), _elf_city(), _port(), _coast(), _steppe(), _kharzun(), _kharzun_citadel(), _lumeria(), _perfume(), _parade(), _rift_garden()]
+	var out: Array = [_aldara(), _hollow(), _crab_beach(), _grove(), _forest(), _ruins(), _elf_city(), _port(), _coast(), _steppe(), _kharzun(), _kharzun_citadel(), _lumeria(), _perfume(), _parade(), _rift_garden(), _semeadura(), _living_fields(), _spore_wood(), _hive_core()]
 	if marsh_ready():
 		out.append(_marsh())
 	if oaths_ready():
@@ -85,9 +85,10 @@ static func _drop_dangling_portals(maps: Array) -> void:
 ## Quest que vincula o jogador ao cristal do mapa ao ser concluída (Ato II: morrer não manda de volta a Aldara).
 const QUEST_BIND := {"hx_crossing": "city_port"}
 const CRYSTALS := {"city_aldara": [-6.4, 5.2], "field_forest": [-5.5, -5.5], "field_ruins": [25.6, 4.6], "city_port": [6.5, 13.0], "field_steppe": [-6.9, 4.0], "field_kharzun": [-12.79, 5.69],
-	"city_lumeria": [-71.43, -6.71], "field_parade": [5.3, 5.3], "rift_garden": [5.05, -6.46]}
+	"city_lumeria": [-71.43, -6.71], "field_parade": [5.3, 5.3], "rift_garden": [5.05, -6.46],
+	"city_semeadura": [2.19, 6.01], "field_spore": [5.23, 5.23], "hive_core": [-3.0, 77.65]}       # Ato IV: crystal_hint dos JSON
 ## Cristal que só aparece num estágio (Ato III: o Posto dos Lúcidos do Cortejo ganha cristal em L2 = hx3_cellars).
-const CRYSTAL_IF := {"field_parade": "hx3_cellars", "rift_garden": "hx3_veil"}      # Fenda: cristal no Posto da Aurora em L4 (crystal_hint do JSON)
+const CRYSTAL_IF := {"field_parade": "hx3_cellars", "rift_garden": "hx3_veil", "field_spore": "hx4_harvest", "hive_core": "hx4_mother"}      # Fenda: cristal no Posto da Aurora em L4 (crystal_hint do JSON)
 const CRYSTAL_LINES := ["Uma pedra azul que zumbe baixinho. Toque para lembrar deste lugar.", "Os viajantes juram que o cristal os puxa de volta para casa."]
 
 static func crystal_npc(map_id: String) -> Array:
@@ -116,6 +117,7 @@ const TRAINERS := {
 	"city_port": ["Celina, Mestra de Skills", 4.0, -4.25, 180.0, ["A Ordem cruzou o mar com a colônia. Presa de orc e de goblin pagam as skills do Ato II."]],
 	"field_kharzun": ["Gaspar, Mestre de Skills", -11.0, -3.0, 90.0, ["Aço de orc e presa de troll: as skills mais altas pedem o que só esta montanha dá."]],
 	"city_lumeria": ["Leonor, Mestra de Skills", -84.36, 11.98, 142.0, ["Treino atrás das barricadas. Lá fora eles dançam rápido: quem não domina a própria skill vira par de baile."]],
+	"city_semeadura": ["Otávio, Mestre de Skills", 9.65, -1.7, 100.0, ["Quitina Viva e Glândula de Sinapse pagam o treino daqui. O enxame aprende; quem não domina a própria skill vira comida."]],
 }
 
 ## O Mestre de Skills do hub `map_id` (lista vazia se o mapa não tem).
@@ -138,6 +140,7 @@ const INTENDANTS := {
 	"field_ruins": ["Intendente Osvaldo, das Caçadas", -5.0, -22.0, 180.0, ["Alce, basilisco... a Aurora paga quem segura os grandes longe das muralhas."]],
 	"field_kharzun": ["Intendente Ragna, das Caçadas", -10.0, -0.5, 90.0, ["O Rei dos Lobos de Ferro anda pelo Kharzun. A barda dele vale mais que muita espada."]],
 	"city_lumeria": ["Intendente Aurélio, das Caçadas", -80.0, 12.0, 142.0, ["Até o gamo daqui é de porcelana. Traga insígnias e eu arranjo um igual para você montar."]],
+	"city_semeadura": ["Intendente Doroteia, das Caçadas", -9.42, -2.7, -106.0, ["Dizem que na Cratera da Queda o chão pensa. Quem voltar de lá com insígnia tem crédito comigo."]],
 }
 
 ## Leiloeiro (casa-de-leiloes.md §3.1/D4; AuctionSystem): papel Balance.AUCTION_NPC_ROLE nas três capitais, um mercado só.
@@ -150,6 +153,7 @@ const AUCTIONEERS := {
 	"city_aldara": ["Leiloeira Benedita", 19.0, -10.75, 90.0, ["Carta repetida vale mais aqui do que no balcão do Tobias. Quase sempre."]],
 	"city_port": ["Leiloeiro Anselmo", -4.0, 9.0, 180.0, ["Tudo que chega no navio passa por mim primeiro. Quase tudo."]],
 	"city_lumeria": ["Leiloeira Madalena", -87.0, 0.0, 90.0, ["Máscara, taça, carta: em Lumeria tudo tem preço. Até o silêncio."]],
+	"city_semeadura": ["Leiloeiro Custódio", -5.48, 8.12, -34.0, ["Em cerco, até casca de bicho tem freguês. Anuncie, que alguém de Lumeria compra."]],
 }
 
 ## O Leiloeiro do hub `map_id` (lista vazia se o mapa não tem).
@@ -620,12 +624,19 @@ const GATHER := {
 	"city_lumeria": [["festim_ribbon", "crate", [44.0, 44.0], 9.0, 4], ["weeping_porcelain", "relic", [10.0, -53.0], 6.0, 2]],
 	"field_perfume": [["festim_ribbon", "crate", [18.0, -66.0], 7.0, 4], ["weeping_porcelain", "relic", [80.0, -10.0], 6.0, 2], ["herb_blue", "herb_blue", [38.0, 16.0], 6.0, 3],
 		["bitter_grapes", "herb", [-66.0, -16.0], 14.0, 6], ["bitter_grapes", "herb", [76.0, 32.0], 10.0, 4]],      # Uvas Amargas (gather_hint; hx3_grapes, Vinho Claro)
+	# Ato IV (gather_hint dos JSON; os itens de missão do WP10 entram com as missões): Quitina Viva nas carcaças do enxame
+	"field_living": [["living_chitin", "shell", [16.0, -44.0], 7.0, 3], ["living_chitin", "shell", [64.0, 66.0], 7.0, 3]],
+	"field_spore": [["living_chitin", "shell", [47.0, 32.0], 7.0, 3], ["living_chitin", "shell", [-18.0, 71.0], 7.0, 3]],
+	"hive_core": [["living_chitin", "shell", [78.0, -8.0], 5.0, 3], ["living_chitin", "shell", [-78.0, -8.0], 5.0, 3], ["synapse_gland", "mushroom", [30.0, 28.0], 6.0, 2],
+		["synapse_gland", "mushroom", [-36.0, -52.0], 6.0, 2]],
 	"field_parade": [["festim_ribbon", "crate", [12.0, -62.0], 8.0, 5], ["festim_ribbon", "crate", [-64.0, 36.0], 7.0, 3], ["weeping_porcelain", "relic", [55.0, -63.0], 6.0, 2],
 		["weeping_porcelain", "relic", [-52.0, 74.0], 6.0, 2]],
 }
 
 ## Bichos de ambiente (só apresentação, game/world/ambient_life.gd): por mapa, [tipo, centro [x, z], raio, quantos].
 const AMBIENT_LIFE := {
+	# Forte Semeadura (Ato IV): corvos sobre os silos queimados e a Trincheira, mariposas no braseiro do farol
+	"city_semeadura": [["crow", [3.0, -74.0], 16.0, 4], ["crow", [0.0, 56.0], 18.0, 3], ["moth", [14.14, -14.14], 6.0, 6], ["crow", [-72.0, -12.0], 12.0, 2]],
 	# Cidade Élfica (faixa élfica viva): gaviões altos sobre o lago oeste no lugar dos grifos (só visual), borboletas no jardim da
 	# Saelis, mariposas nas lanternas da feira e corvos sobre o Forte da Matilha
 	"elf_city": [["hawk", [-98.0, 20.0], 22.0, 2], ["butterfly", [-35.4, 35.4], 8.0, 6], ["moth", [35.4, 35.4], 8.0, 6], ["crow", [14.0, -90.0], 12.0, 3]],
@@ -795,6 +806,10 @@ static func _dungeon(id: String) -> MapDef:
 	var z := load_zone(id)
 	var npcs := _place_npcs(id, z["npc_pos"]) + living_npcs(LIVING_NPCS.get(id, {}))
 	z.erase("npc_pos")
+	if id in ACT4_WP6_MAPS:                 # Ato IV: raio dos nós, Boca-de-Raiz só na biomassa, válvulas (sem o × do enxame)
+		var raw := act3_zone_data(id)
+		_swarm_spawners(z, raw, false)
+		_valves(z, raw, id)
 	var col: Color = d["ground"]
 	z.merge({"id": id, "name": d["name"], "is_town": false, "level_range": d["levels"], "parent_map": d["parent"],
 		"ground_color": col, "ground_color_alt": col.darkened(0.08), "ambient": d["ambient"], "sun_energy": d["sun"], "bot_population": 0, "npcs": npcs})
@@ -956,13 +971,19 @@ const ASSAULTS := {
 ## Ato II (Costa Partida / Porto Esperança / Grutas Goblin). Monstros com id do contrato que ainda não existem no catálogo
 ## nascem como o substituto daqui (nível 25-30 parecido). INTEGRAÇÃO: quando o pacote de monstros entrar, esvazie STAND_INS.
 ## Fase 2 (Estepes de Cinza, 35-40): trolls, arqueiros, guerreiro orc e os três chefes já existem (sem substituto).
-const STAND_INS := {}   # Kharzun: os chefes reais chegaram (WP7/WP4); nada mais é substituto
+## Ato IV (WP6/WP8): os chefes das masmorras, do Ninho e da raide ainda não existem; nascem como um chefe do Ato III de força
+## parecida até o WP8 entrar. INTEGRAÇÃO (WP8): tire cada linha quando o chefe de verdade existir no monsters_catalog.
+const STAND_INS := {"boss_brood_queen": "boss_varo", "boss_grand_valve": "boss_countess", "boss_nest_mother": "vessaline", "boss_choir_heart": "boss_sylvare_echo"}
 ## Quests que abrem portões e ainda não existem neste ramo (pacote de missões, WP9). INTEGRAÇÃO: esvazie quando chegarem.
 const PENDING_GATE_QUESTS := []   # Ato III: as missões da Fenda/raide chegaram (WP10b)
+## Ato IV: missões citadas por portão/cerco do WP5 que chegam no pacote de missões (WP10; o check pede que saiam daqui quando existirem).
+const PENDING_GATE_QUESTS_ACT4 := ["hx4_wall"]   # Ato III: as missões da Fenda/raide chegaram (WP10b)
 ## NPCs de cabana cujas quests vêm do pacote de missões (ainda fora deste ramo). INTEGRAÇÃO: esvazie quando as quests chegarem.
 const PENDING_GIVERS := []   # Kharzun: as cadeias do Xamã Exilado e dos Libertos chegaram (WP9)
 ## Ato III parte 1 (WP5): cabanas que ainda não dão missão; as cadeias paralelas chegam no WP10 (GDD ato3-excesso-45-50 §5).
-const PENDING_GIVERS_ACT3 := []   # WP10: as 6 cabanas já dão missão (QuestsCatalog.ACT3_CHAINS)
+const PENDING_GIVERS_ACT3 := []
+## Ato IV (WP5): cabanas e acampamentos esperam as cadeias do WP10 (GDD ato4 §5, paralelas Q4-15..Q4-29).
+const PENDING_GIVERS_ACT4 := ["old_miller", "refugee_elder", "beekeeper_alda", "trigal_watchman", "reaper_captain", "mycologist", "spore_scout"]   # WP10: as 6 cabanas já dão missão (QuestsCatalog.ACT3_CHAINS)
 
 ## Id de monstro que existe no jogo: o do contrato ou, enquanto ele não chega, o substituto.
 static func mob(id: String) -> String:
@@ -1144,6 +1165,12 @@ const SIEGE := {
 		"say_harass": "Arqueiros de osso no outeiro a nordeste do Portão dos Ossos! Saiam dos círculos ou derrubem os arqueiros!",
 		"say_horn": "Uma trompa soa na estrada de um front: os batedores chamaram a próxima leva!",
 		"say_scorch": "Os mortos puseram fogo no pátio do portão! Repilam a próxima leva para apagar as chamas."},
+	# Forte Semeadura (Ato IV, GDD ato4 §5 / §15 #2): cerco de UM trecho (a Trincheira de Fogo), pressão fixa em Fustigar (1):
+	# só a `low_route` (= a rota do trecho) solta levas; hx4_wall fecha o trecho e cala o cerco (pressão 0). Sem assédio nem portão.
+	"city_semeadura": {"kind": "trench", "morale_buff": "muralha_de_pe",       # trench = um trecho só, sem portão, assédio, batedores nem colisor de obra
+		"segments": [{"id": "trincheira", "quest": Q4_WALL, "label": "Trincheira de Fogo", "route": "cerco_trincheira"}],
+		"low_route": "cerco_trincheira", "pressure": [{"p": 0, "if": Q4_WALL}, {"p": 1}],
+		"say_scorch": "A Ninhada pisoteou a Trincheira e apagou as tochas! Repilam a próxima leva para reacender a linha."},
 }
 ## Fortes do Bastião: os três retomados = fim do cerco (pressão 0).
 const DAWN_FORT_QUESTS := ["dw_ghoul_boss", "dw_bones_boss", "dw_frost_boss"]
@@ -1302,6 +1329,30 @@ const ELF_LIVING_MAX := 10
 ## Faixa da Aurora viva: teto de NPCs de rotina vivos ao mesmo tempo no Bastião, por estado (cerco / depois do Lich).
 const DAWN_LIVING_MAX := 10
 const LIVING_NPCS := {
+	# Forte Semeadura (Ato IV, GDD ato4 §10.3; rotas do living_hint de data/zones/city_semeadura.json): estacas para a Trincheira
+	# até S1, grão dos silos e farinha do moinho, a carroça de Lumeria, a vigia do muro; em S2 a lavoura volta, em S4 a dança.
+	"city_semeadura": {
+		"stake_carrier_a": ["Carregador Elói", Color(0.56, 0.44, 0.32), ["Estaca pra Trincheira. Cada uma que eu finco é um palmo a mais de chão nosso.", "O fogo segura eles. A madeira segura o fogo."],
+			["Estaca passando!", "Abre caminho!", "Mais uma pra linha."], [-8.69, 16.33], [[-8.69, 16.33, 4.0], [0.0, 28.0], [1.5, 40.0], [-1.0, 49.0], [-9.2, 52.19, 5.0], [-1.0, 49.0], [1.5, 40.0], [0.0, 28.0]], {"carry": "carry_log", "unless": "hx4_wall", "alarm": [3.0, -5.2]}],
+		"stake_carrier_b": ["Carregadora Dita", Color(0.6, 0.48, 0.36), ["Meu marido fincava cerca. Agora eu finco estaca de guerra.", "Lá fora o trigo se mexe sem vento. Não olho muito."],
+			["Pro sul!", "Pesada, essa.", "Segura a ponta!"], [-11.39, 14.58], [[-11.39, 14.58, 4.0], [0.0, 28.0], [1.5, 40.0], [-1.0, 49.0], [9.2, 52.19, 5.0], [-1.0, 49.0], [1.5, 40.0], [0.0, 28.0]], {"carry": "carry_log", "unless": "hx4_wall", "alarm": [3.0, -5.2]}],
+		"sack_farmer_a": ["Lavrador Inácio", Color(0.62, 0.54, 0.38), ["O que sobrou dos silos vem pra dentro do muro. Grão chamuscado ainda é grão.", "Ninguém planta enquanto o chão come."],
+			["Grão pro forte!", "Uf.", "Mais um saco."], [2.0, -63.0], [[2.0, -63.0, 5.0], [-2.0, -53.0], [3.0, -42.0], [0.0, -28.0], [-21.27, -23.17, 5.0], [0.0, -28.0], [3.0, -42.0], [-2.0, -53.0]], {"carry": "carry_sack", "alarm": [3.0, -5.2]}],
+		"sack_farmer_b": ["Quim, do Moinho", Color(0.66, 0.6, 0.46), ["O moinho parou de girar, mas a pedra ainda mói se a gente empurrar.", "Farinha pouca, boca muita. O Comandante divide."],
+			["Farinha!", "Do moinho pro forte.", "Ai, as costas."], [60.3, -13.68], [[60.3, -13.68, 5.0], [57.0, -3.0], [28.0, 0.0], [-5.57, -11.25, 5.0], [28.0, 0.0], [57.0, -3.0]], {"carry": "carry_sack", "alarm": [3.0, -5.2]}],
+		"supply_cart": ["Carroceiro Tião", Color(0.5, 0.46, 0.4), ["Venho de Lumeria com o que a Irmã Clara manda. Volto com quem quer ir embora.", "A estrada norte ainda é nossa. Até quando, não sei."],
+			["Ê, boi!", "Carga de Lumeria!", "Abre o portão oeste!"], [-47.8, -73.6], [[-47.8, -73.6], [-53.0, -62.0], [-58.0, -44.0], [-54.0, -26.0], [-44.0, -10.0], [-37.0, -2.5], [-26.0, 0.0, 8.0], [-37.0, -2.5], [-44.0, -10.0], [-54.0, -26.0], [-58.0, -44.0], [-53.0, -62.0]], {"carry": "cart_draft", "flow": true, "alarm": [3.0, -5.2]}],
+		"wall_watch": ["Vigia Custódia", Color(0.58, 0.6, 0.66), ["Eu ando o muro inteiro e volto. Se o chão escurecer de um lado, eu grito.", "De noite o campo faz barulho de mastigar."],
+			["Tudo quieto...", "Olho no sul!", "Nada no norte."], [24.81, 9.03], [[24.81, 9.03], [18.67, 18.67], [9.03, 24.81], [-9.03, 24.81], [-18.67, 18.67], [-24.81, 9.03], [-24.81, -9.03], [-9.03, -24.81], [9.03, -24.81], [24.81, -9.03]], {"flow": true, "alarm": [3.0, -5.2]}],
+		"field_farmer_a": ["Lavradora Graça", Color(0.7, 0.58, 0.42), ["A terra voltou a ser terra. Ainda cheira a podre, mas aceita semente.", "Planto rente ao muro. Longe, ainda não tenho coragem."],
+			["Semente na cova.", "Cresce, cresce.", "Terra boa de novo."], [29.88, -25.07], [[29.88, -25.07, 8.0], [19.72, -37.08, 8.0]], {"if": "hx4_harvest", "alarm": [3.0, -5.2]}],
+		"field_farmer_b": ["Lavrador Firmino", Color(0.6, 0.56, 0.4), ["Arado velho, boi magro, e mesmo assim a gente lavra.", "Depois da Rainha cair, o chão parou de pulsar. Dá para ouvir minhoca de novo."],
+			["Rego reto!", "Mais um sulco.", "Opa, pedra."], [-36.65, 13.34], [[-36.65, 13.34, 8.0], [-38.37, -17.08, 8.0]], {"if": "hx4_harvest", "alarm": [3.0, -5.2]}],
+		"plaza_child_a": ["Menina Lia", Color(0.86, 0.72, 0.5), ["O meu avô diz que o trigo não morde mais. Eu ainda corro dele.", "Quando eu crescer eu vou ser vigia do muro!"],
+			["Pega-pega!", "Não me pega!", "Hihi!"], [-3.46, 2.0], [[-3.46, 2.0], [3.0, 5.2], [4.23, -1.54], [-5.2, -3.0]], {"flow": true, "if": "hx4_harvest", "alarm": [3.0, -5.2]}],
+		"harvest_dancer": ["Ceifeira Rosinha", Color(0.9, 0.78, 0.46), ["Primeiro trigo verde em dois anos. A gente dança em volta, que é o costume.", "Pão de trigo nosso. Pode chorar, todo mundo chorou."],
+			["Colheita!", "Dança, Forte!", "Trigo verde!"], [-21.43, -10.5], [[-21.43, -10.5], [-22.02, -17.24], [-17.24, -22.02], [-10.5, -21.43], [-6.62, -15.89], [-8.37, -9.36]], {"flow": true, "if": "hx4_epilogue"}],
+	},
 	# Floresta Sombria (GDD living-towns R8): lenhadores trazem toras da mata do oeste até a forja do Posto e o caçador volta
 	# da estrada sul com as peles para o mercado (pontos das estradas do JSON; `flow` + paradas [x, z, s] nas pontas).
 	"field_forest": {
@@ -1963,6 +2014,8 @@ const RAIDS := {
 	# Uma leva por vez, revezando os portões dos fronts abertos; o forte retomado fecha o trecho dele (o lado cala) e a pressão sobe a
 	# frequência, nunca o tamanho (D4). A força acompanha o jogador até o 30 (Balance.RAID_SCALE_TO_MAP).
 	"field_ruins": DAWN_RAIDS,
+	# Forte Semeadura (Ato IV, S0): a Ninhada I sobe pelo sul até a Trincheira (SIEGE["city_semeadura"], rota no `raids` do JSON)
+	"city_semeadura": SEMEADURA_RAIDS,
 }
 
 ## Levas do Cerco Vivo do Bastião (bastiao-cerco-vivo §3.4): normal + leva grande (`every_nth` -> Balance.SIEGE_MAP.field_ruins.big_nth).
@@ -2022,6 +2075,23 @@ const PLACE_NPC_COND := {"marsh_bento": {"unless": BENTO_HOME}}
 
 ## NPCs dos lugares (places.py), por zona: nome, papel, cor, falas. A posição vem do JSON.
 const PLACE_NPCS := {
+	# Ato IV (GDD ato4 §2.2): lugares do Forte e dos dois campos; as cadeias de missão são do WP10 (PENDING_GIVERS_ACT4)
+	"city_semeadura": {
+		"old_miller": ["Moleiro Zacarias", "quest", Color(0.72, 0.66, 0.54), ["O moinho parou quando as pás pegaram raiz. Raiz que sobe do chão, moço.", "Eu fico. Moinho sem moleiro vira ninho."]],
+		"refugee_elder": ["Anciã Joaquina", "quest", Color(0.64, 0.58, 0.56), ["Viemos de Verdália a pé. O trigo comeu a estrada atrás da gente.", "Contei trinta e dois quando saímos. Hoje somos dezenove."]],
+		"seed_altar": ["Altar da Primeira Semente", "board", Color(0.7, 0.66, 0.52), ["Pedra baixa com um grão de trigo esculpido, gasto de tanto dedo.", "Gravado: 'Quem planta primeiro, colhe por último.'"], "prop_statue"],
+	},
+	"field_living": {
+		"beekeeper_alda": ["Viúva Alda, a Apicultora", "quest", Color(0.82, 0.7, 0.42), ["As abelhas não saem mais. Ficam na caixa, zumbindo baixo, como se escutassem outra coisa.", "O mel ainda é bom. É a única coisa aqui que ainda é boa."]],
+		"trigal_watchman": ["Vigia Bartolo", "quest", Color(0.56, 0.54, 0.44), ["Eu vigiava ladrão de trigo. Agora vigio o trigo.", "As fileiras andam de noite. Um palmo, dois. Eu marco com pedra."]],
+		"reaper_captain": ["Capitão Ceifeiro Rodrigo", "quest", Color(0.62, 0.48, 0.36), ["Ceifeiro corta trigo. Agora a gente corta o que o trigo virou.", "Boi Tomado não sente foice. Mire nas juntas, onde o fungo sai."]],
+		"harvest_chapel": ["Capela da Colheita", "board", Color(0.76, 0.72, 0.6), ["Um santuário de pedra coberto de raiz. As velas ainda estão no lugar.", "Na pedra do altar: 'Que o pão volte à mesa.'"], "prop_statue"],
+	},
+	"field_spore": {
+		"mycologist": ["Micólogo Severo", "quest", Color(0.6, 0.66, 0.52), ["Fungo não pensa. Mas este aqui obedece. E quem obedece, ouve alguém.", "Traga glândula de sinapse inteira. Furada não me serve."]],
+		"spore_scout": ["Batedora Neves", "quest", Color(0.56, 0.62, 0.7), ["Daqui eu vejo a Cratera. Às vezes o chão de lá respira.", "Ande na terra limpa. Onde o musgo brilha, ele te segura."]],
+		"names_stone": ["Pedra dos Nomes", "board", Color(0.72, 0.72, 0.66), ["Uma pedra alta com nomes riscados a faca. Os de baixo, quase apagados.", "Alguém deixou um ramo de trigo seco aos pés dela."], "prop_statue"],
+	},
 	# Brejo das Teias (12-16): cabanas da Benzedeira e do Bento, Altar Afogado (pedidos de caça). GDD brejo-das-teias §3.4
 	"field_marsh": {
 		"marsh_healer": ["Benzedeira Zefa", "quest", Color(0.62, 0.55, 0.42), ["Sapo-boi tem couro que tira febre e sanguessuga tira sangue ruim. O brejo dá tudo, só cobra caro.", "A água que desce do leste está cor de mel. Bicho que bebe dela cresce. Gente, não sei."]],
@@ -2120,6 +2190,11 @@ const DUNGEON_DEFS := {
 	"dg_viveiro": {"name": "Viveiro de Seiva", "parent": "field_marsh", "levels": Vector2i(17, 19), "ground": Color(0.5, 0.44, 0.3), "ambient": Color(0.95, 0.84, 0.62), "sun": 0.65},
 	# Arquivo de Vel'Thar (GDD arquivo-de-velthar): salões de registro sob o zigurate do Campo; só entra com data/zones/dg_archive.json (archive_ready)
 	"dg_archive": {"name": "Arquivo de Vel'Thar", "parent": "field_oaths", "levels": Vector2i(27, 29), "ground": Color(0.56, 0.52, 0.44), "ambient": Color(0.92, 0.82, 0.62), "sun": 0.6},
+	# Ato IV (WP6, build_dungeons.py + hive_dress.py): Túneis da Ninhada (Celeiro Inchado), Câmaras de Digestão (Recife de Quitina) e a
+	# sala da raide (hive_heart, sem o prefixo dg_). Ajustes do enxame nos spawners: MapsCatalog._swarm_spawners (sem o × do enxame).
+	"dg_brood": {"name": "Túneis da Ninhada", "parent": "field_living", "levels": Vector2i(51, 52), "ground": Color(0.34, 0.3, 0.24), "ambient": Color(0.86, 0.82, 0.66), "sun": 0.6},
+	"dg_digest": {"name": "Câmaras de Digestão", "parent": "field_spore", "levels": Vector2i(53, 54), "ground": Color(0.42, 0.44, 0.34), "ambient": Color(0.86, 0.9, 0.72), "sun": 0.6},
+	"hive_heart": {"name": "O Coração do Coro", "parent": "hive_core", "levels": Vector2i(55, 55), "ground": Color(0.44, 0.46, 0.36), "ambient": Color(0.95, 0.9, 0.75), "sun": 0.65},
 }
 ## Portões de progressão por id de portal (só o jogador; ver WorldSim.portal_block_reason). `bosses` = selo: save antigo não abre.
 const PORTAL_GATES := {
@@ -2161,6 +2236,10 @@ const PORTAL_GATES := {
 	"to_dg_viveiro": {"level": 17, "text": "A raiz se fecha como um punho. A seiva lá dentro queima quem ainda é fraco: volte no nível 17."},
 	# Arquivo de Vel'Thar (Campo dos Juramentos; decisão U1 = A): nível 27 + a conversa com a Senna (oj11)
 	"to_dg_archive": {"level": 27, "quest": "oj11_senna", "text": "A porta do zigurate tem nomes riscados até a soleira. Sem saber o que se lê lá dentro, ela não abre: fale com a Erudita Senna (nível 27)."},
+	# Ato IV (GDD ato4 §2.1, AC4-01): o postigo sul de Lumeria só abre no 50 com o epílogo do Ato III; a volta é livre.
+	"to_city_semeadura": {"level": 50, "quest": ACT3_END_QUEST, "text": "O postigo sul está escorado. A Irmã Clara só manda gente para o sul depois que a Manhã chegar a Lumeria."},
+	"to_field_living": {"level": 50, "text": "O Comandante fecha o portão leste para quem ainda não tem nível 50: lá fora o trigo come gente."},
+	"to_field_spore": {"level": 52, "quest": Q4_WALL, "text": "A porta sul do Forte só abre com a Trincheira reacesa (nível 52). Fale com o Comandante Brena."},
 	"door_in_duke_hall": {"level": 48, "quest": "hx3_duke_hall", "text": "A porta lateral do Palácio está trancada. O Duque Leopoldo só reabre o salão quando as máscaras forem quebradas."},
 }
 const MERCHANT_SHOP := ["potion_hp_s", "potion_mp_s", "potion_hp_m", "potion_mp_m", "elixir_might", "elixir_stone", "cap_leather", "boots_leather"]
@@ -2223,6 +2302,8 @@ static func load_zone(id: String) -> Dictionary:
 			portals[-1]["gate"] = MARSH_GATES[p["id"]]
 		elif OATHS_GATES.has(p["id"]):       # Campo dos Juramentos: portão só por nível (campo opcional)
 			portals[-1]["gate"] = OATHS_GATES[p["id"]]
+		elif ACT4_WP6_GATES.has(p["id"]):    # Ato IV: masmorras/Ninho do WP6 (o portal sai de future_portals quando o mapa entra)
+			portals[-1]["gate"] = ACT4_WP6_GATES[p["id"]]
 	z["spawners"] = (z["spawners"] as Array) + catalog_spawners(id)     # Restos da Noite e ecos (CATALOG_SPAWNERS)
 	var spawners: Array = []
 	var dense: float = Balance.SPAWN_COUNT_MULT_DUNGEON if is_dungeon_id(id) else Balance.SPAWN_COUNT_MULT
@@ -3297,3 +3378,258 @@ static func gvg_ram_route(side: String, ram: String) -> Array:
 	for pt in GVG_RAM_ROUTES_N.get(ram, []):
 		out.append(_v3(pt) * (1.0 if side == "N" else -1.0))
 	return out
+
+# ---------------------------------------------------------------------------
+## Ato IV — O Enxame Vivo (50-55; GDD design/gdd/ato4-enxame-50-55.md, WP5). Três mapas do Blender: o Forte Semeadura
+## (hub sitiado, tools/blender/zones/build_semeadura.py), os Campos Vivos (build_living_fields.py) e a Mata de Esporos
+## (build_spore_wood.py). Estágios S0-S4 (GDD §2.3) pelas missões abaixo (WP10): spawners, nós, NPCs e peças do GLB por
+## `if`/`unless` (WorldState). O Ninho, as duas masmorras e a raide são do WP6 (ACT4_WP6_MAPS): até entrarem no catálogo,
+## as passagens ficam em `future_portals` dos JSON (tools/blender/zones/act4_ready.py) e os portões em ACT4_WP6_GATES.
+const Q4_WALL := "hx4_wall"            # S1 Muralha: Trincheira reacesa, cerco cala, Ninhada II nos Campos, porta sul abre
+const Q4_HARVEST := "hx4_harvest"      # S2 Colheita: metade dos nós dos Campos some, Tomados somem, cristal no Posto, dg_digest
+const Q4_SPORES := "hx4_spores"        # S3 Esporos: Ninhada III na Mata, Pilar para, Boca do Ninho abre
+const Q4_MOTHER := "hx4_mother"        # S4 Silêncio: os nós que sobram nos campos secam
+const Q4_EPILOGUE := "hx4_epilogue"    # fim do ato (trigo verde, tela "Fim do Ato IV")
+const ACT4_STAGE_QUESTS := [Q4_WALL, Q4_HARVEST, Q4_SPORES, Q4_MOTHER, Q4_EPILOGUE]
+const ACT4_MAPS := ["city_semeadura", "field_living", "field_spore"]
+## WP6 (Fable, em paralelo): entram no catálogo quando os JSON/GLB chegarem (passos no production/session-state/agent-act4-wp5.md).
+const ACT4_WP6_MAPS := ["hive_core", "dg_brood", "dg_digest", "hive_heart"]
+## Portões das passagens do WP6: aplicados pelo load_zone quando o portal sair de future_portals (como MARSH_GATES).
+const ACT4_WP6_GATES := {
+	"to_dg_brood": {"level": 51, "quest": "hx4_brood_open", "text": "O Celeiro Inchado está trancado por dentro, e a porta pulsa. O Velho Tomé sabe por onde se entra."},
+	"to_dg_digest": {"level": 53, "quest": Q4_HARVEST, "text": "O Recife de Quitina está fechado como uma concha. Primeiro derrube a Rainha-Ninhada dos Túneis."},
+	"to_hive_core": {"level": 54, "quest": Q4_SPORES, "text": "A Boca do Ninho está cerrada. Enquanto o Pilar-esporo soltar nuvens, ela não abre."},
+	"to_hive_heart": {"level": 55, "quest": Q4_MOTHER, "text": "A Porta do Coração só se abre quando a Mãe-Ninho cair. Ela ainda pulsa do outro lado."},
+}
+
+## Forte Semeadura: serviços da praça (posição do npc_pos do JSON; estágio de `stage_npcs`). Mesmo formato de LUMERIA_NPCS.
+const SEMEADURA_NPCS := {
+	"semeadura_commander": ["Comandante Brena", "quest", Color(0.62, 0.6, 0.66), ["O Forte Semeadura é o último muro de Verdália. Atrás dele tem gente; na frente, o campo que come.",
+		"Tochas na Trincheira, estacas no vão, e ninguém pisa no chão escuro sem motivo."], {}],
+	"semeadura_board": ["Quadro do Forte", "board", Color(0.7, 0.64, 0.52), ["Bilhetes presos com espinho: \"nó perto dos silos\", \"roedores no trigal\", \"quem viu o Tobias?\".",
+		"Um aviso em letra firme: \"Quebrem os nós. O chão volta a ser terra.\""], {"model": "prop_statue"}],
+	"semeadura_smith": ["Ferreiro Damião", "smith", Color(0.68, 0.5, 0.36), ["Casca de enxame é dura, mas racha no calor. Eu faço joia dela.", "Aprimoro o que você trouxer. O martelo não tem medo de bicho."], {}],
+	"semeadura_alchemist": ["Alquimista Leocádia", "alchemy", Color(0.54, 0.72, 0.56), ["O musgo que eles trazem nas costas cura o enxame. Eu destilo o que cura a gente.", "Poção antes da Trincheira, não depois."], {}],
+	"semeadura_merchant": ["Mercador Silvano", "merchant", Color(0.82, 0.68, 0.46), ["O que chega de Lumeria pela estrada norte eu vendo. O que você tira dos bichos, eu compro.", "Quitina tem saída. Ninguém sabe para quê, mas tem."], {"shop": "merchant"}],
+	"semeadura_storage": ["Guarda-volumes Ezequiel", "storage", Color(0.48, 0.58, 0.72), ["O baú é o mesmo de Aldara a Lumeria. Aqui ele só fica mais cheio de casca.", "Deixe o peso aqui. Lá fora, quem anda devagar é comido."], {}],
+	"semeadura_relic": ["Irmão Fausto, o Relicário", "relic", Color(0.94, 0.72, 0.38), ["Moeda lendária vira peça de lenda, até num forte sitiado.", "Ouro compra moeda, se a pressa apertar."], {}],
+	"semeadura_lucid_0": ["Lúcida Isaura", "villager", Color(0.62, 0.64, 0.74), ["A Irmã Clara mandou a gente. Quem aprendeu a ficar acordado aprende a segurar tocha.", "Lá em Lumeria o problema era a música. Aqui é o silêncio do campo."], {}],
+	"semeadura_lucid_1": ["Lúcido Matias", "villager", Color(0.58, 0.62, 0.72), ["Trouxemos pão e óleo para as tochas. A estrada norte ainda é segura.", "Dizem que o zumbido cresce à noite. Eu durmo de qualquer jeito: aprendi em Lumeria."], {}],
+	"trench_sergeant": ["Sargento Rocha", "quest", Color(0.6, 0.56, 0.5), ["A Trincheira é a linha. Atrás dela, o Forte; na frente, o que sobe do sul.", "Eles chegam em bando e pisam a brasa. Segure a linha até a leva quebrar."], {}],
+	"semeadura_refugee_a": ["Refugiado Elias", "villager", Color(0.6, 0.54, 0.48), ["Eu tinha um trigal. Agora o trigal me tem.", "A Anciã Joaquina conta a gente toda manhã."], {"wander": 2.0}],
+	"semeadura_refugee_b": ["Refugiada Marta", "villager", Color(0.66, 0.56, 0.52), ["Minha filha dorme abraçada na foice do pai. Não tiro dela.", "Pão de Lumeria é duro, mas é pão."], {"wander": 2.0}],
+	"semeadura_refugee_c": ["Refugiado Teodoro", "villager", Color(0.56, 0.52, 0.46), ["O boi da gente foi o primeiro a mudar. Os olhos ficaram de casca.", "Eu não volto pro sul. Nem quando acabar."], {"wander": 2.0}],
+	"semeadura_refugee_d": ["Menino Davi", "villager", Color(0.84, 0.7, 0.48), ["Eu vi uma estrela verde cair! Fez um barulho de panela!", "Minha mãe diz que o zumbido é só o vento."], {"wander": 2.0}],
+}
+
+## Campos Vivos: a Granja do Velho Tomé (hub sem cristal) e o Posto dos Ceifeiros. Mesmo formato.
+const LIVING_FIELD_NPCS := {
+	"old_tome": ["Velho Tomé", "quest", Color(0.62, 0.56, 0.44), ["Setenta colheitas nesta granja. Nunca vi trigo com fome.", "Minha família foi para os silos quando o chão escureceu. Ninguém voltou."], {}],
+	"granja_hand": ["Peão Joel", "villager", Color(0.58, 0.5, 0.38), ["Eu fecho a cerca toda noite. De manhã tem raiz por baixo.", "Seu Tomé não sai daqui. Então eu também não."], {"wander": 3.0}],
+	"granja_healer": ["Curandeira Benvinda", "merchant", Color(0.92, 0.88, 0.82), ["Mordida de roedor inflama. Poção cedo, antes da febre.", "O chão escuro chupa a força da gente. Saia de cima dele e beba."], {"shop": "healer"}],
+	"reaper_quartermaster": ["Intendente Ceifeira Socorro", "merchant", Color(0.78, 0.66, 0.48), ["Corda, poção e pedra de amolar. Foice cega não corta casca.", "Venda o que tirar dos bichos. A Granja precisa de tudo."], {"shop": "merchant"}],
+}
+
+## Mata de Esporos: o Posto Avançado da Trincheira (hub; cristal em S2). Mesmo formato.
+const SPORE_NPCS := {
+	"outpost_sergeant": ["Sargenta Valéria", "quest", Color(0.58, 0.6, 0.64), ["O Posto Avançado é uma promessa: se a Trincheira aguentou, a Mata também cai.", "As sinapses ficam atrás do bando. Mate o que brilha e o resto se perde."], {}],
+	"outpost_quartermaster": ["Intendente Abílio", "merchant", Color(0.8, 0.68, 0.5), ["Poção, corda e pano molhado para o esporo. O pano vende mais.", "Quitina e glândula: eu compro tudo que o Micólogo não quiser."], {"shop": "merchant"}],
+	"outpost_medic": ["Enfermeira Iolanda", "merchant", Color(0.92, 0.9, 0.86), ["Esporo no pulmão eu não tiro. Poção eu dou.", "Quem volta da Cratera volta calado. É assim que eu sei quem chegou perto."], {"shop": "healer"}],
+}
+
+## Sentinelas das portas dos hubs dos campos ([x, z, virado°] escritos aqui; viram `dawn_garrison`, força Balance.KHARZUN_GUARD_POWER).
+const ACT4_HUB_GUARDS := {
+	"field_living": {"living_g_spearman_0": [12.0, 3.0, 90.0], "living_g_crossbow_1": [-12.0, -3.0, 270.0], "living_g_spearman_2": [3.0, -12.0, 180.0], "living_g_crossbow_3": [-3.0, 12.0, 0.0]},
+	"field_spore": {"spore_g_spearman_0": [3.0, -12.0, 180.0], "spore_g_crossbow_1": [12.0, -3.0, 90.0], "spore_g_spearman_2": [-3.0, 12.0, 0.0], "spore_g_crossbow_3": [-12.0, 3.0, 270.0]},
+	"hive_core": {"hive_core_g_spearman_0": [9.0, 74.0, 90.0], "hive_core_g_crossbow_1": [-9.0, 70.0, 270.0], "hive_core_g_spearman_2": [2.0, 63.0, 0.0], "hive_core_g_crossbow_3": [-2.0, 81.0, 180.0]},
+}
+
+## Investida de S0 (GDD ato4 §2.3/§5): a Ninhada I sobe pelo sul até o vão da Trincheira. Uma rota só (`cerco_trincheira` do JSON,
+## `unless hx4_wall`), no relógio do SiegeSystem em pressão 1 (SIEGE["city_semeadura"]); números do ritmo em Balance.SIEGE_MAP.
+const SEMEADURA_RAIDS := {
+	"cerco_trincheira": {"every": 120.0, "jitter": 20.0, "lifetime": 200.0,
+		"waves": [{"mobs": {"gnawer_b1": 5, "leaper_b1": 2}}, {"mobs": {"carapace_b1": 1}, "every_nth": 2}],
+		"say_start": "Um zumbido sobe do sul: a Ninhada atravessa o restolho rumo à Trincheira de Fogo!",
+		"say_arrived": "A Ninhada chegou à Trincheira! Segurem a linha das tochas!",
+		"say_repelled": "A leva quebrou na Trincheira. As tochas seguem acesas!",
+		"say_retreat": "O que sobrou da leva volta rastejando para o chão escuro."},
+}
+
+## Ajustes dos spawners do enxame (catálogo, sobre o que o JSON traz):
+## - `unless` em lista vira "a|b" (qualquer uma; o WorldState lê lista como "todas"): a Boca-de-Raiz da Ninhada I some no S1;
+## - bandos do enxame (count > 1) x Balance.SWARM_SPAWN_MULT (raio x √mult: mesma densidade);
+## - Boca-de-Raiz só nasce na biomassa (`creep_only`, GDD §7.1.7);
+## - Nó da Colmeia: raio de biomassa do JSON (`creep_radius`, creep_hint.nodes) e renascer em Balance.NODE_RESPAWN_S;
+## - Grande Sinapse do Pilar existe a partir de S2 (a Q4-11, que liga o S3, pede 2 delas junto ao Pilar).
+const PILLAR_SYNAPSE := [-30.0, 62.0]
+
+static func _swarm_spawners(z: Dictionary, raw: Dictionary, mult: bool = true) -> void:
+	var radii := {}
+	for n in (raw.get("creep_hint", {}) as Dictionary).get("nodes", []):
+		if n is Array and (n as Array).size() >= 3:
+			radii[Vector2(float(n[0]), float(n[1]))] = float(n[2])
+	var default_r := float((raw.get("creep_hint", {}) as Dictionary).get("node_radius", 0.0))
+	for sp in z["spawners"]:
+		var mid: String = sp["monster_id"]
+		if sp.get("unless") is Array:
+			sp["unless"] = "|".join((sp["unless"] as Array).map(func(x): return str(x)))
+		var swarm: bool = MonstersCatalog.ACT4_BROOD.has(mid) and mid != "hive_node"
+		if mult and swarm and int(sp["count"]) > 1:
+			sp["count"] = int(round(int(sp["count"]) * Balance.SWARM_SPAWN_MULT))
+			sp["radius"] = float(sp["radius"]) * sqrt(Balance.SWARM_SPAWN_MULT)
+		if mid.begins_with("root_maw"):
+			sp["creep_only"] = true
+		if mid == "hive_node":
+			var key := Vector2(sp["pos"].x, sp["pos"].z)
+			var r: float = float(radii.get(key, default_r))
+			if r > 0.0:
+				sp["creep_radius"] = r
+			sp["respawn"] = Balance.NODE_RESPAWN_S
+		if mid == "grand_synapse_b3" and Vector2(sp["pos"].x - PILLAR_SYNAPSE[0], sp["pos"].z - PILLAR_SYNAPSE[1]).length() < 1.0:
+			sp.erase("unless")
+			sp["if"] = Q4_HARVEST
+
+## Chefes de campo (boss_hint dos JSON, WP8): um spawner por chefe que já existe no catálogo; renasce em WORLD_BOSS_RESPAWN_S.
+static func _field_bosses(z: Dictionary, raw: Dictionary) -> void:
+	for b in raw.get("boss_hint", []):
+		if GameData.monsters.has(str(b["id"])):
+			z["spawners"].append(_sp(str(b["id"]), float(b["pos"][0]), float(b["pos"][1]), 2.0, 1, Balance.WORLD_BOSS_RESPAWN_S))
+
+## Volta para o Forte sem portão (o id `to_city_semeadura` é o mesmo do postigo de Lumeria).
+static func _act4_free_back(z: Dictionary) -> void:
+	for pt in z["portals"]:
+		if pt["target_map"] in ["city_semeadura", "city_lumeria"]:
+			pt.erase("gate")
+
+static func _act4_guards(map_id: String) -> Array:
+	var out: Array = []
+	for d in dawn_garrison(ACT4_HUB_GUARDS.get(map_id, {}), map_id.trim_prefix("field_") + "_g_"):
+		d["power"] = Balance.KHARZUN_GUARD_POWER
+		d["respawn"] = KHARZUN_RESPAWN
+		out.append(d)
+	return out
+
+## Forte Semeadura (50-55): forte murado de raio 30 no centro (cristal e serviços na praça, Torre do Farol), Silos Queimados
+## ao norte, Moinho Partido a leste (portão para os Campos), Trincheira de Fogo ao sul (cerco de S0, porta para a Mata),
+## Acampamento dos Refugiados a oeste (chegada de Lumeria). Nós ao sul da Trincheira até o S1 (Q4-02).
+static func _semeadura() -> MapDef:
+	var z := load_zone("city_semeadura")
+	var raw := act3_zone_data("city_semeadura")
+	var npc_pos: Dictionary = z["npc_pos"]
+	var npcs := _place_npcs("city_semeadura", npc_pos) + _act3_npcs(SEMEADURA_NPCS, npc_pos, 1500)
+	for d in npcs:
+		var ex: Dictionary = (SEMEADURA_NPCS.get(d["id"], ["", "", Color.WHITE, [], {}]) as Array)[4]
+		if ex.has("wander"):
+			d["wander"] = ex["wander"]
+	for pre in ["semeadura_g_", "semeadura_t_"]:                 # portas do muro e postos da Trincheira
+		for d in dawn_garrison(npc_pos, pre):
+			d["power"] = Balance.KHARZUN_GUARD_POWER
+			d["respawn"] = KHARZUN_RESPAWN
+			if pre == "semeadura_t_" and not str(d["id"]).contains("crossbow"):
+				d["responder"] = true                            # lanceiros da Trincheira acodem o vão (SiegeSystem)
+			npcs.append(d)
+	npcs.append_array(crystal_npc("city_semeadura"))
+	npcs.append_array(trainer_npc("city_semeadura"))
+	npcs.append_array(intendant_npc("city_semeadura"))
+	npcs.append_array(auction_npc("city_semeadura"))
+	npcs.append_array(living_npcs(LIVING_NPCS["city_semeadura"]))
+	_act3_finish(z, "city_semeadura", npcs, raw)
+	_act4_free_back(z)
+	_swarm_spawners(z, raw)
+	z.merge({"id": "city_semeadura", "name": "Forte Semeadura", "is_town": false, "hub": true, "level_range": Vector2i(50, 55), "road_events": [],
+		"siege": SIEGE["city_semeadura"],
+		"ground_color": Color(0.5, 0.44, 0.35), "ground_color_alt": Color(0.46, 0.4, 0.32), "ambient": Color(0.98, 0.9, 0.82), "sun_energy": 1.1,
+		"bot_population": 8}, true)
+	return _mk(z)
+
+## Campos Vivos (50-52): Granja do Velho Tomé no centro (sem cristal), Trigal Carnívoro (O), Celeiro Inchado (N, dg_brood WP6),
+## Capela da Colheita (L), Posto dos Ceifeiros (S), Poço de Raiz (chefe de campo, WP8). Ninhada I até S1, II depois; Tomados até S2.
+static func _living_fields() -> MapDef:
+	var z := load_zone("field_living")
+	var raw := act3_zone_data("field_living")
+	var npc_pos: Dictionary = z["npc_pos"]
+	var npcs := _place_npcs("field_living", npc_pos) + _act3_npcs(LIVING_FIELD_NPCS, npc_pos, 1600)
+	for d in npcs:
+		var ex: Dictionary = (LIVING_FIELD_NPCS.get(d["id"], ["", "", Color.WHITE, [], {}]) as Array)[4]
+		if ex.has("wander"):
+			d["wander"] = ex["wander"]
+	npcs.append_array(_act4_guards("field_living"))
+	_act3_finish(z, "field_living", npcs, raw)
+	_act4_free_back(z)
+	_swarm_spawners(z, raw)
+	_field_bosses(z, raw)
+	z.merge({"id": "field_living", "name": "Campos Vivos", "is_town": false, "level_range": Vector2i(50, 52),
+		"ground_color": Color(0.68, 0.66, 0.44), "ground_color_alt": Color(0.63, 0.61, 0.41), "ambient": Color(0.98, 0.95, 0.86), "sun_energy": 1.15,
+		"bot_population": 6}, true)
+	return _mk(z)
+
+## Mata de Esporos (52-54): Posto Avançado da Trincheira no centro (cristal em S2), Bosque de Talos (O), Recife de Quitina (N,
+## dg_digest WP6), Cratera da Queda (L, Coro Faminto WP8), Ninho Velho (S, chefe de campo WP8), Boca do Ninho (hive_core WP6).
+static func _spore_wood() -> MapDef:
+	var z := load_zone("field_spore")
+	var raw := act3_zone_data("field_spore")
+	var npc_pos: Dictionary = z["npc_pos"]
+	var npcs := _place_npcs("field_spore", npc_pos) + _act3_npcs(SPORE_NPCS, npc_pos, 1700)
+	npcs.append_array(_act4_guards("field_spore"))
+	npcs.append_array(crystal_npc("field_spore"))
+	_act3_finish(z, "field_spore", npcs, raw)
+	_act4_free_back(z)
+	_swarm_spawners(z, raw)
+	_field_bosses(z, raw)
+	_world_bosses(z, raw)
+	z.merge({"id": "field_spore", "name": "Mata de Esporos", "is_town": false, "hub": true, "level_range": Vector2i(52, 54),
+		"ground_color": Color(0.58, 0.58, 0.45), "ground_color_alt": Color(0.54, 0.54, 0.42), "ambient": Color(0.94, 0.96, 0.88), "sun_energy": 1.05,
+		"bot_population": 5}, true)
+	return _mk(z)
+
+## Ninho e o resto do WP6 (GDD ato4 §2.2): o Posto da Trincheira na Boca (hub, raio 12; cristal em S4), Ninhada III só (o mapa abre
+## em S3), 23 nós que nunca saem por estágio (o Ninho continua vivo em S4), Câmara da Mãe ao norte, Porta do Coração (hive_heart).
+const HIVE_NPCS := {
+	"hive_trench_captain": ["Capitã Inês, da Trincheira", "quest", Color(0.6, 0.58, 0.62), ["Estamos dentro. Daqui para a frente o chão é carne, e a carne lembra de quem pisa.",
+		"A Mãe fica ao norte, debaixo do coração. Quebre os nós no caminho, senão não sobra chão para ficar de pé."], {}],
+	"hive_trench_quartermaster": ["Intendente Lauro", "merchant", Color(0.8, 0.68, 0.5), ["Poção, corda e pano para o nariz. Aqui dentro o ar morde.",
+		"Quitina daqui é a mais dura que eu já vi. Compro tudo."], {"shop": "merchant"}],
+	"hive_trench_medic": ["Enfermeiro Caetano", "merchant", Color(0.92, 0.9, 0.86), ["Ácido do lago come a bota primeiro, depois o pé. Não pise na água.",
+		"Poção antes da Câmara, não depois."], {"shop": "healer"}],
+}
+## Válvulas das Câmaras de Digestão (GDD §2.2; valve_hint do JSON): a caixa sela a saída do salão enquanto o nó dele vive. O nó
+## morto liga a marca de mundo `valve_<mapa>_<id>` por Balance.VALVE_OPEN_S (CreepSystem.on_node_death, chave `opens` do spawner);
+## a caixa tem `no_mark` (WorldState) e sai da colisão e da vista enquanto a marca vale.
+static func valve_mark(map_id: String, vid: String) -> String:
+	return "valve_%s_%s" % [map_id, vid]
+
+static func _valves(z: Dictionary, raw: Dictionary, map_id: String) -> void:
+	for v in (raw.get("valve_hint", {}) as Dictionary).get("valves", []):
+		var mark := valve_mark(map_id, str(v["id"]))
+		var sz: Array = v.get("size", [1.6, 3.0, 12.0])
+		var ob := _ob("wall", float(v["pos"][0]), float(v["pos"][1]), float(sz[0]), float(sz[1]), float(sz[2]), Color(0.66, 0.68, 0.5), float(v.get("rot", 0.0)))
+		ob["no_mark"] = mark
+		z["obstacles"].append(ob)
+		var np := Vector2(float(v["node"][0]), float(v["node"][1]))
+		for sp in z["spawners"]:
+			if sp["monster_id"] == "hive_node" and Vector2(sp["pos"].x, sp["pos"].z).distance_to(np) < 1.0:
+				sp["opens"] = mark
+
+## Altura (m) do plano da biomassa no mapa (creep_hint.plane_y_mm do JSON; padrão 6,6 mm): nas masmorras do Ato IV o piso dos
+## salões fica a 20-24 mm e o plano sobe para 26,6 mm. Para a apresentação (creep_view).
+static func creep_plane_y(map_id: String) -> float:
+	var raw := act3_zone_data(map_id)
+	return float((raw.get("creep_hint", {}) as Dictionary).get("plane_y_mm", 6.6)) / 1000.0
+
+static func _hive_core() -> MapDef:
+	var z := load_zone("hive_core")
+	var raw := act3_zone_data("hive_core")
+	var npc_pos: Dictionary = z["npc_pos"]
+	var npcs := _act3_npcs(HIVE_NPCS, npc_pos, 1800)
+	npcs.append_array(_act4_guards("hive_core"))
+	npcs.append_array(crystal_npc("hive_core"))
+	_act3_finish(z, "hive_core", npcs, raw)
+	_act4_free_back(z)
+	for pt in z["portals"]:                    # volta para a Mata sem portão (o id é o mesmo da Boca do Ninho? não: to_field_spore)
+		if pt["target_map"] == "field_spore":
+			pt.erase("gate")
+	_swarm_spawners(z, raw)
+	z.merge({"id": "hive_core", "name": "O Ninho", "is_town": false, "hub": true, "level_range": Vector2i(54, 55), "mounts_ok": true,
+		"ground_color": Color(0.5, 0.52, 0.4), "ground_color_alt": Color(0.46, 0.48, 0.37), "ambient": Color(0.94, 0.9, 0.78), "sun_energy": 0.95,
+		"bot_population": 3}, true)
+	return _mk(z)

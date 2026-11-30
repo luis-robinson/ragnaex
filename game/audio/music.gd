@@ -11,10 +11,13 @@ const CHECK_EVERY := 0.5
 const BOSS_RANGE := 32.0               # m: chefe em luta até aqui troca para o tema de chefe
 const THEMES := ["aldara", "taverna", "campo", "elfos", "bastiao", "masmorra", "caverna", "catacumbas", "trevas", "cidadela", "chefe", "investida",
 	"porto", "costa", "goblins", "horda", "kharzun", "kharzun_citadel",
-	"lumeria", "lumeria_morning", "perfume", "parade", "rift", "rift_raid", "espelhos", "adegas", "coro", "arena", "guerra"]
+	"lumeria", "lumeria_morning", "perfume", "parade", "rift", "rift_raid", "espelhos", "adegas", "coro", "arena", "guerra",
+	"semeadura", "living_fields", "spore_wood", "hive", "hive_raid"]
 ## tema que reusa a faixa de outro (sem arquivo próprio): Campo de Caça da Guilda toca a da investida (levas)
 ## Guerra de Guildas toca os tambores de guerra do Kharzun (GDD pede tema "guerra": faixa própria ainda em aberto)
-const FILE_OF := {"arena": "investida", "guerra": "kharzun"}
+const FILE_OF := {"arena": "investida", "guerra": "kharzun",
+	# Ato IV (WP5, provisório até o WP12 trazer as faixas CC0 do GDD ato4 §10.1)
+	"semeadura": "bastiao", "living_fields": "campo", "spore_wood": "rift", "hive": "caverna", "hive_raid": "rift_raid"}
 ## mapa -> tema; o resto sai de theme_for() (masmorras, fortalezas, interiores)
 const MAP_THEME := {"city_aldara": "aldara", "field_hollow": "campo", "field_crab_beach": "costa", "field_grove": "campo", "field_marsh": "campo", "field_oaths": "trevas", "dg_viveiro": "elfos", "dg_archive": "catacumbas", "in_tavern": "taverna", "field_forest": "campo", "elf_city": "elfos",
 	"field_ruins": "bastiao", "lich_citadel": "cidadela", "dg_catacumbas": "catacumbas", "dg_catacumbas_trono": "catacumbas",
@@ -30,6 +33,9 @@ const MAP_THEME := {"city_aldara": "aldara", "field_hollow": "campo", "field_cra
 	# Adegas na valsa da morte, Galeria dos Espelhos no baile dos fantasmas, Conservatório no coro ferido
 	"city_lumeria": "lumeria", "field_perfume": "perfume", "field_parade": "parade",
 	"rift_garden": "rift", "rift_heart": "rift_raid", "dg_cellars": "adegas", "dg_mirrors": "espelhos", "dg_conservatory": "coro", "in_duke_hall": "lumeria",
+	# Ato IV: Forte Semeadura, Campos Vivos e Mata de Esporos (FILE_OF provisório)
+	"city_semeadura": "semeadura", "field_living": "living_fields", "field_spore": "spore_wood",
+	"hive_core": "hive", "dg_brood": "hive", "dg_digest": "hive", "hive_heart": "hive_raid",
 	"guild_grounds": "arena", "gvg_field": "guerra"}
 ## Tema por estágio (só lê `quests_completed` do jogador): mapa -> [missão, tema depois dela]. Manhã em Lumeria (L4, GDD ato3 §2.3).
 const STAGE_THEME := {"city_lumeria": ["hx3_veil", "lumeria_morning"]}

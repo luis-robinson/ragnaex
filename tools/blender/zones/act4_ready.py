@@ -18,11 +18,12 @@ ARRIVE = {
     "field_spore": (0.0, -90.9),         # build_spore_wood imprime "BACK field_spore" (chegada norte da Mata de Esporos)
     "dg_brood": (0.0, 44.0),             # masmorras: places.DUNGEON_ARRIVE (o mapa é do WP6/WP7)
     "dg_digest": (0.0, 44.0),
-    # "hive_core": a chegada do Ninho sai do build dele (WP6); a Boca do Ninho fica em future_portals até lá
+    "hive_core": (0.0, 96.5),            # build_hive_core: `spawn` do JSON (chegada sul, na Boca)
+    "hive_heart": (0.0, 44.0),           # places.DUNGEON_ARRIVE
 }
 # mapas já registrados no MapsCatalog (WP5 liga aqui e roda este arquivo com --apply)
-READY = ()
-ZONES = ("city_lumeria", "city_semeadura", "field_living", "field_spore")
+READY = ("city_semeadura", "field_living", "field_spore", "dg_brood", "dg_digest", "hive_core", "hive_heart")      # WP5 + WP6 (2026-11-28)
+ZONES = ("city_lumeria", "city_semeadura", "field_living", "field_spore", "hive_core")
 ROOT = os.environ.get("RAGNAEX_ROOT", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))).replace("\\", "/")
 
 

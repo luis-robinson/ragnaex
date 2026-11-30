@@ -13858,6 +13858,34 @@
     84.36
    ],
    "label": "Lumeria (Lv 45-50)"
+  },
+  {
+   "id": "to_field_living",
+   "pos": [
+    101.3,
+    0.0
+   ],
+   "radius": 2.0,
+   "target_map": "field_living",
+   "target_pos": [
+    -93.4,
+    0.0
+   ],
+   "label": "Campos Vivos (Lv 50-52)"
+  },
+  {
+   "id": "to_field_spore",
+   "pos": [
+    0.0,
+    106.8
+   ],
+   "radius": 2.0,
+   "target_map": "field_spore",
+   "target_pos": [
+    0.0,
+    -90.9
+   ],
+   "label": "Mata de Esporos (Lv 52-54)"
   }
  ],
  "spawners": [
@@ -15598,40 +15626,17 @@
    ]
   }
  ],
- "future_portals": [
-  {
-   "id": "to_field_living",
-   "pos": [
-    101.3,
-    0.0
-   ],
-   "arrive": [
-    91.3,
-    0.0
-   ],
-   "target_map": "field_living",
-   "label": "Campos Vivos (Lv 50-52)",
-   "level": 50
-  },
-  {
-   "id": "to_field_spore",
-   "pos": [
-    0.0,
-    106.8
-   ],
-   "arrive": [
-    0.0,
-    96.8
-   ],
-   "target_map": "field_spore",
-   "label": "Mata de Esporos (Lv 52-54)",
-   "level": 52,
-   "if": "hx4_wall"
-  }
- ],
+ "future_portals": [],
  "portal_gate_hint": {
   "to_city_lumeria": {
    "note": "a volta é livre; a ida (city_lumeria/to_city_semeadura) pede nível 50 + hx3_epilogue"
+  },
+  "to_field_living": {
+   "level": 50
+  },
+  "to_field_spore": {
+   "level": 52,
+   "if": "hx4_wall"
   }
  },
  "stage_tags": [

@@ -16,7 +16,7 @@ static func build_collider_grid(sim: WorldSim, m: Dictionary) -> void:
 	for ob in def.obstacles:
 		if not ob.get("solid", true):
 			continue
-		if ob.has("if") or ob.has("unless"):
+		if ob.has("if") or ob.has("unless") or ob.has("mark") or ob.has("no_mark"):      # marca de mundo: válvula do Ato IV
 			stage_obs.append(ob)
 			if not WorldState.active(sim, ob):
 				continue

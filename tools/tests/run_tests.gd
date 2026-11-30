@@ -5639,6 +5639,8 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_synapse(gd, sim)
 	_reseed(sim, "_check_act4_mobs")
 	_check_act4_mobs(gd, sim)
+	_reseed(sim, "_check_act4_maps")
+	_check_act4_maps(gd, sim)
 	_check_keep_buffs(gd)
 	_check_heavy_startup(gd)
 	_check_dps_spread(gd, sim)
@@ -12116,7 +12118,7 @@ func _check_places(gd, sim, md: MapDef) -> void:
 	for n in md.npcs:
 		if MapsCatalog.PLACE_NPCS[mid].has(n["id"]) and n["role"] == "quest":
 			quest_npcs += 1
-			var has_quest: bool = n["id"] in MapsCatalog.PENDING_GIVERS or n["id"] in MapsCatalog.PENDING_GIVERS_ACT3       # quests do Ato II/III chegam pelo pacote de missões
+			var has_quest: bool = n["id"] in MapsCatalog.PENDING_GIVERS or n["id"] in MapsCatalog.PENDING_GIVERS_ACT3 or n["id"] in MapsCatalog.PENDING_GIVERS_ACT4       # quests do Ato II/III chegam pelo pacote de missões
 			for qid in gd.quests:
 				has_quest = has_quest or gd.quests[qid].giver_npc == n["id"]
 			check(has_quest, "%s: %s dá quest" % [mid, n["id"]])
@@ -12439,7 +12441,17 @@ func _check_dungeons(gd, sim) -> void:
 			check(sim.is_walkable(entry["target_pos"], md, 0.45), "%s: chegada andável" % did)
 			check(sim.is_walkable(exit["target_pos"], zone, 0.45), "%s: retorno na zona andável" % did)
 			check(exit["target_pos"].distance_to(entry["pos"]) > float(entry["radius"]) + 1.0, "%s: retorno fora do portal" % did)
+		# válvulas (Ato IV): abertas para medir o alcance; fechada = bloqueio é provado em _check_act4_wp6
+		var marks: Array = md.obstacles.filter(func(o): return o.has("no_mark")).map(func(o): return str(o["no_mark"]))
+		for mk in marks:
+			WorldState.set_mark(sim, mk, 5.0, did)
+		if not marks.is_empty():
+			MapGeometry.sync_stage(sim, sim.maps[did])
 		var seen := _reach(sim, md, md.spawn_point)
+		for mk in marks:
+			WorldState.clear_mark(sim, mk)
+		if not marks.is_empty():
+			MapGeometry.sync_stage(sim, sim.maps[did])
 		var bosses := 0
 		for sp in md.spawners:
 			check(_reached(seen, sp["pos"]), "%s: spawner %s alcançável" % [did, sp["monster_id"]])
@@ -16917,7 +16929,7 @@ func _check_review_fixes(gd, sim) -> void:
 	for mid in gd.maps:
 		for pt in gd.maps[mid].portals:
 			if pt.has("gate"):
-				check(pt["id"].begins_with("to_") and gd.maps[pt["target_map"]].parent_map != "" and pt["target_map"] != gd.maps[mid].parent_map or pt["target_map"] in ["city_port", "field_forest", "field_ruins", "elf_city", "fort_ghoul", "fort_bones", "fort_frost", "lich_citadel", "field_steppe", "fort_trolls", "fort_fire", "fort_war", "field_kharzun", "city_lumeria", "field_parade", "rift_garden", "field_marsh", "field_oaths"] or (pt["id"].begins_with("door_in_") and gd.maps[pt["target_map"]].interior), "portão %s só na ida" % pt["id"])     # porta trancada de casa (Salão do Duque): só a entrada tem portão
+				check(pt["id"].begins_with("to_") and gd.maps[pt["target_map"]].parent_map != "" and pt["target_map"] != gd.maps[mid].parent_map or pt["target_map"] in ["city_port", "field_forest", "field_ruins", "elf_city", "fort_ghoul", "fort_bones", "fort_frost", "lich_citadel", "field_steppe", "fort_trolls", "fort_fire", "fort_war", "field_kharzun", "city_lumeria", "field_parade", "rift_garden", "field_marsh", "field_oaths", "city_semeadura", "field_living", "field_spore", "hive_core"] or (pt["id"].begins_with("door_in_") and gd.maps[pt["target_map"]].interior), "portão %s só na ida" % pt["id"])     # porta trancada de casa (Salão do Duque): só a entrada tem portão
 	for x in [chief, near, mob, other, nec, ber, pal, bis]:
 		sim.despawn(x)
 
@@ -17300,7 +17312,7 @@ func _check_progression(gd, sim) -> void:
 	check(gd.quests["q11_chief"].prereq_quest == "q10b_nest" and gd.quests["q14_dragon"].prereq_quest == "q13b_crypt", "Ninho e Cripta fazem parte da história")
 	for pid in MapsCatalog.PORTAL_GATES:
 		var g: Dictionary = MapsCatalog.PORTAL_GATES[pid]
-		check(g.get("quest", "") == "" or gd.quests.has(g["quest"]) or g["quest"] in MapsCatalog.PENDING_GATE_QUESTS, "portão %s: quest existe (ou vem no pacote de missões)" % pid)
+		check(g.get("quest", "") == "" or gd.quests.has(g["quest"]) or g["quest"] in MapsCatalog.PENDING_GATE_QUESTS or g["quest"] in MapsCatalog.PENDING_GATE_QUESTS_ACT4, "portão %s: quest existe (ou vem no pacote de missões)" % pid)
 		for gq in g.get("quests", []):
 			check(gd.quests.has(gq) or gq in MapsCatalog.PENDING_GATE_QUESTS, "portão %s: quest %s (de várias) existe (ou vem no pacote de missões)" % [pid, gq])
 		for b in g.get("bosses", []):
@@ -17676,8 +17688,8 @@ func _check_bridges(gd, sim) -> void:
 					"slack": BRIDGE_DECK_SLACK})
 		if mid == "elf_city":          # as duas pontes do riacho oeste cruzam de frente (eram o defeito: ponte ao longo da água, vão sem ponte)
 			check(crossings.size() == 2 and crossings.all(func(c): return c["cross"] >= BRIDGE_SQUARE), "elf_city: as 2 pontes do riacho cruzam de frente (>= %.0f°)" % BRIDGE_SQUARE)
-		if true:                       # todo mapa com rio: um tabuleiro nos dados por cruzamento
-			check(decks.size() == crossings.size() and not decks.is_empty(), "%s: um tabuleiro por cruzamento (%d tabuleiros, %d cruzamentos)" % [mid, decks.size(), crossings.size()])
+		if true:                       # todo mapa com rio: um tabuleiro nos dados por cruzamento (Forte Semeadura: rio de borda, sem estrada por cima)
+			check(decks.size() == crossings.size() and (not decks.is_empty() or mid == "city_semeadura" and crossings.is_empty()), "%s: um tabuleiro por cruzamento (%d tabuleiros, %d cruzamentos)" % [mid, decks.size(), crossings.size()])
 		for d in decks:
 			var near: Dictionary = {}
 			for c in crossings:
@@ -17821,11 +17833,13 @@ const WORLD := {
 	# Ato III: Lumeria a leste do Kharzun, o Perfume ao norte dela e o Cortejo a sudeste
 	"city_lumeria": Vector2(10.3, -2.2), "field_perfume": Vector2(10.3, -3.2), "field_parade": Vector2(11.0, -1.6),
 	"rift_garden": Vector2(11.0, -1.0),      # além do Véu (WORLD_VEIL: sem rumo)
+	# Ato IV: o Forte Semeadura ao sul de Lumeria (postigo sul), os Campos Vivos a leste dele e a Mata de Esporos ao sul
+	"city_semeadura": Vector2(10.15, -1.2), "field_living": Vector2(11.15, -1.2), "field_spore": Vector2(10.15, -0.2), "hive_core": Vector2(10.15, 0.4),
 }
 const WORLD_SEA_LINKS := ["to_city_port", "ship_field_ruins"]      # portais de navio (Bastião <-> Porto Esperança)
 ## Ato III: o Véu (Palco Grande do Cortejo <-> Posto da Aurora da Fenda) é um rasgo, não uma garganta: portal e chegada no meio
 ## do vale, sem rumo no mapa-múndi. Só confere que há volta.
-const WORLD_VEIL := ["rift_garden"]
+const WORLD_VEIL := ["rift_garden", "hive_core"]      # Ato IV: a Boca do Ninho fica no meio da Mata (passagem para dentro da colmeia)
 const WORLD_PAIR_TOL := 30.0       # graus: rumo da chegada x oposto do rumo da saída
 const WORLD_MAP_TOL := 50.0        # graus: rumo da saída x direção de B no mapa-múndi (a tabela é grosseira)
 const WORLD_EDGE := 0.6            # portal de zona fica na borda: >= 60% do meio-lado do mapa
@@ -17906,6 +17920,18 @@ func _check_siege_data(gd) -> void:
 		for r in RaidSystem.routes(def):
 			routes[str(r.get("side", ""))] = r
 		var segs: Array = cfg.get("segments", [])
+		if str(cfg.get("kind", "")) == "trench":          # Forte Semeadura (Ato IV S0): um trecho, só a low_route, sem obra/assédio/batedores
+			check(segs.size() == 1 and routes.has(str(cfg.get("low_route", ""))) and str(segs[0]["route"]) == str(cfg["low_route"])
+				and str(routes[segs[0]["route"]].get("unless", "")) == SiegeSystem.segment_cond(def, segs[0]), "%s: trincheira = 1 trecho, a rota dele é a low_route com `unless` do trecho" % mid)
+			check((gd.quests.has(segs[0]["quest"]) or segs[0]["quest"] in MapsCatalog.PENDING_GATE_QUESTS_ACT4) and str(segs[0].get("label", "")) != "", "%s: trecho com missão e nome" % mid)
+			var tg := {}
+			for cv in def.conquest_vis:
+				tg[cv["tag"]] = cv
+			var sid0: String = segs[0]["id"]
+			check(str(tg.get("pal_%s_obra" % sid0, {}).get("unless", "")) == SiegeSystem.segment_cond(def, segs[0]) and str(tg.get("pal_%s_pronta" % sid0, {}).get("if", "")) == SiegeSystem.segment_cond(def, segs[0]),
+				"%s: peças pal_%s_obra/pronta trocam com o trecho" % [mid, sid0])
+			check(def.fx.any(func(mk): return mk["kind"] == "fire") and def.fx.all(func(mk): return SiegeFx.LOOKS.has(mk["kind"])), "%s: marcadores FX da Trincheira têm visual" % mid)
+			continue
 		check(segs.size() >= 2 and (gd.quests.has(str(cfg.get("close_all", ""))) or cfg.get("skip_closed", false)), "%s: cerco com trechos (%d) e quest que fecha tudo (ou trecho fechado pulado)" % [mid, segs.size()])
 		for key in ["gate_route", "low_route", "harass_route"]:
 			if key == "gate_route" and cfg.get("skip_closed", false):      # Bastião: trecho fechado = lado calado, sem portão
@@ -23463,7 +23489,8 @@ func _check_act3_bot_ai(gd) -> void:
 	# 4) casa da faixa: cristal de estágio (Posto do Cortejo, hx3_cellars) só conta com a quest feita
 	var lv_parade: int = gd.maps["field_parade"].level_range.x + Balance.BOT_HOME_STEP_UP
 	check(BotBandSystem.home_map(lv_parade, ws) == "city_lumeria", "WP9: bot %d sem o cristal do Posto de pé: casa em Lumeria (%s)" % [lv_parade, BotBandSystem.home_map(lv_parade, ws)])
-	check(BotBandSystem.home_map(Balance.MAX_LEVEL, ws) == "city_lumeria", "WP9: bot 50 sem estágio: casa em Lumeria, não na Fenda/Posto")
+	check(BotBandSystem.home_map(50, ws) == "city_lumeria" or gd.maps.has("city_semeadura"), "WP9: bot 50 sem estágio: casa em Lumeria, não na Fenda/Posto")
+	check(not gd.maps.has("city_semeadura") or BotBandSystem.home_map(Balance.MAX_LEVEL, ws) == "city_semeadura", "Ato IV: bot no teto mora no Forte Semeadura (%s)" % BotBandSystem.home_map(Balance.MAX_LEVEL, ws))
 	check(BotBandSystem.home_map(lv_parade) == "field_parade", "WP9: sem sim (estático), o Posto conta como antes")
 	var acts: Dictionary = {}
 	var tb: SimEntity = (mk.call("druid", at + Vector3(4, 0, -6), "dps") as Array)[0]
@@ -23736,7 +23763,7 @@ func _check_act4_mobs(gd, sim) -> void:
 		"taken_farmer_b1": [50, "comum", 1.0, 1.0, 1, "taken"], "taken_ox_b2": [51, "bruto", 1.4, 1.0, 2, "taken"],
 		"root_maw_b1": [51, "bruto", 1.6, 1.0, 1, "root_maw"], "root_maw_b2": [52, "bruto", 1.6, 1.0, 2, "root_maw"], "root_maw_b3": [54, "bruto", 1.6, 1.0, 3, "root_maw"],
 		"synapse_b2": [52, "elite", 0.8, 1.0, 2, "synapse"], "synapse_link": [53, "elite", 1.0, 1.0, 2, "synapse"], "grand_synapse_b3": [54, "elite", 1.0, 1.0, 3, "synapse"],
-		"hive_node": [51, "bruto", 2.0, 0.0, 1, "hive_node"], "gnawer_spawn": [50, "comum", 1.0, 1.0, 1, "gnawer_spawn"],
+		"hive_node": [51, "bruto", 2.0, 0.0, 1, "hive_node"], "gnawer_spawn": [50, "comum", 0.5, 1.0, 1, "gnawer_spawn"],
 	}
 	check(MonstersCatalog.ACT4_BROOD.size() == plan.size() and plan.keys().all(func(k): return MonstersCatalog.ACT4_BROOD.has(k)), "Ato IV: %d monstros do enxame no catálogo" % plan.size())
 	var sm: Dictionary = Balance.SWARM_UNIT_MOD
@@ -25589,9 +25616,9 @@ func _check_water_tints(gd) -> void:
 	check(coast.water_tints.has("water_dark"), "Costa: o braço do mangue tem cor própria (water_tints)")
 	for mid in gd.maps:
 		var md: MapDef = gd.maps[mid]
-		check(md.water_tints.is_empty() or mid in ["field_coast", "field_kharzun", "rift_garden"], "%s: água no azul padrão (sem water_tints)" % mid)      # Fenda: Lago de Perfume lilás
+		check(md.water_tints.is_empty() or mid in ["field_coast", "field_kharzun", "rift_garden", "city_semeadura", "field_spore", "hive_core", "dg_digest"], "%s: água no azul padrão (sem water_tints)" % mid)      # Fenda: Lago de Perfume lilás
 		for k in md.water_tints:      # Kharzun: rios de lava (glow_lava brilha como fogo; a cor é a do minimapa)
-			check(k in ["water", "water_dark"] or mid == "field_kharzun" and k == "glow_lava", "%s: water_tints.%s é material de água do MapBuilder" % [mid, k])
+			check(k in ["water", "water_dark"] or mid == "field_kharzun" and k == "glow_lava" or mid in ["city_semeadura", "field_spore", "hive_core", "dg_digest"] and k.begins_with("agua_"), "%s: water_tints.%s é material de água do MapBuilder" % [mid, k])      # Ato IV: agua_rasa/agua_turva = material do GLB, cor pela WaterFx
 			check(md.water.any(func(w): return str(w.get("material", "")) == k), "%s: water_tints.%s é usado por um rio/lago da zona" % [mid, k])
 			check(md.water_tints[k] is Color, "%s: water_tints.%s é cor" % [mid, k])
 			check(md.water.any(func(w): return w.get("material", "") == k), "%s: algum rio/lago usa o material %s (minimapa)" % [mid, k])
@@ -28239,8 +28266,8 @@ func _check_kharzun_citadel(gd, sim) -> void:
 	check(PortalSystem.portal_block_reason(ws, pl, go_s) == "", "Matadores: com a palavra do Xamã entra em qualquer nível")
 	pl.level = 43
 	check(PortalSystem.portal_block_reason(ws, pl, go_c) == "", "Cidadela: nível 43 com o aríete entra")
-	for q in MapsCatalog.PENDING_GATE_QUESTS:
-		check(not gd.quests.has(q), "portões: %s já existe, tire de PENDING_GATE_QUESTS" % q)
+	for q in MapsCatalog.PENDING_GATE_QUESTS + MapsCatalog.PENDING_GATE_QUESTS_ACT4:
+		check(not gd.quests.has(q), "portões: %s já existe, tire de PENDING_GATE_QUESTS(_ACT4)" % q)
 	# ---- Salão dos Matadores: quatro salões, elenco do plano, chefe no fundo ----
 	var sl_ids := {}
 	for sp in sl.spawners:
@@ -28923,7 +28950,7 @@ func _check_act3_quests(gd, sim) -> void:
 	for pid in MapsCatalog.PORTAL_GATES:
 		var g: Dictionary = MapsCatalog.PORTAL_GATES[pid]
 		for k in (g.get("quests", []) as Array) + ([g["quest"]] if g.has("quest") else []):
-			check(gd.quests.has(k) or k in MapsCatalog.PENDING_GATE_QUESTS, "portão %s: quest %s existe (ou pendente do WP10b)" % [pid, k])
+			check(gd.quests.has(k) or k in MapsCatalog.PENDING_GATE_QUESTS or k in MapsCatalog.PENDING_GATE_QUESTS_ACT4, "portão %s: quest %s existe (ou pendente do WP10b)" % [pid, k])
 	check(gd.quests[MapsCatalog.Q3_BELLS].prereq_quest == "hx3_masks" and gd.quests["hx3_parade"].prereq_quest == MapsCatalog.Q3_BELLS, "Ato III: Sinos -> Cortejo")
 	# caçadas repetíveis da faixa no Quadro dos Lúcidos
 	for mid in MonstersCatalog.ACT3_MOBS:
@@ -31746,7 +31773,7 @@ func _check_save_skill_ranks(gd, sim, save) -> void:
 ## Mestres de Skills (plano tidy-painting-biscuit 2026-11-18): um por hub, papel em Balance.SKILL_TRAINER_ROLES, em chão livre
 ## (fora de colisor, com folga), alcançável a pé desde a chegada do mapa, e um jogador ao lado dele sobe o rank com ouro + materiais
 ## (e sem o Mestre por perto, não sobe).
-const TRAINER_HUBS := ["city_aldara", "field_forest", "elf_city", "field_ruins", "city_port", "field_kharzun", "city_lumeria"]
+const TRAINER_HUBS := ["city_aldara", "field_forest", "elf_city", "field_ruins", "city_port", "field_kharzun", "city_lumeria", "city_semeadura"]
 func _check_trainers(gd) -> void:
 	check(MapsCatalog.TRAINERS.size() == TRAINER_HUBS.size(), "Mestres de Skills: um por hub (%d)" % MapsCatalog.TRAINERS.size())
 	for mid in TRAINER_HUBS:
@@ -36694,6 +36721,10 @@ func _check_guild_bank(gd, sim, save) -> void:
 	# --- 4. Veterano libera encomenda; 1 h com 2 bots: somem e o material volta reservado
 	var tg: Dictionary = GuildBankSystem.mission_targets(sim)
 	var target: String = tg["material"][0]
+	# bots vivos: o elenco adota bots do mundo, e a suíte pode ter deixado um morto esperando renascer
+	var alive: Array = members.filter(func(r): return RosterSystem.entity_of(sim, r) != null and RosterSystem.entity_of(sim, r).is_alive())
+	if alive.size() >= 2:
+		members = alive
 	var rids: Array = [int(members[0]["rid"]), int(members[1]["rid"])]
 	check(sim.guild_mission_error("material", target, rids, 1) != "", "guild_bank: abaixo de Veterano não manda encomenda")
 	sim.gbank["contrib"] = int(Balance.GBANK_RANKS[GuildBankSystem._rank_index("veterano")]["contrib"])
@@ -38929,3 +38960,326 @@ func _check_synapse(gd, sim) -> void:
 	check(not AuraSystem.is_feral(A), "ferino: some no fim da duração")
 	Events.damage_dealt.disconnect(on_dmg)
 	_creep_end(gd, sim)
+
+# ---------------------------------------------------------------------------
+# Ato IV, WP5 (GDD ato4-enxame-50-55 §2, §5, §7.1): Forte Semeadura, Campos Vivos e Mata de Esporos na sim
+# ---------------------------------------------------------------------------
+## Estágio = lista de missões feitas (a sim só lê `quests_completed`).
+const ACT4_STAGES := {"S0": [], "S1": ["hx4_wall"], "S2": ["hx4_wall", "hx4_harvest"], "S3": ["hx4_wall", "hx4_harvest", "hx4_spores"],
+	"S4": ["hx4_wall", "hx4_harvest", "hx4_spores", "hx4_mother", "hx4_epilogue"]}
+## Biomassa por mapa e estágio (GDD §2.2, % das casas andáveis da grade): [mín, máx] (alvo do layout ± folga).
+## Medido na máscara real da sim (2026-11-28: Forte 8,6 · Campos 22,2 -> 12,2 em S2 · Mata 37,1); o alvo do layout no Blender (15/30/50)
+## conta as casas dentro da borda sem a máscara de NPC/portal/sólido da sim, por isso fica acima (GDD §2.2, nota do WP5).
+const ACT4_CREEP_PCT := {"city_semeadura": {"S0": [5.0, 20.0], "S1": [0.0, 0.0]}, "field_living": {"S0": [18.0, 35.0], "S2": [8.0, 20.0], "S4": [0.0, 0.0]},
+	"field_spore": {"S0": [32.0, 55.0], "S3": [32.0, 55.0], "S4": [0.0, 0.0]}}
+
+## Casas (índices) que os nós ativos cobririam cheios, pela máscara real do mapa (mesma conta do CreepSystem.add_node).
+func _act4_creep_cells(gd, sim, mid: String) -> Dictionary:
+	var c: Dictionary = sim.maps[mid].get("creep", {})
+	var out := {}
+	if c.is_empty():
+		return out
+	var cell: float = c["cell"]
+	var w: int = c["w"]
+	var mask: PackedByteArray = c["mask"]
+	for sp in (gd.maps[mid] as MapDef).spawners:
+		var md: MonsterDef = gd.monsters.get(str(sp["monster_id"]))
+		if md == null or md.creep_node.is_empty() or not WorldState.active(sim, sp):
+			continue
+		var r: float = float(sp.get("creep_radius", md.creep_node.get("radius", 0.0)))
+		var p: Vector3 = sp["pos"]
+		for iz in int(c["h"]):
+			for ix in w:
+				var q := Vector2(float(c["ox"]) + (ix + 0.5) * cell - p.x, float(c["oz"]) + (iz + 0.5) * cell - p.z)
+				if mask[iz * w + ix] == 1 and q.length_squared() <= r * r:
+					out[iz * w + ix] = true
+	return out
+
+func _check_act4_maps(gd, sim) -> void:
+	var have: bool = MapsCatalog.ACT4_MAPS.all(func(m): return gd.maps.has(m))
+	check(have, "Ato IV: Forte Semeadura, Campos Vivos e Mata de Esporos no catálogo")
+	if not have:
+		return
+	for mid in MapsCatalog.ACT4_MAPS:
+		if not sim.maps.has(mid):
+			sim.load_map(gd.maps[mid])
+	var sem: MapDef = gd.maps["city_semeadura"]
+	var liv: MapDef = gd.maps["field_living"]
+	var spo: MapDef = gd.maps["field_spore"]
+	check(sem.level_range == Vector2i(50, 55) and liv.level_range == Vector2i(50, 52) and spo.level_range == Vector2i(52, 54), "Ato IV: faixas dos mapas (GDD §2.2)")
+	check(MapsCatalog.ACT4_MAPS.all(func(m): return Music.MAP_THEME.has(m)), "Ato IV: tema de música nos três mapas")
+	check(not MapsCatalog.ACT4_WP6_MAPS.any(func(m): return gd.maps.has(m)) or MapsCatalog.ACT4_WP6_MAPS.all(func(m): return gd.maps.has(m)), "Ato IV: mapas do WP6 entram juntos")
+	# portais e portões (AC4-01)
+	var by_id := func(md: MapDef, pid: String) -> Dictionary:
+		for pt in md.portals:
+			if pt["id"] == pid:
+				return pt
+		return {}
+	var south: Dictionary = by_id.call(gd.maps["city_lumeria"], "to_city_semeadura")
+	check(not south.is_empty() and south["target_map"] == "city_semeadura" and int(south.get("gate", {}).get("level", 0)) == 50 and south["gate"].get("quest", "") == "hx3_epilogue",
+		"Ato IV: postigo sul de Lumeria leva ao Forte (nível 50 + hx3_epilogue)")
+	var back: Dictionary = by_id.call(sem, "to_city_lumeria")
+	check(not back.is_empty() and not back.has("gate") and back["target_map"] == "city_lumeria", "Ato IV: a volta do Forte para Lumeria é livre")
+	if not south.is_empty() and not back.is_empty():
+		check(sim.is_walkable(south["target_pos"], sem, 0.4), "Ato IV: chegada de Lumeria no Forte em chão livre")
+	var east: Dictionary = by_id.call(sem, "to_field_living")
+	var south2: Dictionary = by_id.call(sem, "to_field_spore")
+	check(not east.is_empty() and int(east.get("gate", {}).get("level", 0)) == 50, "Ato IV: portão leste do Forte (Campos Vivos, nível 50)")
+	check(not south2.is_empty() and int(south2.get("gate", {}).get("level", 0)) == 52 and south2["gate"].get("quest", "") == "hx4_wall", "Ato IV: porta sul do Forte (Mata, nível 52 + hx4_wall)")
+	for md in [liv, spo]:
+		var pt: Dictionary = by_id.call(md, "to_city_semeadura")
+		check(not pt.is_empty() and not pt.has("gate"), "Ato IV: volta de %s ao Forte sem portão" % md.id)
+	for md in [sem, liv, spo]:
+		check(md.portals.all(func(p): return gd.maps.has(str(p["target_map"]))), "Ato IV: %s sem portal para mapa fora da sim (WP6 em future_portals)" % md.id)
+	for pid in MapsCatalog.ACT4_WP6_GATES:
+		var g: Dictionary = MapsCatalog.ACT4_WP6_GATES[pid]
+		check(int(g.get("level", 0)) >= 51 and str(g.get("text", "")) != "", "Ato IV: portão futuro %s tem nível e texto" % pid)
+	# lugares, alcance a pé (AC4-03): campos com os 4 tipos; o Forte segue a regra de cidade (tudo alcançável)
+	_check_places(gd, sim, liv)
+	_check_places(gd, sim, spo)
+	var seen := _reach(sim, sem, sem.spawn_point)
+	var unreached: Array = []
+	for n in sem.npcs:
+		if not _reached(seen, n["pos"]):
+			unreached.append(n["id"])
+	for sp in sem.spawners:
+		if not _reached(seen, sp["pos"]):
+			unreached.append(sp["monster_id"])
+	for pt in sem.portals:
+		if not _reached(seen, pt["pos"]):
+			unreached.append(pt["id"])
+	check(unreached.is_empty(), "Ato IV: Forte Semeadura, tudo alcançável a pé da chegada (%s)" % [unreached])
+	var tps: Array = sem.places.map(func(p): return p["type"])
+	check(tps.has("cabin") and tps.has("camp") and tps.has("shrine"), "Ato IV: Forte tem cabana, acampamento e santuário (%s)" % [tps])
+	# serviços do hub
+	for role in ["crystal", "smith", "alchemy", "merchant", "storage", "trainer", "board", "relic", "hunt", Balance.AUCTION_NPC_ROLE]:
+		check(sem.npcs.any(func(n): return n["role"] == role and not n.has("if")), "Ato IV: Forte tem %s em todos os estágios" % role)
+	# monstros do enxame: spawners válidos e ajustes do catálogo
+	var bad_ref: Array = []
+	for md in [sem, liv, spo]:
+		for sp in md.spawners:
+			if not gd.monsters.has(str(sp["monster_id"])):
+				bad_ref.append("%s/%s" % [md.id, sp["monster_id"]])
+			if sp.get("unless") is Array:
+				bad_ref.append("%s/%s unless em lista" % [md.id, sp["monster_id"]])
+			if str(sp["monster_id"]).begins_with("root_maw") and not sp.get("creep_only", false):
+				bad_ref.append("%s/%s sem creep_only" % [md.id, sp["monster_id"]])
+			if str(sp["monster_id"]) == "hive_node" and (float(sp.get("creep_radius", 0.0)) < 14.0 or float(sp.get("creep_radius", 0.0)) > 24.0 or not is_equal_approx(float(sp["respawn"]), Balance.NODE_RESPAWN_S)):
+				bad_ref.append("%s/nó raio %.0f renasce %.0f" % [md.id, float(sp.get("creep_radius", 0.0)), float(sp["respawn"])])
+	check(bad_ref.is_empty(), "Ato IV: spawners do enxame válidos (monstro existe, unless em texto, Boca-de-Raiz creep_only, nó 14-24 m e NODE_RESPAWN_S) %s" % [bad_ref])
+	# estágios (AC4-04): ninhadas, nós por missão, NPCs, cristal, investida; o hub nunca tem hostil nem biomassa
+	var old_player = sim.player
+	var pl: SimEntity = sim.spawn_bot(gd.classes["paladin"], "Act4Stage", "city_semeadura", sem.spawn_point, 50)
+	pl.brain = null
+	sim.player = pl
+	var counts := {}
+	for st in ACT4_STAGES:
+		pl.quests_completed.assign(ACT4_STAGES[st])
+		var row := {}
+		for md in [sem, liv, spo]:
+			var nodes := 0
+			var broods := {}
+			var hub_hostile: Array = []
+			for sp in md.spawners:
+				if not WorldState.active(sim, sp):
+					continue
+				var mid: String = sp["monster_id"]
+				if mid == "hive_node":
+					nodes += 1
+				elif MonstersCatalog.ACT4_BROOD.has(mid) and not mid in MonstersCatalog.ACT4_SYNAPSES:
+					broods[int(MonstersCatalog.ACT4_BROOD[mid][0])] = true
+				var pos: Vector3 = sp["pos"]
+				if md.town_radius > 0.0 and Vector2(pos.x - md.town_center.x, pos.z - md.town_center.z).length() <= md.town_radius + float(sp["radius"]):
+					hub_hostile.append(mid)
+			check(hub_hostile.is_empty(), "Ato IV %s: %s sem monstro dentro do povoado (%s)" % [st, md.id, hub_hostile])
+			var cells := _act4_creep_cells(gd, sim, md.id)
+			var cg: Dictionary = sim.maps[md.id].get("creep", {})
+			var inside := 0
+			var walk := 0
+			if not cg.is_empty():
+				for i in (cg["mask"] as PackedByteArray).size():
+					var ix: int = i % int(cg["w"])
+					var iz: int = i / int(cg["w"])
+					var p := Vector3(float(cg["ox"]) + (ix + 0.5) * float(cg["cell"]), 0.0, float(cg["oz"]) + (iz + 0.5) * float(cg["cell"]))
+					if sim.is_walkable(p, md, 0.1):
+						walk += 1
+					if cells.has(i) and md.town_radius > 0.0 and Vector2(p.x - md.town_center.x, p.z - md.town_center.z).length() <= md.town_radius:
+						inside += 1
+			check(inside == 0, "Ato IV %s: %s sem biomassa dentro do muro" % [st, md.id])
+			var pct: float = 100.0 * cells.size() / maxf(1.0, walk)
+			var want: Array = (ACT4_CREEP_PCT.get(md.id, {}) as Dictionary).get(st, [])
+			if not want.is_empty():
+				check(pct >= float(want[0]) - 0.01 and pct <= float(want[1]) + 0.01, "Ato IV %s: biomassa de %s em %.1f%% (alvo %.0f-%.0f)" % [st, md.id, pct, want[0], want[1]])
+			row[md.id] = {"nodes": nodes, "broods": broods.keys(), "pct": pct}
+			print("ACT4_STAGE %s %s nós=%d ninhadas=%s biomassa=%.1f%%" % [st, md.id, nodes, broods.keys(), pct])
+		counts[st] = row
+		# NPCs de estágio
+		var lucid: bool = sem.npcs.any(func(n): return n["id"] == "semeadura_lucid_0" and WorldState.active(sim, n))
+		check(lucid == (st != "S0"), "Ato IV %s: Lúcidos de Lumeria no Forte só do S1 em diante" % st)
+		var cry: bool = spo.npcs.any(func(n): return n["role"] == "crystal" and WorldState.active(sim, n))
+		check(cry == (st in ["S2", "S3", "S4"]), "Ato IV %s: cristal do Posto Avançado só do S2 em diante" % st)
+		# investida S0 (§5): uma rota só, pressão 1 até hx4_wall
+		var routes := RaidSystem.routes(sem)
+		check(routes.size() == 1 and str(routes[0].get("side", "")) == "cerco_trincheira", "Ato IV: o Forte tem só a rota da Trincheira")
+		check(SiegeSystem.pressure(sim, sem) == (1 if st == "S0" else 0) and WorldState.active(sim, routes[0]) == (st == "S0"), "Ato IV %s: cerco da Trincheira só em S0 (pressão 1)" % st)
+		var pillar: bool = spo.spawners.any(func(sp): return sp["monster_id"] == "grand_synapse_b3" and WorldState.active(sim, sp) and Vector2(sp["pos"].x + 30.0, sp["pos"].z - 62.0).length() < 1.0)
+		check(pillar == (st in ["S2", "S3", "S4"]), "Ato IV %s: Grande Sinapse do Pilar a partir do S2 (a Q4-11 pede 2)" % st)
+	# ninhadas por estágio (D4) e nós para as contagens das missões (§2.4)
+	check(counts["S0"]["field_living"]["broods"] == [1] and counts["S1"]["field_living"]["broods"] == [2] and counts["S2"]["field_living"]["broods"] == [2], "Ato IV: Campos Vivos = Ninhada I em S0, II do S1 em diante (%s/%s)" % [counts["S0"]["field_living"]["broods"], counts["S1"]["field_living"]["broods"]])
+	check(counts["S2"]["field_spore"]["broods"] == [2] and 3 in counts["S3"]["field_spore"]["broods"] and not 3 in counts["S2"]["field_spore"]["broods"], "Ato IV: Mata = Ninhada II até S2, III em S3 (o bando do acampamento da Patrulha Perdida fica II) (%s/%s)" % [counts["S2"]["field_spore"]["broods"], counts["S3"]["field_spore"]["broods"]])
+	check(counts["S0"]["city_semeadura"]["nodes"] >= 3 and counts["S1"]["city_semeadura"]["nodes"] == 0, "Ato IV: Q4-02 tem >= 3 nós ao sul do Forte em S0; somem no S1")
+	check(counts["S1"]["field_living"]["nodes"] >= 6 and counts["S2"]["field_living"]["nodes"] >= 6 and counts["S2"]["field_living"]["nodes"] * 2 == counts["S1"]["field_living"]["nodes"],
+		"Ato IV: Q4-05 tem >= 6 nós nos Campos em S1 e S2; S2 tira a metade (%d -> %d)" % [counts["S1"]["field_living"]["nodes"], counts["S2"]["field_living"]["nodes"]])
+	check(counts["S4"]["field_living"]["nodes"] == 0 and counts["S4"]["field_spore"]["nodes"] == 0 and counts["S3"]["field_spore"]["nodes"] > 0, "Ato IV: S4 seca os nós dos campos")
+	# a leva de S0: Ninhada I do nível 50, sem passo de força; repelida conta DEFEND (Q4-02)
+	pl.quests_completed.clear()
+	sim.despawn(pl)
+	var pp: SimEntity = sim.spawn_bot(gd.classes["paladin"], "Act4Wall", "city_semeadura", Vector3(0, 0, 50), 50)
+	pp.brain = null
+	sim.player = pp
+	var m: Dictionary = sim.maps["city_semeadura"]
+	var q := QuestDef.new()
+	q.id = "test_hx4_defend"
+	q.type = QuestDef.Type.DEFEND
+	q.target_id = "city_semeadura"
+	q.count = 2
+	GameData.quests[q.id] = q
+	pp.quests_active[q.id] = 0
+	var ids: Array = SiegeSystem.start_wave(sim, m, 0)
+	var ok_mobs := not ids.is_empty()
+	for id in ids:
+		var e: SimEntity = sim.entities.get(id)
+		ok_mobs = ok_mobs and e != null and e.monster_def.level == 50 and str(e.monster_def.id).ends_with("_b1") and e.monster_def.faction == "swarm"
+	check(ok_mobs, "Ato IV: a leva da Trincheira é Ninhada I do nível 50 (%d monstros)" % ids.size())
+	pp.kind = SimEntity.Kind.PLAYER                    # DEFEND só conta para o jogador
+	SiegeSystem.state(m)["seen"] = {pp.id: true}
+	SiegeSystem.on_wave_end(sim, m, 0, true, true)
+	check(int(pp.quests_active.get(q.id, 0)) == 1, "Ato IV: leva repelida na Trincheira conta DEFEND city_semeadura (Q4-02)")
+	for id in ids:
+		var e: SimEntity = sim.entities.get(id)
+		if e:
+			sim.despawn(e)
+	RaidSystem.state(m, 0)["ids"] = []
+	GameData.quests.erase(q.id)
+	sim.despawn(pp)
+	sim.player = old_player
+	# §2.4: estágio que tira o nó com o nó vivo -> o WorldState recolhe (despawn: sem XP/saque/crédito) e a biomassa dele recua
+	var lm: Dictionary = sim.maps["field_living"]
+	var rt: Dictionary = {}
+	for sp in lm["spawners"]:
+		if sp["def"]["monster_id"] == "hive_node" and str(sp["def"].get("unless", "")) == "hx4_harvest":
+			rt = sp
+			break
+	check(not rt.is_empty(), "Ato IV: Campos têm nó que some em S2 (hx4_harvest)")
+	if not rt.is_empty():
+		var old_p = sim.player
+		var sp2: SimEntity = sim.spawn_bot(gd.classes["paladin"], "Act4Harvest", "field_living", Vector3(-93, 0, 0), 51)
+		sp2.brain = null
+		sim.player = sp2
+		sp2.quests_completed.assign(["hx4_wall"])
+		var node: SimEntity = sim.spawn_monster(gd.monsters["hive_node"], "field_living", rt["def"]["pos"], rt)
+		var cg: Dictionary = sim.creep_grid("field_living")
+		var rec: Dictionary = cg["nodes"].get(node.id, {})
+		var n_cells: int = (rec.get("cells", PackedInt32Array()) as PackedInt32Array).size()
+		check(n_cells > 0 and int(rec.get("grown", 0)) == n_cells and is_equal_approx(float(rt["def"].get("creep_radius", 0.0)), float(MapsCatalog.act3_zone_data("field_living")["creep_hint"]["nodes"].filter(func(q): return Vector2(q[0], q[1]) == Vector2(rt["def"]["pos"].x, rt["def"]["pos"].z))[0][2])),
+			"Ato IV: nó dos Campos nasce cheio (jogador longe) com o raio do JSON (%d casas)" % n_cells)
+		var xp0: int = sp2.xp
+		sp2.quests_completed.assign(["hx4_wall", "hx4_harvest"])
+		lm["ws_t"] = 0.0
+		WorldState.update(sim, lm, 0.1)
+		check(not sim.entities.has(node.id) and sp2.xp == xp0, "Ato IV: S2 recolhe o nó vivo do Campo sem XP (despawn)")
+		var t := 0.0
+		while cg["nodes"].has(node.id) and t < 120.0:
+			CreepSystem.tick(sim, lm, 0.5)
+			t += 0.5
+		var want_t: float = ceilf(float(n_cells) / Balance.CREEP_RECEDE_CELLS) * Balance.CREEP_TICK_S
+		check(not cg["nodes"].has(node.id) and t <= want_t + Balance.CREEP_TICK_S + 0.01, "Ato IV: a biomassa do nó tirado recua em t_limpo (%.0f s, alvo %.0f)" % [t, want_t])
+		sim.despawn(sp2)
+		sim.player = old_p
+	_check_act4_wp6(gd, sim)
+	# começo rápido do 50 no Forte, em chão livre e fora da biomassa
+	var pre: Dictionary = StartCatalog.PRESETS[50]
+	var at := Vector3(float(pre["at"][0]), 0.0, float(pre["at"][1]))
+	check(pre["map"] == "city_semeadura" and sim.is_walkable(at, sem, 0.4) and not sim.creep_at("city_semeadura", at), "Ato IV: começo rápido 50 no Forte, em chão livre")
+
+## Ato IV, WP6 na sim (WP5 parte 2): Ninho, Túneis da Ninhada, Câmaras de Digestão e a sala da raide.
+func _check_act4_wp6(gd, sim) -> void:
+	var have: bool = MapsCatalog.ACT4_WP6_MAPS.all(func(m): return gd.maps.has(m))
+	check(have, "Ato IV WP6: Ninho, masmorras e raide no catálogo")
+	if not have:
+		return
+	for mid in MapsCatalog.ACT4_WP6_MAPS:
+		if not sim.maps.has(mid):
+			sim.load_map(gd.maps[mid])
+	var hive: MapDef = gd.maps["hive_core"]
+	check(gd.maps["dg_brood"].parent_map == "field_living" and gd.maps["dg_digest"].parent_map == "field_spore" and gd.maps["hive_heart"].parent_map == "hive_core"
+		and hive.parent_map == "", "Ato IV WP6: entradas nos mapas certos (Celeiro, Recife, Porta do Coração)")
+	check(hive.level_range == Vector2i(54, 55) and gd.maps["dg_brood"].level_range == Vector2i(51, 52) and gd.maps["dg_digest"].level_range == Vector2i(53, 54), "Ato IV WP6: faixas")
+	var gates := {"field_living": "to_dg_brood", "field_spore": "to_dg_digest", "hive_core": "to_hive_heart"}
+	gates["field_spore_2"] = "to_hive_core"
+	for key in gates:
+		var mid: String = key.trim_suffix("_2")
+		var pid: String = gates[key]
+		var pt: Array = gd.maps[mid].portals.filter(func(q): return q["id"] == pid)
+		check(pt.size() == 1 and pt[0].get("gate", {}) == MapsCatalog.ACT4_WP6_GATES[pid] and gd.maps.has(pt[0]["target_map"]), "Ato IV WP6: %s/%s promovido e com portão" % [mid, pid])
+	for mid in MapsCatalog.ACT4_WP6_MAPS:
+		var md: MapDef = gd.maps[mid]
+		check(md.portals.all(func(q): return not q.has("gate") or str(q["id"]).begins_with("to_hive_heart")), "Ato IV WP6: volta de %s sem portão" % mid)
+		check(Music.MAP_THEME.has(mid), "Ato IV WP6: %s tem tema de música" % mid)
+		for sp in md.spawners:
+			check(gd.monsters.has(str(sp["monster_id"])), "Ato IV WP6: %s spawner %s existe (chefe = substituto até o WP8)" % [mid, sp["monster_id"]])
+			if str(sp["monster_id"]) == "hive_node":
+				check(float(sp.get("creep_radius", 0.0)) >= 14.0 and float(sp.get("creep_radius", 0.0)) <= 24.0, "Ato IV WP6: nó de %s com raio do JSON (%.1f)" % [mid, float(sp.get("creep_radius", 0.0))])
+	for b in ["boss_brood_queen", "boss_grand_valve", "boss_nest_mother", "boss_choir_heart"]:
+		check(gd.monsters.has(MapsCatalog.mob(b)) and gd.monsters[MapsCatalog.mob(b)].is_boss, "Ato IV WP6: %s nasce como chefe %s" % [b, MapsCatalog.mob(b)])
+	# plano da biomassa: masmorras a 26,6 mm (acima do piso dos salões), campos a 6,6 mm
+	check(is_equal_approx(MapsCatalog.creep_plane_y("dg_brood"), 0.0266) and is_equal_approx(MapsCatalog.creep_plane_y("field_living"), 0.0066), "Ato IV WP6: altura do plano da biomassa por mapa")
+	# o Ninho: tudo alcançável da chegada, nós nunca saem por estágio, cristal só em S4, sem monstro no Posto
+	var seen := _reach(sim, hive, hive.spawn_point)
+	var lost: Array = []
+	for n in hive.npcs:
+		if not _reached(seen, n["pos"]):
+			lost.append(n["id"])
+	for sp in hive.spawners:
+		if not _reached(seen, sp["pos"]):
+			lost.append(sp["monster_id"])
+	for pt in hive.portals:
+		if not _reached(seen, pt["pos"]):
+			lost.append(pt["id"])
+	check(lost.is_empty(), "Ato IV WP6: Ninho, tudo alcançável a pé da chegada (%s)" % [lost])
+	check(hive.spawners.filter(func(sp): return sp["monster_id"] == "hive_node" and not sp.has("if") and not sp.has("unless")).size() >= 8,
+		"Ato IV WP6: Q4-12 tem >= 8 Nós de Câmara no Ninho em qualquer estágio")
+	check(not hive.spawners.any(func(sp): return Vector2(sp["pos"].x - hive.town_center.x, sp["pos"].z - hive.town_center.z).length() <= hive.town_radius + float(sp["radius"])),
+		"Ato IV WP6: nenhum monstro dentro do Posto da Trincheira")
+	check(hive.npcs.any(func(n): return n["role"] == "crystal" and n.get("if", "") == "hx4_mother"), "Ato IV WP6: cristal do Posto do Ninho só em S4")
+	# válvulas: o nó do salão abre a passagem; com as duas fechadas a cisterna não se alcança
+	var dig: MapDef = gd.maps["dg_digest"]
+	var valves: Array = dig.obstacles.filter(func(o): return o.has("no_mark"))
+	var openers: Array = dig.spawners.filter(func(sp): return sp.has("opens"))
+	check(valves.size() == 2 and openers.size() == 2, "Ato IV WP6: 2 válvulas e 2 nós que as abrem (%d/%d)" % [valves.size(), openers.size()])
+	if valves.size() == 2 and openers.size() == 2:
+		var dm: Dictionary = sim.maps["dg_digest"]
+		var boss_at := Vector3(7.5, 0, -45.0)
+		for k in ["valve_1", "valve_2"]:
+			WorldState.clear_mark(sim, MapsCatalog.valve_mark("dg_digest", k))
+		MapGeometry.sync_stage(sim, dm)
+		check(not _reached(_reach(sim, dig, dig.spawn_point), boss_at), "Ato IV WP6: válvulas fechadas: a cisterna não se alcança")
+		var node: SimEntity = null
+		for sp in dm["spawners"]:
+			if sp["def"].has("opens") and str(sp["def"]["opens"]).ends_with("valve_1"):
+				node = sim.spawn_monster(gd.monsters["hive_node"], "dg_digest", sp["def"]["pos"], sp)
+		check(node != null, "Ato IV WP6: nó da válvula 1 nasce do spawner")
+		if node != null:
+			sim._kill(node, null)
+			check(WorldState.mark_on(sim, MapsCatalog.valve_mark("dg_digest", "valve_1")) and is_equal_approx(WorldState.mark_left(sim, MapsCatalog.valve_mark("dg_digest", "valve_1")), Balance.VALVE_OPEN_S),
+				"Ato IV WP6: nó morto abre a válvula 1 por VALVE_OPEN_S")
+		WorldState.set_mark(sim, MapsCatalog.valve_mark("dg_digest", "valve_2"), 5.0, "dg_digest")
+		MapGeometry.sync_stage(sim, dm)
+		check(_reached(_reach(sim, dig, dig.spawn_point), boss_at), "Ato IV WP6: válvulas abertas: a cisterna se alcança a pé")
+		for k in ["valve_1", "valve_2"]:
+			WorldState.clear_mark(sim, MapsCatalog.valve_mark("dg_digest", k))
+		MapGeometry.sync_stage(sim, dm)
+	for mid in ["dg_brood", "hive_heart"]:
+		var md: MapDef = gd.maps[mid]
+		var sn := _reach(sim, md, md.spawn_point)
+		check(md.spawners.all(func(sp): return _reached(sn, sp["pos"])) and md.portals.all(func(q): return _reached(sn, q["pos"])), "Ato IV WP6: %s alcançável a pé" % mid)

@@ -2,6 +2,8 @@
 
     blender -b --factory-startup --python tools/blender/zones/run_zone.py -- <zona> <pasta_png> [--export]
 """
+import os
+
 import bpy
 
 
@@ -10,6 +12,10 @@ def _vcol_to_materials():
     material. Troca, na cena já exportada, a cor de cada face por um material da mesma cor (sRGB -> linear)."""
     lin = lambda v: v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
     cache = {}
+    if os.environ.get("ZONE_PV_LIN", "0") == "1":       # opcional: os materiais comuns (chão, estrada, rocha) também linearizados,
+        for m in bpy.data.materials:                    # para a foto ter o MESMO tom relativo entre lote (vértice) e material
+            c = m.diffuse_color
+            m.diffuse_color = (lin(c[0]), lin(c[1]), lin(c[2]), c[3])
     for o in bpy.context.scene.objects:
         me = o.data if o.type == "MESH" else None
         if me is None or not me.materials or me.materials[0] is None or not me.materials[0].name.startswith("det_vcol"):

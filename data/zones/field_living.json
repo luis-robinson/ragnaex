@@ -14520,6 +14520,20 @@
     0.0
    ],
    "label": "Forte Semeadura (Lv 50-55)"
+  },
+  {
+   "id": "to_dg_brood",
+   "pos": [
+    -6.0,
+    -78.6
+   ],
+   "radius": 2.0,
+   "target_map": "dg_brood",
+   "target_pos": [
+    0.0,
+    44.0
+   ],
+   "label": "Túneis da Ninhada (Lv 51-52)"
   }
  ],
  "spawners": [
@@ -16595,22 +16609,7 @@
    "note": "chefe de campo 1 (trio); nó-mãe (D11); F2 invoca 4 Roedores + 1 Nó"
   }
  ],
- "future_portals": [
-  {
-   "id": "to_dg_brood",
-   "pos": [
-    -6.0,
-    -78.6
-   ],
-   "arrive": [
-    -6.0,
-    -74.0
-   ],
-   "target_map": "dg_brood",
-   "label": "Túneis da Ninhada (Lv 51-52)",
-   "level": 51
-  }
- ],
+ "future_portals": [],
  "stage_tags": [
   {
    "tag": "s0_lavoura",
@@ -16907,5 +16906,10 @@
   ],
   "note": "palha-verde palida; retalhos de lavoura (patch_talhao_*) em 5 tons; sem cristal"
  },
- "turn": 0.0
+ "turn": 0.0,
+ "portal_gate_hint": {
+  "to_dg_brood": {
+   "level": 51
+  }
+ }
 }

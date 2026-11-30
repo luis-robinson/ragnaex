@@ -109,6 +109,8 @@ static func add_node(sim: WorldSim, e: SimEntity, full: bool) -> void:
 	var m: Dictionary = sim.maps[e.map_id]
 	var c: Dictionary = m["creep"]
 	var radius: float = float(e.monster_def.creep_node.get("radius", 0.0))
+	if not e.spawner_ref.is_empty():                       # raio do lugar (Blender: creep_hint.nodes -> spawner `creep_radius`)
+		radius = float((e.spawner_ref["def"] as Dictionary).get("creep_radius", radius))
 	var cell: float = c["cell"]
 	var w: int = c["w"]
 	var h: int = c["h"]
@@ -170,6 +172,8 @@ static func add_node(sim: WorldSim, e: SimEntity, full: bool) -> void:
 
 ## Nó morreu (_kill): passa a recuar.
 static func on_node_death(sim: WorldSim, e: SimEntity) -> void:
+	if not e.spawner_ref.is_empty() and (e.spawner_ref["def"] as Dictionary).has("opens"):     # válvula (dg_digest): abre enquanto o nó não volta
+		WorldState.set_mark(sim, str(e.spawner_ref["def"]["opens"]), Balance.VALVE_OPEN_S, e.map_id)
 	var c: Dictionary = creep_grid(sim, e.map_id)
 	if c.is_empty() or not (c["nodes"] as Dictionary).has(e.id):
 		return

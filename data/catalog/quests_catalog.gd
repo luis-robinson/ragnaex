@@ -45,6 +45,9 @@ static func scale_xp(quests: Dictionary) -> void:
 
 ## Caçadas repetíveis: uma por monstro comum que aparece em algum mapa e ainda não tem recompensa própria.
 ## Quem oferece depende do nível (quadro da vila, pedra druídica, obelisco). Gerado depois de monstros e mapas.
+## Ato IV: as caçadas dos mapas do enxame são as Q4-R01 do WP10 (código e quadro do Forte decididos lá); até lá, nada gerado.
+const HUNT_PENDING_MAPS := ["city_semeadura", "field_living", "field_spore", "hive_core", "dg_brood", "dg_digest", "hive_heart"]
+
 static func hunts(monsters: Dictionary, maps: Dictionary, existing: Dictionary) -> Array:
 	var covered := {}
 	for qid in existing:
@@ -55,6 +58,8 @@ static func hunts(monsters: Dictionary, maps: Dictionary, existing: Dictionary) 
 	var zone_of := {}         # monstro -> zona (mapa pai das dungeons)
 	for mid in maps:
 		var md: MapDef = maps[mid]
+		if mid in HUNT_PENDING_MAPS:
+			continue
 		for sp in md.spawners:
 			if not where.has(sp["monster_id"]):
 				where[sp["monster_id"]] = md.name

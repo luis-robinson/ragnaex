@@ -129,6 +129,10 @@ cerca-viva e colinas; Mata = penhascos de coral-fungo; Ninho = paredes de quitin
 **Biomassa por mapa (S0, antes das missões)**: `city_semeadura` ~15% (só fora da Trincheira, ao sul) · `field_living` ~30% ·
 `field_spore` ~50% · `hive_core` ~70% · masmorras: só em salões marcados (`creep: true` no salão) · `hive_heart`: liga/desliga
 (D10). Os números saem do raio dos nós colocados (§7); a porcentagem é o alvo de layout, conferido por check (§13).
+**Medido na sim (WP5, 2026-11-28, máscara real da §7.1.2, casas andáveis da grade)**: Forte 8,6% (S0) · Campos 22,2% (S0–S1) e 12,2% (S2–S3) ·
+Mata 37,1% (S0–S3) · 0% nos dois campos em S4. Fica abaixo do alvo do Blender (15/30/50) porque a máscara da sim tira também as casas de
+sólido (árvores, cercas), de NPC de serviço/lugar e de portal; o `creep_hint` do JSON conta só a borda. O check usa a medida da sim
+(`ACT4_CREEP_PCT`); se o autor quiser o alvo cheio, o caminho é raio de nó maior no `build_<zona>.py` (WP2/WP4), não regra nova.
 
 ### 2.3 Estágios (WorldState, `quests_completed`): a adaptação por ninhada (D4)
 | Estágio | Gatilho | Muda |
@@ -146,7 +150,7 @@ as rotas do Porto Esperança.
 | Caso | Resultado |
 |---|---|
 | Estágio muda com o jogador no mapa e monstros da ninhada velha vivos | Os vivos ficam até morrer, resetar ou voltar pelo `leash`; só o que **nasce** depois segue o estágio novo (o `if`/`unless` do spawner é lido no nascimento, como hoje). Ninhadas misturadas por alguns minutos são aceitas. |
-| Estágio tira nós (`unless`) com o nó vivo | **(?)** se o `WorldState` já avisa a troca (gatilho de conquista), o nó vivo some sem XP/saque e a biomassa dele recua; se não existir gancho, o nó só não renasce depois da próxima morte (o WP5 confirma e escreve aqui). A história (S1, S2, S4) não depende do instante: depende de o nó **não voltar**. |
+| Estágio tira nós (`unless`) com o nó vivo | **Confirmado no WP5 (2026-11-28)**: o gancho existe. `WorldState.update` (a cada 1 s por mapa) recolhe os monstros de spawner que deixou de valer **se estão sem alvo** (`sim.despawn`: sem XP, saque nem crédito de missão); o `CreepSystem` vê o nó sumido no passo seguinte e a biomassa dele recua em `t_limpo` (F-C1). Nó em luta (com alvo) fica até largar o alvo ou morrer, e aí não renasce. Check `_check_act4_maps` (Campos: S1 → S2 recolhe o nó vivo sem XP e a biomassa limpa em `t_limpo`). A história (S1, S2, S4) não depende do instante: depende de o nó **não voltar**. |
 | Nó morto por bot de fora do grupo | Crédito de KILL segue a regra de hoje (`PartySystem.kill_sharers`): só quem divide o abate conta. O jogador não perde nada: os nós renascem em `NODE_RESPAWN_S` (90 s). |
 | Missão precisa de nós num estágio que os tira | As contagens usam nós que existem no estágio da missão: Q4-02 (S0, sul do forte), Q4-05 (`field_living`: metade continua em S2+), Q4-12 (`hive_core`, nunca tirados), Q4-R02 (qualquer mapa). Check: cada KILL de nó tem ≥ N spawners de nó válidos no estágio em que a missão é aceita. |
 | Nó renasce perto do jogador | Cresce do zero (§7.1.1); longe (> `CREEP_FULL_SPAWN_DIST`) nasce cheio. |
@@ -154,6 +158,7 @@ as rotas do Porto Esperança.
 | Jogador morre na biomassa | Renasce no cristal (sempre mascarado, §7.1.2). |
 | Save carregado no meio do ato | O estágio sai só de `quests_completed`; a biomassa nasce cheia dos nós vivos (D7). Nada a migrar. |
 | Jogador sai do Forte durante o cerco de S0 | O relógio do cerco para (regra do `SiegeSystem`: só com o jogador no mapa). |
+| Válvula das Câmaras de Digestão (`dg_digest`) | **Construído no WP5 parte 2 (2026-11-28)**: a caixa do `valve_hint` é um colisor com `no_mark`; o spawner do nó do salão tem `opens`; o nó morto liga a marca de mundo `valve_dg_digest_<id>` por `Balance.VALVE_OPEN_S` (90 s = `NODE_RESPAWN_S`) e a passagem abre (colisão refeita em ≤ 1 s). Quando o nó renasce e a marca vence, a válvula fecha de novo; quem estiver dentro do colisor é empurrado para fora. Check `_check_act4_wp6`. |
 
 ## 3. Monstros 50–55
 
@@ -335,6 +340,14 @@ na faixa 50–55 (≥ 10 ✓).
 no mapa; a DEFEND da missão 2 conta as levas repelidas pelo caminho que já existe (`siege_system.gd` l.198). Em S1 o cerco desliga
 (`unless "hx4_wall"` na entrada `SIEGE`). Os campos não têm investida; quem faz o
 papel de "o mundo empurra" ali é a **biomassa**.
+
+**Construído no WP5 (2026-11-28), resolve o (?) do R10**: `MapsCatalog.SIEGE["city_semeadura"]` com o trecho único `trincheira`
+(`quest`/`close_all` = `hx4_wall`), `low_route` = a rota do JSON `cerco_trincheira` (`unless hx4_wall`) e `pressure`
+`[{p 0 if hx4_wall}, {p 1}]`: em pressão 1 o `SiegeSystem` só solta levas pela `low_route` (sem assédio nem portão). Levas em
+`MapsCatalog.SEMEADURA_RAIDS` (5 Roedores + 2 Saltadores da Ninhada I; +1 Couraça a cada 2ª leva), ritmo em `Balance.SIEGE_MAP.city_semeadura`
+(1ª leva 40 s, `every` 120 s × 1,0, tamanho × 1,0) e `RAID_SCALE_TO_MAP.city_semeadura` = 15 (sem passo de força: a Ninhada já é 50).
+A DEFEND da Q4-02 é `type DEFEND`, `target_id` `city_semeadura`, `count` 2: conta pelo `QuestSystem.on_defend` de sempre (conferido no
+`_check_act4_maps` com uma DEFEND de teste). Lanceiros da Trincheira (`semeadura_t_*`) são `responder`. Nenhuma regra nova de sim.
 
 ## 6. Fórmulas
 

@@ -320,6 +320,64 @@ DUNGEONS["dg_archive"] = {
         "packs": {"degraus>registros": ("ink_wraith", 2), "degraus>leitura": ("archive_copyist", 2), "leitura>mesa": ("archive_warden", 1)},
     },
 }
+# ---------------------------------------------------------------------------------------------------------------
+# Ato IV, "O Enxame Vivo" (GDD ato4-enxame-50-55 §2.2, §4.1, §7.1): as duas masmorras dos campos e a raide do Ninho. As
+# bocas ficam em peças próprias das zonas (Celeiro Inchado, Recife de Quitina, Porta do Coração): aqui só `return` (a
+# frente da boca na zona = o "arrive" do future_portal dela). Acabamento em hive_dress (um por masmorra); pontos das
+# mecânicas em data["boss_hint"], salões com biomassa (`creep`: True) e nós em data["creep_hint"].
+# Ids de trabalho dos chefes (WP8): boss_brood_queen, boss_grand_valve, boss_choir_heart. Poças: tinta FOSCA (`pool_glow`
+# False) em tom do próprio chão; o ácido que colide é lago `agua_acida` (hive_dress.acid).
+# ---------------------------------------------------------------------------------------------------------------
+# Túneis da Ninhada (Campos Vivos, 51-52): 3 salões + 1 lateral. Túnel de raiz -> viveiro de ovos (biomassa) -> câmara
+# da Rainha-Ninhada (20 m de raio, miolo livre; vira biomassa na F2); o porão do Celeiro Inchado fica de lado.
+DUNGEONS["dg_brood"] = {
+    "zone": "field_living", "return": (-6.0, -74.0), "name": "Túneis da Ninhada", "seed": 59, "level": 51,
+    "rock": (0.33, 0.29, 0.23), "floor": (0.47, 0.42, 0.33), "glow": (0.94, 0.74, 0.36), "top": (0.27, 0.27, 0.19),
+    "layout": {
+        "rooms": {
+            "tunel": {"pos": (0, 20), "r": 11, "mobs": [("gnawer_b1", 6)], "mob_off": (0.0, -6.0), "floor": (0.45, 0.4, 0.32)},
+            "porao": {"pos": (30, 6), "r": 8, "mobs": [("taken_ox_b2", 2), ("carapace_b1", 1)], "floor": (0.5, 0.44, 0.33)},
+            "viveiro": {"pos": (-26, -8), "r": 12, "mobs": [("leaper_b2", 3), ("gnawer_b2", 3)], "mob_off": (4.0, 3.0), "floor": (0.46, 0.45, 0.33),
+                        "pool": (0.36, 0.37, 0.26), "pool_r": 0.2, "pool_glow": False, "creep": True},
+            "camara": {"pos": (6, -36), "r": 16, "boss": "boss_brood_queen", "statue": False, "pillars": False, "floor": (0.5, 0.47, 0.36), "creep": True},
+        },
+        "edges": [("chegada", "tunel"), ("tunel", "porao"), ("tunel", "viveiro"), ("viveiro", "camara")],
+        "packs": {"tunel>porao": ("carapace_b1", 1), "tunel>viveiro": ("gnawer_b2", 3), "viveiro>camara": ("synapse_b2", 1)},
+    },
+}
+# Câmaras de Digestão (Mata de Esporos, 53-54): em CADEIA. Estômago (poças de ácido) -> válvula 1 -> válvula 2 (as duas
+# com biomassa: o nó de cada uma segura a válvula da saída, data["valve_hint"]) -> a cisterna da Válvula-Mor (20 m de
+# raio: o poço do centro é o chefe, 4 ilhas de válvula por maré). Chão em tons de oliva e osso. A cadeia faz um "C"
+# (estômago ao sul, válvulas a oeste, cisterna ao norte): em cada câmara de válvula a entrada e a saída ficam a > 100 graus
+# uma da outra. Com as duas do mesmo lado os corredores se fundiam antes do salão e a válvula não fechava nada.
+DUNGEONS["dg_digest"] = {
+    "zone": "field_spore", "return": (41.91, -68.83), "name": "Câmaras de Digestão", "seed": 61, "level": 53,
+    "rock": (0.4, 0.41, 0.3), "floor": (0.57, 0.57, 0.45), "glow": (0.94, 0.74, 0.36), "top": (0.3, 0.32, 0.22),
+    "layout": {
+        "rooms": {
+            "estomago": {"pos": (0, 20), "r": 12, "mobs": [("gnawer_b2", 5), ("sporecaster_b2", 2)], "mob_off": (0.0, -6.0), "floor": (0.58, 0.56, 0.45)},
+            "valvula_1": {"pos": (-30, 8), "r": 9, "mobs": [("carapace_b2", 2), ("leaper_b2", 3)], "floor": (0.54, 0.56, 0.43), "creep": True},
+            "valvula_2": {"pos": (-28, -24), "r": 9, "mobs": [("sporecaster_b2", 3), ("carapace_b2", 1)], "floor": (0.56, 0.54, 0.42), "creep": True},
+            "cisterna": {"pos": (6, -36), "r": 16, "boss": "boss_grand_valve", "statue": False, "pillars": False, "floor": (0.6, 0.6, 0.48),
+                         "pool": (0.36, 0.38, 0.25), "pool_r": 0.14, "pool_glow": False},
+        },
+        "edges": [("chegada", "estomago"), ("estomago", "valvula_1"), ("valvula_1", "valvula_2"), ("valvula_2", "cisterna")],
+        "packs": {"estomago>valvula_1": ("gnawer_b2", 3), "valvula_1>valvula_2": ("synapse_link", 1), "valvula_2>cisterna": None},
+    },
+}
+# O Coração do Coro (raide, 55; a Porta do Coração do hive_core, S4): um limiar e a arena redonda de 40 m. Piso de
+# quitina fosca; 4 pedestais-sinapse (pontos em boss_hint); a biomassa liga/desliga por metade (Maré Viva, D10).
+DUNGEONS["hive_heart"] = {
+    "zone": "hive_core", "return": (70.0, -44.0), "name": "O Coração do Coro", "seed": 67, "level": 55,
+    "rock": (0.42, 0.44, 0.34), "floor": (0.6, 0.62, 0.51), "glow": (0.94, 0.74, 0.36), "top": (0.3, 0.32, 0.23),
+    "layout": {
+        "rooms": {
+            "limiar": {"pos": (0, 24), "r": 7, "floor": (0.58, 0.59, 0.49)},
+            "coracao": {"pos": (0, -14), "r": 16, "boss": "boss_choir_heart", "statue": False, "pillars": False, "floor": (0.6, 0.62, 0.51), "creep": True},
+        },
+        "edges": [("chegada", "limiar"), ("limiar", "coracao")],
+    },
+}
 DUNGEON_ARRIVE = (0.0, 44.0)   # chegada dentro de toda dungeon; a saída fica em DUNGEON_EXIT
 DUNGEON_EXIT = (0.0, 50.0)
 

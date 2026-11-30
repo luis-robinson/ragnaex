@@ -1248,8 +1248,9 @@ static func _act4() -> Array:
 		 "move_speed": 0.0, "attack_range": 0.5, "attack_cooldown": 3.0, "xp": 1650, "aggro_range": 10.0, "leash_range": 12.0,
 		 "radius": 1.2, "scale": 1.3, "color": Color(0.85, 0.6, 0.45), "shape": "cone", "loot_table": "lt_hive_node", "gold_min": 70, "gold_max": 140,
 		 "skill_ids": ["mob_node_spit"] as Array[String]},
-		# lacaio (0 XP, sem saque) da Boca-de-Raiz Antiga e do Nó
-		{"id": "gnawer_spawn", "name": "Roedor", "level": 50, "stat_role": "comum", "move_speed": 5.4, "attack_range": 1.8, "attack_cooldown": 1.4 * 0.8, "xp": 0, "aggro_range": 14.0, "leash_range": 30.0,
+		# lacaio (0 XP, sem saque) da Boca-de-Raiz Antiga e do Nó; meia vida (WP5: com a vida cheia de um Roedor, 10 200, o par cuspido
+		# a cada ~15 s pesava mais que o próprio nó; band_probe 2026-11-28)
+		{"id": "gnawer_spawn", "name": "Roedor", "level": 50, "stat_role": "comum", "unit_mods": {"hp": 0.5}, "move_speed": 5.4, "attack_range": 1.8, "attack_cooldown": 1.4 * 0.8, "xp": 0, "aggro_range": 14.0, "leash_range": 30.0,
 		 "radius": 0.45, "scale": 0.9, "color": Color(0.78, 0.8, 0.62), "shape": "box", "loot_table": "", "gold_min": 0, "gold_max": 0},
 	]
 	var out: Array = []

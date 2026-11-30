@@ -31,3 +31,8 @@
 | coro | Fantasy Choir 3 (Fantasy Choir: 3 Orchestral Pieces) | cesisco | https://opengameart.org/content/fantasy-choir-3-orchestral-pieces |
 | arena | Battle Theme A | cynicmusic | https://opengameart.org/content/battle-theme-a |
 | guerra | War Theme (reusa a faixa de kharzun; faixa própria em aberto) | Spring Spring | https://opengameart.org/content/war-theme |
+| semeadura | A Legend Will Rise (Orchestral) (reusa a faixa de bastiao até o WP12 do Ato IV) | CodeManu | https://opengameart.org/content/a-legend-will-rise-orchestral |
+| living_fields | The Field Of Dreams (reusa a faixa de campo até o WP12 do Ato IV) | pauliuw | https://opengameart.org/content/the-field-of-dreams |
+| spore_wood | Heavenly Loop (reusa a faixa de rift até o WP12 do Ato IV) | isaiah658 | https://opengameart.org/content/heavenly-loop |
+| hive | Dark Cavern Ambient (reusa a faixa de caverna até o WP12 do Ato IV) | Paul Wortmann | https://opengameart.org/content/dark-cavern-ambient |
+| hive_raid | Kokopelli's Graveyard Theme (reusa a faixa de rift_raid até o WP12 do Ato IV) | CleytonKauffman | https://opengameart.org/content/kokopellis-graveyard-theme |

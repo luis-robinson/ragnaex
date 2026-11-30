@@ -12,11 +12,12 @@ from mathutils import Vector
 import act2_dress
 import act3_dress
 import archive_dress
+import hive_dress
 import places
 import viveiro_dress
 from zone_lib import Zone, poly_dist, disc, mat
 
-DRESS = dict(act3_dress.DRESS, **viveiro_dress.DRESS, **archive_dress.DRESS)      # acabamento por masmorra: fn(z, rooms, edges)
+DRESS = dict(act3_dress.DRESS, **viveiro_dress.DRESS, **archive_dress.DRESS, **hive_dress.DRESS)      # acabamento por masmorra: fn(z, rooms, edges)
 SCALE = 1.25           # dungeons maiores para grupos: salões, distâncias e corredores (a chegada/saída não muda)
 ROOMS = [(-20 * SCALE, 22 * SCALE), (20 * SCALE, 2 * SCALE), (-14 * SCALE, -18 * SCALE)]
 BOSS_ROOM = (8 * SCALE, -40 * SCALE)

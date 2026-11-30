@@ -523,6 +523,7 @@ const CREEP_SMOKE_S := 30.0             # Fumo de Fungo: s sem devorar (15–60)
 const CREEP_SPAWN_TRIES := 6            # spawner creep_only: sorteios por passo (3–10)
 const CREEP_WITHER_S := 3.0             # s fora da biomassa até a Boca-de-Raiz murchar (1–6)
 const NODE_RESPAWN_S := 90.0            # s para o nó da colmeia renascer (60–180)
+const VALVE_OPEN_S := 90.0              # s que a válvula das Câmaras de Digestão fica aberta depois do nó dela morrer (= NODE_RESPAWN_S)
 const CREEP_SWARM_FACTION := "swarm"    # facção que a biomassa fortalece
 ## Monstros do enxame (ato4-enxame-50-55 §6.2/§9.2; WP3). mod_unidade "enxame" (sinapses não levam) × mod_ninhada,
 ## por cima do mod do monstro (MonstersCatalog._act4_mods, piso ACT3_MOD_FLOOR). Ninhada: faixa segura 1,0–1,5 (check).
@@ -1414,7 +1415,7 @@ const RAID_RALLY_REGEN := 0.015            # Bastião: fração da vida máxima 
 const RAID_SCALE_FROM := 15
 const RAID_SCALE_TO := 20
 ## Teto por mapa (no lugar de RAID_SCALE_TO): o Bastião (faixa 20-30) acompanha o jogador até o 30 (2026-11-21).
-const RAID_SCALE_TO_MAP := {"field_ruins": 30}
+const RAID_SCALE_TO_MAP := {"field_ruins": 30, "city_semeadura": 15}   # Forte Semeadura (Ato IV): a Ninhada I já é 50, sem passo de força
 ## Mapas em que todas as rotas atacam juntas: relógio único (m["raid_sync"]) que só anda sem leva viva; ao zerar,
 ## todas as rotas que valem soltam a leva no mesmo tick (RaidSystem.update_raids). Intervalo x RAID_RECLAIM_EVERY^k.
 ## Vazio desde o Cerco Vivo do Bastião (design/gdd/bastiao-cerco-vivo.md R1: o field_ruins passou para o SiegeSystem).
@@ -1895,6 +1896,8 @@ const SIEGE_XP_SHARE := 0.8               # meta das sondas: XP/min do cerco <= 
 ## trocam SIEGE_EVERY_MULT/SIZE_MULT/BIG_NTH/HARASS_MULT inteiras no mapa. Bastião: pressão 1-4, tamanho x1,0 sempre (D4),
 ## frequência sobe a cada forte retomado (F1: 150 / 115 / 90 s); assédio 10% entre o Posto (8) e o Porto (12).
 const SIEGE_MAP := {
+	# Forte Semeadura (Ato IV, S0): pressão fixa 1 (Fustigar), leva inteira (sem o x0,6 da patrulha), uma a cada ~2 min, sem assédio
+	"city_semeadura": {"first_wave": 40.0, "every_mult": {1: 1.0}, "size_mult": {1: 1.0}, "big_nth": {1: 2}},
 	"field_forest": {"first_wave": 60.0, "first_harass": 40.0, "harass_every": 60.0, "harass_dmg_pct": 8.0, "harass_shooters": 2},
 	"field_ruins": {"first_wave": 60.0, "first_harass": 40.0, "harass_every": 55.0, "harass_dmg_pct": 10.0, "harass_shooters": 3,
 		"every_mult": {1: 2.0, 2: 1.0, 3: 0.77, 4: 0.6}, "size_mult": {1: 0.6, 2: 1.0, 3: 1.0, 4: 1.0},
