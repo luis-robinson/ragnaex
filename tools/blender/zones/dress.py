@@ -28,6 +28,8 @@ CELL = 36.0
 # teia (véu, fio, lençol: material `teia*`): lote próprio `det_vcol_teia` por célula, que o jogo ondula ao vento
 # (MapBuilder: material com `cloth_wave`). Só agrupa: cor, malha e sorteios iguais, o JSON da zona não muda.
 WEB_MATS = ("teia",)
+# vinho das fontes e lagares (material `vinho*`): lote `det_vcol_vinho`, que o jogo faz mexer (superfície) e escorrer (fio).
+WINE_MATS = ("vinho",)
 # grupos de miudeza (capim, seixo, flor, osso): malha própria por célula, SEM sombra (cada malha com sombra custa um
 # draw por cascata do sol; a sombra de um tufo não se vê)
 MINI = ("campo", "beira3d", "praia3d", "ossos", "mamutes", "gruta", "flechas", "casas3d", "horta3d", "mangue3d", "rio3d",
@@ -122,7 +124,7 @@ class Dress:
             return self._tall
         # o grupo `g` é só leitura do código: junta-se tudo da célula (chão sem sombra à parte do resto; brilho à parte)
         kind = m if m.startswith("glow_") else ("chao" if m.startswith("patch_") else ("mini" if g in MINI else
-                ("teia" if m.startswith(WEB_MATS) else "obj")))
+                ("teia" if m.startswith(WEB_MATS) else ("vinho" if m.startswith(WINE_MATS) else "obj"))))
         key = (kind, int(math.floor(x / CELL)), int(math.floor(z / CELL)))
         b = self.bufs.get(key)
         if b is None:
@@ -185,7 +187,7 @@ class Dress:
                 att.data.foreach_set("color", vals)
                 me.color_attributes.active_color = att
                 me.color_attributes.render_color_index = 0
-                me.materials.append(mat({"chao": "det_vcol_chao", "mini": "det_vcol_mini", "teia": "det_vcol_teia"}.get(kind, "det_vcol"), (1.0, 1.0, 1.0)))
+                me.materials.append(mat({"chao": "det_vcol_chao", "mini": "det_vcol_mini", "teia": "det_vcol_teia", "vinho": "det_vcol_vinho"}.get(kind, "det_vcol"), (1.0, 1.0, 1.0)))
             o = bpy.data.objects.new("%sdet_%s%s_%d_%d" % (self.z.P, self.tag + "_" if self.tag else "", kind, cx, cz), me)
             if org:
                 o.location = org

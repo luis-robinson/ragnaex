@@ -22593,6 +22593,19 @@ func _check_env_wind(gd) -> void:
 				web_lots += 1
 	check(web_lots > 0, "Brejo: as teias estão no lote det_vcol_teia (%d)" % web_lots)
 	marsh.free()
+	# vinho das fontes (Lumeria, Perfume) e lagares: lote det_vcol_vinho com shader de líquido
+	check(MapBuilder._liquid_material().shader != null and MapBuilder._liquid_material().shader.code.contains("fall_speed"), "vinho: shader de líquido (mexe e escorre)")
+	for zid in ["city_lumeria", "field_perfume"]:
+		var zone_scene: Node = (load("res://assets/models/map_%s.glb" % zid) as PackedScene).instantiate()
+		var wine_lots := 0
+		for wmi in zone_scene.find_children("*", "MeshInstance3D", true, false):
+			var wmesh: Mesh = (wmi as MeshInstance3D).mesh
+			for wi in range(wmesh.get_surface_count() if wmesh else 0):
+				var wmat := wmesh.surface_get_material(wi)
+				if wmat and wmat.resource_name == "det_vcol_vinho":
+					wine_lots += 1
+		check(wine_lots > 0, "%s: o vinho está no lote det_vcol_vinho (%d)" % [zid, wine_lots])
+		zone_scene.free()
 
 func _check_music(gd) -> void:
 	var missing: Array[String] = []

@@ -636,6 +636,14 @@ static func _vcol_material(outline: bool, sway: bool = false, wave: bool = false
 		_vcol_mats[key] = m
 	return _vcol_mats[key]
 
+## Vinho do acabamento (`det_vcol_vinho`): shader de líquido com a cor do vértice (`shaders/spatial_env_liquid.gdshader`).
+static var _liquid: ShaderMaterial = null
+static func _liquid_material() -> ShaderMaterial:
+	if _liquid == null:
+		_liquid = ShaderMaterial.new()
+		_liquid.shader = load("res://shaders/spatial_env_liquid.gdshader")
+	return _liquid
+
 const WEB_WAVE := 0.06                 # teia ao vento: metros da onda com vento 1
 ## Miudeza do acabamento (capim, junco, flor; seixos quase não sobem, então quase não andam): vento baixo.
 const MINI_SWAY := Vector2(0.05, 0.6)
@@ -682,6 +690,10 @@ static func _zone_materials(node: Node, def: MapDef) -> void:
 				var c := base.srgb_to_linear()      # o import do glTF clareia a cor; volta ao tom escolhido no Blender
 				mi.set_surface_override_material(i, _ground_material(c.lightened(0.05), c.darkened(0.05), c.darkened(0.14),
 					0.0 if paved else 0.25, float(mname.hash() % 97), 1.0 if paved else 0.0, 1.0, c))
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				continue
+			if mname == "det_vcol_vinho":          # vinho das fontes e lagares (Dress): mexe na superfície e escorre no fio
+				mi.set_surface_override_material(i, _liquid_material())
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue
 			if mname.begins_with("det_vcol"):      # lotes do dress.py: a cor vem no vértice, um material por zona
