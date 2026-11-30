@@ -1,6 +1,6 @@
 # Desempenho: medir o FPS, tela de carregamento entre mapas e mapas congelados
 
-> Status: **APROVADA PARA IMPLEMENTAR** (decisões em §9; P0 feita 2026-11-30, próxima P1) (2026-11-30, pedido do usuário: "criar uma spec
+> Status: **APROVADA PARA IMPLEMENTAR** (decisões em §9; P0 e P1 feitas 2026-11-30, próxima P2) (2026-11-30, pedido do usuário: "criar uma spec
 > para checar o FPS e formas de melhorar; talvez as áreas onde o jogador não está possam ser lazy loading"; depois: "tela de
 > carregamento toda vez que o jogador entra numa masmorra ou outro mapa; congelar, sem avançar o tempo todo, só um pouco;
 > painel por opção de linha de comando"). Nada implementado. Histórico: `docs/otimizacao.md`.
@@ -46,6 +46,13 @@ núcleo; o quadro atrasa, a física pede 2 passos, a sim pede 26 ms por quadro, 
 Trocas de mapa (`build_ms`): Aldara → Ruínas 419, Ruínas → Porto 394, Porto → Lumeria 290, Lumeria → Catacumbas 178.
 Leitura: até a masmorra (mapa pequeno, quase sem nada) fica em 46 FPS com 13 ms de tick: o custo é do resto do mundo. A thread
 principal passa ~22-25 ms de cada quadro esperando a sim.
+
+### P1 feita (2026-11-30)
+
+Tela em toda troca de mapa do jogador + estado "chegando". `--zone_shot`: Aldara → Catacumbas 664 ms de tela (montagem 431 ms),
+Aldara → Taverna 605 ms (montagem 39 ms; segura o mínimo de 0,6 s). Fotos em `production/qa/evidence/perf/zone/`. De quebra:
+a dica da tela mostrava `{move}`/`{ui_skills}` crus (também no Carregamento do início); agora passa por `KeyBindings.fill`.
+Desvio do texto de B5/edge cases: no `--headless` a tela roda igual (não há atalho próprio); quem pula a tela são as fotos/filmes/tours.
 
 ## 1. Overview
 

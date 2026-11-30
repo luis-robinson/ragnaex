@@ -33,6 +33,11 @@ var _vignette: ColorRect = null
 var _failed := false
 var _leaving := false             # return_to_menu em andamento (espera o retrato)
 var boot_ms: Dictionary = {}      # etapa -> ms de trabalho da última montagem (BOOT; medição)
+var zone_screen_on := true        # tela de carregamento a cada troca de mapa do jogador (fotos/filmes de revisão: não)
+var zone_busy := false            # troca de mapa atrás da tela em andamento
+var zone_screen_ms := 0.0         # quanto durou a última tela de troca (até começar a sumir; medição: --bench)
+var _zone_gen := 0                # troca mais nova: a corrotina de uma troca velha desiste
+var _zone_screen: LoadingScreen = null
 
 func _ready() -> void:
 	var t0 := Time.get_ticks_msec()
@@ -114,6 +119,8 @@ func _ready() -> void:
 		dev.name = "Dev"
 		dev.main = self
 		add_child(dev)
+		zone_screen_on = not dev._review_shots() or DevArgs.flag("--zone_shot")      # foto/filme/tour: o mapa aparece na hora, sem o overlay
+	Sim.arrival_guard = zone_screen_on            # o jogador que troca de mapa fica "chegando" até a tela sumir
 	if start_req.dev:
 		_enter_sync()
 	else:
@@ -659,13 +666,62 @@ func _on_despawned(id: int) -> void:
 func _on_changed_map(id: int, map_id: String) -> void:
 	var e: SimEntity = Sim.get_entity(id)
 	if e == Sim.player:
-		_show_map(map_id)
-		Events.notification.emit("— %s —" % GameData.maps[map_id].name)
+		if zone_screen_on and current_map_id != "":
+			_zone_transition(map_id)
+		else:
+			_show_map(map_id)
+			Sim.arrival_done()
+			Events.notification.emit("— %s —" % GameData.maps[map_id].name)
 		return
 	if e and map_id == current_map_id:
 		_queue_view(e)
 	else:
 		_on_despawned(id)
+
+## Troca de mapa do jogador atrás da tela de carregamento (design/gdd/desempenho-fps.md B2): a tela aparece, o mapa
+## é montado, os bonecos de perto nascem, segura ZONE_MIN_S e some; aí o jogador deixa de estar "chegando".
+## Outra troca no meio (portal em seguida, morte) reaproveita a tela e esta desiste.
+func _zone_transition(map_id: String) -> void:
+	_zone_gen += 1
+	var gen := _zone_gen
+	var t0 := Time.get_ticks_msec()
+	zone_busy = true
+	if _zone_screen == null or not is_instance_valid(_zone_screen) or _zone_screen.is_closing():
+		_zone_screen = LoadingScreen.new()
+		add_child(_zone_screen)
+	_zone_screen.show_zone(map_id)
+	_zone_screen.set_progress(0.1, LoadingScreen.step_text(&"map_build"))
+	await get_tree().process_frame               # a tela já está desenhada antes da montagem pesada
+	if gen != _zone_gen or not is_inside_tree():
+		return
+	_show_map(map_id)
+	_zone_screen.set_progress(0.6, LoadingScreen.step_text(&"views"))
+	var keep := view_budget_ms
+	if view_budget_ms > 0.0:
+		view_budget_ms = maxf(view_budget_ms, LOAD_VIEW_BUDGET_MS)
+	var total := maxi(1, views_pending_near())
+	for f in LOAD_VIEW_FRAMES:
+		var left := views_pending_near()
+		_zone_screen.set_progress(0.6 + 0.35 * (1.0 - float(left) / total))
+		if left == 0:
+			break
+		_queue_dirty = true
+		await get_tree().process_frame           # _process -> _drain_views
+		if gen != _zone_gen or not is_inside_tree():
+			view_budget_ms = keep
+			return
+	view_budget_ms = keep
+	while Time.get_ticks_msec() - t0 < int(LoadingScreen.ZONE_MIN_S * 1000.0):
+		await get_tree().process_frame
+		if gen != _zone_gen or not is_inside_tree():
+			return
+	zone_screen_ms = Time.get_ticks_msec() - t0
+	var screen := _zone_screen
+	_zone_screen = null
+	zone_busy = false
+	Sim.arrival_done()
+	Events.notification.emit("— %s —" % GameData.maps[map_id].name)
+	screen.finish()
 
 func _on_equipment_changed(id: int) -> void:
 	if views.has(id):

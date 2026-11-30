@@ -272,6 +272,10 @@ func after_start() -> void:
 		_act_end_shot(DevArgs.value("--act_end_shot"))
 		return
 	_smoke_test = showcase == null and not DevArgs.has("--perf") and not (DevArgs.has("--bench") or DevArgs.flag("--bench"))
+	if DevArgs.flag("--zone_shot"):       # --zone_shot=<pasta> [--zone_to=<mapa>]: tela de carregamento da troca de mapa (meio e depois)
+		_smoke_test = false
+		_zone_shot.call_deferred(DevArgs.value("--zone_shot"), DevArgs.value("--zone_to", "dg_catacumbas"))
+		return
 	if DevArgs.flag("--block_shot"):      # fotos do bloqueio e do aparar (escudo: --shield=<id>)
 		_smoke_test = false
 		_block_shot(DevArgs.value("--block_shot"))
@@ -2682,6 +2686,25 @@ func _perf_run() -> void:
 	print("PERF fps=%.1f frame_ms=%.2f draws=%.0f nodes=%d objects=%d mem_mb=%.0f physics_max1s_ms=%.2f prune=%s" % [frames / secs, secs * 1000.0 / frames,
 		draws / frames, Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT),
 		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, sim_us / frames / 1000.0, str(KitModel.prune)])
+	get_tree().quit()
+
+## --zone_shot: entra no mapa `to` como por um portal; foto com a tela no meio da troca, foto depois que ela some.
+func _zone_shot(dir: String, to: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	await get_tree().create_timer(1.5).timeout
+	var from := Sim.player.map_id
+	Sim._change_map(Sim.player, to, GameData.maps[to].spawn_point)
+	Sim._process_map_changes()
+	await RenderingServer.frame_post_draw                  # 1º quadro com a tela (a montagem vem no seguinte)
+	get_viewport().get_texture().get_image().save_png(dir.path_join("zone_mid.png"))
+	var arriving: bool = Sim.player.arrive_left > 0.0 and main.zone_busy
+	while main.zone_busy:
+		await get_tree().process_frame
+	await get_tree().create_timer(1.2).timeout             # a tela some (HOLD_S + FADE_S)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(dir.path_join("zone_after.png"))
+	print("ZONE_SHOT %s->%s screen_ms=%.0f build_ms=%.0f chegando_no_meio=%s chegando_depois=%s" % [from, to, main.zone_screen_ms,
+		main.map_build_ms, str(arriving), str(Sim.player.arrive_left > 0.0)])
 	get_tree().quit()
 
 ## --perf_raid / --bench siege: a maior leva da investida do mapa do jogador, já nos portões, e o jogador junto.

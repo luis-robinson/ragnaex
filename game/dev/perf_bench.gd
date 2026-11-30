@@ -18,7 +18,7 @@ const SETTLE_MIN_S := 2.5
 const SETTLE_MAX_S := 15.0
 const LEVEL := 30
 const CSV_PATH := "res://production/qa/perf/bench.csv"
-const CSV_HEADER := "date,commit,tag,scene,resolution,gfx,fps,fps_p1,frame_p95_ms,sim_tick_ms,ticks_per_frame,sync_ms_per_frame,views_ms,gpu_ms,draws,mem_mb,maps,entities,build_ms"
+const CSV_HEADER := "date,commit,tag,scene,resolution,gfx,fps,fps_p1,frame_p95_ms,sim_tick_ms,ticks_per_frame,sync_ms_per_frame,views_ms,gpu_ms,draws,mem_mb,maps,entities,build_ms,screen_ms"
 
 var main: Node = null
 var dev: Node = null              # DevRunner (perf_force_raid, _perf_primed)
@@ -59,8 +59,11 @@ func _scene(sc: Dictionary) -> void:
 		Sim._change_map(p, mid, GameData.maps[mid].spawn_point)
 		Sim._process_map_changes()
 		await get_tree().process_frame
-		print("BENCH map_change %s->%s build_ms=%.0f" % [from, mid, main.map_build_ms])
-		_rows.append(_row("change:%s->%s" % [from, mid], {"build_ms": main.map_build_ms}))
+		while main.zone_busy:                    # tela de carregamento da troca (main._zone_transition)
+			await get_tree().process_frame
+		var screen: float = main.zone_screen_ms if main.zone_screen_on else 0.0
+		print("BENCH map_change %s->%s build_ms=%.0f screen_ms=%.0f" % [from, mid, main.map_build_ms, screen])
+		_rows.append(_row("change:%s->%s" % [from, mid], {"build_ms": main.map_build_ms, "screen_ms": screen}))
 	if sc.get("fight", false):
 		p.position = busiest_spawner(Sim.maps[mid])
 	if sc.get("boss", false):
@@ -140,7 +143,7 @@ func _write_csv(tag: String) -> void:
 ## Campos do CSV a partir de cena, resolução, preset e números (puro: há check). Ordem de CSV_HEADER a partir de `scene`.
 static func csv_fields(scene: String, resolution: String, gfx: String, m: Dictionary) -> String:
 	var cols := ["fps", "fps_p1", "frame_p95_ms", "sim_tick_ms", "ticks_per_frame", "sync_ms_per_frame", "views_ms", "gpu_ms",
-		"draws", "mem_mb", "maps", "entities", "build_ms"]
+		"draws", "mem_mb", "maps", "entities", "build_ms", "screen_ms"]
 	var parts := [scene, resolution, gfx]
 	for c in cols:
 		parts.append("%.2f" % float(m[c]) if m.has(c) else "")

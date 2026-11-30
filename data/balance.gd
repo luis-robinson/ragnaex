@@ -881,6 +881,9 @@ const MOUNT_BANNER_FLAG := "pal_banner"           # Templário 45, Estandarte
 const MOUNT_BANNER_MULT := 1.5                    # montado: raio das auras de grupo × isto
 ## Otimização: mapa sem o jogador simula a cada N ticks (passo N vezes maior)
 const AWAY_MAP_EVERY := 4
+## Tela de carregamento entre mapas (design/gdd/desempenho-fps.md B4): teto do estado "chegando" do jogador
+## (ninguém mira, nada pega, não age) se a apresentação não avisar o fim da tela (Sim.arrival_done).
+const ARRIVAL_MAX_S := 5.0
 ## Densidade de monstros (multiplica os spawners exportados do Blender, sem mexer nas zonas)
 const SPAWN_COUNT_MULT := 1.6            # campos e vale da cidade
 const SPAWN_COUNT_MULT_DUNGEON := 2.0    # dungeons: salões cheios para grupo (laço em MapsCatalog sobre os spawners do JSON)

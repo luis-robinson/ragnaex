@@ -112,6 +112,7 @@ var cc_immune_left: float = 0.0      # s imune a controle (caiu do cavalo: Comba
 var mount_left: float = 0.0          # s até montar (conjuração do H; 0 = não está montando)
 var iframe_left: float = 0.0         # s de invulnerabilidade do dash (golpe direto e efeitos de inimigo não pegam)
 var sky_left: float = 0.0            # s no ar do Salto Dracônico (fora do chão: intocável, ninguém mira)
+var arrive_left: float = 0.0         # s chegando num mapa atrás da tela de carregamento: ninguém mira, nada pega, não age
 var sky: Dictionary = {}             # salto em curso: {from, to, power, effects} (RangerAscension)
 var jump_window: float = 0.0         # Salto Duplo: s que ainda dá para o 2º Salto Dracônico sem recarga (RangerAscension)
 var jump_window_cd: float = 0.0      # a recarga do salto que entra quando a janela fecha sem o 2º salto

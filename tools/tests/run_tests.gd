@@ -3102,8 +3102,9 @@ func _check_loading_steps() -> void:
 	for id in [&"prepare", &"sim_maps", &"bots", &"player", &"assets", &"map_build", &"views"]:
 		check(ids.has(id), "carregamento: etapa %s que o main usa existe" % str(id))
 	check(LoadingScreen.step_range(&"views").y > 0.999 and LoadingScreen.step_range(&"prepare").x == 0.0, "carregamento: etapas cobrem 0..1")
+	var filled: Array = Tips.TIPS.values().map(func(t): return KeyBindings.fill(str(t)))
 	for i in 8:
-		check(Tips.TIPS.values().has(LoadingScreen.pick_tip()), "carregamento: dica sorteada é de Tips.TIPS")
+		check(filled.has(LoadingScreen.pick_tip()), "carregamento: dica sorteada é de Tips.TIPS (com as teclas preenchidas)")
 	check(LoadingScreen.art_for("mapa_que_nao_existe") is GradientTexture2D, "carregamento: sem arte da zona = degradê")
 	var ls := LoadingScreen.new()
 	add_child(ls)
@@ -5658,6 +5659,8 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_boss_crowd_cocoon(gd, sim)
 	_check_monster_shift(gd, sim)
 	_check_training_dummy(gd, sim)
+	_reseed(sim, "_check_arrival")
+	_check_arrival(gd, sim)
 	_reseed(sim, "_check_creep")
 	_check_creep(gd, sim)
 	_reseed(sim, "_check_creep_hazards")
@@ -31227,6 +31230,60 @@ func _check_keep_buffs(gd) -> void:
 
 ## Boneco de treino (MonsterDef.dummy, MapsCatalog.TRAINING_DUMMIES): em Aldara, no pátio de treino do Quartel (norte da praça); não morre,
 ## se recompõe parado, só o jogador (e as invocações dele) o acertam; bots/sentinelas/monstros o ignoram. `--only=dummy`
+## Jogador "chegando" atrás da tela de carregamento (design/gdd/desempenho-fps.md B4): só com a guarda ligada pela
+## apresentação; ninguém o acha, nada pega (nem dano no tempo nem controle), não age; sai por arrival_done ou no teto.
+func _check_arrival(gd, sim) -> void:
+	check(Balance.ARRIVAL_MAX_S >= 2.0 and Balance.ARRIVAL_MAX_S <= 10.0, "chegada: teto no Balance (2-10 s)")
+	check(LoadingScreen.ZONE_MIN_S > 0.0 and LoadingScreen.step_text(&"map_build") != "" and LoadingScreen.step_text(&"nada") == "", "chegada: tela mínima e textos das etapas")
+	for i in 40:
+		var tip := LoadingScreen.pick_tip()
+		check(not tip.contains("{"), "tela de carregamento: dica sem marcador de tecla cru (%s)" % tip)
+	var old_player: SimEntity = sim.player
+	var old_guard: bool = sim.arrival_guard
+	var at := Vector3(40, 0, 40)
+	var p: SimEntity = sim.spawn_bot(gd.classes["paladin"], "Chegando", "city_aldara", at, 20)
+	p.brain = null
+	p.kind = SimEntity.Kind.PLAYER
+	sim.player = p
+	var mob: SimEntity = sim.spawn_monster(gd.monsters["slime"], "field_forest", Vector3(-100, 0, 9))
+	mob.brain = null
+	var bot: SimEntity = sim.spawn_bot(gd.classes["berserker"], "ChegandoBot", "city_aldara", at, 20)
+	# guarda desligada (testes, servidor): trocar de mapa não muda nada
+	sim.arrival_guard = false
+	sim._change_map(p, "field_forest", Vector3(-102, 0, 9))
+	check(p.arrive_left == 0.0, "chegada: sem a guarda o jogador age na hora")
+	sim._change_map(p, "city_aldara", at)
+	# guarda ligada (o jogo mostra a tela)
+	sim.arrival_guard = true
+	sim._change_map(p, "field_forest", Vector3(-102, 0, 9))
+	check(is_equal_approx(p.arrive_left, Balance.ARRIVAL_MAX_S), "chegada: com a guarda o jogador fica chegando %.1f s" % Balance.ARRIVAL_MAX_S)
+	sim._change_map(bot, "field_forest", Vector3(-101, 0, 9))
+	check(bot.arrive_left == 0.0, "chegada: bot que troca de mapa nunca fica chegando")
+	check(Combat.nearest_hostile(mob, [p], 20.0) == null, "chegada: monstro não acha o jogador chegando")
+	var hp := p.hp
+	check(not sim._deal_damage(mob, p, 50, false, false, "physical") and not sim._deal_damage(mob, p, 50, false, false, "dot_poison") and p.hp == hp,
+		"chegada: golpe e dano no tempo não pegam")
+	sim._apply_effects(mob, p, {"stun": {"duration": 2.0}}, 1.0)
+	check(p.state != SimEntity.State.STUNNED, "chegada: controle não pega")
+	var pos := p.position
+	var cmd := InputCommand.new()
+	cmd.move = Vector2(1, 0)
+	sim.set_player_command(cmd)
+	for i in 10:
+		sim.tick(1.0 / WorldSim.TICK_RATE)
+	check(p.position.distance_to(pos) < 0.01, "chegada: o comando do jogador é ignorado (não anda)")
+	sim.arrival_done()
+	check(p.arrive_left == 0.0 and Combat.nearest_hostile(mob, [p], 20.0) == p, "chegada: arrival_done devolve o jogador ao jogo")
+	sim._change_map(p, "city_aldara", at)
+	for i in int(Balance.ARRIVAL_MAX_S * WorldSim.TICK_RATE) + 5:
+		sim.tick(1.0 / WorldSim.TICK_RATE)
+	check(p.arrive_left == 0.0, "chegada: sem aviso da tela, o estado acaba sozinho no teto")
+	sim.set_player_command(InputCommand.new())
+	sim.arrival_guard = old_guard
+	sim.player = old_player
+	for e in [p, mob, bot]:
+		sim.despawn(e)
+
 func _check_training_dummy(gd, sim) -> void:
 	var dd: MonsterDef = gd.monsters.get("training_dummy")
 	check(dd != null and dd.dummy and dd.hp >= 99999.0 and dd.xp == 0 and dd.loot_table == "" and dd.move_speed == 0.0, "boneco: monstro training_dummy (99999 de vida, sem XP/saque, parado)")

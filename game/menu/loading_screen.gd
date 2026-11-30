@@ -18,6 +18,7 @@ const ART_PATH := "res://assets/ui/loading/%s.jpg"
 const ERROR_TEXT := "Não foi possível carregar. Tente de novo."
 const ERROR_SHOW_S := 6.0
 const HOLD_S := 0.3              # segura 100% antes de sumir
+const ZONE_MIN_S := 0.6          # troca de mapa no jogo: tela no mínimo isso (uma casa não pisca a tela)
 const FADE_S := 0.4
 const BAR_SPEED := 10.0          # a barra desenhada corre atrás do progresso (lerp por quadro)
 ## Etapas da montagem do `main` em ordem; `w` = fração da barra, medida pelos prints BOOT (soma 1). Medido 2026-11-14,
@@ -154,6 +155,17 @@ func set_progress(fraction: float, step: String = "") -> void:
 	if _step_label and step != "":
 		_step_label.text = step
 
+## Texto da etapa `id` de STEPS ("" se não existe).
+static func step_text(id: StringName) -> String:
+	for s in STEPS:
+		if s["id"] == id:
+			return str(s["text"])
+	return ""
+
+## Já começou a sumir (finish/fail): quem quer a tela de novo cria outra.
+func is_closing() -> bool:
+	return _closing
+
 ## Progresso atual (0..1, o pedido, não o desenhado).
 func progress() -> float:
 	return _progress
@@ -196,7 +208,7 @@ static func step_range(id: StringName) -> Vector2:
 ## Uma dica qualquer de `Tips.TIPS`.
 static func pick_tip() -> String:
 	var all: Array = Tips.TIPS.values()
-	return str(all[randi() % all.size()])
+	return KeyBindings.fill(str(all[randi() % all.size()]))     # "{move}" -> WASD: as teclas de verdade
 
 ## Arte da zona (`assets/ui/loading/<mapa>.jpg`); sem ela, o degradê de entardecer.
 static func art_for(mid: String) -> Texture2D:

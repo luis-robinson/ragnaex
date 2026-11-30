@@ -880,6 +880,13 @@ Morte: −3% XP, respawn em Aldara com 50% HP/MP. Monstros dão XP × clamp(1 + 
 **Monstro comum do mapa** (2026-11-25, decisão do usuário): monstro de spawner e escolta de bando (fora chefe, elite, investida/cerco, lacaio, boneco; `MobSystem.is_field`) tem vida × `Balance.FIELD_MOB_HP_MULT` (1,5), ATK/MATK × `FIELD_MOB_DMG_MULT` (1,25) e paga XP × `FIELD_MOB_XP_MULT` (1,5): luta mais longa e com mais perigo, mesmo ritmo de nível. `band_probe` 5-30 (8 lutas × 47 monstros): vida perdida por luta Guardião 18,6→21,0%, Templário 16,9→19,6%, Lâminas 16,3→20,8%, Fogo 39→46% (pior 68→78%); 0 mortes. Só vida (×2) alongava 60-90% sem perigo. Check `_check_field_mobs`.
 
 ## Mundo
+**Troca de mapa com tela de carregamento** (2026-11-30; spec `design/gdd/desempenho-fps.md` B): toda vez que o jogador muda de
+mapa (portal, masmorra, casa, volta à cidade, cristal, morte) a tela de carregamento do início cobre a montagem (arte da zona,
+nome, faixa; casa sem arte usa o degradê), no mínimo `LoadingScreen.ZONE_MIN_S` (0,6 s). Enquanto ela está na frente o jogador
+está **chegando** (`SimEntity.arrive_left`): ninguém o mira, nada pega (nem dano no tempo nem controle) e ele não age; sai por
+`Sim.arrival_done()` no fim da tela ou em `Balance.ARRIVAL_MAX_S` (5 s). Só vale com `Sim.arrival_guard` (ligado pelo jogo;
+testes e servidor: desligado). Bots nunca ficam chegando. Check `_check_arrival`.
+
 **Direção de layout (estilo Erenshor, câmera alta de sempre)** — regras em `CLAUDE.md` → "Layout de zonas":
 cada zona é um vale fechado de ~240 m com borda natural, vila murada circular no hub, 3–5 POIs a 60–120 m ligados
 por estradas curvas, rio/lago com pontes e um landmark; layout feito no Blender (`/layout-zone`) com nota ≥ 8.

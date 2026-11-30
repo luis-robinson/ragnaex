@@ -10,6 +10,8 @@ const RNG_SEED := 1337
 var tick_usec := 0.0                 # custo médio de um tick (µs)
 var sync_wait_usec := 0.0            # soma (só cresce) das esperas do sync (thread + Events.flush); quem mede guarda o início
 var sync_waits := 0                  # quantas esperas entraram na soma
+var arrival_guard := false           # a apresentação mostra a tela entre mapas: o jogador que troca de mapa fica "chegando" (testes: false)
+var _idle_cmd := InputCommand.new()  # comando vazio do jogador chegando (não age)
 var away_every: int = Balance.AWAY_MAP_EVERY     # mapas sem o jogador: 1 = ritmo cheio (--no_away, para medir)
 
 var running: bool = false
@@ -579,7 +581,7 @@ func tick(dt: float) -> void:
 				continue
 			var cmd: InputCommand = null
 			if e == player:
-				cmd = player_cmd
+				cmd = player_cmd if e.arrive_left <= 0.0 else _idle_cmd     # chegando (tela de carregamento): parado
 			elif e.brain != null:
 				if e.kind == SimEntity.Kind.MONSTER:
 					# dormindo e fora do tick de conferência: o mesmo que _dormant devolveria, sem a chamada
@@ -1635,7 +1637,7 @@ static func is_ult_id(id: String) -> bool:
 	return id.contains("_ult_")
 
 func _strike(e: SimEntity, t: SimEntity, s: SkillDef, power: float, kind: SkillDef.Kind, from: Vector3, force_crit := false) -> Dictionary:
-	if t.iframe_left > 0.0 and e != t and e.is_hostile_to(t):        # dash: o golpe passa por ele
+	if (t.iframe_left > 0.0 or t.arrive_left > 0.0) and e != t and e.is_hostile_to(t):        # dash / chegando: o golpe passa por ele
 		Events.post(&"dodged", t.id)
 		return {"amount": 0, "crit": false, "blocked": false}
 	var frost := Combat.frost_mult(s, t)
@@ -1671,7 +1673,7 @@ func _storm_proc(src: SimEntity, s: SkillDef, t: SimEntity) -> void:
 func _apply_effects(src: SimEntity, t: SimEntity, effects: Dictionary, power: float) -> void:
 	if not t.is_alive():
 		return
-	if t.iframe_left > 0.0 and src != t and src.is_hostile_to(t):          # dash: nem atordoar, prender ou puxar
+	if (t.iframe_left > 0.0 or t.arrive_left > 0.0) and src != t and src.is_hostile_to(t):          # dash / chegando: nem atordoar, prender ou puxar
 		return
 	effects = MountedCombat.filter_cc(self, src, t, effects)              # controle derruba do cavalo (ascensão) / imune
 	if effects.get("dot") != null:
@@ -2031,6 +2033,8 @@ func consume_burns(src: SimEntity, t: SimEntity) -> float:
 func _deal_damage(attacker: SimEntity, target: SimEntity, amount: int, crit: bool, blocked: bool, kind: String, from: Variant = null, dodgeable := true) -> bool:
 	if not target.is_alive() or target.is_perched() or target.shade:
 		return false
+	if target.arrive_left > 0.0 and attacker != target:          # chegando (tela de carregamento): nada pega, nem dano no tempo
+		return false
 	if target.iframe_left > 0.0 and attacker != target and not kind.begins_with("dot"):     # dash: invulnerável a golpe direto
 		Events.post(&"dodged", target.id)
 		return false
@@ -2369,6 +2373,8 @@ func _update_entity(e: SimEntity, m: Dictionary, dt: float) -> void:
 		_tick_dash_refill(e, dt)
 	if e.iframe_left > 0.0:
 		e.iframe_left = maxf(0.0, e.iframe_left - dt)
+	if e.arrive_left > 0.0:
+		e.arrive_left = maxf(0.0, e.arrive_left - dt)
 	if e.sky_left > 0.0:
 		RangerAscension.tick_sky(e, dt)
 	if e.jump_window > 0.0:
@@ -2945,6 +2951,9 @@ func _update_recall(e: SimEntity, cmd: InputCommand, action_cmd: InputCommand, d
 	PortalSystem.update_recall(self, e, cmd, action_cmd, dt)
 func _change_map(e: SimEntity, map_id: String, pos: Vector3) -> void:
 	PortalSystem.change_map(self, e, map_id, pos)
+## A tela de carregamento da troca de mapa acabou: o jogador deixa de estar "chegando" (PortalSystem.arrival_done).
+func arrival_done() -> void:
+	PortalSystem.arrival_done(self)
 # ProgressionSystem
 func apply_start_preset(e: SimEntity, preset_id: int) -> void:
 	ProgressionSystem.apply_start_preset(self, e, preset_id)

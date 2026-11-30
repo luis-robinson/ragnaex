@@ -327,7 +327,7 @@ static func victims(sim: WorldSim, boss: SimEntity, max_d: float = Balance.BOSS_
 	for o: SimEntity in m.get("chars", m["entities"]):
 		if o == boss or not o.is_alive() or o.map_id != boss.map_id or o.position.distance_squared_to(boss.position) > d2:
 			continue
-		if o.kind == SimEntity.Kind.MONSTER or not boss.is_hostile_to(o) or o.stealth_left > 0.0 or o.sky_left > 0.0 or o.is_perched():
+		if o.kind == SimEntity.Kind.MONSTER or not boss.is_hostile_to(o) or o.stealth_left > 0.0 or o.sky_left > 0.0 or o.arrive_left > 0.0 or o.is_perched():
 			continue
 		out.append(o)
 	return out

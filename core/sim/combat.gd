@@ -408,7 +408,7 @@ static func nearest_hostile(from: SimEntity, entities: Array, max_dist: float) -
 		var reach: float = best_d + e.radius
 		if e.position.distance_squared_to(at) > reach * reach * 1.001 + 0.0001:
 			continue
-		if e == from or not e.is_alive() or not from.is_hostile_to(e) or e.stealth_left > 0.0 or e.sky_left > 0.0:     # furtivo / no ar (Salto Dracônico): ninguém acha
+		if e == from or not e.is_alive() or not from.is_hostile_to(e) or e.stealth_left > 0.0 or e.sky_left > 0.0 or e.arrive_left > 0.0:     # furtivo / no ar (Salto Dracônico) / chegando: ninguém acha
 			continue
 		var d: float = e.position.distance_to(at) - e.radius
 		if d < best_d:

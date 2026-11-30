@@ -256,6 +256,11 @@ static func stop_recall(sim: WorldSim, e: SimEntity, why: String) -> void:
 	if e == sim.player:
 		Events.post(&"notification", "Retorno à cidade interrompido!" if why == "interrupted" else "Retorno à cidade cancelado")
 
+## Fim da tela de carregamento (a apresentação avisa): o jogador volta a agir e a ser alvo.
+static func arrival_done(sim: WorldSim) -> void:
+	if sim.player != null:
+		sim.player.arrive_left = 0.0
+
 static func change_map(sim: WorldSim, e: SimEntity, map_id: String, pos: Vector3) -> void:
 	if e.mounted and GameData.maps.has(map_id) and GameData.maps[map_id].no_mount():
 		sim.dismount(e)                    # dungeon: entra a pé
@@ -274,6 +279,8 @@ static func change_map(sim: WorldSim, e: SimEntity, map_id: String, pos: Vector3
 	e.position = pos
 	e.velocity = Vector3.ZERO
 	e.aggro_target = -1
+	if e == sim.player and sim.arrival_guard:          # tela de carregamento na frente: ninguém mira, nada pega, não age
+		e.arrive_left = Balance.ARRIVAL_MAX_S
 	sim.maps[map_id]["entities"].append(e)
 	Events.post(&"entity_changed_map", e.id, map_id)
 	if e == sim.player and e.party_id >= 0:              # o grupo comenta a chegada (dungeon ou mapa novo)
