@@ -1,23 +1,38 @@
 class_name EnvMotion
 extends Node3D
-## Peças do cenário que giram (só apresentação): pás de moinho. O `MapBuilder._make_spinners` põe cada peça num pivô
-## no cubo; aqui o pivô gira no eixo dele, na velocidade do vento do mapa (`Wind.strength`; sem vento = parado).
+## Peças do cenário que se mexem sozinhas (só apresentação). O `MapBuilder` põe cada uma num pivô e passa aqui:
+## - giro (padrão): pás de moinho na velocidade do vento (`Wind.strength`; sem vento, paradas) ou `speed` fixo (facho do farol);
+## - "rock": navio ancorado balança na água (rolar, arfar, subir e descer) em volta do `base`.
 
-const SPIN_RAD_S := 0.55       # rad/s com vento 1 (uma volta a cada ~11 s: moinho de vila, sem pressa)
+const SPIN_RAD_S := 0.55       # pás do moinho: rad/s com vento 1 (uma volta a cada ~11 s)
+const ROCK_ROLL := 0.025       # rad (~1,4°) de um bordo ao outro
+const ROCK_PITCH := 0.01       # rad de proa a popa
+const ROCK_HEAVE := 0.06       # m que o casco sobe e desce
+const ROCK_SPEED := 0.8        # rad/s do balanço (ondas da baía)
 
-var _spinners: Array = []      # {node: Node3D, axis: Vector3 (local)}
+var _movers: Array = []        # {node, axis, speed?} | {node, mode: "rock", base, phase}
+var _t := 0.0
 
-static func create(spinners: Array) -> EnvMotion:
+static func create(movers: Array) -> EnvMotion:
 	var m := EnvMotion.new()
 	m.name = "EnvMotion"
-	m._spinners = spinners
+	m._movers = movers
 	return m
 
 func _process(delta: float) -> void:
-	var step := SPIN_RAD_S * Wind.strength * delta
-	if step == 0.0:
-		return
-	for s in _spinners:
+	_t += delta
+	for s in _movers:
 		var n: Node3D = s["node"]
-		if is_instance_valid(n) and n.is_visible_in_tree():
-			n.rotate_object_local(s["axis"], step)
+		if not is_instance_valid(n) or not n.is_visible_in_tree():
+			continue
+		if s.get("mode", "") == "rock":
+			var ph: float = s["phase"]
+			var t := _t * ROCK_SPEED + ph
+			var roll := sin(t) * ROCK_ROLL * (0.6 + 0.4 * Wind.strength)
+			var pitch := sin(t * 0.73 + 1.1) * ROCK_PITCH
+			var heave := sin(t * 1.31 + 0.4) * ROCK_HEAVE
+			n.transform = (s["base"] as Transform3D) * Transform3D(Basis.from_euler(Vector3(pitch, 0.0, roll)), Vector3(0.0, heave, 0.0))
+		else:
+			var speed: float = s.get("speed", SPIN_RAD_S * Wind.strength)
+			if speed != 0.0:
+				n.rotate_object_local(s["axis"], speed * delta)

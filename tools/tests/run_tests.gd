@@ -22524,6 +22524,25 @@ func _check_env_wind(gd) -> void:
 		and (spins[0]["node"] as Node3D).position.is_equal_approx(Vector3(3, 7, 1)) and blade.position.is_equal_approx(Vector3.ZERO),
 		"moinho: pás num pivô no cubo, girando no eixo fino")
 	holder.free()
+	# Ato II: navio ancorado balança inteiro (naufrágio parado), farol aceso ganha facho que gira
+	var bay := Node3D.new()
+	for nm in ["Z_t_chegada_casco", "Z_t_chegada_mastro_0", "Z_t_chegada_vela_0", "Z_t_naufragio_1_casco", "Z_t_farol_luz_vidro"]:
+		var part := MeshInstance3D.new()
+		part.name = nm
+		var pm2 := BoxMesh.new()
+		pm2.size = Vector3(6, 2, 2)
+		part.mesh = pm2
+		part.position = Vector3(10, 1, 4) if nm.contains("chegada") else Vector3(-20, 1, 0)
+		bay.add_child(part)
+	var ships: Array = MapBuilder._make_ships(bay)
+	var ship_node: Node3D = ships[0]["node"] if ships.size() == 1 else null
+	check(ships.size() == 1 and ship_node.get_child_count() == 3 and ship_node.position.is_equal_approx(Vector3(10, 0, 4))
+		and (ship_node.transform * (ship_node.get_child(0) as Node3D).transform).origin.is_equal_approx(Vector3(10, 1, 4)),
+		"navio: casco, mastro e vela num pivô na linha d'água sem sair do lugar; naufrágio fica parado")
+	var beams: Array = MapBuilder._make_beams(bay)
+	check(beams.size() == 1 and str((beams[0]["node"] as Node).name).contains("farol_luz") and float(beams[0]["speed"]) > 0.0,
+		"farol: facho gira e leva o nome da lanterna (a conquista liga/desliga junto)")
+	bay.free()
 
 func _check_music(gd) -> void:
 	var missing: Array[String] = []

@@ -10,6 +10,9 @@ const LIGHT_COLOR := Color(1.0, 0.56, 0.24)
 const LIGHT_ENERGY := 1.3            # fogueira média (lareira de casa passa "energy")
 const LIGHT_RANGE_BASE := 4.0        # + largura × LIGHT_RANGE_PER_W
 const LIGHT_RANGE_PER_W := 2.0
+const LIGHT_SIZE_MAX := 1.2          # teto do ganho por altura da chama (a fogueira grande de Kharzun estourava a base de pedra)
+const LIGHT_LIFT := 0.25             # m acima do topo da chama
+const LIGHT_LIFT_PER_W := 0.35       # + por metro de largura
 const LIGHT_FADE_BEGIN := 34.0       # m da câmera em que a luz começa a sumir
 const LIGHT_FADE_LEN := 10.0
 const FLICKER := 0.22                # ± na energia da luz
@@ -51,14 +54,14 @@ func _add_fire(p: Dictionary, spark_mat: Material, smoke_mat: Material) -> void:
 	var col: Color = p.get("color", LIGHT_COLOR)
 	var light := OmniLight3D.new()
 	light.light_color = LIGHT_COLOR if kind == "fire" else Color.WHITE.lerp(col, SPIRIT_LIGHT_MIX)
-	var energy: float = p.get("energy", CANDLE_ENERGY if kind == "candle" else LIGHT_ENERGY * clampf(0.6 + h, 0.6, 1.6))
+	var energy: float = p.get("energy", CANDLE_ENERGY if kind == "candle" else LIGHT_ENERGY * clampf(0.6 + h, 0.6, LIGHT_SIZE_MAX))
 	light.light_energy = energy
 	light.omni_range = p.get("range", CANDLE_RANGE if kind == "candle" else LIGHT_RANGE_BASE + w * LIGHT_RANGE_PER_W)
 	light.shadow_enabled = false
 	light.distance_fade_enabled = true
 	light.distance_fade_begin = LIGHT_FADE_BEGIN
 	light.distance_fade_length = LIGHT_FADE_LEN
-	light.position = Vector3(pos.x, top + 0.25, pos.z)
+	light.position = Vector3(pos.x, top + LIGHT_LIFT + w * LIGHT_LIFT_PER_W, pos.z)     # fogueira grande: luz mais alta (não estoura a pedra da base)
 	add_child(light)
 	var nodes: Array = [light]
 	if kind != "candle":

@@ -47,7 +47,7 @@ static func build(def: MapDef) -> Node3D:
 		if zone:
 			_zone_materials(model, def)
 		_collect_fires(model, Transform3D.IDENTITY)
-		var spinners := _make_spinners(model)
+		var spinners := _make_spinners(model) + _make_ships(model) + _make_beams(model)
 		root.add_child(model)
 		if not spinners.is_empty():
 			root.add_child(EnvMotion.create(spinners))
@@ -126,6 +126,70 @@ static func _make_spinners(model: Node) -> Array:
 			pivot.add_child(mi)
 			mi.transform = Transform3D(Basis.IDENTITY, -hub)
 			out.append({"node": pivot, "axis": axis})
+	return out
+
+## Navio ancorado (`sea.ship`: peças `<navio>_casco`, `_conves`, `_popa`, `_ponta_*`, `_mastro_*`, `_vela_*`): todas num pivô
+## na linha d'água (y = 0) no meio do casco, que o `EnvMotion` balança (rolar, arfar, subir e descer). Naufrágio fica parado.
+static func _make_ships(model: Node) -> Array:
+	var out: Array = []
+	for n in model.find_children("*_casco", "MeshInstance3D", true, false):
+		var hull := n as MeshInstance3D
+		var prefix := str(hull.name).trim_suffix("_casco")
+		if prefix.contains("naufragio"):
+			continue
+		var parent := hull.get_parent()
+		var c := (hull.transform * hull.get_aabb()).get_center()
+		var pivot := Node3D.new()
+		pivot.name = prefix + "_balanco"
+		pivot.position = Vector3(c.x, 0.0, c.z)
+		var parts: Array = []
+		for sib in parent.get_children():
+			if sib is Node3D and str(sib.name).begins_with(prefix + "_"):
+				parts.append(sib)
+		parent.add_child(pivot)
+		for part in parts:
+			var t: Transform3D = (part as Node3D).transform
+			parent.remove_child(part)
+			pivot.add_child(part)
+			(part as Node3D).transform = pivot.transform.affine_inverse() * t
+		out.append({"node": pivot, "mode": "rock", "base": pivot.transform, "phase": float(absi(prefix.hash()) % 628) / 100.0})
+	return out
+
+## Farol aceso (`*_luz_vidro` do `sea.lighthouse` e do farolete do Porto): dois fachos de luz opostos girando devagar.
+## O pivô leva o nome da lanterna (+ "_feixe"): a conquista (farol apagado/aceso) liga e desliga junto.
+const BEAM_LENGTH := 24.0       # m até onde o facho vai
+const BEAM_SPIN := 0.7          # rad/s (independe do vento)
+const BEAM_COLOR := Color(1.0, 0.9, 0.6, 0.16)
+static func _make_beams(model: Node) -> Array:
+	var out: Array = []
+	for n in model.find_children("*_luz_vidro", "MeshInstance3D", true, false):
+		var lamp := n as MeshInstance3D
+		var pivot := Node3D.new()
+		pivot.name = str(lamp.name) + "_feixe"
+		pivot.position = (lamp.transform * lamp.get_aabb()).get_center()
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.albedo_color = BEAM_COLOR
+		for side in [-1.0, 1.0]:
+			var cone := CylinderMesh.new()            # cone deitado: ponta fina na lanterna, boca larga longe
+			cone.top_radius = 2.6               # o topo do cilindro vai para fora (rotação abaixo): boca larga longe
+			cone.bottom_radius = 0.35
+			cone.height = BEAM_LENGTH
+			cone.radial_segments = 10
+			cone.cap_top = false
+			cone.cap_bottom = false
+			var mi := MeshInstance3D.new()
+			mi.mesh = cone
+			mi.material_override = mat
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.rotation = Vector3(0.0, 0.0, -side * PI * 0.5)
+			mi.position = Vector3(side * BEAM_LENGTH * 0.5, 0.0, 0.0)
+			pivot.add_child(mi)
+		lamp.get_parent().add_child(pivot)
+		out.append({"node": pivot, "axis": Vector3.UP, "speed": BEAM_SPIN})
 	return out
 
 ## Fogueiras do mapa em construção (pontos do `FireFx`: luz, faíscas, fumaça).
@@ -615,7 +679,7 @@ static func _zone_materials(node: Node, def: MapDef) -> void:
 				mi.set_surface_override_material(i, Materials.glow_pulse(base.srgb_to_linear(), 1.5))
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue
-			if mname.begins_with("pano_") or mname.begins_with("bandeira_"):     # pano dobrado (horde.cloth): degradê nas dobras, ondula ao vento
+			if mname.begins_with("pano_") or mname.begins_with("bandeira_") or mname.begins_with("vela_"):     # pano dobrado (horde.cloth) e vela de navio: degradê nas dobras, ondula ao vento
 				mi.set_surface_override_material(i, _cloth_material(base, not mname.contains("toldo")))     # toldo = lona esticada, parada
 				continue
 			if _water != null and WaterFx.is_water(mname):      # água: shader próprio (ondas, margem, espuma)
