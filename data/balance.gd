@@ -281,7 +281,7 @@ const WEB_GAIN_LATE := {
 	40: {"atk": [1.3, 1.6], "hp": [1.12, 1.42], "build": [1.25, 2.5]},     # hp 1,35 -> 1,42: anel de base (2026-11-21)
 	45: {"atk": [1.35, 1.7], "hp": [1.12, 1.4], "build": [1.3, 2.8]},
 	50: {"atk": [1.35, 1.75], "hp": [1.12, 1.42], "build": [1.35, 3.0]},     # Ato III §6.5 (Orla). atk 1,4 -> 1,35 (2026-11-23, C5: a cauda da INT/AGI faz a INT/AGI da teia render menos no topo; média x1,38)
-	55: {"atk": [1.45, 1.85], "hp": [1.14, 1.46], "build": [1.35, 3.2]},     # Ato IV §6.5 (Orla Funda) (H)
+	55: {"atk": [1.4, 1.85], "hp": [1.14, 1.46], "build": [1.35, 3.2]},     # Ato IV §6.5 (Orla Funda) (H). atk 1,45 -> 1,4 (2026-11-30, decisão do usuário: a média x1,45 ficava no piso e virava com qualquer mudança do mundo do teste)
 }
 ## Teto próprio de ATK×HP por classe e nível (no lugar do "build" acima): o Elementalista tem a vida base mais baixa e o anel
 ## de base dele é todo sobrevivência (Mana em Carne + HP), então a razão de HP sobe mais (medido 2,4-2,8 no 30; 2026-11-21).
@@ -896,7 +896,13 @@ const SPAWN_RESPAWN_MULT := 0.75         # renasce mais rápido
 ## Mapa que precisa de mais gente (por cima do SPAWN_COUNT_MULT; o raio do spawner cresce √mult: mesma densidade, mais área).
 ## Praia dos Caranguejos x2 (2026-11-24, pedido do usuário: "o mapa é muito vazio").
 ## Mata dos Zumbidos x2 (2026-11-25, pedido do usuário: "duplicar o número de monstros" no mapa opcional dos ursos e vespas).
-const SPAWN_MAP_MULT := {"field_crab_beach": 2.0, "field_hollow": 2.0}
+## Faixas 10-20 e 20-30 x2 (2026-11-30, pedido do usuário: "aumentar os monstros do segundo mapa e dos submapas de 10-20 e
+## de 20-30"; decisão: x2, todos os mapas das duas faixas; Catacumbas 8-13 fora). Chefe único (count 1) continua único.
+const SPAWN_MAP_MULT := {"field_crab_beach": 2.0, "field_hollow": 2.0,
+	"field_forest": 2.0, "dg_pedreira": 2.0, "dg_pedreira_coracao": 2.0, "dg_ninho": 2.0, "field_marsh": 2.0, "dg_viveiro": 2.0,
+	"field_grove": 2.0, "elf_city": 2.0, "dg_coracao": 2.0,
+	"field_ruins": 2.0, "fort_ghoul": 2.0, "fort_bones": 2.0, "fort_frost": 2.0, "field_oaths": 2.0, "dg_cripta": 2.0,
+	"dg_archive": 2.0, "dg_covil_dragao": 2.0, "lich_citadel": 2.0}
 ## Caçadas repetíveis geradas (QuestsCatalog.hunts)
 const HUNT_COUNT := 10
 ## Repetível de nível baixo (2026-11-24, pedido do usuário): personagem mais de QUEST_LOW_LEVEL_GAP níveis acima do nível

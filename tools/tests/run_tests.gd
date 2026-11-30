@@ -21138,11 +21138,12 @@ func _check_crab_beach_more(gd) -> void:
 		now += int(sp["count"])
 	check(ok, "crab_beach: cada spawner = JSON x %.1f x %.1f, raio x √%.1f (chefe único fica 1)" % [Balance.SPAWN_COUNT_MULT, more, more])
 	check(now >= raw * 2 - 2, "crab_beach: %d monstros (antes %d)" % [now, raw])
-	var hollow: MapDef = gd.maps["field_forest"]       # mapa sem SPAWN_MAP_MULT (a Mata dos Zumbidos também tem x2 desde 2026-11-25)
-	var hz: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/zones/field_forest.json"))
+	var hollow: MapDef = gd.maps["field_coast"]        # mapa sem SPAWN_MAP_MULT (Mata dos Zumbidos x2 desde 2026-11-25; faixas 10-30 x2 desde 2026-11-30)
+	check(not Balance.SPAWN_MAP_MULT.has("field_coast"), "crab_beach: Costa continua sem multiplicador próprio (é o mapa de comparação)")
+	var hz: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/zones/field_coast.json"))
 	var h0: Dictionary = hz["spawners"][0]
 	check(int(hollow.spawners[0]["count"]) == (int(h0["count"]) if int(h0["count"]) <= 1 else int(round(int(h0["count"]) * Balance.SPAWN_COUNT_MULT))),
-		"crab_beach: outro mapa (Floresta) não muda")
+		"crab_beach: outro mapa (Costa) não muda")
 	for mid in ["crab", "crab_hermit", "crab_sand"]:
 		var q: QuestDef = gd.quests.get("h_" + mid)
 		check(q != null and q.giver_npc == "beach_fisher" and q.repeatable, "crab_beach: caçada de %s com o Pescador Joca (%s)" % [mid, q.giver_npc if q else "sem quest"])
@@ -25367,8 +25368,11 @@ func _check_ancestral_forms(gd, sim) -> void:
 	x.hp = x.stats.max_hp
 	x.position = at
 	var hitter: SimEntity = sim.spawn_monster(gd.monsters["wolf"], "city_aldara", at + Vector3(0, 0, 1.2))
-	hitter.face_towards(x.position)
-	sim._apply_skill(hitter, hitter.basic_skill, m)
+	for i in 6:                                   # uma mordida pode ser esquivada (AGI, sorteio): basta uma pegar para provar que não é imune
+		hitter.face_towards(x.position)
+		sim._apply_skill(hitter, hitter.basic_skill, m)
+		if x.hp < x.stats.max_hp:
+			break
 	check(x.hp < x.stats.max_hp and x.jump_h == 0.0 and x.sky_left <= 0.0, "Pássaro Arcano leva golpe de chão normalmente")
 	sim.despawn(hitter)
 	# skills só da forma: relâmpago (dano + cadeia) e revoada (cura + velocidade)
@@ -30806,7 +30810,8 @@ func _check_field_grove(gd, sim) -> void:
 			in_village += int(sp["count"])
 			big_group = maxi(big_group, int(sp["count"]))
 			check(sim.is_walkable(Vector3(sp["pos"].x, 0, sp["pos"].z), md, 1.0), "Aldeia: spawner de %s em chão livre" % sp["monster_id"])
-	check(in_village >= 16 and big_group <= 3, "Aldeia dos Xamãs: 16+ xamãs em grupos de até 3 (%d, maior grupo %d)" % [in_village, big_group])
+	var vmult: float = float(Balance.SPAWN_MAP_MULT.get("field_grove", 1.0))     # x2 da faixa 10-20 (2026-11-30): grupo dobra, raio x √2 (mesma folga)
+	check(in_village >= 16 and big_group <= int(round(3 * vmult)), "Aldeia dos Xamãs: 16+ xamãs em grupos de até 3 x %.1f (%d, maior grupo %d)" % [vmult, in_village, big_group])
 	var tight := 0
 	for i in range(24):
 		var a := TAU * i / 24.0
@@ -31166,6 +31171,7 @@ func _check_dps_spread(gd, sim) -> void:
 	var ws := WorldSim.new()
 	ws.load_map(gd.maps[GameData.town_map_id()])
 	ws.load_map(gd.maps["field_forest"])
+	ws.maps["field_forest"]["spawners"] = []          # só o boneco: a densidade da Floresta (x2 desde 2026-11-30) não entra na conta
 	ws.away_every = 100000
 	ws.rng.state = absi(hash("_check_dps_spread")) + 1
 	var was_away: int = sim.away_every
