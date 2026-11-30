@@ -110,8 +110,24 @@ mais perto primeiro). Check `_check_model_cache`. Fases da troca na bancada (`fa
 | Lumeria → Catacumbas | 0,83 / 0,81 | 0,69 / 0,70 | **0,60 / 0,60** |
 
 No `--headless` a pré-carga em thread fica desligada (`ModelCache.threaded`): o renderizador falso não aguenta malha criada fora da thread principal (segfault no smoke); lá só segura o que já está carregado. Com janela, 6 rodadas da bancada sem nenhum erro de RID.
-O Porto fica na borda do AC-3: 36-48 bonecos a até 35 m da chegada, ~20 ms cada (montar o kit + fundir as peças). Próximo passo,
-se precisar: baratear a criação de boneco (é custo de `KitModel.create`/`_remerge`, não de disco).
+O Porto fica na borda do AC-3: 36-48 bonecos a até 35 m da chegada, ~20 ms cada (montar o kit + fundir as peças).
+
+**Criação de boneco mais rápida (2026-11-30, pedido do usuário "para o Porto")**: medido por etapa (`KitModel.prof`, na linha
+`fases` da bancada): na chegada ao Porto (32 bonecos) a fusão das peças (`KitModel._remerge`) era 345 ms (~11 ms por boneco),
+equipar 70, aparência + instanciar + esconder + esqueleto ~50. A fusão remontava com `SurfaceTool` a geometria de cada boneco
+mesmo quando as peças eram as mesmas de outro (só a cor muda). Agora `KitModel._group_arrays` guarda a geometria por grupo
+(material + malhas na ordem; teto `GEO_CACHE_MAX` 600) e o boneco só refaz a cor do vértice, como o `RigidMerge` dos monstros.
+O cache vive a sessão inteira (os kits ficam carregados pelo `ModelCache`, então as malhas são as mesmas). `--no_geo_cache` = como
+antes. Check `_check_kit_geo_cache`. Bancada, pares alternados:
+
+| Troca | sem cache de geometria | com |
+|---|---|---|
+| Ruínas → Porto (tela) | 1,14 / 1,09 s | **0,96 / 0,99 s** |
+| — fusão das peças | 393 / 356 ms | 246 / 247 ms (aproveitamento ~46%) |
+| Porto → Lumeria (tela) | 1,14 / 0,92 s | 0,98 / 1,03 s (ruído) |
+
+O que sobra na fusão são as combinações novas de peças (bots com equipamento variado); depois disso o maior pedaço da troca é
+montar o cenário (`montar` ~380 ms no Porto, `MapBuilder.build`), não os bonecos.
 
 ## 1. Overview
 

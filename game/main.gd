@@ -520,6 +520,7 @@ func _on_quest_done_visual(_eid: int, _qid: String) -> void:
 func _show_map(map_id: String) -> void:
 	var t0 := Time.get_ticks_usec()
 	ModelCache.hold_loaded()                             # soltar os bonecos não tira os kits/monstros do cache (voltariam do disco)
+	KitModel.prof.clear()
 	if map_node:
 		map_node.queue_free()
 		map_node = null
@@ -598,9 +599,11 @@ func _create_view(e: SimEntity) -> void:
 	view_queue.erase(e.id)
 	if views.has(e.id):
 		return
+	var tv := Time.get_ticks_usec()
 	var v := EntityView.new()
 	v.setup(e, e == Sim.player)
 	views_root.add_child(v)
+	KitModel._prof_add("boneco_total", tv)
 	views[e.id] = v
 	v.snap_visual_state()        # nasceu depois dos eventos: forma/aura do jeito que a entidade está agora
 	fx.sync_entity_visuals(e)
@@ -723,7 +726,11 @@ func _zone_transition(map_id: String) -> void:
 			return
 	view_budget_ms = keep
 	var t_views := Time.get_ticks_msec() - t0
-	zone_phases = "1o_quadro=%d montar=%d bonecos=%d (%d bonecos)" % [t_first, t_built - t_first, t_views - t_built, views.size()]
+	var kp := []
+	for k in KitModel.prof:
+		kp.append("%s=%s" % [k, str(KitModel.prof[k]) if k == "n" else "%.0f" % (KitModel.prof[k] / 1000.0)])
+	zone_phases = "1o_quadro=%d montar=%d bonecos=%d (%d bonecos) kit_ms: %s geo=%d/%d" % [t_first, t_built - t_first, t_views - t_built, views.size(), " ".join(kp),
+		KitModel.geo_hits, KitModel.geo_hits + KitModel.geo_builds]
 	while Time.get_ticks_msec() - t0 < int(LoadingScreen.ZONE_MIN_S * 1000.0):
 		await get_tree().process_frame
 		if gen != _zone_gen or not is_inside_tree():

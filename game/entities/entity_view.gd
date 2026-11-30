@@ -147,11 +147,15 @@ func _build_model() -> void:
 		var hair := entity.class_def.hair_color if entity.class_def else Color(entity.npc_data.get("color", Color(0.5, 0.36, 0.22))).darkened(0.4)
 		kit = KitModel.create(body, hair, 0.025, entity.class_def.id if entity.class_def else "")
 		model_root.add_child(kit)
+		var tl := Time.get_ticks_usec()
 		kit.apply_look(entity.look if not entity.look.is_empty() else {"hair": "long" if body == "female" else "short", "hair_color": hair.to_html(false)})
+		KitModel._prof_add("aparencia", tl)
 		anim = kit.anim
 		_mats = kit.mats
 		model_root.scale = Vector3.ONE * _base_scale
+		tl = Time.get_ticks_usec()
 		kit.apply_equipment(entity.equipment, Color(entity.npc_data.get("color", Color(0.55, 0.42, 0.3))) if entity.kind == SimEntity.Kind.NPC else Color(0.55, 0.42, 0.3))
+		KitModel._prof_add("equipar", tl)
 		_attach_carry()
 		return
 	var model_name := ""

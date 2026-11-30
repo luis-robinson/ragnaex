@@ -173,12 +173,21 @@ func _has_style(style: String, slot_name: String) -> bool:
 	return false
 
 ## Cria o modelo (ou null se o kit não existir). class_id: usa o kit da classe (com os conjuntos dela).
+## Tempo por etapa de criação de boneco (µs somados; medição da troca de mapa: --bench). Zere com `prof.clear()`.
+static var prof: Dictionary = {}
+
+static func _prof_add(k: String, t0: int) -> void:
+	prof[k] = int(prof.get(k, 0)) + Time.get_ticks_usec() - t0
+
 static func create(body: String, hair: Color, outline_width: float = 0.025, class_id: String = "") -> KitModel:
 	if not exists(body, class_id):
 		return null
+	var t0 := Time.get_ticks_usec()
 	var k := KitModel.new()
 	k.name = "Kit"
 	var inst: Node = (load(path_for(body, class_id)) as PackedScene).instantiate()
+	_prof_add("instanciar", t0)
+	t0 = Time.get_ticks_usec()
 	k.add_child(inst)
 	k.anim = k._find_anim(inst)
 	if k.anim:
@@ -194,6 +203,8 @@ static func create(body: String, hair: Color, outline_width: float = 0.025, clas
 			k._show(n, false)
 		else:
 			k._prepare(k._nodes[n])
+	_prof_add("esconder", t0)
+	t0 = Time.get_ticks_usec()
 	var sks := inst.find_children("*", "Skeleton3D", true, false)
 	k.skeleton = sks[0] if sks.size() > 0 else null
 	if k.skeleton:
@@ -210,6 +221,8 @@ static func create(body: String, hair: Color, outline_width: float = 0.025, clas
 		k.skeleton.add_child(k.shield_ground)          # depois do deslize e das pernas: mede o antebraço já na pose da tela
 	k._make_trail_node()
 	GatherPose.ensure_clips(k.anim, k.skeleton)       # colheita: agachar/puxar e picareta (gerados do idle)
+	_prof_add("esqueleto", t0)
+	prof["n"] = int(prof.get("n", 0)) + 1
 	return k
 
 ## Colhendo: esconde as armas da mão e mostra a picareta se for minério ("" volta ao normal).
@@ -376,8 +389,39 @@ static func _vertex_colors(parts: Array, total: int, src) -> PackedColorArray:
 			out[i] = Color(out[i].r * sc[i].r, out[i].g * sc[i].g, out[i].b * sc[i].b, out[i].a)
 	return out
 
+## Geometria fundida por grupo (sem a cor do vértice, que muda por boneco): peças iguais = mesmos arrays.
+## Chave = grupo de material + malhas/superfícies na ordem. As malhas são do kit carregado (as mesmas em todo boneco
+## do mesmo kit), então bonecos com o mesmo equipamento e visual só trocam a cor (como o RigidMerge dos monstros).
+static var _geo: Dictionary = {}
+const GEO_CACHE_MAX := 600                 # entradas; passou, recomeça (o kit em uso volta a encher em poucos bonecos)
+static var geo_hits := 0                   # medição (--bench): reaproveitou / montou
+static var geo_cache := not DevArgs.has("--no_geo_cache")     # --no_geo_cache: monta sempre (medir A/B)
+static var geo_builds := 0
+
+static func _group_arrays(key: String, parts: Array) -> Array:
+	var ids := PackedStringArray()
+	for p in parts:
+		ids.append("%d:%d" % [(p[0] as Mesh).get_instance_id(), int(p[1])])
+	var gk := key + "#" + ",".join(ids)
+	if geo_cache and _geo.has(gk):
+		geo_hits += 1
+		return (_geo[gk] as Array).duplicate()      # cópia rasa: trocar o ARRAY_COLOR não mexe no guardado (arrays empacotados copiam ao escrever)
+	var t0 := Time.get_ticks_usec()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for p in parts:
+		st.append_from(p[0], p[1], Transform3D.IDENTITY)
+	var arrs := st.commit_to_arrays()
+	_prof_add("geo_montar", t0)
+	if _geo.size() >= GEO_CACHE_MAX:
+		_geo.clear()
+	_geo[gk] = arrs.duplicate()
+	geo_builds += 1
+	return arrs
+
 func _remerge() -> void:
 	_merge_queued = false
+	var t0 := Time.get_ticks_usec()
 	if not merge or skeleton == null or not is_instance_valid(skeleton):
 		return
 	var groups := {}           # chave -> [material, [[mesh, surface, cor]]]
@@ -408,11 +452,7 @@ func _remerge() -> void:
 		mi.visible = false
 	var am := ArrayMesh.new()
 	for key in order:
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for p in groups[key][1]:
-			st.append_from(p[0], p[1], Transform3D.IDENTITY)
-		var arrs := st.commit_to_arrays()
+		var arrs := _group_arrays(key, groups[key][1])
 		var mat: Material = groups[key][0]
 		if key.begins_with("v"):
 			var cols := _vertex_colors(groups[key][1], (arrs[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), arrs[Mesh.ARRAY_COLOR])
@@ -427,7 +467,9 @@ func _remerge() -> void:
 				continue
 			arrs[Mesh.ARRAY_COLOR] = cols
 			mat = _shared_mat(key, mat as ShaderMaterial)
+		var tu := Time.get_ticks_usec()
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs)
+		_prof_add("enviar", tu)
 		am.surface_set_material(am.get_surface_count() - 1, mat)
 	if _merged == null:
 		_merged = MeshInstance3D.new()
@@ -438,6 +480,7 @@ func _remerge() -> void:
 	_merged.skin = any_src.skin
 	_merged.mesh = am
 	_merged.transparency = alpha
+	_prof_add("fundir", t0)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PARENTED and shield_ground:

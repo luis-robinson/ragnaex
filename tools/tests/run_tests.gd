@@ -2810,6 +2810,29 @@ func _check_gvg_ui(gd, sim) -> void:
 	GvgUi.msg = ""
 	GvgUi.picked_role = ""
 
+## Geometria fundida dos bonecos guardada por grupo (KitModel._group_arrays): as mesmas peças dão os mesmos arrays
+## sem montar de novo, e trocar a cor da cópia não mexe no guardado.
+func _check_kit_geo_cache() -> void:
+	var box := ArrayMesh.new()
+	box.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, BoxMesh.new().get_mesh_arrays())
+	var cyl := ArrayMesh.new()
+	cyl.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, CylinderMesh.new().get_mesh_arrays())
+	var parts := [[box, 0, Color.RED, null], [cyl, 0, Color.BLUE, null]]
+	var keep := KitModel.geo_cache
+	KitModel.geo_cache = true
+	var h0 := KitModel.geo_hits
+	var b0 := KitModel.geo_builds
+	var a: Array = KitModel._group_arrays("vteste", parts)
+	var b: Array = KitModel._group_arrays("vteste", parts)
+	check(KitModel.geo_builds == b0 + 1 and KitModel.geo_hits == h0 + 1, "bonecos: 2ª fusão com as mesmas peças reaproveita a geometria")
+	check(a[Mesh.ARRAY_VERTEX] == b[Mesh.ARRAY_VERTEX] and a[Mesh.ARRAY_INDEX] == b[Mesh.ARRAY_INDEX], "bonecos: geometria reaproveitada é a mesma")
+	b[Mesh.ARRAY_COLOR] = PackedColorArray([Color.GREEN])
+	var c: Array = KitModel._group_arrays("vteste", parts)
+	check(c[Mesh.ARRAY_COLOR] != b[Mesh.ARRAY_COLOR], "bonecos: trocar a cor de uma cópia não muda a guardada")
+	KitModel._group_arrays("vteste", [parts[1], parts[0]])
+	check(KitModel.geo_builds == b0 + 2, "bonecos: outra ordem de peças é outra geometria")
+	KitModel.geo_cache = keep
+
 ## Modelos guardados entre mapas e vizinhos pré-carregados (design/gdd/desempenho-fps.md B5): as listas puras.
 func _check_model_cache(gd) -> void:
 	var nb := ModelCache.neighbors("city_aldara")
@@ -4189,6 +4212,8 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_perf_bench()
 	_reseed(sim, "_check_model_cache")
 	_check_model_cache(gd)
+	_reseed(sim, "_check_kit_geo_cache")
+	_check_kit_geo_cache()
 	_reseed(sim, "_check_guild_ui")
 	_check_guild_ui(gd, sim)
 	_reseed(sim, "_check_gvg_ui")
