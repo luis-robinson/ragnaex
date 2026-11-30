@@ -193,3 +193,6 @@ production/qa/evidence/axes/**
 !production/qa/evidence/axes/rollout/icons_axe_sheet.png
 !production/qa/evidence/axes/followup/throneaxe_before.png
 !production/qa/evidence/axes/followup/throneaxe_after.png
+
+# Git Bash crash logs
+*.stackdump
