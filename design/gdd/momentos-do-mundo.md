@@ -59,6 +59,8 @@ contagem no HUD enquanto a marca vale, e fala dos NPCs da zona.
 `MobSystem` (spawn/escala do chefe), `BotBrain` (ir ao chefe, comemorar), `RoadEventSystem`/`RaidSystem` (passos de cadeia),
 `WorldState` (marcas com prazo), `LootSystem` (prêmio por participação), `Music` (tema de chefe), `hud`/`Minimap`,
 `cartas.md` (Carta de Chefe), `bots-com-memoria.md` (saída de guilda).
+Estendido por `ato5-tributo-55-60.md`: o **Arauto do Tributo** chega por gatilho (medidor de Tributo a 100 num mapa do Ato V) num
+mapa e ponto dados (`WorldBossSystem.summon_to`, novo); o relógio continua de reserva; faixa MVP nova do 55 e `WORLD_BOSS_ACT_TOPS` com 60.
 
 ## 7. Tuning Knobs
 

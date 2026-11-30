@@ -88,6 +88,10 @@ e o chão está com fome."
 | `bots-com-memoria.md` (`RosterSystem`) | ritmo de fala | 3 falas novas sobre nó/sinapse (§10.3) |
 | `ato3-lendarios-50.md` | malha do 50 (addon `_a3`) | a 5ª cor "quitina e âmbar" no 55 (§8.3) |
 
+**Estendido por** [`ato5-tributo-55-60.md`](ato5-tributo-55-60.md) (Ato V, 55–60, o ato final): o `city_semeadura` ganha uma
+**porta norte** para o Acampamento da Concórdia (nível 55 + `hx4_epilogue`, aberta só em S4) e o epílogo `hx4_epilogue` ganha uma
+linha de gancho ("os mortos não descansam"); F1/F2/F10 e o `CreepSystem` (molde do `TributeSystem`) seguem de lá.
+
 ---
 
 ## 2. Zonas

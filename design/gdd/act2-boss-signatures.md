@@ -205,6 +205,8 @@ da skill no catálogo, como o `barrage` já faz). `power` = multiplicador de ATK
 - `game/` (apresentação): desenho dos hazards novos (linha, anel, ilha, poça, retícula, pips), anel de canal, `BuffLooks` para
   Frenesi/Têmpera/Muralha/canal, `Sfx` para cada aviso. **ux-designer** + **technical-artist** para leitura de cima.
 - Atualizar `design/gdd/ato2-horda.md` (Chefes) e `kharzun-fase3-plan.md` §4 com um link para este doc; `docs/DESIGN.md` (Chefes).
+- Estendido por `ato5-tributo-55-60.md`: flag de fase `tribute_feed` (lacaio morto perto do chefe o alimenta) e medidor de arena do
+  chefe `MonsterDef.tribute_arena` (Campeão Eterno, Lanista; §4 e §7.1.6 de lá).
 
 ### Regras novas compartilhadas (proposta de esquema)
 

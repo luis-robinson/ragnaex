@@ -752,6 +752,7 @@ Atributos continuam lineares. Preço em moedas `i + 1` = **7 / 8 / 9** (decisão
 
 **Dependem dele (downstream)**: o futuro Ato III (gancho de *Ecos da Noite*), roteiros `docs/roteiro_30_35.md` / `35_40` /
 `40_45`, os probes (`band_probe`, `boss_probe`, `raid_probe`, `web_probe --level=45`) que ganham faixas e chefes novos.
+`ato5-tributo-55-60.md` usa a F4 (aura de facção, `MOB_AURAS`) com a aura nova `fervor` (Porta-Estandarte e limiar 50 do Tributo).
 
 **Bidirecionalidade a corrigir**: `progression.md` e `bosses.md` ainda dizem "1 a 30" e não citam o Ato II; ao aprovar este
 documento, acrescentar neles uma linha "estendido por `ato2-horda.md`".
