@@ -145,7 +145,7 @@ func _path_shot(dir: String) -> void:
 
 ## Sai pelo mesmo caminho do botão Sair (solta o tema antes: sem vazamento no fim do processo).
 func _quit() -> void:
-	if start.has_method("quit_game"):
+	if is_instance_valid(start) and start.has_method("quit_game"):   # no mundo a tela inicial já foi liberada
 		await start.call("quit_game")
 	else:
 		get_tree().quit()

@@ -477,6 +477,8 @@ static func set_auto_potion(e: SimEntity, changes: Dictionary) -> Dictionary:
 
 ## A vaga `slot` tem alguma linha ligada (o "A" da barra)?
 static func auto_potion_armed(e: SimEntity, slot: int) -> bool:
+	if e == null:
+		return false
 	var ap := e.auto_potion
 	if ap.is_empty():
 		return false

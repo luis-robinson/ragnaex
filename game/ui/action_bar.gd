@@ -166,6 +166,8 @@ func refresh_unlocks() -> void:
 
 ## "A" pequeno nas vagas de poção com uma linha da auto-poção ligada.
 func update_auto_marks(p: SimEntity) -> void:
+	if p == null:                            # Carregamento: o jogador ainda não existe (no exportado isso derrubava o jogo)
+		return
 	for i in potion_slots.size():
 		var m: Label = potion_slots[i].get("auto")
 		if m:
