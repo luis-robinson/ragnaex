@@ -35813,13 +35813,14 @@ func _check_system_unlocks(gd, sim) -> void:
 	for m in ActionBar.MICRO:
 		if UnlockSystem.window_open(e, str(m[2])):
 			shown.append(m[2])
-	check(shown == ["inventory", "character", "@menu"], "introdução: no nível 1 o HUD mostra só bolsa, personagem e menu (%s)" % [shown])
+	check(shown == ["inventory", "character", "party", "@menu"], "introdução: no nível 1 o HUD mostra bolsa, personagem, grupo e menu (%s)" % [shown])
 	check(UnlockNotice.text_for(e).contains("Capitã Mira"), "introdução: no nível 1 o aviso chama a Capitã Mira (%s)" % UnlockNotice.text_for(e))
 	# tecla de janela fechada não fica muda: diz o nível e o NPC (antes P/J/K/L não faziam nada e pareciam quebrados)
 	var win_script: GDScript = load("res://game/ui/windows.gd")
-	var hint_party: String = win_script.locked_hint(e, "party")
-	var party_npc := QuestSystem.npc_name(gd.quests[QuestsCatalog.INTRO["party"]].giver_npc)
-	check(hint_party.contains("nível %d" % Balance.UNLOCK_LEVELS["party"]) and hint_party.contains(party_npc), "introdução: P fechado avisa nível e NPC (%s)" % hint_party)
+	var hint_web: String = win_script.locked_hint(e, "skills")
+	var web_npc := QuestSystem.npc_name(gd.quests[QuestsCatalog.INTRO["web"]].giver_npc)
+	check(hint_web.contains("nível %d" % Balance.UNLOCK_LEVELS["web"]) and hint_web.contains(web_npc), "introdução: K fechado avisa nível e NPC (%s)" % hint_web)
+	check(UnlockSystem.window_open(e, "party"), "introdução: Grupo (P) aberto desde o nível 1 (pedido 2026-11-30)")
 	check(str(win_script.locked_hint(e, "quests")).contains("missão"), "introdução: L fechado manda aceitar uma missão")
 	# aceitar qualquer quest abre o básico (quests e mapa)
 	QuestSystem.accept(e, gd.quests["in_basics"])
@@ -35845,8 +35846,8 @@ func _check_system_unlocks(gd, sim) -> void:
 		check(still and UnlockSystem.is_unlocked(g, sys) and not QuestSystem.can_accept(g, q), "introdução: %s abre sozinho no %d sem a tarefa" % [sys, lv + Balance.UNLOCK_GRACE_LEVELS])
 		sim.despawn(a)
 		sim.despawn(g)
-	# janelas por nível (jogador que fala com todo NPC): Teia/Skills no 2, Grupo no 6, Talentos no 5, bolsas no 15
-	var expect := {"skills": "web", "book": "web", "party": "party"}
+	# janelas por nível (jogador que fala com todo NPC): Teia/Skills no 2, Talentos no 5, bolsas no 15 (Grupo: sempre aberto)
+	var expect := {"skills": "web", "book": "web"}
 	for w in expect:
 		var lv: int = Balance.UNLOCK_LEVELS[expect[w]]
 		var b := _unlock_player(gd, sim, "paladin", lv - 1, false)

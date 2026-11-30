@@ -24,7 +24,7 @@ níveis um mestre, um ferreiro ou um capitão chama e ensina uma coisa. Nada de 
 | 2 | Teia de skills (só a vizinhança do Início) | Ancião Ravi | gastar 1 ponto |
 | 4 | Bolsa, vender, loja | Mercador Tobias | vender 1 item |
 | 5 | Talentos de classe (1ª linha) | Mestre de Skills | escolher 1 talento |
-| 6 | Grupo com bots | Capitã Mira | convidar 1 bot e matar 5 monstros juntos |
+| 6 | Grupo com bots | Capitã Mira | convidar 1 bot e matar 5 monstros juntos (tutorial opcional: desde 2026-11-30 a janela Grupo/P fica aberta desde o nível 1) |
 | 8 | Ranks de skill | Mestre de Skills | subir 1 skill ao rank 2 |
 | 10 | Conjunto lendário (2 peças) e saque de chefe | Ferreiro Brom | vestir 2 peças do mesmo conjunto |
 | 12 | Aprimoramento +1..+9 | Ferreiro Brom | aprimorar 1 peça ao +1 |

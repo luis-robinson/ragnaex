@@ -4,10 +4,11 @@ extends RefCounted
 ## (Balance.UNLOCK_LEVELS), quando o jogador aceita a tarefa curta do NPC dono dele (QuestsCatalog.INTRO).
 ## Pulou o NPC: abre sozinho Balance.UNLOCK_GRACE_LEVELS níveis depois. Sem estado próprio: vive em
 ## SimEntity.knows_game / SimEntity.unlocked. Bots e "Já conheço o jogo" têm tudo aberto.
-## Ex.: `if UnlockSystem.window_open(p, "party"): ...`
+## Ex.: `if UnlockSystem.window_open(p, "skills"): ...`
 
-## Janela/atalho -> sistema que a abre ("inventory", "character" e o menu sempre aparecem).
-const WINDOW_SYSTEM := {"book": "web", "skills": "web", "quests": "basics", "party": "party", "@map": "basics"}
+## Janela/atalho -> sistema que a abre ("inventory", "character", "party" e o menu sempre aparecem).
+## Grupo (P) aberto desde o nível 1 (pedido do usuário 2026-11-30); a tarefa da Capitã segue como tutorial opcional.
+const WINDOW_SYSTEM := {"book": "web", "skills": "web", "quests": "basics", "@map": "basics"}
 ## Tarefas de introdução (QuestDef.Type.TASK, `target_id`): as de estado contam sozinhas; "sell" e "party_kill" contam por evento.
 const TASKS := ["web_point", "talent", "rank2", "set2", "enhance", "bag", "evolution", "sell", "party_kill"]
 ## Tarefa -> NPC onde ela se faz (seta da quest; QuestSystem.objective). Sem entrada = o NPC que deu a quest.
