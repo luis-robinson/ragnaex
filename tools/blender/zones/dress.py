@@ -900,12 +900,17 @@ class Dress:
         ux, uz = math.cos(a), -math.sin(a)
         self.box(g, w, c, (1.8, 0.35, 1.8), rot, 0.0)
         self.cyl(g, w, c, 0.26, 0.2, h, 0.3, 6)
+        turns = self._tall is None                           # lança, corda e carga giram no topo do poste (jogo: modo `slew`)
+        if turns:
+            self.swing(c, h + 0.2, "guindaste")
         tip = (c[0] + ux * reach, h + 1.6, c[1] + uz * reach)
         self.tube(g, w, [(c[0] - ux * 1.2, h - 0.6, c[1] - uz * 1.2), (c[0], h + 0.2, c[1]), tip], 0.17, 0.12, 5)
         self.tube(g, w, [(c[0], h * 0.55, c[1]), (c[0] + ux * reach * 0.55, h + 0.75, c[1] + uz * reach * 0.55)], 0.1, 0.1, 4)
         self.tube(g, rope, [tip, (tip[0], 2.6 if load else 4.0, tip[2])], 0.04, 0.04, 4)
         if load:
             self.crate((tip[0], tip[2]), 1.1, rot + 20.0, 1.5, g)
+        if turns:
+            self.swing()
 
     def ship_rig(self, c, rot, L, flag=(0.3, 0.42, 0.72), flag2=(0.96, 0.9, 0.62), stripe=(0.86, 0.8, 0.62), g="navio"):
         """Aparelho de um navio do sea.ship (rumo `rot` na convenção de lá): gurupés, cesto da gávea, flâmulas, cordame, faixa

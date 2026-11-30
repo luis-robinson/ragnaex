@@ -22576,6 +22576,32 @@ func _check_env_wind(gd) -> void:
 		if (f["node"] as Node) == buoy:
 			buoy_e = f
 	check(buoy_e.get("mode", "") == "rock" and float(buoy_e.get("amp", 0.0)) > 1.0, "boia: sobe, desce e balança na água (modo rock, mais que o navio)")
+	# guindaste: lança de cais (Dress.swing "guindaste") e braço do estaleiro (pivô no topo do poste) giram (modo slew)
+	var boom := MeshInstance3D.new()
+	boom.name = "Z_t_det_balanco_guindaste_3_0"
+	boom.mesh = BoxMesh.new()
+	hang.add_child(boom)
+	var mast := MeshInstance3D.new()
+	mast.name = "Z_t_estaleiro_guindaste"
+	var mast_mesh := BoxMesh.new()
+	mast_mesh.size = Vector3(0.5, 6.5, 0.5)
+	mast.mesh = mast_mesh
+	mast.position = Vector3(10, 3.25, 0)
+	hang.add_child(mast)
+	var arm := MeshInstance3D.new()
+	arm.name = "Z_t_estaleiro_guindaste_braco"
+	arm.mesh = BoxMesh.new()
+	arm.position = Vector3(8.4, 6.15, 0)
+	hang.add_child(arm)
+	var boom_mode := ""
+	for f in MapBuilder._make_swings(hang):
+		if (f["node"] as Node) == boom:
+			boom_mode = f["mode"]
+	var cranes: Array = MapBuilder._make_cranes(hang)
+	var crane_pivot: Node3D = cranes[0]["node"] if cranes.size() == 1 else null
+	check(boom_mode == "slew" and crane_pivot != null and crane_pivot.position.is_equal_approx(Vector3(10, 6.5, 0))
+		and (crane_pivot.transform * arm.transform).origin.is_equal_approx(Vector3(8.4, 6.15, 0)),
+		"guindaste: lança do cais e braço do estaleiro giram no topo do poste sem sair do lugar")
 	hang.free()
 	var wm: ShaderMaterial = MapBuilder._vcol_material(true, false, true)
 	check(float(wm.get_shader_parameter("cloth_wave")) > 0.0 and float((wm.next_pass as ShaderMaterial).get_shader_parameter("cloth_wave")) > 0.0,

@@ -357,10 +357,15 @@ def campanario(z, d, c):
     for k in range(8):                                       # sineira: oito colunas
         q = H(2.35, 45.0 * k + 22.5, c)
         d.cyl("torre", st, q, 0.26, 0.22, 2.5, 12.45, 6)
+    # sinos: cada um peça própria pendurada pelo topo (Dress.swing; o jogo os balança), depois a torre segue noutro `tall`
+    d.swing(c, 14.1, "sino_grande")
     d.cyl("torre", bronze, c, 1.15, 0.5, 1.2, 12.9, 8)                                 # o sino grande
     for k in range(4):
         q = H(1.5, 90.0 * k + 45.0, c)
+        d.swing(q, 14.05, "sino")
         d.cyl("torre", bronze, q, 0.42, 0.2, 0.55, 13.5, 6)
+    d.swing()
+    d.tall(c)
     d.cyl("torre", std, c, 2.9, 3.1, 0.4, 14.95, 8, 22.5)
     d.cyl("torre", d.m("torre_agulha", (0.92, 0.6, 0.68)), c, 2.8, 0.0, 3.0, 15.35, 8, 22.5)
     d.cyl("torre", d.m("taca", OLD_GOLD), c, 0.22, 0.22, 0.5, 17.9, 6)

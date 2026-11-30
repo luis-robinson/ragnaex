@@ -47,7 +47,7 @@ static func build(def: MapDef) -> Node3D:
 		if zone:
 			_zone_materials(model, def)
 		_collect_fires(model, Transform3D.IDENTITY)
-		var spinners := _make_spinners(model) + _make_ships(model) + _make_beams(model) + _make_swings(model)
+		var spinners := _make_spinners(model) + _make_ships(model) + _make_beams(model) + _make_swings(model) + _make_cranes(model)
 		root.add_child(model)
 		if not spinners.is_empty():
 			root.add_child(EnvMotion.create(spinners))
@@ -142,7 +142,31 @@ static func _make_swings(model: Node) -> Array:
 			if nm.contains("det_balanco_" + k):
 				entry["mode"] = "rock"
 				entry["amp"] = FLOAT_AMP[k]
+		if nm.contains("det_balanco_guindaste"):       # lança do guindaste de cais: gira no topo do poste
+			entry["mode"] = "slew"
 		out.append(entry)
+	return out
+
+## Braço do guindaste do estaleiro (`<x>_guindaste_braco`, objeto do build_city_port): ganha um pivô no topo do poste
+## (`<x>_guindaste`, irmão no GLB) e gira devagar de um lado para o outro (modo `slew` do `EnvMotion`).
+static func _make_cranes(model: Node) -> Array:
+	var out: Array = []
+	for n in model.find_children("*_guindaste_braco", "MeshInstance3D", true, false):
+		var arm := n as MeshInstance3D
+		var parent := arm.get_parent()
+		var mast := parent.get_node_or_null(NodePath(str(arm.name).trim_suffix("_braco"))) as MeshInstance3D
+		if mast == null:
+			continue
+		var mb := mast.transform * mast.get_aabb()
+		var pivot := Node3D.new()
+		pivot.name = str(arm.name) + "_pivo"
+		pivot.position = Vector3(mb.get_center().x, mb.end.y, mb.get_center().z)
+		var t := arm.transform
+		parent.add_child(pivot)
+		parent.remove_child(arm)
+		pivot.add_child(arm)
+		arm.transform = pivot.transform.affine_inverse() * t
+		out.append({"node": pivot, "mode": "slew", "base": pivot.transform, "phase": float(absi(str(arm.name).hash()) % 628) / 100.0})
 	return out
 
 ## Navio ancorado (`sea.ship`: peças `<navio>_casco`, `_conves`, `_popa`, `_ponta_*`, `_mastro_*`, `_vela_*`): todas num pivô
