@@ -165,5 +165,9 @@ func _wait(s: float) -> void:
 	await get_tree().create_timer(s).timeout
 
 func _shot(path: String) -> void:
-	if path != "":
-		get_viewport().get_texture().get_image().save_png(path)
+	if path == "":
+		return
+	var img := get_viewport().get_texture().get_image()
+	if img == null:              # --headless: o renderizador falso não tem imagem (no exportado, chamar nela derruba o jogo)
+		return
+	img.save_png(path)
