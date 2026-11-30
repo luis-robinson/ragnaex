@@ -62,7 +62,7 @@ func _scene(sc: Dictionary) -> void:
 		while main.zone_busy:                    # tela de carregamento da troca (main._zone_transition)
 			await get_tree().process_frame
 		var screen: float = main.zone_screen_ms if main.zone_screen_on else 0.0
-		print("BENCH map_change %s->%s build_ms=%.0f screen_ms=%.0f" % [from, mid, main.map_build_ms, screen])
+		print("BENCH map_change %s->%s build_ms=%.0f screen_ms=%.0f modelos_guardados=%d fases: %s" % [from, mid, main.map_build_ms, screen, ModelCache.held_count(), main.zone_phases])
 		_rows.append(_row("change:%s->%s" % [from, mid], {"build_ms": main.map_build_ms, "screen_ms": screen}))
 	if Sim.tiers_on:
 		TierSystem.refresh(Sim, true)            # mapas congelados já no regime de jogo (sem esperar TIER_DEMOTE_S)

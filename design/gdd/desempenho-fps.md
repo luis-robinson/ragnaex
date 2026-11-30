@@ -1,6 +1,6 @@
 # Desempenho: medir o FPS, tela de carregamento entre mapas e mapas congelados
 
-> Status: **APROVADA PARA IMPLEMENTAR** (decisões em §9; P0, P1 e P2 feitas 2026-11-30) (2026-11-30, pedido do usuário: "criar uma spec
+> Status: **APROVADA PARA IMPLEMENTAR** (decisões em §9; P0, P1, P2 e P4 feitas 2026-11-30) (2026-11-30, pedido do usuário: "criar uma spec
 > para checar o FPS e formas de melhorar; talvez as áreas onde o jogador não está possam ser lazy loading"; depois: "tela de
 > carregamento toda vez que o jogador entra numa masmorra ou outro mapa; congelar, sem avançar o tempo todo, só um pouco;
 > painel por opção de linha de comando"). Nada implementado. Histórico: `docs/otimizacao.md`.
@@ -90,6 +90,28 @@ mesma de antes (`f91c971a`, AC-7).
 - **Testes**: `_check_sim_tiers` roda no FIM da suíte (mexe no mundo: monstros a mais na estepe, ids). Rodando antes, a média
   da teia no 55 (`_check_web_strength`, ATK x1,45 com alvo [1,45; 1,85]) caía da borda: o número está colado no piso e vira com
   qualquer mudança pequena do mundo do teste (ponto a rever na próxima calibração da teia).
+
+### P4 feita (2026-11-30): modelos guardados entre mapas + vizinhos pré-carregados
+
+Medido antes: o GLB do mapa é pouco (22-31 ms frio); o que pesava era que soltar todos os bonecos na troca tirava os kits do
+cache do Godot e eles voltavam do disco (kit de classe ~45 ms frio, kit genérico ~20 ms; `load()` depois de soltar = frio).
+`ModelCache` (game/world/model_cache.gd, só apresentação): `hold_loaded()` no começo do `_show_map` segura kits e modelos já
+carregados; `prefetch(mapa)` no fim pede em thread (`ResourceLoader.load_threaded_request`) o GLB do cenário + monstros dos
+spawners (com escolta/formas) + NPCs com modelo do mapa atual e dos vizinhos a 1 portal, e solta o resto (kits ficam sempre);
+`poll()` no `_process`. `--no_model_cache` = como antes. Atrás da tela os bonecos nascem com 40 ms/quadro
+(`main.ZONE_VIEW_BUDGET_MS`) e a tela espera só os que a câmera mostra (`main.ZONE_SETTLE_RADIUS` 35 m; o resto vem pela fila,
+mais perto primeiro). Check `_check_model_cache`. Fases da troca na bancada (`fases: 1o_quadro montar bonecos`).
+
+| Troca (tela, s) | sem cache | com cache | + 40 ms/quadro + raio 35 m |
+|---|---|---|---|
+| Aldara → Ruínas | 1,18 / 0,96 | 1,02 / 1,00 | **0,95 / 0,85** |
+| Ruínas → Porto | 2,31 / 2,36 | 1,79 / 1,73 | **1,55 / 1,38** |
+| Porto → Lumeria | 1,63 / 1,65 | 1,21 / 1,20 | **1,15 / 1,14** |
+| Lumeria → Catacumbas | 0,83 / 0,81 | 0,69 / 0,70 | **0,60 / 0,60** |
+
+No `--headless` a pré-carga em thread fica desligada (`ModelCache.threaded`): o renderizador falso não aguenta malha criada fora da thread principal (segfault no smoke); lá só segura o que já está carregado. Com janela, 6 rodadas da bancada sem nenhum erro de RID.
+O Porto fica na borda do AC-3: 36-48 bonecos a até 35 m da chegada, ~20 ms cada (montar o kit + fundir as peças). Próximo passo,
+se precisar: baratear a criação de boneco (é custo de `KitModel.create`/`_remerge`, não de disco).
 
 ## 1. Overview
 

@@ -11,6 +11,8 @@ const PORTRAIT_SCRIPT := "res://game/menu/portrait.gd"     # retrato do card (et
 const PORTRAIT_FRAMES := 3            # Portrait.capture leva 2 quadros; +1 de folga antes de trocar de cena
 const LOAD_VIEW_BUDGET_MS := 14.0     # ms/quadro de views durante o Carregamento (o overlay cobre o tranco)
 const LOAD_VIEW_FRAMES := 120         # teto de quadros esperando as views de perto
+const ZONE_VIEW_BUDGET_MS := 40.0     # ms/quadro de views atrás da tela da troca de mapa (a tela cobre; menos quadros de espera)
+const ZONE_SETTLE_RADIUS := 35.0      # a tela da troca espera só os bonecos que a câmera mostra; o resto vem pela fila (mais perto primeiro)
 const LOAD_MAP_BUDGET_MS := 24.0      # ms/quadro de Sim.load_map e de bots no Carregamento (vários por quadro)
 
 var world_root: Node3D
@@ -36,6 +38,7 @@ var boot_ms: Dictionary = {}      # etapa -> ms de trabalho da última montagem 
 var zone_screen_on := true        # tela de carregamento a cada troca de mapa do jogador (fotos/filmes de revisão: não)
 var zone_busy := false            # troca de mapa atrás da tela em andamento
 var zone_screen_ms := 0.0         # quanto durou a última tela de troca (até começar a sumir; medição: --bench)
+var zone_phases := ""             # última troca: ms de cada fase (medição: --bench)
 var _zone_gen := 0                # troca mais nova: a corrotina de uma troca velha desiste
 var _zone_screen: LoadingScreen = null
 
@@ -122,6 +125,7 @@ func _ready() -> void:
 		zone_screen_on = not dev._review_shots() or DevArgs.flag("--zone_shot")      # foto/filme/tour: o mapa aparece na hora, sem o overlay
 	Sim.arrival_guard = zone_screen_on            # o jogador que troca de mapa fica "chegando" até a tela sumir
 	Sim.tiers_on = not DevArgs.has("--no_tiers")  # mapas longe do jogador congelam (TierSystem); --no_tiers = como antes (medir A/B)
+	ModelCache.enabled = not DevArgs.has("--no_model_cache")     # kits/monstros guardados entre mapas + vizinhos pré-carregados
 	if start_req.dev:
 		_enter_sync()
 	else:
@@ -395,6 +399,7 @@ func _process(delta: float) -> void:
 	if not started:
 		return
 	perf_watch.tick(self, delta)
+	ModelCache.poll()
 	if dev:
 		dev.tick(delta)
 	_fade_occluders(delta)
@@ -514,6 +519,7 @@ func _on_quest_done_visual(_eid: int, _qid: String) -> void:
 
 func _show_map(map_id: String) -> void:
 	var t0 := Time.get_ticks_usec()
+	ModelCache.hold_loaded()                             # soltar os bonecos não tira os kits/monstros do cache (voltariam do disco)
 	if map_node:
 		map_node.queue_free()
 		map_node = null
@@ -537,6 +543,7 @@ func _show_map(map_id: String) -> void:
 	_queue_dirty = true
 	_drain_views()
 	map_build_ms = (Time.get_ticks_usec() - t0) / 1000.0
+	ModelCache.prefetch(map_id)                          # em thread: o que este mapa e os vizinhos usam; o resto solta
 	fx.sync_loot_for_map()
 	_update_vignette(def)
 	if hud:
@@ -652,11 +659,12 @@ func _drain_views() -> void:
 	_queue_dirty = false
 
 ## Medição (--perf): quantos da fila já poderiam ganhar view (perto do jogador).
-func views_pending_near() -> int:
+func views_pending_near(radius := -1.0) -> int:
 	if view_queue.size() == 0:
 		return 0
 	var at: Vector3 = Sim.player.position if Sim.player else camera.global_position
-	return view_queue.ready_list(current_map_id, at, INF if view_budget_ms <= 0.0 else VIEW_CULL_DIST + VIEW_QUEUE_MARGIN, {}).size()
+	var r := INF if view_budget_ms <= 0.0 else (radius if radius > 0.0 else VIEW_CULL_DIST + VIEW_QUEUE_MARGIN)
+	return view_queue.ready_list(current_map_id, at, r, {}).size()
 
 func _on_despawned(id: int) -> void:
 	view_queue.erase(id)
@@ -695,14 +703,16 @@ func _zone_transition(map_id: String) -> void:
 	await get_tree().process_frame               # a tela já está desenhada antes da montagem pesada
 	if gen != _zone_gen or not is_inside_tree():
 		return
+	var t_first := Time.get_ticks_msec() - t0
 	_show_map(map_id)
+	var t_built := Time.get_ticks_msec() - t0
 	_zone_screen.set_progress(0.6, LoadingScreen.step_text(&"views"))
 	var keep := view_budget_ms
 	if view_budget_ms > 0.0:
-		view_budget_ms = maxf(view_budget_ms, LOAD_VIEW_BUDGET_MS)
-	var total := maxi(1, views_pending_near())
+		view_budget_ms = maxf(view_budget_ms, ZONE_VIEW_BUDGET_MS)
+	var total := maxi(1, views_pending_near(ZONE_SETTLE_RADIUS))
 	for f in LOAD_VIEW_FRAMES:
-		var left := views_pending_near()
+		var left := views_pending_near(ZONE_SETTLE_RADIUS)
 		_zone_screen.set_progress(0.6 + 0.35 * (1.0 - float(left) / total))
 		if left == 0:
 			break
@@ -712,6 +722,8 @@ func _zone_transition(map_id: String) -> void:
 			view_budget_ms = keep
 			return
 	view_budget_ms = keep
+	var t_views := Time.get_ticks_msec() - t0
+	zone_phases = "1o_quadro=%d montar=%d bonecos=%d (%d bonecos)" % [t_first, t_built - t_first, t_views - t_built, views.size()]
 	while Time.get_ticks_msec() - t0 < int(LoadingScreen.ZONE_MIN_S * 1000.0):
 		await get_tree().process_frame
 		if gen != _zone_gen or not is_inside_tree():
@@ -741,6 +753,7 @@ func return_to_menu() -> void:
 				await get_tree().process_frame
 		SaveSystem.save_player(Sim.player)
 	started = false
+	ModelCache.clear()                       # menu: nada de modelos de mapa guardados (o Carregamento pede o que precisar)
 	StartRequest.returning = true
 	StartRequest.last_slot = SaveSystem.slot
 	Sim.reset_world()

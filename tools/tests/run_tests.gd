@@ -2810,6 +2810,31 @@ func _check_gvg_ui(gd, sim) -> void:
 	GvgUi.msg = ""
 	GvgUi.picked_role = ""
 
+## Modelos guardados entre mapas e vizinhos pré-carregados (design/gdd/desempenho-fps.md B5): as listas puras.
+func _check_model_cache(gd) -> void:
+	var nb := ModelCache.neighbors("city_aldara")
+	check(nb.has("field_forest") and nb.has("field_ruins") and nb.has("dg_gruta") and not nb.has("city_aldara"), "pré-carga: vizinhos de Aldara pelos portais (%s)" % [nb])
+	var dg: MapDef = gd.maps["dg_catacumbas"]
+	check(dg.parent_map == "" or ModelCache.neighbors("dg_catacumbas").has(dg.parent_map), "pré-carga: masmorra tem o mapa de fora como vizinho")
+	var kits := ModelCache.kit_paths()
+	check(kits.has("res://assets/models/kit_male.glb") and kits.has(KitModel.path_for("female", "paladin")), "pré-carga: kits genéricos e de classe na lista fixa")
+	var fp := ModelCache.map_paths("field_forest")
+	var fdef: MapDef = gd.maps["field_forest"]
+	check(fp.has("res://assets/models/%s.glb" % fdef.model), "pré-carga: GLB do cenário do mapa na lista")
+	var mob_ok := false
+	for sp in fdef.spawners:
+		var md: MonsterDef = gd.monsters.get(sp["monster_id"])
+		if md and md.model != "" and fp.has("res://assets/models/%s.glb" % md.model):
+			mob_ok = true
+	check(mob_ok, "pré-carga: modelo de monstro dos spawners na lista")
+	var all_exist := true
+	for p in fp:
+		all_exist = all_exist and ResourceLoader.exists(p)
+	check(all_exist, "pré-carga: só caminhos que existem")
+	var w := ModelCache.wanted("city_aldara")
+	check(w.has("res://assets/models/%s.glb" % fdef.model) and w.has(kits[0]) and not w.has("res://assets/models/%s.glb" % gd.maps["city_lumeria"].model),
+		"pré-carga: com o jogador em Aldara guarda Floresta (vizinho) e não Lumeria (longe)")
+
 ## Bancada de desempenho (--bench) e painel (--perf_hud), design/gdd/desempenho-fps.md A1/A2: as contas puras.
 func _check_perf_bench() -> void:
 	var v := PackedFloat64Array([5.0, 1.0, 4.0, 2.0, 3.0, 10.0, 6.0, 9.0, 7.0, 8.0])
@@ -4162,6 +4187,8 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_key_bindings(sim)
 	_reseed(sim, "_check_perf_bench")
 	_check_perf_bench()
+	_reseed(sim, "_check_model_cache")
+	_check_model_cache(gd)
 	_reseed(sim, "_check_guild_ui")
 	_check_guild_ui(gd, sim)
 	_reseed(sim, "_check_gvg_ui")
