@@ -1809,6 +1809,7 @@ func _check_start_flow() -> void:
 		[["--water_tour=x"], false, "paladin"], [["--showcase=ranger", "--out=x"], false, "ranger"],
 		[["--showcase=nada"], false, "paladin"], [["--playtest=x"], false, "paladin"], [["--soak=30"], false, "berserker"],
 		[["--soak=30", "--autostart=bishop"], false, "bishop"], [["--perf"], false, "paladin"],
+		[["--bench"], false, "paladin"], [["--bench=aldara,siege"], false, "paladin"], [["--bench"], true, ""], [["--perf_hud"], false, ""],
 		[["--preset=20"], false, ""], [["--level=30"], false, ""], [["--ascend", "--gear=x"], false, ""],
 		[["--select_shot=x.png"], false, ""], [["--look=druid:male:a:b:c:d:e"], false, ""],
 		[["--autostart=druid"], true, ""], [["--perf"], true, ""], [["--tour=x"], true, ""],
@@ -2808,6 +2809,30 @@ func _check_gvg_ui(gd, sim) -> void:
 	GuildUi.tab = "members"
 	GvgUi.msg = ""
 	GvgUi.picked_role = ""
+
+## Bancada de desempenho (--bench) e painel (--perf_hud), design/gdd/desempenho-fps.md A1/A2: as contas puras.
+func _check_perf_bench() -> void:
+	var v := PackedFloat64Array([5.0, 1.0, 4.0, 2.0, 3.0, 10.0, 6.0, 9.0, 7.0, 8.0])
+	check(PerfBench.percentile(v, 0.5) == 5.0, "bancada: mediana de 1..10 = 5")
+	check(PerfBench.percentile(v, 0.95) == 10.0 and PerfBench.percentile(v, 0.99) == 10.0, "bancada: p95/p99 de 1..10 = 10")
+	check(PerfBench.percentile(v, 0.0) == 1.0, "bancada: quantil 0 = menor amostra")
+	check(PerfBench.percentile(PackedFloat64Array(), 0.95) == 0.0, "bancada: sem amostras = 0")
+	check(v[0] == 5.0, "bancada: percentile não reordena a lista de quem chamou")
+	var cols := PerfBench.CSV_HEADER.split(",")
+	var row := PerfBench.csv_fields("aldara", "1920x1080", "0", {"fps": 59.94, "sim_tick_ms": 3.5, "maps": 59})
+	var f := row.split(",")
+	check(f.size() == cols.size() - 3, "bancada: linha do CSV tem as colunas do cabeçalho menos data/commit/tag (%d)" % f.size())
+	check(f[0] == "aldara" and f[1] == "1920x1080" and f[3] == "59.94", "bancada: cena, resolução e fps nos lugares certos")
+	check(f[cols.find("sim_tick_ms") - 3] == "3.50" and f[cols.find("maps") - 3] == "59.00", "bancada: colunas pelo nome do cabeçalho")
+	check(f[cols.find("build_ms") - 3] == "", "bancada: número que não veio sai vazio")
+	var ids := []
+	for sc in PerfBench.SCENES:
+		ids.append(sc["id"])
+		check(GameData.maps.has(sc["map"]), "bancada: mapa da cena %s existe (%s)" % [sc["id"], sc["map"]])
+	check(ids == ["aldara", "field_fight", "siege", "lumeria", "dungeon"], "bancada: as 5 cenas da spec, nessa ordem")
+	var txt := PerfHud.text_for({"fps": 60.0, "frame_ms": 16.7, "worst_ms": 25.0, "tick_ms": 3.25, "ticks_per_frame": 1.0,
+		"sync_ms": 0.5, "draws": 1200, "gpu_ms": 7.9, "maps": 59, "entities": 7600})
+	check(txt.contains("FPS 60") and txt.contains("3.25 ms/tick") and txt.contains("mapas 59"), "painel: texto com FPS, tick e mapas")
 
 func _check_key_bindings(_sim) -> void:
 	var old_path := KeyBindings.cfg_path
@@ -4134,6 +4159,8 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_accessibility_settings(sim)
 	_reseed(sim, "_check_key_bindings")
 	_check_key_bindings(sim)
+	_reseed(sim, "_check_perf_bench")
+	_check_perf_bench()
 	_reseed(sim, "_check_guild_ui")
 	_check_guild_ui(gd, sim)
 	_reseed(sim, "_check_gvg_ui")

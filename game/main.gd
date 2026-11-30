@@ -94,6 +94,8 @@ func _ready() -> void:
 	dash_gauge.main = self
 	world_root.add_child(dash_gauge)
 	controller.lock_changed.connect(_on_lock_changed)
+	if DevArgs.has("--perf_hud"):            # painel de desempenho (FPS, tick da sim, espera do sync...), só por linha de comando
+		add_child(PerfHud.new())
 
 	start_req = StartRequest.take()
 	if start_req == null:                    # main.tscn aberto direto: decide como a tela inicial decidiria

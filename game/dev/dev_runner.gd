@@ -148,7 +148,7 @@ static func autostart_class(args: PackedStringArray, returning: bool) -> String:
 		autostart = "paladin" if autostart == "" else autostart
 	if _arg_flag(args, "--soak"):
 		autostart = "berserker" if autostart == "" else autostart
-	if "--perf" in args:
+	if "--perf" in args or "--bench" in args or _arg_flag(args, "--bench"):
 		autostart = "paladin"
 	return autostart
 
@@ -238,6 +238,14 @@ func before_start(returning: bool) -> String:
 		_recall_shot.call_deferred(DevArgs.value("--recall_shot"))
 	if DevArgs.has("--perf") and not returning:     # mede a cidade cheia por ~8 s e sai (FPS, draw calls, nós, tempo da sim)
 		_perf_run()
+	if (DevArgs.has("--bench") or DevArgs.flag("--bench")) and not returning:     # bancada: 5 cenas fixas, linha BENCH por cena + production/qa/perf/bench.csv
+		var bench := PerfBench.new()
+		bench.name = "PerfBench"
+		bench.main = main
+		bench.dev = self
+		add_child(bench)
+		var only := DevArgs.value("--bench")
+		bench.run.call_deferred(PackedStringArray() if only == "" else only.split(","), DevArgs.value("--bench_tag"))
 	if returning:
 		autostart = ""
 		_tour_dir = ""
@@ -263,7 +271,7 @@ func after_start() -> void:
 	if DevArgs.flag("--act_end_shot"):      # revisão: festa do fim do Ato I (praça) e a tela de encerramento
 		_act_end_shot(DevArgs.value("--act_end_shot"))
 		return
-	_smoke_test = showcase == null and not DevArgs.has("--perf")
+	_smoke_test = showcase == null and not DevArgs.has("--perf") and not (DevArgs.has("--bench") or DevArgs.flag("--bench"))
 	if DevArgs.flag("--block_shot"):      # fotos do bloqueio e do aparar (escudo: --shield=<id>)
 		_smoke_test = false
 		_block_shot(DevArgs.value("--block_shot"))
@@ -2527,27 +2535,7 @@ func _perf_run() -> void:
 		var xz := DevArgs.value("--perf_at").split(",")
 		Sim.player.position = Vector3(float(xz[0]), 0, float(xz[1]))
 	if DevArgs.flag("--perf_raid") and Sim.player:    # pior caso da investida: --perf_raid=<retomadas>, leva do norte na muralha + surtida
-		var m: Dictionary = Sim.maps[Sim.player.map_id]
-		var def: MapDef = m["def"]
-		RaidSystem.state(m)["force_reclaimed"] = int(DevArgs.value("--perf_raid"))
-		var ri := 0
-		for i in RaidSystem.routes(def).size():
-			if RaidSystem.route_def(def, i).get("side", "") in ["bones", "cerco_ghoul"]:
-				ri = i
-		if SiegeSystem.managed(def):                 # Cerco Vivo: a maior leva (grande, p2) com todos os escalões de uma vez
-			SiegeSystem.state(m)["hold"] = true
-			if not Sim.player.quests_completed.has("dw_gates") and def.id == "field_ruins":
-				Sim.player.quests_completed.append("dw_gates")
-			RaidSystem.state(m, ri)["n"] = int(SiegeSystem.big_nth(Sim, m, 3)) - 1
-		var ids := RaidSystem.start_raid(Sim, m, ri)
-		var rst := RaidSystem.state(m, ri)
-		while not (rst.get("pending", []) as Array).is_empty():
-			RaidSystem._release(Sim, m, rst, ri, true)           # _release já soma em rst["ids"] (o mesmo Array de `ids`)
-		var gate := RaidSystem.gate_point(def, ri)
-		for id in ids:
-			Sim.entities[id].position = Sim.random_walkable(def, gate * 1.25, 8.0)
-		Sim.player.position = gate * 0.9
-		print("PERF raid=%d invasores" % ids.size())
+		perf_force_raid(int(DevArgs.value("--perf_raid")))
 	if DevArgs.flag("--shadow_max"):                   # experimento: alcance da sombra do sol (m) e divisão das cascatas
 		for l in main.map_node.find_children("*", "DirectionalLight3D", true, false):
 			l.directional_shadow_max_distance = float(DevArgs.value("--shadow_max"))
@@ -2695,6 +2683,32 @@ func _perf_run() -> void:
 		draws / frames, Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT),
 		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, sim_us / frames / 1000.0, str(KitModel.prune)])
 	get_tree().quit()
+
+## --perf_raid / --bench siege: a maior leva da investida do mapa do jogador, já nos portões, e o jogador junto.
+## `reclaimed` = retomadas forçadas (pior caso das rotas). Devolve quantos invasores saíram.
+func perf_force_raid(reclaimed: int) -> int:
+	var m: Dictionary = Sim.maps[Sim.player.map_id]
+	var def: MapDef = m["def"]
+	RaidSystem.state(m)["force_reclaimed"] = reclaimed
+	var ri := 0
+	for i in RaidSystem.routes(def).size():
+		if RaidSystem.route_def(def, i).get("side", "") in ["bones", "cerco_ghoul"]:
+			ri = i
+	if SiegeSystem.managed(def):                 # Cerco Vivo: a maior leva (grande, p2) com todos os escalões de uma vez
+		SiegeSystem.state(m)["hold"] = true
+		if not Sim.player.quests_completed.has("dw_gates") and def.id == "field_ruins":
+			Sim.player.quests_completed.append("dw_gates")
+		RaidSystem.state(m, ri)["n"] = int(SiegeSystem.big_nth(Sim, m, 3)) - 1
+	var ids := RaidSystem.start_raid(Sim, m, ri)
+	var rst := RaidSystem.state(m, ri)
+	while not (rst.get("pending", []) as Array).is_empty():
+		RaidSystem._release(Sim, m, rst, ri, true)           # _release já soma em rst["ids"] (o mesmo Array de `ids`)
+	var gate := RaidSystem.gate_point(def, ri)
+	for id in ids:
+		Sim.entities[id].position = Sim.random_walkable(def, gate * 1.25, 8.0)
+	Sim.player.position = gate * 0.9
+	print("PERF raid=%d invasores" % ids.size())
+	return ids.size()
 
 ## --perf: todos os spawners ativos do mapa do jogador já encheram a 1ª vez.
 func _perf_primed() -> bool:

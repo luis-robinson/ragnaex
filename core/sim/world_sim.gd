@@ -8,6 +8,8 @@ const TICK_RATE := 60.0
 const AI_EVERY := 3
 const RNG_SEED := 1337
 var tick_usec := 0.0                 # custo médio de um tick (µs)
+var sync_wait_usec := 0.0            # soma (só cresce) das esperas do sync (thread + Events.flush); quem mede guarda o início
+var sync_waits := 0                  # quantas esperas entraram na soma
 var away_every: int = Balance.AWAY_MAP_EVERY     # mapas sem o jogador: 1 = ritmo cheio (--no_away, para medir)
 
 var running: bool = false
@@ -108,10 +110,13 @@ func start_async() -> void:
 func sync() -> void:
 	if _task < 0:
 		return
+	var t0 := Time.get_ticks_usec()
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_task = -1
 	Events.deferring_sim = null
 	Events.flush(self)
+	sync_wait_usec += Time.get_ticks_usec() - t0
+	sync_waits += 1
 
 func _run_queued() -> void:
 	var keep := player_cmd                         # o comando que o controle já mandou para o próximo passo
