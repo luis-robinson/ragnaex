@@ -1566,6 +1566,37 @@ Calibração (`boss_probe --asc`, 40 lutas por semente, 1337 e 7; completo = Gua
 | Ressoa | 78/80 (97,5%), 54-65 s, 0,2/0,4 morte | 66/80 (82,5%), 44-48 s | ~40% das marcas dobram (bots espalham mal) |
 Leash 26 → 36 m na Ressoa: com 26 ela resetava no meio da luta (os Tubos nasciam de novo: ~8 lacaios por luta e lutas de 115-225 s).
 
+### Ato IV — chefes do Enxame (WP8, 2026-12-01; GDD `ato4-enxame-50-55` §4)
+Vida/ATK pela F2 de chefe × `MonstersCatalog.ACT4_BOSS_MODS`; números das assinaturas só em `Balance.ACT4_*`; lacaios 0 XP
+(`ACT4_BOSS_ADDS`). Regras novas (todas em `BossSignatures`/`MobSystem`, check `_check_act4_bosses`): `creep_targets` (um círculo por
+vítima na biomassa), marca com `need`/`fail_summon` (dividir com mínimo), `lay_eggs` (ovos com tempo; o ovo abre no clipe `hatch`),
+`lobe_channel` (canal R-C em lacaios, quebra por lobo), hazard `half` + `tide_half` (meia arena liga/limpa por `CreepSystem.set_region`),
+`creep_all` com `drag`, ilhas `spots_alt`, buff `linger_mult`; fases com `ward_of` (só lacaios desse prefixo seguram o escudo),
+`ward_each` (escudo × vivos) e `drop` (a skill da fase anterior sai); `spawn_adds` com `own` (teto e pontos fixos só do mesmo id).
+Chefe que é nó (`creep_node`): biomassa em volta do ponto de nascer; nó-mãe acelera o mapa (D11/D15).
+| Chefe | Onde | Kit e fases | Assinatura |
+|---|---|---|---|
+| A Debulhadora (`boss_thresher`, campo/trio, nó-mãe 8 m) | `field_living`, Poço de Raiz, 51 | Mandíbula em Pente, Investida (8 m); 70%: 4 Roedores + Nó da Debulhadora (10 m; ward 0,4 só com o nó vivo); 35%: Investida Dupla (R-D) + fúria ×1,3; berserk 180 s | **Raiz Que Sobe** (R-A + `on_creep`): a cada 26 s um círculo de 3 m em cada um que pisa na biomassa, 1,6 s de aviso; na terra limpa = 0 |
+| A Avó-Casulo (`boss_cocoon_grandmother`, campo/trio, nó-mãe 8 m) | `field_spore`, Ninho Velho, 53 | Mordida, Cuspe Ácido (mais longe), Nuvem de Esporos (fica 4 s); 65%: Eclosão; 30%: Eclosão de 6 ovos + fúria; berserk 180 s | **Eclosão**: 4 ovos (2% da vida dela) num anel de 5 m; cada ovo inteiro choca uma Couraça em 10 s |
+| A Rainha-Ninhada (`boss_brood_queen`, grupo de 4) | `dg_brood`, 52 | Ferrão de Osso (2 golpes), Postura (Roedores); 65%: 4 Nós da Ninhada nos cantos (14 m; ward 0,5 com algum nó); 30%: fúria; berserk 200 s | **Ovo Pesado** (R-B soak): marca dourada 3 m; com ≥ 3 dentro divide; com menos choca 3 Roedores e bate inteiro |
+| A Válvula-Mor (`boss_grand_valve`, grupo de 4, parada) | `dg_digest`, cisterna, 54 | Açoite do Anel (6 m em volta), Tentáculo (puxa o mais longe), Golfada de Ácido (fica 5 s); 60%: Digerir; 30%: Maré a cada 20 s + fúria; berserk 200 s | **Maré Ácida** (R-A invertido): 4 ilhas do JSON, trocando `islands`/`islands_alt`; **Digerir** (R-C): 4 s; completo cura 6% e o ácido fica ×2 por 20 s; quebrado +15% de dano 6 s |
+| A Mãe-Ninho (`boss_nest_mother`, principal, grupo de 4, parada) | `hive_core`, Câmara da Mãe, 55 | Garra-Raiz, Saltadores (lacaios); 70%: 2 Sinapses da Mãe (ward 0,5 só com sinapse viva); 40%: 4 Nós de Câmara nó-mãe (22 m) enchem a sala; 15%: Pulso a cada 16 s + fúria; berserk 210 s | **Pulso do Coração** (`creep_all`): a cada 24 s toda casa com biomassa a 20 m bate (2,4) e arrasta 2 m para o centro; aviso de 2 s = as casas acendem na cor de dano (`BossSigView._creep_warn`) |
+| O Coro Faminto (`boss_choir`, **Chefe de Mundo**, parado, nó-mãe 18 m) | `field_spore`, Cratera da Queda, 55 | Esmagar do Coral, Chuva de Esporos; 100%: 3 Lobos-Sinapse (`ward_each` 1/3: com os 3 vivos não leva dano; aura `synapse_great`, morto = ferino); 66%: os lobos voltam + Ondas de Saltadores; 33%: lobos de novo + Uníssono a cada 22 s + fúria; berserk 330 s. `WorldBossSystem` (ato 4 = 51+, `WORLD_BOSS_ACT_TOPS` [30, 45, 50], decisão do usuário 2026-12-01), MVP faixa 5 | **Uníssono Faminto**: os lobos vivos canalizam 4 s ao mesmo tempo (quebra = 6% da vida do lobo ou controle); cada canal completo = +20% de ATK no enxame da cratera por 15 s (até 3) e um anel em todos a 30 m. Barra do chefe: "Uníssono Faminto (N lobos)" |
+| O Coração do Coro (`boss_choir_heart`, **raide de 5**, parado, hp ×2,7, atk ×1,0) | `hive_heart`, 55 | Garras de Pétala, Raiz que Açoita (prende o mais longe); 70%: 4 pedestais (3,5% da vida cada; ward 0,6): Elo (+20% ATK no enxame), Casca (−30% de dano no chefe), Fome (cura 1% da vida/s), Eco (pulso em todos a cada 6 s); 40%: marca dupla (dividir + espalhar); 15%: fúria; berserk ×20 aos 120 s; dano por gente = `BOSS_CROWD_RAID` (linha do Eco) | **Maré Viva** (`tide_half`): a cada 22 s a metade N, S, L, O acende (2 s), liga e a oposta limpa; golpe em quem ficou na metade que ligou |
+
+Calibração (`boss_probe`, 20 lutas × sementes 1337 e 7 = 40; completo = Guardião/Sacerdote/Executor/Fogo [+ Bispo Batalha]; resumos em
+`production/qa/evidence/ato4/wp8/probe/`). mod_unidade final (hp/atk): Debulhadora 2,0/1,1 · Avó 2,0/1,0 · Rainha 4,0/1,9 · Válvula 4,0/1,3 ·
+Mãe-Ninho 3,5/1,0 · Coro 8,5/0,65 · Coração 2,7/1,0.
+| Chefe | Alvo (GDD §4.2) | Medido | |
+|---|---|---|---|
+| Debulhadora | solo 15-35%, trio 75-100% em 30-150 s | solo 14/40 (35%), trio 38/40, 47-56 s | BAND OK |
+| Avó-Casulo | idem | solo 13/40 (33%), trio 30/40 (75%), 53-63 s | BAND OK (trio no piso) |
+| Rainha-Ninhada | completo ≥ 95% (0,3-1 morte); 4 sorteados 65-85% | completo 40/40, 86-89 s, 0,5 · sorteados 26/40 (65%) | OK |
+| Válvula-Mor | idem | completo 40/40, 93-99 s, 0,1-0,3 · sorteados 21/40 (52%) | **sorteados abaixo** (Maré Ácida pune grupo sem cura; o completo já está no piso de mortes) |
+| Mãe-Ninho | idem + 90-150 s | completo 40/40, 93-104 s, 0,9-1,0 · sorteados 26/40 (65%) | OK |
+| Coro Faminto | mundo (8) ~80%; 4 do grupo ≤ 30% | 8: 32/40 (80%), 160-182 s, 1,1-1,6 · completo de 4: 0/20 | OK (bots quebram ~20% dos canais dos lobos: WP9) |
+| Coração do Coro | 5 completo 75-85% (0,5-2 mortes, ~120 s); 5 sorteados 45-65%; 4 completo ≤ 10% | 5: 28/40 (70%), 94-98 s, 1,6-1,9 · sorteados 16/20 (80%, hp 2,6) · 4: 0/10 (hp 3,0) | completo um pouco abaixo; **sorteados acima** (o sorteio tem mais dano que o completo com 2 Bispos: mede DPS, não mecânica) |
+
 ## Quests (cadeia)
 q01 bem-vindo (TALK) → q02 slimes → q03 gel → q04 primeira poção (CRAFT) → q05 presas → q06 lobos → q07 rei javali →
 c1 terra revirada (TALK) → c2 descida (REACH) → c3 Capitão + c4 Viúva (ramos) → c5 aviso à Capitã → q08 floresta (TALK) → q09 seda → q10 bandidos →

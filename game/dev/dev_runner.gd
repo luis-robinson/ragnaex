@@ -329,6 +329,9 @@ func after_start() -> void:
 	if DevArgs.flag("--world_boss"):    # --world_boss=<id>[,..] [--world_boss_shot=<pasta>]: chefe de mundo SÓ PARA TESTE (sem nascer na hora ainda)
 		_smoke_test = false
 		_world_boss.call_deferred(Array(DevArgs.value("--world_boss").split(",")), DevArgs.value("--world_boss_shot"))
+	if DevArgs.flag("--boss_arrow_shot"):  # --boss_arrow_shot=<pasta>: seta laranja do Chefe de Mundo (outro mapa = portal; mesmo mapa = borda; vivo; mapa grande); sai
+		_smoke_test = false
+		_boss_arrow_shot.call_deferred(DevArgs.value("--boss_arrow_shot"))
 	if DevArgs.flag("--moments_shot"):  # --moments_shot=<pasta>: Momentos do Mundo (aviso no chat + mapa, luta com bots chegando, caravana, Feira, Acampamento); sai
 		_smoke_test = false
 		_moments_shot.call_deferred(DevArgs.value("--moments_shot"))
@@ -3876,6 +3879,9 @@ func _lock_shot(dir: String) -> void:
 			if sp["monster_id"] == bid and map_id == "":
 				map_id = mid
 				home = sp["pos"]
+	if map_id == "" and MonstersCatalog.WORLD_BOSSES.has(bid):     # Chefe de Mundo (sem spawner): o lugar dele
+		map_id = str(MonstersCatalog.WORLD_BOSSES[bid]["map"])
+		home = WorldBossSystem.spot(bid)
 	if map_id == "":
 		push_error("LOCK_SHOT: %s sem spawner" % bid)
 		get_tree().quit()
@@ -3943,6 +3949,9 @@ func _boss_bar_shot(dir: String) -> void:
 			if sp["monster_id"] == bid and map_id == "":
 				map_id = mid
 				home = sp["pos"]
+	if map_id == "" and MonstersCatalog.WORLD_BOSSES.has(bid):     # Chefe de Mundo (sem spawner): o lugar dele
+		map_id = str(MonstersCatalog.WORLD_BOSSES[bid]["map"])
+		home = WorldBossSystem.spot(bid)
 	if map_id == "":
 		push_error("BOSS_BAR: %s sem spawner" % bid)
 		get_tree().quit()
@@ -4690,6 +4699,38 @@ func _wait_s(s: float) -> void:
 		if Sim.player:
 			Sim.player.iframe_left = 1.0
 		await get_tree().process_frame
+
+## --boss_arrow_shot=<pasta> (BossArrow): a_portal.png (Alce avisado na Floresta: seta no portal do caminho),
+## b_mesmo_mapa.png (Javali avisado na Campina, fora da tela), c_vivo.png (Javali vivo), d_mapa.png (mapa grande). Sai no fim.
+func _boss_arrow_shot(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var p: SimEntity = Sim.player
+	await _wait_s(1.0)
+	Sim.sync()
+	if p.map_id != "city_aldara":
+		Sim._change_map(p, "city_aldara", Vector3(2.0, 0.0, 6.0))
+		await _wait_s(2.5)
+	Sim.sync()
+	p.level = maxi(p.level, 12)
+	p.position = Vector3(2.0, 0.0, 6.0)
+	Sim.world_boss_warn("ancient_elk", 100.0)
+	await _wait_s(1.5)
+	print("BOSS_ARROW portal: ", BossArrow.target(Sim.world_boss_status(), p))
+	await _moments_png(dir, "a_portal")
+	Sim.sync()
+	Sim.world_boss_warn("ancestral_boar", 100.0)
+	await _wait_s(1.5)
+	print("BOSS_ARROW mesmo mapa: ", BossArrow.target(Sim.world_boss_status(), p))
+	await _moments_png(dir, "b_mesmo_mapa")
+	Sim.sync()
+	var boss: SimEntity = Sim.world_boss_spawn("ancestral_boar")
+	await _wait_s(1.5)
+	print("BOSS_ARROW vivo: ", boss != null, " ", BossArrow.target(Sim.world_boss_status(), p))
+	await _moments_png(dir, "c_vivo")
+	main.hud.toggle_world_map()
+	await _wait_s(1.0)
+	await _moments_png(dir, "d_mapa")
+	get_tree().quit()
 
 func _moments_png(dir: String, fname: String) -> void:
 	_wb_hide_popups()

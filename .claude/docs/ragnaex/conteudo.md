@@ -152,6 +152,10 @@
   contrária (`glow_*` verde/ciano de prop de aviso vira quente, ex. `SHARD_GLOW`). Golpe físico de monstro = tema `blood`, não `physical`.
   Dano de zona avisada no chão (assinatura/perigo de chefe) NÃO é esquivado pela AGI (decisão 2026-11-13): passa por `BossSignatures._hit` →
   `_deal_damage(..., dodgeable=false)`; só sair da zona salva. Mecânica nova de chão de chefe usa o mesmo caminho (check em `_check_boss_sig_rules`).
+  Ato IV (WP8, `docs/DESIGN.md` "Ato IV — chefes do Enxame", check `_check_act4_bosses`): fase com `ward_of` (prefixo dos lacaios que seguram o
+  escudo), `ward_each` (escudo × vivos) e `drop` (skill que sai); `boss_summon`/`summon` com `own`; efeitos `lay_eggs` (ovos com tempo),
+  `lobe_channel` (canal R-C nos lacaios), `tide_half` (meia arena de biomassa); barrage `creep_targets`/`creep_all` + `drag`; marca `need`/`fail_summon`;
+  ilhas `spots_alt`. Chefe com `creep_node` (raio 0 = só liga a grade da biomassa do mapa).
 - **Preparo das skills (C8, decisão do usuário 2026-11-23)**: skill de classe **pesada** = poder >= `Balance.HEAVY_SKILL_POWER_MULT` (2x) o do
   básico da classe (já com `BUILD_POWER`) começa em >= `HEAVY_SKILL_STARTUP_MIN` (0,2 s): `GameData._heavy_startup` sobe sozinho ao carregar
   (o clipe acompanha, `EntityView.windup_timing`); investida (`dash`) e Suprema ficam fora. Teto `SKILL_STARTUP_MAX` (0,3 s), com **exceção escrita**

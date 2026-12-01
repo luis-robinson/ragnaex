@@ -144,6 +144,8 @@ static func build() -> Array:
 		 "description": "Prêmio do Chefe de Mundo. Clique para abrir: escolha 1 de 3 pacotes de material de refino."},
 		{"id": "mvp_chest_4", "name": "Baú do MVP (40-50)", "type": MAT, "price": 0, "stack_max": 99, "rarity": 4, "icon_color": Color(0.36, 0.3, 0.42), "consume": {"mvp_chest": 4},
 		 "description": "Prêmio do Chefe de Mundo. Clique para abrir: escolha 1 de 3 pacotes de material de refino."},
+		{"id": "mvp_chest_5", "name": "Baú do MVP (50-55)", "type": MAT, "price": 0, "stack_max": 99, "rarity": 4, "icon_color": Color(0.62, 0.6, 0.36), "consume": {"mvp_chest": 5},
+		 "description": "Prêmio do Coro Faminto. Clique para abrir: escolha 1 de 3 pacotes de material de refino."},
 		_mat("slime_gel", "Gel de Slime", 4, "Pegajoso. Alquimistas adoram.", Color(0.4, 0.9, 0.5)),
 		_mat("crab_shell", "Casco de Caranguejo", 7, "Duro e leve. O ferreiro faz escudos e grevas com ele.", Color(0.9, 0.45, 0.32)),
 		# colhidos no mundo (F perto do ponto que brilha) e de entrega (quest)

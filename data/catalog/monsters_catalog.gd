@@ -483,6 +483,7 @@ static func build() -> Array:
 	L.append_array(_act3_field_bosses())
 	L.append_array(_act3_wp6_bosses())
 	L.append_array(_act4())
+	L.append_array(_act4_bosses())
 	L.append_array(_marsh())
 	L.append_array(_viveiro())
 	L.append_array(_archive())
@@ -1399,7 +1400,7 @@ static func build_loot() -> Array:
 		_lt("lt_vessaline", [{"item": "hostess_fan", "chance": 1.0}, {"item": "weeping_porcelain", "chance": 1.0, "min": 3, "max": 4}, {"item": "festim_ribbon", "chance": 1.0, "min": 5, "max": 8}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.6}]),
 		_lt("lt_sylvare_echo", [{"item": "empty_crown", "chance": 1.0}, {"item": "weeping_porcelain", "chance": 1.0, "min": 4, "max": 5}, {"item": "festim_ribbon", "chance": 1.0, "min": 6, "max": 9}, {"item": "elixir_stone", "chance": 1.0}, {"item": "legend_coin", "chance": 1.0, "min": 1, "max": 2}]),
 		_lt("lt_dragonling", [{"item": "dragon_scale", "chance": 1.0, "min": 2, "max": 4}, {"item": "golem_core", "chance": 1.0, "min": 1, "max": 2}, {"item": "amulet_golem", "chance": 0.5}, {"item": "elixir_might", "chance": 1.0, "min": 1, "max": 2}, {"item": "crown_spectral", "chance": 0.4}]),
-	] + _act4_loot() + _marsh_loot() + _viveiro_loot() + _archive_loot() + _oaths_loot() + _dawn_echo_loot() + _world_boss_loot() + _chain_loot()
+	] + _act4_loot() + _act4_boss_loot() + _marsh_loot() + _viveiro_loot() + _archive_loot() + _oaths_loot() + _dawn_echo_loot() + _world_boss_loot() + _chain_loot()
 
 # ======== Brejo das Teias (field_marsh, 12-16, campo opcional ao sul da Floresta; GDD design/gdd/brejo-das-teias.md §3.3) ========
 ## Modelos novos pedidos ao Blender (BLENDER REQUEST C); até o GLB existir, o monstro usa o modelo de reserva recolorido.
@@ -1697,6 +1698,189 @@ static func _dawn_echo_loot() -> Array:
 		_lt("lt_echo_frost_mage", [{"item": "holy_silver", "chance": 1.0, "min": 2, "max": 3}, {"item": "ghost_essence", "chance": 1.0, "min": 2, "max": 3}, {"item": "dawn_shard", "chance": 0.15}, {"item": "elixir_might", "chance": 0.2}]),
 	]
 
+# ======== Ato IV — chefes do Enxame (GDD ato4-enxame-50-55 §4, WP8) ========
+## Vida/ATK pela F2 de chefe × unit_mods (H, calibrados no boss_probe em grupo de bots); lacaios 0 XP, sem saque. Números das
+## assinaturas em Balance.ACT4_*. Parados (move_speed 0): Válvula-Mor, Mãe-Ninho, Coro Faminto e Coração do Coro.
+## Chefe que é nó (`creep_node`): biomassa em volta do ponto de nascer (nó-mãe = o mapa cresce × CREEP_MOTHER_MULT); raio 0 =
+## só liga a grade do mapa (arena que a fase/assinatura enche: Rainha, Mãe-Ninho, Coração).
+## Fases: `ward_of` = só lacaios com esse prefixo de id seguram o escudo; `ward_each` = escudo × lacaios vivos (Coro: 1/3 por lobo);
+## `drop` = skills que saem na fase (a versão mais rápida entra no lugar).
+const ACT4_BOSSES := ["boss_thresher", "boss_cocoon_grandmother", "boss_brood_queen", "boss_grand_valve", "boss_nest_mother", "boss_choir", "boss_choir_heart"]
+const ACT4_BOSS_MODELS := {"boss_thresher": "mob_thresher", "boss_cocoon_grandmother": "mob_cocoon_grandmother", "boss_brood_queen": "mob_brood_queen",
+	"boss_grand_valve": "mob_grand_valve", "boss_nest_mother": "mob_nest_mother", "boss_choir": "mob_hungry_choir", "boss_choir_heart": "mob_choir_heart"}
+const ACT4_BOSS_ADDS := ["hive_egg", "hatched_carapace", "thresher_node", "brood_node", "chamber_node", "mother_synapse", "brood_leaper",
+	"choir_lobe", "pedestal_link", "pedestal_shell", "pedestal_hunger", "pedestal_echo"]
+## mod_unidade de cada chefe (H; a vida dos lacaios em % sai daqui também)
+const ACT4_BOSS_MODS := {"boss_thresher": {"hp": 2.0, "atk": 1.1}, "boss_cocoon_grandmother": {"hp": 2.0, "atk": 1.0},
+	"boss_brood_queen": {"hp": 4.0, "atk": 1.9}, "boss_grand_valve": {"hp": 4.0, "atk": 1.3}, "boss_nest_mother": {"hp": 3.5, "atk": 1.0},
+	"boss_choir": {"hp": 8.5, "atk": 0.65}, "boss_choir_heart": {"hp": 2.7, "atk": 1.0}}
+const ACT4_BOSS_LEVELS := {"boss_thresher": 51, "boss_cocoon_grandmother": 53, "boss_brood_queen": 52, "boss_grand_valve": 54,
+	"boss_nest_mother": 55, "boss_choir": 55, "boss_choir_heart": 55}
+## Pontos fixos das arenas (boss_hint dos JSON: corner_nodes, synapses, lobes, pedestals)
+const ACT4_LOBES := [[77.0, -0.08], [85.73, 15.04], [68.27, 15.04]]
+
+## Vida (F2 de chefe) de um chefe do Ato IV.
+static func act4_boss_hp(id: String) -> float:
+	return roundf(Balance.horde_stat("chefe", "hp", int(ACT4_BOSS_LEVELS[id]), ACT4_BOSS_MODS[id]))
+
+static func _act4_bosses() -> Array:
+	var F := Balance.CREEP_SWARM_FACTION
+	var boss := {"stat_role": "chefe", "faction": F, "is_boss": true, "coin_chance": 1.0, "shape": "box"}
+	var L := [
+		# ---- A Debulhadora (field_living, Poço de Raiz, 51, campo/trio, nó-mãe): Raiz Que Sobe (sair da biomassa) ----
+		{"id": "boss_thresher", "name": "A Debulhadora", "move_speed": 4.6, "attack_range": 3.0, "attack_cooldown": 1.3, "attack_startup": 0.45, "xp": 7000,
+		 "aggro_range": 12.0, "leash_range": 26.0, "radius": 1.3, "scale": 1.0, "color": Color(0.74, 0.68, 0.42), "berserk_after": 180, "loot_table": "lt_thresher",
+		 "gold_min": 640, "gold_max": 940, "coin_min": 3, "coin_max": 5, "creep_node": {"radius": Balance.ACT4_THRESHER_CREEP_R, "mother": true},
+		 "skill_ids": ["mob_thresher_comb", "mob_thresher_charge", "mob_thresher_roots"] as Array[String],
+		 "intro": "(o casco cheio de palha estala; as mandíbulas em pente se abrem de lado a lado, devagar, como quem conta espigas)",
+		 "last_words": "(a Debulhadora tomba de lado; a palha do casco se espalha e o chão escuro em volta começa a secar)",
+		 "phases": [{"hp": 0.7, "say": "(um estalo seco: Roedores saem da palha, e um nó brota do chão ao lado dela!)", "ward": 0.4, "ward_of": "thresher_node",
+				"summon": {"id": "gnawer_spawn", "count": 4, "max": 5}},
+			{"hp": 0.7, "summon": {"id": "thresher_node", "own": true, "count": 1, "max": 6}},
+			{"hp": 0.35, "say": "(as mandíbulas batem sem parar: ela investe e investe de novo)", "skills": ["mob_thresher_double"], "drop": ["mob_thresher_charge"], "enrage": 1.3}]},
+		# ---- A Avó-Casulo (field_spore, Ninho Velho, 53, campo/trio, nó-mãe): Eclosão (trocar de alvo) ----
+		{"id": "boss_cocoon_grandmother", "name": "A Avó-Casulo", "move_speed": 3.8, "attack_range": 2.8, "attack_cooldown": 1.4, "attack_startup": 0.45, "xp": 7400,
+		 "aggro_range": 12.0, "leash_range": 26.0, "radius": 1.3, "scale": 1.0, "color": Color(0.82, 0.78, 0.6), "berserk_after": 180, "loot_table": "lt_cocoon_grandmother",
+		 "gold_min": 680, "gold_max": 980, "coin_min": 3, "coin_max": 5, "creep_node": {"radius": Balance.ACT4_GRANNY_CREEP_R, "mother": true},
+		 "skill_ids": ["mob_granny_bite", "mob_granny_spit", "mob_granny_cloud"] as Array[String],
+		 "intro": "(o abdômen de casulos pulsa fora de compasso; a aranha-fungo se vira devagar, sem olhos, na direção do som)",
+		 "last_words": "(os casulos do abdômen murcham um a um; nenhum se abre)",
+		 "phases": [{"hp": 0.65, "say": "(o abdômen se contrai: ela começa a pôr ovos na terra mole!)", "skills": ["mob_granny_hatch"]},
+			{"hp": 0.3, "say": "(ela põe mais rápido, e mais)", "skills": ["mob_granny_hatch_f3"], "drop": ["mob_granny_hatch"], "enrage": 1.3}]},
+		# ---- A Rainha-Ninhada (dg_brood, câmara final, 52, grupo de 4): Ovo Pesado (dividir) ----
+		{"id": "boss_brood_queen", "name": "A Rainha-Ninhada", "move_speed": 4.2, "attack_range": 3.2, "attack_cooldown": 1.3, "attack_startup": 0.45, "xp": 8200,
+		 "aggro_range": 13.0, "leash_range": 30.0, "radius": 1.4, "scale": 1.1, "color": Color(0.84, 0.74, 0.5), "berserk_after": 200, "loot_table": "lt_brood_queen",
+		 "gold_min": 760, "gold_max": 1100, "coin_min": 4, "coin_max": 6, "creep_node": {"radius": 0.0, "mother": false},
+		 "skill_ids": ["mob_queen_sting", "mob_queen_lay", "mob_queen_heavy_egg"] as Array[String],
+		 "intro": "(a vespa-larva desenrola os anéis do corpo; o ferrão de osso raspa o chão da câmara)",
+		 "last_words": "(os anéis param de pulsar; os casulos das paredes ficam quietos de uma vez)",
+		 "phases": [{"hp": 0.65, "say": "(raízes saem dos cantos da câmara: o chão começa a escurecer!)", "ward": 0.5, "ward_of": "brood_node",
+				"summon": {"id": "brood_node", "own": true, "count": 4, "max": 6, "abs": true, "at": [[21.47, -44.07], [6.57, -31.03], [-6.47, -45.93], [8.43, -58.97]]}},
+			{"hp": 0.3, "say": "(a Rainha guincha e bate o ferrão sem parar)", "enrage": 1.3}]},
+		# ---- A Válvula-Mor (dg_digest, cisterna, 54, grupo de 4, PARADA): Maré Ácida (ir para a ilha) + Digerir (canal, F2) ----
+		{"id": "boss_grand_valve", "name": "A Válvula-Mor", "move_speed": 0.0, "attack_range": 5.0, "attack_cooldown": 1.4, "attack_startup": 0.45, "xp": 8800,
+		 "aggro_range": 16.0, "leash_range": 40.0, "radius": 2.8, "scale": 1.2, "color": Color(0.6, 0.62, 0.4), "berserk_after": 200, "loot_table": "lt_grand_valve",
+		 "gold_min": 820, "gold_max": 1180, "coin_min": 4, "coin_max": 6,
+		 "skill_ids": ["mob_valve_lash", "mob_valve_tentacle", "mob_valve_acid", "mob_valve_tide"] as Array[String],
+		 "intro": "(o poço do centro se abre num anel de músculo; os tentáculos em volta sentem o ar)",
+		 "last_words": "(o anel de músculo afrouxa e o ácido da cisterna desce devagar, com um gorgolejo)",
+		 "phases": [{"hp": 0.6, "say": "(o anel se fecha e começa a engolir: ela vai DIGERIR!)", "skills": ["mob_valve_digest"]},
+			{"hp": 0.3, "say": "(a cisterna borbulha: a maré vem cada vez mais rápido)", "skills": ["mob_valve_tide_f3"], "drop": ["mob_valve_tide"], "enrage": 1.3}]},
+		# ---- A Mãe-Ninho (hive_core, Câmara da Mãe, 55, CHEFE PRINCIPAL, grupo de 4, PARADA): Pulso do Coração (limpar o chão) ----
+		{"id": "boss_nest_mother", "name": "A Mãe-Ninho", "move_speed": 0.0, "attack_range": 5.0, "attack_cooldown": 1.3, "attack_startup": 0.45, "xp": 11000,
+		 "aggro_range": 18.0, "leash_range": 40.0, "radius": 2.4, "scale": 1.3, "color": Color(0.72, 0.6, 0.44), "berserk_after": 210, "loot_table": "lt_nest_mother",
+		 "gold_min": 1000, "gold_max": 1450, "coin_min": 4, "coin_max": 6, "creep_node": {"radius": 0.0, "mother": false},
+		 "skill_ids": ["mob_mother_claw", "mob_mother_leapers", "mob_mother_pulse"] as Array[String],
+		 "intro": "(o coração exposto no alto da colina de carne bate uma vez; o chão inteiro da câmara responde)",
+		 "last_words": "(o coração para no meio de uma batida; o Ninho inteiro fica em silêncio, pela primeira vez)",
+		 "phases": [{"hp": 0.7, "say": "(dois sacos de luz âmbar sobem do chão ao lado dela: as sinapses da Mãe!)", "ward": 0.5, "ward_of": "mother_synapse",
+				"summon": {"id": "mother_synapse", "own": true, "count": 2, "max": 2, "abs": true, "at": [[8.0, -72.0], [-8.0, -72.0]]}},
+			{"hp": 0.4, "say": "(raízes rompem os quatro cantos: o chão da câmara vai ficar vivo!)", "summon": {"id": "chamber_node", "own": true, "count": 4, "max": 8, "abs": true,
+				"at": [[9.9, -62.1], [-9.9, -62.1], [-9.9, -81.9], [9.9, -81.9]]}},
+			{"hp": 0.15, "say": "(o coração dispara)", "skills": ["mob_mother_pulse_f4"], "drop": ["mob_mother_pulse"], "enrage": 1.3}]},
+		# ---- O Coro Faminto (field_spore, Cratera da Queda, 55, CHEFE DE MUNDO, PARADO): Uníssono Faminto (interromper em três lugares) ----
+		{"id": "boss_choir", "name": "O Coro Faminto", "move_speed": 0.0, "attack_range": 6.0, "attack_cooldown": 1.5, "attack_startup": 0.45, "xp": 18000,
+		 "aggro_range": 16.0, "leash_range": 40.0, "radius": 3.0, "scale": 1.5, "color": Color(0.86, 0.76, 0.5), "berserk_after": 330, "loot_table": "lt_choir",
+		 "gold_min": 1500, "gold_max": 2200, "coin_min": 5, "coin_max": 8, "aura": "choir", "creep_node": {"radius": Balance.ACT4_CHOIR_CREEP_R, "mother": true},
+		 "skill_ids": ["mob_choir_slam", "mob_choir_spores", "mob_choir_unison"] as Array[String],
+		 "intro": "(um zumbido que não vem de lugar nenhum; o cérebro-coral meio enterrado na cratera pulsa, e três lobos acendem fora de ritmo)",
+		 "last_words": "(os lobos se apagam juntos; o coral afunda na cratera, e o zumbido... diminui. Não acaba.)",
+		 "phases": [{"hp": 1.0, "ward": 0.3334, "ward_of": "choir_lobe", "ward_each": true,
+				"summon": {"id": "choir_lobe", "own": true, "count": 3, "max": 3, "abs": true, "at": ACT4_LOBES}},
+			{"hp": 0.66, "say": "(os lobos voltam a acender, e a cratera vomita Saltadores!)", "skills": ["mob_choir_leapers"],
+				"summon": {"id": "choir_lobe", "own": true, "count": 3, "max": 3, "abs": true, "at": ACT4_LOBES}},
+			{"hp": 0.33, "say": "(o zumbido vira um acorde: o Coro inteiro canta junto)", "skills": ["mob_choir_unison_f3"], "drop": ["mob_choir_unison"], "enrage": 1.3,
+				"summon": {"id": "choir_lobe", "own": true, "count": 3, "max": 3, "abs": true, "at": ACT4_LOBES}}]},
+		# ---- O Coração do Coro (hive_heart, RAIDE de 5, 55, PARADO): Maré Viva (mudar de lado) ----
+		{"id": "boss_choir_heart", "name": "O Coração do Coro", "move_speed": 0.0, "attack_range": 5.5, "attack_cooldown": 1.3, "attack_startup": 0.45, "xp": 12000,
+		 "aggro_range": 18.0, "leash_range": 40.0, "radius": 2.4, "scale": 1.3, "color": Color(0.9, 0.7, 0.5), "berserk_after": 120, "berserk_mult": 20.0, "loot_table": "lt_choir_heart",
+		 "gold_min": 1200, "gold_max": 1700, "coin_min": 5, "coin_max": 8, "creep_node": {"radius": 0.0, "mother": false},
+		 "skill_ids": ["mob_heart_claws", "mob_heart_lash", "mob_heart_tide"] as Array[String],
+		 "intro": "(as pétalas de quitina se abrem; o coração-flor bate no centro da rede de raízes, e metade do chão acorda)",
+		 "last_words": "(as pétalas fecham sobre o coração parado; a rede de raízes perde a cor, fio por fio)",
+		 "phases": [{"hp": 0.7, "say": "(quatro pedestais-sinapse sobem das raízes, cada um com a sua cor)", "ward": 0.6, "ward_of": "pedestal_",
+				"summon": {"id": "pedestal_link", "count": 1, "max": 1, "abs": true, "at": [[8.49, -25.99]]}},
+			{"hp": 0.7, "summon": {"id": "pedestal_shell", "count": 1, "max": 2, "abs": true, "at": [[8.49, -9.01]]}},
+			{"hp": 0.7, "summon": {"id": "pedestal_hunger", "count": 1, "max": 3, "abs": true, "at": [[-8.49, -9.01]]}},
+			{"hp": 0.7, "summon": {"id": "pedestal_echo", "count": 1, "max": 4, "abs": true, "at": [[-8.49, -25.99]]}},
+			{"hp": 0.4, "say": "(o coração bate em dois tempos: juntem-se E se espalhem!)", "skills": ["mob_heart_double_mark"]},
+			{"hp": 0.15, "say": "(a rede de raízes inteira se contrai)", "enrage": 1.3}]},
+	]
+	var out: Array = []
+	for d in L:
+		var full: Dictionary = boss.duplicate()
+		full.merge(d, true)
+		full["level"] = ACT4_BOSS_LEVELS[d["id"]]
+		full["unit_mods"] = ACT4_BOSS_MODS[d["id"]]
+		full["model"] = ACT4_BOSS_MODELS[d["id"]]
+		out.append(full)
+	out.append_array(_act4_boss_adds())
+	return out
+
+## Lacaios dos chefes do Ato IV (0 XP, sem saque, facção do enxame). Parados = velocidade 0, não golpeiam.
+static func _act4_boss_adds() -> Array:
+	var F := Balance.CREEP_SWARM_FACTION
+	var add := {"xp": 0, "loot_table": "", "gold_min": 0, "gold_max": 0, "faction": F, "aggro_range": 16.0, "leash_range": 40.0}
+	var still := {"move_speed": 0.0, "attack_range": 0.5, "attack_cooldown": 999.0, "atk": 1, "shape": "cone"}
+	var sw: Dictionary = Balance.SWARM_UNIT_MOD
+	var node_mods := {"hp": 2.0 * float(sw["hp"]), "atk": 0.0, "def": 0.5}
+	var heart_hp := act4_boss_hp("boss_choir_heart")
+	var ped := {"level": 55, "hp": roundf(heart_hp * Balance.ACT4_PEDESTAL_HP_PCT), "def": 44, "mdef": 40, "radius": 0.7, "scale": 1.0}
+	var L := [
+		# Ovo da Avó-Casulo (Eclosão): parado, não segura escudo; abre (clipe hatch) e choca em ACT4_HATCH_S s
+		{"id": "hive_egg", "name": "Ovo da Avó", "level": 53, "hp": roundf(act4_boss_hp("boss_cocoon_grandmother") * Balance.ACT4_HATCH_EGG_HP_PCT), "def": 20, "mdef": 20,
+		 "egg": true, "radius": 0.6, "scale": 1.0, "color": Color(0.86, 0.8, 0.6), "model": "mob_hive_egg", "skill_ids": ["mob_egg_hatch"] as Array[String]},
+		{"id": "hatched_carapace", "name": "Couraça Recém-Chocada", "level": 53, "stat_role": "bruto", "unit_mods": {"hp": 1.6 * float(sw["hp"]), "atk": float(sw["atk"])},
+		 "move_speed": 4.2, "attack_range": 2.4, "attack_cooldown": 1.6, "attack_startup": 0.45, "radius": 0.9, "scale": 1.3, "color": Color(0.66, 0.7, 0.5), "shape": "box",
+		 "model": "mob_carapace_b2", "skill_ids": ["mob_thorn_charge"] as Array[String]},
+		# nós de chefe (biomassa em volta; os de Câmara são nó-mãe), parados e sem golpe
+		{"id": "thresher_node", "name": "Nó da Debulhadora", "level": 51, "stat_role": "bruto", "unit_mods": node_mods, "move_speed": 0.0, "attack_range": 0.5, "attack_cooldown": 999.0,
+		 "creep_node": {"radius": Balance.ACT4_FIELD_NODE_CREEP_R, "mother": false}, "radius": 1.2, "scale": 1.2, "color": Color(0.85, 0.6, 0.45), "shape": "cone", "model": "mob_hive_node"},
+		{"id": "brood_node", "name": "Nó da Ninhada", "level": 52, "stat_role": "bruto", "unit_mods": node_mods, "move_speed": 0.0, "attack_range": 0.5, "attack_cooldown": 999.0,
+		 "creep_node": {"radius": Balance.ACT4_BROOD_NODE_CREEP_R, "mother": false}, "radius": 1.2, "scale": 1.2, "color": Color(0.85, 0.6, 0.45), "shape": "cone", "model": "mob_hive_node"},
+		{"id": "chamber_node", "name": "Nó de Câmara", "level": 55, "stat_role": "bruto", "unit_mods": node_mods, "move_speed": 0.0, "attack_range": 0.5, "attack_cooldown": 999.0,
+		 "creep_node": {"radius": Balance.ACT4_CHAMBER_NODE_CREEP_R, "mother": true}, "radius": 1.2, "scale": 1.3, "color": Color(0.9, 0.55, 0.4), "shape": "cone", "model": "mob_hive_node"},
+		# Sinapse da Mãe-Ninho (F2): Grande Sinapse sem escolta
+		{"id": "mother_synapse", "name": "Sinapse da Mãe", "level": 55, "stat_role": "elite", "aura": "synapse_great", "matk_mult": 1.0, "ranged": true, "kite": true,
+		 "move_speed": 4.6, "attack_range": 10.0, "attack_cooldown": 1.8, "attack_startup": 0.4, "radius": 0.7, "scale": 1.5, "color": Color(1.0, 0.6, 0.25), "shape": "capsule",
+		 "model": "mob_grand_synapse", "skill_ids": ["mob_link_pulse"] as Array[String]},
+		# Saltador de lacaio (Mãe-Ninho F1, Coro F2): o Saltador Duplo com 0 XP
+		{"id": "brood_leaper", "name": "Saltador Duplo", "level": 54, "stat_role": "comum", "unit_mods": {"hp": maxf(Balance.ACT3_MOD_FLOOR, 0.8 * float(sw["hp"])), "atk": 1.15 * float(sw["atk"])},
+		 "move_speed": 6.0, "attack_range": 1.8, "attack_cooldown": 1.3, "radius": 0.5, "scale": 1.1, "color": Color(0.8, 0.6, 0.3), "shape": "box",
+		 "model": "mob_leaper_b3", "skill_ids": ["mob_double_leap"] as Array[String]},
+		# Lobo-Sinapse do Coro: parado; segura 1/3 do escudo; canaliza o Uníssono; morto = bando ferino (aura synapse_great)
+		{"id": "choir_lobe", "name": "Lobo-Sinapse", "level": 55, "hp": roundf(act4_boss_hp("boss_choir") * Balance.ACT4_LOBE_HP_PCT), "def": 44, "mdef": 40,
+		 "aura": "synapse_great", "radius": 1.4, "scale": 1.0, "color": Color(0.98, 0.72, 0.4), "model": "mob_choir_lobe", "skill_ids": ["mob_lobe_hum"] as Array[String]},
+		# Pedestais-sinapse da raide (F2): Elo (lima) +ATK, Casca (verde-água) chefe leva menos, Fome (rosa) cura o chefe, Eco (azul) pulso em todos
+		ped.merged({"id": "pedestal_link", "name": "Pedestal do Elo", "aura": "pedestal_link", "color": Color(0.7, 0.9, 0.4), "model": "mob_synapse_pedestal_link"}),
+		ped.merged({"id": "pedestal_shell", "name": "Pedestal da Casca", "aura": "pedestal_shell", "color": Color(0.4, 0.8, 0.75), "model": "mob_synapse_pedestal_shell"}),
+		ped.merged({"id": "pedestal_hunger", "name": "Pedestal da Fome", "matk": roundf(heart_hp * Balance.ACT4_PEDESTAL_FOME_PCT * 2.0), "color": Color(0.9, 0.5, 0.55),
+			"model": "mob_synapse_pedestal_hunger", "skill_ids": ["mob_pedestal_feed"] as Array[String]}),     # cura a cada 2 s: matk = 2 × FOME_PCT da vida do Coração (check)
+		ped.merged({"id": "pedestal_echo", "name": "Pedestal do Eco", "matk": 420, "color": Color(0.55, 0.75, 0.95), "model": "mob_synapse_pedestal_echo",
+			"skill_ids": ["mob_pedestal_echo"] as Array[String]}),
+	]
+	var out: Array = []
+	for d in L:
+		var full: Dictionary = add.duplicate()
+		if not d.has("stat_role"):
+			full.merge(still)
+		full.merge(d, true)
+		out.append(full)
+	return out
+
+## Saque dos chefes do Ato IV: material da faixa garantido (o troféu de receita é do WP11, GDD §8.4).
+static func _act4_boss_loot() -> Array:
+	return [
+		_lt("lt_thresher", [{"item": "synapse_gland", "chance": 1.0, "min": 2, "max": 4}, {"item": "living_chitin", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 0.5}]),
+		_lt("lt_cocoon_grandmother", [{"item": "synapse_gland", "chance": 1.0, "min": 2, "max": 4}, {"item": "living_chitin", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 0.5}]),
+		_lt("lt_brood_queen", [{"item": "synapse_gland", "chance": 1.0, "min": 3, "max": 5}, {"item": "living_chitin", "chance": 1.0, "min": 4, "max": 6}, {"item": "elixir_might", "chance": 1.0}]),
+		_lt("lt_grand_valve", [{"item": "synapse_gland", "chance": 1.0, "min": 3, "max": 5}, {"item": "living_chitin", "chance": 1.0, "min": 4, "max": 6}, {"item": "elixir_might", "chance": 1.0}]),
+		_lt("lt_nest_mother", [{"item": "synapse_gland", "chance": 1.0, "min": 4, "max": 6}, {"item": "living_chitin", "chance": 1.0, "min": 5, "max": 8}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.5}]),
+		_lt("lt_choir", [{"item": "synapse_gland", "chance": 1.0, "min": 4, "max": 6}, {"item": "living_chitin", "chance": 1.0, "min": 6, "max": 9}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.5}]),
+		_lt("lt_choir_heart", [{"item": "synapse_gland", "chance": 1.0, "min": 5, "max": 8}, {"item": "living_chitin", "chance": 1.0, "min": 6, "max": 10}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 1.0}]),
+	]
+
+
 # ======== Chefes de Mundo (GDD design/gdd/momentos-do-mundo.md §3.1/§9-§10): um por faixa, luta aberta de 8-15 ========
 ## Feitos para a multidão (BOSS_CROWD_MULT já escala o dano até PARTY_MAX). Sem spawner: nascem com hora marcada pelo
 ## WorldBossSystem (aviso, bots da faixa, prêmio por participação). Teste: `--world_boss=<id>` (DevRunner) e a boss_probe.
@@ -1710,9 +1894,10 @@ const WORLD_BOSSES := {
 	"war_rhino": {"map": "field_steppe", "at": [38.0, -46.0], "band": [30, 40]},
 	"iron_wolf_king": {"map": "field_kharzun", "at": [83.0, 44.0], "band": [40, 45]},
 	"porcelain_stag": {"map": "field_parade", "at": [62.0, 68.0], "band": [45, 50]},
+	"boss_choir": {"map": "field_spore", "at": [77.0, 10.0], "band": [50, 55]},     # Ato IV (D15): Cratera da Queda (world_boss_hint do JSON); modelo mob_hungry_choir
 }
 ## Lacaios dos chefes de mundo (0 XP, sem saque).
-const WORLD_BOSS_ADDS := ["wb_boar_kin", "wb_crystal_deer", "wb_ruin_statue", "wb_platform_warrior", "wb_iron_wolf", "wb_porcelain_guest"]
+const WORLD_BOSS_ADDS := ["wb_boar_kin", "wb_crystal_deer", "wb_ruin_statue", "wb_platform_warrior", "wb_iron_wolf", "wb_porcelain_guest", "choir_lobe", "brood_leaper"]
 
 static func _world_bosses() -> Array:
 	return [

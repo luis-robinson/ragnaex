@@ -205,6 +205,13 @@ static func cast_info(sim: WorldSim, e: SimEntity) -> Dictionary:
 		var s: SkillDef = GameData.skills.get(str(c["skill"]))
 		return {"name": s.name if s else "Canal", "frac": BossSignatures.channel_progress(sim, e),
 			"left": float(c["until"]) - now, "mech": mech_of(s), "break": true}
+	if e.sig.has("lobes"):                               # Uníssono Faminto (Coro): os lobos canalizam; interrompa cada um
+		var lobes := BossSignatures.lobe_channels(sim, e)
+		if not lobes.is_empty():
+			var lc: Dictionary = lobes[0].sig["channel"]
+			var ls: SkillDef = GameData.skills.get(str((lc["cfg"] as Dictionary).get("boss_skill", "mob_choir_unison")))
+			return {"name": "%s (%d lobo%s)" % [ls.name if ls else "Uníssono", lobes.size(), "" if lobes.size() == 1 else "s"],
+				"frac": BossSignatures.channel_progress(sim, lobes[0]), "left": float(lc["until"]) - now, "mech": mech_of(ls), "break": true}
 	if e.sig.has("counter"):
 		var q: Dictionary = e.sig["counter"]
 		var span := maxf(0.01, float(q["at"]) - float(q["start"]))

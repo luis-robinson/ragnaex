@@ -251,6 +251,17 @@ func _hazard(h: Dictionary, now: float, m: Dictionary) -> void:
 					arrow.position.y = 0.18 * sin(now * 5.0)
 		return
 	match str(h.get("shape", "circle")):
+		"creep_all":                                  # Pulso do Coração (Ato IV): as casas de biomassa no raio acendem na cor de dano
+			_creep_warn(h, p, float(h["radius"]), "", t, m)
+		"half":                                       # Maré Viva (Ato IV): a metade que vai ligar, na cor de dano, enchendo do centro
+			var dmg := AccessSettings.Mech.DAMAGE
+			var r := float(h["radius"])
+			var arc: Array = HALF_ARC.get(str(h["half"]), [0.0, TAU])
+			_ring(p, 0.0, r, _k(Color(RED, 0.12), dmg), 0.066, float(arc[0]), float(arc[1]))
+			_ring(p, 0.0, r * t, _k(Color(RED, 0.22), dmg), 0.07, float(arc[0]), float(arc[1]))
+			_ring(p, r - 0.2, r, _rim, 0.074, float(arc[0]), float(arc[1]))
+			var a := Vector3(sin(float(arc[0])), 0, cos(float(arc[0])))     # o diâmetro (a costura) bem marcado
+			_strip(p - a * r, a, r * 2.0, 0.22, _rim, 0.075)
 		"line":                                       # Estouro da Matilha: poeira marrom com setas do galope; a próxima acesa
 			var dir: Vector3 = h["dir"]
 			var hot: bool = is_equal_approx(float(_next.get(int(h["owner"]), -1.0)), float(h["at"]))
@@ -291,6 +302,40 @@ func _hazard(h: Dictionary, now: float, m: Dictionary) -> void:
 				ew = 0.2
 			_ring(p, float(h["radius"]) - ew, float(h["radius"]), edge, 0.065)
 			_ring(p, float(h["inner"]), float(h["inner"]) + ew, edge, 0.065)
+
+## Arco (a0, a1) de cada metade da arena no desenho (_ring: direção = (sin t, 0, cos t); norte = -z, como CreepSystem.set_region).
+const HALF_ARC := {"N": [PI * 0.5, PI * 1.5], "S": [-PI * 0.5, PI * 0.5], "E": [0.0, PI], "W": [PI, TAU]}
+
+## Aviso de golpe do chão vivo (creep_all): cada casa com biomassa a `r` m de `p` (0 = todas) ganha um quadrado na cor de dano
+## que acende com o tempo `t` (as "veias" do plano da biomassa; o plano em si é do CreepView). `half` = só a metade.
+func _creep_warn(_h: Dictionary, p: Vector3, r: float, half: String, t: float, m: Dictionary) -> void:
+	var c: Dictionary = Sim.creep_grid(str(m["def"].id))
+	if c.is_empty():
+		return
+	var cell: float = c["cell"]
+	var w: int = c["w"]
+	var cover: PackedByteArray = c["cover"]
+	var force: PackedByteArray = c["force"]
+	var col := _k(Color(RED, 0.1 + 0.25 * t), AccessSettings.Mech.DAMAGE)
+	var x0 := 0
+	var x1 := w - 1
+	var z0 := 0
+	var z1 := int(c["h"]) - 1
+	if r > 0.0:
+		x0 = maxi(0, floori((p.x - r - float(c["ox"])) / cell))
+		x1 = mini(w - 1, floori((p.x + r - float(c["ox"])) / cell))
+		z0 = maxi(0, floori((p.z - r - float(c["oz"])) / cell))
+		z1 = mini(int(c["h"]) - 1, floori((p.z + r - float(c["oz"])) / cell))
+	var g := cell * 0.5 - 0.15
+	for iz in range(z0, z1 + 1):
+		for ix in range(x0, x1 + 1):
+			var i := iz * w + ix
+			if not (force[i] == CreepSystem.FORCE_ON or (force[i] == 0 and cover[i] > 0)):
+				continue
+			var q := Vector3(float(c["ox"]) + (ix + 0.5) * cell, 0.068, float(c["oz"]) + (iz + 0.5) * cell)
+			if r > 0.0 and Vector2(q.x - p.x, q.z - p.z).length() > r:
+				continue
+			_quad(q + Vector3(-g, 0, -g), q + Vector3(g, 0, -g), q + Vector3(g, 0, g), q + Vector3(-g, 0, g), col)
 
 ## Pedregulho do Troll Rei: o modelo prop_avalanche_stone (toon, MapBuilder.prop_model; raio 1,2 m no modelo), na escala da cobertura.
 func _stone(c: Dictionary) -> void:

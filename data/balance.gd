@@ -497,6 +497,9 @@ const MOB_AURAS := {
 	"synapse_great": {"id": "elo", "radius": 16.0, "elo": true, "ally": {"atk_pct": 20.0, "aspd_pct": 15.0, "speed_pct": 0.0},
 		"demoralize": {"id": "ferino", "atk_pct": -30.0, "speed_pct": 0.0, "dr_pct": -20.0, "duration": 5.0, "radius": 18.0, "feral": true}},
 	"choir": {"id": "elo", "radius": 40.0, "elo": true, "ally": {"atk_pct": 10.0, "aspd_pct": 0.0, "speed_pct": 0.0}},
+	# Pedestais-sinapse da raide (Coração do Coro F2, §4.1): Elo = o enxame da sala bate mais; Casca = o chefe leva menos dano
+	"pedestal_link": {"id": "elo", "radius": 40.0, "ally": {"atk_pct": ACT4_PEDESTAL_ELO_ATK, "aspd_pct": 0.0, "speed_pct": 0.0}},
+	"pedestal_shell": {"id": "coro_casca", "radius": 40.0, "ally": {"atk_pct": 0.0, "aspd_pct": 0.0, "speed_pct": 0.0, "dr_pct": ACT4_PEDESTAL_CASCA_DR}},
 }
 ## Sinapse (§7.2): troca de alvo do elo só se o alvo atual está mais que isto mais longe que o da sinapse; fuga do ferino.
 const SYNAPSE_RETARGET_M := 6.0
@@ -1141,7 +1144,7 @@ const BOSS_CROWD_EXTRA := {"spider_queen": 1.8, "elf_king": 1.3, "vessaline": 1.
 ## para 5: com 4 bate MAIS (4,9) que com 5 (3,25), o grupo de 4 sofre e não vence antes do berserk (90 s × 20, MonsterDef); o de 5
 ## fica folgado. Calibrado com boss_probe --boss=boss_durgash --lvl=45 (completo de 5 >= 90%, 5 sorteados 60-80%, completo de 4
 ## <= ~20%; tabela em DESIGN.md, Chefes). Até o trio vale o comum.
-const BOSS_CROWD_RAID := {"boss_durgash": [1.0, 1.0, 1.0, 2.0, 4.9, 3.25], "boss_sylvare_echo": [1.0, 1.0, 1.0, 2.0, 8.5, 4.55]}     # Eco (Ato III D9): 5 completo 8/10 em 95 s; com 4 bate mais (alvo <= 10%); trio = comum (GDD §4.2)
+const BOSS_CROWD_RAID := {"boss_durgash": [1.0, 1.0, 1.0, 2.0, 4.9, 3.25], "boss_sylvare_echo": [1.0, 1.0, 1.0, 2.0, 8.5, 4.55], "boss_choir_heart": [1.0, 1.0, 1.0, 2.0, 8.5, 4.55]}     # Eco (Ato III D9): 5 completo 8/10 em 95 s; com 4 bate mais (alvo <= 10%); trio = comum (GDD §4.2)
 ## Casulo de Seda (Rainha Aranha com 4+, MonsterDef.crowd_skills; efeito "cocoon", MobSystem.cocoon): a vítima fica presa até o casulo
 ## cair ou COCOON_TIME s; esgotado o tempo, o casulo aperta COCOON_BURST × a vida máxima. GDD design/gdd/spider-queen-4p.md.
 const COCOON_TIME := 7.0
@@ -2502,6 +2505,75 @@ const ACT3_BANQUET_ATK := 25.0
 const ACT3_BANQUET_BUFF_S := 12.0
 const ACT3_BANQUET_VULN := 15.0
 const ACT3_BANQUET_VULN_S := 6.0
+
+# ======== Ato IV — chefes do Enxame (design/gdd/ato4-enxame-50-55.md §4, §9.2; WP8). Números das assinaturas só aqui (K) ========
+## Arena de biomassa dos chefes que são nó (MonsterDef.creep_node): raio da biomassa em volta do ponto de nascer.
+const ACT4_THRESHER_CREEP_R := 8.0          # Debulhadora: nó-mãe; o miolo da arena vira biomassa, a borda fica limpa
+const ACT4_GRANNY_CREEP_R := 8.0            # Avó-Casulo: idem
+const ACT4_CHOIR_CREEP_R := 18.0            # Coro Faminto: a cratera inteira (arena 18 m)
+const ACT4_FIELD_NODE_CREEP_R := 10.0       # Nó da Debulhadora (F2): o pedaço da arena que limpa quando ele cai
+const ACT4_BROOD_NODE_CREEP_R := 14.0       # Nós de canto da Rainha (F2): o salão vira biomassa
+const ACT4_CHAMBER_NODE_CREEP_R := 22.0     # Nós de Câmara da Mãe-Ninho (F3, nó-mãe): enchem a sala em ~8-12 s
+## Debulhadora — Raiz Que Sobe (R-A circle + on_creep): só em quem pisa na biomassa
+const ACT4_ROOT_EVERY := 26.0
+const ACT4_ROOT_R := 3.0
+const ACT4_ROOT_WARN := 1.6
+const ACT4_ROOT_POWER := 2.0
+## Avó-Casulo — Eclosão: ovos parados (vida = HATCH_EGG_HP_PCT da vida dela); cada ovo vivo choca 1 Couraça em HATCH_S s
+const ACT4_HATCH_EVERY := 30.0
+const ACT4_HATCH_EGGS := 4
+const ACT4_HATCH_EGGS_F3 := 6
+const ACT4_HATCH_S := 10.0
+const ACT4_HATCH_EGG_HP_PCT := 0.02
+const ACT4_HATCH_RING := 5.0                # m do anel dos ovos em volta dela
+const ACT4_HATCH_CLIP_S := 0.45             # o ovo abre (clipe hatch, quadro ~13) este tanto antes de chocar
+## Rainha-Ninhada — Ovo Pesado (R-B soak): power total; com >= NEED dividindo quebra limpo, senão choca Roedores e bate inteiro
+const ACT4_EGG_EVERY := 24.0
+const ACT4_EGG_POWER := 2.0
+const ACT4_EGG_NEED := 3
+const ACT4_EGG_RADIUS := 3.0
+const ACT4_EGG_TIME := 4.0
+const ACT4_EGG_FAIL_ADDS := 3
+## Válvula-Mor — Maré Ácida (R-A invertido: 4 ilhas que trocam de lugar a cada maré) e Digerir (R-C)
+const ACT4_TIDE_EVERY := 30.0
+const ACT4_TIDE_EVERY_F3 := 20.0
+const ACT4_TIDE_DELAY := 3.0
+const ACT4_TIDE_POWER := 1.5
+const ACT4_DIGEST_EVERY := 32.0
+const ACT4_DIGEST_TIME := 4.0
+const ACT4_DIGEST_HEAL := 0.06
+const ACT4_DIGEST_VULN := 15.0
+const ACT4_DIGEST_VULN_S := 6.0
+const ACT4_DIGEST_ACID_S := 20.0            # s em que "o ácido sobe" depois de um Digerir completo
+const ACT4_DIGEST_LINGER_MULT := 2.0        # × no tempo que o ácido fica no chão nesse meio
+## Mãe-Ninho — Pulso do Coração (creep_all): toda casa com biomassa bate; puxão curto para o centro
+const ACT4_PULSE_EVERY := 24.0
+const ACT4_PULSE_EVERY_F4 := 16.0
+const ACT4_PULSE_WARN := 2.0
+const ACT4_PULSE_POWER := 2.4
+const ACT4_PULSE_DRAG := 2.0                # m arrastados para o centro
+## Coro Faminto — Uníssono Faminto: os lobos vivos canalizam juntos; cada canal que termina dá fúria ao enxame e um anel
+const ACT4_UNISON_EVERY := 30.0
+const ACT4_UNISON_EVERY_F3 := 22.0
+const ACT4_UNISON_TIME := 4.0
+const ACT4_UNISON_ATK := 20.0               # % de ATK por canal completo (acumula até UNISON_MAX)
+const ACT4_UNISON_MAX := 3
+const ACT4_UNISON_BUFF_S := 15.0
+const ACT4_UNISON_RING_R := 30.0
+const ACT4_UNISON_RING_POWER := 0.8
+const ACT4_LOBE_HP_PCT := 0.04              # vida de cada lobo × a do Coro
+## Coração do Coro (raide) — Maré Viva (meia arena liga, a outra limpa; creep_all na metade que ligou) e os pedestais
+const ACT4_LIVE_TIDE_EVERY := 22.0
+const ACT4_LIVE_TIDE_WARN := 2.0
+const ACT4_LIVE_TIDE_POWER := 2.0
+const ACT4_PEDESTAL_HP_PCT := 0.035
+const ACT4_PEDESTAL_FOME_PCT := 0.01        # Fome: cura do chefe por s (× vida dele; vira matk do pedestal, check)
+const ACT4_PEDESTAL_ECO_EVERY := 6.0
+const ACT4_PEDESTAL_ECO_POWER := 0.8
+const ACT4_PEDESTAL_CASCA_DR := 30.0        # Casca: % de dano cortado no chefe
+const ACT4_PEDESTAL_ELO_ATK := 20.0
+const ACT4_HEART_SOAK_POWER := 3.0          # marca dupla (F3): dividir
+const ACT4_HEART_SPREAD_POWER := 1.4        # ... espalhar
 ## Condessa — Olhar Que Julga (R-E): a cada GAZE_EVERY s sobem os Espelhos de Pé (cobertura de MIRROR_R m nos pontos do
 ## boss_hint) e GAZE_WARN s depois o raio bate GAZE_POWER em todos a até GAZE_RADIUS m sem espelho entre si e ela.
 ## Espelho que protegeu racha e fica MIRROR_CRACKED_S s no chão só como desenho.
@@ -2789,8 +2861,8 @@ const WORLD_BOSS_HP_MOD_MAX := 30.0      # teto do mod_unidade de vida dos chefe
 
 ## Prêmios de MVP (design/gdd/mvp-premios.md; MvpSystem). Faixa = índice pelo começo da faixa do chefe (MonstersCatalog.WORLD_BOSSES):
 ## 0 = 1-10, 1 = 10-20, 2 = 20-30, 3 = 30-40, 4 = 40-45 e 45-50.
-const MVP_BAND_STARTS := [1, 10, 20, 30, 40]
-const MVP_COINS := [2, 3, 3, 4, 5]                 # Insígnias de Caçada por luta (§4)
+const MVP_BAND_STARTS := [1, 10, 20, 30, 40, 50]
+const MVP_COINS := [2, 3, 3, 4, 5, 6]                 # Insígnias de Caçada por luta (§4)
 const MVP_SCROLL_CHANCE := 0.25                     # Pergaminho de Refino (15-35%)
 const MVP_SUPER_SCROLL_CHANCE := 0.08               # Pergaminho Superior (5-12%), só da faixa MVP_SUPER_MIN_BAND em diante
 const MVP_SUPER_MIN_BAND := 4
@@ -2808,6 +2880,7 @@ const MVP_CHEST := [
 	[{"items": {"star_ore": 3}, "gold": 0}, {"items": {"holy_silver": 3}, "gold": 0}, {"items": {"dawn_shard": 2}, "gold": 0}],
 	[{"items": {"star_ore": 4}, "gold": 0}, {"items": {"holy_silver": 4}, "gold": 0}, {"items": {"dawn_shard": 3}, "gold": 0}],
 	[{"items": {"dwarf_steel": 5}, "gold": 0}, {"items": {"kharzun_ember_core": 2}, "gold": 0}, {"items": {"star_ore": 4}, "gold": 600}],
+	[{"items": {"living_chitin": 8}, "gold": 0}, {"items": {"synapse_gland": 3}, "gold": 0}, {"items": {"living_chitin": 4}, "gold": 900}],     # Ato IV (Coro Faminto)
 ]
 ## Loja do Intendente das Caçadas (§3.6): preços em insígnias
 const MVP_SHOP_SCROLL := 12
@@ -2831,7 +2904,7 @@ const WORLD_BOSS_ROLL := Vector2(0.8, 0.4)     # §4: × (0,8 + 0,4 × rng)
 const WORLD_BOSS_WARN_S := 120.0               # aviso no chat de todos os mapas antes de nascer
 const WORLD_BOSS_LIFE := 15.0                  # min vivo sem morrer: some com fala de despedida
 const WORLD_BOSS_HOLD_S := 30.0                # outro chefe vivo / cerco ou investida no mapa: tenta de novo a cada isto
-const WORLD_BOSS_ACT_TOPS := [30, 45]
+const WORLD_BOSS_ACT_TOPS := [30, 45, 50]     # Ato IV (D15): 51+ = ato 4 (decisão do usuário 2026-12-01: com 55 os atos III e IV dividiriam o relógio)
 ## Participação (§4): ganha se dano+cura >= SHARE_MIN × vida do chefe / participantes (quem fez algum dano ou cura)
 const WORLD_BOSS_SHARE_MIN := 0.25             # 0,1-0,4: 0,25 = um quarto da parte justa
 const WORLD_BOSS_SHARE_RANGE := 40.0           # cura conta se o curado está a até isto do chefe

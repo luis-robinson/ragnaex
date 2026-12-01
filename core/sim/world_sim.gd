@@ -1443,6 +1443,15 @@ func _apply_skill_body(e: SimEntity, s: SkillDef, m: Dictionary) -> void:
 	if effects.has("boss_channel"):
 		BossSignatures.channel_start(self, e, s, effects)
 		return
+	if effects.has("lay_eggs"):                    # Eclosão (Avó-Casulo): ovos que chocam se ninguém os quebrar
+		BossSignatures.lay_eggs(self, e, s, effects["lay_eggs"])
+		return
+	if effects.has("lobe_channel"):                # Uníssono Faminto (Coro): os lobos canalizam juntos
+		BossSignatures.lobe_channel_start(self, e, s, effects["lobe_channel"])
+		return
+	if effects.has("tide_half"):                   # Maré Viva (Coração do Coro): meia arena liga, a outra limpa
+		BossSignatures.place_tide_half(self, e, s, power, effects["tide_half"])
+		return
 	if effects.has("avalanche"):
 		BossSignatures.avalanche(self, e, s, power, effects)
 		return

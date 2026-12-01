@@ -22,6 +22,8 @@ const MIRROR_CRACK_FX := "boss_mirror_crack"
 ## Rascunho do laço de update_hazards (não é estado: esvaziado no fim de cada laço). Reaproveitado para não alocar
 ## um Array por tique (revisão m5); um tique roda por vez, então não há reentrada.
 static var _hz_scan: Array = []
+## Rascunho dos ovos do chefe (Eclosão), reusado.
+static var _egg_scan: Array = []
 
 # ---------------------------------------------------------------------------
 # Comum
@@ -70,6 +72,14 @@ static func inside(h: Dictionary, p: Vector3, pad: float = 0.0) -> bool:
 			return l + pad >= float(h["inner"]) and l - pad <= float(h["radius"])
 		"creep_all":
 			return false                             # não é forma no chão: quem decide é a biomassa (_hits)
+		"half":                                      # meio disco (N = -z, como CreepSystem.set_region)
+			if d.length() > float(h["radius"]) + pad:
+				return false
+			match str(h["half"]):
+				"N": return d.y <= pad
+				"S": return d.y >= -pad
+				"E": return d.x >= -pad
+				_: return d.x <= pad
 		_:
 			return d.length() <= float(h["radius"]) + pad
 
@@ -89,6 +99,8 @@ static func escape(h: Dictionary, p: Vector3, pad: float) -> Vector2:
 			if l < 0.05:
 				return Vector2.RIGHT
 			return -d.normalized() if l - float(h["inner"]) < float(h["radius"]) - l and float(h["inner"]) > 0.5 else d.normalized()
+		"half":                                      # atravessa o diâmetro para a metade que vai limpar
+			return {"N": Vector2(0, 1), "S": Vector2(0, -1), "E": Vector2(-1, 0)}.get(str(h["half"]), Vector2(1, 0))
 		_:
 			return d.normalized() if d.length() > 0.05 else Vector2.RIGHT
 
@@ -263,7 +275,12 @@ static func place_islands(sim: WorldSim, e: SimEntity, s: SkillDef, power: float
 	var spots: Array = []
 	for off in d.get("at", []):                       # ilhas FIXAS da arena (offsets da casa do chefe: Palco Seguro, Eco)
 		spots.append(_ground(e.home_position + Vector3(float(off[0]), 0, float(off[1]))))
-	for q in d.get("spots", []):                      # ... ou pontos [x, z] do mapa (boss_hint.islands do JSON; o spawner sorteia a casa num raio)
+	var pick: Array = d.get("spots", [])
+	if d.has("spots_alt"):                             # Maré Ácida (Válvula-Mor): as ilhas trocam de lugar a cada maré
+		if int(e.sig.get("tide", 0)) % 2 == 1:
+			pick = d["spots_alt"]
+		e.sig["tide"] = int(e.sig.get("tide", 0)) + 1
+	for q in pick:                                     # ... ou pontos [x, z] do mapa (boss_hint.islands do JSON; o spawner sorteia a casa num raio)
 		spots.append(Vector3(float(q[0]), 0, float(q[1])))
 	if not spots.is_empty():
 		n = spots.size()
@@ -359,6 +376,9 @@ static func place_marks(sim: WorldSim, e: SimEntity, s: SkillDef, power: float, 
 		if float(d.get("linger", 0.0)) > 0.0:
 			h["linger"] = float(d["linger"])
 			h["tick_power"] = float(d.get("tick_power", 0.2))
+		if int(d.get("need", 0)) > 0:                 # Ovo Pesado: com >= need dividindo quebra limpo; senão choca e bate inteiro
+			h["need"] = int(d["need"])
+			h["fail_summon"] = d.get("fail_summon", {})
 		if float(d.get("touch", 0.0)) > 0.0:
 			h["touch"] = float(d["touch"])
 			h["touch_mult"] = float(d.get("touch_mult", 2.0))
@@ -408,6 +428,8 @@ static func update_hazards(sim: WorldSim, m: Dictionary) -> void:
 			SiegeSystem.land(sim, m, owner, h)
 			hz.erase(h)
 			continue
+		if h.get("tide", false):
+			_tide_flip(sim, m, owner, h)             # Maré Viva: a metade liga antes do golpe (on_creep: só pega quem ficou nela)
 		_land(sim, m, owner, h)
 		if h.has("dash_to"):
 			_cortege_dash(sim, m, owner, h)
@@ -449,8 +471,13 @@ static func place_creep_all(sim: WorldSim, e: SimEntity, s: SkillDef, power: flo
 	var delay := float(bd.get("warn", bd.get("delay", Balance.BOSS_HAZARD_DELAY)))
 	var r := float(bd.get("radius", 0.0))
 	var p := _ground(e.position)
-	add_hazard(m, {"owner": e.id, "pos": p, "radius": r, "at": sim.time + delay, "power": power, "kind": s.kind, "effects": fx,
+	var h := add_hazard(m, {"owner": e.id, "pos": p, "radius": r, "at": sim.time + delay, "power": power, "kind": s.kind, "effects": fx,
 		"skill": s.id, "shape": "creep_all"}, sim.time)
+	if float(bd.get("drag", 0.0)) > 0.0:
+		h["drag"] = float(bd["drag"])
+	if bd.has("say"):
+		MobSystem.boss_say(sim, e, str(bd["say"]))
+	stat(sim, "creep_pulses")
 	Events.post(&"hazard_placed", e.map_id, p, r, delay, s.id)
 
 static func _land(sim: WorldSim, m: Dictionary, owner: SimEntity, h: Dictionary) -> void:
@@ -467,7 +494,20 @@ static func _land(sim: WorldSim, m: Dictionary, owner: SimEntity, h: Dictionary)
 		_touch(sim, m, h)
 		if h.get("doubled", false):
 			power *= float(h.get("touch_mult", 2.0))
-	if str(h.get("mode", "")) == "soak":
+	if str(h.get("mode", "")) == "soak" and int(h.get("need", 0)) > 0:
+		var n := hit.filter(func(o): return o.is_character()).size()
+		stat(sim, "soak_n", n)
+		if n >= int(h["need"]):
+			power /= float(n)
+			stat(sim, "egg_clean")
+		else:
+			stat(sim, "egg_fail")                    # chocou: Roedores no lugar, e o golpe cai inteiro em quem ficou
+			var fs: Dictionary = (h.get("fail_summon", {}) as Dictionary).duplicate()
+			if not fs.is_empty():
+				fs["abs"] = true
+				fs["at"] = [[pos.x, pos.z]]
+				MobSystem.spawn_adds(sim, owner, fs)
+	elif str(h.get("mode", "")) == "soak":
 		var n := hit.filter(func(o): return o.is_character()).size()
 		power /= float(maxi(Balance.BOSS_SOAK_MIN, n))         # F-S1: dividido por quem está dentro
 		stat(sim, "soak_n", n)
@@ -484,6 +524,12 @@ static func _land(sim: WorldSim, m: Dictionary, owner: SimEntity, h: Dictionary)
 			stat(sim, "ring_hits")
 		if h.get("press", false) and o.is_character():
 			stat(sim, "press_hits")
+		if o.is_character() and (str(h.get("shape", "")) == "creep_all" or h.get("on_creep", false)):
+			stat(sim, "creep_hits")                  # sonda: golpes de chão vivo (Raiz, Pulso, Maré Viva) em personagem
+		if float(h.get("drag", 0.0)) > 0.0 and o.is_alive() and not o.is_perched():
+			var to := _ground(pos - o.position)          # Pulso do Coração: arrasta para o centro
+			if to.length() > 0.5:
+				sim._charge(o, to.normalized() * minf(float(h["drag"]), to.length() - 0.5), m)
 	Events.post(&"skill_effect", h["skill"], pos, pos, float(h["radius"]) if str(h.get("shape", "circle")) != "line" else float(h["width"]))
 
 ## Cânone (Ressoa, R-B `touch`): na queda da 1ª marca da leva, cada marca cujo centro está a <= `touch` m de outra da
@@ -720,7 +766,8 @@ static func _channel_done(sim: WorldSim, e: SimEntity, d: Dictionary) -> void:
 			if o.position.distance_squared_to(e.position) > r2:
 				continue
 			var dur := float(bd.get("duration", Balance.BOSS_SIG_DEFAULTS["channel_done"]["duration"]))
-			o.put_buff({"id": str(bd.get("id", FRENZY_BUFF)), "remaining": dur, "duration": dur, "atk_pct": float(bd.get("atk_pct", Balance.BOSS_SIG_DEFAULTS["channel_done"]["atk_pct"])), "mob_stat": true})
+			o.put_buff({"id": str(bd.get("id", FRENZY_BUFF)), "remaining": dur, "duration": dur, "atk_pct": float(bd.get("atk_pct", Balance.BOSS_SIG_DEFAULTS["channel_done"]["atk_pct"])), "mob_stat": true,
+				"linger_mult": float(bd.get("linger_mult", 0.0))})
 			o.recompute_stats()
 			o.hp = minf(o.stats.max_hp, o.hp + o.stats.max_hp * float(od.get("heal_pct", Balance.BOSS_SIG_DEFAULTS["channel_done"]["heal_pct"])))
 			Events.post(&"buff_applied", o.id, str(bd.get("id", FRENZY_BUFF)), dur)
@@ -973,6 +1020,10 @@ static func update(sim: WorldSim, e: SimEntity, dt: float) -> void:
 	if e.aggro_target >= 0 and not e.sig.has("open"):
 		e.sig["open"] = true
 		arm(e, [], Balance.BOSS_SIG_OPEN_DELAY)
+	if e.sig.has("eggs"):
+		_update_eggs(sim, e)
+	if e.sig.has("lobes"):
+		_update_lobes(sim, e)
 	if not (e.sig.has("channel") or e.sig.has("seq") or e.sig.has("wall") or e.sig.has("counter") or e.sig.has("twins") or e.sig.has("decoys")) and e.buff_stacks(TEMPER_BUFF) <= 0:
 		return
 	if e.sig.has("twins") and (sim.time >= float(e.sig["twins"]["at"]) or e.stealth_left <= 0.0):
@@ -997,6 +1048,193 @@ static func update(sim: WorldSim, e: SimEntity, dt: float) -> void:
 			else:
 				e.put_buff({"id": TEMPER_BUFF, "remaining": 1.0e9, "stacks": n})
 			MobSystem._apply_fury(e)
+
+# ---------------------------------------------------------------------------
+# Ato IV (GDD ato4-enxame-50-55 §4.1, WP8): Eclosão, Uníssono Faminto, Maré Viva
+# ---------------------------------------------------------------------------
+
+## Eclosão (Avó-Casulo): `count` ovos (MonsterDef.egg: parados, não seguram o escudo) num anel de `ring` m em volta dela.
+## Cada ovo inteiro abre (skill `open`, clipe hatch) ACT4_HATCH_CLIP_S s antes e choca `into` em `hatch_s` s (update).
+static func lay_eggs(sim: WorldSim, e: SimEntity, s: SkillDef, d: Dictionary) -> void:
+	var mdef: MonsterDef = GameData.monsters.get(str(d.get("id", "")))
+	if mdef == null or not sim.maps.has(e.map_id):
+		return
+	var m: Dictionary = sim.maps[e.map_id]
+	var n := int(d.get("count", Balance.ACT4_HATCH_EGGS))
+	var r := float(d.get("ring", Balance.ACT4_HATCH_RING))
+	var a0 := sim.rng.randf() * TAU
+	for i in range(n):
+		var a := a0 + TAU * float(i) / float(n)
+		var p := _ground(e.position + Vector3(cos(a), 0, sin(a)) * r)
+		if not MapGeometry.is_walkable(sim, p, m["def"], mdef.radius):
+			p = MapGeometry.random_walkable(sim, m["def"], e.position, r)
+		var egg := sim.spawn_monster(mdef, e.map_id, p)
+		egg.boss_id = e.id
+		egg.adds_epoch = e.adds_epoch
+		egg.sig["hatch_at"] = sim.time + float(d.get("hatch_s", Balance.ACT4_HATCH_S))
+		egg.sig["into"] = str(d.get("into", ""))
+		egg.sig["open"] = str(d.get("open", ""))
+	e.sig["eggs"] = true
+	if d.has("say"):
+		MobSystem.boss_say(sim, e, str(d["say"]))
+	Events.post(&"skill_effect", s.id, e.position, e.position, r)
+	stat(sim, "eggs_laid", n)
+
+## Ovos do chefe: abrem e chocam na hora marcada (os quebrados antes não chocam: o verbo é trocar de alvo).
+static func _update_eggs(sim: WorldSim, e: SimEntity) -> void:
+	if not sim.maps.has(e.map_id):
+		e.sig.erase("eggs")
+		return
+	_egg_scan.clear()
+	for o: SimEntity in sim.maps[e.map_id]["entities"]:
+		if o.boss_id == e.id and o.is_alive() and o.sig.has("hatch_at"):
+			_egg_scan.append(o)
+	if _egg_scan.is_empty():
+		e.sig.erase("eggs")
+		return
+	var born := 0
+	for o: SimEntity in _egg_scan:
+		var at := float(o.sig["hatch_at"])
+		if sim.time >= at - Balance.ACT4_HATCH_CLIP_S and not o.sig.has("opening"):
+			o.sig["opening"] = true
+			var hs: SkillDef = GameData.skills.get(str(o.sig.get("open", "")))
+			var slot := o.skills.find(hs)
+			if hs != null and slot >= 0 and o.can_act():
+				sim._start_skill(o, hs, slot, o.position)     # o ovo abre (clipe hatch): a apresentação lê a skill
+		if sim.time < at:
+			continue
+		var into: MonsterDef = GameData.monsters.get(str(o.sig["into"]))
+		var pos := o.position
+		sim.despawn(o)
+		if into == null:
+			continue
+		var w := sim.spawn_monster(into, e.map_id, pos)
+		w.boss_id = e.id
+		w.adds_epoch = e.adds_epoch
+		w.aggro_target = e.aggro_target
+		w.aggro_timer = Balance.AGGRO_LOSE_TIME
+		born += 1
+	_egg_scan.clear()
+	if born > 0:
+		stat(sim, "eggs_hatched", born)
+		Events.post(&"boss_hatch", e.id, born)
+		if sim.player and sim.player.map_id == e.map_id:
+			Events.post(&"notification", "%d ovo%s chocou!" % [born, "" if born == 1 else "s"])
+
+## Uníssono Faminto (Coro): todo lacaio vivo `id` (Lobo-Sinapse) abre um canal (R-C) de `time` s ao mesmo tempo (skill `skill` do
+## lobo, clipe cast_channel). Cada canal quebra sozinho (BOSS_CHANNEL_BREAK_PCT da vida DO LOBO ou controle); cada um que
+## termina dá +`atk_pct` de ATK ao enxame a `ring` m (acumula até `max`) e um anel de dano em todos a `ring` m (_lobe_done).
+static func lobe_channel_start(sim: WorldSim, e: SimEntity, s: SkillDef, d: Dictionary) -> void:
+	if not sim.maps.has(e.map_id):
+		return
+	var hum: SkillDef = GameData.skills.get(str(d.get("skill", "")))
+	var t := float(d.get("time", Balance.ACT4_UNISON_TIME))
+	var n := 0
+	for o: SimEntity in sim.maps[e.map_id]["entities"]:
+		if o.boss_id != e.id or not o.is_alive() or o.monster_def.id != str(d.get("id", "")) or o.sig.has("channel"):
+			continue
+		var slot := o.skills.find(hum)
+		var t0 := hum.startup if hum else 0.0
+		o.sig["channel"] = {"skill": hum.id if hum else "", "until": sim.time + t0 + t, "start": sim.time, "dmg": 0.0,
+			"need": o.stats.max_hp * Balance.BOSS_CHANNEL_BREAK_PCT, "cfg": d, "lobe_of": e.id}
+		o.put_buff({"id": CHANNEL_BUFF, "remaining": t0 + t + 0.2})
+		Events.post(&"buff_applied", o.id, CHANNEL_BUFF, t0 + t)
+		if hum != null and slot >= 0 and o.state != SimEntity.State.STUNNED:
+			sim._start_skill(o, hum, slot, o.position)
+		n += 1
+	if n == 0:
+		return
+	e.sig["lobes"] = true
+	if d.has("say"):
+		MobSystem.boss_say(sim, e, str(d["say"]))
+	if d.has("warn") and sim.player and sim.player.map_id == e.map_id:
+		Events.post(&"notification", str(d["warn"]))
+	stat(sim, "unisons")
+	stat(sim, "lobe_channels", n)
+
+## Lobos canalizando agora (barra do chefe e bots leem). [] = nenhum.
+static func lobe_channels(sim: WorldSim, e: SimEntity) -> Array:
+	var out: Array = []
+	if not e.sig.has("lobes") or not sim.maps.has(e.map_id):
+		return out
+	for o: SimEntity in sim.maps[e.map_id]["entities"]:
+		if o.boss_id == e.id and o.is_alive() and o.sig.has("channel") and int(o.sig["channel"].get("lobe_of", -1)) == e.id:
+			out.append(o)
+	return out
+
+static func _update_lobes(sim: WorldSim, e: SimEntity) -> void:
+	var lobes := lobe_channels(sim, e)
+	if lobes.is_empty():
+		e.sig.erase("lobes")
+		return
+	for o: SimEntity in lobes:
+		var c: Dictionary = o.sig["channel"]
+		var hum := str(c["skill"])
+		var casting: bool = hum == "" or (o.current_skill != null and o.current_skill.id == hum and o.state == SimEntity.State.CASTING)
+		if float(c["dmg"]) >= float(c["need"]) or (not casting and sim.time < float(c["until"]) - 0.001) or o.state == SimEntity.State.STUNNED:
+			o.sig.erase("channel")
+			o.drop_buff(CHANNEL_BUFF)
+			o.current_skill = null
+			o.skill_phase = ""
+			o.set_state(SimEntity.State.STUNNED, Balance.BOSS_CHANNEL_STAGGER)
+			Events.post(&"skill_effect", CHANNEL_BREAK_FX, o.position, o.position, float((c["cfg"] as Dictionary).get("break_radius", Balance.BOSS_CHANNEL_BREAK_RADIUS)))
+			stat(sim, "lobe_breaks")
+		elif sim.time >= float(c["until"]) - 0.001:
+			o.sig.erase("channel")
+			o.drop_buff(CHANNEL_BUFF)
+			_lobe_done(sim, e, o, c["cfg"])
+
+## Canal de lobo terminou: fúria do enxame na cratera (acumula) + anel de dano em todos a `ring` m do Coro.
+static func _lobe_done(sim: WorldSim, boss: SimEntity, lobe: SimEntity, d: Dictionary) -> void:
+	var m: Dictionary = sim.maps[boss.map_id]
+	var ring := float(d.get("ring", Balance.ACT4_UNISON_RING_R))
+	var r2 := ring * ring
+	var bid := str(d.get("buff_id", "unison_fury"))
+	var dur := float(d.get("buff_s", Balance.ACT4_UNISON_BUFF_S))
+	for o: SimEntity in m["entities"]:
+		if not o.is_alive() or o.position.distance_squared_to(boss.position) > r2:
+			continue
+		if o.kind == SimEntity.Kind.MONSTER:
+			if o.monster_def.faction != boss.monster_def.faction:
+				continue
+			var k := mini(int(d.get("max", Balance.ACT4_UNISON_MAX)), o.buff_stacks(bid) + 1)
+			o.put_buff({"id": bid, "remaining": dur, "duration": dur, "stacks": k, "atk_pct": float(d.get("atk_pct", Balance.ACT4_UNISON_ATK)) * k, "mob_stat": true})
+			o.recompute_stats()
+			Events.post(&"buff_applied", o.id, bid, dur)
+		elif boss.is_hostile_to(o) and not o.is_perched():
+			_hit(sim, boss, o, float(d.get("power", Balance.ACT4_UNISON_RING_POWER)), SkillDef.Kind.MAGICAL, {}, boss.position)
+			if o.is_character():
+				stat(sim, "unison_hits")
+	Events.post(&"skill_effect", str(d.get("vfx", "mob_choir_unison")), lobe.position, boss.position, ring)
+	stat(sim, "lobe_done")
+
+## Maré Viva (Coração do Coro): a próxima metade da arena (ordem `halves`) é avisada por `warn` s (hazard "half": a apresentação
+## pinta a metade que vai ligar na cor de dano); na queda a metade liga (CreepSystem.set_region, força 1), a oposta limpa
+## (força 2) e quem está na metade que ligou leva o golpe (`on_creep`: só casa com biomassa, a máscara vale).
+static func place_tide_half(sim: WorldSim, e: SimEntity, s: SkillDef, power: float, d: Dictionary) -> void:
+	var m: Dictionary = sim.maps[e.map_id]
+	var halves: Array = d.get("halves", ["N", "S", "E", "W"])
+	var k := int(e.sig.get("tide_k", 0))
+	e.sig["tide_k"] = k + 1
+	var half := str(halves[k % halves.size()])
+	var c := _ground(e.home_position)
+	var warn := float(d.get("warn", Balance.ACT4_LIVE_TIDE_WARN))
+	add_hazard(m, {"owner": e.id, "pos": c, "radius": float(d.get("radius", 20.0)), "half": half, "shape": "half", "at": sim.time + warn,
+		"power": power, "kind": s.kind, "effects": {}, "skill": s.id, "on_creep": true, "tide": true}, sim.time)
+	if d.has("say"):
+		MobSystem.boss_say(sim, e, str(d["say"]))
+	stat(sim, "live_tides")
+
+## Lado oposto de uma metade.
+static func opposite(half: String) -> String:
+	return {"N": "S", "S": "N", "E": "W", "W": "E"}.get(half, "")
+
+## A Maré Viva caiu: liga a metade, limpa a oposta (antes do golpe, que só pega quem está na biomassa).
+static func _tide_flip(sim: WorldSim, m: Dictionary, owner: SimEntity, h: Dictionary) -> void:
+	var c: Vector3 = h["pos"]
+	var r := float(h["radius"])
+	CreepSystem.set_region(sim, str(m["def"].id), c, r, opposite(str(h["half"])), CreepSystem.FORCE_OFF, owner.id)
+	CreepSystem.set_region(sim, str(m["def"].id), c, r, str(h["half"]), CreepSystem.FORCE_ON, owner.id)
 
 ## reset_boss: marcas, canal, sequência, Muralha, Têmpera, pedregulhos e cópias somem (AC-S4).
 static func reset(sim: WorldSim, e: SimEntity) -> void:

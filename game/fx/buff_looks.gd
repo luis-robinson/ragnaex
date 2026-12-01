@@ -89,6 +89,8 @@ const LOOKS := {
 	# Ato III (Lumeria, WP12): motivos da Festa (fitas, confete, névoa rosa, cacos de porcelana); cor/partículas em LUMERIA
 	"festim": ["power", "blood"], "festim_dismay": ["dark", "shadow"], "sede": ["speed", "blood"], "unison": ["power", "lunar"],
 	"banquet": ["power", "blood"], "banquet_vuln": ["dark", "blood"], "sweet_smoke": ["smoke", "poison"],
+	# Ato IV, chefes (WP8; visual provisório até o WP12): fúria do Uníssono, casca do pedestal, ácido que sobe, digestão quebrada
+	"unison_fury": ["power", "blood"], "coro_casca": ["armor", "nature"], "acid_rise": ["power", "poison"], "digest_vuln": ["dark", "poison"],
 }
 ## Ato III (Lumeria): id -> [partículas (BuffAura.PRESETS, com cor própria), cor da borda, destaque]. Sem casca de chama:
 ## a festa não pega fogo. Paleta da Festa (§4.4): rosa, ouro, vinho, lilás, porcelana; nada saturado no chão.
@@ -104,7 +106,7 @@ const LUMERIA := {
 ## Poções de Caça (design/gdd/pocoes-de-caca.md): id -> [cor, destaque] das motas (Saber azul-lunar, Fortuna dourada).
 const HUNT := {"hunt_xp": [Color(0.55, 0.7, 1.0), Color(0.85, 0.92, 1.0)], "hunt_drop": [Color(1.0, 0.82, 0.3), Color(1.0, 0.95, 0.65)]}
 ## Debuffs (SimEntity.debuffs) que também aparecem no boneco pela BuffAura (o resto dos debuffs é do CcLook/estado).
-const DEBUFF_LOOKS := {"banquet_vuln": true, "sweet_smoke": true}
+const DEBUFF_LOOKS := {"banquet_vuln": true, "sweet_smoke": true, "digest_vuln": true}
 const FAMILIES := ["armor", "shield", "power", "holy", "speed", "smoke", "poison", "dark", "aura", "wings", "form"]
 
 ## Controle no corpo (debuff `kind` -> [forma, cor]); não são buffs (sem fonte em sources()), por isso fora de LOOKS.
@@ -182,6 +184,10 @@ const SYSTEM_BUFFS := {
 	"banquet": "BossSignatures._channel_done (Banquete do Varo: on_done.buff)",
 	"banquet_vuln": "BossSignatures._channel_break (Banquete quebrado: on_break.vuln_id, debuff)",
 	"sweet_smoke": "WorldSim._apply_effects (lento do Fumo Doce com id: debuff)",
+	"unison_fury": "BossSignatures._lobe_done (Uníssono Faminto do Coro: canal de lobo completo, acumula)",
+	"coro_casca": "AuraSystem.mob_aura (aura pedestal_shell do Pedestal da Casca, raide do Coração do Coro)",
+	"acid_rise": "BossSignatures._channel_done (Digerir da Válvula-Mor: on_done.buff, ácido fica mais tempo)",
+	"digest_vuln": "BossSignatures._channel_break (Digerir quebrado: on_break.vuln_id, debuff)",
 }
 
 ## Padrão na pele (uniform buff_style do toon) por tema.

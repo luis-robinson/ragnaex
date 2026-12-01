@@ -436,6 +436,14 @@ func _draw_moments(d: Node2D, origin: Vector2, p: SimEntity) -> void:
 		d.draw_arc(r, 5.0, 0.0, TAU, 20, Color(0.15, 0.05, 0.02), 1.2, true)
 		if big:
 			_moment_label(d, r, str(wb["name"]), col)
+	# seta laranja (BossArrow.target): no mapa dele aponta o chefe; noutro mapa, o portal do caminho
+	var bt := BossArrow.target(wb, p)
+	if not bt.is_empty():
+		var bp: Vector3 = bt["pos"]
+		var bc: Color = BossArrow.C_ACTIVE if bool(bt["active"]) else BossArrow.C_WARNED
+		_edge_arrow(d, (Vector2(bp.x, bp.z) - origin) * zoom, bc, bool(bt["via_portal"]), 1.35)
+		if big and bool(bt["via_portal"]):
+			_moment_label(d, ((Vector2(bp.x, bp.z) - origin) * zoom).limit_length(side * 0.5 - 30.0), str(bt["label"]), bc)
 	var ch: Dictionary = Sim.chain_status(p.map_id)
 	if ch.is_empty() or str(ch["phase"]) != "mark" or not (ch["pos"] is Vector3) or ch["pos"] == Vector3.INF:
 		return
@@ -467,7 +475,10 @@ func _draw_guide(d: Node2D, origin: Vector2) -> void:
 	if _guide.is_empty():
 		return
 	var gp: Vector3 = _guide["pos"]
-	var rel := (Vector2(gp.x, gp.z) - origin) * zoom
+	_edge_arrow(d, (Vector2(gp.x, gp.z) - origin) * zoom, C_GUIDE, true)
+
+## Seta presa na borda apontando o rumo (longe) ou sobre o ponto, ponta para baixo (perto; `ring` = anel no ponto).
+func _edge_arrow(d: Node2D, rel: Vector2, col: Color, ring: bool, scale_k: float = 1.0) -> void:
 	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006)
 	var edge := side * 0.5 - 14.0
 	var dir: Vector2
@@ -476,15 +487,17 @@ func _draw_guide(d: Node2D, origin: Vector2) -> void:
 		dir = rel.normalized()
 		at = dir * (edge - 2.0 * pulse)
 	else:
-		d.draw_arc(rel, 5.0 + 2.0 * pulse, 0.0, TAU, 24, Color(C_GUIDE, 0.85), 2.0, true)
+		if ring:
+			d.draw_arc(rel, 5.0 + 2.0 * pulse, 0.0, TAU, 24, Color(col, 0.85), 2.0, true)
 		dir = Vector2(0, 1).rotated(-_holder.rotation)      # ponta para baixo na tela
-		at = rel - dir * (9.0 + 2.0 * pulse)
-	var side := Vector2(-dir.y, dir.x)
-	var tip := at + dir * 7.0
-	var pts := PackedVector2Array([tip, at - dir * 5.0 + side * 6.0, at - dir * 2.0, at - dir * 5.0 - side * 6.0])
-	d.draw_colored_polygon(pts, C_GUIDE)
+		at = rel - dir * (9.0 + 2.0 * pulse) * scale_k
+	var sd := Vector2(-dir.y, dir.x) * scale_k
+	var fw := dir * scale_k
+	var tip := at + fw * 7.0
+	var pts := PackedVector2Array([tip, at - fw * 5.0 + sd * 6.0, at - fw * 2.0, at - fw * 5.0 - sd * 6.0])
+	d.draw_colored_polygon(pts, col)
 	pts.append(tip)
-	d.draw_polyline(pts, Color(0.25, 0.15, 0.0), 1.4, true)
+	d.draw_polyline(pts, Color(0.25, 0.1, 0.0), 1.4, true)
 
 ## Lugares do mapa: um ponto com a cor do tipo (dungeon em destaque).
 ## Símbolo sempre de pé: desfaz a rotação do mapa só para este desenho.

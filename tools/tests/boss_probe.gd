@@ -95,7 +95,10 @@ const BOSSES := {"bandit_chief": "field_forest", "crab_king": "field_crab_beach"
 	"fallen_bearer": "field_oaths",
 	# Chefes de Mundo (momentos-do-mundo §10; luta aberta: --party=8, lugar provisório em MonstersCatalog.WORLD_BOSSES)
 	"ancestral_boar": "city_aldara", "ancient_elk": "field_forest", "ruins_basilisk": "field_ruins",
-	"war_rhino": "field_steppe", "iron_wolf_king": "field_kharzun", "porcelain_stag": "field_parade"}
+	"war_rhino": "field_steppe", "iron_wolf_king": "field_kharzun", "porcelain_stag": "field_parade", "boss_choir": "field_spore",
+	# Ato IV (WP8): chefes de campo (trio), masmorras e chefe principal (grupo de 4), raide (5)
+	"boss_thresher": "field_living", "boss_cocoon_grandmother": "field_spore", "boss_brood_queen": "dg_brood", "boss_grand_valve": "dg_digest",
+	"boss_nest_mother": "hive_core", "boss_choir_heart": "hive_heart"}
 ## Chefe sem spawner no mapa da sonda luta no lugar deste (arena provisória). Vazio: todos têm a sala deles.
 const ARENA_AT := {}
 ## field = chefe de campo (dá para solar); elite = monstro forte de missão (sem fases); group = conteúdo de grupo.

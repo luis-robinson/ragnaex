@@ -520,6 +520,7 @@ func _build_notifications() -> void:
 	root.add_child(lock_tag)
 	boss_bar = BossBar.new()
 	root.add_child(boss_bar)
+	root.add_child(BossArrow.new())        # seta laranja do Chefe de Mundo (borda da tela / portal do caminho)
 	arena_hud = ArenaHud.new()
 	root.add_child(arena_hud)
 	arena_hud.make_summary(root)

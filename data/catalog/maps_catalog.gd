@@ -973,7 +973,7 @@ const ASSAULTS := {
 ## Fase 2 (Estepes de Cinza, 35-40): trolls, arqueiros, guerreiro orc e os três chefes já existem (sem substituto).
 ## Ato IV (WP6/WP8): os chefes das masmorras, do Ninho e da raide ainda não existem; nascem como um chefe do Ato III de força
 ## parecida até o WP8 entrar. INTEGRAÇÃO (WP8): tire cada linha quando o chefe de verdade existir no monsters_catalog.
-const STAND_INS := {"boss_brood_queen": "boss_varo", "boss_grand_valve": "boss_countess", "boss_nest_mother": "vessaline", "boss_choir_heart": "boss_sylvare_echo"}
+const STAND_INS := {}     # Ato IV: os chefes de verdade chegaram (WP8, MonstersCatalog.ACT4_BOSSES)
 ## Quests que abrem portões e ainda não existem neste ramo (pacote de missões, WP9). INTEGRAÇÃO: esvazie quando chegarem.
 const PENDING_GATE_QUESTS := []   # Ato III: as missões da Fenda/raide chegaram (WP10b)
 ## Ato IV: missões citadas por portão/cerco do WP5 que chegam no pacote de missões (WP10; o check pede que saiam daqui quando existirem).
@@ -3099,7 +3099,7 @@ static func _act3_finish(z: Dictionary, id: String, npcs: Array, raw: Dictionary
 ## Balance.WORLD_BOSS_RESPAWN_S. O chefe tem de existir no catálogo (MonstersCatalog.ACT3_FIELD_BOSSES).
 static func _world_bosses(z: Dictionary, raw: Dictionary) -> void:
 	for wb in raw.get("world_boss_hint", []):
-		if GameData.monsters.has(str(wb["id"])):
+		if GameData.monsters.has(str(wb["id"])) and not MonstersCatalog.WORLD_BOSSES.has(str(wb["id"])):     # Chefe de Mundo (Coro) nasce pelo WorldBossSystem
 			z["spawners"].append(_sp(str(wb["id"]), float(wb["pos"][0]), float(wb["pos"][1]), float(wb.get("radius", 2.0)), 1, Balance.WORLD_BOSS_RESPAWN_S))
 
 static func _hub_guards(map_id: String) -> Array:

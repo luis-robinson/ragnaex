@@ -1846,7 +1846,7 @@ func _animate(delta: float) -> void:
 		fr.position.z = -sin(_bob) * 0.18 if moving else lerpf(fr.position.z, 0.05, minf(1.0, delta * 10.0))
 
 ## frame (24 fps, base 1) do impacto de cada golpe do kit (tools/blender/chibi_kit.py: IMPACT)
-const IMPACT_FRAME := {"cast_heal_nature": 8, "cast_curse": 8, "cast_wind": 9, "summon_rise": 11, "summon_call": 9, "atk_bow_charge": 12, "atk_pistol_pair": 6, "atk_pistol_fan": 6, "atk_scythe_reap": 8, "shout_rally": 7,
+const IMPACT_FRAME := {"hatch": 13, "cast_heal_nature": 8, "cast_curse": 8, "cast_wind": 9, "summon_rise": 11, "summon_call": 9, "atk_bow_charge": 12, "atk_pistol_pair": 6, "atk_pistol_fan": 6, "atk_scythe_reap": 8, "shout_rally": 7,
 	"maul": 7, "pounce": 9, "slam": 8, "roar": 7, "brace": 6, "atk_rifle": 6, "atk_1h_a": 7, "atk_1h_b": 7, "atk_2h": 10, "atk_dual_a": 5, "atk_dual_b": 5, "atk_dagger": 5,
 	"atk_bow": 8, "atk_staff": 7, "atk_spin": 8, "atk_thrust": 6, "cast": 10, "cast_buff": 8, "attack": 5,
 	"cast_ground": 10, "cast_channel": 14, "cast_target": 8, "atk_leap": 12, "atk_charge": 5, "atk_throw": 7,
@@ -1855,7 +1855,7 @@ const IMPACT_FRAME := {"cast_heal_nature": 8, "cast_curse": 8, "cast_wind": 9, "
 	"buff_power": 7, "buff_guard": 6, "buff_focus": 8, "wall_counter": 10, "block": 8,     # block: skill de monstro com `clip: "block"` (Concha do Caranguejo-Eremita: recolhido aos 0,3 s)
 	"atk_2h_chain_a": 5, "atk_2h_chain_b": 6, "atk_2h_chain_c": 7}     # sequência de duas mãos do Golpe do Cruzado (só no kit do Paladino)
 ## clipes só de modelo de monstro (não existem nos kits): wall_counter = contragolpe da Muralha (mob_ghar)
-const MOB_ONLY_CLIPS := {"wall_counter": "mob_ghar"}
+const MOB_ONLY_CLIPS := {"wall_counter": "mob_ghar", "hatch": "mob_hive_egg"}     # hatch: o Ovo da Avó-Casulo abre (Eclosão, Ato IV)
 ## clipes que só o kit de uma classe tem (chibi_kit.CHAIN_CLASSES): os kits genéricos e os das outras classes não levam
 const CLASS_ONLY_CLIPS := {"atk_2h_chain_a": "paladin", "atk_2h_chain_b": "paladin", "atk_2h_chain_c": "paladin"}
 const RUN_REF_SPEED := 5.2            # m/s em que o ciclo "run" do kit casa com o chão

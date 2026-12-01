@@ -688,7 +688,7 @@ linhas novas nas tabelas que já existem. Números de F10/F-LA/teia no §6; cons
 |---|---|
 | Chefes de masmorra e o chefe 55 (Rainha-Ninhada, Válvula-Mor, Mãe-Ninho) | moedas lendárias (regra atual) + **troféu** 100% (`RecipesCatalog.SWARM_TROPHIES`): **Coroa da Rainha-Ninhada** (Guerreiro), **Válvula de Digestão** (Caçador), **Coração da Mãe-Ninho** (Sábio, amuleto) |
 | Chefes de campo (Debulhadora, Avó-Casulo; trio) | moedas + 2–4 Glândulas + chance de **Foice da Debulhadora** / **Seda da Avó** (troféu da capa / do anel) **(H)** |
-| **Coro Faminto** (Chefe de Mundo, D15) | `MvpSystem` com **faixa 5** nova (índice 5 = a 6ª entrada: `MVP_BAND_STARTS += 50`, `MVP_COINS` + 1 valor; prêmio de MVP + prêmios de participação como as outras faixas; Pergaminho Superior vale, `MVP_SUPER_MIN_BAND` 4 ≤ 5); **Lobo do Coro** (troféu raro, joia 55 de sábio) com chance; `WORLD_BOSS_ACT_TOPS += 55`. Missão semanal Q4-32 = moedas de caçada. |
+| **Coro Faminto** (Chefe de Mundo, D15) | `MvpSystem` com **faixa 5** nova (índice 5 = a 6ª entrada: `MVP_BAND_STARTS += 50`, `MVP_COINS` + 1 valor; prêmio de MVP + prêmios de participação como as outras faixas; Pergaminho Superior vale, `MVP_SUPER_MIN_BAND` 4 ≤ 5); **Lobo do Coro** (troféu raro, joia 55 de sábio) com chance; `WORLD_BOSS_ACT_TOPS += 50` (os topos são o fim de cada ato: 50 fecha o Ato III e o Coro, 55, cai no ato 4; com 55 os Atos III e IV dividiriam o relógio). Missão semanal Q4-32 = moedas de caçada. |
 | **Raide "Coração do Coro"** | moedas + título **"Mais Forte que a Fome"** (`honor_title`, Q4-33) + **Pétala de Quitina** (adereço só visual, sem stats) |
 | Missão final Q4-13 | título **"Quem Guardou a Colheita"** + peça vestível `reward_gear_tier` 54 |
 | Nós da colmeia | XP de comum, sem saque de equipamento; 25% de 1 Quitina Viva (é o "farm" do material comum enquanto se limpa o campo) **(H)** |
@@ -752,7 +752,7 @@ quando houver uma. Nada de número do ato no catálogo ou em `core/`/`game/`.
 | `SYNAPSE_RETARGET_M` / `SYNAPSE_FERAL_FLEE_S` | — | **6 m / 1,5 s** | §7.2, faixas §7.7 |
 | `ACT4_*` assinaturas de chefe | — | Raiz Que Sobe, Eclosão, Ovo Pesado, Maré Ácida, Digerir, Pulso do Coração, Uníssono Faminto, Maré Viva (intervalos/power **(K)** da §4.1) | números da assinatura só aqui |
 | `BOSS_CROWD_RAID` | … `boss_sylvare_echo` | + **Coração do Coro: ponto de partida = a linha calibrada do Eco** `[1, 1, 1, 2, 8,5, 4,55]` (H, §4.2) | raide de 5 (D10) |
-| `WORLD_BOSS_ACT_TOPS` | [30, 45] | + **55** | Coro Faminto (D15) |
+| `WORLD_BOSS_ACT_TOPS` | [30, 45] | + **50** | fecha o Ato III; o Coro Faminto (D15, 55) fica no ato 4 |
 | `WORLD_BOSS_RESPAWN_S` / `WORLD_BOSS_LIFE` | 600 / 15 min | **sem mudança** | chefes de campo e Coro usam o ritmo atual |
 | `WORLD_BOSS_HP_MOD_MAX` | 30 | **sem mudança** (o Coro cabe) (H) | conferido no `boss_probe` (WP8) |
 | `MVP_BAND_STARTS` | [1, 10, 20, 30, 40] | + **50** (faixa 5, índice) e `MVP_COINS` + **6** (H) | §8.4 |

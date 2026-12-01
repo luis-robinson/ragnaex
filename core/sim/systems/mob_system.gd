@@ -86,19 +86,29 @@ static func spawn_adds(sim: WorldSim, boss: SimEntity, sm: Dictionary) -> void:
 		return
 	var m: Dictionary = sim.maps[boss.map_id]
 	var alive := 0
+	var own: bool = sm.get("own", false)              # Ato IV: o teto conta só lacaios deste id (Roedores vivos não seguram os nós)
+	var taken: Array = []
 	for o: SimEntity in m["entities"]:
-		if o.boss_id == boss.id and o.is_alive():
+		if o.boss_id == boss.id and o.is_alive() and (not own or o.monster_def == mdef):
 			alive += 1
+			if own:
+				taken.append(o.position)
+	var at: Array = sm.get("at", [])                   # pontos fixos da sala: [x, z] a partir do ponto de nascer do chefe (Tubos de Órgão)
+	var k := 0
 	for i in range(int(sm.get("count", 1))):
 		if alive >= int(sm.get("max", 6)):
 			break
-		var at: Array = sm.get("at", [])               # pontos fixos da sala: [x, z] a partir do ponto de nascer do chefe (Tubos de Órgão)
 		var pos := MapGeometry.random_walkable(sim, m["def"], boss.position, 5.0)
 		if not at.is_empty():
-			var q: Array = at[i % at.size()]
+			var q: Array = at[k % at.size()]
 			pos = Vector3(boss.home_position.x + float(q[0]), 0, boss.home_position.z + float(q[1]))
 			if sm.get("abs", false):                   # [x, z] do mapa (Pedestais dos Sentidos: boss_hint.pedestals do JSON)
 				pos = Vector3(float(q[0]), 0, float(q[1]))
+			k += 1
+			while own and k <= at.size() and taken.any(func(p): return Vector2(p.x - pos.x, p.z - pos.z).length() < 1.0):
+				q = at[k % at.size()]                  # Lobo-Sinapse que ainda vive no ponto: o novo vai no próximo livre
+				pos = Vector3(float(q[0]), 0, float(q[1])) if sm.get("abs", false) else Vector3(boss.home_position.x + float(q[0]), 0, boss.home_position.z + float(q[1]))
+				k += 1
 		var add := sim.spawn_monster(mdef, boss.map_id, pos)
 		add.boss_id = boss.id
 		add.adds_epoch = boss.adds_epoch
@@ -139,6 +149,13 @@ static func update_boss(sim: WorldSim, e: SimEntity, dt: float = 0.0) -> void:
 		if ph.has("ward"):
 			e.ward_base = float(ph["ward"])
 			e.ward_t = 0.0
+			e.sig["ward_of"] = str(ph.get("ward_of", ""))     # Ato IV: só lacaios com esse prefixo de id seguram o escudo
+			e.sig["ward_each"] = bool(ph.get("ward_each", false))     # ... e cada um vale ward (Coro: 1/3 por lobo)
+		for sid in ph.get("drop", []):                     # Ato IV: a versão de antes sai (a mais rápida entrou em "skills")
+			var ds: SkillDef = GameData.skills.get(str(sid))
+			var di := e.skills.find(ds)
+			if di >= 0:
+				e.skills.remove_at(di)
 		if ph.has("summon"):
 			spawn_adds(sim, e, ph["summon"])
 		if ph.has("hatch"):
@@ -172,7 +189,7 @@ static func update_boss(sim: WorldSim, e: SimEntity, dt: float = 0.0) -> void:
 		e.ward_t -= dt
 		if e.ward_t <= 0.0:
 			e.ward_t = Balance.BOSS_WARD_CHECK
-			e.ward = e.ward_base if adds_alive(sim, e) > 0 else 0.0
+			e.ward = ward_value(sim, e)
 		if e.ward > 0.0:
 			e.put_buff({"id": "boss_ward", "remaining": Balance.BOSS_WARD_CHECK + 0.2})
 		else:
@@ -221,15 +238,22 @@ static func crowd_mult(n: int, boss_id: String = "") -> float:
 		k *= float(Balance.BOSS_CROWD_EXTRA[boss_id])
 	return k
 
-## Lacaios vivos deste chefe.
-static func adds_alive(sim: WorldSim, boss: SimEntity) -> int:
+## Lacaios vivos deste chefe (`prefix` = só os de id que começa assim).
+static func adds_alive(sim: WorldSim, boss: SimEntity, prefix: String = "") -> int:
 	if not sim.maps.has(boss.map_id):
 		return 0
 	var n := 0
 	for o: SimEntity in sim.maps[boss.map_id]["entities"]:
-		if o.boss_id == boss.id and o.is_alive() and not o.monster_def.egg:     # ovo não segura o escudo da fase
+		if o.boss_id == boss.id and o.is_alive() and not o.monster_def.egg and (prefix == "" or o.monster_def.id.begins_with(prefix)):     # ovo não segura o escudo da fase
 			n += 1
 	return n
+
+## Escudo da fase agora: ward da fase com algum lacaio (de `ward_of`) vivo; `ward_each` = ward × vivos (teto 1 = imune).
+static func ward_value(sim: WorldSim, e: SimEntity) -> float:
+	var n := adds_alive(sim, e, str(e.sig.get("ward_of", "")))
+	if n <= 0:
+		return 0.0
+	return minf(1.0, e.ward_base * n) if e.sig.get("ward_each", false) else e.ward_base
 
 ## Ninho (MonsterDef.eggs): põe os ovos que faltam num anel em volta do ponto de nascer do chefe, fora de luta. Os ovos são
 ## lacaios dele (somem quando ele morre ou reseta; voltam inteiros com ele).
@@ -406,6 +430,13 @@ static func place_barrage(sim: WorldSim, e: SimEntity, s: SkillDef, aim: Vector3
 			BossSignatures.place_creep_all(sim, e, s, power, bd, fx)
 			return
 	var spots: Array = [Vector3(aim.x, 0, aim.z)]
+	if bd.get("creep_targets", false):              # Ato IV (Raiz Que Sobe): um círculo em cada vítima que pisa na biomassa, nada mais
+		spots.clear()
+		for o in victims(sim, e, Balance.BOSS_INVERT_RANGE):     # a arena inteira (22 m), não só o raio de mira
+			if spots.size() < count and CreepSystem.creep_on(m, o.position):
+				spots.append(Vector3(o.position.x, 0, o.position.z))
+		count = spots.size()
+		BossSignatures.stat(sim, "creep_roots", count)
 	if bd.get("on_self", false):                    # Têmpera na Lava: o 1º círculo (poça) cai embaixo do chefe
 		spots = [Vector3(e.position.x, 0, e.position.z)]
 	if bd.has("say"):
@@ -427,6 +458,10 @@ static func place_barrage(sim: WorldSim, e: SimEntity, s: SkillDef, aim: Vector3
 			spots.append(p)
 	var cover: bool = not e.monster_def.cover.is_empty() and s.id in e.monster_def.cover.get("skills", [])
 	var extra := BossSignatures.barrage_extra(bd)
+	if extra.has("linger"):                          # Digerir completo (Válvula-Mor): o ácido fica mais tempo no chão
+		for b in e.buffs:
+			if float(b.get("linger_mult", 0.0)) > 0.0:
+				extra["linger"] = float(extra["linger"]) * float(b["linger_mult"])
 	if extra.has("empower"):
 		BossSignatures.stat(sim, "temper_uses")         # sonda: Têmpera na Lava lançada
 	for i in range(spots.size()):

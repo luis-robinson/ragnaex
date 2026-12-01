@@ -598,6 +598,96 @@ static func build(classes: Dictionary) -> Array:
 		 "effects": {"barrage": {"count": 2, "radius": 2.4, "delay": 1.2, "spread": 3.0}}},
 		{"id": "mob_choir_pulse", "name": "Pulso do Coro", "clip": "shout", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 22.0, "radius": 10.5, "startup": 3.0, "active": 0.1, "recovery": 0.4, "icon_color": Color(1.0, 0.6, 0.25), "vfx": "lunar",
 		 "effects": {"rally": {"id": "unison", "radius": 16.0, "duration": 10.0, "atk_pct": 30.0}}},
+		# ---- Ato IV, chefes do Enxame (WP8; GDD ato4-enxame-50-55 §4.1; números das assinaturas em Balance.ACT4_*) ----
+		# A Debulhadora (field_living): mandíbula em pente, investida avisada (F3: duas seguidas, R-D), Raiz Que Sobe (assinatura)
+		{"id": "mob_thresher_comb", "name": "Mandíbula em Pente", "clip": "atk_sweep", "target": T_CONE, "kind": K_PHYS, "power": 1.8, "cooldown": 7.0, "radius": 3.4, "cone_angle_deg": 120, "startup": 0.55, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.74, 0.68, 0.42), "vfx": "blood"},
+		{"id": "mob_thresher_charge", "name": "Investida da Debulhadora", "clip": "atk_charge", "target": T_DIR, "kind": K_PHYS, "power": 1.6, "cooldown": 12.0, "range": 10.0, "radius": 1.8, "startup": 0.6, "active": 0.2, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.7, 0.62, 0.4), "mob_pick": "random", "vfx": "blood",
+		 "effects": {"dash": 8.0}},
+		{"id": "mob_thresher_double", "name": "Investida Dupla", "clip": "atk_charge", "target": T_DIR, "kind": K_PHYS, "power": 1.6, "cooldown": 12.0, "range": 10.0, "radius": 1.8, "startup": 0.6, "active": 0.2, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.7, 0.62, 0.4), "mob_pick": "random", "vfx": "blood",
+		 "effects": {"dash": 8.0, "repeat": {"times": 2, "gap": 0.6}}},
+		# Raiz Que Sobe (assinatura, verbo "sair da biomassa"; R-A circle + on_creep): um círculo em cada um que pisa no chão vivo
+		{"id": "mob_thresher_roots", "name": "Raiz Que Sobe", "clip": "cast_ground", "target": T_SELF, "kind": K_PHYS, "power": Balance.ACT4_ROOT_POWER, "cooldown": Balance.ACT4_ROOT_EVERY, "radius": 0.0, "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 4, "icon_color": Color(0.55, 0.5, 0.3), "vfx": "earth", "boss_signature": true,
+		 "effects": {"barrage": {"count": 8, "radius": Balance.ACT4_ROOT_R, "delay": Balance.ACT4_ROOT_WARN, "on_creep": true, "creep_targets": true, "say": "(o chão escuro estala debaixo dos pés: as raízes vão subir!)"}, "root": {"duration": 1.0}}},
+		# A Avó-Casulo (field_spore): mordida, cuspe ácido no mais longe, Nuvem que fica, Eclosão (assinatura, F2; F3 = 6 ovos)
+		{"id": "mob_granny_bite", "name": "Mordida da Avó", "clip": "maul", "target": T_CONE, "kind": K_PHYS, "power": 1.7, "cooldown": 6.0, "radius": 3.0, "cone_angle_deg": 100, "startup": 0.5, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.82, 0.78, 0.6), "vfx": "blood"},
+		{"id": "mob_granny_spit", "name": "Cuspe Ácido", "clip": "atk_throw", "target": T_TARGET, "kind": K_PHYS, "power": 1.1, "cooldown": 10.0, "range": 16.0, "radius": 0.0, "max_targets": 1, "projectile_speed": 14.0, "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 3, "icon_color": Color(0.62, 0.7, 0.3), "mob_pick": "far", "vfx": "poison",
+		 "effects": {"dot": {"dps": 30, "duration": 5}}},
+		{"id": "mob_granny_cloud", "name": "Nuvem de Esporos", "clip": "cast_ground", "target": T_GROUND, "kind": K_MAG, "power": 0.8, "cooldown": 12.0, "range": 14.0, "radius": 2.6, "startup": 0.6, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.8, 0.75, 0.5), "mob_pick": "random", "vfx": "poison",
+		 "effects": {"barrage": {"count": 2, "radius": 2.6, "delay": 1.4, "spread": 6.0, "linger": 4.0, "tick_power": 0.15}, "slow": {"pct": 30, "duration": 2.0}}},
+		# Eclosão (assinatura, verbo "trocar de alvo"): ovos parados em volta dela; o que sobra inteiro em ACT4_HATCH_S s choca uma Couraça
+		{"id": "mob_granny_hatch", "name": "Eclosão", "clip": "summon", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": Balance.ACT4_HATCH_EVERY, "radius": 0.0, "startup": 0.6, "active": 0.1, "recovery": 0.4, "icon_color": Color(0.86, 0.8, 0.6), "vfx": "summon", "boss_signature": true,
+		 "effects": {"lay_eggs": {"id": "hive_egg", "count": Balance.ACT4_HATCH_EGGS, "hatch_s": Balance.ACT4_HATCH_S, "into": "hatched_carapace", "open": "mob_egg_hatch", "ring": Balance.ACT4_HATCH_RING,
+			"say": "(ela se agacha e solta ovos em volta: quebrem antes que choquem!)"}}},
+		{"id": "mob_granny_hatch_f3", "name": "Eclosão", "clip": "summon", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": Balance.ACT4_HATCH_EVERY, "radius": 0.0, "startup": 0.6, "active": 0.1, "recovery": 0.4, "icon_color": Color(0.86, 0.8, 0.6), "vfx": "summon", "boss_signature": true,
+		 "effects": {"lay_eggs": {"id": "hive_egg", "count": Balance.ACT4_HATCH_EGGS_F3, "hatch_s": Balance.ACT4_HATCH_S, "into": "hatched_carapace", "open": "mob_egg_hatch", "ring": Balance.ACT4_HATCH_RING,
+			"say": "(seis ovos de uma vez!)"}}},
+		# Ovo (lacaio): abre antes de chocar (clipe hatch; BossSignatures._update_eggs lança, a IA nunca: SELF raio 0)
+		{"id": "mob_egg_hatch", "name": "Eclodir", "clip": "hatch", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 999.0, "radius": 0.0, "startup": Balance.ACT4_HATCH_CLIP_S, "active": 0.1, "recovery": 0.3, "icon_color": Color(0.86, 0.8, 0.6), "vfx": "summon"},
+		# A Rainha-Ninhada (dg_brood): ferrão em dois tempos, Postura (Roedores), Ovo Pesado (assinatura)
+		{"id": "mob_queen_sting", "name": "Ferrão de Osso", "clip": "atk_claw", "target": T_CONE, "kind": K_PHYS, "power": 1.9, "cooldown": 7.0, "radius": 3.6, "cone_angle_deg": 70, "startup": 0.5, "active": 0.35, "recovery": 0.45, "hit_stop_frames": 3, "icon_color": Color(0.84, 0.74, 0.5), "vfx": "blood",
+		 "effects": {"strikes": {"weights": [0.45, 0.55], "at": [0.0, 0.25]}}},
+		{"id": "mob_queen_lay", "name": "Postura", "clip": "summon", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 22.0, "radius": 14.0, "startup": 0.7, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.8, 0.7, 0.5), "vfx": "summon",
+		 "effects": {"boss_summon": {"id": "gnawer_spawn", "count": 2, "max": 4}}},
+		# Ovo Pesado (assinatura, verbo "dividir"; R-B soak): com >= ACT4_EGG_NEED dentro quebra limpo; senão choca Roedores e bate inteiro
+		{"id": "mob_queen_heavy_egg", "name": "Ovo Pesado", "clip": "cast_ground", "target": T_SELF, "kind": K_PHYS, "power": Balance.ACT4_EGG_POWER, "cooldown": Balance.ACT4_EGG_EVERY, "radius": 0.0, "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 4, "icon_color": Color(0.95, 0.8, 0.45), "vfx": "earth", "boss_signature": true,
+		 "effects": {"mark": {"mode": "soak", "count": 1, "solo_count": 1, "radius": Balance.ACT4_EGG_RADIUS, "time": Balance.ACT4_EGG_TIME, "no_tank": true, "need": Balance.ACT4_EGG_NEED,
+			"fail_summon": {"id": "gnawer_spawn", "count": Balance.ACT4_EGG_FAIL_ADDS, "max": 8}, "say": "(um ovo pesado cai do alto: juntem-se embaixo dele!)"}}},
+		# A Válvula-Mor (dg_digest, parada): açoite em volta, tentáculo que puxa o mais longe, ácido que fica, Maré Ácida (assinatura) e Digerir (F2)
+		{"id": "mob_valve_lash", "name": "Açoite do Anel", "clip": "atk_sweep", "target": T_SELF, "kind": K_PHYS, "power": 1.6, "cooldown": 7.0, "radius": 6.0, "startup": 0.55, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.6, 0.62, 0.4), "vfx": "blood"},
+		{"id": "mob_valve_tentacle", "name": "Tentáculo", "clip": "atk_throw", "target": T_TARGET, "kind": K_PHYS, "power": 1.0, "cooldown": 10.0, "range": 20.0, "radius": 0.0, "max_targets": 1, "startup": 0.55, "active": 0.1, "recovery": 0.45, "hit_stop_frames": 3, "icon_color": Color(0.55, 0.6, 0.38), "mob_pick": "far", "vfx": "nature",
+		 "effects": {"pull": {"gap": 0.8}}},
+		{"id": "mob_valve_acid", "name": "Golfada de Ácido", "clip": "cast_ground", "target": T_GROUND, "kind": K_MAG, "power": 0.9, "cooldown": 11.0, "range": 18.0, "radius": 2.6, "startup": 0.6, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.6, 0.66, 0.36), "mob_pick": "random", "vfx": "poison",
+		 "effects": {"barrage": {"count": 3, "radius": 2.6, "delay": 1.4, "spread": 10.0, "linger": 5.0, "tick_power": 0.2}, "dot": {"dps": 30, "duration": 4}}},
+		# Maré Ácida (assinatura, verbo "ir para a ilha"; R-A invertido): 4 ilhas do JSON, alternando islands / islands_alt
+		{"id": "mob_valve_tide", "name": "Maré Ácida", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT4_TIDE_POWER, "cooldown": Balance.ACT4_TIDE_EVERY, "radius": 22.0, "startup": 0.6, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.6, 0.68, 0.4), "vfx": "poison", "boss_signature": true,
+		 "effects": {"islands": {"radius": 3.0, "delay": Balance.ACT4_TIDE_DELAY, "spots": [[18.06, -48.73], [11.23, -34.44], [-3.06, -41.27], [3.77, -55.56]],
+			"spots_alt": [[18.33, -39.82], [2.32, -34.17], [-3.33, -50.18], [12.68, -55.83]], "slow": {"pct": 40, "duration": 3.0}, "say": "(a cisterna transborda: subam nas ilhas!)"}}},
+		{"id": "mob_valve_tide_f3", "name": "Maré Ácida", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT4_TIDE_POWER, "cooldown": Balance.ACT4_TIDE_EVERY_F3, "radius": 22.0, "startup": 0.6, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.6, 0.68, 0.4), "vfx": "poison", "boss_signature": true,
+		 "effects": {"islands": {"radius": 3.0, "delay": Balance.ACT4_TIDE_DELAY, "spots": [[18.06, -48.73], [11.23, -34.44], [-3.06, -41.27], [3.77, -55.56]],
+			"spots_alt": [[18.33, -39.82], [2.32, -34.17], [-3.33, -50.18], [12.68, -55.83]], "slow": {"pct": 40, "duration": 3.0}, "say": "(a maré volta, mais rápido!)"}}},
+		# Digerir (R-C, verbo "interromper"): completo = cura e o ácido fica mais tempo no chão; quebrado = vulnerável
+		{"id": "mob_valve_digest", "name": "Digerir", "clip": "cast_channel", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": Balance.ACT4_DIGEST_EVERY, "radius": 0.0, "startup": 0.5, "active": Balance.ACT4_DIGEST_TIME, "recovery": 0.4, "icon_color": Color(0.55, 0.6, 0.35), "vfx": "poison", "boss_signature": true,
+		 "effects": {"boss_channel": {"say": "(o anel de músculo se fecha e começa a engolir)", "warn": "INTERROMPAM A DIGESTÃO!", "break_say": "(o anel engasga e se abre de novo)", "break_radius": 3.0,
+			"on_break": {"vuln": Balance.ACT4_DIGEST_VULN, "vuln_time": Balance.ACT4_DIGEST_VULN_S, "vuln_id": "digest_vuln"},
+			"on_done": {"self": true, "buff": {"id": "acid_rise", "atk_pct": 0.0, "duration": Balance.ACT4_DIGEST_ACID_S, "linger_mult": Balance.ACT4_DIGEST_LINGER_MULT}, "radius": 24.0, "heal_pct": Balance.ACT4_DIGEST_HEAL,
+				"vfx": "mob_valve_digest", "say": "(um arroto ácido: o nível da cisterna sobe)"}}}},
+		# A Mãe-Ninho (hive_core, parada): garra-raiz, Saltadores (lacaios), Pulso do Coração (assinatura; F4 mais curto)
+		{"id": "mob_mother_claw", "name": "Garra-Raiz", "clip": "atk_claw", "target": T_CONE, "kind": K_PHYS, "power": 1.9, "cooldown": 6.0, "radius": 5.5, "cone_angle_deg": 110, "startup": 0.55, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.72, 0.6, 0.44), "vfx": "blood"},
+		{"id": "mob_mother_leapers", "name": "Saltadores da Mãe", "clip": "summon", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 28.0, "radius": 20.0, "mob_pick": "soft", "startup": 0.7, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.8, 0.6, 0.3), "vfx": "summon",
+		 "effects": {"boss_summon": {"id": "brood_leaper", "count": 2, "max": 4, "pick": "soft"}}},
+		# Pulso do Coração (assinatura, verbo "limpar o chão"; creep_all): toda casa com biomassa na sala bate e arrasta 2 m para o centro
+		{"id": "mob_mother_pulse", "name": "Pulso do Coração", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT4_PULSE_POWER, "cooldown": Balance.ACT4_PULSE_EVERY, "radius": 0.0, "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 6, "icon_color": Color(0.95, 0.5, 0.3), "vfx": "blood", "boss_signature": true,
+		 "effects": {"barrage": {"shape": "creep_all", "radius": 20.0, "warn": Balance.ACT4_PULSE_WARN, "drag": Balance.ACT4_PULSE_DRAG, "say": "(as veias do chão acendem: o coração vai bater!)"}}},
+		{"id": "mob_mother_pulse_f4", "name": "Pulso do Coração", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT4_PULSE_POWER, "cooldown": Balance.ACT4_PULSE_EVERY_F4, "radius": 0.0, "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 6, "icon_color": Color(0.95, 0.5, 0.3), "vfx": "blood", "boss_signature": true,
+		 "effects": {"barrage": {"shape": "creep_all", "radius": 20.0, "warn": Balance.ACT4_PULSE_WARN, "drag": Balance.ACT4_PULSE_DRAG, "say": "(o coração dispara!)"}}},
+		# O Coro Faminto (Chefe de Mundo, parado): esmagar em volta, chuva de esporos, Saltadores (F2), Uníssono Faminto (assinatura; F3 mais curto)
+		{"id": "mob_choir_slam", "name": "Esmagar do Coral", "clip": "slam", "target": T_SELF, "kind": K_PHYS, "power": 1.6, "cooldown": 6.0, "radius": 7.0, "startup": 0.6, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.86, 0.76, 0.5), "vfx": "earth"},
+		{"id": "mob_choir_spores", "name": "Chuva de Esporos do Coro", "clip": "cast_ground", "target": T_GROUND, "kind": K_MAG, "power": 1.0, "cooldown": 10.0, "range": 22.0, "radius": 2.6, "startup": 0.6, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.8, 0.72, 0.45), "mob_pick": "random", "vfx": "poison",
+		 "effects": {"barrage": {"count": 4, "radius": 2.6, "delay": 1.5, "spread": 12.0}}},
+		{"id": "mob_choir_leapers", "name": "Ondas de Saltadores", "clip": "summon", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 24.0, "radius": 30.0, "startup": 0.7, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.8, 0.6, 0.3), "vfx": "summon",
+		 "effects": {"boss_summon": {"id": "brood_leaper", "count": 2, "max": 6, "pick": "soft"}}},
+		# Uníssono Faminto (assinatura, verbo "interromper em três lugares"): os lobos canalizam juntos (BossSignatures.lobe_channel_start)
+		{"id": "mob_choir_unison", "name": "Uníssono Faminto", "clip": "cast_channel", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT4_UNISON_RING_POWER, "cooldown": Balance.ACT4_UNISON_EVERY, "radius": 0.0, "startup": 0.5, "active": Balance.ACT4_UNISON_TIME, "recovery": 0.4, "icon_color": Color(0.98, 0.72, 0.4), "vfx": "lunar", "boss_signature": true,
+		 "effects": {"lobe_channel": {"id": "choir_lobe", "skill": "mob_lobe_hum", "time": Balance.ACT4_UNISON_TIME, "atk_pct": Balance.ACT4_UNISON_ATK, "max": Balance.ACT4_UNISON_MAX,
+			"buff_s": Balance.ACT4_UNISON_BUFF_S, "ring": Balance.ACT4_UNISON_RING_R, "power": Balance.ACT4_UNISON_RING_POWER, "say": "(os três lobos zumbem juntos, e o tom sobe)", "warn": "INTERROMPAM OS TRÊS LOBOS!"}}},
+		{"id": "mob_choir_unison_f3", "name": "Uníssono Faminto", "clip": "cast_channel", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT4_UNISON_RING_POWER, "cooldown": Balance.ACT4_UNISON_EVERY_F3, "radius": 0.0, "startup": 0.5, "active": Balance.ACT4_UNISON_TIME, "recovery": 0.4, "icon_color": Color(0.98, 0.72, 0.4), "vfx": "lunar", "boss_signature": true,
+		 "effects": {"lobe_channel": {"id": "choir_lobe", "skill": "mob_lobe_hum", "time": Balance.ACT4_UNISON_TIME, "atk_pct": Balance.ACT4_UNISON_ATK, "max": Balance.ACT4_UNISON_MAX,
+			"buff_s": Balance.ACT4_UNISON_BUFF_S, "ring": Balance.ACT4_UNISON_RING_R, "power": Balance.ACT4_UNISON_RING_POWER, "say": "(o acorde volta, mais alto)", "warn": "INTERROMPAM OS TRÊS LOBOS!"}}},
+		# Lobo-Sinapse: o canal do Uníssono (lançado pelo BossSignatures; a IA nunca: SELF raio 0)
+		{"id": "mob_lobe_hum", "name": "Zumbido do Lobo", "clip": "cast_channel", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 999.0, "radius": 0.0, "startup": 0.1, "active": Balance.ACT4_UNISON_TIME, "recovery": 0.3, "icon_color": Color(0.98, 0.72, 0.4), "vfx": "lunar"},
+		# O Coração do Coro (raide, parado): garras, raiz que prende o mais longe, Maré Viva (assinatura), marca dupla (F3)
+		{"id": "mob_heart_claws", "name": "Garras de Pétala", "clip": "atk_claw", "target": T_CONE, "kind": K_PHYS, "power": 1.9, "cooldown": 6.0, "radius": 5.5, "cone_angle_deg": 120, "startup": 0.5, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.9, 0.7, 0.5), "vfx": "blood"},
+		{"id": "mob_heart_lash", "name": "Raiz que Açoita", "clip": "atk_throw", "target": T_TARGET, "kind": K_PHYS, "power": 1.1, "cooldown": 10.0, "range": 20.0, "radius": 0.0, "max_targets": 1, "startup": 0.55, "active": 0.1, "recovery": 0.45, "hit_stop_frames": 3, "icon_color": Color(0.7, 0.55, 0.4), "mob_pick": "far", "vfx": "nature",
+		 "effects": {"root": {"duration": 1.2}}},
+		# Maré Viva (assinatura, verbo "mudar de lado"): meia arena liga, a outra limpa (N, S, L, O); golpe na metade que ligou
+		{"id": "mob_heart_tide", "name": "Maré Viva", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT4_LIVE_TIDE_POWER, "cooldown": Balance.ACT4_LIVE_TIDE_EVERY, "radius": 0.0, "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 4, "icon_color": Color(0.9, 0.6, 0.4), "vfx": "nature", "boss_signature": true,
+		 "effects": {"tide_half": {"radius": 20.0, "warn": Balance.ACT4_LIVE_TIDE_WARN, "halves": ["N", "S", "E", "W"], "say": "(a rede de raízes muda de lado: saiam da metade que acende!)"}}},
+		{"id": "mob_heart_double_mark", "name": "Batida Dupla", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT4_HEART_SOAK_POWER, "cooldown": 20.0, "radius": 0.0, "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 4, "icon_color": Color(0.95, 0.8, 0.45), "vfx": "lunar",
+		 "effects": {"mark": {"mode": "alternate", "spread_count": 2, "solo_count": 1, "radius": Balance.ACT3_THIRST_RADIUS, "time": Balance.ACT3_THIRST_TIME, "no_tank": true,
+			"soak_power": Balance.ACT4_HEART_SOAK_POWER, "spread_power": Balance.ACT4_HEART_SPREAD_POWER, "both_hp": [0.0, 0.4]}}},
+		# Pedestais da raide: Fome cura o chefe (matk = 2 × FOME_PCT da vida dele, a cada 2 s); Eco = pulso em todos a cada ECO_EVERY s
+		{"id": "mob_pedestal_feed", "name": "Fome", "clip": "shout", "target": T_SELF, "kind": K_HEAL, "power": 1.0, "cooldown": 2.0, "radius": 30.0, "startup": 0.3, "active": 0.1, "recovery": 0.3, "icon_color": Color(0.9, 0.5, 0.55), "vfx": "nature"},
+		{"id": "mob_pedestal_echo", "name": "Eco", "clip": "shout", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT4_PEDESTAL_ECO_POWER, "cooldown": Balance.ACT4_PEDESTAL_ECO_EVERY, "radius": 30.0, "startup": 0.5, "active": 0.1, "recovery": 0.4, "icon_color": Color(0.55, 0.75, 0.95), "vfx": "lunar"},
 		# ---- Ato III, chefes de mundo (WP8a; GDD ato3-excesso-45-50 §4.1, D11: afinados para trio) ----
 		# Dona Vindima, a Vinha que Bebe (field_perfume, Poço de Névoa): pisada, chicote que puxa, cachos que caem, brotos e Fumo Doce
 		{"id": "mob_vindima_stomp", "name": "Pisada do Lagar", "clip": "atk_sweep", "target": T_CONE, "kind": K_PHYS, "power": 1.6, "cooldown": 7.0, "radius": 3.2, "cone_angle_deg": 100, "startup": 0.55, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.45, 0.25, 0.4), "vfx": "earth",

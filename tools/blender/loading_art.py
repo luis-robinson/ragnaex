@@ -129,6 +129,11 @@ BOSSES = {
     "boss_sap_mother": {"model": "mob_sap_mother", "scale": 2.0},
     # Arquivo de Vel'Thar: modelo próprio (archive_mobs.py); escala = a do MonsterDef (GDD arquivo-de-velthar §3.10 pede 1,8)
     "boss_azhar_scribe": {"model": "mob_azhar_scribe", "scale": 1.8},
+    # Ato IV (WP8): chefes das masmorras, do Ninho e da raide (= MonstersCatalog.ACT4_BOSS_MODELS e as escalas do catálogo)
+    "boss_brood_queen": {"model": "mob_brood_queen", "scale": 1.1},
+    "boss_grand_valve": {"model": "mob_grand_valve", "scale": 1.2},
+    "boss_nest_mother": {"model": "mob_nest_mother", "scale": 1.3},
+    "boss_choir_heart": {"model": "mob_choir_heart", "scale": 1.3},
 }
 
 # id -> nome (MapDef.name), chão (ground_color), clima, câmera. `boss` (masmorras) = chefe na foto: `id` (BOSSES),

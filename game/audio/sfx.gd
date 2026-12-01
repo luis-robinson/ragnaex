@@ -102,6 +102,11 @@ const MOB_VOICE := {
 	"ruins_basilisk": ["salamander_hiss", "salamander_hiss", "golem_crumble"], "war_rhino": ["war_drum", "troll_grunt", "troll_die"],
 	"iron_wolf_king": ["dire_howl", "wolf_snarl", "dire_howl"], "porcelain_stag": ["bells", "bells", "mirror_crack"],
 	"wb_iron_wolf": ["dire_howl", "wolf_snarl", ""], "wb_platform_warrior": ["orc", "orc", ""], "wb_ruin_statue": ["golem_rumble", "", "golem_crumble"],
+	# Ato IV, chefes do Enxame (WP8): bancos que já existem; o enxame não fala, zumbe e estala (banco próprio no WP12, GDD §10.2)
+	"boss_thresher": ["hive_crack", "wasp_buzz", "golem_crumble"], "boss_cocoon_grandmother": ["wasp_buzz", "poison", "die_boss"],
+	"boss_brood_queen": ["wasp_buzz", "hive_crack", "wasp_die"], "boss_grand_valve": ["gulp", "poison", "die_boss"],
+	"boss_nest_mother": ["drum_beat", "hive_crack", "die_boss"], "boss_choir": ["thirst_sigh", "wasp_buzz", "die_boss"],
+	"boss_choir_heart": ["drum_beat", "nature", "die_boss"], "choir_lobe": ["wasp_buzz", "", "hive_crack"], "hive_egg": ["", "", "hive_crack"],
 }
 ## Skill com som próprio na fase ativa (no lugar do vento da arma) e no impacto (no lugar do som do tema).
 const CAST_SOUND := {"mob_drum_beat": "war_drum", "mob_war_drum": "war_drum", "mob_net_throw": "net",
@@ -148,6 +153,11 @@ const SIG_WARN := {
 	"mob_wb_boar_trail": ["active", "sig_warn", "earth"], "mob_wb_elk_eruption": ["active", "sig_warn", "golem_rumble"],
 	"mob_wb_bas_gaze": ["active", "sig_warn", "salamander_hiss"], "mob_wb_rhino_trample": ["active", "sig_warn", "war_drum"],
 	"mob_wb_wolf_hunt": ["active", "sig_warn", "dire_howl"], "mob_wb_stag_flare": ["active", "sig_warn", "bells"],
+	# Ato IV (WP8): círculos nos que pisam no chão vivo, ovos, ovo pesado, maré/ilhas, canal, veias do pulso, lobos, meia arena
+	"mob_thresher_roots": ["active", "sig_warn", "earth"], "mob_granny_hatch": ["active", "sig_warn", "hive_crack"], "mob_granny_hatch_f3": ["active", "sig_warn", "hive_crack"],
+	"mob_queen_heavy_egg": ["active", "sig_warn", "wasp_buzz"], "mob_valve_tide": ["active", "sig_warn", "tide"], "mob_valve_tide_f3": ["active", "sig_warn", "tide"],
+	"mob_valve_digest": ["active", "sig_warn", "gulp"], "mob_mother_pulse": ["active", "sig_warn", "drum_beat"], "mob_mother_pulse_f4": ["active", "sig_warn", "drum_beat"],
+	"mob_choir_unison": ["active", "sig_warn", "wasp_buzz"], "mob_choir_unison_f3": ["active", "sig_warn", "wasp_buzz"], "mob_heart_tide": ["active", "sig_warn", "nature"],
 }
 ## Impacto/quebra das assinaturas (id do skill_effect, inclusive os que não são skill: BossSignatures.*_FX).
 const SIG_EFFECT := {
@@ -164,9 +174,13 @@ const SIG_EFFECT := {
 	"mob_wb_boar_trail": "earth", "mob_wb_elk_eruption": "golem_crumble", "mob_wb_bas_gaze": "golem_crumble",
 	"mob_wb_rhino_trample": "troll_slam", "mob_wb_wolf_hunt": "troll_slam", "mob_wb_stag_flare": "mirror_flash",
 	BossSignatures.MIRROR_RISE_FX: "mirror_hum", BossSignatures.MIRROR_CRACK_FX: "mirror_crack",
+	"mob_thresher_roots": "earth", "mob_granny_hatch": "hive_crack", "mob_granny_hatch_f3": "hive_crack", "mob_queen_heavy_egg": "goblet_break",
+	"mob_valve_tide": "tide", "mob_valve_tide_f3": "tide", "mob_valve_digest": "gulp", "mob_mother_pulse": "troll_slam", "mob_mother_pulse_f4": "troll_slam",
+	"mob_choir_unison": "shrill_note", "mob_choir_unison_f3": "shrill_note", "mob_heart_tide": "earth",
 }
 const AURA_SOUND := {"agitator": "drum_beat", "agitator_boss": "drum_beat", "clan_wolf": "drum_beat", "festim": "festim_bell", "sede": "thirst_sigh", "sense_sight": "drum_beat",
-	"synapse": "thirst_sigh", "synapse_link": "thirst_sigh", "synapse_great": "thirst_sigh", "choir": "thirst_sigh"}     # Ato IV: provisório (som próprio no WP de som)
+	"synapse": "thirst_sigh", "synapse_link": "thirst_sigh", "synapse_great": "thirst_sigh", "choir": "thirst_sigh",
+	"pedestal_link": "thirst_sigh", "pedestal_shell": "thirst_sigh"}     # Ato IV: provisório (som próprio no WP de som)
 const AURA_BEAT := 0.6           # s entre batidas do laço da aura
 ## Monstro sem aura que soa em laço enquanto vive (id -> som): o Incensário chiando o Fumo Doce.
 const MOB_LOOP := {"living_censer": "smoke_hiss"}

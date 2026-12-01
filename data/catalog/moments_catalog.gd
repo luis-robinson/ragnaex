@@ -36,6 +36,11 @@ const WORLD_BOSS_LINES := {
 		"spawn": "O Gamo de Porcelana da Festa entrou dançando na Avenida do Cortejo!",
 		"farewell": "O Gamo de Porcelana faz uma reverência e sai do baile. As lanternas se apagam.",
 		"killed": "O Gamo de Porcelana rachou em veios de ouro! As lanternas sobem para o céu da festa."},
+	"boss_choir": {"place": "na Cratera da Queda, na Mata de Esporos",
+		"warn": "Um zumbido sobe da Mata de Esporos... a Cratera da Queda começa a pulsar.",
+		"spawn": "O Coro Faminto se ergueu na Cratera da Queda! Os três lobos zumbem fora de ritmo.",
+		"farewell": "O Coro Faminto se recolhe para o fundo da cratera. O zumbido baixa, mas não para.",
+		"killed": "O Coro Faminto afundou na cratera! Por um tempo, o campo fica em silêncio."},
 }
 
 ## O que os bots gritam no chat ao saber do chefe (`{boss}` = nome) e depois da luta.

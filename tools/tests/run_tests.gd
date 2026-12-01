@@ -3502,7 +3502,7 @@ func _check_cards(gd, sim, save) -> void:
 ## assinatura com aviso de som; voz; carta + arte só os do Ato I; na boss_probe no mapa da faixa.
 func _check_world_boss_data(gd) -> void:
 	var probe = load("res://tools/tests/boss_probe.gd")
-	check(MonstersCatalog.WORLD_BOSSES.size() == 6, "chefes de mundo: 6 (um por faixa)")
+	check(MonstersCatalog.WORLD_BOSSES.size() == 7, "chefes de mundo: 7 (um por faixa; Ato IV = Coro Faminto)")
 	for bid in MonstersCatalog.WORLD_BOSSES:
 		var wb: Dictionary = MonstersCatalog.WORLD_BOSSES[bid]
 		var md: MonsterDef = gd.monsters.get(bid)
@@ -3511,7 +3511,8 @@ func _check_world_boss_data(gd) -> void:
 			continue
 		var band: Array = wb["band"]
 		check(md.is_boss and md.elite_of == "" and md.level == int(band[1]), "%s: chefe de verdade no topo da faixa (%d)" % [bid, md.level])
-		check(md.model == "mob_" + bid and ResourceLoader.exists("res://assets/models/%s.glb" % md.model) and md.scale >= 2.5, "%s: modelo próprio %s, escala %.1f" % [bid, md.model, md.scale])
+		var own_model: String = MonstersCatalog.ACT4_BOSS_MODELS.get(bid, "mob_" + bid)     # Coro: mob_hungry_choir, já grande no modelo (escala do Blender 1,5)
+		check(md.model == own_model and ResourceLoader.exists("res://assets/models/%s.glb" % md.model) and md.scale >= (1.5 if bid == "boss_choir" else 2.5), "%s: modelo próprio %s, escala %.1f" % [bid, md.model, md.scale])
 		check(md.phases.size() >= 3 and md.berserk_after >= 240.0 and md.intro != "" and md.last_words != "", "%s: 3 fases, fúria só depois de 4 min, falas" % bid)
 		var lt: LootTable = gd.loot_tables.get(md.loot_table)
 		check(lt != null and lt.entries.all(func(e): return gd.items.has(e["item"])) and lt.entries.any(func(e): return float(e["chance"]) >= 1.0), "%s: saque próprio com material garantido" % bid)
@@ -3532,7 +3533,7 @@ func _check_world_boss_data(gd) -> void:
 		var kit: Array = md.skill_ids.duplicate()      # cópia: Array(tipado) devolve o MESMO array
 		for ph in md.phases:
 			kit.append_array(ph.get("skills", []))
-		var sigs := 0
+		var sigs := {}                                 # nome da assinatura (a versão mais rápida da F3 tem o mesmo nome)
 		for sid in kit:
 			var s: SkillDef = gd.skills.get(sid)
 			check(s != null, "%s: skill %s existe" % [bid, sid])
@@ -3540,9 +3541,9 @@ func _check_world_boss_data(gd) -> void:
 				continue
 			check(s.clip != "" and s.clip in clips and EntityView.IMPACT_FRAME.has(s.clip) and s.clip != "attack", "%s: %s pede o clipe %s, que o modelo tem" % [bid, sid, s.clip])
 			if s.boss_signature:
-				sigs += 1
+				sigs[s.name] = true
 				check(Sfx.SIG_WARN.has(sid), "%s: assinatura %s avisa com som (Sfx.SIG_WARN)" % [bid, sid])
-		check(sigs == 1, "%s: uma assinatura (%d)" % [bid, sigs])
+		check(sigs.size() == 1, "%s: uma assinatura (%s)" % [bid, sigs.keys()])
 		# cartas: os dos Atos I e II (cartas-ato2.md; o Ato III vem com a leva dele)
 		var card: String = "card_%s" % bid
 		if md.level <= 45:
@@ -4244,6 +4245,7 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_world_boss_data(gd)
 	_reseed(sim, "_check_world_boss_event")
 	_check_world_boss_event(gd)
+	_check_boss_arrow(gd)
 	_reseed(sim, "_check_chain")
 	_check_chain(gd)
 	_reseed(sim, "_check_title_screen")
@@ -5726,6 +5728,8 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_act4_mobs(gd, sim)
 	_reseed(sim, "_check_act4_maps")
 	_check_act4_maps(gd, sim)
+	_reseed(sim, "_check_act4_bosses")
+	_check_act4_bosses(gd, sim)
 	_check_keep_buffs(gd)
 	_check_heavy_startup(gd)
 	_check_dps_spread(gd, sim)
@@ -19077,6 +19081,10 @@ func _check_raid_scaling(gd, sim) -> void:
 ## lacaios só na fase (uma vez, em pontos fixos) no lugar de invocação no ritmo; sem ward (Varo: escolta; Condessa: cópias R-F).
 const ACT3_PHASE_ADDS := ["boss_varo", "boss_ressoa", "vessaline"]
 const ACT3_NO_WARD := ["boss_varo", "boss_countess"]
+## Ato IV (GDD ato4 §4.1): sem ward por desenho (a Avó troca de alvo para os ovos; a Válvula é a das ilhas e do canal)
+const ACT4_NO_WARD := ["boss_cocoon_grandmother", "boss_grand_valve"]
+## ... e sem lacaio por desenho (a Válvula-Mor é o buraco: o perigo é o chão, GDD §4.1)
+const ACT4_NO_ADDS := ["boss_grand_valve"]
 const SIG_BOSSES := {"boss_tide_mother": "mob_tide_flood", "boss_agitator_lord": "mob_drum_frenzy", "boss_troll_king": "mob_troll_avalanche",
 	"boss_crossbow_master": "mob_marksman_brand", "boss_ghar": "mob_ghar_wall", "boss_dire_mother": "mob_dire_pounce",
 	"boss_shazka": "mob_shazka_twins", "boss_ulgra": "mob_ulgra_stampede", "boss_gorbash": "mob_gorbash_waves", "boss_kragmar": "mob_kragmar_temper",
@@ -19093,6 +19101,12 @@ static func _sig_warn(s: SkillDef) -> float:
 		return float(fx["mark"].get("time", Balance.BOSS_MARK_TIME))
 	if fx.has("boss_channel"):
 		return s.active
+	if fx.has("lay_eggs"):                            # Eclosão: o ovo choca HATCH_S s depois (quebre antes)
+		return float(fx["lay_eggs"].get("hatch_s", 0.0))
+	if fx.has("lobe_channel"):                        # Uníssono: o canal dos lobos (interrompa antes do fim)
+		return float(fx["lobe_channel"].get("time", 0.0))
+	if fx.has("tide_half"):                           # Maré Viva: a metade acende antes de ligar
+		return float(fx["tide_half"].get("warn", 0.0))
 	if fx.has("avalanche"):
 		return s.startup
 	if fx.has("wall"):
@@ -19100,7 +19114,7 @@ static func _sig_warn(s: SkillDef) -> float:
 	if fx.has("decoys"):
 		return float(fx.get("stealth", 0.0))          # a fumaça antes das cópias (elas não dão dano de área; a nuvem só morrendo)
 	if fx.get("barrage") is Dictionary:
-		return float(fx["barrage"].get("delay", Balance.BOSS_HAZARD_DELAY))
+		return float(fx["barrage"].get("delay", fx["barrage"].get("warn", Balance.BOSS_HAZARD_DELAY)))     # creep_all usa "warn"
 	return s.startup
 
 func _check_boss_signatures(gd) -> void:
@@ -20257,13 +20271,15 @@ func _check_boss_mechanics(gd) -> void:
 		check(ranged_answer, "%s: tem resposta para quem luta de longe (alcance 10 m+ com mira, chuva ou gancho)" % bid)
 		if grp == "group":
 			# Ato III (GDD ato3-excesso-45-50 §4: "3–4 fases" contando a F1 a 100%): 2 limiares bastam
-			var act3: bool = bid in MonstersCatalog.ACT3_FIELD_BOSSES or bid in MonstersCatalog.ACT3_WP6_BOSSES
+			var act3: bool = bid in MonstersCatalog.ACT3_FIELD_BOSSES or bid in MonstersCatalog.ACT3_WP6_BOSSES or bid in MonstersCatalog.ACT4_BOSSES     # Ato IV: mesma regra (§4 "3–4 fases" com a F1)
 			var min_phases := 2 if act3 else 3
+			if bid in MonstersCatalog.ACT4_BOSSES:         # lacaios na fase (pontos fixos) ou ovos da Eclosão, o Ato IV também conta
+				summons = summons or bid in ACT4_NO_ADDS or md.phases.any(func(ph): return ph.has("summon")) or kit.any(func(id): return gd.skills.has(id) and gd.skills[id].effects.has("lay_eggs"))
 			# GDD ato3 §4.1: lacaios uma vez só, na fase, em pontos fixos (Foliões do Varo, Tubos da Ressoa, Bailarinos da Vessaline)
 			if bid in ACT3_PHASE_ADDS:
 				summons = summons or md.phases.any(func(ph): return ph.has("summon"))
 			check(md.phases.size() >= min_phases and summons and md.berserk_after > 0.0, "%s: chefe de grupo com 3 fases, lacaios no ritmo e fúria por tempo" % bid)
-			if bid in ACT3_NO_WARD:
+			if bid in ACT3_NO_WARD or bid in ACT4_NO_WARD:
 				check(not md.phases.any(func(ph): return ph.has("ward")), "%s: sem ward por desenho (GDD ato3 §4.1)" % bid)
 			else:
 				check(md.phases.any(func(ph): return ph.has("ward")), "%s: alguma fase protegida pelos lacaios (ward)" % bid)
@@ -24228,6 +24244,11 @@ func _check_horde_stats(gd) -> void:
 			# ATK idem (GDD ato3 §6.2, WP8b): a Condessa foi calibrada em atk 2,3 (boss_probe, agent-act3-dgbosses r6/r7); teto 2,5.
 			# countess_decoy copia os números da Condessa e não tem facção (de propósito: a aura do festim não a pega)
 			if k == "atk" and md.stat_role == "chefe" and md.level >= 47 and (md.faction == Balance.ACT3_FACTION or id == "countess_decoy"):
+				top = 2.5
+			# chefes do Ato IV (WP8, GDD ato4 §4): mesmos tetos dos chefes 47-50 (os bots de 50-55 vestem o tier 54 e o lendário 55)
+			if id in MonstersCatalog.ACT4_BOSSES and k == "hp":
+				top = 6.5
+			if id in MonstersCatalog.ACT4_BOSSES and k == "atk":
 				top = 2.5
 			# chefe de mundo (momentos-do-mundo §10): luta aberta de 8-15 pessoas, vida calibrada no boss_probe --party=8
 			if k == "hp" and MonstersCatalog.WORLD_BOSSES.has(id):
@@ -36968,10 +36989,15 @@ func _check_guild_bank(gd, sim, save) -> void:
 	var mat: String = GuildBankSystem.band_materials(tier)[0]
 	var st := GuildBankSystem._add(sim, mat, Balance.GBANK_STACK_TAKE + 7, "Bot", false, 0, 0)
 	sim.gbank["takes"] = 1.0
-	var mat_before: int = int(pl.inventory.get(mat, 0))     # a suíte inteira pode já ter deixado esse material na bolsa
+	var inv_keep: Dictionary = pl.inventory.duplicate()     # a suíte inteira pode ter enchido a bolsa (ex.: um baú de MVP a mais por faixa): bolsa vazia só aqui
+	pl.inventory.clear()
+	var st_before := int(st["count"])                 # a pilha nova se junta a uma que os bots já tenham depositado (suíte inteira)
 	sim.guild_bank_take(int(st["uid"]))
-	check(int(pl.inventory.get(mat, 0)) - mat_before == Balance.GBANK_STACK_TAKE and int(st["count"]) == 7 and GuildBankSystem.takes_left(sim) == 0,
-		"guild_bank: pilha tirada leva %d unidades numa retirada" % Balance.GBANK_STACK_TAKE)
+	check(int(pl.inventory.get(mat, 0)) == Balance.GBANK_STACK_TAKE and int(st["count"]) == st_before - Balance.GBANK_STACK_TAKE and GuildBankSystem.takes_left(sim) == 0,
+		"guild_bank: pilha tirada leva %d unidades numa retirada (veio %d, ficou %d, retiradas %d)" % [Balance.GBANK_STACK_TAKE, int(pl.inventory.get(mat, 0)), int(st["count"]), GuildBankSystem.takes_left(sim)])
+	var got_mat: int = int(pl.inventory.get(mat, 0))
+	pl.inventory = inv_keep
+	pl.inventory[mat] = int(pl.inventory.get(mat, 0)) + got_mat
 	# --- 3. lendário depositado: Contribuição da fórmula; tirar de volta devolve
 	var leg_id := ""
 	for iid in gd.legendary_pool(pl.class_def, 30):
@@ -37321,6 +37347,32 @@ func _arena_xp(sim, pl: SimEntity, mdef: MonsterDef, map_id: String) -> int:
 ## Números na faixa, falas, lugares (livres, alcançáveis, longe de estrada/portal/spawner), relógio só no ato da faixa,
 ## aviso no chat + marca, um por vez, cerco espera, nasce no lugar, bots da faixa vão (>= 6 de 10 chegam), prêmio igual
 ## para quem passou do mínimo (dano ou cura) e nada para quem não, some no fim da vida com fala, save dos relógios.
+## Seta laranja do Chefe de Mundo (BossArrow, pedido do usuário 2026-12-01): mesmo mapa = o chefe; outro mapa = portal do caminho; borda da tela.
+func _check_boss_arrow(gd) -> void:
+	var p := SimEntity.new()
+	p.map_id = "city_aldara"
+	p.position = Vector3(0, 0, 0)
+	var off := {"active": false, "warned": false, "map": "city_aldara", "at": [30.0, 40.0], "name": "Javali"}
+	check(BossArrow.target(off, p).is_empty() and BossArrow.target({"active": true}, null).is_empty(), "seta do chefe: sem chefe avisado/vivo (ou sem jogador) não mostra nada")
+	var same := {"active": true, "warned": false, "map": "city_aldara", "at": [30.0, 40.0], "name": "Javali"}
+	var t := BossArrow.target(same, p)
+	check(not t.is_empty() and not bool(t["via_portal"]) and (t["pos"] as Vector3).is_equal_approx(Vector3(30, 0, 40)) and str(t["label"]) == "Javali · 50 m" and bool(t["active"]),
+		"seta do chefe: no mesmo mapa aponta o chefe, com nome e distância (%s)" % [t])
+	var far := {"active": false, "warned": true, "map": "field_kharzun", "at": [0.0, 0.0], "name": "Javali"}
+	var tf := BossArrow.target(far, p)
+	var pt := PortalSystem.portal_towards(gd.maps["city_aldara"], "field_kharzun")
+	check(not tf.is_empty() and bool(tf["via_portal"]) and not bool(tf["active"]) and (tf["pos"] as Vector3).is_equal_approx(pt["pos"])
+		and str(tf["label"]).ends_with(gd.maps["field_kharzun"].name), "seta do chefe: noutro mapa aponta o portal do caminho (%s)" % [tf])
+	var sz := Vector2(1600, 900)
+	var a := BossArrow.edge_place(Vector2(800, 400), sz, false)
+	var b := BossArrow.edge_place(Vector2(5000, 450), sz, false)
+	var c := BossArrow.edge_place(Vector2(800, 300), sz, true)
+	check(not bool(a["edge"]) and (a["at"] as Vector2).is_equal_approx(Vector2(800, 400)), "seta do chefe: ponto na tela = seta sobre ele")
+	check(bool(b["edge"]) and is_equal_approx((b["at"] as Vector2).x, 1600.0 - BossArrow.MARGIN) and (b["dir"] as Vector2).x > 0.99,
+		"seta do chefe: fora da tela à direita = presa na borda direita, apontando para fora (%s)" % [b])
+	check(bool(c["edge"]) and (c["dir"] as Vector2).y > 0.99 and is_equal_approx((c["at"] as Vector2).y, 900.0 - BossArrow.MARGIN),
+		"seta do chefe: atrás da câmera = rumo invertido, na borda (%s)" % [c])
+
 func _check_world_boss_event(gd) -> void:
 	check(is_equal_approx(Balance.WORLD_BOSS_EVERY, 40.0) and is_equal_approx(Balance.WORLD_BOSS_ROLL.x, 0.8) and is_equal_approx(Balance.WORLD_BOSS_ROLL.y, 0.4)
 		and is_equal_approx(Balance.WORLD_BOSS_WARN_S, 120.0) and is_equal_approx(Balance.WORLD_BOSS_LIFE, 15.0)
@@ -37335,10 +37387,11 @@ func _check_world_boss_event(gd) -> void:
 		Sim.load_map(def)
 		var r: Dictionary = probe.judge(def, WorldBossSystem.spot(bid), probe.reach(def, def.spawn_point))
 		var clear_need := 8.0 if bid == "ancient_elk" else 10.0
-		check(r["reach"] and float(r["clear"]) >= clear_need and float(r["road"]) >= 6.0 and float(r["portal"]) >= 40.0 and float(r["spawner"]) >= 4.0 and not def.in_town(WorldBossSystem.spot(bid)),
+		var road_need := 0.0 if bid == "boss_choir" else 6.0     # Coro: a Cratera da Queda é a arena desenhada no Blender (D15), a trilha acaba nela
+		check(r["reach"] and float(r["clear"]) >= clear_need and float(r["road"]) >= road_need and float(r["portal"]) >= 40.0 and float(r["spawner"]) >= 4.0 and not def.in_town(WorldBossSystem.spot(bid)),
 			"chefe de mundo %s: lugar alcançável, %.0f m livres, %.0f m da estrada, %.0f m do portal, fora dos spawners (%.0f)" % [bid, r["clear"], r["road"], r["portal"], r["spawner"]])
-	check(acts.size() == 3 and WorldBossSystem.act_of_map("city_aldara") == 1 and WorldBossSystem.act_of_map("dg_gruta") == 1 and WorldBossSystem.act_of_map("field_kharzun") == 2,
-		"chefe de mundo: 3 atos (masmorra conta como a zona de fora)")
+	check(acts.size() == 4 and WorldBossSystem.act_of_map("field_spore") == 4 and WorldBossSystem.act_of_map("field_parade") == 3 and WorldBossSystem.act_of_map("city_aldara") == 1 and WorldBossSystem.act_of_map("dg_gruta") == 1 and WorldBossSystem.act_of_map("field_kharzun") == 2,
+		"chefe de mundo: 4 atos (masmorra conta como a zona de fora; Ato IV = 51+)")
 	# participação (§4): mínimo = SHARE_MIN × vida / participantes
 	var hp := 4000.0
 	var need := Balance.WORLD_BOSS_SHARE_MIN * hp / 3.0
@@ -37370,7 +37423,7 @@ func _check_world_boss_event(gd) -> void:
 	var p := ws.spawn_player(gd.classes["paladin"], "Teste", "city_aldara")
 	WorldBossSystem.tick(ws, 0.0)
 	var bands: Dictionary = ws.world_boss["bands"]
-	check(bands.size() == 6 and bands.values().all(func(b): return float(b["left"]) >= 32.0 * 60.0 - 0.1 and float(b["left"]) <= 48.0 * 60.0 + 0.1), "chefe de mundo: 1º nascimento em 32-48 min")
+	check(bands.size() == MonstersCatalog.WORLD_BOSSES.size() and bands.values().all(func(b): return float(b["left"]) >= 32.0 * 60.0 - 0.1 and float(b["left"]) <= 48.0 * 60.0 + 0.1), "chefe de mundo: 1º nascimento em 32-48 min")
 	var before := {}
 	for bid in bands:
 		before[bid] = float(bands[bid]["left"])
@@ -37487,7 +37540,7 @@ func _check_world_boss_event(gd) -> void:
 	check(is_equal_approx(float(ws2.world_boss["bands"]["porcelain_stag"]["left"]), 777.0) and str(ws2.world_boss["warn"].get("boss", "")) == "ruins_basilisk"
 		and is_equal_approx(float(ws2.world_boss["warn"]["left"]), Balance.WORLD_BOSS_WARN_S), "chefe de mundo: save guarda os relógios; avisado volta avisado")
 	WorldBossSystem.from_save(ws2, {})
-	check((ws2.world_boss["bands"] as Dictionary).size() == 6 and (ws2.world_boss["warn"] as Dictionary).is_empty(), "chefe de mundo: save antigo = relógios novos")
+	check((ws2.world_boss["bands"] as Dictionary).size() == MonstersCatalog.WORLD_BOSSES.size() and (ws2.world_boss["warn"] as Dictionary).is_empty(), "chefe de mundo: save antigo = relógios novos")
 	ws2.free()
 	_wb_cleanup(ws, [on_chat, on_warn, on_spawn, on_gone, on_kill])
 
@@ -39268,8 +39321,8 @@ func _act4_creep_cells(gd, sim, mid: String) -> Dictionary:
 	var mask: PackedByteArray = c["mask"]
 	for sp in (gd.maps[mid] as MapDef).spawners:
 		var md: MonsterDef = gd.monsters.get(str(sp["monster_id"]))
-		if md == null or md.creep_node.is_empty() or not WorldState.active(sim, sp):
-			continue
+		if md == null or md.creep_node.is_empty() or md.is_boss or not WorldState.active(sim, sp):
+			continue                                       # chefe de campo = nó-mãe da própria arena (D11): fica fora da conta do estágio, como o Coro (§2.4)
 		var r: float = float(sp.get("creep_radius", md.creep_node.get("radius", 0.0)))
 		var p: Vector3 = sp["pos"]
 		for iz in int(c["h"]):
@@ -39485,6 +39538,219 @@ func _check_act4_maps(gd, sim) -> void:
 	var pre: Dictionary = StartCatalog.PRESETS[50]
 	var at := Vector3(float(pre["at"][0]), 0.0, float(pre["at"][1]))
 	check(pre["map"] == "city_semeadura" and sim.is_walkable(at, sem, 0.4) and not sim.creep_at("city_semeadura", at), "Ato IV: começo rápido 50 no Forte, em chão livre")
+
+## Ato IV, chefes do Enxame (WP8; GDD ato4-enxame-50-55 §4.1, AC4-14): dados dos 7 chefes e dos lacaios, e cada regra nova das
+## assinaturas exercida num laboratório com biomassa (Raiz Que Sobe só em quem pisa, Ovo Pesado com mínimo, Eclosão com tempo,
+## escudo por lobo, Uníssono nos lobos, Maré Viva por metade, Pulso que arrasta, ilhas que trocam, ácido que fica, fase que troca a skill).
+func _check_act4_bosses(gd, sim) -> void:
+	var still := ["boss_grand_valve", "boss_nest_mother", "boss_choir", "boss_choir_heart"]
+	for bid in MonstersCatalog.ACT4_BOSSES:
+		var md: MonsterDef = gd.monsters.get(bid)
+		check(md != null and md.is_boss and md.faction == Balance.CREEP_SWARM_FACTION and md.level == int(MonstersCatalog.ACT4_BOSS_LEVELS[bid]), "Ato IV chefe %s: existe, do enxame, nível do GDD" % bid)
+		if md == null:
+			continue
+		check(md.model == MonstersCatalog.ACT4_BOSS_MODELS[bid] and ResourceLoader.exists("res://assets/models/%s.glb" % md.model), "Ato IV chefe %s: modelo %s" % [bid, md.model])
+		check((md.move_speed == 0.0) == (bid in still), "Ato IV chefe %s: parado = %s (velocidade %.1f)" % [bid, bid in still, md.move_speed])
+		check(md.intro != "" and md.last_words != "" and md.phases.size() >= 2, "Ato IV chefe %s: falas e fases" % bid)
+		var berserk_ok: bool = (md.berserk_after >= 150.0 and md.berserk_after <= 240.0) or (bid == "boss_choir" and md.berserk_after >= 240.0) or (bid == "boss_choir_heart" and md.berserk_after == 120.0 and md.berserk_mult == 20.0)
+		check(berserk_ok, "Ato IV chefe %s: berserk 150-240 s (Coro de mundo 330, raide 120 ×20) (%.0f)" % [bid, md.berserk_after])
+		var inst: Node = (load("res://assets/models/%s.glb" % md.model) as PackedScene).instantiate()
+		var aps: Array = inst.find_children("*", "AnimationPlayer", true, false)
+		var clips: Array = Array((aps[0] as AnimationPlayer).get_animation_list()) if not aps.is_empty() else []
+		inst.free()
+		var kit: Array = md.skill_ids.duplicate()
+		for ph in md.phases:
+			kit.append_array(ph.get("skills", []))
+			if ph.has("summon"):
+				var ad: MonsterDef = gd.monsters.get(str(ph["summon"]["id"]))
+				check(ad != null and ad.xp == 0 and ad.loot_table == "" and not ad.is_boss and ResourceLoader.exists("res://assets/models/%s.glb" % ad.model), "Ato IV chefe %s: lacaio %s 0 XP, sem saque, com modelo" % [bid, ph["summon"]["id"]])
+			for sid in ph.get("drop", []):
+				check(md.skill_ids.has(sid) or kit.has(sid), "Ato IV chefe %s: fase tira %s, que ele tem" % [bid, sid])
+		var sigs := {}
+		for sid in kit:
+			var s: SkillDef = gd.skills.get(sid)
+			check(s != null and s.clip in clips, "Ato IV chefe %s: %s pede um clipe que o modelo tem (%s)" % [bid, sid, s.clip if s else "?"])
+			if s and s.boss_signature:
+				sigs[s.name] = true
+				check(Sfx.SIG_WARN.has(sid) and Sfx.SIG_EFFECT.has(sid), "Ato IV chefe %s: assinatura %s com som de aviso e de impacto" % [bid, sid])
+		var want := ["Maré Ácida", "Digerir"] if bid == "boss_grand_valve" else []
+		check(sigs.size() == (2 if bid == "boss_grand_valve" else 1) and want.all(func(n): return sigs.has(n)), "Ato IV chefe %s: uma assinatura (Válvula: + canal Digerir) %s" % [bid, sigs.keys()])
+		check(Sfx.MOB_VOICE.has(bid), "Ato IV chefe %s: voz em Sfx.MOB_VOICE" % bid)
+	# clipes pedidos pelo modelador (WP7)
+	for pair in [["mob_valve_digest", "cast_channel"], ["mob_choir_unison", "cast_channel"], ["mob_valve_tide", "cast_ground"], ["mob_mother_pulse", "cast_ground"],
+			["mob_heart_tide", "cast_ground"], ["mob_queen_lay", "summon"], ["mob_egg_hatch", "hatch"], ["mob_lobe_hum", "cast_channel"]]:
+		check(gd.skills.has(pair[0]) and gd.skills[pair[0]].clip == pair[1], "Ato IV: %s usa o clipe %s" % pair)
+	check(EntityView.MOB_ONLY_CLIPS.get("hatch", "") == "mob_hive_egg" and "cast_channel" in EntityView.ACTIVE_LOOP, "Ato IV: o ovo tem o clipe hatch (só dele) e o canal repete")
+	for bid in ["boss_thresher", "boss_cocoon_grandmother", "boss_choir"]:
+		check(bool(gd.monsters[bid].creep_node.get("mother", false)), "Ato IV: %s é nó-mãe (D11/D15)" % bid)
+	for pid in ["pedestal_link", "pedestal_shell", "pedestal_hunger", "pedestal_echo"]:
+		check(gd.monsters.has(pid) and absf(gd.monsters[pid].hp - MonstersCatalog.act4_boss_hp("boss_choir_heart") * Balance.ACT4_PEDESTAL_HP_PCT) <= 1.0, "raide: %s com %.1f%% da vida do Coração" % [pid, Balance.ACT4_PEDESTAL_HP_PCT * 100.0])
+	check(absf(gd.monsters["pedestal_hunger"].matk - MonstersCatalog.act4_boss_hp("boss_choir_heart") * Balance.ACT4_PEDESTAL_FOME_PCT * gd.skills["mob_pedestal_feed"].cooldown) <= 1.0,
+		"raide: Fome cura FOME_PCT da vida do Coração por s (matk × recarga)")
+	check(Balance.MOB_AURAS.has("pedestal_link") and Balance.MOB_AURAS.has("pedestal_shell") and float(Balance.MOB_AURAS["pedestal_shell"]["ally"]["dr_pct"]) > 0.0, "raide: auras do Elo e da Casca")
+	check(Balance.BOSS_CROWD_RAID.has("boss_choir_heart"), "raide: Coração do Coro com tabela de raide")
+	check(absf(gd.monsters["choir_lobe"].hp - MonstersCatalog.act4_boss_hp("boss_choir") * Balance.ACT4_LOBE_HP_PCT) <= 1.0 and gd.monsters["choir_lobe"].aura == "synapse_great", "Coro: Lobo-Sinapse com a vida do Balance e a aura da Grande Sinapse")
+	# onde nascem: chefes de campo e das salas por spawner; o Coro só pelo WorldBossSystem
+	for pair in [["field_living", "boss_thresher"], ["field_spore", "boss_cocoon_grandmother"], ["dg_brood", "boss_brood_queen"], ["dg_digest", "boss_grand_valve"],
+			["hive_core", "boss_nest_mother"], ["hive_heart", "boss_choir_heart"]]:
+		check((gd.maps[pair[0]] as MapDef).spawners.any(func(sp): return sp["monster_id"] == pair[1]), "Ato IV: %s nasce em %s" % [pair[1], pair[0]])
+	check(not (gd.maps["field_spore"] as MapDef).spawners.any(func(sp): return sp["monster_id"] == "boss_choir") and MonstersCatalog.WORLD_BOSSES.has("boss_choir")
+		and MvpSystem.band_of("boss_choir") == 5 and WorldBossSystem.act_of_boss("boss_choir") == 4, "Coro: Chefe de Mundo (sem spawner), faixa MVP 5, ato 4")
+	check(MapsCatalog.STAND_INS.is_empty(), "Ato IV: sem chefe substituto (STAND_INS vazio)")
+
+	# ---- regras, num laboratório com biomassa (nó de teste de 20 m no centro) ----
+	var L := CreepFixtures.lab("creep_lab_boss", [Vector3(0, 0, 0)])
+	_creep_begin(gd, sim, [L])
+	_creep_run(sim, 1.0)
+	var m: Dictionary = sim.maps["creep_lab_boss"]
+	var mk := func(id: String, pos: Vector3) -> SimEntity:
+		var d: MonsterDef = gd.monsters[id].duplicate()
+		d.phases = []
+		d.berserk_after = 9999.0                       # update_boss roda (ovos, lobos), sem enlouquecer no teste
+		d.aggro_range = 0.0
+		var b: SimEntity = sim.spawn_monster(d, "creep_lab_boss", pos)
+		b.brain = null
+		b.dormant = false
+		return b
+	var bot := func(nm: String, pos: Vector3) -> SimEntity:
+		var b: SimEntity = sim.spawn_bot(gd.classes["berserker"], nm, "creep_lab_boss", pos, 55)
+		b.brain = null
+		b.stats.max_hp = 200000.0
+		b.hp = b.stats.max_hp
+		return b
+	var hits: Array = []
+	var on_dmg := func(src: int, tid: int, a: int, _c: bool, _b: bool, _k: String): hits.append([src, tid, a])
+	Events.damage_dealt.connect(on_dmg)
+	var hit_by := func(src: SimEntity, t: SimEntity) -> int:
+		var n := 0
+		for h in hits:
+			if int(h[0]) == src.id and int(h[1]) == t.id:
+				n += int(h[2])
+		return n
+	var boss: SimEntity = mk.call("boss_thresher", Vector3(3, 0, -14))
+	var on1: SimEntity = bot.call("WP8On", Vector3(3, 0, 3))
+	var off1: SimEntity = bot.call("WP8Off", Vector3(-45, 0, 30))
+	check(CreepSystem.creep_on(m, on1.position) and not CreepSystem.creep_on(m, off1.position), "lab: um na biomassa, outro fora")
+	# Raiz Que Sobe: um círculo em quem pisa na biomassa, nenhum em quem está na terra limpa
+	var roots: SkillDef = gd.skills["mob_thresher_roots"]
+	_creep_run(sim, 0.2)                                  # m["chars"] (vítimas do chefe) é montado no tique
+	var n0 := (m.get("hazards", []) as Array).size()
+	MobSystem.place_barrage(sim, boss, roots, boss.position, roots.power, roots.effects)
+	var placed: Array = (m.get("hazards", []) as Array).slice(n0)
+	check(placed.size() == 1 and (placed[0]["pos"] as Vector3).distance_to(Vector3(on1.position.x, 0, on1.position.z)) < 0.1 and placed[0].get("on_creep", false),
+		"Raiz Que Sobe: 1 círculo, sobre quem pisa na biomassa, on_creep (%d)" % placed.size())
+	hits.clear()
+	_creep_run(sim, Balance.ACT4_ROOT_WARN + 0.3)
+	check(hit_by.call(boss, on1) > 0 and hit_by.call(boss, off1) == 0, "Raiz Que Sobe: acerta quem ficou na biomassa e não quem está fora")
+	# Ovo Pesado: >= need dentro = dividido, sem lacaio; menos = choca Roedores e bate inteiro
+	var queen: SimEntity = mk.call("boss_brood_queen", Vector3(-40, 0, 40))
+	queen.aggro_target = off1.id
+	var egg_sk: SkillDef = gd.skills["mob_queen_heavy_egg"]
+	var pals: Array = [bot.call("WP8EggA", Vector3(-30, 0, 40)), bot.call("WP8EggB", Vector3(-30.5, 0, 40)), bot.call("WP8EggC", Vector3(-30, 0, 40.5))]
+	var fx: Dictionary = egg_sk.effects["mark"].duplicate()
+	var mark := {"owner": queen.id, "pos": Vector3(-30, 0, 40), "radius": float(fx["radius"]), "at": sim.time + 0.2, "power": Balance.ACT4_EGG_POWER, "kind": SkillDef.Kind.PHYSICAL,
+		"effects": {}, "skill": egg_sk.id, "mode": "soak", "mark": true, "need": int(fx["need"]), "fail_summon": fx["fail_summon"]}
+	var clean0 := float(sim.sig_stats.get("egg_clean", 0.0))
+	BossSignatures.add_hazard(m, mark.duplicate(true), sim.time)
+	hits.clear()
+	_creep_run(sim, 0.4)
+	var split: int = hit_by.call(queen, pals[0])
+	check(float(sim.sig_stats.get("egg_clean", 0.0)) == clean0 + 1.0 and MobSystem.adds_alive(sim, queen, "gnawer_spawn") == 0 and split > 0, "Ovo Pesado: 3 dentro quebra limpo, sem Roedores")
+	for i in [1, 2]:
+		(pals[i] as SimEntity).position = Vector3(-10, 0, 50)
+	var mark2 := mark.duplicate(true)
+	mark2["at"] = sim.time + 0.2
+	BossSignatures.add_hazard(m, mark2, sim.time)
+	hits.clear()
+	_creep_run(sim, 0.4)
+	check(MobSystem.adds_alive(sim, queen, "gnawer_spawn") == Balance.ACT4_EGG_FAIL_ADDS and hit_by.call(queen, pals[0]) > split * 2, "Ovo Pesado: sozinho choca %d Roedores e leva o golpe inteiro (%d vs %d)" % [Balance.ACT4_EGG_FAIL_ADDS, hit_by.call(queen, pals[0]), split])
+	# Eclosão: ovos parados que não seguram o escudo; quebrado não choca, inteiro choca uma Couraça em HATCH_S s
+	var granny: SimEntity = mk.call("boss_cocoon_grandmother", Vector3(40, 0, 40))
+	BossSignatures.lay_eggs(sim, granny, gd.skills["mob_granny_hatch"], gd.skills["mob_granny_hatch"].effects["lay_eggs"])
+	var eggs: Array = (m["entities"] as Array).filter(func(o): return o.boss_id == granny.id and o.monster_def.egg and o.is_alive())
+	check(eggs.size() == Balance.ACT4_HATCH_EGGS and MobSystem.adds_alive(sim, granny) == 0, "Eclosão: %d ovos, que não seguram o escudo" % eggs.size())
+	if eggs.size() > 0:
+		sim._kill(eggs[0], off1)
+	_creep_run(sim, Balance.ACT4_HATCH_S - Balance.ACT4_HATCH_CLIP_S + 0.15)
+	var opening: Array = (m["entities"] as Array).filter(func(o): return o.boss_id == granny.id and o.monster_def.egg and o.is_alive())
+	check(opening.size() == Balance.ACT4_HATCH_EGGS - 1 and opening.all(func(o): return o.current_skill != null and o.current_skill.clip == "hatch"), "Eclosão: os ovos inteiros abrem (clipe hatch) antes de chocar")
+	_creep_run(sim, Balance.ACT4_HATCH_CLIP_S + 0.2)
+	var born: Array = (m["entities"] as Array).filter(func(o): return o.boss_id == granny.id and o.is_alive() and o.monster_def.id == "hatched_carapace")
+	check(born.size() == Balance.ACT4_HATCH_EGGS - 1 and not granny.sig.has("eggs"), "Eclosão: o ovo quebrado não choca; os outros viram Couraças (%d)" % born.size())
+	# escudo por lobo (Coro): 3 vivos = imune; cada morto tira 1/3
+	var choir: SimEntity = mk.call("boss_choir", Vector3(30, 0, -30))
+	MobSystem.spawn_adds(sim, choir, {"id": "choir_lobe", "count": 3, "max": 3, "own": true, "abs": true, "at": [[24.0, -30.0], [36.0, -30.0], [30.0, -36.0]]})
+	choir.ward_base = 0.3334
+	choir.sig["ward_of"] = "choir_lobe"
+	choir.sig["ward_each"] = true
+	var lobes: Array = (m["entities"] as Array).filter(func(o): return o.boss_id == choir.id and o.monster_def.id == "choir_lobe" and o.is_alive())
+	check(lobes.size() == 3 and MobSystem.ward_value(sim, choir) >= 1.0, "Coro: 3 lobos = escudo inteiro (%.2f)" % MobSystem.ward_value(sim, choir))
+	MobSystem.spawn_adds(sim, choir, {"id": "choir_lobe", "count": 3, "max": 3, "own": true, "abs": true, "at": [[24.0, -30.0], [36.0, -30.0], [30.0, -36.0]]})
+	check((m["entities"] as Array).filter(func(o): return o.boss_id == choir.id and o.monster_def.id == "choir_lobe" and o.is_alive()).size() == 3, "Coro: a fase não põe lobo a mais com os 3 vivos (own)")
+	# Uníssono: os três canalizam; um quebrado (dano no lobo), dois terminam = fúria ×2 no Coro e o anel
+	var uni: SkillDef = gd.skills["mob_choir_unison"]
+	BossSignatures.lobe_channel_start(sim, choir, uni, uni.effects["lobe_channel"])
+	check(BossSignatures.lobe_channels(sim, choir).size() == 3 and lobes.all(func(o): return o.current_skill != null and o.current_skill.clip == "cast_channel"), "Uníssono: os 3 lobos canalizam (clipe cast_channel)")
+	var ci: Dictionary = BossBar.cast_info(sim, choir)
+	check(ci.get("break", false) and str(ci.get("name", "")).contains("3 lobos"), "Uníssono: a barra do chefe mostra o canal dos lobos com \"interrompa\" (%s)" % ci.get("name", ""))
+	var near: SimEntity = bot.call("WP8Choir", Vector3(30, 0, -20))
+	if lobes.size() == 3:
+		sim._deal_damage(near, lobes[0], int(lobes[0].stats.max_hp * Balance.BOSS_CHANNEL_BREAK_PCT) + 10, false, false, "physical")
+	hits.clear()
+	_creep_run(sim, Balance.ACT4_UNISON_TIME + 0.4)
+	check(choir.buff_stacks("unison_fury") == 2 and hit_by.call(choir, near) > 0 and float(sim.sig_stats.get("lobe_breaks", 0.0)) >= 1.0, "Uníssono: 1 lobo quebrado, 2 completos = fúria ×2 e anel (%d)" % choir.buff_stacks("unison_fury"))
+	if lobes.size() == 3:
+		sim._kill(lobes[1], near)
+		check(is_equal_approx(MobSystem.ward_value(sim, choir), 0.6668), "Coro: lobo morto tira 1/3 do escudo (%.2f)" % MobSystem.ward_value(sim, choir))
+	# Maré Viva: a metade N liga, a S limpa; o golpe só em quem ficou na metade que ligou
+	var heart: SimEntity = mk.call("boss_choir_heart", Vector3(35, 0, 10))
+	var nb: SimEntity = bot.call("WP8North", Vector3(35, 0, 4))
+	var sb: SimEntity = bot.call("WP8South", Vector3(35, 0, 16))
+	check(not CreepSystem.creep_on(m, nb.position) and not CreepSystem.creep_on(m, sb.position), "Maré Viva: a arena começa limpa")
+	var tide: SkillDef = gd.skills["mob_heart_tide"]
+	BossSignatures.place_tide_half(sim, heart, tide, tide.power, {"radius": 12.0, "warn": 0.5, "halves": ["N", "S"]})
+	check(BossSignatures.inside((m["hazards"] as Array).back(), nb.position) and not BossSignatures.inside((m["hazards"] as Array).back(), sb.position), "Maré Viva: o aviso é a metade norte")
+	hits.clear()
+	_creep_run(sim, 0.7)
+	check(CreepSystem.creep_on(m, nb.position) and not CreepSystem.creep_on(m, sb.position) and hit_by.call(heart, nb) > 0 and hit_by.call(heart, sb) == 0, "Maré Viva: norte liga e bate, sul limpo")
+	BossSignatures.place_tide_half(sim, heart, tide, tide.power, {"radius": 12.0, "warn": 0.5, "halves": ["N", "S"]})
+	_creep_run(sim, 0.7)
+	check(not CreepSystem.creep_on(m, nb.position) and CreepSystem.creep_on(m, sb.position), "Maré Viva: na próxima troca o sul liga e o norte limpa")
+	MobSystem.reset_boss(sim, heart)
+	check(not CreepSystem.creep_on(m, sb.position), "Maré Viva: o reset do chefe devolve a arena")
+	# Pulso do Coração: todo alvo na biomassa leva e é arrastado para o centro
+	var mother: SimEntity = mk.call("boss_nest_mother", Vector3(0, 0, -6))
+	var pulse: SkillDef = gd.skills["mob_mother_pulse"]
+	var d0 := on1.position.distance_to(mother.position)
+	hits.clear()
+	MobSystem.place_barrage(sim, mother, pulse, mother.position, pulse.power, pulse.effects)
+	_creep_run(sim, Balance.ACT4_PULSE_WARN + 0.3)
+	check(hit_by.call(mother, on1) > 0 and hit_by.call(mother, off1) == 0 and on1.position.distance_to(mother.position) < d0 - 0.5, "Pulso do Coração: bate em quem está na biomassa e arrasta para o centro (%.1f -> %.1f m)" % [d0, on1.position.distance_to(mother.position)])
+	# Maré Ácida: as ilhas trocam de lugar a cada maré; Digerir completo faz o ácido ficar mais tempo
+	var valve: SimEntity = mk.call("boss_grand_valve", Vector3(-30, 0, -10))
+	var mt: SkillDef = gd.skills["mob_valve_tide"]
+	BossSignatures.place_islands(sim, valve, mt, mt.power, mt.effects)
+	var a1: Vector3 = (m["hazards"] as Array).back()["pos"]
+	BossSignatures.place_islands(sim, valve, mt, mt.power, mt.effects)
+	var a2: Vector3 = (m["hazards"] as Array).back()["pos"]
+	check(a1.distance_to(a2) > 1.0, "Maré Ácida: as ilhas mudam de lugar na maré seguinte")
+	var acid: SkillDef = gd.skills["mob_valve_acid"]
+	var k0 := (m["hazards"] as Array).size()
+	MobSystem.place_barrage(sim, valve, acid, valve.position, acid.power, acid.effects)
+	var base_linger := float((m["hazards"] as Array)[k0]["linger"])
+	valve.put_buff({"id": "acid_rise", "remaining": 5.0, "linger_mult": Balance.ACT4_DIGEST_LINGER_MULT})
+	var k1 := (m["hazards"] as Array).size()
+	MobSystem.place_barrage(sim, valve, acid, valve.position, acid.power, acid.effects)
+	check(is_equal_approx(float((m["hazards"] as Array)[k1]["linger"]), base_linger * Balance.ACT4_DIGEST_LINGER_MULT), "Digerir: com o ácido subindo, a poça fica × LINGER_MULT")
+	# fase que troca a skill pela versão rápida (drop) e escudo só dos lacaios citados (ward_of)
+	var g2: SimEntity = sim.spawn_monster(gd.monsters["boss_cocoon_grandmother"], "creep_lab_boss", Vector3(-20, 0, 50))
+	g2.brain = null
+	g2.hp = g2.stats.max_hp * 0.25
+	MobSystem.update_boss(sim, g2, 0.1)
+	var ids: Array = g2.skills.map(func(s): return s.id)
+	check(ids.has("mob_granny_hatch_f3") and not ids.has("mob_granny_hatch"), "fase drop: a Eclosão de 6 ovos entra no lugar da de 4 (%s)" % [ids])
+	Events.damage_dealt.disconnect(on_dmg)
+	_creep_end(gd, sim)
 
 ## Ato IV, WP6 na sim (WP5 parte 2): Ninho, Túneis da Ninhada, Câmaras de Digestão e a sala da raide.
 func _check_act4_wp6(gd, sim) -> void:
