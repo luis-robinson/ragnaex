@@ -143,6 +143,13 @@ static func ref(sim: WorldSim, it: ItemDef) -> int:
 		return maxi(1, roundi(base * (1.0 + card_demand(sim, it.id))))
 	return maxi(1, roundi(base))
 
+## Teto da referência ao recarregar anúncios: carta usa a procura máxima (a procura de quando o bot anunciou já
+## passou; o anúncio válido não é repreçado na carga), o resto a referência de agora (segue mudança do Balance).
+static func _ask_ref_cap(sim: WorldSim, it: ItemDef) -> int:
+	if GameData.cards.has(it.id):
+		return maxi(1, roundi(_base_ref(sim, it) * (1.0 + float(Balance.AUCTION_CARD_DEMAND[1]))))
+	return ref(sim, it)
+
 ## procura = clamp((vendidas − anunciadas) / DIV, MIN, MAX) (vendidas = negócios guardados do item; anunciadas = de bots).
 static func card_demand(sim: WorldSim, item_id: String) -> float:
 	var sold: int = (sim.auction.get("history", {}).get(item_id, []) as Array).size()
@@ -771,6 +778,7 @@ static func to_save(sim: WorldSim) -> Dictionary:
 		o.erase("ends")
 		o.erase("eid")
 		o["left"] = maxf(0.0, float(l["ends"]) - clock)
+		o["mood"] = snappedf(float(l["mood"]), 0.0001)      # o JSON perde o último dígito: salvar e carregar devolve igual
 		ls.append(o)
 	return {"v": 1, "clock": clock, "pulse_left": maxf(0.0, float(a["next_pulse"]) - clock), "next_id": int(a["next_id"]),
 		"next_mail": int(a["next_mail"]), "budget": float(a["budget"]), "paid": int(a["paid"]), "listings": ls,
@@ -818,7 +826,7 @@ static func from_save(sim: WorldSim, d: Dictionary) -> void:
 	for l: Dictionary in a["listings"]:          # preço de bot preso de novo na faixa (o Balance pode ter mudado)
 		if not l["mine"]:
 			var it: ItemDef = GameData.items[l["item"]]
-			l["unit"] = clampi(int(l["unit"]), floor_bot(it), maxi(floor_bot(it), int(ref(sim, it) * Balance.AUCTION_BOT_ASK_MAX)))
+			l["unit"] = clampi(int(l["unit"]), floor_bot(it), maxi(floor_bot(it), int(_ask_ref_cap(sim, it) * Balance.AUCTION_BOT_ASK_MAX)))
 	for o in md.get("mail", []):
 		if not (o is Dictionary):
 			continue
