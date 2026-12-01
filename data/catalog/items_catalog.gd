@@ -121,11 +121,11 @@ static func build() -> Array:
 		{"id": "potion_hp_m", "name": "Poção de Vida (M)", "type": CON, "price": 45, "icon_color": Color(1, 0.2, 0.2), "description": "Recupera 35% do HP.", "consume": {"heal_pct": 0.35}, "consume_cooldown": 4.0, "level_req": 8},
 		{"id": "potion_mp_s", "name": "Poção de Mana (P)", "type": CON, "price": 18, "icon_color": Color(0.35, 0.5, 1), "description": "Recupera 40 MP.", "consume": {"mana": 40}, "consume_cooldown": 4.0},
 		{"id": "potion_mp_m", "name": "Poção de Mana (M)", "type": CON, "price": 50, "icon_color": Color(0.2, 0.35, 1), "description": "Recupera 35% do MP.", "consume": {"mana_pct": 0.35}, "consume_cooldown": 4.0, "level_req": 8},
-		{"id": "elixir_might", "name": "Elixir da Força", "type": CON, "price": 90, "icon_color": Color(1, 0.7, 0.2), "description": "+20% ATK/MATK por 45s.", "consume": {"buff": {"id": "elixir", "duration": 45, "atk_pct": 20, "matk_pct": 20}}, "consume_cooldown": 6.0},
+		{"id": "elixir_might", "name": "Elixir da Força", "type": CON, "price": 90, "icon_color": Color(1, 0.7, 0.2), "description": "+20% ATK/MATK por 10 min.", "consume": {"buff": {"id": "elixir", "duration": 600, "atk_pct": 20, "matk_pct": 20}}, "consume_cooldown": 6.0},
 		{"id": "clear_wine", "name": "Vinho Claro", "type": CON, "price": 120, "icon_color": Color(0.86, 0.82, 1.0), "level_req": 46,
 		 "description": "Vinho filtrado na seda do Festim: recupera %d%% do MP." % roundi(Balance.CLEAR_WINE_MANA_PCT * 100.0),
 		 "consume": {"mana_pct": Balance.CLEAR_WINE_MANA_PCT}, "consume_cooldown": 4.0},
-		{"id": "elixir_stone", "name": "Elixir de Pedra", "type": CON, "price": 90, "icon_color": Color(0.6, 0.6, 0.7), "description": "+25% DEF por 45s.", "consume": {"buff": {"id": "stoneskin", "duration": 45, "def_pct": 25}}, "consume_cooldown": 6.0},
+		{"id": "elixir_stone", "name": "Elixir de Pedra", "type": CON, "price": 90, "icon_color": Color(0.6, 0.6, 0.7), "description": "+25% DEF por 10 min.", "consume": {"buff": {"id": "stoneskin", "duration": 600, "def_pct": 25}}, "consume_cooldown": 6.0},
 		# ---------------- materiais ----------------
 		{"id": "legend_coin", "name": "Moeda Lendária", "type": MAT, "price": 0, "stack_max": 999, "icon_color": Color(1.0, 0.62, 0.18),
 		 "description": "Troque com Iara, a Relicária (praça de Aldara), por uma peça lendária: nível 5 = 1 moeda, nível 10 = 2, nível 15 = 3..."},

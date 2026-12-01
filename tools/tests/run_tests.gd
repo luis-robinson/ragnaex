@@ -2263,6 +2263,10 @@ func _check_vfx_v3v5() -> void:
 ## vaga com o tipo errado avisa uma vez, vida e mana no mesmo tique, elixir só em luta e sem o buff, save (TEST_SLOT) e
 ## save antigo com os padrões, aba só com personagem, "A" da barra. `--only=auto_potion`
 func _check_auto_potion(gd, sim, save) -> void:
+	# elixires de ATK/DEF duram 10 min (pedido do usuário 2026-12-01)
+	for iid in ["elixir_might", "elixir_stone"]:
+		var eb: Dictionary = gd.items[iid].consume.get("buff", {})
+		check(int(eb.get("duration", 0)) == 600 and str(gd.items[iid].description).contains("10 min"), "%s: buff de 10 min (600 s) e o texto diz isso" % iid)
 	var at := Vector3(6, 0, -6)
 	var e: SimEntity = sim.spawn_bot(gd.classes["paladin"], "AutoPot", "city_aldara", at, 10)
 	e.brain = null
