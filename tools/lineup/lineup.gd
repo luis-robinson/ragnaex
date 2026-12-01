@@ -385,6 +385,9 @@ func _build_mobs() -> void:
 	add_child(cam)
 	var dist := float(DevArgs.value("--cam_dist", "9"))      # --cam_dist=<m>: câmera mais perto (revisar costas/lado de um modelo)
 	cam.look_at_from_position(Vector3(0, 0.9 + dist * 0.233, dist), Vector3(0, 0.9, 0), Vector3.UP)
+	if DevArgs.value("--view") == "game":      # --mobs ... --view=game: a câmera do jogo (52°, fov 35) a --cam_dist m
+		cam.fov = 35.0
+		cam.look_at_from_position(Vector3(0, 0.5 + dist * sin(deg_to_rad(52.0)), dist * cos(deg_to_rad(52.0))), Vector3(0, 0.5, 0), Vector3.UP)
 	_side = true
 
 ## --toon: material do jogo no monstro (como EntityView._apply_toon_recursive: toon_unique com a cor do albedo; peça que brilha mantém a emissão).
