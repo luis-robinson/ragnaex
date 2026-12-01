@@ -25,7 +25,7 @@ func _init() -> void:
 				([{"kind": "abandonou", "at": 2000.0, "map": "dg_crypt"}] if int(n[4]) < 0 else [])})
 	guild = {"id": "g_lanternas", "name": "Lanternas de Aldara", "tag": "LAN", "personality": "equilibrada", "crest": 0, "bot_guild": false,
 		"player_member": false, "founded_by_player": false, "leader": "Rook", "members": [], "power": 16, "player_rank": "recruta",
-		"contribution": 0, "created_at": 3000.0}
+		"contribution": 0, "created_at": 3000.0, "recruits": 1}
 	for r in roster:
 		if r["guild"] == "g_lanternas":
 			guild["members"].append({"name": r["name"], "class": r["class"], "build": r["build"], "level": r["level"], "personality": r["personality"],
@@ -93,6 +93,13 @@ func guild_found(n: String) -> String:
 	return guild_found_error(n)
 func guild_leave() -> void: calls.append(["guild_leave"])
 func guild_say(t: String) -> void: calls.append(["guild_say", t])
+## Convidar do cartão: quem está "fora" (sem bot) recusa com motivo.
+func guild_invite_member_error(rid: int) -> String:
+	var r := roster_entry(rid)
+	return "%s não está no mundo agora." % r.get("name", "?") if int(r.get("entity_id", -1)) < 0 else ""
+func guild_invite_member(rid: int) -> String:
+	calls.append(["guild_invite_member", rid])
+	return guild_invite_member_error(rid)
 func rival_challenge(b: String) -> String:
 	calls.append(["rival_challenge", b])
 	return ""

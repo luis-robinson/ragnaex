@@ -36,6 +36,17 @@ desafiá-lo para **correr um chefe** (quem mata primeiro); ganhar dá um título
 A guilda tem chat próprio (aba nova), aparece com etiqueta no nome, e uma vez por dia de jogo marca uma **saída de guilda**
 (masmorra ou chefe de mundo, ver `momentos-do-mundo.md`) em que os membros vão juntos.
 
+**3.4b Guilda que cresce (2026-12-01).** Na guilda do jogador entra **1 recruta a cada `GUILD_RECRUIT_EVERY` (3) níveis**
+depois do `GUILD_LEVEL` (18, 21, ... 60), até `GUILD_MEMBERS_MAX` (20) membros. O recruta é um bot **novo do elenco** (nome,
+personalidade, lembranças, afinidade 0), da classe que a guilda menos tem, no nível do jogador ±`GUILD_RECRUIT_SPREAD` (2),
+e nasce no povoado da faixa dele; chega com aviso no chat da guilda e uma fala de apresentação. Quem entra numa guilda já
+alto (convite aceito tarde, guilda fundada no NPC, save antigo) recebe de uma vez os recrutas dos degraus já passados.
+Membro que fica mais de `GUILD_PACE_GAP` (15) níveis atrás do jogador sobe para o nível do jogador - `GUILD_PACE_BEHIND` (2)
+(o rival tem o passo próprio). Na janela Guilda (O) cada membro tem **Convidar**: chama para o grupo de qualquer mapa
+(larga o grupo de bots em que estava, aceita sempre, e o `party_catchup` o traz para o lado do jogador em
+`PARTY_CATCHUP_TIME` s). Recusa com o motivo: fora numa encomenda do banco, caído, na Guerra de Guildas, grupo cheio, já no grupo.
+Regras em `GuildSystem.grow/keep_pace/invite_member`; save: campo `recruits` da guilda (degraus pagos).
+
 **3.5 Pedido de socorro.** De vez em quando (`BOT_HELP_EVERY` min) um bot do elenco em apuros (vida baixa, cercado,
 chefe) pede ajuda no chat com o lugar. Uma marca aparece no minimapa por `BOT_HELP_WINDOW` s. Chegar e ajudar dá
 afinidade e um pequeno prêmio (poção, ouro); ignorar não tira nada.
@@ -72,7 +83,9 @@ no chat. É o retorno social para as conquistas.
 ## 7. Tuning Knobs
 
 `ROSTER_SIZE` (8-12), `BOT_MEMORY_WEIGHT`, `BOT_HELP_EVERY`, `BOT_HELP_WINDOW`, `RIVAL_STEP_MIN`, `GUILD_LEVEL` (15),
-`BOT_CAST_LINE_GAP` (falas por minuto do elenco).
+`BOT_CAST_LINE_GAP` (falas por minuto do elenco), `GUILD_RECRUIT_EVERY` (2-5; menor = guilda enche antes),
+`GUILD_MEMBERS_MAX` (10-25; cada membro é um bot no mundo), `GUILD_RECRUIT_SPREAD` (0-3), `GUILD_PACE_GAP` (≤ `PARTY_LEVEL_GAP`),
+`GUILD_PACE_BEHIND` (1-5), `ROSTER_MAX` (≥ 11 + recrutas até o nível máximo; há check).
 
 ## 8. Acceptance Criteria
 
@@ -90,3 +103,5 @@ no chat. É o retorno social para as conquistas.
 4. **Afinidade negativa nunca recusa grupo**: só muda as falas (comentário seco). Tira "recusa grupo" de §3.2.
 5. **(2026-11-26) Rival de OUTRA classe, por tabela fixa** (`RIVAL_CLASS`): Paladino↔Berserker, Bispo↔Necromante, Druida↔Elementalista, Ranger↔Assassino.
 6. **(2026-11-26) A guilda chega com nome dado pelos bots** (lista em `BotsCatalog`); quem funda a própria no NPC digita o nome.
+7. **(2026-12-01) A guilda cresce com o nível do jogador** (§3.4b): recrutas são bots novos do elenco, +1 a cada 3 níveis, teto 20;
+   membros acompanham o nível do jogador; Convidar na janela da guilda chama de qualquer lugar.

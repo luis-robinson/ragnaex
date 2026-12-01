@@ -2658,6 +2658,20 @@ func _check_guild_ui(gd, sim) -> void:
 	b2.brain = null
 	fake.bind_entities([b1, b2])
 	check(GuildUi.plate_for(b1) == "[LAN] Rook" and GuildUi.plate_for(p) == "[LAN] " + p.name and GuildUi.plate_for(b2).ends_with(GuildUi.RIVAL_MARK), "guilda UI: plaquinha do bot, do jogador e do rival (%s / %s)" % [GuildUi.plate_for(b1), GuildUi.plate_for(b2)])
+	# Convidar no cartão do membro (guilda que cresce): ligado com bot no mundo, apagado com o motivo sem bot
+	var host := Control.new()
+	var row_on: Control = GuildUi._member_row({"rid": 1, "name": "Rook", "class": "paladin", "level": 15, "personality": "heroico", "entity_id": b1.id}, host)
+	var row_off: Control = GuildUi._member_row({"rid": 3, "name": "Lina", "class": "bishop", "level": 15, "personality": "calmo", "entity_id": -1}, host)
+	var ib_on := row_on.find_child("invite_1", true, false) as Button
+	var ib_off := row_off.find_child("invite_3", true, false) as Button
+	check(ib_on != null and not ib_on.disabled and ib_off != null and ib_off.disabled and ib_off.tooltip_text.contains("Lina"),
+		"guilda UI: Convidar ligado para membro no mundo e apagado com o motivo para quem está fora")
+	if ib_on:
+		ib_on.pressed.emit()
+		check(fake.calls.back() == ["guild_invite_member", 1], "guilda UI: Convidar chama guild_invite_member(rid)")
+	row_on.free()
+	row_off.free()
+	host.free()
 	# socorro: aviso de uma linha e marca no minimapa que entra e sai com o pedido
 	var q := fake.add_request(5, "Rook", p.map_id, p.position + Vector3(20, 0, 0))
 	fake.add_request(6, "Vey", "field_vale_far", Vector3.ZERO)
@@ -5700,6 +5714,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_tank_pull(gd, sim)
 	_check_bot_leader(gd, sim)
 	_check_roster(gd, sim, save_ref)
+	_check_guild_growth(gd, sim, save_ref)
 	_check_guild_bank(gd, sim, save_ref)
 	_check_mvp(gd, sim, save_ref)
 	_check_auction(gd, sim, save_ref)
@@ -36681,6 +36696,120 @@ func _check_roster(gd, sim, save) -> void:
 	save.delete_slot(TEST_SLOT)
 	save.slot = keep_slot
 
+## Guilda que cresce (2026-12-01): 1 recruta (bot novo do elenco) a cada GUILD_RECRUIT_EVERY níveis depois do GUILD_LEVEL,
+## teto GUILD_MEMBERS_MAX, classe que a guilda menos tem; membro muito atrás sobe no passo do jogador; Convidar chama o
+## membro para o grupo de qualquer mapa (sai do grupo de bots, aceita, o catchup o traz); `recruits` no save. `--only=guild_growth`
+func _check_guild_growth(gd, sim, save) -> void:
+	var pl: SimEntity = sim.player
+	if pl.party_id >= 0:
+		sim.party_leave(pl)
+	var keep_lv: int = pl.level
+	var keep_slot: int = save.slot
+	save.slot = TEST_SLOT
+	_roster_reset(sim, true)
+	check(Balance.GUILD_PACE_GAP <= Balance.PARTY_LEVEL_GAP and Balance.GUILD_PACE_BEHIND < Balance.GUILD_PACE_GAP and Balance.ROSTER_MAX >= Balance.ROSTER_SIZE + 1 \
+		+ GuildSystem.recruits_due(Balance.MAX_LEVEL), "guild_growth: passo da guilda cabe no grupo e o elenco comporta todos os recrutas")
+	check(GuildSystem.recruits_due(Balance.GUILD_LEVEL) == 0 and GuildSystem.recruits_due(Balance.GUILD_LEVEL + Balance.GUILD_RECRUIT_EVERY - 1) == 0 \
+		and GuildSystem.recruits_due(Balance.GUILD_LEVEL + Balance.GUILD_RECRUIT_EVERY) == 1 and GuildSystem.recruits_due(1) == 0,
+		"guild_growth: degraus de recruta pelo nível")
+	pl.level = Balance.GUILD_LEVEL
+	sim.roster_start()
+	RosterSystem.update(sim, 1.0)
+	sim.guild_respond(true)
+	var g0: Dictionary = sim.player_guild()
+	check(not g0.is_empty() and int(g0.get("recruits", -1)) == 0, "guild_growth: guilda nova começa sem recrutas")
+	if g0.is_empty():
+		_roster_reset(sim, true)
+		pl.level = keep_lv
+		save.slot = keep_slot
+		return
+	var m0: int = (g0["members"] as Array).size()
+	var r0: int = sim.roster.size()
+	var chat: Array = []
+	var chat_l := func(who: String, text: String, ch: String): chat.append([who, text, ch])
+	Events.chat_message.connect(chat_l)
+	# --- 2 degraus: 2 recrutas com corpo no mundo, nível do jogador ±spread, aviso no chat da guilda
+	pl.level = Balance.GUILD_LEVEL + 2 * Balance.GUILD_RECRUIT_EVERY
+	RosterSystem.update(sim, 1.0)
+	var g1: Dictionary = sim.player_guild()
+	var news: Array = sim.roster.slice(r0)
+	var ok_new := news.size() == 2
+	for r in news:
+		var e: SimEntity = RosterSystem.entity_of(sim, r)
+		ok_new = ok_new and e != null and r["guild"] == g1["id"] and not r["rival"] and absi(int(r["level"]) - pl.level) <= Balance.GUILD_RECRUIT_SPREAD \
+			and e.level == int(r["level"]) and e.class_def.id == r["class"]
+	check(ok_new and (g1["members"] as Array).size() == m0 + 2 and int(g1["recruits"]) == 2, "guild_growth: nível %d traz 2 recrutas do elenco com bot no mundo" % pl.level)
+	check(chat.any(func(c): return c[0] == "Sistema" and c[2] == "guild" and str(c[1]).contains("recrutas")), "guild_growth: chegada avisada no chat da guilda")
+	# classe: o recruta sai de uma classe que a guilda tinha a menos
+	var have := {}
+	for m in (g0["members"] as Array):
+		have[m["class"]] = int(have.get(m["class"], 0)) + 1
+	var low := 99
+	for c in gd.class_list():
+		low = mini(low, int(have.get(c.id, 0)))
+	check(int(have.get(news[0]["class"], 0)) == low, "guild_growth: 1º recruta é de classe que a guilda menos tinha (%s)" % news[0]["class"])
+	RosterSystem.update(sim, 1.0)
+	check((sim.player_guild()["members"] as Array).size() == m0 + 2, "guild_growth: mesma faixa de nível não traz recruta de novo")
+	# --- nível máximo: o atraso todo chega de uma vez, no teto
+	pl.level = Balance.MAX_LEVEL
+	RosterSystem.update(sim, 1.0)
+	var g2: Dictionary = sim.player_guild()
+	var due: int = GuildSystem.recruits_due(Balance.MAX_LEVEL)
+	check(int(g2["recruits"]) == due and (g2["members"] as Array).size() == mini(Balance.GUILD_MEMBERS_MAX, m0 + due),
+		"guild_growth: no nível %d a guilda tem %d membros (teto %d, %d degraus)" % [pl.level, (g2["members"] as Array).size(), Balance.GUILD_MEMBERS_MAX, due])
+	check(GuildUi.next_recruit_text(0, Balance.GUILD_MEMBERS_MAX).contains("cheia") and GuildUi.next_recruit_text(0, 1).contains(str(Balance.GUILD_LEVEL + Balance.GUILD_RECRUIT_EVERY)),
+		"guild_growth: texto do próximo recruta na janela")
+	# --- passo: membro muito atrás sobe; perto fica
+	var mates: Array = sim.roster.filter(func(r): return r["guild"] == g2["id"] and not r["rival"] and RosterSystem.entity_of(sim, r) != null)
+	var slow: Dictionary = mates[0]
+	var near: Dictionary = mates[1]
+	var se: SimEntity = RosterSystem.entity_of(sim, slow)
+	var ne: SimEntity = RosterSystem.entity_of(sim, near)
+	RosterSystem.set_level(sim, se, pl.level - Balance.GUILD_PACE_GAP - 1, slow["build"])
+	RosterSystem.set_level(sim, ne, pl.level - Balance.GUILD_PACE_GAP, near["build"])
+	RosterSystem.update(sim, 1.0)
+	check(se.level == pl.level - Balance.GUILD_PACE_BEHIND and ne.level == pl.level - Balance.GUILD_PACE_GAP,
+		"guild_growth: membro %d+ níveis atrás sobe para nível-%d; no limite fica (%d, %d)" % [Balance.GUILD_PACE_GAP + 1, Balance.GUILD_PACE_BEHIND, se.level, ne.level])
+	# --- convidar de longe: membro em outro mapa e num grupo de bots
+	var far: Dictionary = mates[2]
+	var fe: SimEntity = RosterSystem.entity_of(sim, far)
+	RosterSystem.set_level(sim, fe, pl.level, far["build"])
+	var other_map := "city_aldara" if pl.map_id != "city_aldara" else "aldara_fields"
+	if not gd.maps.has(other_map):
+		other_map = gd.maps.keys().filter(func(k): return k != pl.map_id and not gd.maps[k].interior)[0]
+	if fe.map_id == pl.map_id:
+		sim._change_map(fe, other_map, sim.random_walkable(gd.maps[other_map], gd.maps[other_map].spawn_point, 5.0))
+	var buddy: SimEntity = sim.spawn_bot(gd.classes["bishop"], "GuildaAmigo", fe.map_id, fe.position + Vector3(2, 0, 0), fe.level)
+	sim.party_invite(buddy, fe)
+	PartySystem.party_accept(sim, fe)
+	check(fe.party_id >= 0 and fe.map_id != pl.map_id, "guild_growth: membro preparado longe e num grupo de bots")
+	check(sim.guild_invite_member_error(-5) != "" and sim.guild_invite_member_error(int(far["rid"])) == "", "guild_growth: só membro da guilda; de outro mapa pode")
+	check(sim.guild_invite_member(int(far["rid"])) == "" and fe.party_id < 0 and sim.invites.has(fe.id), "guild_growth: Convidar larga o grupo de bots e manda o convite")
+	sim.invites[fe.id]["decide_at"] = sim.time
+	PartySystem.update_invites(sim)
+	check(PartySystem.same_party(sim, pl, fe) and sim.guild_invite_member_error(int(far["rid"])).contains("seu grupo"), "guild_growth: membro aceita e entra no seu grupo")
+	sim._pending_map_changes.clear()
+	PartySystem.party_catchup(sim, Balance.PARTY_CATCHUP_TIME + 1.0)
+	check(sim._pending_map_changes.any(func(c): return c["e"] == fe and c["map"] == pl.map_id), "guild_growth: de outro mapa o catchup traz o membro para perto")
+	sim._pending_map_changes.clear()
+	# --- save: degraus pagos ficam; save sem o campo volta a 0
+	save.save_player(pl)
+	var d: Dictionary = save.load_data(TEST_SLOT)
+	var saved: Array = (d.get("guild", {}).get("list", []) as Array).filter(func(o): return o.get("id", "") == g2["id"])
+	check(saved.size() == 1 and int(saved[0].get("recruits", -1)) == due, "guild_growth: save grava os degraus pagos")
+	saved[0].erase("recruits")
+	GuildSystem.from_save(sim, {"list": saved, "offer": {}, "player_guild": ""})
+	var probe: Dictionary = sim.guilds.get(g2["id"], {})
+	check(int(probe.get("recruits", -1)) == 0, "guild_growth: save antigo sem 'recruits' carrega com 0")
+	Events.chat_message.disconnect(chat_l)
+	sim.party_leave(pl)
+	sim.despawn(buddy)
+	_roster_reset(sim, true)
+	pl.level = keep_lv
+	pl.recompute_stats()
+	save.delete_slot(TEST_SLOT)
+	save.slot = keep_slot
+
 ## Desliga o elenco do teste; `despawn` = tira os bots do elenco do mundo.
 func _roster_reset(sim, despawn: bool) -> void:
 	for r in sim.roster:
@@ -38713,6 +38842,27 @@ func _check_auction_save(gd, sim, save, _ctx: Dictionary) -> void:
 	AuctionSystem.from_save(sim, d)
 	var after: Dictionary = AuctionSystem.to_save(sim)
 	check(_auction_same(before, after), "auction: anúncios (tempo que falta), caixa, histórico, enxurrada e orçamento voltam iguais")
+	# regressão (2026-12-01): carta anunciada com a procura alta não é repreçada na carga, e humor de muitas casas volta igual
+	var card_id := ""
+	for cid in gd.cards:
+		if gd.items.has(cid):
+			card_id = cid
+			break
+	if card_id != "":
+		var cit: ItemDef = gd.items[card_id]
+		var now_hi := int(AuctionSystem.ref(sim, cit) * Balance.AUCTION_BOT_ASK_MAX)
+		var cap_hi := int(AuctionSystem._ask_ref_cap(sim, cit) * Balance.AUCTION_BOT_ASK_MAX)
+		var hot := {"id": 9001, "item": card_id, "count": 1, "unit": maxi(now_hi + 1, AuctionSystem.floor_bot(cit)), "seller": "Wren", "rid": -1, "eid": -1,
+			"mood": -0.000140443444252014, "mine": false, "ends": float(sim.auction["clock"]) + 600.0, "band": 0, "ref": AuctionSystem.ref(sim, cit)}
+		(sim.auction["listings"] as Array).append(hot)
+		sim.auction["next_id"] = maxi(int(sim.auction["next_id"]), 9002)
+		var b2: Dictionary = AuctionSystem.to_save(sim)
+		save.save_player(pl)
+		AuctionSystem.from_save(sim, save.load_data(TEST_SLOT))
+		var back: Array = (sim.auction["listings"] as Array).filter(func(l): return int(l["id"]) == 9001)
+		check(now_hi + 1 <= cap_hi and back.size() == 1 and int(back[0]["unit"]) == int(hot["unit"]) and _auction_same(b2, AuctionSystem.to_save(sim)),
+			"auction: carta anunciada com procura alta (%d > teto de agora %d, teto da carga %d, voltou %s) volta com o mesmo preço; humor volta igual (%s)" % [int(hot["unit"]), now_hi, cap_hi, str(back.map(func(l): return l["unit"])), str(_auction_same(b2, AuctionSystem.to_save(sim)))])
+		sim.auction["listings"] = (sim.auction["listings"] as Array).filter(func(l): return int(l["id"]) != 9001)
 	check(is_equal_approx(float(sim.auction["clock"]), clock), "auction: carregar não avança o relógio")
 	# item que saiu do catálogo some sem erro
 	var d2: Dictionary = (d["market"] as Dictionary).duplicate(true)
@@ -38728,7 +38878,7 @@ func _check_auction_save(gd, sim, save, _ctx: Dictionary) -> void:
 			o["unit"] = 999999
 	AuctionSystem.from_save(sim, {"market": d3})
 	check((sim.auction["listings"] as Array).all(func(l): return l["mine"] or float(l["unit"]) <= maxf(AuctionSystem.floor_bot(gd.items[l["item"]]),
-		AuctionSystem.ref(sim, gd.items[l["item"]]) * Balance.AUCTION_BOT_ASK_MAX)), "auction: preço de bot preso na faixa ao carregar")
+		AuctionSystem._ask_ref_cap(sim, gd.items[l["item"]]) * Balance.AUCTION_BOT_ASK_MAX)), "auction: preço de bot preso na faixa ao carregar")
 	# save sem o campo = mercado novo
 	sim.auction_on = false
 	AuctionSystem.from_save(sim, {})

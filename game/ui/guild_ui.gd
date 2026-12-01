@@ -183,15 +183,34 @@ static func _members(w: Control, body: VBoxContainer) -> void:
 	body.add_child(UiKit.label("%s  [%s]" % [g.get("name", "?"), g.get("tag", "")], 16, UiKit.GOLD))
 	body.add_child(UiKit.label("Líder: %s  ·  Poder %d  ·  %d membros  ·  Você: %s" % [g.get("leader", "?"), int(g.get("power", 0)),
 		(g.get("members", []) as Array).size(), str(g.get("player_rank", "recruta")).capitalize()], 12, UiKit.MUTED))
+	var grow := next_recruit_text(int(g.get("recruits", 0)), (g.get("members", []) as Array).size())
+	if grow != "":
+		body.add_child(UiKit.label(grow, 11, UiKit.MUTED))
 	for m in g.get("members", []):
-		body.add_child(_member_row(m))
+		body.add_child(_member_row(m, w))
 	var bar := HBoxContainer.new()
 	body.add_child(bar)
 	bar.add_child(UiKit.para("Fale com a guilda na aba Guilda do chat (ou /gu texto).", 11, UiKit.MUTED))
 	if has("guild_leave"):
 		bar.add_child(UiKit.button("Sair da guilda", func(): api("guild_leave"); _refresh(w), 130))
 
-static func _member_row(m: Dictionary) -> Control:
+## Linha sob o cabeçalho: quando chega o próximo recruta ("" = guilda cheia ou já no último degrau).
+static func next_recruit_text(recruits: int, members: int) -> String:
+	if members >= Balance.GUILD_MEMBERS_MAX:
+		return "Guilda cheia (%d)." % Balance.GUILD_MEMBERS_MAX
+	var lv := Balance.GUILD_LEVEL + Balance.GUILD_RECRUIT_EVERY * (recruits + 1)
+	return "Próximo recruta no nível %d." % lv if lv <= Balance.MAX_LEVEL else ""
+
+## Botão Convidar do cartão: erro da sim vira dica e botão apagado.
+static func _invite_button(w: Control, rid: int) -> Control:
+	var err := str(api("guild_invite_member_error", [rid], ""))
+	var b := UiKit.button("Convidar", func(): api("guild_invite_member", [rid]); _refresh(w), 84)
+	b.name = "invite_%d" % rid
+	b.disabled = err != ""
+	b.tooltip_text = err if err != "" else "Chamar para o grupo (vem de onde estiver)."
+	return b
+
+static func _member_row(m: Dictionary, w: Control = null) -> Control:
 	var rid := int(m.get("rid", -1))
 	var r := _dict("roster_entry", [rid]) if rid >= 0 else {}
 	var card := UiKit.panel(UiKit.BG_LIGHT, RIVAL_COLOR.darkened(0.3) if r.get("rival", false) else Color(0.3, 0.27, 0.36))
@@ -216,6 +235,8 @@ static func _member_row(m: Dictionary) -> Control:
 		v.add_child(UiKit.label("“%s” · %s" % [_mem_label(str(last.get("kind", ""))), ago(float(last.get("at", 0.0)))], 11, Color(0.85, 0.8, 0.95)))
 	if not r.is_empty():
 		row.add_child(_affinity_box(int(r.get("affinity", 0))))
+	if w != null and rid >= 0 and has("guild_invite_member"):
+		row.add_child(_invite_button(w, rid))
 	return card
 
 ## Rótulo + barra -100..100 da afinidade.

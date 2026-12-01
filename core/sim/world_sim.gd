@@ -3181,6 +3181,10 @@ func guild_found(guild_name: String) -> String:
 	return GuildSystem.found(self, guild_name)
 func guild_leave() -> void:
 	GuildSystem.leave(self)
+func guild_invite_member(rid: int) -> String:
+	return GuildSystem.invite_member(self, rid)
+func guild_invite_member_error(rid: int) -> String:
+	return GuildSystem.invite_member_error(self, rid)
 func guild_say(text: String) -> void:
 	GuildSystem.say(self, text)
 func rival_challenge(boss_id: String) -> String:

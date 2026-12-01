@@ -5,9 +5,12 @@ extends RefCounted
 ## guildas de bots do mundo (dados para a GvG, guerra-de-guildas.md). Estado em `sim.guilds` (id -> guilda) e
 ## `sim.social` ("offer", "player_guild", "gq" = respostas da guilda esperando). Formato no wave3-contract.md.
 ## Campos reservados para o banco da guilda (banco-da-guilda.md): `player_rank`, `contribution`.
+## Guilda que cresce (2026-12-01): `recruits` = degraus de nível já pagos (um recruta novo do elenco a cada
+## GUILD_RECRUIT_EVERY níveis do jogador depois do GUILD_LEVEL); membros ficam no passo do jogador; `invite_member` convida
+## um membro para o grupo de qualquer lugar do mundo (o party_catchup o traz).
 
 const SAVE_KEYS := ["id", "name", "tag", "personality", "crest", "bot_guild", "player_member", "founded_by_player", "leader",
-	"members", "player_rank", "contribution", "created_at"]
+	"members", "player_rank", "contribution", "created_at", "recruits"]
 
 # ---------------------------------------------------------------------------
 # SAVE
@@ -44,6 +47,7 @@ static func from_save(sim: WorldSim, d: Dictionary) -> void:
 		g["contribution"] = int(g.get("contribution", 0) if g.get("contribution") != null else 0)
 		g["player_rank"] = str(g.get("player_rank", "recruta") if g.get("player_rank") != null else "recruta")
 		g["created_at"] = float(g.get("created_at", 0.0) if g.get("created_at") != null else 0.0)
+		g["recruits"] = int(g.get("recruits", 0) if g.get("recruits") != null else 0)     # save antigo: 0 (os recrutas devidos chegam)
 		for k in ["bot_guild", "player_member", "founded_by_player"]:
 			g[k] = bool(g.get(k, false) if g.get(k) != null else false)
 		for k in ["name", "tag", "personality", "leader"]:
@@ -113,7 +117,7 @@ static func _free_bot_name(sim: WorldSim, taken: Dictionary) -> String:
 static func _new_guild(sim: WorldSim, gid: String, nm: String, tag: String, personality: String, crest: int) -> Dictionary:
 	return {"id": gid, "name": nm, "tag": tag, "personality": personality, "crest": crest, "bot_guild": false, "player_member": false,
 		"founded_by_player": false, "leader": "", "members": [], "player_rank": "recruta", "contribution": 0,
-		"created_at": float(sim.social.get("clock", 0.0))}
+		"created_at": float(sim.social.get("clock", 0.0)), "recruits": 0}
 
 ## "Coração de Aldara" -> "coracao_de_aldara" (id estável da guilda).
 static func slug(nm: String) -> String:
@@ -150,7 +154,140 @@ static func update(sim: WorldSim, _step: float) -> void:
 	var offer: Dictionary = sim.social["offer"]
 	if offer["state"] == "none" and sim.player.level >= Balance.GUILD_LEVEL:
 		form(sim)
+	grow(sim)
+	keep_pace(sim)
 	_flush(sim)
+
+# ---------------------------------------------------------------------------
+# GUILDA QUE CRESCE COM O JOGADOR
+
+## Degraus de recruta que o nível `level` já pagou (15 -> 0, 18 -> 1, ..., 60 -> 15).
+static func recruits_due(level: int) -> int:
+	return maxi(0, (level - Balance.GUILD_LEVEL) / Balance.GUILD_RECRUIT_EVERY)
+
+## Paga os degraus de nível do jogador com recrutas (bots novos do elenco) na guilda dele. Guilda cheia ou elenco no
+## teto: o degrau conta e ninguém entra. Devolve quantos entraram.
+static func grow(sim: WorldSim) -> int:
+	var gid: String = sim.social.get("player_guild", "")
+	if gid == "" or not sim.guilds.has(gid) or sim.player == null:
+		return 0
+	var g: Dictionary = sim.guilds[gid]
+	var due := recruits_due(sim.player.level)
+	var added: Array = []
+	while int(g["recruits"]) < due:
+		g["recruits"] = int(g["recruits"]) + 1
+		if (g["members"] as Array).size() >= Balance.GUILD_MEMBERS_MAX or sim.roster.size() >= Balance.ROSTER_MAX:
+			continue
+		added.append(_recruit(sim, g))
+	if added.is_empty():
+		return 0
+	RosterSystem.bind(sim)                                  # corpo no mundo (povoado da faixa)
+	for r: Dictionary in added:
+		_queue(sim, r, RosterSystem.line(sim, r, "guild_recruit", {"guild": g["name"]}), sim.rng.randf_range(Balance.GUILD_REPLY_DELAY.x, Balance.GUILD_REPLY_DELAY.y))
+	if added.size() == 1:
+		var r: Dictionary = added[0]
+		Events.post(&"chat_message", "Sistema", "%s (%s Nv.%d) entrou na guilda." % [r["name"], _class_name(r["class"]), int(r["level"])], "guild")
+	else:
+		Events.post(&"chat_message", "Sistema", "%d recrutas entraram na guilda: %s." % [added.size(), ", ".join(PackedStringArray(added.map(func(x: Dictionary): return str(x["name"]))))], "guild")
+	Events.post(&"guild_changed", gid)
+	Events.post(&"roster_changed")
+	return added.size()
+
+## Recruta novo: classe que a guilda menos tem (empate no sorteio), nível do jogador ±GUILD_RECRUIT_SPREAD.
+static func _recruit(sim: WorldSim, g: Dictionary) -> Dictionary:
+	var count := {}
+	for c: ClassDef in GameData.class_list():
+		count[c.id] = 0
+	for m in g["members"]:
+		if count.has(m["class"]):
+			count[m["class"]] = int(count[m["class"]]) + 1
+	var low := 1 << 30
+	for cid in count:
+		low = mini(low, int(count[cid]))
+	var pool: Array = count.keys().filter(func(cid): return int(count[cid]) == low)
+	pool.sort()
+	var cid: String = pool[sim.rng.randi() % pool.size()]
+	var lv := clampi(sim.player.level + sim.rng.randi_range(-Balance.GUILD_RECRUIT_SPREAD, Balance.GUILD_RECRUIT_SPREAD), 1, Balance.MAX_LEVEL)
+	var r := RosterSystem._new_entry(sim, cid, RosterSystem._free_name(sim), lv)
+	sim.roster.append(r)
+	_add_member(g, r)
+	return r
+
+static func _class_name(cid: String) -> String:
+	var c: ClassDef = GameData.classes.get(cid)
+	return c.name if c else cid
+
+## Membro da guilda do jogador que ficou mais de GUILD_PACE_GAP níveis atrás sobe para o nível do jogador - GUILD_PACE_BEHIND
+## (como quem nasceu ali). Fora o rival (tem o passo próprio) e quem está na Guerra de Guildas. Devolve quantos subiram.
+static func keep_pace(sim: WorldSim) -> int:
+	var gid: String = sim.social.get("player_guild", "")
+	if gid == "" or not sim.guilds.has(gid) or sim.player == null:
+		return 0
+	var floor_lv := sim.player.level - Balance.GUILD_PACE_GAP
+	var to := clampi(sim.player.level - Balance.GUILD_PACE_BEHIND, 1, Balance.MAX_LEVEL)
+	var n := 0
+	for m: Dictionary in sim.guilds[gid]["members"]:
+		var r := RosterSystem.entry(sim, int(m["rid"])) if int(m["rid"]) >= 0 else {}
+		if r.is_empty() or r["rival"]:
+			continue
+		var e := RosterSystem.entity_of(sim, r)
+		if e != null and e.gvg_side != "":
+			continue
+		var lv: int = e.level if e else int(r["level"])
+		if lv >= floor_lv or lv >= to:
+			continue
+		r["level"] = to
+		m["level"] = to
+		if e:
+			RosterSystem.set_level(sim, e, to, r["build"])
+		n += 1
+	if n > 0:
+		Events.post(&"guild_changed", gid)
+	return n
+
+## Por que o jogador não pode chamar o membro `rid` para o grupo agora ("" = pode). Vale de qualquer mapa.
+static func invite_member_error(sim: WorldSim, rid: int) -> String:
+	var pl := sim.player
+	var gid: String = sim.social.get("player_guild", "") if sim.roster_on else ""
+	if pl == null or gid == "" or not sim.guilds.has(gid):
+		return "Você não está numa guilda."
+	var r := RosterSystem.entry(sim, rid)
+	if r.is_empty() or r["guild"] != gid:
+		return "Não é membro da sua guilda."
+	if GuildBankSystem.is_away(sim, rid):
+		return "%s está fora numa encomenda da guilda." % r["name"]
+	var e := RosterSystem.entity_of(sim, r)
+	if e == null:
+		return "%s não está no mundo agora." % r["name"]
+	if not e.is_alive():
+		return "%s está caído; tente daqui a pouco." % r["name"]
+	if e.gvg_side != "":
+		return "%s está na Guerra de Guildas." % r["name"]
+	if PartySystem.same_party(sim, pl, e):
+		return "%s já está no seu grupo." % r["name"]
+	var blocked := PartySystem.invite_blocked(sim, pl)
+	if blocked != "":
+		return blocked
+	if sim.invites.has(e.id):
+		return "%s já tem um convite pendente." % r["name"]
+	if absi(e.level - pl.level) > Balance.PARTY_LEVEL_GAP:
+		return "%s não entra em grupo com nível tão diferente (máx. %d)." % [r["name"], Balance.PARTY_LEVEL_GAP]
+	return ""
+
+## Convida o membro `rid` para o grupo do jogador, esteja onde estiver: sai do grupo de bots em que estava e aceita
+## (o elenco sempre aceita); de outro mapa, o party_catchup o traz para perto em PARTY_CATCHUP_TIME s.
+## Devolve o erro ("" = convite enviado).
+static func invite_member(sim: WorldSim, rid: int) -> String:
+	var err := invite_member_error(sim, rid)
+	if err != "":
+		Events.post(&"notification", err)
+		return err
+	var e := RosterSystem.entity_of(sim, RosterSystem.entry(sim, rid))
+	if e.party_id >= 0:
+		PartySystem.party_leave(sim, e)                   # grupo só de bots: larga para vir com você
+	if not PartySystem.party_invite(sim, sim.player, e):
+		return "Não deu para convidar."
+	return ""
 
 ## Os GUILD_SIZE_MIN..MAX bots de maior afinidade (fora o rival e quem já tem guilda) formam a guilda e convidam.
 static func form(sim: WorldSim) -> Dictionary:

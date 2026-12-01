@@ -232,6 +232,9 @@
   (`BOT_HELP_*`, `Sim.help_requests`), comemoração e ritmo de fala (`BOT_CAST_LINE_GAP`, `ROSTER_CHAT_GAP`; `RosterSystem.can_speak`). Guildas em `GuildSystem` (`Sim.guilds`): a do elenco no
   `GUILD_LEVEL` (nome de `BotsCatalog.GUILD_NAMES`), fundar no NPC `GUILD_NPC_ROLES`, guildas de bots `BotsCatalog.BOT_GUILDS` (GvG); chat = canal `"guild"`. Falas `BotsCatalog.ROSTER_LINES`.
   Save: campos `roster`/`guild`. Check `_check_roster` (`--only=roster`); foto: `Sim.dev_social_demo(level)`.
+  Guilda que cresce (2026-12-01, GDD §3.4b): 1 recruta (bot novo do elenco) a cada `GUILD_RECRUIT_EVERY` níveis, teto `GUILD_MEMBERS_MAX`
+  (`GuildSystem.grow`, campo `recruits`), passo de nível (`keep_pace`, `GUILD_PACE_*`) e Convidar de qualquer mapa (`Sim.guild_invite_member[_error]`,
+  botão no cartão do membro em `GuildUi._member_row`). Check `_check_guild_growth` (`--only=guild_growth`).
 - **Cartas de monstro** (GDD `design/gdd/cartas.md`, listas `cartas-ato1.md`/`cartas-ato2.md`): dados em `data/catalog/cards_catalog.gd` (`COMMONS`, `CORES`, `FAMILY`, `GROUP_NAMES`), números SÓ em `Balance.CARD_*` (uma lista por efeito com um valor por faixa de `CARD_TIER_LEVELS`), regras/ganchos em `CardSystem` (efeito novo = entra em `CardSystem.HOOKS` + texto em `CardsCatalog.describe`). Arte: `tools/icons/card_icons.tscn` (com janela) + `--import`. Monstro novo com XP > 0 e spawner precisa de carta (check `_check_cards`, `--only=cards`). Sonda: `card_probe.tscn -- [--level=N] [--per_mob]`; fotos `-- --autostart=<c> --cards_shot=<pasta> [--cards_act2]`.
 - **Casa de Leilões** (2026-11-27, GDD `design/gdd/casa-de-leiloes.md`): regra em `AuctionSystem` (`Sim.auction_*`; números `Balance.AUCTION_*`), Leiloeiro por `MapsCatalog.auction_npc(<mapa>)`,
   janela `AuctionUi` (game/ui/auction_ui.gd, modo `auction` do `npc_ui`; `static var src` = sim falsa nos testes). Campo de texto da janela: o pulso do mercado (`Events.auction_changed`) não

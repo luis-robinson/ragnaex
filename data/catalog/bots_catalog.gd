@@ -481,6 +481,10 @@ const ROSTER_LINES := {
 		"*": ["{guild}? tô dentro, {p}!", "guilda nova! conta comigo, {p}"]},
 	"guild_join": {
 		"*": ["posso entrar na {guild}? valeu, {p}!", "{me} chegando na {guild}!"]},
+	"guild_recruit": {
+		"*": ["oi, gente! {me} aqui, acabei de entrar na {guild}", "ouvi falar de vocês. {me} se apresentando!", "a {guild} tá crescendo, hein. prazer, {p}!"],
+		"heroico": ["{me} se junta à {guild}! contem comigo!"], "timido": ["o-oi... sou {me}, acabei de entrar"],
+		"competitivo": ["vim pra puxar o nível da {guild}"], "brincalhao": ["cheguei! alguém trouxe lanche?"]},
 	"guild_leave_low": {
 		"*": ["não dá mais, {p}. tô saindo da {guild}", "cansei. saindo da guilda"],
 		"timido": ["...acho melhor eu sair da {guild}"]},

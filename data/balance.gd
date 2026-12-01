@@ -2691,7 +2691,7 @@ const CARD_GROUP_BONUS := {
 
 # --- Bots com Memória: elenco, rival, guilda, socorro (design/gdd/bots-com-memoria.md; RosterSystem/GuildSystem) ---
 const ROSTER_SIZE := 10                  # bots do elenco por save (§9.1)
-const ROSTER_MAX := 12                   # teto do elenco (§5)
+const ROSTER_MAX := 28                   # teto do elenco (§5): 10 + rival + recrutas da guilda (GUILD_RECRUIT_EVERY)
 const ROSTER_MEMORY_MAX := 8             # lembranças por bot (a mais velha sai)
 const ROSTER_UPDATE_S := 1.0             # s entre passadas do RosterSystem (relógio social)
 const ROSTER_LEVEL_SPREAD := 3           # elenco sorteado no nível do jogador ±3
@@ -2724,8 +2724,16 @@ const RIVAL_TITLE := "Vencedor de %s"    # título por ganhar a corrida
 const GUILD_LEVEL := 15                  # convite da guilda do elenco
 const GUILD_SIZE_MIN := 4                # bots que formam a guilda (maior afinidade)
 const GUILD_SIZE_MAX := 6
-const GUILD_MEMBERS_MAX := 10            # bots na guilda do jogador (entram depois com afinidade alta)
+const GUILD_MEMBERS_MAX := 20            # bots na guilda do jogador (entram depois com afinidade alta ou como recrutas)
 const GUILD_JOIN_AFFINITY := 40          # bot do elenco fora de guilda com isso entra na sua
+# Guilda que cresce (decisão 2026-12-01): a cada GUILD_RECRUIT_EVERY níveis do jogador depois do GUILD_LEVEL entra 1 recruta
+# (bot novo do elenco, nível do jogador ±GUILD_RECRUIT_SPREAD); 15 → 60 = 15 recrutas, teto GUILD_MEMBERS_MAX.
+const GUILD_RECRUIT_EVERY := 3
+const GUILD_RECRUIT_SPREAD := 2
+# Membro que fica mais de GUILD_PACE_GAP níveis atrás do jogador sobe para nível do jogador - GUILD_PACE_BEHIND
+# (dá para convidar sempre: o grupo aceita até PARTY_LEVEL_GAP de diferença).
+const GUILD_PACE_GAP := 15
+const GUILD_PACE_BEHIND := 2
 const GUILD_NPC_ROLES := ["guild", "board"]     # fundar a guilda: perto de um NPC desses (o quadro serve até haver o registrador)
 const GUILD_NPC_RANGE := 6.0
 const GUILD_NAME_LEN := Vector2i(3, 24)
