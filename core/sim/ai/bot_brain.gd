@@ -59,6 +59,9 @@ var sig_guard := false          # Muralha do Ghar e eu sou o alvo dele: parado, 
 var spread_id := -1             # marca de espalhar em mim: para onde decidi correr (uma vez por marca)
 var drag_to := Vector3.INF      # Têmpera na Lava: para onde levo o Kragmar (fica até ele sair da poça)
 var spread_to := Vector3.INF
+var creep_hid := -1             # golpe de chão vivo (BotSwarm.creep_threat) com casa limpa já escolhida
+var creep_to := Vector3.INF
+var creep_h: Dictionary = {}
 var spread_t := 0.0             # sim.time da última revisão do ponto de espalhar (outra marca planejou perto: escolhe de novo)
 var ignore: Dictionary = {}           # id do monstro -> sim.time até quando não escolhe (inalcançável / linha bloqueada)
 var think_dt := 0.05                   # dt do pensamento atual (o combate passa para o _steer: sem ele não havia desvio)
@@ -261,6 +264,8 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 					if def.spawners.size() > 0:
 						var sp = def.spawners[rng.randi() % def.spawners.size()]
 						target_pos = sim.random_walkable(def, sp["pos"], float(sp.get("radius", 6.0)))
+						if BotSwarm.enabled and m.has("creep") and CreepSystem.creep_on(m, target_pos):
+							target_pos = _clean_near(e, sim, m, target_pos)     # Ato IV: ponto de caça nunca na biomassa
 					else:
 						target_pos = sim.random_walkable(def, Vector3.ZERO, 20.0)
 				cmd.move = _steer(e, target_pos, dt)
@@ -415,6 +420,10 @@ func _fight_core(e: SimEntity, sim, m: Dictionary, mob: SimEntity, cmd: InputCom
 	var wa := _ward_add(e, sim, m, mob)        # raide: chefe protegido por lacaio (ward) = vai no lacaio
 	if wa:
 		mob = wa
+	elif e.party_id >= 0 and not (_role(e, sim) in ["tank", "healer"]):
+		var bn := BotSwarm.boss_node(m, e, _sig_boss(sim, mob))     # Ato IV: nó da fase do chefe (DPS quebra; tanque segura, cura cura)
+		if bn:
+			mob = bn
 	# Sombras Gêmeas (R-F): bot sempre acha o Shazka verdadeiro (a sombra no chão); cópia só morre de área
 	mob = _decoy_real(sim, mob)
 	# assinatura de chefe (GDD act2-boss-signatures; bots sempre perfeitos): canal = todo mundo no chefe
@@ -423,6 +432,11 @@ func _fight_core(e: SimEntity, sim, m: Dictionary, mob: SimEntity, cmd: InputCom
 	if sboss != null and sboss.sig.has("channel") and sboss.position.distance_to(e.position) <= Balance.BOSS_CROWD_RANGE:
 		mob = sboss
 		burst = true
+	elif sboss != null and sboss.sig.has("lobes") and sboss.aggro_target != e.id and _role(e, sim) != "healer":
+		var lobe := BotSwarm.split_pick(sim, m, e, sboss, BotSwarm.channel_lobes(sim, sboss))     # Uníssono: um lobo por parte do grupo
+		if lobe != null and lobe.position.distance_to(e.position) <= Balance.BOT_WARD_RANGE:
+			mob = lobe
+			burst = true
 	if mob.id != hunt_target_id:
 		engaged = false
 	hunt_target_id = mob.id
@@ -832,25 +846,34 @@ static func cuts_regen(s: SkillDef) -> bool:
 func _focus(e: SimEntity, sim, m: Dictionary, mob: SimEntity) -> SimEntity:
 	if mob.monster_def == null or mob.monster_def.is_boss:
 		return null
-	if e.party_id >= 0 and _role(e, sim) == "tank":
+	if e.party_id >= 0 and (_role(e, sim) == "tank" or (BotSwarm.enabled and _role(e, sim) == "healer")):
 		return null
 	var cut := _has_regen_cut(e)
+	var swarm: bool = m.has("creep")              # Ato IV: nó e sinapse pesam mais (BotSwarm.focus_bonus)
 	var best: SimEntity = null
 	var best_v := focus_value(mob.monster_def, cut)
+	if swarm:
+		best_v = maxf(best_v, BotSwarm.focus_bonus(m, e, mob))
 	var best_d := INF
 	var r2 := Balance.BOT_FOCUS_RANGE * Balance.BOT_FOCUS_RANGE
 	var p2 := Balance.BOT_FOCUS_PACK * Balance.BOT_FOCUS_PACK
+	var n2 := maxf(Balance.BOT_CREEP_NODE_R, Balance.BOT_FOCUS_RANGE) * maxf(Balance.BOT_CREEP_NODE_R, Balance.BOT_FOCUS_RANGE)
 	for o in m["entities"]:
 		if o.kind != SimEntity.Kind.MONSTER or o == mob:
 			continue
 		var d2: float = o.position.distance_squared_to(e.position)
-		if d2 > r2 or not o.is_alive() or o.monster_def == null or o.monster_def.is_boss:
+		if d2 > (n2 if swarm else r2) or not o.is_alive() or o.monster_def == null or o.monster_def.is_boss:
 			continue
-		if o.aggro_target < 0 and o.position.distance_squared_to(mob.position) > p2:
-			continue                       # bando de outro lugar, ainda quieto: não puxa
-		if not e.is_hostile_to(o) or o.stealth_left > 0.0:
+		var node: bool = swarm and not o.monster_def.creep_node.is_empty()
+		if d2 > r2 and not node:
+			continue                       # nó da colmeia conta até BOT_CREEP_NODE_R m; o resto até BOT_FOCUS_RANGE
+		if o.aggro_target < 0 and o.position.distance_squared_to(mob.position) > p2 and not node:
+			continue                       # bando de outro lugar, ainda quieto: não puxa (nó da colmeia puxa, §7.3)
+		if not e.is_hostile_to(o) or o.stealth_left > 0.0 or (swarm and BotSwarm.feral_far(e, o)):
 			continue
 		var v := focus_value(o.monster_def, cut)
+		if swarm:
+			v = maxf(v, BotSwarm.focus_bonus(m, e, o))
 		if v > best_v or (best != null and v == best_v and d2 < best_d):
 			best_v = v
 			best_d = d2
@@ -1006,6 +1029,26 @@ static func _sig_boss(sim, mob: SimEntity) -> SimEntity:
 	var b: SimEntity = sim.entities.get(mob.boss_id if mob.boss_id >= 0 else mob.leader_id)
 	return b if b != null and b.is_alive() and b.monster_def != null and b.monster_def.is_boss else null
 
+## Golpe de chão vivo pendente que me pega (Pulso do Coração, Maré Viva; BotSwarm.creep_threat): casa a salvo mais perto,
+## escolhida uma vez por golpe (e de novo se deixou de ser segura). INF = nada a fazer (ou nenhuma casa a salvo por perto).
+func _creep_spot(e: SimEntity, sim, m: Dictionary, anchor: Vector3) -> Vector3:
+	if not m.has("creep"):
+		return Vector3.INF
+	var h := BotSwarm.creep_threat(sim, m, e)
+	if h.is_empty():
+		# já saí: segura a casa limpa até o golpe cair (senão a luta me levava de volta à biomassa antes do impacto)
+		if creep_hid != -1 and creep_to != Vector3.INF and not creep_h.is_empty() and not creep_h.get("landed", false) and (m.get("hazards", []) as Array).has(creep_h):
+			return creep_to
+		creep_hid = -1
+		creep_h = {}
+		return Vector3.INF
+	creep_h = h
+	var hid := int(h.get("id", -2))
+	if hid != creep_hid or creep_to == Vector3.INF or not BotSwarm.safe_from(m, h, creep_to, e.radius):
+		creep_hid = hid
+		creep_to = BotSwarm.clean_spot(sim, m, e, h, anchor)
+	return creep_to
+
 ## Ilha (hazard `invert`) onde ficar (INF = nenhuma; e.position = já dentro). Ver _sig_spot.
 func _island_spot(e: SimEntity, sim, hz: Array) -> Vector3:
 	# Maré Cheia: dentro de uma ilha (o golpe é para quem está fora). Quem não é o tanque prefere ilha longe do chefe
@@ -1040,6 +1083,9 @@ func _sig_spot(e: SimEntity, sim, m: Dictionary, boss: SimEntity, melee: bool) -
 		var isl := _island_spot(e, sim, hz)      # Maré Cheia / Palco Seguro: dentro de uma ilha
 		if isl != Vector3.INF:
 			return isl
+		var cs := _creep_spot(e, sim, m, boss.position if boss != null else Vector3.INF)     # Ato IV: Pulso / Maré Viva
+		if cs != Vector3.INF:
+			return cs
 		# marcas
 		for h in hz:
 			if not h.get("mark", false) or h.get("landed", false):
@@ -1175,6 +1221,8 @@ func _spread_mark(e: SimEntity, sim, m: Dictionary) -> Dictionary:
 ## mesmos pontos via _sig_spot): anda até lá. Chegou = soak_pin (a cura não o tira de lá) e false (cura/luta dali). true = andou.
 func _sig_move(e: SimEntity, sim, m: Dictionary, cmd: InputCommand) -> bool:
 	var isl := _island_spot(e, sim, m.get("hazards", []))
+	if isl == Vector3.INF:
+		isl = _creep_spot(e, sim, m, Vector3.INF)      # Ato IV: fora da biomassa antes do Pulso / da Maré Viva
 	if isl != Vector3.INF:
 		var io := Vector2(isl.x - e.position.x, isl.z - e.position.z)
 		if io.length() <= Balance.BOT_SIG_HOLD:
@@ -1336,7 +1384,7 @@ func _pick_monster(e: SimEntity, m: Dictionary) -> SimEntity:
 		if o.monster_def.is_boss and e.level < o.level + 2 and personality < 0.7:
 			continue
 		var d: float = o.position.distance_to(e.position)
-		if d > 18.0:
+		if d > 18.0 or BotSwarm.feral_far(e, o):
 			continue
 		var score: float = d + absf(o.level - e.level) * 1.5
 		if o.aggro_target >= 0 and o.aggro_target != e.id:
@@ -1434,6 +1482,11 @@ func _go_home(e: SimEntity, sim) -> void:
 	state = S.RETURN
 	dest_map = PortalSystem.home_of(e, sim)["map"]
 	timer = 90.0
+
+## Ponto de caça na biomassa (Ato IV §7.3): casa limpa mais perto dele; nenhuma = ZERO (sorteia outro no próximo passo).
+func _clean_near(e: SimEntity, sim, m: Dictionary, p: Vector3) -> Vector3:
+	var q := BotSwarm.clean_spot(sim, m, e, {"shape": "creep_all", "radius": 0.0, "pos": p}, Vector3.INF, p)
+	return q if q != Vector3.INF else Vector3.ZERO
 
 ## Ponto de encontro do povoado: BOT_HANGOUT_PICKS sorteados, fica o com menos bots em volta; com a praça cheia
 ## (BOT_SQUARE_CAP bots à toa a BOT_SQUARE_RADIUS do centro) os da praça ficam de fora.
@@ -2062,8 +2115,8 @@ func _sticky(e: SimEntity, m: Dictionary, max_d: float) -> SimEntity:
 	if hunt_target_id < 0:
 		return null
 	var o: SimEntity = cur_sim.entities.get(hunt_target_id) if cur_sim else null       # busca direta (antes varria o mapa)
-	if o and o.map_id == e.map_id and o.is_alive() and o.kind == SimEntity.Kind.MONSTER and o.position.distance_to(e.position) <= max_d:
-		return o
+	if o and o.map_id == e.map_id and o.is_alive() and o.kind == SimEntity.Kind.MONSTER and o.position.distance_to(e.position) <= max_d and not BotSwarm.feral_far(e, o):
+		return o                                   # ferino fugindo além de BOT_FERAL_CHASE_M: larga (bate no que está perto)
 	hunt_target_id = -1
 	engaged = false
 	return null
@@ -2364,16 +2417,25 @@ func _ward_add(e: SimEntity, sim, m: Dictionary, mob: SimEntity) -> SimEntity:
 	var best: SimEntity = null
 	var best_v := INF
 	var r2 := Balance.BOT_WARD_RANGE * Balance.BOT_WARD_RANGE
+	var each: bool = BotSwarm.enabled and boss.sig.get("ward_each", false)
+	var pool: Array = []
 	for o: SimEntity in m["entities"]:
 		if o.boss_id != boss.id or o.kind != SimEntity.Kind.MONSTER or not o.is_alive() or o.stealth_left > 0.0:
 			continue
 		var d2: float = o.position.distance_squared_to(e.position)
-		if d2 > r2:
+		if d2 > r2 or not BotSwarm.holds_ward(boss, o):     # Ato IV: ovo e lacaio fora do `ward_of` não seguram o escudo
+			continue
+		if each:
+			pool.append(o)
 			continue
 		var v := d2 + (0.0 if is_banner(o) else 10000.0)       # estandarte antes de qualquer lacaio que anda
 		if v < best_v:
 			best_v = v
 			best = o
+	if each and not pool.is_empty():
+		pool.sort_custom(func(a, b): return a.id < b.id)
+		best = BotSwarm.split_pick(sim, m, e, boss, pool)     # escudo por lacaio (Coro): o grupo se divide nos lobos
+		return null if best == mob else best
 	if best == null or best == mob or (mob != boss and is_banner(mob) == is_banner(best)):
 		return null                          # já num lacaio do mesmo tipo: não fica trocando
 	return best

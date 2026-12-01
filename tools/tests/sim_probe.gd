@@ -43,6 +43,7 @@ func _ready() -> void:
 	var n := int(DevArgs.value("--ticks", "1200"))
 	for i in warm:
 		Sim.tick(DT)
+	BotSwarm.enabled = not DevArgs.has("--no_swarm")      # A/B do WP9 (bots do Ato IV)
 	if DevArgs.has("--tiers"):              # mapas longe congelados (TierSystem), já de cara: mede o tick como no jogo
 		Sim.tiers_on = true
 		TierSystem.refresh(Sim, true)
@@ -91,6 +92,7 @@ func _ready() -> void:
 				m["loot"].size(), m["projectiles"].size(), "congelado" if TierSystem.frozen(m) else "rodando"])
 			_band_line(mid, m)
 		_band_report()
+		_creep_report(n)
 	if hops:
 		_hop_report()
 	get_tree().quit()
@@ -170,6 +172,7 @@ func _hop_report() -> void:
 		worst = maxi(worst, int(_hop_count[id]))
 	print("HOPS total=%d bots_moved=%d worst_bot=%d bounces=%d (A->B->A < %.0f s)" % [tot, _hop_count.size(), worst, _hop_bounces, HOP_BOUNCE_S])
 
+## (--census também imprime CREEP <mapa>: % de amostras de bot na biomassa e nós mortos por hora; _creep_report.)
 ## Censo por faixa: bots do mapa por faixa de nível (1-10, 11-20, 21-30, 31-40, 41+), quantos acima da faixa do mapa
 ## (> level_range.y + BOT_BAND_SLACK) e quantos parados a menos de BOT_SQUARE_RADIUS do centro (a praça).
 func _band_line(mid: String, m: Dictionary) -> void:
@@ -213,6 +216,42 @@ func _band_sample() -> void:
 		a[2] += sq
 		a[3] = maxi(a[3], sq)
 		_acc[mid] = a
+		if m.has("creep"):
+			_creep_sample(mid, m)
+
+## Biomassa (Ato IV §7.3, WP9): bots em cima dela (todas as amostras e só fora de luta) e nós mortos (o registro do nó
+## morto fica enquanto a biomassa recua, CREEP_RECEDE_CELLS, bem mais que CENSUS_EVERY: a amostra não perde nenhum).
+var _creep_acc := {}            # mapa -> [amostras de bot, na biomassa, fora de luta, fora de luta na biomassa]
+var _creep_dead := {}           # mapa -> {id do nó morto: true}
+
+func _creep_sample(mid: String, m: Dictionary) -> void:
+	var a: Array = _creep_acc.get(mid, [0, 0, 0, 0])
+	for e: SimEntity in m["entities"]:
+		if e.kind != SimEntity.Kind.BOT or not e.is_alive():
+			continue
+		var on := CreepSystem.creep_on(m, e.position)
+		a[0] += 1
+		a[1] += 1 if on else 0
+		if e.combat_timer <= 0.0:
+			a[2] += 1
+			a[3] += 1 if on else 0
+	_creep_acc[mid] = a
+	var dead: Dictionary = _creep_dead.get(mid, {})
+	var nodes: Dictionary = m["creep"]["nodes"]
+	for id in nodes:
+		if not bool(nodes[id]["alive"]):
+			dead[id] = true
+	_creep_dead[mid] = dead
+
+func _creep_report(ticks: int) -> void:
+	var hours: float = maxf(ticks * DT / 3600.0, 0.0001)
+	for mid in Sim.maps:
+		if not Sim.maps[mid].has("creep"):
+			continue
+		var a: Array = _creep_acc.get(mid, [0, 0, 0, 0])
+		print("CREEP %-18s amostras_bot=%d na_biomassa=%.0f%% fora_de_luta=%.0f%% (alvo < 25%%) nos_mortos=%d nos_por_hora=%.1f jogador=%s" % [mid, a[0],
+			100.0 * a[1] / maxi(1, a[0]), 100.0 * a[3] / maxi(1, a[2]), (_creep_dead.get(mid, {}) as Dictionary).size(),
+			(_creep_dead.get(mid, {}) as Dictionary).size() / hours, "sim" if Sim.player != null and Sim.player.map_id == mid else "não"])
 
 ## Médias das amostras: bots no mapa, % acima da faixa, bots na praça (média e pico).
 func _band_report() -> void:

@@ -19,6 +19,7 @@ extends Node
 ##                                  por ameaça (BOT_THREAT_HOLD). Mede a força da build sem o teto do tanque — sem isto, build que já
 ##                                  bate no teto não responde a +dano nenhum: a razão F5 dela sai ~1,00 por causa do tanque, não dela)
 ##     [--no_opener]               (desliga a abertura dos bots, BotBrain._opener: A/B)
+##     [--no_swarm]                (bots sem as regras do Ato IV, BotSwarm: A/B do WP9)
 ##     [--no_unstuck]              (desliga largar alvo travado / teste de linha / dt no avanço dos bots: A/B)
 ##     [--hp=X]                    (vida do chefe × X: luta mais longa. Build que derruba o chefe em 20-30 s mede a abertura,
 ##                                  não o ritmo — recarga de 40 s usada uma vez pesa o dobro)
@@ -335,6 +336,7 @@ func _ready() -> void:
 		if a.begins_with("--elem_stage="): _elem_stage = int(a.get_slice("=", 1))
 		if a == "--tank_lock": _tank_lock = true
 		if a == "--no_opener": BotBrain.opener_enabled = false     # A/B da abertura (BotBrain._opener)
+		if a == "--no_swarm": BotSwarm.enabled = false     # A/B do WP9 (bots do Ato IV: BotSwarm)
 		if a == "--no_unstuck": BotBrain.unstuck_enabled = false   # A/B dos bots presos (BotBrain._stalled/_pick_monster)
 		if a.begins_with("--hp="): _hp = float(a.get_slice("=", 1))
 		if a.begins_with("--berserk="):     # --berserk=<s>,<mult>: berserk_after e berserk_mult do chefe (calibrar a raide)

@@ -19,7 +19,7 @@ static func home_map(level: int, sim: WorldSim = null) -> String:
 		if sim != null and MapsCatalog.CRYSTAL_IF.has(mid) and not WorldState.active(sim, {"if": MapsCatalog.CRYSTAL_IF[mid]}):
 			continue
 		var x := def.level_range.x
-		if (mid == best or level >= x + Balance.BOT_HOME_STEP_UP) and x > best_x:
+		if (mid == best or level >= x + int(Balance.BOT_HOME_AT.get(mid, Balance.BOT_HOME_STEP_UP))) and x > best_x:
 			best = mid
 			best_x = x
 	return best

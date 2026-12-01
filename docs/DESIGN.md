@@ -1597,6 +1597,22 @@ Mãe-Ninho 3,5/1,0 · Coro 8,5/0,65 · Coração 2,7/1,0.
 | Coro Faminto | mundo (8) ~80%; 4 do grupo ≤ 30% | 8: 32/40 (80%), 160-182 s, 1,1-1,6 · completo de 4: 0/20 | OK (bots quebram ~20% dos canais dos lobos: WP9) |
 | Coração do Coro | 5 completo 75-85% (0,5-2 mortes, ~120 s); 5 sorteados 45-65%; 4 completo ≤ 10% | 5: 28/40 (70%), 94-98 s, 1,6-1,9 · sorteados 16/20 (80%, hp 2,6) · 4: 0/10 (hp 3,0) | completo um pouco abaixo; **sorteados acima** (o sorteio tem mais dano que o completo com 2 Bispos: mede DPS, não mecânica) |
 
+### Ato IV — bots no enxame (WP9, 2026-12-01; GDD `ato4-enxame-50-55` §4.2, §7.3)
+Regras em `BotSwarm` (core/sim/ai/bot_swarm.gd, funções puras) chamadas pelo `BotBrain`; números `Balance.BOT_CREEP_*`/`BOT_SYNAPSE_WEIGHT`/
+`BOT_FERAL_CHASE_M`/`BOT_HOME_AT`; check `_check_bot_act4`; A/B na sonda: `boss_probe -- --no_swarm`.
+- **Chão vivo**: golpe `creep_all` pendente (Pulso do Coração) com o bot na biomassa, ou meia arena `on_creep` (Maré Viva) com o bot na
+  metade que vai ligar = vai para a casa a salvo mais perto (até `BOT_CREEP_ESCAPE_R` m, puxada para perto do alvo) e fica lá até o golpe
+  cair (luta, cura e seguidor). O círculo `on_creep` (Raiz Que Sobe) já era desviado como qualquer círculo. Sala sem casa limpa: luta onde está.
+- **Uníssono**: com os lobos canalizando, quem não é a cura nem o alvo do Coro vai num lobo, o grupo dividido pela ordem de id (3 lobos =
+  3 partes) e com o maior dano/atordoar pronto; fora do canal, escudo `ward_each` também divide o grupo nos lobos.
+- **Escudo de fase**: só lacaio do `ward_of` (nunca ovo) segura o escudo e atrai os DPS. **Nó da fase** do chefe (Debulhadora, Rainha,
+  Mãe-Ninho) a até `BOT_CREEP_NODE_R` m: alvo dos DPS do grupo (tanque segura, cura cura).
+- **Caça**: nó da colmeia a até 18 m (ou o bot na biomassa) pesa × `BOT_CREEP_NODE_WEIGHT`, sinapse × `BOT_SYNAPSE_WEIGHT` no foco
+  (cura e tanque não trocam); ferino a mais de `BOT_FERAL_CHASE_M` m não é perseguido; ponto de caça nunca na biomassa.
+  **Cortado** (item (?) do §7.3): desviar da biomassa no caminho (o `_steer` não tem custo por casa; rota com custo = busca por bot).
+- **Casa**: Forte Semeadura aos 50 (`BOT_HOME_AT`, no lugar do degrau `BOT_HOME_STEP_UP`).
+- `sim_probe -- --census` imprime `CREEP <mapa>`: % das amostras de bot na biomassa (todas e fora de luta; alvo < 25%) e nós mortos por hora.
+
 ## Quests (cadeia)
 q01 bem-vindo (TALK) → q02 slimes → q03 gel → q04 primeira poção (CRAFT) → q05 presas → q06 lobos → q07 rei javali →
 c1 terra revirada (TALK) → c2 descida (REACH) → c3 Capitão + c4 Viúva (ramos) → c5 aviso à Capitã → q08 floresta (TALK) → q09 seda → q10 bandidos →

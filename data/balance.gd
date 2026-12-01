@@ -537,12 +537,16 @@ const NODE_CHITIN_CHANCE := 0.25        # Nó da Colmeia: chance de 1 Quitina Vi
 const CREEP_SWARM_BUFF := "biomassa"
 const CREEP_DEBUFF := "devorar"
 const CREEP_SMOKE_BUFF := "fumo_de_fungo"
-## Bots (WP9; números da §9.3, regras ainda não feitas)
+## Bots (WP9; números da §9.3; regras em BotSwarm/BotBrain)
 const BOT_CREEP_NODE_R := 18.0
 const BOT_CREEP_NODE_WEIGHT := 3.0
 const BOT_SYNAPSE_WEIGHT := 2.5
 const BOT_FERAL_CHASE_M := 8.0
 const BOT_CREEP_DETOUR := 1.3
+const BOT_CREEP_PAD := 0.4               # m de folga na borda da biomassa / da metade (golpe de chão vivo)
+const BOT_CREEP_ESCAPE_R := 14.0         # m: até onde procura casa limpa para fugir do Pulso/Maré Viva (sala cheia: fica e luta)
+const BOT_CREEP_ANCHOR_W := 0.35         # peso da distância ao alvo na escolha da casa limpa (corpo a corpo não atravessa a sala)
+const BOT_HOME_AT := {"city_semeadura": 0}     # povoado-casa com degrau próprio (no lugar de BOT_HOME_STEP_UP): Forte Semeadura aos 50 (§7.3)
 
 ## F3: regeneração do troll (MonsterDef.regen × isto × vida máxima por segundo; MobSystem.update_regen). Zero enquanto queima
 ## ou está envenenado (qualquer dano no tempo que não seja sangramento) e por TROLL_REGEN_LINGER s depois do último efeito.

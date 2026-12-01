@@ -5734,6 +5734,8 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_act4_maps(gd, sim)
 	_reseed(sim, "_check_act4_bosses")
 	_check_act4_bosses(gd, sim)
+	_reseed(sim, "_check_bot_act4")
+	_check_bot_act4(gd, sim)
 	_check_keep_buffs(gd)
 	_check_heavy_startup(gd)
 	_check_dps_spread(gd, sim)
@@ -38751,6 +38753,18 @@ func _check_auction_npc(gd, sim, _save, _ctx: Dictionary) -> void:
 		"auction: Leiloeiro tem ícone de serviço em NpcServices (papel auction; UI)")
 
 ## Espião da Casa de Leilões para a UI: repassa à sim de verdade e anota as ações (o que a janela chamou).
+## Bot que só luta com `foe` (sem golpe): mede a fuga da biomassa (_check_bot_act4).
+class PulseBrain extends BotBrain:
+	var foe: SimEntity = null
+	func think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
+		cur_sim = sim
+		cur_def = m["def"]
+		think_dt = dt
+		var c: InputCommand = _fight(e, sim, m, foe, InputCommand.new())       # _fight: no lugar da mecânica, fica (sig_pin)
+		c.attack = false
+		c.skill_slot = -1
+		return c
+
 class AuctionSpy:
 	var sim
 	var player: SimEntity
@@ -39755,6 +39769,137 @@ func _check_act4_bosses(gd, sim) -> void:
 	check(ids.has("mob_granny_hatch_f3") and not ids.has("mob_granny_hatch"), "fase drop: a Eclosão de 6 ovos entra no lugar da de 4 (%s)" % [ids])
 	Events.damage_dealt.disconnect(on_dmg)
 	_creep_end(gd, sim)
+
+## Ato IV WP9: bots no enxame (GDD ato4-enxame-50-55 §4.2 "Bots precisam", §7.3; BotSwarm + BotBrain).
+func _check_bot_act4(gd, sim) -> void:
+	var L := CreepFixtures.lab("creep_lab_bots", [Vector3(0, 0, 0)])
+	_creep_begin(gd, sim, [L])
+	_creep_run(sim, 1.0)
+	var m: Dictionary = sim.maps["creep_lab_bots"]
+	var mk := func(id: String, pos: Vector3) -> SimEntity:
+		var d: MonsterDef = gd.monsters[id].duplicate()
+		d.phases = []
+		d.berserk_after = 9999.0
+		d.aggro_range = 0.0
+		var b: SimEntity = sim.spawn_monster(d, "creep_lab_bots", pos)
+		b.brain = null
+		b.dormant = false
+		return b
+	var bot := func(nm: String, pos: Vector3) -> SimEntity:
+		var b: SimEntity = sim.spawn_bot(gd.classes["berserker"], nm, "creep_lab_bots", pos, 55)
+		b.brain = null
+		b.stats.max_hp = 200000.0
+		b.hp = b.stats.max_hp
+		return b
+	var brain := func(b: SimEntity) -> BotBrain:
+		var bb := BotBrain.new()
+		var r := RandomNumberGenerator.new()
+		r.seed = 7
+		bb.setup(b, r)
+		bb.cur_sim = sim
+		bb.cur_def = m["def"]
+		return bb
+	# Pulso do Coração (creep_all): quem está na biomassa no raio escolhe uma casa limpa; quem está fora não se mexe
+	var mother: SimEntity = mk.call("boss_nest_mother", Vector3(0, 0, -6))
+	var edge := Vector3.INF
+	for i in 40:                                   # ponta da biomassa a leste da Mãe (casa limpa a poucos metros)
+		var q := Vector3(float(i), 0, -6)
+		if CreepSystem.creep_on(m, q) and q.distance_to(mother.position) < 18.0:
+			edge = q - Vector3(1.0, 0, 0)
+	check(edge != Vector3.INF, "bots Ato IV: lab com borda de biomassa perto da Mãe-Ninho")
+	var on1: SimEntity = bot.call("WP9On", edge if edge != Vector3.INF else Vector3(3, 0, 3))
+	var off1: SimEntity = bot.call("WP9Off", Vector3(-45, 0, 30))
+	var pulse: SkillDef = gd.skills["mob_mother_pulse"]
+	MobSystem.place_barrage(sim, mother, pulse, mother.position, pulse.power, pulse.effects)
+	check(not BotSwarm.creep_threat(sim, m, on1).is_empty() and BotSwarm.creep_threat(sim, m, off1).is_empty(), "bots Ato IV: Pulso pendente pega quem está na biomassa, não quem está na terra limpa")
+	var b1: BotBrain = brain.call(on1)
+	var cs: Vector3 = b1._creep_spot(on1, sim, m, mother.position)
+	check(cs != Vector3.INF and not CreepSystem.creep_on(m, cs) and cs.distance_to(on1.position) <= Balance.BOT_CREEP_ESCAPE_R, "bots Ato IV: casa limpa escolhida perto (%.1f m)" % (cs.distance_to(on1.position) if cs != Vector3.INF else -1.0))
+	var cmd: InputCommand = b1._fight_core(on1, sim, m, mother, InputCommand.new())
+	var to := Vector2(cs.x - on1.position.x, cs.z - on1.position.z)
+	check(cmd.move.length() > 0.1 and to.length() > 0.1 and cmd.move.normalized().dot(to.normalized()) > 0.7 and not cmd.attack, "bots Ato IV: na luta, sai da biomassa antes do Pulso (andando para a casa limpa)")
+	# integração: o bot anda pela sim (comando dele a cada passo) e o Pulso não o acerta
+	var hits := {"n": 0}
+	var on_dmg := func(src: int, tid: int, _a: int, _c: bool, _b: bool, _k: String):
+		if src == mother.id and tid == on1.id:
+			hits["n"] = int(hits["n"]) + 1
+	Events.damage_dealt.connect(on_dmg)
+	var fb := PulseBrain.new()
+	fb.setup(on1, RandomNumberGenerator.new())
+	fb.foe = mother
+	on1.brain = fb
+	_creep_run(sim, Balance.ACT4_PULSE_WARN + 0.4, 0.05)
+	on1.brain = null
+	Events.damage_dealt.disconnect(on_dmg)
+	check(int(hits["n"]) == 0, "bots Ato IV: fora da biomassa no impacto, o Pulso não acerta (golpes %d)" % int(hits["n"]))
+	BotSwarm.enabled = false
+	MobSystem.place_barrage(sim, mother, pulse, mother.position, pulse.power, pulse.effects)
+	check(BotSwarm.creep_threat(sim, m, bot.call("WP9Ab", edge)).is_empty(), "bots Ato IV: --no_swarm desliga as regras (A/B)")
+	BotSwarm.enabled = true
+	_creep_run(sim, Balance.ACT4_PULSE_WARN + 0.3)
+	# Maré Viva (meia arena on_creep): quem está na metade que vai ligar sai para a outra, mesmo com o chão limpo agora
+	var heart: SimEntity = mk.call("boss_choir_heart", Vector3(35, 0, 10))
+	var nb: SimEntity = bot.call("WP9North", Vector3(35, 0, 4))
+	var sb: SimEntity = bot.call("WP9South", Vector3(35, 0, 16))
+	var tide: SkillDef = gd.skills["mob_heart_tide"]
+	BossSignatures.place_tide_half(sim, heart, tide, tide.power, {"radius": 12.0, "warn": 2.0, "halves": ["N", "S"]})
+	var th := BotSwarm.creep_threat(sim, m, nb)
+	var ns: Vector3 = (brain.call(nb) as BotBrain)._creep_spot(nb, sim, m, heart.position)
+	check(not th.is_empty() and BotSwarm.creep_threat(sim, m, sb).is_empty() and ns != Vector3.INF and not BossSignatures.inside(th, ns, nb.radius), "bots Ato IV: Maré Viva, o do norte vai para fora da metade que liga; o do sul fica")
+	MobSystem.reset_boss(sim, heart)
+	# Uníssono: três bots se dividem nos três lobos que canalizam
+	var choir: SimEntity = mk.call("boss_choir", Vector3(30, 0, -30))
+	MobSystem.spawn_adds(sim, choir, {"id": "choir_lobe", "count": 3, "max": 3, "own": true, "abs": true, "at": [[24.0, -30.0], [36.0, -30.0], [30.0, -36.0]]})
+	choir.ward_base = 0.3334
+	choir.sig["ward_of"] = "choir_lobe"
+	choir.sig["ward_each"] = true
+	var uni: SkillDef = gd.skills["mob_choir_unison"]
+	BossSignatures.lobe_channel_start(sim, choir, uni, uni.effects["lobe_channel"])
+	var picked := {}
+	var lbots: Array = []
+	for i in 3:
+		lbots.append(bot.call("WP9Lobe%d" % i, Vector3(28.0 + 2.0 * i, 0, -22)))
+	_creep_run(sim, 0.1)                           # a lista de personagens do mapa (m["chars"]) se refaz no tick
+	for cb: SimEntity in lbots:
+		var bb: BotBrain = brain.call(cb)
+		bb._fight_core(cb, sim, m, choir, InputCommand.new())
+		var t: SimEntity = sim.entities.get(bb.hunt_target_id)
+		if t != null and t.monster_def.id == "choir_lobe":
+			picked[t.id] = true
+	check(picked.size() == 3, "bots Ato IV: Uníssono, 3 bots em 3 lobos diferentes (%d)" % picked.size())
+	# escudo de fase: ovo e lacaio fora do `ward_of` não seguram; ward_each divide o grupo
+	var lobes: Array = (m["entities"] as Array).filter(func(o): return o.boss_id == choir.id and o.monster_def.id == "choir_lobe" and o.is_alive())
+	var egg_id := ""
+	for mid in gd.monsters:
+		if gd.monsters[mid].egg:
+			egg_id = mid
+			break
+	var egg: SimEntity = mk.call(egg_id, Vector3(20, 0, -40)) if egg_id != "" else null
+	var other: SimEntity = mk.call("test_hive_node", Vector3(40, 0, -40))
+	check(not lobes.is_empty() and BotSwarm.holds_ward(choir, lobes[0]) and not BotSwarm.holds_ward(choir, other) and (egg == null or not BotSwarm.holds_ward(choir, egg)), "bots Ato IV: só lacaio do ward_of segura o escudo (ovo não)")
+	# foco: nó perto e sinapse pesam mais; ferino longe não é perseguido
+	var node: SimEntity = mk.call("test_hive_node", Vector3(-40, 0, -40))
+	var nbot: SimEntity = bot.call("WP9Node", Vector3(-40, 0, -30))
+	var fbot: SimEntity = bot.call("WP9Far", Vector3(-40, 0, 20))
+	check(is_equal_approx(BotSwarm.focus_bonus(m, nbot, node), Balance.BOT_FOCUS_AURA * Balance.BOT_CREEP_NODE_WEIGHT) and BotSwarm.focus_bonus(m, fbot, node) == 0.0 or CreepSystem.creep_on(m, fbot.position), "bots Ato IV: nó a até BOT_CREEP_NODE_R m pesa × NODE_WEIGHT")
+	check(is_equal_approx(BotSwarm.focus_bonus(m, nbot, lobes[0] if not lobes.is_empty() else node), Balance.BOT_FOCUS_AURA * Balance.BOT_SYNAPSE_WEIGHT), "bots Ato IV: sinapse pesa × SYNAPSE_WEIGHT")
+	var bnode: SimEntity = mk.call("test_hive_node", mother.position + Vector3(0, 0, 8))
+	bnode.boss_id = mother.id
+	check(BotSwarm.boss_node(m, on1, mother) == bnode if on1.position.distance_to(bnode.position) <= Balance.BOT_CREEP_NODE_R else BotSwarm.boss_node(m, on1, mother) == null, "bots Ato IV: nó da fase do chefe a até BOT_CREEP_NODE_R m é o alvo do DPS")
+	check(BotSwarm.boss_node(m, nbot, mother) == null, "bots Ato IV: nó do chefe longe (> BOT_CREEP_NODE_R) fica")
+	bnode.boss_id = -1
+	var fer: SimEntity = mk.call("test_hive_node", Vector3(-40, 0, -30 + Balance.BOT_FERAL_CHASE_M + 3.0))
+	fer.put_debuff({"id": "ferino", "remaining": 3.0, "duration": 3.0})
+	var fer2: SimEntity = mk.call("test_hive_node", Vector3(-40, 0, -30 + Balance.BOT_FERAL_CHASE_M - 3.0))
+	fer2.put_debuff({"id": "ferino", "remaining": 3.0, "duration": 3.0})
+	check(BotSwarm.feral_far(nbot, fer) and not BotSwarm.feral_far(nbot, fer2) and not BotSwarm.feral_far(nbot, node), "bots Ato IV: ferino além de BOT_FERAL_CHASE_M não é perseguido; perto, sim")
+	# ponto de caça nunca na biomassa
+	var hb: BotBrain = brain.call(nbot)
+	var hp: Vector3 = hb._clean_near(nbot, sim, m, edge)
+	check(hp != Vector3.ZERO and not CreepSystem.creep_on(m, hp), "bots Ato IV: ponto de caça na biomassa vira a casa limpa mais perto")
+	_creep_end(gd, sim)
+	# viagem: casa no Forte Semeadura aos 50 (não 52)
+	check(BotBandSystem.home_map(50) == "city_semeadura" and BotBandSystem.home_map(49) != "city_semeadura", "bots Ato IV: aos 50 a casa é o Forte Semeadura (%s / %s)" % [BotBandSystem.home_map(50), BotBandSystem.home_map(49)])
 
 ## Ato IV, WP6 na sim (WP5 parte 2): Ninho, Túneis da Ninhada, Câmaras de Digestão e a sala da raide.
 func _check_act4_wp6(gd, sim) -> void:
