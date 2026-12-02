@@ -710,8 +710,9 @@ malha do 50 (kit extra `_a3`, `ACT3_VISUALS`) na cor "quitina e âmbar" de `Bala
 visual do 50/Ato II), epíteto "da Colheita Guardada", efeitos de peça do 50 (`LEG50`) também no 55; híbridos voltam no 55
 (`Balance.HYBRID_LATE_LEVELS`, numeral IV, malha do 50 da 1ª build na cor da 2ª), Ápice não; acessórios lendários em `Balance.LEG_ACC_LEVELS`
 (35..55, passo constante). Tier comum 54 "de Quitina-Ferro" (cai de monstro 52+, folga `LEGENDARY_LEVEL_SLACK`); materiais Quitina Viva e
-Glândula de Sinapse (joias/capas 54 e ranks da faixa); cartas T6 acima do 49. Teto `MAX_LEVEL` 55 (F1: 50→51 = 182 080 ... 54→55 = 204 400
-exigidos). Começo rápido 50 (`StartCatalog.PRESETS[50]`, Lumeria até o Forte Semeadura entrar).
+Glândula de Sinapse (joias/capas 54 e ranks da faixa); cartas T7 acima do 49. Teto `MAX_LEVEL` 55 (F1: 50→51 = 182 080 ... 54→55 = 204 400
+exigidos). Começo rápido 50 (`StartCatalog.PRESETS[50]`): no Forte Semeadura, Ato III feito, teias gastas, grupo cheio do 50, 30 000 de ouro e
+moedas para o conjunto 50 (check `_check_start_preset_50`).
 Ícones do 55: foto da malha do 50 na cor do 55 (`GearCatalog.act4_icon`: `<pre>_<b>55_<peça>`, `set_icons.tscn -- --only=<pre>_<b>55`;
 escudos `shield_icons.tscn -- --set_level=55`). **Joias/capas 55 "da Semeadura"** (WP11, §8.2/§8.4): `<peça>_<tema>_s55`, épicas,
 F10 do 55 × `SEMEADURA_JEWEL_MULT`, papéis/mana do tier 54, só pela forja (`GearCatalog.craft_only`); receita = 10 Quitinas + 6 Glândulas
@@ -867,7 +868,7 @@ Nível 30 só cai do Dragonete. Raridades: comum, incomum, raro, épico, **lend�
   "trivial" < 3 s em 30 dos 70); subir a vida do lixo é decisão de mundo (world-builder/usuário), não destas metas.
 
 ## Progressão (lenta)
-Lv 1-50 (Ato I até o 30, Ato II 30-45, Ato III parte 1 45-50; fórmula no parágrafo "Ritmo" abaixo e em `design/gdd/progression.md`).
+Lv 1-55 (Ato I até o 30, Ato II 30-45, Ato III parte 1 45-50, Ato IV 50-55; fórmula no parágrafo "Ritmo" abaixo e em `design/gdd/progression.md`).
 Spawners enchem de uma vez ao carregar o mapa (`primed`); depois cada abate volta no tempo de respawn. Monstro sem alvo e sem personagem
 a `Balance.DORMANT_RANGE` (40 m) dorme (não pensa/anda/atualiza). Separação usa grade de 3 m por tick (`WorldSim._index_map`) e monstros
 procuram alvo só na lista de personagens do tick. Dungeons do mapa (`build_dungeons.py`): bando no meio de cada corredor (menos o da
@@ -877,7 +878,7 @@ chegada), salões com área de spawn do tamanho do salão.
 
 Ritmo (MVP até o 30, ~15 h): `Balance.xp_for_level` sai do tempo planejado no nível (6,5 + 1,75×(lv−1) min) × 3 abates/min ×
 XP de um monstro do nível (6 + 4,5×lv) ÷ 0,55. Ato II (nível máximo 45, Monte Kharzun 40-45): do 30 em diante os minutos crescem só 0,75 por nível
-(`XP_MIN_PER_LEVEL_ACT2`; 30→31 = 44 030, 34→35 = 52 250, 35→36 = 54 400, 39→40 = 63 360, 44→45 = 75 390; faixa 35-40 = 294 200 de XP, ~5,2 h; faixa 40-45 ~5,5 h); faixas 30-35 e 35-40 com 55% de quest, 40-45 com 50%; +1 ponto de teia também no 40 (312 pontos no 45); pontos de ascensão: 21 no 40, 36 no 45. Ato III parte 1 (nível máximo 50, GDD `ato3-excesso-45-50` §6.1): mesma F1, 45→46 = 77 900 ... 49→50 = 88 340, faixa 45-50 ~5,8 h com 50% de quest; +1 ponto de teia no 50 (348 no 50); ascensão parada no 45 (D5: nenhum ponto nem refino novo); save do 45 com XP 0 volta a subir. Quests não repetíveis dão 50% / 55% / 65% de cada faixa (1-10, 10-20, 20-30; `XP_QUEST_SHARE_BAND`; a curva conta 45%, então quem faz quest sobe mais rápido que o tempo planejado):
+(`XP_MIN_PER_LEVEL_ACT2`; 30→31 = 44 030, 34→35 = 52 250, 35→36 = 54 400, 39→40 = 63 360, 44→45 = 75 390; faixa 35-40 = 294 200 de XP, ~5,2 h; faixa 40-45 ~5,5 h); faixas 30-35 e 35-40 com 55% de quest, 40-45 com 50%; +1 ponto de teia também no 40 (312 pontos no 45); pontos de ascensão: 21 no 40, 36 no 45. Ato III parte 1 (nível máximo 50, GDD `ato3-excesso-45-50` §6.1): mesma F1, 45→46 = 77 900 ... 49→50 = 88 340, faixa 45-50 ~5,8 h com 50% de quest; +1 ponto de teia no 50 (348 no 50); ascensão parada no 45 (D5: nenhum ponto nem refino novo); save do 45 com XP 0 volta a subir. Ato IV (nível máximo 55, GDD `ato4-enxame-50-55` §6.1/§8.1): mesma F1, 50→51 = 182 080 ... 54→55 = 204 400, faixa 50-55 ~6,1 h com 50% de quest (`XP_BANDS` [50, 55]); +1 ponto de teia no 55 (384 no 55); ascensão continua parada no 45; save do 50 com XP 0 volta a subir (check `_check_act4_progression`). Quests não repetíveis dão 50% / 55% / 65% de cada faixa (1-10, 10-20, 20-30; `XP_QUEST_SHARE_BAND`; a curva conta 45%, então quem faz quest sobe mais rápido que o tempo planejado):
 `QuestsCatalog.scale_xp` mantém o peso relativo escrito em cada quest e escala o total da faixa. Caçadas pagam no NPC da zona do monstro.
 A faixa 1-10 dá 50% (`XP_QUEST_SHARE_BAND`) e cada nível de 2 a 19 tem quests valendo ≥ 35% do nível (há check): o 6-7 ganhou 7 laterais
 de moradores de Aldara (`v1_tico`..`v7_marco`: javalis, chá do Ancião, peles e bando de lobos da Caçadora Ivy, Gruta, recibo para o Nils, Marco).
@@ -1131,6 +1132,52 @@ Câmera: 52°, 24 m por padrão, zoom de 14 a 34 m. Render a 125% da tela com MS
   (`unless`) troca pelo "trégua" (`if`: luto, emissário humano, presos somem dos fortes e o marido da Dalva aparece no Posto; sino de luto
   `Sfx.PLACE_BELLS` `since`). Alarme do Posto: com leva viva, moradores com `alarm` correm para a Fogueira Comunal e a trompa toca.
   Eventos: **Emboscada na Trilha** (Floresta, salteadores) e **Patrulha com Prisioneiro** (estradas dos fortes, só até o Rei).
+
+## Ato IV — O Enxame Vivo (50-55; GDD `design/gdd/ato4-enxame-50-55.md`, WP0-WP12 até 2026-12-02)
+**Mapas** (`MapsCatalog.ACT4_MAPS` + `ACT4_WP6_MAPS`; checks `_check_act4_maps`, `_check_act4_wp6`):
+| Mapa | Nome | Faixa | Entrada |
+|---|---|---|---|
+| `city_semeadura` | Forte Semeadura (hub sitiado, Trincheira ao sul) | 50-55 | portão sul de Lumeria: nível 50 + `hx3_epilogue`; a volta é livre |
+| `field_living` | Campos Vivos | 50-52 | portão leste do Forte, nível 50 |
+| `field_spore` | Mata de Esporos (Cratera da Queda) | 52-54 | porta sul do Forte, nível 52 + `hx4_wall` |
+| `dg_brood` | Túneis da Ninhada (masmorra dos Campos) | 51-52 | nível 51 + `hx4_brood_open` |
+| `dg_digest` | Câmaras de Digestão (masmorra da Mata; 2 válvulas abertas por nós) | 53-54 | nível 53 + `hx4_harvest` |
+| `hive_core` | O Ninho | 54-55 | nível 54 + `hx4_spores` |
+| `hive_heart` | O Coração do Coro (raide de 5) | 55 | nível 55 + `hx4_mother` |
+
+**Estágios** (WorldState por `quests_completed`, `MapsCatalog.ACT4_STAGE_QUESTS`): S0 cerco (só a rota da Trincheira, `DEFEND` da Q4-02) →
+S1 `hx4_wall` (Ninhada II nos Campos, Lúcidos de Lumeria no Forte, nós ao sul do Forte somem) → S2 `hx4_harvest` (metade dos nós dos Campos e os
+Tomados somem, cristal do Posto) → S3 `hx4_spores` (Ninhada III na Mata) → S4 `hx4_mother` + `hx4_epilogue` (nós dos campos secam, tela "Fim do Ato IV").
+O hub nunca tem monstro hostil nem biomassa.
+
+**Biomassa** (`CreepSystem`, core/sim/systems/creep_system.gd; números `Balance.CREEP_*`; checks `_check_creep`, `_check_creep_hazards`): grade de
+casas de `CREEP_CELL` 4 m em `m["creep"]`, só em mapa com spawner de nó (`MonsterDef.creep_node`, raio 14-24 m). Nó vivo cresce `CREEP_GROW_CELLS`
+casas a cada `CREEP_TICK_S` 2 s; morto recua `CREEP_RECEDE_CELLS`; casa sob 2 nós só limpa quando os 2 recuam; nó-mãe vivo (chefes de campo, Coro)
+acelera × `CREEP_MOTHER_MULT` 2. Vila (+`CREEP_TOWN_MARGIN`), cristal/chegada/NPC de serviço (`CREEP_SAFE_R`), água e sólido nunca têm biomassa.
+Em cima: enxame ganha `biomassa` (+15% de velocidade, regenera 1%/s); personagem ganha `devorar` (−20% de velocidade, dreno 1%/s até 10% da vida);
+o item Fumo de Fungo (`fumo_de_fungo`, 30 s) corta o `devorar`. Boca-de-Raiz (spawner `creep_only`) só nasce na biomassa e murcha sem XP 3 s fora.
+Chefes mexem na grade por `CreepSystem.set_region` (arena forçada/limpa; reset do chefe zera). Golpes `on_creep`/`creep_all` só pegam quem está na
+biomassa. Desenho: `CreepView` + `shaders/creep_ground.gdshader` (manual `zonas.md` "Biomassa no chão").
+
+**Sinapse, elo e ferino** (auras `synapse`/`synapse_link`/`synapse_great` em `Balance.MOB_AURAS`, regra em `AuraSystem`; check `_check_synapse`):
+o enxame no raio (12-16 m) ganha `elo` (+15-20% ATK, +10-15% vel. de ataque) e, sem alvo, pega o alvo da sinapse (quem já tem ameaça fica no tanque).
+Sinapse morta = os do raio ficam `ferino` 4-5 s: largam alvo e ameaça, fogem sem atacar (mesmo apanhando) e levam +20% de dano; ferino vence o elo
+de outra sinapse; personagem nunca recebe elo nem ferino. Desenho: fios `EloThreads` e brilho apagado do ferino (manual `zonas.md`).
+
+**Monstros** (`MonstersCatalog.ACT4_BROOD`; check `_check_act4_mobs`): famílias Roedor (`gnawer`), Saltador (`leaper`), Esporeiro
+(`sporecaster`), Couraça (`carapace`) e Boca-de-Raiz (`root_maw`), cada uma em Ninhada I/II/III (`<família>_b1..b3`, mesma base com peças mutadas);
+Tomados (`taken_farmer_b1`, `taken_ox_b2`, somem em S2); sinapses `synapse_b2`, `synapse_link`, `grand_synapse_b3` (elite, atira e recua, com escolta);
+Nó da Colmeia (`hive_node`, parado, 0 de ataque, cospe Roedores 0 XP, renasce em `NODE_RESPAWN_S`). Atributos = F2 × `SWARM_UNIT_MOD`
+(vida 0,7) × `BROOD_MODS` (II 1,15/1,1, III 1,3/1,2); spawners × `SWARM_SPAWN_MULT` 1,5; facção `swarm`. "Mate N <família>" conta as 3 ninhadas.
+Materiais Quitina Viva e Glândula de Sinapse. Modelos: manual `modelos.md` "Enxame do Ato IV". Chefes: "Ato IV — chefes do Enxame" (abaixo);
+bots: "Ato IV — bots no enxame".
+
+**Missões** (`QuestsCatalog.act4_swarm`, `docs/roteiro_50_55.md`, aba Roteiro "50-55"; check `_check_act4_quests`): linha principal
+(`ACT4_MAIN`, Q4-01..14) Estrelas Verdes → A Linha de Fogo → A Muralha Acesa → Casca Nova → O Espantalho → O Celeiro Inchado → A Rainha-Ninhada →
+Para a Mata → O Elo + A Válvula-Mor (qualquer ordem) → O Pilar → Dentro → A Mãe-Ninho → A Colheita Volta (tela "Fim do Ato IV"). Paralelas por
+cabana/acampamento/santuário (`ACT4_CHAINS`), raide Q4-33 (`hx4_heart`, título "Mais Forte que a Fome"), Q4-34..37 das cabanas do WP5 e repetíveis
+Q4-R01..R06 (caçadas por família no quadro do Forte, nós, Quitina). Recompensas do 55: "Equipamento lendário e conjuntos" (Ato IV, 55).
+Cartas do Ato IV: "Cartas de Monstro" (T7, 28 cartas). Som e música: "Som". Começo rápido 50 no Forte.
 
 ## Chefes (mecânicas e calibragem, 2026-11-09)
 Todo chefe de grupo tem resposta de longe, invocação e três fases; quem kita não fica de graça.
@@ -1872,6 +1919,11 @@ ficam planos, mariposa/brasa sem corpo nem sombra. Check em `_check_living_act2`
 ## Som — `Sfx` (game/audio/sfx.gd) e `Music` (game/audio/music.gd), volumes em `AudioSettings` (Esc → Volume geral / Música / Efeitos / Interface)
 Música (2026-11-10): 12 faixas CC0 do OpenGameArt (`tools/audio/build_music.py`, créditos em `assets/audio/music/CREDITS.md`): Aldara, taverna,
 campo, Cidade Élfica, Bastião, masmorra, caverna, Catacumbas, fortalezas, Cidadela; por cima, chefe em luta e investida no mapa; troca suave de 1,6 s.
+Ato IV (WP12, GDD `ato4-enxame-50-55` §10): temas `semeadura` (vira `semeadura_harvest` depois de `hx4_epilogue`, `Music.STAGE_THEME`), `living_fields`,
+`spore_wood`, `hive` (Ninho e as duas masmorras), `hive_raid` e a camada de chefe própria do Coro Faminto (`choir_hunger`). O enxame não fala: estala a
+quitina, chia e esmaga úmido (`Sfx.MOB_VOICE` por família, a ninhada não muda a voz); sinapse zumbe em laço e morre em silêncio, nó bate no mesmo
+relógio (`NODE_BEAT`) e estoura; passo úmido na biomassa (`creep_step`, só do jogador), estacas na Muralha até `hx4_wall`, sino de alarme no Forte.
+Check `_check_sfx_act4`.
 Efeitos sonoros lidos dos `Events`. Banco em `assets/audio/sfx/<nome>_<n>` gerado por `tools/audio/build_sfx.py`:
 golpes, impactos, bloqueio, monstros, itens e cliques vêm de pacotes CC0 (créditos em `assets/audio/CREDITS.md`); magias por tema,
 preparação de magia, esquiva, crítico, arco/tiro, nível, quest e volta à cidade são sintetizados pelo script (semente fixa).
@@ -2069,7 +2121,7 @@ sonda `tools/tests/auction_probe.tscn`; fotos `-- --auction_shot=<pasta>`.
 ## Momentos do Mundo (2026-11-26; GDD `design/gdd/momentos-do-mundo.md`) — `WorldBossSystem`, `ChainSystem`, `Balance.WORLD_BOSS_*`/`CHAIN_*`
 - **Chefe de Mundo com hora marcada**: um por faixa (`MonstersCatalog.WORLD_BOSSES`: mapa, lugar, faixa). Relógio por faixa
   `WORLD_BOSS_EVERY` (40) × (0,8 + 0,4 × sorteio) min de jogo, que só anda com o jogador no ATO da faixa (Ato I até nível 30,
-  Ato II até 45, Ato III; masmorra conta como a zona de fora). Um chefe de mundo por vez. Aviso `WORLD_BOSS_WARN_S` (2 min)
+  Ato II até 45, Ato III até 50, Ato IV 51+ com o Coro Faminto na Cratera da Queda; masmorra conta como a zona de fora). Um chefe de mundo por vez. Aviso `WORLD_BOSS_WARN_S` (2 min)
   antes no chat de sistema (todos os mapas) + marca no minimapa/mapa grande + faixa com contagem no HUD (`Hud.moment_text`);
   cerco/investida no mapa = espera. Bots da faixa (± `WORLD_BOSS_BOT_SLACK`) no mapa ou a 1 portal largam tudo e vão
   (`BotBrain._world_boss`), fora o grupo do jogador. Prêmio igual (sem top 3): todo mundo com dano + cura (cura conta com o
