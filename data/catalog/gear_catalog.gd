@@ -313,6 +313,33 @@ const ACT3_VISUALS := {
 		"color": Color(0.94, 0.9, 0.82), "accent": Color(0.5, 0.5, 0.57), "glow": Color(1.0, 0.8, 0.35)},     # cinza-véu quase neutro: o toon puxa a saturação (0,44/0,4/0,56 saía roxo)
 }
 
+## Ato V (nível 60, GDD ato5-conjuntos-60; decisão do usuário 2026-12-03): visual PRÓPRIO da build, "a última armadura da
+## aliança": placas de bronze escurecido, pano cinza de brasa, UM símbolo de um dos cinco povos da Concórdia e as cinco fitas.
+## "style" = malhas arm_<style>_* do kit extra kit_<classe>_<sexo>_a5.glb (tools/blender/<classe>_sets.py ACT5_SETS, motivos em
+## concordia_kit.py; KitModel.load_addon("_a5")); sem o arquivo o boneco veste a malha do 50 (act2_fallback_style), na cor do 60.
+## Um só nível: "color" (tint = bronze), "accent" (tint2 = pano cinza), "glow" (tint_glow = brasa baixa, nunca vermelho
+## saturado); todas perto de ACT5_COLORS (§8.3 "bronze e cinza"). Arma e escudo continuam os do 50 ("wpn" de ACT3_VISUALS).
+## "icon" = prefixo dos ícones (set_icons.tscn, foto no 60). Build sem entrada segue no visual do 55 (act4_of). Onda 1: uma build por classe.
+const ACT5_COLORS := [Color(0.58, 0.44, 0.24), Color(0.42, 0.41, 0.42), Color(1.0, 0.52, 0.2)]          # cor, destaque, brilho
+const ACT5_VISUALS := {
+	"paladin_guardiao": {"style": "pal_g60", "icon": "pal_g60",          # Muralha das Cinco Bandeiras (Aurora, meio-sol): elmo fechado com fresta em T, crista de meio-sol, as cinco fitas como cortina da nuca, ameias nos ombros
+		"color": Color(0.6, 0.46, 0.25), "accent": Color(0.44, 0.42, 0.43), "glow": Color(1.0, 0.52, 0.2)},
+	"berserker_executor": {"style": "ber_e60", "icon": "ber_e60",        # Carrasco da Aliança (Kharzun, chifre e presa): capuz cinza com chifres de clã (um serrado), queixeira com presas, ombreira esquerda com presas e as cinco fitas
+		"color": Color(0.54, 0.4, 0.22), "accent": Color(0.36, 0.34, 0.35), "glow": Color(1.0, 0.46, 0.18)},
+	"bishop_sacerdote": {"style": "bis_s60", "icon": "bis_s60",          # Véu da Concórdia (Lumeria, porcelana e seda): véu cinza claro, diadema com placa de porcelana, auréola de latão com as cinco fitas, braseiro de vigília no ombro
+		"color": Color(0.64, 0.5, 0.28), "accent": Color(0.62, 0.6, 0.6), "glow": Color(1.0, 0.62, 0.3)},
+	"druid_fera": {"style": "dru_w60", "icon": "dru_w60",                # Matilha da Concórdia (elfos, folha): meio-elmo de lobo em bronze, crina de folhas élficas, ombreiras em folha, as cinco fitas como cauda de vento atrás do elmo (formas: armadura do 50 até a onda 2)
+		"color": Color(0.56, 0.44, 0.24), "accent": Color(0.4, 0.42, 0.38), "glow": Color(1.0, 0.56, 0.22)},
+	"ranger_cacador": {"style": "ran_c60", "icon": "ran_c60",            # Batedora das Cinco Bandeiras (Kharzun, presa): capuz cinza com pala de bronze e uma presa no lugar da pena, aljava de bronze com cinco flechas nas cinco cores e as fitas
+		"color": Color(0.58, 0.45, 0.25), "accent": Color(0.42, 0.42, 0.4), "glow": Color(1.0, 0.55, 0.22)},
+	"assassin_laminas": {"style": "ass_l60", "icon": "ass_l60",          # Ferrão da Concórdia (Semeadura, âmbar e quitina): capuz justo, meia-máscara de bronze, crista de placas de besouro, gotas de âmbar, as cinco fitas voando da nuca
+		"color": Color(0.5, 0.38, 0.22), "accent": Color(0.38, 0.38, 0.41), "glow": Color(1.0, 0.6, 0.16)},
+	"elementalist_fogo": {"style": "ele_f60", "icon": "ele_f60",         # Braseiro da Última Manhã (Aurora, meio-sol): coroa de bronze com braseiro no alto, meio-sol na testa, as cinco fitas caindo do aro, braseiros nos ombros
+		"color": Color(0.62, 0.46, 0.24), "accent": Color(0.46, 0.42, 0.42), "glow": Color(1.0, 0.45, 0.14)},
+	"necromancer_invocador": {"style": "nec_i60", "icon": "nec_i60",     # Guardião das Cinzas (Lumeria, porcelana e seda): capuz alto cinza com arco de bronze e placa de porcelana, as cinco fitas de luto na ponta, urna de porcelana no ombro
+		"color": Color(0.52, 0.4, 0.26), "accent": Color(0.42, 0.4, 0.46), "glow": Color(0.95, 0.5, 0.26)},
+}
+
 const PIECE_NOUNS := {
 	"paladin_guardiao": {"body": "Couraça", "boots": "Grevas", "gloves": "Manoplas", "head": "Elmo", "offhand": "Escudo", "weapon": "Espada"},
 	"paladin_cruzado": {"body": "Couraça", "boots": "Grevas", "gloves": "Manoplas", "head": "Elmo", "offhand": "Escudo", "weapon": "Espada"},
@@ -469,6 +496,8 @@ static func visual_of(sid: String) -> Dictionary:
 						v["nouns"] = a2["nouns"]
 			var a3 := act3_of(sid)
 			if a3.is_empty():
+				a3 = act5_of(sid)          # Ato V (60): malha própria da build (kit extra _a5), bronze e cinza
+			if a3.is_empty():
 				a3 = act4_of(sid)          # Ato IV (55): a mesma malha do 50 na cor "quitina e âmbar"
 			if not a3.is_empty():          # Ato III (50): malha própria da build (kit extra _a3), cor/destaque/brilho e ícones dela; arma e escudo seguem os de cima
 				v["style"] = a3["style"]
@@ -479,6 +508,8 @@ static func visual_of(sid: String) -> Dictionary:
 				v["act3"] = true
 				if a3.has("act4"):
 					v["act4"] = true
+				if a3.has("act5"):
+					v["act5"] = true
 				v["wpn"] = a3.get("wpn", a3["style"])          # arma desperta (onda 4): wpn_<mão>_<tipo>_<estilo do 50> no _a3; sem a malha o KitModel cai na do Ato II/30
 			return v
 	return {}
@@ -501,6 +532,21 @@ static func act3_of(sid: String) -> Dictionary:
 	if int(sid.get_slice("_", sid.get_slice_count("_") - 1)) != Balance.LEG50_LEVEL:
 		return {}
 	return ACT3_VISUALS.get(bid_of_set(sid), {})
+
+## Entrada de ACT5_VISUALS do conjunto de build do nível 60, com "wpn" = estilo da arma do 50 (a arma não muda no 60) e a
+## marca "act5" ({} = outro nível, híbrido ou build ainda sem a onda dela: fica no visual do 55, act4_of).
+static func act5_of(sid: String) -> Dictionary:
+	if int(sid.get_slice("_", sid.get_slice_count("_") - 1)) != Balance.ACT5_SET_LEVEL:
+		return {}
+	var key := bid_of_set(sid)
+	var a5: Dictionary = ACT5_VISUALS.get(key, {})
+	if a5.is_empty():
+		return {}
+	var out := a5.duplicate()
+	var a3: Dictionary = ACT3_VISUALS.get(key, {})
+	out["wpn"] = a3.get("wpn", a3.get("style", a5["style"]))
+	out["act5"] = true
+	return out
 
 ## Chave "<classe>_<build>" de um conjunto (de build, Ápice ou híbrido; `second` = a 2ª build do par do híbrido). "" = sem par.
 static func pair_key(sid: String, second: bool = false) -> String:
@@ -536,6 +582,8 @@ static func act4_icon(icon50: String) -> String:
 static func set_glow(sid: String) -> Color:
 	var a3 := act3_of(sid)
 	if a3.is_empty():
+		a3 = act5_of(sid)
+	if a3.is_empty():
 		a3 = act4_of(sid)
 	if not a3.is_empty():
 		return a3["glow"]
@@ -549,6 +597,8 @@ static func set_glow(sid: String) -> Color:
 ## Híbrido: a armadura veste a cor da 2ª build do par, então o destaque também é o dela.
 static func set_accent(sid: String) -> Color:
 	var a3 := act3_of(sid)
+	if a3.is_empty():
+		a3 = act5_of(sid)
 	if a3.is_empty():
 		a3 = act4_of(sid, true)
 	if not a3.is_empty():
@@ -573,6 +623,9 @@ static func set_accent(sid: String) -> Color:
 ## Estilo do nível 30 da build dona de um estilo do Ato II ("" = não é estilo do Ato II). O KitModel veste este quando as
 ## malhas do estilo não existem (kit extra `_a2` ausente): o boneco fica com o visual do 30 na cor do nível.
 static func act2_fallback_style(style: String) -> String:
+	for k: String in ACT5_VISUALS:          # estilo do 60 sem o kit extra _a5: a malha do 50 da build (e dela para o Ato II e o 30)
+		if ACT5_VISUALS[k]["style"] == style:
+			return str(ACT3_VISUALS.get(k, {}).get("style", ""))
 	for k: String in ACT3_VISUALS:          # estilo do 50 sem o kit extra _a3: o do Ato II da build (que por sua vez cai no do 30)
 		if ACT3_VISUALS[k]["style"] == style:
 			return str(ACT2_VISUALS.get(k, {}).get("style", ""))

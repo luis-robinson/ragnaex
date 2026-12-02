@@ -65,6 +65,10 @@ func _ready() -> void:
 		var a4_sid := "set_%s_%d" % [key, Balance.ACT4_SET_LEVEL]
 		if GameData.sets.has(a4_sid):
 			jobs[a4_sid] = GearCatalog.visual_of(a4_sid)
+	for key in GearCatalog.ACT5_VISUALS:          # Ato V: uma foto por build do nível 60 (malhas do kit extra _a5, bronze e cinza; --only=<pre>_<b>60)
+		var a5_sid := "set_%s_%d" % [key, Balance.ACT5_SET_LEVEL]
+		if GameData.sets.has(a5_sid):
+			jobs[a5_sid] = GearCatalog.visual_of(a5_sid)
 	for set_id in jobs:
 		var vis: Dictionary = jobs[set_id]
 		var own: bool = vis.get("icon", "") == vis.get("style", "-") or vis.get("act4", false)

@@ -1200,3 +1200,78 @@ def _arms(style):
 
 
 ACT3_WEAPONS = {st + "_arms": _arms(st) for st in ("bis_s50", "bis_i50", "bis_b50")}
+
+
+
+# ---------------------------------------------------------------------------
+# Ato V (nível 60, GDD design/gdd/ato5-conjuntos-60.md): "a última armadura da aliança" (bronze escurecido, pano cinza de
+# brasa, brasa baixa, um símbolo de um povo e as cinco fitas). Malhas no kit extra kit_bishop_<sexo>_a5.glb; motivos em
+# concordia_kit.py.
+#   bis_s60 Sacerdote = Véu da Concórdia (povo: Lumeria, porcelana e seda): véu de pano cinza com diadema de bronze e uma
+#           placa de porcelana com laço de seda na testa, AURÉOLA de latão em pé atrás da cabeça com as cinco fitas caindo
+#           dela pelas costas, calotas de bronze nos ombros (braseiro de vigília no esquerdo), peitoral de bronze em meia-lua,
+#           túnica cinza com escapulário de bronze.
+def build_concord_veil(ck, base, mats, style):
+    """bis_s60 — Véu da Concórdia (Sacerdote)."""
+    import concordia_kit as cc
+    import paladin_sets as ps
+    import berserker_sets as bs
+    V = Vector
+    rig, body, b, j = base["rig"], base["body"], base["b"], base["j"]
+    M = cc.con_mats(ck, mats)
+    t, t2, brass, iron, glow, porc = M["t"], M["t2"], M["brass"], M["iron"], M["glow"], M["porc"]
+    P = "arm_%s_" % style
+    c, r = V(base["head_c"]), b["head"]
+    d = b["depth"]
+    front = -b["chest"] * d - 0.03
+    back = b["chest"] * d + 0.03
+    zc, zn, zw = ck.Z["chest"], ck.Z["neck"], ck.Z["waist"]
+    # ---------------- túnica ----------------
+    ck.armor_piece(body, rig, P + "body_robe", "torso", t2, 0.014, 0.014, 0.03)
+    ck.armor_piece(body, rig, P + "body_legs", "legs", iron, 0.008, 0.012)
+    ck.skirt(P + "body_skirt", b, body, rig, t2, 0.07, 1.75)
+    bs._belt(ck, base, P + "body_belt", zw - 0.04, zw + 0.035, 1.21, brass)
+    # ---------------- cabeça ----------------
+    head = [ck._shell(P + "head_veil", c, r * 1.1, 0.1, -1.0, -0.72, 0.035, t2),
+            ck.tube(P + "head_diadem", c + V((0, 0, r * 0.52)), c + V((0, 0, r * 0.7)), r * 1.12, r * 1.03, t, 20),
+            ck.tube(P + "head_diadem_rim", c + V((0, 0, r * 0.5)), c + V((0, 0, r * 0.55)), r * 1.15, r * 1.14, brass, 20),
+            ck.blade(P + "head_peak", c + V((0, -r * 1.02, r * 0.5)), c + V((0, -r * 0.92, r * 1.25)), r * 0.62, r * 0.12, t, (1, 0, 0), 0.4)]
+    head += cc.plaque(ck, P + "head_plaque", c + V((0, -r * 1.1, r * 0.72)), r * 0.2, M, (0, -1, 0.25))
+    hc_ = c + V((0, r * 0.82, r * 0.5))                           # auréola em pé atrás da cabeça
+    head += cc.ring(ck, P + "head_halo", hc_, r * 1.42, r * 0.07, brass, (0, 1, 0), 14)
+    for k in range(5):                   # cinco contas acesas no arco de cima da auréola
+        a = math.radians(-56 + k * 28)
+        head.append(ck.ball(P + "head_halo_ember%d" % k, r * 0.1, hc_ + V((math.sin(a) * r * 1.42, 0, math.cos(a) * r * 1.42)), glow))
+    for sx in (-1, 1):                   # hastes que prendem a auréola no diadema e véu caindo pelos lados do rosto
+        head.append(ck.tube(P + "head_halo_arm%d" % sx, c + V((sx * r * 0.9, r * 0.5, r * 0.55)), hc_ + V((sx * r * 1.38, 0, r * 0.1)), r * 0.05, r * 0.05, brass, 5))
+        p0 = c + V((sx * r * 0.98, -r * 0.1, -r * 0.3))
+        head.append(cc.silk(ck, P + "head_veil_side%d" % sx, p0, p0 + V((sx * r * 0.12, r * 0.1, -r * 0.9)), (0, 1, 0), r * 0.7, r * 0.5, t2, (sx * r * 0.06, 0, 0), 3))
+    # as cinco fitas: caem do arco de baixo da auréola pelas costas, em leque
+    head += cc.five_arc(ck, P + "head_five", hc_ + V((0, r * 0.05, -r * 0.5)), r * 0.75, r * 1.25, -62, 62, r * 1.3, r * 0.34, r * 0.44, M, r * 0.2, 3, r * 0.07, r * 0.08)
+    ck._rigid(bs._outward(head), rig, "head")
+    # ---------------- corpo ----------------
+    chest = [ck.tube(P + "body_collar", V((0, 0, zn - 0.06)), V((0, 0, zn + 0.02)), b["chest"] * 0.76, b["chest"] * 0.5, t, 16),
+             ck.tube(P + "body_collar_rim", V((0, 0, zn - 0.075)), V((0, 0, zn - 0.055)), b["chest"] * 0.8, b["chest"] * 0.78, brass, 16),
+             ck.ball(P + "body_pectoral", 1.0, (0, front + 0.01, zc + 0.05), t, (b["chest"] * 0.6, 0.045, 0.085)),
+             ck.ball(P + "body_pectoral_ember", 0.024, (0, front - 0.035, zc + 0.05), glow, (1, 0.6, 1.2))]
+    ck._rigid(bs._outward(chest), rig, "chest")
+    wf = -b["waist"] * d * 1.22
+    hips = [ps._banner(ck, P + "body_scapular", wf - 0.03, zw - 0.03, 0.085, 0.4, 0.016, t),
+            ps._banner(ck, P + "body_scapular_hem", wf - 0.024, zw - 0.03, 0.1, 0.43, 0.01, brass),
+            ck.ball(P + "body_buckle", 0.036, (0, wf - 0.02, zw), brass, (1.1, 0.5, 1.1))]
+    hips += cc.plaque(ck, P + "body_plaque", (0, wf - 0.045, zw - 0.16), 0.045, M, (0, -1, 0), bow=False)
+    ck._rigid(bs._outward(hips), rig, "hips")
+    for s, sx in ((".R", -1), (".L", 1)):                 # ombros: duas lâminas de bronze; braseiro de vigília no esquerdo
+        tag = s.replace(".", "_")
+        sh = V(j["shoulder" + s])
+        pc = sh + V((sx * 0.08, 0, 0.035))
+        pa = cc.lames(ck, P + "body_pauldron" + tag, pc, b["arm"] * 2.0, 2, M, (sx, 0, 0), 0.045, 0.22, 0.55)
+        if s == ".L":
+            pa += cc.brazier(ck, P + "body_brazier", pc + V((sx * 0.1, 0, 0.14)), 0.075, M, legs=True)
+        else:
+            pa.append(ck.ball(P + "body_pauldron_knob" + tag, 0.04, pc + V((sx * 0.02, 0, 0.07)), brass, (1, 1, 0.8)))
+        ck._rigid(bs._outward(pa), rig, "upper_arm" + s)
+    cc.limbs(ck, base, mats, P, M, "cloth")
+
+
+ACT5_SETS = {"bis_s60": build_concord_veil}

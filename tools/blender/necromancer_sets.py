@@ -1126,3 +1126,84 @@ def build_scythe50(ck, base, mats, style):
 ACT3_WEAPONS = {}
 for _st in ACT3_SETS:
     ACT3_WEAPONS[_st + "_scythe"] = (lambda st: (lambda ck, base, mats: build_scythe50(ck, base, mats, st)))(_st)
+
+
+
+# ---------------------------------------------------------------------------
+# Ato V (nível 60, GDD design/gdd/ato5-conjuntos-60.md): "a última armadura da aliança" (bronze escurecido, pano cinza de
+# brasa, brasa baixa, um símbolo de um povo e as cinco fitas). Malhas no kit extra kit_necromancer_<sexo>_a5.glb; motivos
+# em concordia_kit.py. Sem caveira (AC5-18): o Invocador do 60 carrega as cinzas dos que caíram pela aliança.
+#   nec_i60 Invocador = Guardião das Cinzas (povo: Lumeria, porcelana e seda): capuz alto de pano cinza caindo para trás,
+#           arco de bronze em volta do rosto com uma placa de porcelana na testa, as cinco fitas de luto presas na ponta do
+#           capuz, URNA de porcelana de pé no ombro esquerdo (faixa de seda), ombro direito com três lâminas de bronze, gola
+#           alta de bronze, duas urnas pequenas no cinto, tiras de pano em volta da túnica.
+def build_ash_keeper(ck, base, mats, style):
+    """nec_i60 — Guardião das Cinzas (Invocador)."""
+    import concordia_kit as cc
+    import berserker_sets as bs
+    V = Vector
+    rig, body, b, j = base["rig"], base["body"], base["b"], base["j"]
+    M = cc.con_mats(ck, mats)
+    t, t2, brass, iron, glow, porc = M["t"], M["t2"], M["brass"], M["iron"], M["glow"], M["porc"]
+    P = "arm_%s_" % style
+    c, r = V(base["head_c"]), b["head"]
+    d = b["depth"]
+    front = -b["chest"] * d - 0.03
+    back = b["chest"] * d + 0.03
+    zc, zn, zw = ck.Z["chest"], ck.Z["neck"], ck.Z["waist"]
+    # ---------------- túnica ----------------
+    ck.armor_piece(body, rig, P + "body_robe", "torso", t2, 0.014, 0.014, 0.03)
+    ck.armor_piece(body, rig, P + "body_legs", "legs", iron, 0.008, 0.012)
+    ck.skirt(P + "body_skirt", b, body, rig, t2, 0.07, 1.74)
+    bs._belt(ck, base, P + "body_belt", zw - 0.04, zw + 0.035, 1.21, brass)
+    # ---------------- cabeça ----------------
+    k0, k1, k2 = c + V((0, r * 0.1, r * 0.55)), c + V((0, r * 0.55, r * 1.5)), c + V((0, r * 1.35, r * 1.75))
+    head = [ck._shell(P + "head_hood", c, r * 1.12, 0.2, -0.95, -0.7, 0.04, t2),
+            ck.tube(P + "head_peak0", k0, k1, r * 0.88, r * 0.5, t2, 12),
+            ck.tube(P + "head_peak1", k1, k2, r * 0.5, r * 0.2, t2, 10),
+            ck.tube(P + "head_peak_ring", k1.lerp(k2, 0.72), k1.lerp(k2, 0.9), r * 0.31, r * 0.26, brass, 10),
+            ck.ball(P + "head_peak_end", r * 0.2, k2, t2)]
+    head += cc.ring(ck, P + "head_arch", c + V((0, -r * 0.62, r * 0.0)), r * 0.98, r * 0.1, t, (0, 1, 0), 10, 180, 360)      # arco de bronze em volta do rosto
+    head += cc.plaque(ck, P + "head_plaque", c + V((0, -r * 0.82, r * 1.0)), r * 0.2, M, (0, -1, 0.5), bow=False)
+    for sx in (-1, 1):
+        head.append(ck.ball(P + "head_arch_ember%d" % sx, r * 0.085, c + V((sx * r * 0.7, -r * 0.78, r * 0.7)), glow))
+    # as cinco fitas de luto: presas no aro da ponta do capuz, caindo para trás em leque
+    head += cc.five_arc(ck, P + "head_five", k2 + V((0, -r * 0.1, 0)), r * 0.24, r * 1.15, -78, 78, r * 1.3, r * 0.34, r * 0.46, M, r * 0.22, 3, 0.0, r * 0.14)
+    ck._rigid(bs._outward(head), rig, "head")
+    # ---------------- corpo ----------------
+    chest = [ck.tube(P + "body_collar", V((0, 0, zn - 0.07)), V((0, 0, zn + 0.03)), b["chest"] * 0.84, b["chest"] * 0.56, t, 14),
+             ck.tube(P + "body_collar_rim", V((0, 0, zn - 0.085)), V((0, 0, zn - 0.065)), b["chest"] * 0.88, b["chest"] * 0.86, brass, 14)]
+    chest += cc.plaque(ck, P + "body_pendant", (0, front - 0.03, zc + 0.02), 0.055, M, (0, -1, 0))
+    for sx in (-1, 1):
+        chest.append(ck.tube(P + "body_pendant_chain%d" % sx, (sx * b["chest"] * 0.6, front + 0.05, zn - 0.07), (sx * 0.03, front - 0.03, zc + 0.07), 0.009, 0.009, brass, 4))
+        chest.append(cc.silk(ck, P + "body_back%d" % sx, (sx * 0.07, back - 0.01, zn - 0.06), (sx * 0.13, back + 0.1, zw + 0.02), (1, 0, 0), 0.12, 0.15, t, (0, 0.03, 0), 3))
+    ck._rigid(bs._outward(chest), rig, "chest")
+    wf = -b["waist"] * d * 1.22
+    strips = []
+    for k in range(6):                   # tiras de pano do cinto até o tornozelo, em volta da saia (pesos do corpo)
+        a = math.tau * (k + 0.5) / 6
+        dv = V((math.cos(a), math.sin(a) * d * 1.05, 0))
+        p0 = dv * b["waist"] * 1.24 + V((0, 0, zw - 0.03))
+        p1 = dv * b["waist"] * 2.12 + V((0, 0, 0.12 + 0.05 * (k % 2)))
+        strips.append(cc.silk(ck, P + "body_strip%d" % k, p0, p1, (-math.sin(a), math.cos(a), 0), 0.09, 0.14, t, dv * 0.012, 5, 0.014))
+    cc.skinned(ck, base, bs._outward(strips))
+    hips = [ck.ball(P + "body_buckle", 0.04, (0, wf - 0.016, zw), iron, (1.1, 0.5, 1.1)),
+            ck.ball(P + "body_buckle_ember", 0.018, (0, wf - 0.038, zw), glow)]
+    for sx in (-1, 1):                   # urnas pequenas penduradas no cinto
+        hips += cc.urn(ck, P + "body_hip_urn%d" % sx, (sx * b["waist"] * 1.34, -0.02, zw - 0.1), 0.055, M)
+    ck._rigid(bs._outward(hips), rig, "hips")
+    for s, sx in ((".R", -1), (".L", 1)):
+        tag = s.replace(".", "_")
+        sh = V(j["shoulder" + s])
+        pc = sh + V((sx * 0.08, 0, 0.03))
+        if s == ".L":                    # urna grande de pé num prato de bronze
+            pa = [ck.tube(P + "body_dish" + tag, pc + V((0, 0, -0.02)), pc + V((sx * 0.02, 0, 0.03)), b["arm"] * 1.8, b["arm"] * 2.7, t, 12),
+                  ck.tube(P + "body_dish_rim" + tag, pc + V((sx * 0.02, 0, 0.026)), pc + V((sx * 0.024, 0, 0.042)), b["arm"] * 2.78, b["arm"] * 2.78, brass, 12)]
+            pa += cc.urn(ck, P + "body_urn", pc + V((sx * 0.08, 0, 0.17)), 0.12, M)
+        else:
+            pa = cc.lames(ck, P + "body_pauldron" + tag, pc, b["arm"] * 1.9, 3, M, (sx, 0, 0), 0.045, 0.2, 0.55)
+        ck._rigid(bs._outward(pa), rig, "upper_arm" + s)
+    cc.limbs(ck, base, mats, P, M, "cloth")
+
+
+ACT5_SETS = {"nec_i60": build_ash_keeper}

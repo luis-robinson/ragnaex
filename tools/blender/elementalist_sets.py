@@ -1020,3 +1020,72 @@ def build_staff50(ck, base, mats, style):
 ACT3_WEAPONS = {}
 for _st in ACT3_SETS:
     ACT3_WEAPONS[_st + "_staff"] = (lambda st: (lambda ck, base, mats: build_staff50(ck, base, mats, st)))(_st)
+
+
+
+# ---------------------------------------------------------------------------
+# Ato V (nível 60, GDD design/gdd/ato5-conjuntos-60.md): "a última armadura da aliança" (bronze escurecido, pano cinza de
+# brasa, brasa baixa, um símbolo de um povo e as cinco fitas). Malhas no kit extra kit_elementalist_<sexo>_a5.glb; motivos
+# em concordia_kit.py.
+#   ele_f60 Fogo = Braseiro da Última Manhã (povo: Aurora, o meio-sol): cabelo solto, coroa de bronze com um BRASEIRO de
+#           ferro no alto (brasa baixa) em três hastes, meio-sol de latão na frente da coroa, as cinco fitas caindo do aro
+#           da coroa pela nuca, ombreiras em prato de bronze com um braseiro pequeno cada, gola larga de bronze, túnica cinza.
+def build_last_morning_brazier(ck, base, mats, style):
+    """ele_f60 — Braseiro da Última Manhã (Fogo)."""
+    import concordia_kit as cc
+    import paladin_sets as ps
+    import berserker_sets as bs
+    V = Vector
+    rig, body, b, j = base["rig"], base["body"], base["b"], base["j"]
+    M = cc.con_mats(ck, mats)
+    t, t2, brass, iron, glow = M["t"], M["t2"], M["brass"], M["iron"], M["glow"]
+    P = "arm_%s_" % style
+    c, r = V(base["head_c"]), b["head"]
+    d = b["depth"]
+    front = -b["chest"] * d - 0.03
+    back = b["chest"] * d + 0.03
+    zc, zn, zw = ck.Z["chest"], ck.Z["neck"], ck.Z["waist"]
+    # ---------------- túnica ----------------
+    ck.armor_piece(body, rig, P + "body_robe", "torso", t2, 0.014, 0.014, 0.03)
+    ck.armor_piece(body, rig, P + "body_legs", "legs", iron, 0.008, 0.012)
+    ck.skirt(P + "body_skirt", b, body, rig, t2, 0.075, 1.72)
+    bs._belt(ck, base, P + "body_belt", zw - 0.04, zw + 0.035, 1.21, brass)
+    # ---------------- cabeça ----------------
+    head = _act2_hair(ck, base, P)
+    head += [ck.tube(P + "head_crown", c + V((0, 0, r * 0.46)), c + V((0, 0, r * 0.7)), r * 1.11, r * 0.99, t, 20),
+             ck.tube(P + "head_crown_rim", c + V((0, 0, r * 0.44)), c + V((0, 0, r * 0.5)), r * 1.14, r * 1.13, brass, 20)]
+    bc = c + V((0, 0, r * 1.5))
+    head += cc.brazier(ck, P + "head_brazier", bc, r * 0.46, M)
+    for k in range(3):                   # hastes de latão do aro até a tigela
+        a = math.tau * k / 3 + math.pi / 2
+        dv = V((math.cos(a), math.sin(a), 0))
+        p0, p1 = c + dv * r * 0.98 + V((0, 0, r * 0.68)), bc + dv * r * 0.3 + V((0, 0, -r * 0.26))
+        head.append(ck.tube(P + "head_strut%d" % k, p0, p1, r * 0.06, r * 0.05, brass, 5))
+    head += cc.sun(ck, P + "head_sun", c + V((0, -r * 1.08, r * 0.66)), r * 0.24, M, (0, -1, 0.2), rays=5, spread=66)
+    # as cinco fitas: caem do aro da coroa pela nuca e pelos lados, em leque
+    head += cc.five_arc(ck, P + "head_five", c + V((0, 0, r * 0.46)), r * 1.1, r * 1.5, -72, 72, r * 1.25, r * 0.36, r * 0.46, M, r * 0.2, 3, r * 0.07, r * 0.08)
+    ck._rigid(bs._outward(head), rig, "head")
+    # ---------------- corpo ----------------
+    chest = [ck.tube(P + "body_collar", V((0, 0, zn - 0.08)), V((0, 0, zn + 0.02)), b["chest"] * 0.92, b["chest"] * 0.52, t, 16),
+             ck.tube(P + "body_collar_rim", V((0, 0, zn - 0.095)), V((0, 0, zn - 0.075)), b["chest"] * 0.96, b["chest"] * 0.94, brass, 16),
+             ck.ball(P + "body_brooch", 0.036, (0, front - 0.03, zn - 0.09), glow, (1, 0.6, 1.2)),
+             ck.ball(P + "body_back_plate", 1.0, (0, back - 0.005, zc + 0.0), t, (b["chest"] * 0.55, 0.045, 0.11))]
+    ck._rigid(bs._outward(chest), rig, "chest")
+    wf = -b["waist"] * d * 1.22
+    hips = [ps._banner(ck, P + "body_stole", wf - 0.03, zw - 0.03, 0.08, 0.38, 0.016, t),
+            ps._banner(ck, P + "body_stole_hem", wf - 0.024, zw - 0.03, 0.095, 0.41, 0.01, brass),
+            ck.ball(P + "body_buckle", 0.036, (0, wf - 0.02, zw), iron, (1.1, 0.5, 1.1))]
+    hips += cc.sun(ck, P + "body_sun", (0, wf - 0.045, zw - 0.2), 0.04, M, (0, -1, 0), rays=5, spread=66)
+    ck._rigid(bs._outward(hips), rig, "hips")
+    for s, sx in ((".R", -1), (".L", 1)):                 # ombros: prato de bronze com braseiro pequeno
+        tag = s.replace(".", "_")
+        sh = V(j["shoulder" + s])
+        pc = sh + V((sx * 0.09, 0, 0.02))
+        pa = [ck.tube(P + "body_dish" + tag, pc + V((0, 0, -0.02)), pc + V((sx * 0.02, 0, 0.03)), b["arm"] * 1.8, b["arm"] * 2.6, t, 12),
+              ck.tube(P + "body_dish_rim" + tag, pc + V((sx * 0.02, 0, 0.026)), pc + V((sx * 0.024, 0, 0.042)), b["arm"] * 2.68, b["arm"] * 2.68, brass, 12)]
+        pa += cc.brazier(ck, P + "body_brazier" + tag, pc + V((sx * 0.06, 0, 0.11)), 0.07, M, legs=True)
+        ck._rigid(bs._outward(pa), rig, "upper_arm" + s)
+    cc.limbs(ck, base, mats, P, M, "cloth")
+
+
+ACT5_SETS = {"ele_f60": build_last_morning_brazier}

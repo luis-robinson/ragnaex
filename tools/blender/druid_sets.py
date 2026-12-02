@@ -1712,3 +1712,79 @@ ACT3_WEAPONS = {          # chave começa pelo estilo (chibi_kit.style_class dec
     "dru_w50_offmace": lambda ck, base, mats: build_bell_mace(ck, base, mats, "dru_w50", "off"),
     "dru_b50_mace": lambda ck, base, mats: build_harvest_maul(ck, base, mats, "dru_b50"),
 }
+
+
+
+# ---------------------------------------------------------------------------
+# Ato V (nível 60, GDD design/gdd/ato5-conjuntos-60.md): "a última armadura da aliança" (bronze escurecido, pano cinza de
+# brasa, brasa baixa, um símbolo de um povo e as cinco fitas). Malhas no kit extra kit_druid_<sexo>_a5.glb; motivos em
+# concordia_kit.py. A armadura das formas (lobo/Alfa) do 60 fica para a onda 2: o FormModel cai na do 50 na cor do 60.
+#   dru_w60 Lobo = Matilha da Concórdia (povo: elfos, a folha): meio-elmo de bronze em cabeça de lobo sobre a testa (focinho
+#           curto, orelhas em pé, olhos de brasa), cabelo solto, CRINA de cinco folhas élficas da testa à nuca, gola de pelo
+#           cinza, ombreiras em folha de bronze, as cinco fitas como CAUDA DE VENTO voando de trás do meio-elmo.
+def build_concord_pack(ck, base, mats, style):
+    """dru_w60 — Matilha da Concórdia (Lobo/Fera)."""
+    import concordia_kit as cc
+    import berserker_sets as bs
+    import elementalist_sets as es
+    V = Vector
+    rig, body, b, j = base["rig"], base["body"], base["b"], base["j"]
+    M = cc.con_mats(ck, mats)
+    t, t2, brass, iron, glow, leather = M["t"], M["t2"], M["brass"], M["iron"], M["glow"], M["leather"]
+    P = "arm_%s_" % style
+    c, r = V(base["head_c"]), b["head"]
+    d = b["depth"]
+    front = -b["chest"] * d - 0.03
+    back = b["chest"] * d + 0.03
+    zc, zn, zw = ck.Z["chest"], ck.Z["neck"], ck.Z["waist"]
+    # ---------------- cabeça ----------------
+    head = es._act2_hair(ck, base, P)
+    head += [ck._shell(P + "head_cap", c, r * 1.12, 0.42, 0.25, 0.4, 0.04, t),
+             ck.tube(P + "head_cap_rim", c + V((0, 0, r * 0.36)), c + V((0, 0, r * 0.46)), r * 1.11, r * 1.06, brass, 20),
+             ck.ball(P + "head_snout", 1.0, c + V((0, -r * 1.0, r * 0.52)), t, (r * 0.4, r * 0.5, r * 0.27)),
+             ck.ball(P + "head_nose", r * 0.12, c + V((0, -r * 1.47, r * 0.52)), iron, (1.2, 0.8, 0.8))]
+    for sx in (-1, 1):
+        head += [ck.blade(P + "head_ear%d" % sx, c + V((sx * r * 0.55, -r * 0.25, r * 0.85)), c + V((sx * r * 0.98, -r * 0.1, r * 1.72)), r * 0.62, r * 0.14, t, (1, 0, 0), 0.35),
+                 ck.blade(P + "head_ear_in%d" % sx, c + V((sx * r * 0.6, -r * 0.33, r * 0.95)), c + V((sx * r * 0.93, -r * 0.2, r * 1.5)), r * 0.3, r * 0.12, t2, (1, 0, 0), 0.35),
+                 ck.ball(P + "head_eye%d" % sx, r * 0.1, c + V((sx * r * 0.42, -r * 1.02, r * 0.72)), glow, (1.3, 0.6, 0.6)),
+                 ck.tube(P + "head_fang%d" % sx, c + V((sx * r * 0.24, -r * 1.3, r * 0.36)), c + V((sx * r * 0.24, -r * 1.32, r * 0.12)), r * 0.07, r * 0.01, M["horn"], 5)]
+    for k in range(5):                   # crina: cinco folhas élficas em fila, da testa à nuca, a do meio mais alta
+        a = math.radians(-34 + k * 30)
+        root = c + V((0, math.sin(a) * r * 1.1, math.cos(a) * r * 1.1))
+        tip = c + V((0, math.sin(a) * r * 1.55 + r * 0.42, math.cos(a) * r * 1.55 + r * (0.36 - abs(k - 1.5) * 0.06)))
+        head += cc.leaf(ck, P + "head_leaf%d" % k, root, tip, r * 0.46, M, (1, 0, 0))
+    # as cinco fitas: a cauda de vento, presas num nó de latão atrás do meio-elmo e voando para trás quase deitadas (a capa
+    # cobre o quadril: atrás do cinto elas sumiam)
+    head.append(ck.ball(P + "head_five_knot", r * 0.16, c + V((0, r * 1.1, r * 0.36)), brass, (1.4, 0.8, 0.9)))
+    head += cc.five_arc(ck, P + "head_five", c + V((0, r * 0.2, r * 0.36)), r * 0.95, r * 2.0, -40, 40, r * 0.5, r * 0.26, r * 0.36, M, r * 0.16, 3, 0.0, r * 0.1)
+    ck._rigid(bs._outward(head), rig, "head")
+    # ---------------- corpo ----------------
+    ck.armor_piece(body, rig, P + "body_vest", "torso", t2, 0.014, 0.014, 0.025)
+    ck.armor_piece(body, rig, P + "body_legs", "legs", leather, 0.008, 0.012)
+    chest = bs._fur_ring(ck, P, "body_fur", (0, 0, zn - 0.07), b["chest"] * 0.82, 12, 0.07, t2)
+    chest += [ck.ball(P + "body_breast", 1.0, (0, front + 0.01, zc + 0.0), t, (b["chest"] * 0.66, 0.05, 0.13)),
+              ck.ball(P + "body_breast_rim", 1.0, (0, front + 0.022, zc + 0.0), brass, (b["chest"] * 0.73, 0.04, 0.145)),
+              ck.ball(P + "body_back_plate", 1.0, (0, back - 0.005, zc - 0.0), t, (b["chest"] * 0.62, 0.05, 0.13))]
+    chest += cc.leaf(ck, P + "body_breast_leaf", (0, front - 0.035, zc - 0.09), (0, front - 0.04, zc + 0.1), 0.085, M, (1, 0, 0), thick=0.016)
+    ck._rigid(bs._outward(chest), rig, "chest")
+    bs._belt(ck, base, P + "body_belt", zw - 0.04, zw + 0.03, 1.2, brass)
+    wf = -b["waist"] * d * 1.22
+    hips = [ck.ball(P + "body_buckle", 0.036, (0, wf - 0.012, zw - 0.005), iron, (1.1, 0.5, 1.1)),
+            ck.ball(P + "body_buckle_ember", 0.016, (0, wf - 0.032, zw - 0.005), glow)]
+    for side, y in (("f", wf - 0.02), ("b", -wf + 0.02)):
+        hips.append(ps_banner(ck, P + "body_loin_" + side, y, zw - 0.03, 0.09, 0.27, 0.016, t if side == "f" else t2))
+    ck._rigid(bs._outward(hips), rig, "hips")
+    for s, sx in ((".R", -1), (".L", 1)):                 # ombreiras: três folhas de bronze sobrepostas apontando para fora
+        tag = s.replace(".", "_")
+        sh = V(j["shoulder" + s])
+        pa = [ck.ball(P + "body_pad" + tag, b["arm"] * 2.2, sh + V((sx * 0.05, 0, 0.02)), t2, (1.15, 1.1, 0.55))]
+        for k in range(3):
+            root = sh + V((sx * (-0.02 + k * 0.03), (k - 1) * 0.085, 0.07 - abs(k - 1) * 0.02))
+            tip = root + V((sx * (0.3 - abs(k - 1) * 0.05), (k - 1) * 0.09, 0.1 - abs(k - 1) * 0.05))
+            pa.append(ck.blade(P + "body_leaf%d%s" % (k, tag), root, tip, 0.17, 0.03, t, (0, 1, 0), 0.42))
+            pa.append(ck.tube(P + "body_leaf_rib%d%s" % (k, tag), root + V((0, 0, 0.018)), root.lerp(tip, 0.9) + V((0, 0, 0.018)), 0.012, 0.005, brass, 4))
+        ck._rigid(bs._outward(pa), rig, "upper_arm" + s)
+    cc.limbs(ck, base, mats, P, M, "leather", boots_m=leather)
+
+
+ACT5_SETS = {"dru_w60": build_concord_pack}

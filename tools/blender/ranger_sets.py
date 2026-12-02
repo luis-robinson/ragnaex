@@ -1493,3 +1493,100 @@ def build_spear50(ck, base, mats, style="ran_l50"):
 
 
 ACT3_WEAPONS = {"ran_c50_bow": build_bow50, "ran_a50_rifle": build_rifle50, "ran_l50_spear": build_spear50}
+
+
+
+# ---------------------------------------------------------------------------
+# Ato V (nível 60, GDD design/gdd/ato5-conjuntos-60.md): "a última armadura da aliança" (bronze escurecido, pano cinza de
+# brasa, brasa baixa, um símbolo de um povo e as cinco fitas). Malhas no kit extra kit_ranger_<sexo>_a5.glb; motivos em
+# concordia_kit.py.
+#   ran_c60 Caçador = Batedora das Cinco Bandeiras (povo: clãs livres de Kharzun, a presa): capuz curto de pano cinza com
+#           pala de bronze e uma PRESA grande presa de lado no lugar da pena, colar de presas, ombreira de bronze só no
+#           ombro esquerdo, aljava de bronze nas costas com CINCO flechas de penas nas cinco cores e as cinco fitas
+#           amarradas na boca dela.
+def build_five_banner_scout(ck, base, mats, style):
+    """ran_c60 — Batedora das Cinco Bandeiras (Caçador)."""
+    import concordia_kit as cc
+    import berserker_sets as bs
+    V = Vector
+    rig, body, b, j = base["rig"], base["body"], base["b"], base["j"]
+    M = cc.con_mats(ck, mats)
+    t, t2, brass, iron, glow, leather = M["t"], M["t2"], M["brass"], M["iron"], M["glow"], M["leather"]
+    P = "arm_%s_" % style
+    c, r = V(base["head_c"]), b["head"]
+    d = b["depth"]
+    front = -b["chest"] * d - 0.03
+    back = b["chest"] * d + 0.03
+    zc, zn, zw = ck.Z["chest"], ck.Z["neck"], ck.Z["waist"]
+    # ---------------- cabeça ----------------
+    head = [ck._shell(P + "head_hood", c, r * 1.11, 0.12, -0.8, -0.6, 0.04, t2),
+            ck.tube(P + "head_hood_tip", c + V((0, r * 0.75, r * 0.6)), c + V((0, r * 1.5, r * 0.28)), r * 0.42, r * 0.03, t2, 8),
+            ck.ball(P + "head_visor", 1.0, c + V((0, -r * 0.82, r * 0.5)), t, (r * 0.86, r * 0.62, r * 0.16)),
+            ck.tube(P + "head_band", c + V((0, 0, r * 0.4)), c + V((0, 0, r * 0.52)), r * 1.17, r * 1.13, brass, 18),
+            ck.ball(P + "head_ember", r * 0.09, c + V((0, -r * 1.2, r * 0.6)), glow, (1.2, 0.6, 0.8))]
+    for k in range(4):                   # costura de latão no alto do capuz, da pala à ponta
+        a0, a1 = math.radians(-50 + k * 26), math.radians(-50 + (k + 1) * 26)
+        head.append(ck.tube(P + "head_seam%d" % k, c + V((0, math.sin(a0) * r * 1.17, math.cos(a0) * r * 1.17)), c + V((0, math.sin(a1) * r * 1.17, math.cos(a1) * r * 1.17)), r * 0.06, r * 0.06, brass, 5))
+    for sx in (-1, 1):                   # duas presas pequenas na pala, apontando para a frente
+        head.append(ck.tube(P + "head_visor_fang%d" % sx, c + V((sx * r * 0.5, -r * 1.25, r * 0.5)), c + V((sx * r * 0.56, -r * 1.42, r * 0.3)), r * 0.08, r * 0.01, M["horn"], 5))
+    hl = c + V((r * 0.98, -r * 0.2, r * 0.46))            # a presa no lugar da pena: do lado esquerdo, varrendo para trás e para cima
+    head += cc.tusk(ck, P + "head_tusk", hl, hl + V((r * 0.5, r * 1.0, r * 0.9)), (r * 0.22, 0, -r * 0.16), r * 0.2, M, n=5)
+    ck._rigid(bs._outward(head), rig, "head")
+    # ---------------- corpo ----------------
+    ck.armor_piece(body, rig, P + "body_jerkin", "torso", t2, 0.014, 0.014, 0.03)
+    ck.armor_piece(body, rig, P + "body_legs", "legs", leather, 0.008, 0.012)
+    chest = [ck.tube(P + "body_collar", V((0, 0, zn - 0.06)), V((0, 0, zn + 0.02)), b["chest"] * 0.78, b["chest"] * 0.52, t2, 14),
+             ck.ball(P + "body_breast", 1.0, (0, front + 0.012, zc - 0.01), t, (b["chest"] * 0.6, 0.045, 0.12)),
+             ck.tube(P + "body_strap", (b["chest"] * 0.8, front + 0.03, zn - 0.06), (-b["chest"] * 0.7, front - 0.01, zw + 0.08), 0.022, 0.022, leather, 5)]
+    for k in range(5):                   # colar de presas pela frente do peito
+        a = math.pi * (1.2 + 0.6 * k / 4)
+        p = V((math.cos(a) * b["chest"] * 0.86, math.sin(a) * b["chest"] * d * 1.1 - 0.02, zn - 0.085 - 0.03 * math.sin(math.pi * k / 4)))
+        chest.append(ck.tube(P + "body_fang%d" % k, p, p + V((0, -0.012, -0.075 if k == 2 else -0.058)), 0.017, 0.003, M["horn"], 5))
+    # aljava de bronze nas costas, inclinada para o ombro esquerdo: cinco flechas, uma pena de cada cor
+    q0, q1 = V((-0.12, back + 0.1, zw + 0.02)), V((0.3, back + 0.2, zn + 0.38))
+    ax = (q1 - q0).normalized()
+    u = ax.cross(V((0, 1, 0))).normalized()
+    w = ax.cross(u).normalized()
+    chest += [ck.tube(P + "body_quiver", q0, q1, 0.07, 0.09, t, 8),
+              ck.tube(P + "body_quiver_foot", q0 - ax * 0.03, q0 + ax * 0.03, 0.06, 0.076, brass, 8),
+              ck.tube(P + "body_quiver_mouth", q1 - ax * 0.04, q1 + ax * 0.01, 0.098, 0.102, brass, 8),
+              ck.tube(P + "body_quiver_band", q0.lerp(q1, 0.45) - ax * 0.02, q0.lerp(q1, 0.45) + ax * 0.02, 0.085, 0.087, iron, 8),
+              ck.ball(P + "body_quiver_ember", 0.024, q0.lerp(q1, 0.45) + w * 0.088, glow)]
+    starts, ends, wd = [], [], []
+    for k in range(5):
+        a = math.tau * k / 5 + 0.3
+        o = (u * math.cos(a) + w * math.sin(a))
+        s0, s1 = q1 + o * 0.04, q1 + o * 0.075 + ax * (0.21 + 0.03 * (k % 2))
+        chest += [ck.tube(P + "body_arrow%d" % k, s0, s1, 0.008, 0.008, leather, 4),
+                  ck.blade(P + "body_fletch%d" % k, s1 - ax * 0.12, s1 + ax * 0.02, 0.085, 0.014, M["rib"][k], o, 0.5),
+                  ck.blade(P + "body_fletch_b%d" % k, s1 - ax * 0.12, s1 + ax * 0.02, 0.085, 0.014, M["rib"][k], ax.cross(o), 0.5)]
+        starts.append(q1 - ax * 0.02 + o * 0.1)
+        ends.append(q1 - ax * 0.02 + o * 0.17 + V((0, 0.05, -0.2 - 0.04 * (k % 2))))
+        wd.append(ax.cross(o))
+    chest += cc.five(ck, P + "body_five", starts, ends, wd, 0.05, 0.065, M, (0, 0.02, 0), 2)
+    ck._rigid(bs._outward(chest), rig, "chest")
+    bs._belt(ck, base, P + "body_belt", zw - 0.04, zw + 0.03, 1.2, leather)
+    wf = -b["waist"] * d * 1.22
+    hips = [ck.ball(P + "body_buckle", 0.036, (0, wf - 0.012, zw - 0.005), brass, (1.1, 0.5, 1.1))]
+    hips += cc.tusk(ck, P + "body_hip_tusk", (b["waist"] * 1.22, -0.03, zw - 0.03), (b["waist"] * 1.3, -0.06, zw - 0.2), (0.03, 0, 0), 0.026, M)
+    for sx in (-1, 1):                   # abas curtas do gibão
+        hips.append(cc.silk(ck, P + "body_tail%d" % sx, (sx * 0.07, -wf + 0.01, zw - 0.02), (sx * 0.11, -wf + 0.07, zw - 0.27), (1, 0, 0), 0.12, 0.14, t2, (0, 0.02, 0), 2))
+        hips.append(ck.box(P + "body_tasset%d" % sx, (0.035, 0.15, 0.13), (sx * (b["waist"] * 1.22 + 0.015), 0, zw - 0.12), t, 0.012))
+    ck._rigid(bs._outward(hips), rig, "hips")
+    for s, sx in ((".R", -1), (".L", 1)):                 # ombro esquerdo: ombreira de bronze de duas lâminas com presas; direito: aba de pano
+        tag = s.replace(".", "_")
+        sh = V(j["shoulder" + s])
+        if s == ".L":
+            pc = sh + V((sx * 0.09, 0, 0.045))
+            pa = cc.lames(ck, P + "body_pauldron" + tag, pc, b["arm"] * 2.1, 2, M, (sx, 0, 0), 0.05, 0.22, 0.55)
+            for k in range(2):
+                p0 = pc + V((sx * 0.05, (k - 0.5) * 0.12, 0.04))
+                pa += cc.tusk(ck, P + "body_ptusk%d" % k, p0, p0 + V((sx * 0.12, (k - 0.5) * 0.05, 0.14)), (-sx * 0.03, 0, 0.02), 0.03, M)
+        else:
+            pa = [ck.ball(P + "body_pad" + tag, b["arm"] * 2.0, sh + V((sx * 0.045, 0, 0.02)), t2, (1.15, 1.1, 0.55)),
+                  ck.tube(P + "body_pad_rim" + tag, sh + V((sx * 0.045, 0, -0.02)), sh + V((sx * 0.045, 0, 0.0)), b["arm"] * 2.3, b["arm"] * 2.2, brass, 12)]
+        ck._rigid(bs._outward(pa), rig, "upper_arm" + s)
+    cc.limbs(ck, base, mats, P, M, "leather", boots_m=leather)
+
+
+ACT5_SETS = {"ran_c60": build_five_banner_scout}

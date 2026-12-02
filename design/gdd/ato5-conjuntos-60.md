@@ -1,6 +1,6 @@
 # Ato V — Conjuntos lendários do nível 60 (visual próprio por build)
 
-> **Status**: Aprovado pelo usuário em 2026-12-03 (GDD `ato5-tributo-55-60.md` §15 #3 = SIM). Em construção (onda 1).
+> **Status**: Aprovado pelo usuário em 2026-12-03 (GDD `ato5-tributo-55-60.md` §15 #3 = SIM). Onda 1 construída (2026-12-03), aguardando revisão do usuário.
 > **Pai**: [`ato5-tributo-55-60.md`](ato5-tributo-55-60.md) §8.3 · **Molde**: lendários do 50 (`ato3-lendarios-50.md` §3.5/§8).
 
 ## 1. Visão geral
@@ -36,3 +36,26 @@ Depois das duas primeiras da onda 1: folhas de prévia + lineup na câmera do jo
 ## 6. Tabela das builds (preenchida na construção)
 | Estilo | Build | Povo/símbolo | Peça de cabeça | Ombros | Observação |
 |---|---|---|---|---|---|
+| `pal_g60` | Paladino Guardião — Muralha das Cinco Bandeiras | Aurora / meio-sol nascente (5 raios) | Elmo fechado de bronze, fresta em T acesa, crista de meio-sol de orelha a orelha; **as cinco fitas = cortina da nuca do elmo** | Três lâminas + ameia de bronze em pé na borda de fora, com seteira acesa | Meio-sol no peito e nas costas; tabardo cinza |
+| `ber_e60` | Berserker Executor — Carrasco da Aliança | Clãs livres de Kharzun / chifre e presa | Capuz de carrasco cinza, testeira e queixeira de bronze com duas presas, dois chifres de clã (o direito serrado, tampa de latão) | Ombreira grande só no esquerdo (duas lâminas + três presas), **as cinco fitas voando da borda dela**; calota de ferro no direito | Placa redonda de barriga com fresta acesa; avental cinza |
+| `bis_s60` | Bispo Sacerdote — Véu da Concórdia | Lumeria / placa de porcelana com laço de seda | Véu cinza claro, diadema de bronze com a placa na testa, auréola de latão em pé atrás da cabeça; **as cinco fitas caem da auréola** | Duas lâminas de bronze; braseiro de vigília no esquerdo | Túnica = pano cinza (tint2), bronze só nas placas |
+| `dru_w60` | Druida Lobo — Matilha da Concórdia | Elfos / folha | Meio-elmo de bronze em cabeça de lobo (olhos de brasa), crina de cinco folhas élficas; **as cinco fitas = cauda de vento atrás do elmo** | Três folhas de bronze sobrepostas, gola de pelo cinza | Armadura das formas (lobo/Alfa) fica para a onda 2: cai na do 50 na cor do 60 |
+| `ran_c60` | Ranger Caçador — Batedora das Cinco Bandeiras | Clãs livres de Kharzun / presa | Capuz curto cinza, pala de bronze com duas presas pequenas, UMA presa grande de lado no lugar da pena | Ombreira de bronze com presas só no esquerdo | Aljava de bronze: **cinco flechas com penas nas cinco cores + as cinco fitas na boca dela** |
+| `ass_l60` | Assassino Lâminas — Ferrão da Concórdia | Semeadura / gota de âmbar em garras de quitina | Capuz justo cinza, meia-máscara de bronze, crista de três placas (casca de besouro), âmbar na testa | Ferrão de duas lâminas de bronze | Três gotas de âmbar na bandoleira; **as cinco fitas voam do nó do lenço na nuca** (por cima da capa) |
+| `ele_f60` | Elementalista Fogo — Braseiro da Última Manhã | Aurora / meio-sol nascente | Cabelo solto, coroa de bronze com braseiro de ferro no alto, meio-sol na testa; **as cinco fitas caem do aro da coroa** | Prato de bronze com um braseiro pequeno em cada ombro | Túnica = pano cinza (tint2); gola larga de bronze |
+| `nec_i60` | Necromante Invocador — Guardião das Cinzas | Lumeria / porcelana (urna com faixa de seda) | Capuz alto cinza caindo para trás, arco de bronze em volta do rosto com placa de porcelana; **as cinco fitas (de luto) na ponta do capuz** | Urna de porcelana de pé no esquerdo; três lâminas de bronze no direito | Sem caveira (AC5-18): carrega as cinzas dos que caíram; duas urnas no cinto |
+
+**Notas da onda 1 (2026-12-03)**: cores por build em `GearCatalog.ACT5_VISUALS` (base `ACT5_COLORS`); classes de pano vestem a
+túnica em `tint2` (cinza) e o bronze fica nas placas. As cinco fitas têm cor fixa (`concordia_kit.RIBBONS`: Aurora marfim, elfos
+verde-sálvia, Kharzun tijolo, Lumeria azul-lilás, Semeadura ocre). 4 malhas por build no `_a5`. Check `_check_leg60_visuals`.
+Evidência: `production/qa/evidence/ato5/sets60/` (`preview/` Blender, `lineup/` jogo 50 x 60).
+
+## 7. Revisão da onda 1 (decisões do usuário, 2026-12-03)
+- **Bronze mais dourado/oliva**: o bronze lia como marrom/cobre no toon; puxar para amarelo-oliva (vale para `ACT5_COLORS` e para as
+  cores por build de `ACT5_VISUALS`).
+- **Mais bronze na cabeça** das classes de pano (Bispo, Elementalista, Necromante) e no capuz do Berserker: de cima, todo conjunto lê "bronze".
+- **Símbolos equilibrados**: as ondas 2 e 3 favorecem elfos e Semeadura para fechar ~5 builds por povo (onda 1: Aurora 2, Lumeria 2,
+  Kharzun 2, elfos 1, Semeadura 1).
+- **Fitas mais vivas**: as cinco cores mais saturadas (nunca vermelho de aviso).
+- **Formas do Druida agora**: armadura de lobo/alfa do `dru_w60` antes da onda 2.
+- Onda 1 mesclada no master (2026-12-03); os ajustes acima entram por cima dela.

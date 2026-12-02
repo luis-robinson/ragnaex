@@ -3067,7 +3067,13 @@ A3_STYLES = {}
 for _m in (_paladin_sets, _berserker_sets, _bishop_sets, _druid_sets, _ranger_sets, _assassin_sets, _elementalist_sets, _necromancer_sets):
     for _st, _fn in getattr(_m, "ACT3_SETS", {}).items():
         A3_STYLES[_st] = (lambda st, f: (lambda base, mats: (f(sys.modules[__name__], base, mats, st), _paladin_sets.join_slots("arm_%s_" % st))))(_st, _fn)
-ADDON_STYLES = {"_a2": A2_STYLES, "_a3": A3_STYLES}          # sufixo do arquivo -> estilos (KitModel.ADDON_SUFFIXES)
+# Ato V (nível 60, "a última armadura da aliança", design/gdd/ato5-conjuntos-60.md): estilos <pre>_<b>60 de ACT5_SETS de cada
+# <classe>_sets.py, no kit extra kit_<classe>_<sexo>_a5.glb (build_kit_a5); motivos em concordia_kit.py. fn(base, mats), 1 malha por slot.
+A5_STYLES = {}
+for _m in (_paladin_sets, _berserker_sets, _bishop_sets, _druid_sets, _ranger_sets, _assassin_sets, _elementalist_sets, _necromancer_sets):
+    for _st, _fn in getattr(_m, "ACT5_SETS", {}).items():
+        A5_STYLES[_st] = (lambda st, f: (lambda base, mats: (f(sys.modules[__name__], base, mats, st), _paladin_sets.join_slots("arm_%s_" % st))))(_st, _fn)
+ADDON_STYLES = {"_a2": A2_STYLES, "_a3": A3_STYLES, "_a5": A5_STYLES}          # sufixo do arquivo -> estilos (KitModel.ADDON_SUFFIXES)
 # Onda 4: armas despertas do nível 50 (wpn_main_<tipo>_<estilo> / wpn_off_<tipo>_<estilo>) também no kit extra _a3.
 # ACT3_WEAPONS de cada <classe>_sets.py = {chave que começa pelo estilo: fn(ck, base, mats)}; o kit principal não muda.
 A3_WEAPONS = {}
@@ -3236,6 +3242,15 @@ def build_kits_a3(out_dir, only=None):
     build_kits_addon(out_dir, only, "_a3")
 
 
+def build_kit_a5(sex, out_dir=None, class_id=None):
+    """Kit extra do Ato V, nível 60 (kit_<classe>_<sexo>_a5.glb): ver build_kit_addon."""
+    return build_kit_addon(sex, out_dir, class_id, "_a5")
+
+
+def build_kits_a5(out_dir, only=None):
+    build_kits_addon(out_dir, only, "_a5")
+
+
 def build_kit_looks(sex, out_dir=None):
     """Arquivo de aparência (kit_looks_<sexo>.glb): todos os cabelos, barbas, olhos, sobrancelhas, bocas e marcas no esqueleto
     do kit, sem corpo nem clipes (looks.build_looks_kit; GDD aparencia-ampliada §3.7)."""
@@ -3263,4 +3278,5 @@ def build_kits(out_dir, only=None):
                 build_kit(sex, out_dir, cid)
     build_kits_a2(out_dir, only)              # kits extras (Ato II do Paladino)
     build_kits_a3(out_dir, only)              # kits extras do nível 50 (Ato III, todas as classes)
+    build_kits_a5(out_dir, only)              # kits extras do nível 60 (Ato V)
     print("kits done")

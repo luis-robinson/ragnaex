@@ -1597,3 +1597,89 @@ def _arms(style):
 
 
 ACT3_WEAPONS = {st + "_arms": _arms(st) for st in ("pal_g50", "pal_c50", "pal_t50")}
+
+
+
+# ---------------------------------------------------------------------------
+# Ato V (nível 60, GDD design/gdd/ato5-conjuntos-60.md): "a última armadura da aliança". Bronze escurecido (tint), pano cinza
+# de brasa (tint2), brasa baixa (tint_glow), UM símbolo de um dos cinco povos e as cinco fitas. Malhas no kit extra
+# kit_paladin_<sexo>_a5.glb (chibi_kit.A5_STYLES / build_kit_a5); motivos comuns em concordia_kit.py.
+#   pal_g60 Guardião = Muralha das Cinco Bandeiras (povo: Aurora, o meio-sol): elmo fechado de bronze com fresta em T acesa,
+#           crista de meio-sol nascente de orelha a orelha (5 raios), as CINCO FITAS como cortina da nuca do elmo (cinco
+#           panos largos em leque), ombreiras de três lâminas com uma AMEIA de bronze em pé na borda de fora (por fora da
+#           cabeça), meio-sol pequeno no peito e nas costas, tabardo cinza.
+def build_five_banner_wall(ck, base, mats, style):
+    """pal_g60 — Muralha das Cinco Bandeiras (Guardião, placa)."""
+    import concordia_kit as cc
+    V = Vector
+    rig, body, b, j = base["rig"], base["body"], base["b"], base["j"]
+    M = cc.con_mats(ck, mats)
+    t, t2, brass, iron, glow, bs = M["t"], M["t2"], M["brass"], M["iron"], M["glow"], M["bs"]
+    P = "arm_%s_" % style
+    c, r = V(base["head_c"]), b["head"]
+    # ---------------- cabeça ----------------
+    head = [ck._shell(P + "head_helm", c, r * 1.13, -0.8, -0.72, -0.62, 0.04, t),
+            ck.ball(P + "head_face", r * 0.86, c + V((0, -r * 0.8, -r * 0.14)), t, (1.1, 0.5, 1.04)),
+            ck.box(P + "head_slit", (r * 1.2, 0.08, r * 0.12), c + V((0, -r * 1.22, r * 0.06)), glow, 0.02),
+            ck.box(P + "head_slit_v", (r * 0.13, 0.08, r * 0.62), c + V((0, -r * 1.24, -r * 0.26)), glow, 0.02),
+            ck.tube(P + "head_rim", c + V((0, 0, -r * 0.68)), c + V((0, 0, -r * 0.55)), r * 1.15, r * 1.22, brass, 20),
+            ck.tube(P + "head_brow", c + V((0, 0, r * 0.3)), c + V((0, 0, r * 0.42)), r * 1.2, r * 1.17, brass, 20)]
+    for sx in (-1, 1):                   # furos de respiro e crista baixa de latão da testa à nuca
+        for k in range(3):
+            head.append(ck.box(P + "head_hole_%d_%d" % (sx, k), (0.03, 0.05, 0.03), c + V((sx * r * (0.3 + k * 0.17), -r * 1.2 + k * 0.035, -r * 0.4)), iron, 0.006))
+    for k in range(5):
+        a0, a1 = math.radians(-70 + k * 28), math.radians(-70 + (k + 1) * 28)
+        head.append(ck.tube(P + "head_seam%d" % k, c + V((0, math.sin(a0) * r * 1.2, math.cos(a0) * r * 1.2)), c + V((0, math.sin(a1) * r * 1.2, math.cos(a1) * r * 1.2)), r * 0.07, r * 0.07, brass, 5))
+    # crista: meio-sol nascente atravessado no alto do elmo (lê de cima e de frente)
+    head += cc.sun(ck, P + "head_sun", c + V((0, r * 0.02, r * 1.14)), r * 0.72, M, rays=5, spread=62, ray_m=t)
+    # as cinco fitas: a cortina da nuca do elmo, cinco panos largos em leque (lê de cima e de costas)
+    head += cc.five_arc(ck, P + "head_five", c + V((0, 0, -r * 0.5)), r * 1.14, r * 1.5, -60, 60, r * 0.78, r * 0.5, r * 0.6, M, r * 0.12, 3, 0.0, r * 0.06)
+    ck._rigid(bs._outward(head), rig, "head")
+    # ---------------- corpo ----------------
+    ck.armor_piece(body, rig, P + "body_plate", "torso", t, 0.018, 0.016, 0.05)
+    ck.armor_piece(body, rig, P + "body_legs", "legs", iron, 0.008, 0.012)
+    d = b["depth"]
+    front = -b["chest"] * d - 0.035
+    back = b["chest"] * d + 0.035
+    zc, zn, zw = ck.Z["chest"], ck.Z["neck"], ck.Z["waist"]
+    chest = [ck.tube(P + "body_gorget", V((0, 0, zn - 0.06)), V((0, 0, zn + 0.04)), b["chest"] * 0.72, b["chest"] * 0.54, brass, 16),
+             ck.ball(P + "body_breast", 0.17, (0, front + 0.045, zc + 0.015), t, (1.3, 0.42, 1.0)),
+             ck.box(P + "body_back_plate", (0.24, 0.035, 0.2), (0, back, zc + 0.0), iron, 0.014)]
+    chest += cc.sun(ck, P + "body_sun", (0, front - 0.02, zc - 0.02), 0.055, M, rays=5, spread=66)
+    for k in range(3):                   # lâminas rebitadas da barriga
+        w = 0.3 - k * 0.025
+        zz = zw + 0.085 - k * 0.05
+        chest.append(ck.box(P + "body_lame_%d" % k, (w, 0.036, 0.046), (0, -b["waist"] * d * 1.12 - 0.02, zz), t if k % 2 == 0 else iron, 0.012))
+        for sx in (-1, 1):
+            chest.append(ck.ball(P + "body_lame_rivet_%d_%d" % (k, sx), 0.017, (sx * (w * 0.5 - 0.03), -b["waist"] * d * 1.12 - 0.042, zz), brass))
+    chest += cc.sun(ck, P + "body_back_sun", (0, back + 0.03, zc - 0.03), 0.07, M, (0, 1, 0), rays=5, spread=66, core=False)
+    ck._rigid(bs._outward(chest), rig, "chest")
+    bs._belt(ck, base, P + "body_belt", zw - 0.04, zw + 0.035, 1.2, brass)
+    wf = -b["waist"] * d * 1.22
+    hips = [ck.box(P + "body_buckle", (0.085, 0.03, 0.07), (0, wf - 0.012, zw), iron, 0.012),
+            ck.ball(P + "body_buckle_ember", 0.02, (0, wf - 0.03, zw), glow, (1.0, 0.6, 1.0))]
+    for side, y in (("f", wf - 0.02), ("b", -wf + 0.02)):         # tabardo de pano cinza com barra de bronze
+        hips += [_banner(ck, P + "body_tabard_" + side, y, zw - 0.03, 0.105, 0.32, 0.016, t2),
+                 _banner(ck, P + "body_tabard_hem_" + side, y + (0.005 if side == "f" else -0.005), zw - 0.03, 0.12, 0.35, 0.01, t)]
+    ck._rigid(bs._outward(hips), rig, "hips")
+    for s, sx in ((".R", -1), (".L", 1)):                         # ombreiras: três lâminas e a ameia em pé na borda de fora
+        tag = s.replace(".", "_")
+        sh = V(j["shoulder" + s])
+        pc = sh + V((sx * 0.1, 0, 0.07))
+        pa = cc.lames(ck, P + "body_pauldron" + tag, pc, b["arm"] * 2.3, 3, M, (sx, 0, 0), 0.055, 0.17, 0.55)
+        wall = sh + V((sx * 0.29, 0, 0.13))
+        pa += [ck.box(P + "body_wall" + tag, (0.055, 0.3, 0.2), wall, t, 0.014),
+               ck.box(P + "body_wall_foot" + tag, (0.068, 0.32, 0.035), wall + V((0, 0, -0.095)), brass, 0.01),
+               ck.box(P + "body_wall_slit" + tag, (0.062, 0.04, 0.09), wall + V((0, 0, 0.0)), glow, 0.006)]
+        for q in (-1, 0, 1):             # três merlões
+            pa.append(ck.box(P + "body_merlon_%d%s" % (q, tag), (0.058, 0.07, 0.065), wall + V((0, q * 0.112, 0.13)), t, 0.01))
+        ck._rigid(bs._outward(pa), rig, "upper_arm" + s)
+        hp = V(j["hip" + s])
+        tas = [ck.box(P + "body_fauld_%d%s" % (k, tag), (0.04, 0.16 - k * 0.014, 0.11), hp + V((sx * (b["thigh"] + 0.04 + k * 0.006), 0, -0.02 - k * 0.075)),
+                      t if k == 0 else iron, 0.014) for k in range(2)]
+        tas.append(ck.ball(P + "body_fauld_stud" + tag, 0.022, hp + V((sx * (b["thigh"] + 0.068), 0, -0.02)), brass))
+        ck._rigid(tas, rig, "thigh" + s)
+    cc.limbs(ck, base, mats, P, M, "plate")
+
+
+ACT5_SETS = {"pal_g60": build_five_banner_wall}

@@ -73,9 +73,10 @@ var _vis: Dictionary = {}            # nome -> visível (lógico, antes da fusã
 ## de malhas por boneco). Mesmo esqueleto do kit principal; só é lido quando uma peça dele é vestida (apply_equipment ->
 ## load_addon) e as malhas entram em _nodes como as outras (fusão, cor, brilho, flash). Sem o arquivo, o boneco veste o
 ## estilo do nível 30 da build (GearCatalog.act2_fallback_style). Hoje: armaduras do Ato II do Paladino (`_a2`) e os
-## conjuntos do nível 50 de todas as classes (`_a3`, Ato III; chibi_kit.build_kit_a3): um arquivo por sufixo de
+## conjuntos do nível 50 de todas as classes (`_a3`, Ato III; chibi_kit.build_kit_a3) e os do nível 60 (`_a5`, Ato V;
+## chibi_kit.build_kit_a5; sem o arquivo o boneco veste a malha do 50 na cor do 60): um arquivo por sufixo de
 ## ADDON_SUFFIXES, cada um lido só quando uma peça dele é vestida (addon_suffix_of diz em qual mora o estilo).
-const ADDON_SUFFIXES := ["_a2", "_a3"]
+const ADDON_SUFFIXES := ["_a2", "_a3", "_a5"]
 static var _addon_scenes: Dictionary = {}    # caminho -> PackedScene (null = arquivo não existe)
 static var addon_loads := 0                  # arquivos extras lidos do disco (checks e medição)
 static var addon_last_ms := 0.0              # custo do último load_addon que anexou peças (ms; a 1ª vez inclui ler o arquivo)
@@ -115,8 +116,11 @@ static func addon_path_for(body: String, class_id: String = "", suffix: String =
 static func addon_exists(body: String, class_id: String = "", suffix: String = "_a2") -> bool:
 	return body != "" and ResourceLoader.exists(addon_path_for(body, class_id, suffix))
 
-## Sufixo do kit extra em que mora um estilo de conjunto: nível 50 no fim do nome (`pal_g50`) = `_a3`; o resto = `_a2`.
+## Sufixo do kit extra em que mora um estilo de conjunto: nível 50 no fim do nome (`pal_g50`) = `_a3`; 60 (`pal_g60`) = `_a5`;
+## o resto = `_a2`.
 static func addon_suffix_of(style: String) -> String:
+	if style.ends_with("60"):
+		return "_a5"
 	return "_a3" if style.ends_with("50") else "_a2"
 
 ## Caminho do kit extra deste boneco para um sufixo (a partir do `_a2`, que create() guarda).
@@ -595,10 +599,10 @@ func apply_equipment(eq: Dictionary, bare_body: Color = Color(0.55, 0.42, 0.3), 
 				col = Color(0.3, 0.27, 0.33)
 		if style == "":
 			continue
-		for _hop in range(3):
+		for _hop in range(4):
 			if _has_style(style, slot_name) or (load_addon(addon_suffix_of(style)) and _has_style(style, slot_name)):
 				break
-			# peça de kit extra e o arquivo não está lá: nível 50 -> estilo do Ato II da build -> o do nível 30, na cor do item
+			# peça de kit extra e o arquivo não está lá: nível 60 -> malha do 50 -> estilo do Ato II da build -> o do nível 30, na cor do item
 			var fb := GearCatalog.act2_fallback_style(style)
 			if fb == "":
 				break
