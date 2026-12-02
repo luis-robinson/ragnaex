@@ -3,6 +3,7 @@
 Letras 3D (texto do Blender, chanfro reto) vistas de frente por uma câmera ortográfica, fundo transparente:
   assets/ui/logo_ragnaex.png        "RagnaEx" + emblema (espada e cajado cruzados atrás da estrela de 8 pontas de Aldara)
   assets/ui/logo_subtitle_ato2.png  "Ato II — A Horda" (PNG à parte: o jogo liga/desliga)
+  assets/ui/logo_subtitle_ato4.png  "Ato IV — O Enxame Vivo" (título e tela "Fim do Ato III"; GDD ato4 §10.4)
   production/qa/evidence/start-flow/logo_preview.png   os dois sobre a foto do cenário do menu
 
 Fonte: "Bfont" embutida no Blender (derivada da Bitstream Vera/DejaVu, licença livre), engrossada com `offset`.
@@ -11,6 +12,7 @@ Não depende de luz nem de motor de render e não toca na cena aberta (monta num
 
 Sem janela:
   blender -b --factory-startup --python tools/blender/menu_logo.py
+  blender -b --factory-startup --python tools/blender/menu_logo.py -- --sub=ato4     (só esse subtítulo; SUBS)
 No Blender aberto:
   import menu_logo; menu_logo.run()
 """
@@ -46,6 +48,9 @@ TITLE = {"text": "RagnaEx", "size": 1.0, "bold": 0.034, "spacing": 1.06, "pal": 
 SUB = {"left": "Ato II", "right": "A Horda", "size": 1.0, "bold": 0.018, "spacing": 1.08, "pal": "cream",
 	"outline": 0.075, "drop": 0.06, "extrude": 0.04, "bevel": 0.022, "bands": (0.16, 0.5), "gap": 0.42}
 EMBLEM = {"at": (-0.2, 0.9), "scale": 0.8, "cross": 55.0}
+## Subtítulos por ato: id -> (esquerda, direita, resolução). A largura cresce com o texto (a câmera enquadra pela largura:
+## mesma altura de letra = PNG proporcionalmente mais largo; title_screen.SUBTITLE_W acompanha).
+SUBS = {"ato2": ("Ato II", "A Horda", (900, 150)), "ato4": ("Ato IV", "O Enxame Vivo", (1260, 150))}
 
 _made = []   # datablocks criados (apagados no fim)
 
@@ -362,10 +367,14 @@ def build_title(path, res=(1600, 600)):
 	return b.render(path, res)
 
 
-def build_subtitle(path, res=(900, 150)):
+def build_subtitle(path, res=(900, 150), left=None, right=None):
 	"""Duas palavras e um travessão desenhado (não depende do glifo da fonte), com um losango de cada lado."""
 	b = Board("LOGO_sub")
-	t = SUB
+	t = dict(SUB)
+	if left is not None:
+		t["left"] = left
+	if right is not None:
+		t["right"] = right
 	cap = 0.73 * t["size"]
 	kw = dict(outline=t["outline"], drop=t["drop"], extrude=t["extrude"], bevel=t["bevel"],
 		yspan=(0.0, cap), bands=t["bands"])
@@ -466,5 +475,23 @@ def run(ui_dir=UI_DIR, evid_dir=EVID_DIR, bg=None):
 	return [logo, sub, preview(logo, sub, os.path.join(evid_dir, "logo_preview.png"), bg)]
 
 
+def run_sub(key, ui_dir=UI_DIR):
+	"""Só um subtítulo de SUBS (logo_subtitle_<key>.png), sem refazer o título nem a prévia."""
+	left, right, res = SUBS[key]
+	path = os.path.join(ui_dir, "logo_subtitle_%s.png" % key)
+	try:
+		build_subtitle(path, res, left, right)
+	finally:
+		_cleanup()
+	return path
+
+
 if __name__ == "__main__":
-	run()
+	import sys
+	args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+	subs = [a[6:] for a in args if a.startswith("--sub=")]
+	if subs:
+		for k in subs[0].split(","):
+			print("LOGO sub", run_sub(k))
+	else:
+		run()

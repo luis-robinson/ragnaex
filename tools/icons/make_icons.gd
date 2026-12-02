@@ -102,7 +102,8 @@ const FALLBACK := ["sword", "star", "heart", "sun", "skull", "boot"]    # por Sk
 const STATUS_ICONS := {"burn": ["fire", "flame"], "poison": ["poison", "drop"], "slow": ["ice", "snowflake"], "root": ["nature", "thorn"],
 	"stun": ["lightning", "star"], "curse": ["shadow", "skull"], "wither": ["bone", "bone"], "shield": ["holy", "shield"],
 	"juramento": ["holy", "cross"], "buff": ["heal", "sun"],
-	"muralha_de_pe": ["holy", "armor"], "posto_de_pe": ["nature", "bow"]}      # moral do cerco por lugar (SiegeSystem.morale_buff)
+	"muralha_de_pe": ["holy", "armor"], "posto_de_pe": ["nature", "bow"],
+	"devorar": ["poison", "bug"]}      # Ato IV: a biomassa come você (CreepSystem, debuff kind "devorar")      # moral do cerco por lugar (SiegeSystem.morale_buff)
 ## ações fixas da barra (action_<chave>.png): montaria (H) e volta à cidade (G). [tema, símbolo]
 ## montaria que não é o cavalo: action_mount_<Balance.MOUNT_KINDS> (ActionBar.mount_icon)
 ## Serviço de NPC (ícone sobre a cabeça e no minimapa, NpcServices): papel -> [tema, símbolo]; arquivo service_<papel>.png

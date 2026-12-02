@@ -358,6 +358,8 @@ func _update_barks(delta: float) -> void:
 ## (no máximo a cada ALARM_GAP s). Só apresentação; quem corre para o abrigo é a sim (NpcSystem, `alarm`).
 const ALARM_KINDS := ["start", "horn", "harass"]
 const ALARM_SOUND := "cortege_horn"      # pedido ao sound-designer: `alarm_horn` próprio (grave, curto)
+## Mapa com toque de alarme próprio: o sino de ferro do Forte Semeadura (GDD ato4 §10.2).
+const ALARM_SOUND_OF := {"city_semeadura": "alarm_bell"}
 const ALARM_GAP := 12.0
 var _alarm_last := -999.0
 
@@ -383,7 +385,7 @@ func _on_alarm(mid: String, kind: String) -> void:
 				cried = true
 				break
 	if cried:
-		Sfx.ui(ALARM_SOUND)
+		Sfx.ui(str(ALARM_SOUND_OF.get(map_id, ALARM_SOUND)))
 
 func _speaking(eid: int) -> bool:
 	for bb in _bubbles:

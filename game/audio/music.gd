@@ -12,12 +12,10 @@ const BOSS_RANGE := 32.0               # m: chefe em luta até aqui troca para o
 const THEMES := ["aldara", "taverna", "campo", "elfos", "bastiao", "masmorra", "caverna", "catacumbas", "trevas", "cidadela", "chefe", "investida",
 	"porto", "costa", "goblins", "horda", "kharzun", "kharzun_citadel",
 	"lumeria", "lumeria_morning", "perfume", "parade", "rift", "rift_raid", "espelhos", "adegas", "coro", "arena", "guerra",
-	"semeadura", "living_fields", "spore_wood", "hive", "hive_raid"]
+	"semeadura", "semeadura_harvest", "living_fields", "spore_wood", "hive", "hive_raid", "choir_hunger"]
 ## tema que reusa a faixa de outro (sem arquivo próprio): Campo de Caça da Guilda toca a da investida (levas)
 ## Guerra de Guildas toca os tambores de guerra do Kharzun (GDD pede tema "guerra": faixa própria ainda em aberto)
-const FILE_OF := {"arena": "investida", "guerra": "kharzun",
-	# Ato IV (WP5, provisório até o WP12 trazer as faixas CC0 do GDD ato4 §10.1)
-	"semeadura": "bastiao", "living_fields": "campo", "spore_wood": "rift", "hive": "caverna", "hive_raid": "rift_raid"}
+const FILE_OF := {"arena": "investida", "guerra": "kharzun"}
 ## mapa -> tema; o resto sai de theme_for() (masmorras, fortalezas, interiores)
 const MAP_THEME := {"city_aldara": "aldara", "field_hollow": "campo", "field_crab_beach": "costa", "field_grove": "campo", "field_marsh": "campo", "field_oaths": "trevas", "dg_viveiro": "elfos", "dg_archive": "catacumbas", "in_tavern": "taverna", "field_forest": "campo", "elf_city": "elfos",
 	"field_ruins": "bastiao", "lich_citadel": "cidadela", "dg_catacumbas": "catacumbas", "dg_catacumbas_trono": "catacumbas",
@@ -33,12 +31,16 @@ const MAP_THEME := {"city_aldara": "aldara", "field_hollow": "campo", "field_cra
 	# Adegas na valsa da morte, Galeria dos Espelhos no baile dos fantasmas, Conservatório no coro ferido
 	"city_lumeria": "lumeria", "field_perfume": "perfume", "field_parade": "parade",
 	"rift_garden": "rift", "rift_heart": "rift_raid", "dg_cellars": "adegas", "dg_mirrors": "espelhos", "dg_conservatory": "coro", "in_duke_hall": "lumeria",
-	# Ato IV: Forte Semeadura, Campos Vivos e Mata de Esporos (FILE_OF provisório)
+	# Ato IV (WP12, GDD ato4 §10.1): violão e cordas tensos no Forte, insetos e drone nos Campos, sintetizador úmido na Mata,
+	# batida de coração no Ninho e nas masmorras, a raide com batida que acelera
 	"city_semeadura": "semeadura", "field_living": "living_fields", "field_spore": "spore_wood",
 	"hive_core": "hive", "dg_brood": "hive", "dg_digest": "hive", "hive_heart": "hive_raid",
 	"guild_grounds": "arena", "gvg_field": "guerra"}
 ## Tema por estágio (só lê `quests_completed` do jogador): mapa -> [missão, tema depois dela]. Manhã em Lumeria (L4, GDD ato3 §2.3).
-const STAGE_THEME := {"city_lumeria": ["hx3_veil", "lumeria_morning"]}
+## Forte Semeadura em S4 (hx4_epilogue): a colheita volta, a mesma família calma (GDD ato4 §10.1).
+const STAGE_THEME := {"city_lumeria": ["hx3_veil", "lumeria_morning"], "city_semeadura": ["hx4_epilogue", "semeadura_harvest"]}
+## Chefe com camada própria no lugar de "chefe" (id do MonsterDef -> tema): o Coro Faminto pressiona com drone e zumbido (ato4 §10.1).
+const BOSS_THEME := {"boss_choir": "choir_hunger"}
 
 var main                                # Main
 var current := ""
@@ -126,24 +128,29 @@ func _wanted() -> String:
 	var p: SimEntity = Sim.player
 	if p == null:
 		return ""
-	if _boss_fight(p):
-		return "chefe"
+	var boss := _boss_fight(p)
+	if boss != "":
+		return boss_theme(boss)
 	var rs: Dictionary = RaidSystem.status(Sim, p.map_id)
 	if bool(rs.get("active", false)) and str(rs.get("phase", "")) != "retreat":
 		return "investida"
 	return theme_for_stage(p.map_id, p.quests_completed)
 
-## Chefe de verdade (não os elites "Rei") vivo, em luta (com alvo) e perto do jogador.
-func _boss_fight(p: SimEntity) -> bool:
+## Tema por cima de um chefe em luta: BOSS_THEME ou "chefe".
+static func boss_theme(boss_id: String) -> String:
+	return str(BOSS_THEME.get(boss_id, "chefe"))
+
+## Id do chefe de verdade (não os elites "Rei") vivo, em luta (com alvo) e perto do jogador; "" = nenhum.
+func _boss_fight(p: SimEntity) -> String:
 	var m: Dictionary = Sim.maps.get(p.map_id, {})
 	if m.is_empty():
-		return false
+		return ""
 	for e in m["entities"]:
 		if e.kind != SimEntity.Kind.MONSTER or e.monster_def == null or not e.monster_def.is_boss or e.monster_def.elite_of != "":
 			continue
 		if e.is_alive() and e.aggro_target >= 0 and e.position.distance_to(p.position) < BOSS_RANGE:
-			return true
-	return false
+			return e.monster_def.id
+	return ""
 
 func _switch(theme: String) -> void:
 	current = theme

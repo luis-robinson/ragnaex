@@ -1181,6 +1181,282 @@ def s_cortege_march(rng):
 	return out
 
 
+# ---------------------------------------------------------------- Ato IV (O Enxame Vivo, WP12, GDD ato4 §10.2)
+# "o campo que respira": zumbido grave, estalos de quitina, chiado úmido. O enxame nunca fala.
+def _clicks(out, rng, at, n, spread, lo=1800, hi=6500, gain=0.6):
+	"""Rajada de estalos secos (quitina batendo): n cliques curtíssimos espalhados em `spread` s."""
+	for _ in range(n):
+		add(out, bandpass(noise(0.012, rng, decay=320, attack=0.0003), lo, hi), at + rng.uniform(0, spread), gain * rng.uniform(0.6, 1.0))
+
+
+def _squelch(out, rng, at, dur=0.12, gain=0.6, lo=180, hi=1300):
+	"""Chape úmido: ruído grave com o tom caindo (a carne cedendo)."""
+	add(out, lowpass(bandpass(noise(dur, rng, decay=18, attack=0.002), lo, hi), hi, lo * 1.5), at, gain)
+	f = rng.uniform(110, 160)
+	add(out, lowpass(tone(dur, f * 1.6, f * 0.7, decay=20, attack=0.003), 600), at, gain * 0.6)
+
+
+def _bubbles(out, rng, at, dur, n, lo=180, hi=700, gain=0.35):
+	"""Bolhas estourando: tons curtos que sobem."""
+	for _ in range(n):
+		f = rng.uniform(lo, hi)
+		add(out, lowpass(tone(0.07, f, f * 1.9, decay=35, attack=0.004), 1800), at + rng.uniform(0, dur), gain * rng.uniform(0.5, 1.0))
+
+
+def s_chitin_click(rng):
+	"""Enxame entrando em luta: mandíbulas e placas de quitina estalando em duas rajadas."""
+	out = zeros(0.55)
+	_clicks(out, rng, 0.0, 9, 0.16)
+	_clicks(out, rng, 0.24, 7, 0.14, lo=1400, hi=5200, gain=0.5)
+	add(out, lowpass(tone(0.3, rng.uniform(140, 170), decay=12, attack=0.01), 500), 0.0, 0.25)
+	return out
+
+
+def s_swarm_hiss(rng):
+	"""Enxame lançando skill: chiado úmido que sobe com estalos de mandíbula por cima."""
+	out = zeros(0.6)
+	add(out, swell(bandpass(noise(0.55, rng, decay=2.5, attack=0.04), 900, 5200), 0.3), 0.0, 0.8)
+	add(out, swell(bandpass(noise(0.5, rng, decay=3, attack=0.03), 250, 900), 0.3), 0.02, 0.35)
+	_clicks(out, rng, 0.05, 5, 0.3, gain=0.35)
+	return out
+
+
+def s_wet_squash(rng):
+	"""Enxame morrendo: a carapaça racha e a carne esmaga, úmida, com o último estalo."""
+	out = zeros(0.7)
+	_clicks(out, rng, 0.0, 6, 0.05, lo=1500, hi=5000, gain=0.7)
+	_squelch(out, rng, 0.03, dur=0.22, gain=0.9)
+	_squelch(out, rng, 0.2, dur=0.14, gain=0.5)
+	add(out, tone(0.3, 80, 45, decay=10), 0.02, 0.5)
+	return out
+
+
+def s_synapse_hum(rng):
+	"""Elo da Sinapse (laço enquanto liga o bando): zumbido baixo de coral, duas notas batendo devagar."""
+	out = zeros(1.4)
+	f = rng.uniform(96, 104)
+	add(out, swell(lowpass(_buzz(1.35, f, rng, vib=3.0), 700), 0.5), 0.0, 0.7)
+	add(out, swell(lowpass(_vib(1.3, f * 1.5 * 1.006, rate=0.8, depth=0.004, attack=0.25, harm=[(2, 0.3)]), 600), 0.5), 0.03, 0.35)
+	return out
+
+
+def s_synapse_silence(rng):
+	"""Sinapse morrendo (o som do ferino, "agora!"): o zumbido corta de uma vez e sobra um estalo seco no silêncio."""
+	out = zeros(0.8)
+	f = rng.uniform(96, 104)
+	hum = lowpass(_buzz(0.3, f * 1.1, rng, vib=3.0), 900)
+	cut = n_of(0.22)
+	hum = [x if i < cut else 0.0 for i, x in enumerate(hum)]        # corta seco, sem cauda
+	add(out, hum, 0.0, 0.8)
+	add(out, highpass(noise(0.01, rng, decay=500, attack=0.0002), 1500), 0.42, 0.9)
+	add(out, tone(0.08, 1900, 900, decay=60, attack=0.0005), 0.42, 0.3)
+	return out
+
+
+def s_node_heartbeat(rng):
+	"""Nó da colmeia vivo (laço): coração lento, "tum-tum" grave e abafado, como debaixo da terra."""
+	out = zeros(1.0)
+	f = rng.uniform(48, 54)
+	for at, g in [(0.0, 0.9), (0.24, 0.6)]:
+		add(out, lowpass(tone(0.4, f * 1.4, f, decay=9, attack=0.006, harm=[(2, 0.25)]), 260), at, g)
+		add(out, lowpass(noise(0.08, rng, decay=40, attack=0.004), 300), at, g * 0.25)
+	return out
+
+
+def s_node_burst(rng):
+	"""Nó da colmeia caindo: a bolsa estoura molhada, o tronco racha e o líquido escorre."""
+	out = zeros(1.1)
+	add(out, tone(0.5, 90, 38, decay=8), 0.0, 0.9)
+	_squelch(out, rng, 0.0, dur=0.3, gain=1.0, lo=150, hi=1600)
+	_clicks(out, rng, 0.02, 10, 0.2, lo=1200, hi=4500, gain=0.5)
+	for _ in range(9):
+		add(out, lowpass(noise(0.05, rng, decay=40), 1000), rng.uniform(0.25, 0.9), rng.uniform(0.12, 0.3))
+	return out
+
+
+def s_node_sigh(rng):
+	"""A biomassa terminou de recuar: suspiro curto do chão soltando o ar, que cai e some."""
+	out = zeros(0.9)
+	add(out, swell(lowpass(bandpass(noise(0.85, rng, decay=1.5, attack=0.05), 200, 1600), 1600, 300), 0.25), 0.0, 0.8)
+	add(out, swell(lowpass(tone(0.8, rng.uniform(130, 150), 80, kind="tri", decay=2.0, attack=0.05), 400), 0.3), 0.0, 0.3)
+	return out
+
+
+def s_creep_step(rng):
+	"""Passo em cima da biomassa: chape úmido e grudento, a sola descolando."""
+	out = zeros(0.3)
+	_squelch(out, rng, 0.0, dur=0.09, gain=0.8, lo=220, hi=1400)
+	add(out, bandpass(noise(0.07, rng, decay=35, attack=0.01), 1200, 3800), 0.09, 0.25)      # descolando
+	return out
+
+
+def s_creep_hiss(rng):
+	"""Devorar pegou (uma vez ao pisar): o chão chia e borbulha em volta do pé."""
+	out = zeros(0.6)
+	add(out, swell(bandpass(noise(0.55, rng, decay=3.5, attack=0.02), 1200, 6000), 0.2), 0.0, 0.6)
+	_bubbles(out, rng, 0.02, 0.43, 6, lo=250, hi=500, gain=0.3)
+	return out
+
+
+def s_root_rise(rng):
+	"""Raiz Que Sobe (aviso da Debulhadora): a terra trinca e raízes rangem subindo por baixo."""
+	out = zeros(1.2)
+	add(out, lowpass(noise(1.1, rng, decay=1.2, attack=0.15), 220), 0.0, 0.8)
+	rate = rng.uniform(18, 26)
+	cr = bandpass(noise(0.9, rng, decay=1.5, attack=0.1), 350, 1800)
+	add(out, [x * max(0.0, math.sin(i / SR * math.pi * rate)) ** 4 for i, x in enumerate(cr)], 0.2, 0.7)
+	_clicks(out, rng, 0.3, 8, 0.7, lo=900, hi=3000, gain=0.35)
+	return out
+
+
+def s_root_burst(rng):
+	"""Raízes rompendo o chão (impacto da Raiz Que Sobe / Maré Viva): terra estourando e o estalo das raízes."""
+	out = zeros(0.9)
+	add(out, tone(0.45, 85, 40, decay=8), 0.0, 0.8)
+	add(out, lowpass(noise(0.25, rng, decay=12, attack=0.001), 1400), 0.0, 0.7)
+	_clicks(out, rng, 0.0, 10, 0.18, lo=700, hi=3500, gain=0.6)
+	for _ in range(8):
+		add(out, lowpass(noise(0.04, rng, decay=50), 900), rng.uniform(0.15, 0.7), rng.uniform(0.15, 0.3))
+	return out
+
+
+def s_egg_hatch(rng):
+	"""Eclosão (Avó-Casulo): cascas de ovo rachando em série e o úmido de quem sai de dentro."""
+	out = zeros(1.0)
+	for k in range(4):
+		at = k * 0.18 + rng.uniform(0, 0.05)
+		_clicks(out, rng, at, 5, 0.04, lo=1600, hi=5500, gain=0.6)
+		_squelch(out, rng, at + 0.04, dur=0.08, gain=0.35, lo=250, hi=1500)
+	add(out, swell(bandpass(noise(0.4, rng, decay=4, attack=0.05), 1500, 5000), 0.3), 0.55, 0.3)
+	return out
+
+
+def s_heavy_egg(rng):
+	"""Ovo Pesado (aviso da Rainha-Ninhada): o ovo enorme sai com um gemido grave e balança antes de cair."""
+	out = zeros(1.2)
+	add(out, swell(lowpass(_vib(1.1, rng.uniform(70, 80), rate=2.5, depth=0.03, attack=0.1, harm=[(2, 0.4), (3, 0.15)]), 500), 0.4), 0.0, 0.8)
+	add(out, swell(bandpass(noise(1.0, rng, decay=1.2, attack=0.1), 200, 900), 0.4), 0.05, 0.35)
+	return out
+
+
+def s_egg_slam(rng):
+	"""Ovo Pesado caindo: baque oco e a casca grossa estourando úmida."""
+	out = zeros(0.9)
+	add(out, tone(0.5, 70, 35, decay=7, harm=[(1.5, 0.3)]), 0.0, 1.0)
+	add(out, lowpass(noise(0.1, rng, decay=30, attack=0.0005), 1200), 0.0, 0.7)
+	_clicks(out, rng, 0.02, 9, 0.12, lo=1200, hi=4500, gain=0.55)
+	_squelch(out, rng, 0.05, dur=0.25, gain=0.7)
+	return out
+
+
+def s_acid_tide(rng):
+	"""Maré Ácida (aviso da Válvula-Mor): o poço enche borbulhando e a onda de ácido vem subindo."""
+	out = zeros(1.4)
+	add(out, swell(lowpass(noise(1.35, rng, decay=0.6, attack=0.3), 300, 1400), 0.75), 0.0, 0.8)
+	_bubbles(out, rng, 0.0, 1.2, 22)
+	add(out, swell(bandpass(noise(1.2, rng, decay=0.8, attack=0.2), 2000, 6000), 0.8), 0.1, 0.2)
+	return out
+
+
+def s_acid_splash(rng):
+	"""Ácido batendo (impacto da Maré Ácida / fim do Digerir): espirro grosso que chia ao cair."""
+	out = zeros(1.0)
+	add(out, lowpass(noise(0.2, rng, decay=10, attack=0.002), 1800), 0.0, 0.9)
+	add(out, swell(bandpass(noise(0.8, rng, decay=2.5, attack=0.05), 2500, 7000), 0.15), 0.1, 0.45)
+	_bubbles(out, rng, 0.1, 0.7, 14, gain=0.25)
+	return out
+
+
+def s_digest(rng):
+	"""Digerir (aviso do canal da Válvula-Mor): ronco de estômago enorme, borbulha grave que demora."""
+	out = zeros(1.5)
+	f = rng.uniform(55, 65)
+	add(out, swell(lowpass(_vib(1.4, f, rate=1.6, depth=0.08, attack=0.1, harm=[(2, 0.5), (3, 0.2)]), 400), 0.5), 0.0, 0.8)
+	_bubbles(out, rng, 0.1, 1.2, 12, lo=90, hi=300, gain=0.5)
+	return out
+
+
+def s_heart_pulse(rng):
+	"""Pulso do Coração (aviso da Mãe-Ninho): batidas que aceleram e o sangue correndo pelas veias do chão."""
+	out = zeros(1.4)
+	f = rng.uniform(42, 48)
+	for k, at in enumerate([0.0, 0.42, 0.72, 0.92]):
+		add(out, lowpass(tone(0.4, f * 1.5, f, decay=8, attack=0.005, harm=[(2, 0.3)]), 250), at, 0.6 + 0.12 * k)
+	add(out, swell(lowpass(noise(1.3, rng, decay=0.4, attack=0.2), 500, 1800), 0.85), 0.05, 0.35)
+	return out
+
+
+def s_vein_burst(rng):
+	"""Veias estourando (impacto do Pulso): batida funda e o chão vivo esguichando em volta."""
+	out = zeros(1.0)
+	add(out, tone(0.6, 60, 30, decay=6, harm=[(2, 0.3)]), 0.0, 1.0)
+	_squelch(out, rng, 0.0, dur=0.3, gain=0.8, lo=150, hi=1400)
+	for _ in range(10):
+		add(out, lowpass(noise(0.05, rng, decay=45), 1300), rng.uniform(0.05, 0.6), rng.uniform(0.15, 0.3))
+	return out
+
+
+def s_unison_voice(rng):
+	"""Uma voz do Uníssono Faminto (um lobo zumbindo): o jogo toca uma por lobo vivo, cada uma numa nota do acorde,
+	e sobe o tom até o fim do canal (Sfx.unison_pitch). Quebrar um lobo = o acorde perde uma nota."""
+	out = zeros(1.0)
+	f = 196.0                                            # sol grave; o acorde sai do pitch_scale
+	add(out, swell(lowpass(_buzz(0.98, f, rng, vib=5.0), 1800), 0.5), 0.0, 0.7)
+	add(out, swell(lowpass(_vib(0.95, f, rate=5.0, depth=0.006, attack=0.1, harm=[(2, 0.3), (3, 0.12)]), 1500), 0.5), 0.0, 0.5)
+	return out
+
+
+def s_unison_snap(rng):
+	"""Uníssono completo (um lobo terminou o canal): o acorde fecha num zumbido agudo que estala no anel."""
+	out = zeros(0.9)
+	for mul in [1.0, 1.26, 1.5]:
+		add(out, lowpass(_buzz(0.45, 392.0 * mul, rng, vib=9.0), 3200), 0.0, 0.35)
+	add(out, highpass(noise(0.05, rng, decay=60, attack=0.0005), 2000), 0.42, 0.7)
+	add(out, tone(0.4, 110, 55, decay=9), 0.42, 0.6)
+	return out
+
+
+def s_living_tide(rng):
+	"""Maré Viva (aviso do Coração do Coro): a biomassa da sala inteira incha, um rugido molhado que cresce."""
+	out = zeros(1.6)
+	add(out, swell(lowpass(noise(1.55, rng, decay=0.3, attack=0.4), 180, 900), 0.85), 0.0, 0.9)
+	add(out, swell(lowpass(tone(1.5, 45, 70, kind="saw", decay=0.4, attack=0.3), 300), 0.85), 0.0, 0.5)
+	for k in range(5):
+		_squelch(out, rng, 0.2 + k * 0.25, dur=0.1, gain=0.25)
+	return out
+
+
+def s_stake_hammer(rng):
+	"""Vida do Forte (S0): maço de madeira cravando estaca da Trincheira, duas pancadas ocas."""
+	out = zeros(0.8)
+	for at in (0.0, 0.42):
+		f = rng.uniform(170, 200)
+		add(out, lowpass(tone(0.18, f, f * 0.8, decay=26, attack=0.001, harm=[(2.3, 0.3)]), 1500), at, 0.8)
+		add(out, bandpass(noise(0.04, rng, decay=80, attack=0.0005), 500, 2500), at, 0.5)
+	return out
+
+
+def s_cart_creak(rng):
+	"""Carroça de sementes do Forte: eixo de madeira rangendo e as rodas batendo na terra."""
+	out = zeros(1.0)
+	rate = rng.uniform(5, 7)
+	cr = bandpass(noise(0.95, rng, decay=0.5, attack=0.1), 500, 2600)
+	add(out, [x * max(0.0, math.sin(i / SR * math.pi * rate)) ** 8 for i, x in enumerate(cr)], 0.0, 0.8)
+	for k in range(3):
+		add(out, lowpass(noise(0.05, rng, decay=40), 500), 0.1 + k * 0.3, 0.3)
+	return out
+
+
+def s_alarm_bell(rng):
+	"""Sino de alarme do Forte (leva no mapa): badaladas rápidas e secas de ferro."""
+	out = zeros(1.6)
+	f = rng.uniform(520, 560)
+	for k in range(5):
+		add(out, bell(0.9, f, decay=5.0), k * 0.24, 0.55)
+		add(out, highpass(noise(0.01, rng, decay=300), 2000), k * 0.24, 0.3)
+	return out
+
+
 SYNTH = {
 	"ice": (s_ice, 3), "lightning": (s_lightning, 3), "holy": (s_holy, 3), "shadow": (s_shadow, 2),
 	"poison": (s_poison, 3), "nature": (s_nature, 2), "wind": (s_wind, 2), "earth": (s_earth, 2),
@@ -1218,6 +1494,15 @@ SYNTH = {
 	"smoke_hiss": (s_smoke_hiss, 3), "goblet_break": (s_goblet_break, 3), "thirst_sigh": (s_thirst_sigh, 2), "thirst_drain": (s_thirst_drain, 2),
 	"press_creak": (s_press_creak, 2), "press_slam": (s_press_slam, 2), "gulp": (s_gulp, 2), "toast_clink": (s_toast_clink, 2),
 	"aria": (s_aria, 2), "canon": (s_canon, 2), "cortege_horn": (s_cortege_horn, 2), "cortege_march": (s_cortege_march, 2),
+	# Ato IV (O Enxame Vivo, WP12): quitina, chiado, esmagar; sinapse, nó, biomassa; as 8 assinaturas; vida do Forte
+	"chitin_click": (s_chitin_click, 3), "swarm_hiss": (s_swarm_hiss, 3), "wet_squash": (s_wet_squash, 3),
+	"synapse_hum": (s_synapse_hum, 2), "synapse_silence": (s_synapse_silence, 2),
+	"node_heartbeat": (s_node_heartbeat, 2), "node_burst": (s_node_burst, 2), "node_sigh": (s_node_sigh, 2),
+	"creep_step": (s_creep_step, 4), "creep_hiss": (s_creep_hiss, 2),
+	"root_rise": (s_root_rise, 2), "root_burst": (s_root_burst, 2), "egg_hatch": (s_egg_hatch, 2), "heavy_egg": (s_heavy_egg, 2),
+	"egg_slam": (s_egg_slam, 2), "acid_tide": (s_acid_tide, 2), "acid_splash": (s_acid_splash, 2), "digest": (s_digest, 2),
+	"heart_pulse": (s_heart_pulse, 2), "vein_burst": (s_vein_burst, 2), "unison_voice": (s_unison_voice, 1), "unison_snap": (s_unison_snap, 2),
+	"living_tide": (s_living_tide, 2), "stake_hammer": (s_stake_hammer, 2), "cart_creak": (s_cart_creak, 2), "alarm_bell": (s_alarm_bell, 2),
 }
 
 

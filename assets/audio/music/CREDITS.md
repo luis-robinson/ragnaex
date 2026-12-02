@@ -29,10 +29,12 @@
 | espelhos | Apparitions Ball | Bobjt | https://opengameart.org/content/apparitions-ball |
 | adegas | Death Waltz | northivanastan | https://opengameart.org/content/death-waltz |
 | coro | Fantasy Choir 3 (Fantasy Choir: 3 Orchestral Pieces) | cesisco | https://opengameart.org/content/fantasy-choir-3-orchestral-pieces |
-| arena | Battle Theme A | cynicmusic | https://opengameart.org/content/battle-theme-a |
-| guerra | War Theme (reusa a faixa de kharzun; faixa própria em aberto) | Spring Spring | https://opengameart.org/content/war-theme |
-| semeadura | A Legend Will Rise (Orchestral) (reusa a faixa de bastiao até o WP12 do Ato IV) | CodeManu | https://opengameart.org/content/a-legend-will-rise-orchestral |
-| living_fields | The Field Of Dreams (reusa a faixa de campo até o WP12 do Ato IV) | pauliuw | https://opengameart.org/content/the-field-of-dreams |
-| spore_wood | Heavenly Loop (reusa a faixa de rift até o WP12 do Ato IV) | isaiah658 | https://opengameart.org/content/heavenly-loop |
-| hive | Dark Cavern Ambient (reusa a faixa de caverna até o WP12 do Ato IV) | Paul Wortmann | https://opengameart.org/content/dark-cavern-ambient |
-| hive_raid | Kokopelli's Graveyard Theme (reusa a faixa de rift_raid até o WP12 do Ato IV) | CleytonKauffman | https://opengameart.org/content/kokopellis-graveyard-theme |
+| semeadura | Dark Forest Theme | cynicmusic | https://opengameart.org/content/dark-forest-theme |
+| semeadura_harvest | Medieval: Harvest Season | RandomMind | https://opengameart.org/content/medieval-harvest-season |
+| living_fields | The Creep | Ruskerdax | https://opengameart.org/content/the-creep |
+| spore_wood | Biolumina | Tsorthan Grove | https://opengameart.org/content/biolumina |
+| hive | A lurking evil (horror ambience) | congusbongus | https://opengameart.org/content/a-lurking-evil-horror-ambience |
+| hive_raid | Witch's Lair (JRPG Pack 3 Evil) | Juhani Junkala (SubspaceAudio) | https://opengameart.org/content/jrpg-pack-3-evil |
+| choir_hunger | Post Apocalyptic Wastelands (Horror Atmosphere) | Juhani Junkala (SubspaceAudio) | https://opengameart.org/content/horror-atmosphere |
+| arena | Battle Theme A (reusa a faixa de investida) | cynicmusic | https://opengameart.org/content/battle-theme-a |
+| guerra | War Theme (reusa a faixa de kharzun) | Spring Spring | https://opengameart.org/content/war-theme |

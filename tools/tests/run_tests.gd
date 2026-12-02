@@ -5828,6 +5828,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_assault_routes(gd, sim)
 	_check_assault_march(gd)
 	_check_music(gd)
+	_check_act4_presentation(gd)
 	_check_env_wind(gd)
 	_check_boot_splash()
 	_check_act2_maps(gd, sim)
@@ -12378,6 +12379,7 @@ func _check_sfx_bank(gd) -> void:
 		and Sfx.place_bells_at("field_perfume", []) == Vector3.INF and sfx.bank.has("bells"), "Ato III: sinos de Lumeria tocam até hx3_bells (L1)")
 	for mid in Sfx.PLACE_BELLS:
 		check(gd.maps.has(mid) and gd.quests.has(str(Sfx.PLACE_BELLS[mid].get("until", Sfx.PLACE_BELLS[mid].get("since", "")))), "Sfx.PLACE_BELLS %s: mapa e missão existem (until/since)" % mid)
+	_check_sfx_act4(gd, sfx)
 	# soltura do arco (playtest 2026-11-16): ruído que morre rápido, nunca uma nota sustentada de "teclado"
 	check(sfx.bank.has("bow") and (sfx.bank["bow"] as Array).size() >= 3, "arco tem 3+ variações de som")
 	for i in range(1, 9):
@@ -12392,6 +12394,86 @@ func _check_sfx_bank(gd) -> void:
 	AudioSettings.load_and_apply()
 	for b in AudioSettings.BUSES:
 		check(AudioServer.get_bus_index(b) >= 0, "barramento de áudio %s" % b)
+
+## Ato IV (WP12, GDD ato4 §10.3-10.5): corpo dos estados do enxame (paleta quitina e âmbar, sem casca de chama), ícone do
+## devorar na barra, faixa "Ato IV" no título e no Fim do Ato III, falas de bot do Forte/campos e os refugiados do Forte.
+func _check_act4_presentation(gd) -> void:
+	for id in ["biomassa", "devorar", "elo", "ferino", "fumo_de_fungo", "unison_fury", "coro_casca", "acid_rise", "digest_vuln"]:
+		var lk := BuffLooks.look(id)
+		check(BuffLooks.SWARM.has(id) and BuffLooks.LOOKS.has(id) and BuffAura.PRESETS.has(str(lk.get("parts", ""))) and int(lk.get("shell", -1)) == 0,
+			"Ato IV: estado %s com visual próprio no corpo (SWARM, sem casca de chama)" % id)
+		if BuffLooks.SWARM.has(id):
+			var c: Color = BuffLooks.SWARM[id][1]
+			check(not (c.r > 0.8 and c.g < 0.4) and not (c.b > c.g + 0.15 and c.r > c.g), "Ato IV: %s fora do vermelho/roxo da gramática de perigo" % id)
+	check(BuffLooks.DEBUFF_LOOKS.has(Balance.CREEP_DEBUFF), "Ato IV: devorar aparece no corpo (debuff com visual)")
+	check(ResourceLoader.exists("res://assets/icons/status_%s.png" % Balance.CREEP_DEBUFF) and Hud.STATUS_NAMES.has(Balance.CREEP_DEBUFF),
+		"Ato IV: devorar tem ícone e nome na barra de estados")
+	check(ResourceLoader.exists(TitleScreen.SUBTITLE) and TitleScreen.SUBTITLE.ends_with("ato4.png"), "Ato IV: o título mostra a faixa do Ato IV")
+	for a in Hud.ACT_END_LOGO:
+		check(ResourceLoader.exists(Hud.ACT_END_LOGO[a]) and Hud.ACT_END_TEXT.has(a), "fim do ato %d: faixa do próximo ato existe" % a)
+	for mid in ["city_semeadura", "field_living", "field_spore", "hive_core"]:
+		var kind: String = BotsCatalog.MAP_KIND.get(mid, "")
+		check(kind != "" and BotsCatalog.PLACE_LINES.has(kind) and (not kind in BotsCatalog.WALLED or BotsCatalog.PLACE_LINES.has(kind + "_town")),
+			"Ato IV: bots têm falas de lugar em %s (%s)" % [mid, kind])
+	for tip in ["quebra o nó primeiro!", "mata o saco brilhante!", "tô atolado nesse chão"]:
+		check(tip in BotsCatalog.PLACE_LINES.get("swarm", []), "Ato IV: dica de bot '%s' nos campos do enxame" % tip)
+	var refugees: Array = MapsCatalog.LIVING_NPCS["city_semeadura"].keys().filter(func(k): return str(k).begins_with("sem_refugee_"))
+	check(refugees.size() == 4 and gd.quests.has("hx4_refugees_1"), "Ato IV: 4 refugiados no Forte depois de hx4_refugees_1 (%d)" % refugees.size())
+	for k in refugees:
+		var row: Array = MapsCatalog.LIVING_NPCS["city_semeadura"][k]
+		check(str((row[row.size() - 1] as Dictionary).get("if", "")) == "hx4_refugees_1", "Ato IV: refugiado %s aparece só depois de hx4_refugees_1" % k)
+
+## Ato IV (WP12, GDD ato4 §10.2/§10.6): o enxame tem voz própria por família (a ninhada não muda), sinapse morre em
+## "silêncio", nó bate em laço e estoura, as 8 assinaturas com som próprio, o Uníssono vira acorde, passo úmido e a vida do Forte.
+func _check_sfx_act4(gd, sfx: Sfx) -> void:
+	var voice := {}
+	for mid in gd.monsters:
+		var md: MonsterDef = gd.monsters[mid]
+		if md.faction != Balance.CREEP_SWARM_FACTION or md.xp <= 0:
+			continue
+		var v := Sfx.voice_of(md)
+		check(v.size() == 3 and str(v[2]) != "" and not (str(v[2]) in ["hive_crack", "wasp_die", "thirst_sigh"]),
+			"Ato IV: '%s' do enxame tem voz do banco do enxame (%s)" % [mid, v])
+		if md.family != "" and not md.is_boss:
+			if voice.has(md.family):
+				check(voice[md.family] == v, "Ato IV: a ninhada não muda a voz (família %s: %s)" % [md.family, mid])
+			voice[md.family] = v
+	check(voice.size() >= 5, "Ato IV: vozes por família lidas (%d)" % voice.size())
+	for mid in ["synapse_b2", "synapse_link", "grand_synapse_b3", "mother_synapse"]:
+		check(gd.monsters.has(mid) and str(Sfx.voice_of(gd.monsters[mid])[2]) == "synapse_silence", "Ato IV: sinapse %s morre em silêncio (o ferino)" % mid)
+		check(Sfx.loop_sound(gd.monsters[mid]) == "synapse_hum", "Ato IV: sinapse %s zumbe em laço enquanto liga o bando" % mid)
+	for mid in ["hive_node", "thresher_node", "brood_node", "chamber_node"]:
+		check(gd.monsters.has(mid) and Sfx.loop_sound(gd.monsters[mid]) == "node_heartbeat" and str(Sfx.voice_of(gd.monsters[mid])[2]) == "node_burst",
+			"Ato IV: nó %s bate como coração e estoura úmido ao cair" % mid)
+	check(float(Sfx.LOOP_EVERY.get("node_heartbeat", 0.0)) == Sfx.NODE_BEAT, "Ato IV: todos os nós batem no mesmo relógio (NODE_BEAT)")
+	var act4_sigs := ["mob_thresher_roots", "mob_granny_hatch", "mob_queen_heavy_egg", "mob_valve_tide", "mob_valve_digest", "mob_mother_pulse",
+		"mob_choir_unison", "mob_heart_tide"]
+	var old_ph := ["earth", "hive_crack", "wasp_buzz", "tide", "gulp", "drum_beat", "nature", "goblet_break", "troll_slam", "shrill_note"]
+	for sid in act4_sigs:
+		var row: Array = Sfx.SIG_WARN.get(sid, [])
+		check(row.size() >= 3 and not (str(row[2]) in old_ph), "Ato IV: aviso da assinatura %s com som próprio (%s)" % [sid, row])
+		check(Sfx.SIG_EFFECT.has(sid) and not (str(Sfx.SIG_EFFECT[sid]) in old_ph), "Ato IV: impacto da assinatura %s com som próprio (%s)" % [sid, Sfx.SIG_EFFECT.get(sid, "")])
+	for sid in gd.skills:
+		if sid.ends_with("_f3") or sid.ends_with("_f4"):
+			var base: String = sid.substr(0, sid.length() - 3)
+			if base in act4_sigs and Sfx.SIG_WARN.has(sid):
+				check(Sfx.SIG_WARN[sid] == Sfx.SIG_WARN[base] and Sfx.SIG_EFFECT.get(sid, "") == Sfx.SIG_EFFECT.get(base, ""), "Ato IV: fase %s soa igual à base" % sid)
+	# Uníssono: 3 notas do acorde, o tom sobe até o fim do canal
+	check(Sfx.unison_pitch(0, 0.0) == 1.0 and Sfx.unison_pitch(1, 0.0) > Sfx.unison_pitch(0, 0.0) and Sfx.unison_pitch(2, 0.0) > Sfx.unison_pitch(1, 0.0)
+		and Sfx.unison_pitch(0, 1.0) > Sfx.unison_pitch(0, 0.5) and Sfx.unison_pitch(0, 2.0) == Sfx.unison_pitch(0, 1.0) and sfx.bank.has("unison_voice"),
+		"Ato IV: Uníssono = acorde de 3 notas que sobe até o fim do canal")
+	for n in ["creep_step", "creep_hiss", "node_sigh", "stake_hammer", "alarm_bell"] + Sfx.CART_SOUND_MAPS.values():
+		check(sfx.bank.has(n) and Sfx.VOL.has(n), "Ato IV: som %s no banco com volume" % n)
+	check(Sfx.place_hammer_at("city_semeadura", []) != Vector3.INF and Sfx.place_hammer_at("city_semeadura", ["hx4_wall"]) == Vector3.INF
+		and gd.quests.has("hx4_wall"), "Ato IV: martelo na Trincheira só até a obra fechar (hx4_wall)")
+	for mid in Sfx.PLACE_HAMMERS.keys() + Sfx.CART_SOUND_MAPS.keys():
+		check(gd.maps.has(mid), "Sfx: mapa %s dos laços do lugar existe" % mid)
+	check(AmbientLife.ALARM_SOUND_OF.get("city_semeadura", "") == "alarm_bell" and sfx.bank.has("alarm_bell"), "Ato IV: alarme do Forte é o sino")
+	var cry := false
+	for nid in MapsCatalog.LIVING_NPCS["city_semeadura"]:
+		var row: Array = MapsCatalog.LIVING_NPCS["city_semeadura"][nid]
+		cry = cry or ((row[row.size() - 1] as Dictionary).get("alarm_cry", []) as Array).size() > 0
+	check(cry, "Ato IV: alguém no Forte grita o alarme (alarm_cry: o sino toca)")
 
 const WAV_RATE := 44100.0
 
@@ -22810,6 +22892,18 @@ func _check_music(gd) -> void:
 		check(Music.theme_for(mid) == act3_music[mid], "música Ato III: %s toca '%s' (%s)" % [mid, act3_music[mid], Music.theme_for(mid)])
 	check(Music.theme_for_stage("city_lumeria", []) == "lumeria" and Music.theme_for_stage("city_lumeria", ["hx3_veil"]) == "lumeria_morning"
 		and Music.theme_for_stage("field_perfume", ["hx3_veil"]) == "perfume", "música Ato III: Lumeria troca para a manhã calma só depois de hx3_veil (L4)")
+	# Ato IV (WP12, GDD ato4 §10.1/§10.6): faixa própria (nada de FILE_OF provisório), colheita em S4 e o Coro Faminto por cima
+	var act4_music := {"city_semeadura": "semeadura", "field_living": "living_fields", "field_spore": "spore_wood", "hive_core": "hive",
+		"dg_brood": "hive", "dg_digest": "hive", "hive_heart": "hive_raid"}
+	for mid in act4_music:
+		check(Music.theme_for(mid) == act4_music[mid] and not Music.FILE_OF.has(act4_music[mid]),
+			"música Ato IV: %s toca '%s' com faixa própria (%s)" % [mid, act4_music[mid], Music.theme_for(mid)])
+	check(Music.theme_for_stage("city_semeadura", ["hx4_mother"]) == "semeadura" and Music.theme_for_stage("city_semeadura", ["hx4_epilogue"]) == "semeadura_harvest",
+		"música Ato IV: o Forte troca para a colheita só depois de hx4_epilogue (S4)")
+	check(Music.boss_theme("boss_choir") == "choir_hunger" and Music.boss_theme("boss_thresher") == "chefe" and "choir_hunger" in Music.THEMES
+		and gd.monsters.has("boss_choir"), "música Ato IV: o Coro Faminto tem camada própria, os outros chefes seguem 'chefe'")
+	for bid in Music.BOSS_THEME:
+		check(gd.monsters.has(bid) and str(Music.BOSS_THEME[bid]) in Music.THEMES, "música: BOSS_THEME %s cita chefe e tema que existem" % bid)
 	for mid in Music.STAGE_THEME:
 		check(gd.quests.has(str(Music.STAGE_THEME[mid][0])) and str(Music.STAGE_THEME[mid][1]) in Music.THEMES, "música: STAGE_THEME %s cita missão e tema que existem" % mid)
 	var credits := FileAccess.get_file_as_string(Music.DIR + "CREDITS.md")
@@ -28784,7 +28878,7 @@ const ALDARA_FIELD_B := Vector3(34, 0, -44)
 ## aberta, nada de estátua/chafariz no miolo, nada alto perto do hub, cristal na praça e um bairro por lado (2026-11-21, vila
 ## de bairros: Quartel e pátio de treino ao norte, Mercado a leste, casas/Taverna/celeiro ao sul, Ofícios a oeste). Cada NPC
 ## de serviço atende do lado de FORA, na porta/balcão do prédio dele.
-const TOWN_LIVING := ["city_aldara", "field_forest", "city_lumeria", "elf_city", "field_ruins"]         # mapas com LIVING_NPCS ligado (AC-B1; Lumeria = Ato III, GDD §10)
+const TOWN_LIVING := ["city_aldara", "field_forest", "city_lumeria", "elf_city", "field_ruins", "city_semeadura"]         # mapas com LIVING_NPCS ligado (AC-B1; Lumeria = Ato III, GDD §10)
 ## serviço -> [prédio do town.centerpiece.buildings, lado do bairro: eixo e sinal]
 const ALDARA_SERVICES := {"elder": ["elder", "z", -1.0], "captain": ["quartel", "z", -1.0], "merchant": ["tobias", "x", 1.0], "relic": ["relic", "x", 1.0],
 	"storage": ["armazem", "x", 1.0], "smith": ["smithy", "x", -1.0], "alchemist": ["botica", "x", -1.0]}

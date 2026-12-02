@@ -314,18 +314,24 @@ ZONES = {
                      "cam": {"at": (10, 10), "az": -30, "dist": 135, "elev": 25, "pitch": 15, "fov": 50}},
     "field_spore": {"name": "Mata de Esporos", "ground": (0.58, 0.58, 0.45), "mood": "forest", "hide": ["s2_cristal", "s3_boca"],
                     "cam": {"at": (0, 10), "az": -20, "dist": 140, "elev": 25, "pitch": 15, "fov": 50}},
-    # Ato IV WP6: o Ninho (S3, porta do Coração fechada) e as masmorras/raide (chefes ainda substitutos: sem chefe na foto até o WP8)
+    # Ato IV WP6: o Ninho (S3, porta do Coração fechada) e as masmorras/raide; WP12: chefes do WP7/WP8 na foto das masmorras e da raide
+    # (o Ninho é aberto: a Mãe-Ninho fica pequena demais a 140 m, a foto continua a panorâmica)
     "hive_core": {"name": "O Ninho", "ground": (0.5, 0.52, 0.4), "mood": "forest", "hide": ["s4_cristal", "s4_porta"],
                   "cam": {"at": (0, 20), "az": -15, "dist": 140, "elev": 25, "pitch": 15, "fov": 50}},
     "dg_brood": {"name": "Túneis da Ninhada", "ground": (0.34, 0.3, 0.24), "mood": "dungeon", "ambient": (0.86, 0.82, 0.66),
                  "hall": {"focus": (7.5, 45), "fill": 0.4},
-                 "cam": {"at": (7.5, 30), "h": 1.5, "az": -10, "dist": 30, "elev": 12, "pitch": 9, "fov": 44}},
+                 # luz âmbar fosca nos pés da Rainha (a paleta "quitina e âmbar"; nada de vermelho no chão)
+                 "boss": {"id": "boss_brood_queen", "clip": "roar", "frame": 7, "turn": -24, "foot": 1.4, "foot_col": (0.98, 0.8, 0.5)},
+                 "cam": {"at": (7.5, 41.5), "h": 2.2, "az": -18, "dist": 17, "elev": 12, "pitch": 7, "fov": 46}},
     "dg_digest": {"name": "Câmaras de Digestão", "ground": (0.42, 0.44, 0.34), "mood": "dungeon", "ambient": (0.86, 0.9, 0.72),
                   "hall": {"focus": (7.5, 45), "fill": 0.4},
-                  "cam": {"at": (7.5, 30), "h": 1.5, "az": -10, "dist": 30, "elev": 12, "pitch": 9, "fov": 44}},
+                  # Maré Ácida subindo: luz oliva-clara no poço
+                  "boss": {"id": "boss_grand_valve", "clip": "cast_ground", "frame": 10, "turn": 20, "foot": 1.4, "foot_col": (0.86, 0.95, 0.6)},
+                  "cam": {"at": (7.5, 41.5), "h": 2.2, "az": -18, "dist": 17, "elev": 13, "pitch": 7, "fov": 46}},
     "hive_heart": {"name": "O Coração do Coro", "ground": (0.44, 0.46, 0.36), "mood": "dungeon", "ambient": (0.95, 0.9, 0.75),
                    "hall": {"focus": (0, 17.5), "fill": 0.45},
-                   "cam": {"at": (0, 4), "h": 1.5, "az": 0, "dist": 30, "elev": 12, "pitch": 9, "fov": 44}},
+                   "boss": {"id": "boss_choir_heart", "clip": "cast_ground", "frame": 10, "turn": 22, "foot": 1.6, "foot_col": (1.0, 0.84, 0.56)},
+                   "cam": {"at": (0, 14.5), "h": 2.4, "az": -14, "dist": 18, "elev": 13, "pitch": 7, "fov": 46}},
 }
 
 

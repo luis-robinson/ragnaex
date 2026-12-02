@@ -45,7 +45,8 @@ const LOOKS := {
 	"sky_eyes": ["speed", "wind"],          # Olhos do Céu (Falcoeiro): o grupo corre mais e acerta a Presa
 	"pack": ["power", "nature"], "overload": ["power", "lightning"], "blood_instinct": ["power", "blood"], "black_flag": ["power", "fire"], "fist_fury": ["power", "blood"],
 	"horde_fury": ["power", "blood"], "war_cry": ["power", "blood"], "clan_wolf": ["speed", "blood"],
-	"elo": ["power", "blood"], "ferino": ["dark", "shadow"], "biomassa": ["speed", "blood"], "devorar": ["dark", "shadow"], "fumo_de_fungo": ["dark", "shadow"],     # Ato IV: provisórios
+	# Ato IV (WP12): biomassa/elo/ferino nos monstros, devorar e Fumo de Fungo no jogador; partículas e cor em SWARM
+	"elo": ["power", "nature"], "ferino": ["dark", "shadow"], "biomassa": ["armor", "nature"], "devorar": ["dark", "poison"], "fumo_de_fungo": ["smoke", "shadow"],
 	"mob_frenzy": ["power", "blood"], "boss_channel": ["power", "blood"], "boss_temper": ["power", "fire"],     # assinaturas de chefe
 	"ghar_wall": ["armor", "earth"],
 	"troll_regen": ["holy", "nature"],
@@ -89,8 +90,8 @@ const LOOKS := {
 	# Ato III (Lumeria, WP12): motivos da Festa (fitas, confete, névoa rosa, cacos de porcelana); cor/partículas em LUMERIA
 	"festim": ["power", "blood"], "festim_dismay": ["dark", "shadow"], "sede": ["speed", "blood"], "unison": ["power", "lunar"],
 	"banquet": ["power", "blood"], "banquet_vuln": ["dark", "blood"], "sweet_smoke": ["smoke", "poison"],
-	# Ato IV, chefes (WP8; visual provisório até o WP12): fúria do Uníssono, casca do pedestal, ácido que sobe, digestão quebrada
-	"unison_fury": ["power", "blood"], "coro_casca": ["armor", "nature"], "acid_rise": ["power", "poison"], "digest_vuln": ["dark", "poison"],
+	# Ato IV, chefes (WP8; visual do WP12 em SWARM): fúria do Uníssono, casca do pedestal, ácido que sobe, digestão quebrada
+	"unison_fury": ["power", "nature"], "coro_casca": ["armor", "nature"], "acid_rise": ["power", "poison"], "digest_vuln": ["dark", "poison"],
 }
 ## Ato III (Lumeria): id -> [partículas (BuffAura.PRESETS, com cor própria), cor da borda, destaque]. Sem casca de chama:
 ## a festa não pega fogo. Paleta da Festa (§4.4): rosa, ouro, vinho, lilás, porcelana; nada saturado no chão.
@@ -103,10 +104,24 @@ const LUMERIA := {
 	"banquet_vuln": ["shards", Color(0.96, 0.92, 0.86), Color(0.95, 0.8, 0.45)],     # Banquete quebrado: a porcelana racha e cai
 	"sweet_smoke": ["rose_mist", Color(0.86, 0.66, 0.92), Color(1.0, 0.84, 0.92)],   # Fumo Doce: névoa lilás-rosa nos pés
 }
+## Ato IV (O Enxame Vivo, GDD ato4 §7.4/§10.5): id -> [partículas (BuffAura.PRESETS com cor própria), cor da borda, destaque].
+## Paleta "quitina e âmbar": musgo úmido, oliva, âmbar fosco, cinza de cinza; nada de vermelho/roxo (são da gramática de perigo).
+## Sem casca de chama: o enxame não pega fogo.
+const SWARM := {
+	"biomassa": ["moss_wet", Color(0.46, 0.6, 0.3), Color(0.68, 0.78, 0.44)],          # enxame em cima da biomassa: gotas de musgo úmido
+	"devorar": ["creep_roots", Color(0.5, 0.52, 0.26), Color(0.36, 0.38, 0.18)],        # você na biomassa: fiapos de raiz oliva subindo dos pés
+	"elo": ["amber_link", Color(0.95, 0.72, 0.36), Color(1.0, 0.86, 0.56)],             # bando ligado à sinapse: motas âmbar foscas
+	"ferino": ["ash_flakes", Color(0.6, 0.6, 0.56), Color(0.4, 0.4, 0.38)],             # sinapse morta: o brilho apaga, cai cinza
+	"fumo_de_fungo": ["fungus_smoke", Color(0.66, 0.66, 0.6), Color(0.8, 0.8, 0.74)],   # Fumo de Fungo: fumaça cinza baixa nos pés
+	"unison_fury": ["amber_buzz", Color(1.0, 0.76, 0.34), Color(1.0, 0.9, 0.6)],        # Uníssono completo: o enxame zumbe aceso
+	"coro_casca": ["chitin_flakes", Color(0.76, 0.8, 0.6), Color(0.92, 0.9, 0.74)],     # Pedestal da Casca: lascas de quitina em volta
+	"acid_rise": ["acid_drip", Color(0.66, 0.74, 0.26), Color(0.82, 0.86, 0.42)],       # Digerir completo: ácido oliva pingando
+	"digest_vuln": ["chitin_flakes", Color(0.82, 0.78, 0.62), Color(0.95, 0.74, 0.38)],  # Digerir quebrado: a casca racha e cai
+}
 ## Poções de Caça (design/gdd/pocoes-de-caca.md): id -> [cor, destaque] das motas (Saber azul-lunar, Fortuna dourada).
 const HUNT := {"hunt_xp": [Color(0.55, 0.7, 1.0), Color(0.85, 0.92, 1.0)], "hunt_drop": [Color(1.0, 0.82, 0.3), Color(1.0, 0.95, 0.65)]}
 ## Debuffs (SimEntity.debuffs) que também aparecem no boneco pela BuffAura (o resto dos debuffs é do CcLook/estado).
-const DEBUFF_LOOKS := {"banquet_vuln": true, "sweet_smoke": true, "digest_vuln": true}
+const DEBUFF_LOOKS := {"banquet_vuln": true, "sweet_smoke": true, "digest_vuln": true, "devorar": true}
 const FAMILIES := ["armor", "shield", "power", "holy", "speed", "smoke", "poison", "dark", "aura", "wings", "form"]
 
 ## Controle no corpo (debuff `kind` -> [forma, cor]); não são buffs (sem fonte em sources()), por isso fora de LOOKS.
@@ -256,6 +271,12 @@ static func look(id: String, e: SimEntity = null) -> Dictionary:
 		d["parts"] = lum[0]
 		d["color"] = lum[1]
 		d["accent"] = lum[2]
+		d["shell"] = 0
+	if SWARM.has(id):
+		var sw: Array = SWARM[id]
+		d["parts"] = sw[0]
+		d["color"] = sw[1]
+		d["accent"] = sw[2]
 		d["shell"] = 0
 	_cache[key] = d
 	if key.begins_with("shield:"):

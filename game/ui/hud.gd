@@ -810,7 +810,8 @@ const STATUS_NAMES := {"burn": ["Queimando", "Fogo: perde HP com o tempo."], "po
 	"bastion": ["Bastião", "Defendendo as muralhas na investida: mais defesa e regenera vida."],
 	"colonia_de_pe": ["Colônia de Pé", "Você ajudou a repelir uma investida: +10% de XP de abate neste mapa."],
 	"muralha_de_pe": ["Muralha de Pé", "Você ajudou a segurar um portão do Bastião: +10% de XP de abate neste mapa."],
-	"posto_de_pe": ["Posto de Pé", "Você ajudou a segurar um portão do Posto: +10% de XP de abate neste mapa."]}
+	"posto_de_pe": ["Posto de Pé", "Você ajudou a segurar um portão do Posto: +10% de XP de abate neste mapa."],
+	"devorar": ["Devorado", "A biomassa come você: anda mais devagar e perde vida (para antes de te matar). Saia do chão escuro ou use Fumo de Fungo."]}
 
 func _update_status_bar(p: SimEntity) -> void:
 	var want: Array = []                  # [chave, buff?, tempo, cargas, ícone, nome, descrição]
@@ -1516,6 +1517,9 @@ func _on_act_quest(id: int, qid: String) -> void:
 	elif Sim.player and id == Sim.player.id and qid == MapsCatalog.ACT4_END_QUEST:
 		show_act_end(4)
 
+## Faixa do próximo ato no topo da tela de fim de ato (menu_logo.py SUBS): o Fim do Ato III anuncia o Ato IV (GDD ato4 §10.4).
+const ACT_END_LOGO := {3: "res://assets/ui/logo_subtitle_ato4.png"}
+const ACT_END_LOGO_W := 460.0
 ## Texto da tela de fim de ato: [título, subtítulo, história (%s = nome), agradecimento, depois].
 const ACT_END_TEXT := {
 	1: ["FIM DO ATO I", "A Noite de Azhar",
@@ -1554,6 +1558,15 @@ func show_act_end(act: int = 1) -> void:
 	v.custom_minimum_size.x = 560
 	panel.add_child(v)
 	var txt: Array = ACT_END_TEXT.get(act, ACT_END_TEXT[1])
+	if ACT_END_LOGO.has(act) and ResourceLoader.exists(ACT_END_LOGO[act]):     # o próximo ato anunciado (Fim do Ato III -> Ato IV)
+		var nt := load(ACT_END_LOGO[act]) as Texture2D
+		var nr := TextureRect.new()
+		nr.texture = nt
+		nr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		nr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		nr.custom_minimum_size = Vector2(ACT_END_LOGO_W, ACT_END_LOGO_W * nt.get_height() / maxf(1.0, nt.get_width()))
+		nr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(nr)
 	for row in [[txt[0], 38, UiKit.GOLD], [txt[1], 18, UiKit.TEXT]]:
 		var l := UiKit.label(row[0], row[1], row[2])
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

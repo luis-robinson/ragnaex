@@ -45,6 +45,12 @@ const VOL := {
 	"mirror_hum": -7.0, "mirror_flash": -7.0, "smoke_hiss": -14.0, "goblet_break": -7.0, "thirst_sigh": -12.0, "thirst_drain": -6.0,
 	"press_creak": -5.0, "press_slam": -3.0, "gulp": -5.0, "toast_clink": -6.0, "aria": -6.0, "canon": -7.0,
 	"cortege_horn": -5.0, "cortege_march": -4.0,
+	# Ato IV (O Enxame Vivo, WP12, GDD ato4 §10.2): quitina, chiado, esmagar; sinapse, nó, biomassa; assinaturas; vida do Forte
+	"chitin_click": -9.0, "swarm_hiss": -10.0, "wet_squash": -8.0, "synapse_hum": -14.0, "synapse_silence": -4.0,
+	"node_heartbeat": -9.0, "node_burst": -4.0, "node_sigh": -9.0, "creep_step": -15.0, "creep_hiss": -12.0,
+	"root_rise": -5.0, "root_burst": -4.0, "egg_hatch": -6.0, "heavy_egg": -5.0, "egg_slam": -3.0, "acid_tide": -5.0,
+	"acid_splash": -6.0, "digest": -5.0, "heart_pulse": -4.0, "vein_burst": -4.0, "unison_voice": -10.0, "unison_snap": -5.0,
+	"living_tide": -4.0, "stake_hammer": -10.0, "cart_creak": -12.0, "alarm_bell": -6.0,
 }
 ## Tema visual (FxManager.theme_of) -> som da skill. Físico não tem: quem soa é o golpe (swing/hit).
 const THEME_SOUND := {
@@ -102,11 +108,20 @@ const MOB_VOICE := {
 	"ruins_basilisk": ["salamander_hiss", "salamander_hiss", "golem_crumble"], "war_rhino": ["war_drum", "troll_grunt", "troll_die"],
 	"iron_wolf_king": ["dire_howl", "wolf_snarl", "dire_howl"], "porcelain_stag": ["bells", "bells", "mirror_crack"],
 	"wb_iron_wolf": ["dire_howl", "wolf_snarl", ""], "wb_platform_warrior": ["orc", "orc", ""], "wb_ruin_statue": ["golem_rumble", "", "golem_crumble"],
-	# Ato IV, chefes do Enxame (WP8): bancos que já existem; o enxame não fala, zumbe e estala (banco próprio no WP12, GDD §10.2)
-	"boss_thresher": ["hive_crack", "wasp_buzz", "golem_crumble"], "boss_cocoon_grandmother": ["wasp_buzz", "poison", "die_boss"],
-	"boss_brood_queen": ["wasp_buzz", "hive_crack", "wasp_die"], "boss_grand_valve": ["gulp", "poison", "die_boss"],
-	"boss_nest_mother": ["drum_beat", "hive_crack", "die_boss"], "boss_choir": ["thirst_sigh", "wasp_buzz", "die_boss"],
-	"boss_choir_heart": ["drum_beat", "nature", "die_boss"], "choir_lobe": ["wasp_buzz", "", "hive_crack"], "hive_egg": ["", "", "hive_crack"],
+	# Ato IV (O Enxame Vivo, WP12, GDD ato4 §10.2): o enxame não fala; estala a quitina (luta), chia (skill) e esmaga úmido (morte).
+	# A ninhada não muda a voz (mesmo prefixo de família). Sinapse morta = "silêncio" (o ferino); nó caído = estouro úmido.
+	"gnawer": ["chitin_click", "swarm_hiss", "wet_squash"], "leaper": ["chitin_click", "swarm_hiss", "wet_squash"],
+	"brood_leaper": ["chitin_click", "swarm_hiss", "wet_squash"], "sporecaster": ["chitin_click", "swarm_hiss", "wet_squash"],
+	"carapace": ["chitin_click", "swarm_hiss", "wet_squash"], "hatched_carapace": ["chitin_click", "swarm_hiss", "wet_squash"],
+	"root_maw": ["chitin_click", "swarm_hiss", "wet_squash"], "taken_": ["chitin_click", "swarm_hiss", "wet_squash"],
+	"synapse": ["", "swarm_hiss", "synapse_silence"], "grand_synapse": ["", "swarm_hiss", "synapse_silence"], "mother_synapse": ["", "swarm_hiss", "synapse_silence"],
+	"hive_node": ["", "", "node_burst"], "thresher_node": ["", "", "node_burst"], "brood_node": ["", "", "node_burst"], "chamber_node": ["", "", "node_burst"],
+	"pedestal_": ["", "", "node_burst"],
+	# Ato IV, chefes do Enxame (WP8; banco próprio no WP12)
+	"boss_thresher": ["chitin_click", "swarm_hiss", "wet_squash"], "boss_cocoon_grandmother": ["chitin_click", "swarm_hiss", "die_boss"],
+	"boss_brood_queen": ["chitin_click", "swarm_hiss", "wet_squash"], "boss_grand_valve": ["digest", "swarm_hiss", "die_boss"],
+	"boss_nest_mother": ["node_heartbeat", "swarm_hiss", "die_boss"], "boss_choir": ["synapse_hum", "swarm_hiss", "die_boss"],
+	"boss_choir_heart": ["node_heartbeat", "swarm_hiss", "die_boss"], "choir_lobe": ["", "", "synapse_silence"], "hive_egg": ["", "", "egg_hatch"],
 }
 ## Skill com som próprio na fase ativa (no lugar do vento da arma) e no impacto (no lugar do som do tema).
 const CAST_SOUND := {"mob_drum_beat": "war_drum", "mob_war_drum": "war_drum", "mob_net_throw": "net",
@@ -154,10 +169,11 @@ const SIG_WARN := {
 	"mob_wb_bas_gaze": ["active", "sig_warn", "salamander_hiss"], "mob_wb_rhino_trample": ["active", "sig_warn", "war_drum"],
 	"mob_wb_wolf_hunt": ["active", "sig_warn", "dire_howl"], "mob_wb_stag_flare": ["active", "sig_warn", "bells"],
 	# Ato IV (WP8): círculos nos que pisam no chão vivo, ovos, ovo pesado, maré/ilhas, canal, veias do pulso, lobos, meia arena
-	"mob_thresher_roots": ["active", "sig_warn", "earth"], "mob_granny_hatch": ["active", "sig_warn", "hive_crack"], "mob_granny_hatch_f3": ["active", "sig_warn", "hive_crack"],
-	"mob_queen_heavy_egg": ["active", "sig_warn", "wasp_buzz"], "mob_valve_tide": ["active", "sig_warn", "tide"], "mob_valve_tide_f3": ["active", "sig_warn", "tide"],
-	"mob_valve_digest": ["active", "sig_warn", "gulp"], "mob_mother_pulse": ["active", "sig_warn", "drum_beat"], "mob_mother_pulse_f4": ["active", "sig_warn", "drum_beat"],
-	"mob_choir_unison": ["active", "sig_warn", "wasp_buzz"], "mob_choir_unison_f3": ["active", "sig_warn", "wasp_buzz"], "mob_heart_tide": ["active", "sig_warn", "nature"],
+	# (WP12: banco próprio do enxame; o Uníssono ainda toca uma voz por lobo canalizando, ver _unison_voices)
+	"mob_thresher_roots": ["active", "sig_warn", "root_rise"], "mob_granny_hatch": ["active", "sig_warn", "egg_hatch"], "mob_granny_hatch_f3": ["active", "sig_warn", "egg_hatch"],
+	"mob_queen_heavy_egg": ["active", "sig_warn", "heavy_egg"], "mob_valve_tide": ["active", "sig_warn", "acid_tide"], "mob_valve_tide_f3": ["active", "sig_warn", "acid_tide"],
+	"mob_valve_digest": ["active", "sig_warn", "digest"], "mob_mother_pulse": ["active", "sig_warn", "heart_pulse"], "mob_mother_pulse_f4": ["active", "sig_warn", "heart_pulse"],
+	"mob_choir_unison": ["active", "sig_warn", "unison_voice"], "mob_choir_unison_f3": ["active", "sig_warn", "unison_voice"], "mob_heart_tide": ["active", "sig_warn", "living_tide"],
 }
 ## Impacto/quebra das assinaturas (id do skill_effect, inclusive os que não são skill: BossSignatures.*_FX).
 const SIG_EFFECT := {
@@ -174,18 +190,34 @@ const SIG_EFFECT := {
 	"mob_wb_boar_trail": "earth", "mob_wb_elk_eruption": "golem_crumble", "mob_wb_bas_gaze": "golem_crumble",
 	"mob_wb_rhino_trample": "troll_slam", "mob_wb_wolf_hunt": "troll_slam", "mob_wb_stag_flare": "mirror_flash",
 	BossSignatures.MIRROR_RISE_FX: "mirror_hum", BossSignatures.MIRROR_CRACK_FX: "mirror_crack",
-	"mob_thresher_roots": "earth", "mob_granny_hatch": "hive_crack", "mob_granny_hatch_f3": "hive_crack", "mob_queen_heavy_egg": "goblet_break",
-	"mob_valve_tide": "tide", "mob_valve_tide_f3": "tide", "mob_valve_digest": "gulp", "mob_mother_pulse": "troll_slam", "mob_mother_pulse_f4": "troll_slam",
-	"mob_choir_unison": "shrill_note", "mob_choir_unison_f3": "shrill_note", "mob_heart_tide": "earth",
+	"mob_thresher_roots": "root_burst", "mob_granny_hatch": "egg_hatch", "mob_granny_hatch_f3": "egg_hatch", "mob_queen_heavy_egg": "egg_slam",
+	"mob_valve_tide": "acid_splash", "mob_valve_tide_f3": "acid_splash", "mob_valve_digest": "acid_splash", "mob_mother_pulse": "vein_burst", "mob_mother_pulse_f4": "vein_burst",
+	"mob_choir_unison": "unison_snap", "mob_choir_unison_f3": "unison_snap", "mob_heart_tide": "root_burst",
 }
 const AURA_SOUND := {"agitator": "drum_beat", "agitator_boss": "drum_beat", "clan_wolf": "drum_beat", "festim": "festim_bell", "sede": "thirst_sigh", "sense_sight": "drum_beat",
-	"synapse": "thirst_sigh", "synapse_link": "thirst_sigh", "synapse_great": "thirst_sigh", "choir": "thirst_sigh",
-	"pedestal_link": "thirst_sigh", "pedestal_shell": "thirst_sigh"}     # Ato IV: provisório (som próprio no WP de som)
+	# Ato IV (WP12): o elo da sinapse zumbe baixo enquanto liga o bando (o Coro e os pedestais do elo/casca também)
+	"synapse": "synapse_hum", "synapse_link": "synapse_hum", "synapse_great": "synapse_hum", "choir": "synapse_hum",
+	"pedestal_link": "synapse_hum", "pedestal_shell": "synapse_hum"}
 const AURA_BEAT := 0.6           # s entre batidas do laço da aura
 ## Monstro sem aura que soa em laço enquanto vive (id -> som): o Incensário chiando o Fumo Doce.
-const MOB_LOOP := {"living_censer": "smoke_hiss"}
+## Ato IV: os nós da colmeia batem como coração (NODE_BEAT, o mesmo relógio para todos: o chão "bate" junto).
+const MOB_LOOP := {"living_censer": "smoke_hiss", "hive_node": "node_heartbeat", "thresher_node": "node_heartbeat",
+	"brood_node": "node_heartbeat", "chamber_node": "node_heartbeat"}
+const NODE_BEAT := 1.6           # s entre batidas do coração do nó (GDD ato4 §7.4: o relógio da pulsação)
 ## Som de laço mais longo que a batida do tambor: s entre dois toques do MESMO monstro (o resto segue AURA_BEAT).
-const LOOP_EVERY := {"festim_bell": 1.8, "thirst_sigh": 2.6, "smoke_hiss": 2.2}
+const LOOP_EVERY := {"festim_bell": 1.8, "thirst_sigh": 2.6, "smoke_hiss": 2.2, "synapse_hum": 1.3, "node_heartbeat": NODE_BEAT}
+## Uníssono Faminto (Coro, ato4 §10.2): cada lobo canalizando soa uma nota do acorde (por índice) e o tom sobe até o fim do canal.
+const UNISON_NOTES := [1.0, 1.26, 1.5]          # tríade: 3 lobos; quebrar um = o acorde perde a nota dele
+const UNISON_RISE := 0.5                        # × no tom no fim do canal (sobe de 1,0 a 1,5)
+const UNISON_BEAT := 0.9
+## Biomassa (ato4 §7.4/§10.2): passo úmido do jogador em cima (1 a cada CREEP_STEP_M andados) e chiado 1 vez quando o devorar pega.
+const CREEP_STEP_M := 1.9
+## Vida do Forte (ato4 §10.2): martelo na Trincheira até a obra fechar, carroça de sementes rangendo e o sino no alarme.
+## mapa -> {pos, missão que cala, s entre toques, m até onde o som "chega perto"}
+const PLACE_HAMMERS := {"city_semeadura": {"pos": Vector2(0.0, 51.0), "until": "hx4_wall", "every": 2.4, "near": 30.0}}
+const CART_SOUND_MAPS := {"city_semeadura": "cart_creak"}     # carroça (carry cart/cart_draft) andando rangendo
+const CART_RANGE := 16.0
+const CART_BEAT := 2.2
 ## Sinos do lugar (mapa -> ponto do campanário, missão que os cala, s entre peais, m até onde o som "chega perto"):
 ## Lumeria toca até os Sinos Mudos (L1, hx3_bells); longe do campanário o peal soa do ponto a `near` m (fraco, mas sempre).
 const PLACE_BELLS := {"city_lumeria": {"pos": Vector2(0.0, -6.0), "until": "hx3_bells", "every": 6.0, "near": 32.0},
@@ -227,6 +259,13 @@ var _bell_beat := 0.0
 var _loop_at: Dictionary = {}              # id do monstro -> tempo (s) do último toque do laço (LOOP_EVERY)
 var _angry: Dictionary = {}                # id do monstro -> true (já em luta na última varredura)
 var _voice_at: Dictionary = {}             # voz -> tempo (s) da última
+var _unison_beat := 0.0
+var _place_hammer_beat := 0.0
+var _cart_beat := 0.0
+var _step_m := 0.0                         # m andados em cima da biomassa desde o último passo úmido
+var _step_from := Vector3.INF
+var _devour := false                       # jogador tinha devorar no quadro anterior
+var _receding: Dictionary = {}             # id do nó morto -> Vector3 (recuando; some = suspiro)
 
 ## Toca um som de interface (cliques, janelas). Sem Sfx na árvore (testes, ferramentas), não faz nada.
 ## Contagem do que tocou nesta partida (smoke/revisão).
@@ -282,6 +321,7 @@ func _ready() -> void:
 	Events.entity_changed_map.connect(_on_changed_map)
 	Events.monster_emerged.connect(_on_emerged)
 	Events.road_event_started.connect(_on_road_event)
+	Events.creep_changed.connect(_on_creep_changed)
 
 func _exit_tree() -> void:
 	if _inst == self:
@@ -306,7 +346,7 @@ func _load_bank() -> void:
 
 # ---------------------------------------------------------------- tocar
 ## Som no mundo, no ponto `pos`. `mine` = do jogador/grupo (volume cheio; os outros saem mais baixos).
-func play_at(sound: String, pos: Vector3, mine: bool = true, extra_db: float = 0.0) -> void:
+func play_at(sound: String, pos: Vector3, mine: bool = true, extra_db: float = 0.0, pitch: float = -1.0) -> void:
 	if not bank.has(sound) or not _gap_ok(sound):
 		return
 	var p: SimEntity = Sim.player
@@ -321,7 +361,7 @@ func play_at(sound: String, pos: Vector3, mine: bool = true, extra_db: float = 0
 	pl.stream = _pick(sound)
 	pl.global_position = pos + Vector3(0, 1.0, 0)
 	pl.volume_db = db
-	pl.pitch_scale = randf_range(0.93, 1.07)
+	pl.pitch_scale = randf_range(0.93, 1.07) if pitch <= 0.0 else pitch
 	pl.set_meta("sound", sound)
 	pl.play()
 	played[sound] = int(played.get(sound, 0)) + 1
@@ -583,6 +623,8 @@ func _on_changed_map(id: int, map_id: String) -> void:
 	var p: SimEntity = Sim.player
 	if p == null or id != p.id:
 		return
+	_receding.clear()                      # suspiro só dos nós do mapa em que você está
+	_step_from = Vector3.INF
 	var m: MapDef = GameData.maps.get(map_id)
 	var prev: MapDef = GameData.maps.get(main.current_map_id) if main else null
 	if (m and m.interior) or (prev and prev.interior):
@@ -761,6 +803,9 @@ func _process(delta: float) -> void:
 		return
 	_scan_mobs(delta)
 	_place_loops(delta)
+	_unison_voices(delta)
+	_creep_feet(p)
+	_fort_life(delta, p)
 	if _gold >= 0 and p.gold > _gold and _now() >= _quiet_until:
 		play_ui("coins")
 	_gold = p.gold
@@ -772,3 +817,102 @@ func _on_node_added(n: Node) -> void:
 
 func _click() -> void:
 	play_ui("click")
+
+# ---------------------------------------------------------------- Ato IV (O Enxame Vivo, WP12)
+## Tom da voz do lobo `index` do Uníssono com o canal em `progress` (0..1): nota do acorde × subida até o fim.
+static func unison_pitch(index: int, progress: float) -> float:
+	var note: float = UNISON_NOTES[posmod(index, UNISON_NOTES.size())]
+	return note * (1.0 + UNISON_RISE * clampf(progress, 0.0, 1.0))
+
+## Lobos do Coro canalizando (sig.channel com lobe_of): uma voz por lobo vivo no ritmo UNISON_BEAT. Só lê a sim.
+func _unison_voices(delta: float) -> void:
+	_unison_beat -= delta
+	if _unison_beat > 0.0 or main == null:
+		return
+	_unison_beat = UNISON_BEAT
+	var p: SimEntity = Sim.player
+	var lobes: Array = []
+	for e: SimEntity in Sim.map_entities(main.current_map_id):
+		if e.kind == SimEntity.Kind.MONSTER and e.is_alive() and e.sig.has("channel") and (e.sig["channel"] as Dictionary).has("lobe_of") \
+				and e.position.distance_to(p.position) < FAR:
+			lobes.append(e)
+	lobes.sort_custom(func(a: SimEntity, b: SimEntity): return a.id < b.id)
+	for i in lobes.size():
+		var o: SimEntity = lobes[i]
+		var c: Dictionary = o.sig["channel"]
+		var span := maxf(0.01, float(c["until"]) - float(c["start"]))
+		var prog := (Sim.time - float(c["start"])) / span
+		play_at("unison_voice", o.position, true, 0.0, unison_pitch(i, prog))
+
+## Passo úmido do jogador andando em cima da biomassa e o chiado do devorar quando pega (1 vez).
+func _creep_feet(p: SimEntity) -> void:
+	var dev := false
+	for d in p.debuffs:
+		if d.get("id") == Balance.CREEP_DEBUFF:
+			dev = true
+			break
+	if dev and not _devour:
+		play_at("creep_hiss", p.position)
+	_devour = dev
+	if _step_from == Vector3.INF:
+		_step_from = p.position
+		return
+	var moved := p.position.distance_to(_step_from)
+	_step_from = p.position
+	if moved <= 0.0 or moved > 4.0 or not Sim.creep_at(p.map_id, p.position):
+		_step_m = 0.0
+		return
+	_step_m += moved
+	if _step_m >= CREEP_STEP_M:
+		_step_m = 0.0
+		play_at("creep_step", p.position)
+
+## Biomassa mudou no mapa: o nó morto que acabou de recuar todo (sumiu da lista) solta o suspiro no lugar dele.
+func _on_creep_changed(map_id: String) -> void:
+	if main == null or map_id != main.current_map_id:
+		return
+	var c: Dictionary = Sim.creep_grid(map_id)
+	if c.is_empty():
+		return
+	var nodes: Dictionary = c["nodes"]
+	for nid in _receding.keys():
+		if not nodes.has(nid):
+			play_at("node_sigh", _receding[nid])
+			_receding.erase(nid)
+	for nid in nodes:
+		var n: Dictionary = nodes[nid]
+		if not bool(n["alive"]) and not _receding.has(nid):
+			_receding[nid] = Vector3(float(n["x"]), 0.0, float(n["z"]))
+
+## Martelo da paliçada no estágio dele (PLACE_HAMMERS) e a carroça rangendo andando perto (CART_SOUND_MAPS).
+func _fort_life(delta: float, p: SimEntity) -> void:
+	_place_hammer_beat -= delta
+	_cart_beat -= delta
+	if main == null:
+		return
+	var mid: String = main.current_map_id
+	if _place_hammer_beat <= 0.0:
+		_place_hammer_beat = 1.0
+		var at := place_hammer_at(mid, p.quests_completed)
+		if at != Vector3.INF:
+			var h: Dictionary = PLACE_HAMMERS[mid]
+			_place_hammer_beat = float(h["every"])
+			if at.distance_to(p.position) < FAR + float(h["near"]):
+				play_at("stake_hammer", p.position + (at - p.position).limit_length(float(h["near"])))
+	if _cart_beat <= 0.0 and CART_SOUND_MAPS.has(mid) and Sim.maps.has(mid):
+		_cart_beat = CART_BEAT
+		for e: SimEntity in Sim.maps[mid]["entities"]:
+			if e.kind == SimEntity.Kind.NPC and str(e.npc_data.get("carry", "")) in ["cart", "cart_draft"] \
+					and e.position.distance_to(p.position) < CART_RANGE and e.velocity.length() > 0.3:
+				play_at(str(CART_SOUND_MAPS[mid]), e.position, false)
+				break
+
+## Ponto do martelo da paliçada no mapa enquanto a obra não fecha (só lê `done`); Vector3.INF = calado.
+static func place_hammer_at(map_id: String, done: Array) -> Vector3:
+	if not PLACE_HAMMERS.has(map_id):
+		return Vector3.INF
+	var h: Dictionary = PLACE_HAMMERS[map_id]
+	if h.has("until") and str(h["until"]) in done:
+		return Vector3.INF
+	var v: Vector2 = h["pos"]
+	return Vector3(v.x, 0.0, v.y)

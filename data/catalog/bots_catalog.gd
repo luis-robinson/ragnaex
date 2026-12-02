@@ -77,8 +77,10 @@ const MAP_KIND := {
 	"fort_ghoul": "fort", "fort_bones": "fort", "fort_frost": "fort", "lich_citadel": "citadel",
 	"field_kharzun": "kharzun", "dg_slayers": "slayers", "kharzun_citadel": "kharzun_citadel",
 	"city_lumeria": "lumeria",
+	# Ato IV (WP12, GDD ato4 §10.3): o Forte (dentro do muro / a Trincheira e os campos em volta) e os campos do enxame
+	"city_semeadura": "semeadura", "field_living": "swarm", "field_spore": "swarm", "hive_core": "swarm",
 }
-const WALLED := ["aldara", "forest", "dawn", "kharzun", "lumeria"]     # tipos com vila/povoado murado (variante <tipo>_town)
+const WALLED := ["aldara", "forest", "dawn", "kharzun", "lumeria", "semeadura"]     # tipos com vila/povoado murado (variante <tipo>_town)
 
 ## Depois que o Lich cai (MapsCatalog.VICTORY_QUEST feita): a cidade e o Bastião comemoram no chat.
 const VICTORY_LINES := ["O LICH CAIU!!! festa na praça", "{p} matou o Azhar, alguém viu?? lendário", "GG {p}, a noite acabou de vez",
@@ -144,6 +146,16 @@ const PLACE_LINES := {
 	"lumeria": ["essa música não para nunca", "folião de máscara joga taça, cuidado", "não olha muito pras lanternas", "confete até dentro da bota",
 		"o Mestre de Cerimônias tem sineta, mata ele primeiro", "galgo de seda tem guizo, dá pra ouvir chegando", "o campanário desafinou de novo",
 		"tô dançando sem querer, alguém me tira daqui kkk", "corista grita e o chão marca, sai do anel"],
+	# Ato IV (WP12): "semeadura_town" = dentro do muro do Forte; "semeadura" = Trincheira e lavoura em volta; "swarm" = campos do enxame.
+	# As 3 dicas da biomassa/sinapse (GDD ato4 §10.3) entram nos dois de fora.
+	"semeadura_town": ["Forte Semeadura, cheiro de grão queimado", "o Comandante divide até a farinha", "vincula o cristal antes de ir pro sul",
+		"a vigia anda o muro inteiro, nunca vi ela sentar", "quem tem Fumo de Fungo sobrando?", "o Otávio treina skill aqui no forte",
+		"a carroça de Lumeria chegou, tem poção?"],
+	"semeadura": ["quebra o nó primeiro!", "mata o saco brilhante!", "tô atolado nesse chão", "a Trincheira segura se ninguém largar a linha",
+		"o trigo lá fora mexe sem vento, não gosto", "estaca nova na linha, segura aí"],
+	"swarm": ["quebra o nó primeiro!", "mata o saco brilhante!", "tô atolado nesse chão", "sinapse caiu, o bando ficou doido, agora!",
+		"sai do chão escuro, ele come a vida", "roedor com placa, bate com área", "esporeiro foge, alguém corta o caminho",
+		"o campo tá respirando, juro"],
 	"raid": ["INVESTIDA! todo mundo pro portão", "eles tão vindo, segura a muralha", "defende o portão, não persegue longe", "mais uma leva, aguenta!",
 		"quem tem área, solta agora", "a sentinela não segura sozinha, ajuda aí"],
 }

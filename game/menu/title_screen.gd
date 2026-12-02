@@ -15,16 +15,16 @@ signal settings_requested
 signal quit_requested
 
 const LOGO := "res://assets/ui/logo_ragnaex.png"
-const SUBTITLE := "res://assets/ui/logo_subtitle_ato2.png"
+const SUBTITLE := "res://assets/ui/logo_subtitle_ato4.png"     # o ato mais novo (menu_logo.py SUBS; GDD ato4 §10.4)
 const LOGO_W := 680.0                    # px na base 1600x900 (o PNG tem 1600x600)
 const LOGO_TOP := 24.0
-const SUBTITLE_W := 390.0                # PNG 900x150
+const SUBTITLE_W := 546.0                # PNG 1260x150 (a mesma altura de letra do "Ato II" de 900 px a 390)
 const SUBTITLE_OVERLAP := 30.0           # a faixa do subtítulo encosta na base do logo (como na prévia do B1)
 const BUTTON_SIZE := Vector2(280, 48)
 const BUTTON_GAP := 12
 const COLUMN_TOP := 0.53                 # fração da altura: centro-baixo, acima do pedestal
 const FADE_IN := 0.6                     # = MenuSet.TRANSITION (a spec não dá número para o fade)
-const VERSION_FALLBACK := "Ato II — protótipo"
+const VERSION_FALLBACK := "Ato IV — protótipo"
 const DANGER := Color(0.92, 0.36, 0.3)
 
 var _play_btn: Button

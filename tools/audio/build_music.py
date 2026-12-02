@@ -1,5 +1,5 @@
 """Banco de música do RagnaEx: faixas CC0 do OpenGameArt (licença conferida na página de cada uma em 2026-11-10: só "CC0",
-nenhuma com licença dupla; as do Ato II — porto, costa, goblins — em 2026-11-11; horda, kharzun e kharzun_citadel em 2026-11-12; as do Ato III em 2026-11-23). Baixa para .godot/music_cache, copia para assets/audio/music/<tema>.<ext> e escreve
+nenhuma com licença dupla; as do Ato II — porto, costa, goblins — em 2026-11-11; horda, kharzun e kharzun_citadel em 2026-11-12; as do Ato III em 2026-11-23; as do Ato IV em 2026-12-02). Baixa para .godot/music_cache, copia para assets/audio/music/<tema>.<ext> e escreve
 assets/audio/music/CREDITS.md. Os temas são os de game/audio/music.gd (Music.MAP_THEME, "chefe", "investida").
 
     python tools/audio/build_music.py        (depois: godot --headless --path . --import)
@@ -48,6 +48,15 @@ TRACKS = {
     "espelhos": ("apparitions_ball.ogg", "", "Apparitions Ball", "Bobjt", "apparitions-ball"),
     "adegas": ("death_waltz.ogg", "", "Death Waltz", "northivanastan", "death-waltz"),
     "coro": ("Fantasy%20Choir%203.mp3", "", "Fantasy Choir 3 (Fantasy Choir: 3 Orchestral Pieces)", "cesisco", "fantasy-choir-3-orchestral-pieces"),
+    # Ato IV (O Enxame Vivo, WP12, GDD ato4 §10.1): CC0 conferida na página de cada faixa em 2026-12-02 (só "CC0", nenhuma dupla);
+    # escolha pela descrição da página (revisão de ouvido pendente: GDD §10.6)
+    "semeadura": ("GameMusic_ForestTheme_24_0.mp3", "", "Dark Forest Theme", "cynicmusic", "dark-forest-theme"),
+    "semeadura_harvest": ("harvestseason_2.mp3", "", "Medieval: Harvest Season", "RandomMind", "medieval-harvest-season"),
+    "living_fields": ("ruskerdax_-_the_creep.mp3", "", "The Creep", "Ruskerdax", "the-creep"),
+    "spore_wood": ("biolumina_0.ogg", "", "Biolumina", "Tsorthan Grove", "biolumina"),
+    "hive": ("evil_0.ogg", "", "A lurking evil (horror ambience)", "congusbongus", "a-lurking-evil-horror-ambience"),
+    "hive_raid": ("JRPG%20Music%20Pack%20%233%20%5BEvil%5D%20by%20Juhani%20Junkala.zip", "Evil4 - Witch's Lair.ogg", "Witch's Lair (JRPG Pack 3 Evil)", "Juhani Junkala (SubspaceAudio)", "jrpg-pack-3-evil"),
+    "choir_hunger": ("Juhani%20Junkala%20-%20Post%20Apocalyptic%20Wastelands%20%5BLoop%20Ready%5D.ogg", "", "Post Apocalyptic Wastelands (Horror Atmosphere)", "Juhani Junkala (SubspaceAudio)", "horror-atmosphere"),
 }
 
 
@@ -82,13 +91,16 @@ def main():
     for theme, src_theme in ALIASES.items():
         for line in list(credits):
             if line.startswith("| %s |" % src_theme):
-                credits.append(line.replace("| %s |" % src_theme, "| %s |" % theme, 1))
+                cells = line.split(" | ")
+                cells[0] = "| " + theme
+                cells[1] += " (reusa a faixa de %s)" % src_theme
+                credits.append(" | ".join(cells))
     with open(os.path.join(OUT, "CREDITS.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(credits) + "\n")
 
 
 ## Music.FILE_OF: tema -> tema cuja faixa ele toca (sem arquivo próprio)
-ALIASES = {"arena": "investida"}
+ALIASES = {"arena": "investida", "guerra": "kharzun"}
 
 if __name__ == "__main__":
     main()

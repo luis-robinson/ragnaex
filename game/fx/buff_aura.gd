@@ -84,6 +84,15 @@ const PRESETS := {
 	"ribbons_wilt": {"at": Vector3(0, 1.5, 0), "r": 0.4, "dir": Vector3.DOWN, "v": [0.1, 0.3], "spread": 60.0, "g": -1.0, "life": 1.5, "size": [0.9, 1.3], "mesh": "ribbon", "add": false, "ratio": 0.45, "ramp": "color", "spin": true, "lum": true, "colors": [Color(0.66, 0.56, 0.62), Color(0.5, 0.46, 0.52)]},
 	"rose_mist": {"at": Vector3(0, 0.1, 0), "ring": 0.45, "dir": Vector3.UP, "v": [0.15, 0.4], "spread": 20.0, "g": 0.15, "life": 1.5, "size": [3.6, 6.4], "mesh": "soft", "add": false, "ratio": 0.7, "ramp": "smoke", "lum": true, "colors": [Color(0.96, 0.66, 0.78), Color(1.0, 0.84, 0.9)]},
 	"wine": {"at": Vector3(0, 1.15, 0.18), "r": 0.22, "dir": Vector3.DOWN, "v": [0.0, 0.25], "spread": 30.0, "g": -4.5, "life": 0.5, "size": [0.6, 0.9], "mesh": "sphere", "add": false, "ratio": 0.8, "ramp": "color", "lum": true, "colors": [Color(0.62, 0.12, 0.26), Color(0.85, 0.3, 0.42)]},
+	# Ato IV (O Enxame Vivo, WP12): "quitina e âmbar" (BuffLooks.SWARM); sem "lum": valem para o enxame e para você
+	"moss_wet": {"at": Vector3(0, 1.0, -0.12), "r": 0.38, "dir": Vector3.UP, "v": [0.05, 0.2], "spread": 40.0, "g": -0.6, "life": 1.2, "size": [0.5, 0.9], "mesh": "sphere", "add": false, "ratio": 0.6, "ramp": "color", "colors": [Color(0.42, 0.56, 0.26), Color(0.66, 0.78, 0.42)]},
+	"creep_roots": {"at": Vector3(0, 0.04, 0), "ring": 0.34, "dir": Vector3.UP, "v": [0.15, 0.35], "spread": 8.0, "g": -0.2, "life": 0.8, "size": [0.35, 0.6], "mesh": "ribbon", "add": false, "ratio": 0.7, "ramp": "color", "spin": true, "colors": [Color(0.36, 0.38, 0.18), Color(0.54, 0.52, 0.26)]},
+	"amber_link": {"at": Vector3(0, 0.9, 0), "r": 0.4, "dir": Vector3.UP, "v": [0.2, 0.5], "spread": 30.0, "g": 0.2, "life": 1.2, "size": [0.6, 1.0], "mesh": "soft", "add": true, "ratio": 0.5, "ramp": "accent", "colors": [Color(0.95, 0.68, 0.3), Color(1.0, 0.86, 0.5)]},
+	"ash_flakes": {"at": Vector3(0, 1.4, 0), "r": 0.32, "dir": Vector3.DOWN, "v": [0.05, 0.2], "spread": 90.0, "g": -0.8, "life": 1.0, "size": [0.3, 0.5], "mesh": "box", "add": false, "ratio": 0.6, "ramp": "color", "spin": true, "colors": [Color(0.55, 0.55, 0.52), Color(0.36, 0.36, 0.34)]},
+	"fungus_smoke": {"at": Vector3(0, 0.08, 0), "ring": 0.42, "dir": Vector3.UP, "v": [0.1, 0.3], "spread": 20.0, "g": 0.1, "life": 1.5, "size": [3.2, 5.6], "mesh": "soft", "add": false, "ratio": 0.7, "ramp": "smoke", "colors": [Color(0.62, 0.62, 0.56), Color(0.8, 0.8, 0.74)]},
+	"amber_buzz": {"at": Vector3(0, 0.9, 0), "r": 0.45, "dir": Vector3.UP, "v": [0.8, 1.8], "spread": 180.0, "g": 0.0, "life": 0.3, "size": [0.6, 1.0], "mesh": "soft", "add": true, "ratio": 0.9, "ramp": "accent", "colors": [Color(1.0, 0.74, 0.32), Color(1.0, 0.9, 0.6)]},
+	"chitin_flakes": {"at": Vector3(0, 1.3, 0), "r": 0.4, "dir": Vector3.UP, "v": [0.3, 0.7], "spread": 70.0, "g": -3.0, "life": 0.8, "size": [0.3, 0.55], "mesh": "box", "add": false, "ratio": 0.6, "ramp": "color", "spin": true, "colors": [Color(0.78, 0.8, 0.62), Color(0.95, 0.74, 0.38)]},
+	"acid_drip": {"at": Vector3(0, 1.0, 0.1), "r": 0.3, "dir": Vector3.DOWN, "v": [0.0, 0.2], "spread": 30.0, "g": -5.0, "life": 0.5, "size": [0.5, 0.8], "mesh": "sphere", "add": false, "ratio": 0.8, "ramp": "color", "colors": [Color(0.6, 0.68, 0.2), Color(0.8, 0.85, 0.4)]},
 	"shards": {"at": Vector3(0, 1.75, 0), "r": 0.35, "dir": Vector3.UP, "v": [0.3, 0.8], "spread": 65.0, "g": -4.0, "life": 0.8, "size": [0.3, 0.55], "mesh": "box", "add": false, "ratio": 0.7, "ramp": "color", "spin": true, "lum": true, "colors": [Color(0.97, 0.94, 0.9), Color(0.95, 0.8, 0.45)]},
 }
 
@@ -475,7 +484,7 @@ static func _pmat(preset: String, theme: String) -> ParticleProcessMaterial:
 		m.angular_velocity_max = 180.0
 		m.angle_min = 0.0
 		m.angle_max = 360.0
-	if preset in ["smoke", "shadow", "rose_mist"]:
+	if preset in ["smoke", "shadow", "rose_mist", "fungus_smoke"]:
 		var sc := CurveTexture.new()
 		var cv := Curve.new()
 		cv.add_point(Vector2(0, 0.5)); cv.add_point(Vector2(1, 1.0))
