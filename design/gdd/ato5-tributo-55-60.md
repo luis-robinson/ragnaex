@@ -860,8 +860,20 @@ cronista de Lumeria, curandeira da Aurora). Em S0 só sentinelas e feridos; o re
 **Aprovada pelo usuário em 2026-11-30.**
 
 ### 11.1 Ponto de partida
-Medido no **WP0 do Ato V** (depois do WP13 do Ato IV): `sim_probe --phases --suite` e `--bench` no master daquele dia; o número entra
-aqui antes de qualquer mapa do Ato V.
+Medido no **WP0 do Ato V** em 2026-12-02, master `894e00a` (Ato IV completo, 59 mapas), sem outro Godot aberto no começo e no fim;
+cada medida 2 vezes em sequência (valor = média das duas). Detalhes e logs: `production/qa/perf/act5-wp0-baseline.md`.
+
+- **Sim** (`sim_probe --phases --suite`, 1200 ticks, aquecimento 300): sem congelar mapas (os 59 rodando) **16,2 ms/tick**
+  (p95 22,4, pior 31,2; soma `fac872ee` nas duas); como no jogo (`--tiers`, 1 rodando e 58 congelados) **3,2 ms/tick** (p95 5,1,
+  pior 9,4-11,2; soma `c0d69f89`). Fases sem congelar: `commands` 8,0, `entities` 4,4, `map_city_aldara` 3,3, `upd_MONSTER` 2,0,
+  `index_map` 1,7, `think_bot` 1,6, `apply_MONSTER` 1,4, `think_mob` 1,2, `upd_BOT` 1,0, `creep` 0,03 ms/tick (fases aninhadas: não
+  somam). Com `--tiers`: `map_city_aldara` 2,9, `commands` 1,7, `entities` 1,0 ms/tick.
+- **Bancada** (`--bench`, 5 cenas, 1600x900, nível 30, tag `act5_wp0`): aldara 77 FPS (p1 35, 1297 draws), field_fight 77 (p1 29,
+  tick 5,8 ms, 1420 draws), siege 87 (p1 36), lumeria 143 (p1 56), dungeon 156 (p1 102); GPU 3,4-3,9 ms em todas; memória ~770 MB;
+  troca de mapa (montar) 167-438 ms, tela 600-1010 ms.
+- Atenção: o `field_fight` caiu de ~110 FPS (2026-11-30, `05a4350`) para ~77 (o tick subiu de ~4,0 para ~5,8 ms; a queda já
+  aparecia no `5de1b7f`, 85 FPS). Os ≤ 10 ms/tick do AC-36 valem como no jogo (3,2); sem congelar já passam (16,2), e é o que o
+  mundo roda nos primeiros ~70 s depois de entrar (`TIER_DEMOTE_S`). A bancada não tem cena da Semeadura (hub do Ato IV, §11.4).
 
 ### 11.2 Orçamento do ato
 - `TributeSystem`: O(1) por tick, até 8 contas de distância por morte, uma passada por segundo para o `tribute_fervor` → fase `tribute`
@@ -959,9 +971,11 @@ PNG/registro em `production/qa/evidence/ato5/<wp>/`.
 
 ## 15. Perguntas abertas
 
-1. **Ascensão até 60** como prêmio de final (D5 b)? Hoje: congelada no 45.
-2. **Corcel de Bronze** como montaria da 1ª vitória na raide (D13 b)?
-3. **Malhas novas** no lendário 60, em vez da 6ª cor na malha do 50?
+1. ~~**Ascensão até 60**~~ **Fechada 2026-12-03 (usuário): SIM** (D5 b). O WP1 escreve a proposta (pontos 46–60, nós novos da teia de
+   ascensão, missão?) e ela volta ao usuário antes de construir.
+2. ~~**Corcel de Bronze**~~ **Fechada 2026-12-03 (usuário): SIM** (D13 b): montaria da 1ª vitória na raide (modelo no WP7, prêmio no WP11).
+3. ~~**Malhas novas** no lendário 60~~ **Fechada 2026-12-03 (usuário): SIM**, visual próprio por build no nível 60 (kit extra, como o
+   Ato III; carga grande de Fable no WP7/WP11).
 4. Onde mora o `gear_factor(L) = (L + 4) ÷ 28` no código (WP1 confirma; o valor do tier 58 depende disso).
 5. `riposte` de **monstro** existe ou precisa ser criado (WP3)? (Estreitada em 2026-12-02: o efeito `execute` já existe no caminho
    comum de skill, `world_sim.gd` + `ShadowSystem.execution_mult`; o WP3 só confere com quem lança sendo monstro. O `riposte` é buff de
@@ -970,7 +984,7 @@ PNG/registro em `production/qa/evidence/ato5/<wp>/`.
 7. Nomes e textos finais (deus, terra, hub, chefes, epílogo) com o narrative-director (a facção já está decidida, #11).
 8. ~~Linhas de volta no `ato4-enxame-50-55.md`.~~ **Fechada 2026-12-02**: já escritas (`ato4-enxame-50-55.md` §1.1, linhas 91–93).
 9. Cartas: com `CARD_TIER_LEVELS += 55` o monstro nível 55 do `field_ash` dá carta T6 (as do Ato IV não mudam). Aceitar, ou subir o
-   lixo do início do `field_ash` para 56?
+   lixo do início do `field_ash` para 56? **Fechada 2026-12-03 (usuário): sobe para 56** (toda carta do Ato V é T7).
 10. Ritmo do Tributo: a simulação de mesa da §7.1.2 supõe 6 abates/min por grupo de 4; o WP-T troca pela medida do
    `sim_probe --census` (linha nova `KILLS/min` por mapa) antes de afinar os pesos.
 11. ~~Nome da facção.~~ **Fechada 2026-12-02 (usuário)**: **"os Votivos"**, token `votive` (§0). Histórico: "Juramentados" saiu por
@@ -979,6 +993,6 @@ PNG/registro em `production/qa/evidence/ato5/<wp>/`.
     a Q5-03. Nenhum chefe de trio fica no caminho principal; o "opcional" da §1 vale.
 13. **Cor do círculo da Bandeira Faminta (Hargo)**: não é dano nem chão seguro, então nem vermelho-laranja nem frio/areia.
     Recomendado: **aro de bronze tracejado + símbolo da bandeira repetido** (cor da facção, lido pela forma, regra "identidade pela
-    FORMA" de `conteudo.md`). Alternativa: roxo (família de controle). Decide o usuário (com o art-director).
+    FORMA" de `conteudo.md`). Alternativa: roxo (família de controle). Decide o usuário (com o art-director). **Fechada 2026-12-03 (usuário): aro de bronze tracejado + bandeira.**
 14. ~~Ato V no Campo de Caça da Guilda?~~ **Fechada 2026-12-02 (usuário, parcial)**: altares, monstros de spawner `tribute_min` e ecos
     ficam fora do sorteio do `ArenaSystem`; Hargo e a Matilheira entram como chefes de campo comuns (sem altar-mãe) (§1.1).
