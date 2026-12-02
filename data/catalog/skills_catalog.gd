@@ -1663,7 +1663,7 @@ static func _more() -> Dictionary:
 			{"range": 9.0, "radius": Balance.LORD_GRAVE_RADIUS, "startup": 0.25, "recovery": 0.3, "cancel_after": 0.1,
 			 "grave_mark": {"duration": Balance.LORD_GRAVE_MARK_TIME, "raise": Balance.LORD_GRAVE_RAISE_TIME},
 			 "clip": "cast_ground", "vfx": "bone", "icon_color": Color(0.8, 0.8, 0.7), "ascension": true}),
-		_s("nec_asc_lich_form", "Forma de Lich", Balance.ASC_MAX_LEVEL, "", ["scythe"], T_SELF, K_BUFF, 0.0, 40, Balance.LORD_LICH_CD,
+		_s("nec_asc_lich_form", "Forma de Lich", Balance.ASC_ACT2_MAX_LEVEL, "", ["scythe"], T_SELF, K_BUFF, 0.0, 40, Balance.LORD_LICH_CD,
 			"Vira um lich por 15 s: +30% MATK, as maldições que você lança passam para os inimigos a 4 m do alvo e cabe +1 invocação de cada tipo. Ao sair, as invocações a mais somem, da mais antiga para a mais nova.",
 			{"form": "lich", "startup": 0.3, "recovery": 0.3, "clip": "buff_power", "vfx": "ice", "icon_color": Color(0.55, 0.85, 1.0), "ascension": true}),
 	],

@@ -383,6 +383,19 @@ Uma só regra para todas as classes: `ProgressionSystem.has_ascension` (nível `
   O peso da Fera só multiplica a matilha (0,94-1,15 davam ~1,24 sem diferença). Bases medidas (s): Lanceiro 44,5, Atirador 39,9, Caçador 46,7,
   Lâminas 54,4, Duelista 54,7, Corsário 53,1, Fera 47,6, Punhos 48,5, Carniceiro 57,0, Executor 69,2, Templário 46,4, Gelo 88,4, Xamã 39,4.
 
+## Ascensão 46-60 (Ato V) — passivos de comportamento, `AscBehaviours` (core/sim/systems/asc_behaviours.gd)
+
+Decisão do usuário 2026-12-03 (`production/act5-ascension-60-behaviours.md`): `ASC_MAX_LEVEL` 60, 3 pontos por nível até o 45
+(`ASC_ACT2_MAX_LEVEL`) e `ASC_POINTS_PER_LEVEL_LATE` 2 depois = 6/21/36/66 no 35/40/45/60. 96 passivos (`Asc60Catalog`): por build
+uma linha 50/55/60 (custo 4/5/6, em cadeia no fim do ramo) e por classe 3 gerais no 50 (custo 7, dá para 2). Nenhum é de atributo:
+cada um muda como uma skill funciona. Ganchos: `ct` (skill_mods como os talentos), `fx` (gatilhos do motor do `PieceEffects`, com
+`when`, eventos novos `kill:<skill>` e `ambush`, ações `extend`/`summon`/`zone`/`clone`, `cast` em `target`/`near_t`), `cond`
+(mods só com a condição: vida, aliado ferido, buff, forma, parado...), `auto` (lança sozinho a cada `every` s ou, com `uses_cd`,
+gasta a recarga real), `minion_save` (Servo Escudo) e `flag` (regra pequena no sistema da classe). Lançamento automático mostra
+"Auto: <skill>" (`Events.asc_auto_cast`). Bots: Ato II primeiro (pontos dele), depois a linha e os 2 gerais de
+`Asc60Catalog.BOT_GENERALS`; skill de `auto` com `uses_cd` fica para o automático (fora de emergência). Números: `Balance.ASC5_*`.
+Checks `_check_asc60_points/_nodes/_behaviours/_bots` (`--only=asc60`); A/B na sonda: `boss_probe.tscn -- --lvl=60 --asc [--a5_off]`.
+
 ## Ascensão do Ranger (Ato II, 35) — `RangerAscension` (core/sim/systems/ranger_ascension.gd)
 Liberada por `ProgressionSystem.has_ascension` (nível `Balance.ASC_LEVEL` + missão `hx_asc_ranger`); as skills de ascensão
 (`SkillDef.ascension`, nível `ASC_LEVEL`) ficam fora da teia comum: são compradas na teia de ascensão do Ranger (ramos Atirador e Lanceiro,

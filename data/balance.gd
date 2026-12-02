@@ -729,7 +729,10 @@ const SUMMON_ATK_REF := 12.0
 const SUMMON_ATK_MIN := 0.6
 const SUMMON_ATK_MAX := 2.5
 ## Ascensões (Ato II, GDD ato2-horda R6): nível mínimo; a missão `hx_asc_<classe>` libera (ProgressionSystem.has_ascension).
-const ASC_MAX_LEVEL := 45                # teto do Ato II (pontos de ascensão até aqui)
+const ASC_MAX_LEVEL := 60                # teto da ascensão (Ato V, decisão do usuário 2026-12-03: opção A; pontos até aqui)
+const ASC_ACT2_MAX_LEVEL := 45           # fim do Ato II: 3 pontos por nível até aqui e fim da curva F5 (asc_level_mult)
+const ASC_POINTS_PER_LEVEL_LATE := 2      # pontos de ascensão por nível do 46 ao ASC_MAX_LEVEL (66 no 60 com a missão)
+const ASC5_QUEST_POINTS := 3              # missão opcional hx5_asc_<classe> (WP10; ainda não existe: só a constante)
 ## Teia e barra de ascensão (R6, decisão do autor 2026-11-11): pontos próprios por nível do ASC_LEVEL ao ASC_MAX_LEVEL
 ## (inclusive) + bônus da missão hx_asc_<classe>; a barra ganha ASC_SLOTS vagas (7, 8, 9, 0) só para skills de ascensão.
 ## Orçamento no 35: 3 + 3 = 6 pontos (uma skill com entrada e 4 de maestria); no 45: 33 + 3 = 36.
@@ -2151,9 +2154,9 @@ const ASC_POWER_35_MULT := {"lanceiro": 0.0943, "atirador": 0.1696, "cacador": 0
 
 ## Fator de nível do peso F5 da build: ASC_POWER_35_MULT no ASC_LEVEL (e abaixo), 1,0 no ASC_MAX_LEVEL (e acima).
 static func asc_level_mult(build: String, level: int) -> float:
-	if level >= ASC_MAX_LEVEL:
+	if level >= ASC_ACT2_MAX_LEVEL:
 		return 1.0                          # exato: o 45 fica como estava
-	var t := clampf(float(level - ASC_LEVEL) / float(ASC_MAX_LEVEL - ASC_LEVEL), 0.0, 1.0)
+	var t := clampf(float(level - ASC_LEVEL) / float(ASC_ACT2_MAX_LEVEL - ASC_LEVEL), 0.0, 1.0)
 	return lerpf(float(ASC_POWER_35_MULT.get(build, 1.0)), 1.0, t)
 
 ## Peso F5 da ascensão da build no nível do dono (ASC_BUILD_POWER × asc_level_mult). Único caminho das ascensões.
@@ -3211,3 +3214,122 @@ const AUCTION_CARD_DEMAND_DIV := 10.0        # procura = clamp((vendidas − anu
 const AUCTION_CARD_DEMAND := [-0.5, 1.0]
 const AUCTION_NPC_ROLE := "auction"          # papel do Leiloeiro (Aldara, Porto Esperança, Lumeria)
 const AUCTION_CHAT_GAP := 90.0               # s de mercado entre duas falas de leilão (além do ritmo do elenco)
+
+# --- Ato V: ascensão 46-60, passivos de COMPORTAMENTO (production/act5-ascension-60-behaviours.md; Asc60Catalog, AscBehaviours) ---
+## Por build 3 passivos (níveis ASC5_LEVELS, custo ASC5_BUILD_COST) e por classe 3 gerais (ASC5_GENERAL_LEVEL, custo ASC5_GENERAL_COST).
+## Um dicionário de números por passivo (o texto da teia lê daqui). `below` = fração da vida; `power` = % do lançamento;
+## `icd` = s entre dois disparos; `every` = s entre dois lançamentos automáticos.
+const ASC5_LEVELS := [50, 55, 60]
+const ASC5_BUILD_COST := [4, 5, 6]
+const ASC5_GENERAL_COST := 7
+const ASC5_GENERAL_LEVEL := 50
+const ASC5_AUTO_RANGE := 12.0              # lançamento automático "foe": inimigo mais perto a até isto
+const ASC5_ALLY_RANGE := 15.0              # lançamento automático "ally_low": aliado a até isto
+const ASC5_BOT_HOLD_BELOW := 0.25          # bot com auto_cast uses_cd: só lança a skill na mão abaixo disto (emergência)
+const ASC5_BOT_EXEC_BELOW := 0.25          # bot com reset no abate (kill:<skill>): prefere a skill em alvo abaixo disto
+const ASC5_BOT_EXEC_BIAS := 1.6           # peso a mais nessa hora (e no Bote/Corte com o passivo, alvo batendo no bot)
+# Paladino
+const ASC5_PAL_SWIFT_GRACE := {"below": 0.5, "startup": 0.0, "mp_mult": 0.0}
+const ASC5_PAL_VIGIL_HANDS := {"below": 0.3, "radius": 15.0}
+const ASC5_PAL_MARKED_VERDICT := {"pct": 8.0, "time": 4.0, "icd": 8.0}
+const ASC5_PAL_TAUNTING_THROW := {"taunt": 2.0}
+const ASC5_PAL_WALL_ANSWER := {"power": 50.0, "icd": 4.0}
+const ASC5_PAL_BASTION_CALL := {"every": 8.0, "radius": 8.0}
+const ASC5_PAL_WAVE_CHAIN := {"power": 40.0}
+const ASC5_PAL_LUNGE_CHAIN := {"icd": 6.0}
+const ASC5_PAL_STEADY_VALOR := {"immune": 0.6}          # s de imunidade a controle renovados enquanto o Valor dura (CC_RESIST_CAP é 50)
+const ASC5_PAL_BOUNCING_WRATH := {"pct": 40.0}
+const ASC5_PAL_DAWN_GROUND := {"time": 4.0, "pulse": 1.0, "power": 0.25, "heal": 0.15}
+const ASC5_PAL_FALLING_WRATH := {"every": 3.0, "power": 60.0}
+# Berserker
+const ASC5_BER_LAST_FURY := {"below": 0.35}
+const ASC5_BER_LANDING_CLEAVE := {"power": 80.0}
+const ASC5_BER_CLEAVE_WINGS := {"s": 1.0, "max_hits": 4}
+const ASC5_BER_BOUNCING_AXE := {"count": 2, "power": 0.6}
+const ASC5_BER_RED_TRAIL := {}                          # o dot é o do ber_rend
+const ASC5_BER_STORM_FEEDS := {"s": 1.0, "cap": 4.0}    # abate pela Tempestade estica a Fúria ativa (a Tempestade não é buff)
+const ASC5_BER_RUNNING_CRACK := {"add": 1}
+const ASC5_BER_FULL_CRACK := {"icd": 6.0}
+const ASC5_BER_ROLLING_HEADS := {"power": 70.0, "radius": 6.0}
+const ASC5_BER_TIGER_SLIP := {"evasion": 100.0, "time": 1.5}
+const ASC5_BER_STANCE_BURST := {"power": 40.0, "icd": 3.0}
+const ASC5_BER_HUNDRED_PULL := {"radius": 5.0}
+# Bispo
+const ASC5_BIS_URGENT_HEAL := {"below": 0.35, "radius": 15.0}
+const ASC5_BIS_WANDERING_RENEW := {"every": 8.0, "power": 60.0, "below": 0.9}
+const ASC5_BIS_CLEANSING_NOVA := {"icd": 4.0}
+const ASC5_BIS_ANGEL_COVER := {"below": 0.4, "icd": 12.0, "shield": 15.0}
+const ASC5_BIS_CALLED_MIRACLE := {"n": 3, "below": 0.5, "radius": 15.0}
+const ASC5_BIS_MEND_GROUND := {"time": 5.0, "pulse": 1.0, "power": 0.25}
+const ASC5_BIS_ABSOLVING_HAMMER := {"pct": 0.4}
+const ASC5_BIS_EXORCISM_CHAIN := {"power": 70.0, "radius": 6.0}
+const ASC5_BIS_JUDGED_FIRE := {"bonus": 20.0}
+const ASC5_BIS_LEAP_SHELTER := {"pct": 8.0}
+const ASC5_BIS_HYMN_GUARD := {"pct": 2.0, "icd": 1.5}
+const ASC5_BIS_DIVINE_RESET := {}
+# Druida
+const ASC5_DRU_SHIFT_BLOOM := {"icd": 10.0}
+const ASC5_DRU_THORN_SNARE := {"root": 0.6}
+const ASC5_DRU_ROOT_SPREAD := {"radius": 6.0, "icd": 6.0}
+const ASC5_DRU_OAK_THORNS := {"thorns": 25.0}
+const ASC5_DRU_STAMPEDE_TAUNT := {"taunt": 3.0}
+const ASC5_DRU_MOUNTAIN_WAKES := {"n": 4, "radius": 6.0}
+const ASC5_DRU_OPEN_CLAWS := {"s": 1.0, "cap": 4.0}
+const ASC5_DRU_FRENZY_WOLF := {"count": 1, "time": 8.0}
+const ASC5_DRU_RAMPAGE_HOPS := {"hops": 4, "radius": 8.0}
+const ASC5_DRU_SWARM_HOPS := {"targets": 2, "radius": 5.0}
+const ASC5_DRU_GROVE_ANSWER := {"every": 6.0, "below": 0.5, "power": 70.0}
+const ASC5_DRU_BIRD_QUICK := {"startup": 0.0}
+# Ranger
+const ASC5_RAN_ANCHOR_RETREAT := {"power": 60.0, "radius": 12.0}
+const ASC5_RAN_QUICK_DRESSING := {"below": 0.4}
+const ASC5_RAN_PLANTED_SHOT := {"still_s": 1.0}
+const ASC5_RAN_FROST_FIELD := {"radius": 3.0, "time": 4.0, "slow": 30.0}
+const ASC5_RAN_NET_VOLLEY := {"power": 50.0}
+const ASC5_RAN_PAIRED_HUNT := {"power": 50.0, "icd": 8.0}
+const ASC5_RAN_CHAIN_MINES := {"radius": 5.0}
+const ASC5_RAN_SPOTTER_TURRET := {"every": 8.0}
+const ASC5_RAN_UNBLINKING := {"startup": 0.0, "s": 2.0}
+const ASC5_RAN_PINNING_JAVELIN := {"root": 0.6}
+const ASC5_RAN_IMPALE_DRAG := {"gap": 0.4}
+const ASC5_RAN_LANDING_SHOUT := {}
+# Assassino
+const ASC5_ASS_BACK_STEP := {"icd": 6.0}
+const ASC5_ASS_SHADOW_PARRY := {}
+const ASC5_ASS_LAST_SHADOW := {"below": 0.3, "stealth": 1.5}
+const ASC5_ASS_POISON_FAN := {}                          # o veneno é o do ass_poison
+const ASC5_ASS_EVIS_SPREAD := {"min": 3, "n": 2, "radius": 4.0}
+const ASC5_ASS_VANISH_DANCE := {"power": 60.0, "icd": 10.0}
+const ASC5_ASS_CROSS_GUARD := {"window": 1.0}
+const ASC5_ASS_WHIRL_PARRY := {}
+const ASC5_WHIRL_RANGED := 3.5             # Turbilhão que Apara: golpe de quem está além disto conta como projétil
+const ASC5_ASS_MASTER_ECHO := {"momentum": 3, "time": 2.0}
+const ASC5_ASS_LOADED_DICE := {}
+const ASC5_ASS_BOARDING_SHOT := {"power": 100.0}
+const ASC5_ASS_FLAG_SALVO := {"every": 4.0, "power": 40.0}
+# Elementalista
+const ASC5_ELE_GUARDING := {"below": 0.35, "time": 6.0, "icd": 30.0}
+const ASC5_ELE_PRISM_BLINK := {}
+const ASC5_ELE_FLARE_LEAP := {"pct": 60.0}
+const ASC5_ELE_COMBUST_SEED := {}                        # números da Semente Ígnea (EMBER_SEED)
+const ASC5_ELE_METEOR_GROUND := {"time": 4.0, "pulse": 1.0, "power": 0.2}
+const ASC5_ELE_FIRE_ELEMENTAL := {"every": 6.0, "power": 40.0}
+const ASC5_ELE_SHATTER_NOVA := {"power": 40.0}
+const ASC5_ELE_SHARED_ARMOR := {"strength": 0.5, "radius": 15.0}
+const ASC5_ELE_ICE_RING := {"time": 4.0, "root": 1.0}
+const ASC5_ELE_STATIC_STEP := {"power": 60.0}
+const ASC5_ELE_OVERLOAD_ARC := {"max_targets": 3}
+const ASC5_ELE_CALLED_THUNDER := {"every": 3.0, "power": 50.0, "window": 6.0}   # por `window` s depois do Senhor da Tempestade (não é buff)
+# Necromante
+const ASC5_NEC_DESPERATE_DRAIN := {"below": 0.4, "heal": 0.4}
+const ASC5_NEC_BONE_WALL_RISE := {"n": 2, "time": 6.0}
+const ASC5_NEC_MINION_SHIELD := {"radius": 10.0, "hp": 0.2, "cd": 90.0}
+const ASC5_NEC_USEFUL_CORPSE := {"time": 8.0, "max": 3}
+const ASC5_NEC_KING_COMMAND := {"every": 8.0, "radius": 6.0}
+const ASC5_NEC_LICH_CURSES := {"every": 8.0}
+const ASC5_NEC_SOUL_SEED := {"time": 5.0, "power": 0.4, "radius": 3.0}
+const ASC5_NEC_DEMON_REACH := {"dist": 5.0}
+const ASC5_NEC_ENDLESS_GRIM := {"icd": 10.0}
+const ASC5_NEC_FLAY_ROT := {}                            # o dot é o do nec_rot
+const ASC5_NEC_SOUL_MEND := {"pct": 0.3}
+const ASC5_NEC_ENDLESS_PLAGUE := {"dots": 3, "power": 60.0, "icd": 4.0}

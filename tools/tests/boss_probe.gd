@@ -325,6 +325,11 @@ func _ready() -> void:
 		if a.begins_with("--lvl="): _lvl = int(a.get_slice("=", 1))
 		if a == "--asc_level" and _lvl <= 0: _lvl = Balance.ASC_LEVEL
 		if a == "--asc": _asc_on = true
+		if a == "--a5_off": AscBehaviours.off = true          # Ato V: passivos de comportamento 46-60 desligados (A/B)
+		if a.begins_with("--a5_class="): AscBehaviours.only_class = a.get_slice("=", 1)
+		if a.begins_with("--a5_skip="):
+			for x in a.get_slice("=", 1).split(","):
+				AscBehaviours.skip[x] = true          # Ato V: só esses passivos desligados (achar quem pesa)
 		if a == "--ult": _ult = true
 		if a == "--ult_off": _ult_off = true
 		if a.begins_with("--ult_who="): _ult_who = Array(a.get_slice("=", 1).split(",")).map(func(x): return int(x))

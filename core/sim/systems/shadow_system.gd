@@ -95,6 +95,7 @@ static func cast(sim: WorldSim, e: SimEntity, s: SkillDef) -> void:
 
 ## Refino Lâminas (40): saiu da furtividade golpeando = o clone sai junto por SHADOW_STEALTH_TIME s (sem gastar a recarga).
 static func on_ambush(sim: WorldSim, e: SimEntity) -> void:
+	PieceEffects.on_event(sim, e, "ambush")          # Ato V: evento "ambush" (N6; Dança ao Sair)
 	if e.is_character() and not e.asc_tree.is_empty() and ProgressionSystem.asc_flag(e, FLAG_STEALTH):
 		summon_clone(sim, e, Balance.SHADOW_STEALTH_TIME)
 

@@ -4460,7 +4460,7 @@ func _check_builds(gd) -> void:
 			check(usable >= 6, "%s/%s: 6+ skills usáveis com as armas da build (%d)" % [cid, b["id"], usable])
 		for sid in c.skill_ids:
 			var s: SkillDef = gd.skills[sid]
-			check(s.unlock_level >= 1 and (s.unlock_level <= Balance.MAX_LEVEL or (s.ascension and s.unlock_level >= Balance.ASC_LEVEL and s.unlock_level <= Balance.ASC_MAX_LEVEL)), "%s: nível válido" % sid)     # ascensão: 35-45
+			check(s.unlock_level >= 1 and (s.unlock_level <= Balance.MAX_LEVEL or (s.ascension and s.unlock_level >= Balance.ASC_LEVEL and s.unlock_level <= Balance.ASC_ACT2_MAX_LEVEL)), "%s: nível válido" % sid)     # ascensão: 35-45
 			check(s.build in build_ids, "%s: build '%s' existe" % [sid, s.build])
 			for r in s.requires:
 				check(_token_ok(r), "%s: exigência '%s' válida" % [sid, r])
@@ -5960,6 +5960,10 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_elemental_evolution(gd, sim, save_ref)
 	_check_ascension_web(gd, sim, save_ref)
 	_check_asc_web_fill(gd, sim)
+	_check_asc60_points(gd, sim)
+	_check_asc60_nodes(gd, sim)
+	_check_asc60_behaviours(gd, sim)
+	_check_asc60_bots(gd, sim)
 	_check_twin_fury(gd, sim)
 	_check_asc_power_35(gd, sim)
 	_check_asc_refines(gd, sim)
@@ -7886,13 +7890,13 @@ func _check_elementalist_builds(gd, sim) -> void:
 ## Gêmeos 45 (decisão do autor 2026-11-13): nó Fúria Gêmea no ramo da build e o Ciclone de Titã na barra do bot.
 ## F5 aos 35 (usuário 2026-11-13): ASC_POWER_35_MULT vale inteiro no 35, vira 1,0 no 45 em linha reta; todo peso de ascensão passa por Balance.asc_power.
 func _check_asc_power_35(gd, sim) -> void:
-	var span := Balance.ASC_MAX_LEVEL - Balance.ASC_LEVEL
+	var span := Balance.ASC_ACT2_MAX_LEVEL - Balance.ASC_LEVEL
 	for b in Balance.ASC_POWER_35_MULT:
 		var m35 := float(Balance.ASC_POWER_35_MULT[b])
 		check(m35 > 0.0 and is_equal_approx(Balance.asc_level_mult(b, Balance.ASC_LEVEL), m35), "F5 35: %s vale x%.2f no 35" % [b, m35])
-		check(is_equal_approx(Balance.asc_level_mult(b, Balance.ASC_MAX_LEVEL), 1.0) and is_equal_approx(Balance.asc_level_mult(b, Balance.ASC_MAX_LEVEL + 5), 1.0), "F5 35: %s = x1,0 no 45 (o peso do 45 não muda)" % b)
+		check(is_equal_approx(Balance.asc_level_mult(b, Balance.ASC_ACT2_MAX_LEVEL), 1.0) and is_equal_approx(Balance.asc_level_mult(b, Balance.ASC_ACT2_MAX_LEVEL + 5), 1.0), "F5 35: %s = x1,0 no 45 (o peso do 45 não muda)" % b)
 		var mono := true
-		for lv in range(Balance.ASC_LEVEL, Balance.ASC_MAX_LEVEL):
+		for lv in range(Balance.ASC_LEVEL, Balance.ASC_ACT2_MAX_LEVEL):
 			var a := Balance.asc_level_mult(b, lv)
 			var c := Balance.asc_level_mult(b, lv + 1)
 			mono = mono and (c >= a - 0.0001 if m35 <= 1.0 else c <= a + 0.0001)
@@ -7901,7 +7905,7 @@ func _check_asc_power_35(gd, sim) -> void:
 		check(is_equal_approx(Balance.asc_power(b, Balance.ASC_LEVEL), float(Balance.ASC_BUILD_POWER.get(b, 1.0)) * m35), "F5 35: asc_power(%s) = peso do 45 x fator" % b)
 	check(is_equal_approx(Balance.asc_level_mult("build_sem_entrada", Balance.ASC_LEVEL), 1.0), "F5 35: build sem entrada = x1,0")
 	# os caminhos de cada ascensão usam o fator do nível do dono
-	for lv in [Balance.ASC_LEVEL, 40, Balance.ASC_MAX_LEVEL]:
+	for lv in [Balance.ASC_LEVEL, 40, Balance.ASC_ACT2_MAX_LEVEL]:
 		check(is_equal_approx(RangerAscension.asc_power("lanceiro", lv), Balance.asc_power("lanceiro", lv)) and is_equal_approx(DruidAscension.asc_power("xama", lv), Balance.asc_power("xama", lv)), "F5 35: Ranger/Druida pelo Balance.asc_power (nv %d)" % lv)
 		var a: SimEntity = sim.spawn_bot(gd.classes["assassin"], "F5_sombra", "city_aldara", Vector3(60, 0, -64), lv)
 		a.brain = null
@@ -7938,7 +7942,7 @@ func _check_twin_fury(gd, sim) -> void:
 			and is_equal_approx(float((n45.get("stats", {}) as Dictionary).get(row[3], 0.0)), row[4]), "F5 45: %s (45, %s %+.0f, com portão) no ramo %s" % [row[1], row[3], row[4], row[2]])
 	var order: Array = AscensionCatalog.bot_order(gd.classes["berserker"], "carniceiro", gd.skills)
 	check(order.has("ber_titan_cyclone") and not AscensionCatalog.BOT_NO_SLOT.has("ber_titan_cyclone") and order.find("ber_titan_cyclone") < Balance.ASC_SLOTS, "Gêmeos: Ciclone de Titã na ordem de ascensão do bot (barra 7-0)")
-	var e: SimEntity = sim.spawn_character(SimEntity.Kind.BOT, gd.classes["berserker"], "Web_twin", "city_aldara", Vector3(60, 0, -60), Balance.ASC_MAX_LEVEL)
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.BOT, gd.classes["berserker"], "Web_twin", "city_aldara", Vector3(60, 0, -60), Balance.ASC_ACT2_MAX_LEVEL)
 	e.build_id = "carniceiro"
 	e.quests_completed.append("hx_asc_berserker")
 	sim._gear_bot(e)
@@ -7950,15 +7954,15 @@ func _check_twin_fury(gd, sim) -> void:
 	sim.despawn(e)
 
 func _check_asc_web_fill(gd, sim) -> void:
-	var budget: int = Balance.ASC_POINTS_PER_LEVEL * (Balance.ASC_MAX_LEVEL - Balance.ASC_LEVEL + 1) + Balance.ASC_QUEST_POINTS
+	var budget: int = Balance.ASC_POINTS_PER_LEVEL * (Balance.ASC_ACT2_MAX_LEVEL - Balance.ASC_LEVEL + 1) + Balance.ASC_QUEST_POINTS
 	for cid in ["paladin", "elementalist"]:
 		var nodes: Dictionary = gd.asc_trees[cid]["nodes"]
 		for b in gd.classes[cid].builds:
 			var cost := 0
 			for nid in nodes:
 				var n: Dictionary = nodes[nid]
-				if n["kind"] == "start" or not (n["branch"] in ["", b["id"]]):
-					continue
+				if n["kind"] == "start" or n.has("a5") or not (n["branch"] in ["", b["id"]]):
+					continue                     # Ato V fora: a conta é a do conteúdo do Ato II
 				cost += int(n["cost"]) * (Balance.MASTERY_MAX if n["kind"] == "mastery" else 1)
 			check(cost >= budget and cost <= budget + 6, "teia de ascensão %s/%s: %d pontos de conteúdo para %d ganhos aos 45" % [cid, b["id"], cost, budget])
 	var moved := {"paladin": ["Lança Pesada"], "ranger": ["Torreta Firme", "Torreta Veterana"], "elementalist": ["Salamandra", "Golem de Gelo", "Silfo"]}
@@ -7986,7 +7990,7 @@ func _check_asc_web_fill(gd, sim) -> void:
 			["berserker", "punhos", [Balance.FURY_LIT_FLAG, Balance.GLORY_KEEP_FLAG]], ["ranger", "lanceiro", [Balance.DOUBLE_JUMP_FLAG, Balance.SHOUT_COMBO_FLAG]],
 			["ranger", "atirador", Balance.TURRET_REFINE_FLAGS], ["elementalist", "fogo", [Balance.ELEM_FORM_REFINE_FLAG + "fire"]],
 			["elementalist", "gelo", [Balance.ELEM_FORM_REFINE_FLAG + "frost", Balance.FROST_LORD_FLAG]], ["elementalist", "raio", [Balance.ELEM_FORM_REFINE_FLAG + "storm"]]]:
-		var e: SimEntity = mk.call(row[0], row[1], Balance.ASC_MAX_LEVEL)
+		var e: SimEntity = mk.call(row[0], row[1], Balance.ASC_ACT2_MAX_LEVEL)
 		for flag in row[2]:
 			check(ProgressionSystem.asc_flag(e, flag), "bot %s no 45 compra o portão %s" % [row[1], flag])
 		if row[0] in ["paladin", "elementalist"]:
@@ -7994,7 +7998,7 @@ func _check_asc_web_fill(gd, sim) -> void:
 		sim.despawn(e)
 	# Lança Pesada: Carga Montada 30% mais longe (alcance e avanço); sem o portão, igual ao catálogo
 	var charge: SkillDef = gd.skills[Balance.MOUNT_CHARGE_SKILL]
-	var cru: SimEntity = mk.call("paladin", "cruzado", Balance.ASC_MAX_LEVEL)
+	var cru: SimEntity = mk.call("paladin", "cruzado", Balance.ASC_ACT2_MAX_LEVEL)
 	var far: SkillDef = sim.resolve_skill(cru, charge)
 	check(is_equal_approx(far.range, charge.range * Balance.MOUNT_LANCE_MULT) and is_equal_approx(float(far.talent_effects["dash"]), float(charge.effects["dash"]) * Balance.MOUNT_LANCE_MULT),
 		"Lança Pesada: Carga Montada vai %.1f m (era %.1f)" % [far.range, charge.range])
@@ -8002,7 +8006,7 @@ func _check_asc_web_fill(gd, sim) -> void:
 	check(not ProgressionSystem.asc_flag(cru35, Balance.MOUNT_LANCE_FLAG) and is_equal_approx(sim.resolve_skill(cru35, charge).range, charge.range), "sem Lança Pesada (nível 35): Carga Montada do catálogo")
 	# Torreta Firme + Veterana: +4 s cada e -20% de recarga cada
 	var tur: SkillDef = gd.skills["ran_turret"]
-	var gun: SimEntity = mk.call("ranger", "atirador", Balance.ASC_MAX_LEVEL)
+	var gun: SimEntity = mk.call("ranger", "atirador", Balance.ASC_ACT2_MAX_LEVEL)
 	check(RangerAscension.turret_refines(gun) == 2 and is_equal_approx(sim.resolve_skill(gun, tur).cooldown, tur.cooldown * (1.0 - 2.0 * Balance.TURRET_REFINE_CD_PCT / 100.0)),
 		"Torreta Firme + Veterana: recarga %.1f s (era %.1f)" % [sim.resolve_skill(gun, tur).cooldown, tur.cooldown])
 	var t0: float = sim.time
@@ -8011,7 +8015,7 @@ func _check_asc_web_fill(gd, sim) -> void:
 	var gun35: SimEntity = mk.call("ranger", "atirador", Balance.ASC_LEVEL)
 	check(RangerAscension.turret_refines(gun35) == 0 and is_equal_approx(sim.resolve_skill(gun35, tur).cooldown, tur.cooldown), "sem refino (nível 35): torreta do catálogo")
 	# Salamandra: o elemental de fogo com o portão bate e aguenta mais que o do mesmo mago sem ele; outra forma não muda
-	var mage: SimEntity = mk.call("elementalist", "fogo", Balance.ASC_MAX_LEVEL)
+	var mage: SimEntity = mk.call("elementalist", "fogo", Balance.ASC_ACT2_MAX_LEVEL)
 	check(ElementalSystem.form_refined(mage, "fire"), "Salamandra: bot de fogo no 45 tem a forma de fogo refinada")
 	var stats_of := func(form: String) -> Array:
 		var el: SimEntity = ElementalSystem.summon(sim, mage, form)
@@ -8244,7 +8248,7 @@ func _check_asc_refines(gd, sim) -> void:
 
 ## Bot de teste no 45 (teia de ascensão gasta pelo bot_spend_asc), parado.
 func _refine_bot(gd, sim, cid: String, bid: String, at: Vector3) -> SimEntity:
-	var e: SimEntity = sim.spawn_character(SimEntity.Kind.BOT, gd.classes[cid], "Ref_" + bid, "city_aldara", at, Balance.ASC_MAX_LEVEL)
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.BOT, gd.classes[cid], "Ref_" + bid, "city_aldara", at, Balance.ASC_ACT2_MAX_LEVEL)
 	e.build_id = bid
 	e.quests_completed.append("hx_asc_" + cid)
 	sim._gear_bot(e)
@@ -8321,8 +8325,8 @@ func _check_ascension_web(gd, sim, save) -> void:
 	e.ensure_slots()
 	check(e.skills.size() == Balance.SKILL_SLOTS + Balance.ASC_SLOTS and Balance.ASC_SLOTS == 4, "ascendido: barra de 10 (1-6 e 7 8 9 0)")
 	check(ProgressionSystem.asc_points_total(e) == Balance.ASC_POINTS_PER_LEVEL + Balance.ASC_QUEST_POINTS, "no 35: %d pontos por nível + %d da missão" % [Balance.ASC_POINTS_PER_LEVEL, Balance.ASC_QUEST_POINTS])
-	e.level = Balance.ASC_MAX_LEVEL + 5
-	check(ProgressionSystem.asc_points_total(e) == Balance.ASC_POINTS_PER_LEVEL * (Balance.ASC_MAX_LEVEL - Balance.ASC_LEVEL + 1) + Balance.ASC_QUEST_POINTS, "pontos de ascensão param no %d" % Balance.ASC_MAX_LEVEL)
+	e.level = Balance.ASC_ACT2_MAX_LEVEL + 5
+	check(ProgressionSystem.asc_points_total(e) == Balance.ASC_POINTS_PER_LEVEL * (Balance.ASC_ACT2_MAX_LEVEL - Balance.ASC_LEVEL + 1) + Balance.ASC_QUEST_POINTS + 5 * Balance.ASC_POINTS_PER_LEVEL_LATE, "pontos de ascensão: 3 por nível até o %d, 2 depois" % Balance.ASC_ACT2_MAX_LEVEL)
 	e.level = Balance.ASC_LEVEL
 	var tr: Dictionary = gd.asc_trees["berserker"]
 	var path: Array = ProgressionSystem._asc_path_to(e, tr, "berserker_a_s_ber_gladiator")
@@ -8412,12 +8416,12 @@ func _check_ascension_web(gd, sim, save) -> void:
 			var asc_on_bar: Array = bot.skills.slice(Balance.SKILL_SLOTS).filter(func(x): return x != null)
 			check(not asc_on_bar.is_empty() and asc_on_bar.all(func(x): return x.ascension and not (x.id in AscensionCatalog.BOT_NO_SLOT))
 				and bot.skills.slice(0, Balance.SKILL_SLOTS).all(func(x): return x == null or not x.ascension), "bot %s/%s: 7-0 só com ascensão, 1-6 com a build" % [cid, b["id"]])
-			bot.level = Balance.ASC_MAX_LEVEL
+			bot.level = Balance.ASC_ACT2_MAX_LEVEL
 			ProgressionSystem.bot_spend_asc(sim, bot)
 			var an: Dictionary = gd.asc_trees[cid]["nodes"]         # compráveis da build dele (skill de outra build não conta)
 			var buyable: Array = an.keys().filter(func(nid): return sim.tree_block_reason(bot, nid) == "" and (str(an[nid]["ref"]) == "" or gd.skills[an[nid]["ref"]].build in ["", b["id"]]))
 			check(ProgressionSystem.asc_points_spent(bot) <= ProgressionSystem.asc_points_total(bot) and (ProgressionSystem.asc_points(bot) == 0 or buyable.is_empty()),
-				"bot %s/%s no %d: gasta a teia de ascensão sem passar (sobra %d, compráveis %s)" % [cid, b["id"], Balance.ASC_MAX_LEVEL, ProgressionSystem.asc_points(bot), buyable])
+				"bot %s/%s no %d: gasta a teia de ascensão sem passar (sobra %d, compráveis %s)" % [cid, b["id"], Balance.ASC_ACT2_MAX_LEVEL, ProgressionSystem.asc_points(bot), buyable])
 			sim.despawn(bot)
 		var plain: SimEntity = sim.spawn_bot(c2, "Comum", "city_aldara", at + Vector3(8, 0, 4), 30)
 		plain.level = Balance.ASC_LEVEL
@@ -13155,7 +13159,7 @@ func _check_act2_xp_curve(gd) -> void:
 ## Ato III parte 1 (design/gdd/ato3-excesso-45-50.md §6.1, §6.5, §8; AC3-02): teto 50, F1 até o 49, faixa 45-50, +1 ponto no 50,
 ## ascensão parada no 45 (D5); save de quem estava no 45 (XP 0) volta a ganhar XP e sobe para o 46.
 func _check_level_cap_50(gd, sim) -> void:
-	check(Balance.MAX_LEVEL >= 50 and Balance.ASC_MAX_LEVEL == 45, "teto 50+ (Ato IV: 55) e ascensão parada no 45 (D5) (%d, %d)" % [Balance.MAX_LEVEL, Balance.ASC_MAX_LEVEL])
+	check(Balance.MAX_LEVEL >= 50 and Balance.ASC_ACT2_MAX_LEVEL == 45, "teto 50+ (Ato IV: 55) e ascensão parada no 45 (D5) (%d, %d)" % [Balance.MAX_LEVEL, Balance.ASC_ACT2_MAX_LEVEL])
 	var f1 := {45: 77900, 46: 80460, 47: 83050, 48: 85670, 49: 88340}
 	for l in f1:
 		check(absi(Balance.xp_base_for_level(l) - int(f1[l])) <= 10, "F1 estendida (base): %d -> %d ≈ %d (%d)" % [l, l + 1, f1[l], Balance.xp_base_for_level(l)])
@@ -13175,7 +13179,9 @@ func _check_level_cap_50(gd, sim) -> void:
 	asc.quests_completed.append("hx_asc_paladin")
 	var a45 := ProgressionSystem.asc_points_total(asc)
 	asc.level = 50
-	check(ProgressionSystem.asc_points_total(asc) == a45, "ascensão: nenhum ponto novo do 46 ao 50 (%d)" % ProgressionSystem.asc_points_total(asc))
+	check(ProgressionSystem.asc_points_total(asc) == a45 + 5 * Balance.ASC_POINTS_PER_LEVEL_LATE, "ascensão (Ato V, opção A): +%d por nível do 46 ao 50 (%d)" % [Balance.ASC_POINTS_PER_LEVEL_LATE, ProgressionSystem.asc_points_total(asc)])
+	asc.level = 60
+	check(ProgressionSystem.asc_points_total(asc) == 66, "ascensão: 66 pontos no 60 (%d)" % ProgressionSystem.asc_points_total(asc))
 	# save antigo no teto do Ato II: nível 45 com XP 0 continua subindo
 	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Teto45", "city_aldara", Vector3(3, 0, 8))
 	e.level = 45
@@ -13266,7 +13272,7 @@ func _check_web_rim(gd, sim) -> void:
 		var bad: Array = []
 		for nid in nodes:
 			var n: Dictionary = nodes[nid]
-			if n["kind"] == "pick" or int(n["level"]) <= Balance.ASC_MAX_LEVEL or int(n["level"]) >= Balance.WEB_DEEP_RIM_LEVEL[0]:
+			if n["kind"] == "pick" or int(n["level"]) <= Balance.ASC_ACT2_MAX_LEVEL or int(n["level"]) >= Balance.WEB_DEEP_RIM_LEVEL[0]:
 				continue
 			if int(n["level"]) < Balance.WEB_RIM_LEVEL[0] or int(n["level"]) > Balance.WEB_RIM_LEVEL[1] or not str(n["desc"]).contains("Orla") and not n.has("keystone"):
 				bad.append(nid)
@@ -13288,7 +13294,7 @@ func _check_web_rim(gd, sim) -> void:
 			e.brain = null
 			e.build_id = b["id"]
 			sim._skill_bot(e)
-			var mine: Array = e.tree.keys().filter(func(x): return nodes2.has(x) and nodes2[x]["kind"] != "pick" and int(nodes2[x]["level"]) > Balance.ASC_MAX_LEVEL and int(nodes2[x]["level"]) < Balance.WEB_DEEP_RIM_LEVEL[0])
+			var mine: Array = e.tree.keys().filter(func(x): return nodes2.has(x) and nodes2[x]["kind"] != "pick" and int(nodes2[x]["level"]) > Balance.ASC_ACT2_MAX_LEVEL and int(nodes2[x]["level"]) < Balance.WEB_DEEP_RIM_LEVEL[0])
 			if lv == 45:
 				check(mine.is_empty(), "bot berserker/%s no 45: nada da Orla" % b["id"])
 			else:
@@ -13415,7 +13421,7 @@ func _check_act4_rewards(gd, sim) -> void:
 ## 51-54), tier comum 54 (cai de monstro 52+ pela folga de sempre), lendário 55 (tier 10, 11 moedas, 4 peças 50%) na malha do 50
 ## e cor "quitina e âmbar", híbridos 55 sem Ápice, acessórios 55 pelo passo constante, cartas T6, materiais do tier 54.
 func _check_act4_progression(gd, sim) -> void:
-	check(Balance.MAX_LEVEL >= 55 and Balance.ASC_MAX_LEVEL == 45, "Ato IV: teto 55+ (Ato V: 60), ascensão parada no 45 (%d, %d)" % [Balance.MAX_LEVEL, Balance.ASC_MAX_LEVEL])
+	check(Balance.MAX_LEVEL >= 55 and Balance.ASC_ACT2_MAX_LEVEL == 45, "Ato IV: teto 55+ (Ato V: 60), ascensão parada no 45 (%d, %d)" % [Balance.MAX_LEVEL, Balance.ASC_ACT2_MAX_LEVEL])
 	var f1 := {50: 182080, 51: 187540, 52: 193100, 53: 198720, 54: 204400}
 	for l in f1:
 		check(absi(Balance.xp_for_level(l) - int(f1[l])) <= 20, "F1 Ato IV: XP exigida %d -> %d ≈ %d (%d)" % [l, l + 1, f1[l], Balance.xp_for_level(l)])
@@ -13578,7 +13584,7 @@ func _check_act4_progression(gd, sim) -> void:
 ## 56-59), tier comum 58, lendário e acessórios 60 (12 moedas; visual do 55 até a malha própria), cartas T8 (código) acima do 55,
 ## começo rápido 55. `--only=act5_progression`
 func _check_act5_progression(gd, sim) -> void:
-	check(Balance.MAX_LEVEL == 60 and Balance.ASC_MAX_LEVEL == 45, "Ato V: teto 60, ascensão ainda parada no 45 até a proposta ser aprovada (%d, %d)" % [Balance.MAX_LEVEL, Balance.ASC_MAX_LEVEL])
+	check(Balance.MAX_LEVEL == 60 and Balance.ASC_MAX_LEVEL == 60 and Balance.ASC_ACT2_MAX_LEVEL == 45, "Ato V: teto 60, ascensão até o 60 (opção A; Ato II até o 45) (%d, %d)" % [Balance.MAX_LEVEL, Balance.ASC_MAX_LEVEL])
 	var f1 := {55: 210180, 56: 216020, 57: 221940, 58: 227920, 59: 233980}
 	for l in f1:
 		check(absi(Balance.xp_for_level(l) - int(f1[l])) <= 20, "F1 Ato V: XP exigida %d -> %d ≈ %d (%d)" % [l, l + 1, f1[l], Balance.xp_for_level(l)])
@@ -13740,7 +13746,11 @@ func _check_act5_progression(gd, sim) -> void:
 	var md: MapDef = gd.maps[p.map_id]
 	check(p.level == 55 and p.map_id == want_map and w.is_walkable(p.position, md, 0.45), "começo 55: nível 55 em %s, em chão livre (%s)" % [want_map, p.map_id])
 	check(p.quests_completed.has("hx4_epilogue") and p.quests_completed.has("hx3_epilogue") and ProgressionSystem.has_ascension(p), "começo 55: Ato IV concluído e ascensão feita")
-	check(p.build_id != "" and p.mastery_points == 0 and ProgressionSystem.asc_points(p) == 0, "começo 55: teia e teia de ascensão gastas (%d, %d)" % [p.mastery_points, ProgressionSystem.asc_points(p)])
+	var asc_tr: Dictionary = gd.asc_trees.get(p.class_def.id, {})
+	var a5_bought: Array = p.asc_tree.keys().filter(func(x): return asc_tr["nodes"].get(x, {}).has("a5"))
+	var buyable: Array = asc_tr["nodes"].keys().filter(func(x): return not p.asc_tree.has(x) and ProgressionSystem._asc_block_reason(p, x) == "")
+	check(p.build_id != "" and p.mastery_points == 0 and (ProgressionSystem.asc_points(p) == 0 or buyable.is_empty()) and a5_bought.size() >= 2,
+		"começo 55: teia e teia de ascensão gastas, com os passivos do Ato V (%d, sobra %d sem nada que caiba, %d do Ato V)" % [p.mastery_points, ProgressionSystem.asc_points(p), a5_bought.size()])
 	var pw: ItemDef = p.equipment.get(ItemDef.Slot.WEAPON)
 	check(pw != null and pw.level_req == 54, "começo 55: equipamento do tier 54 (%s)" % [pw.id if pw else "-"])
 	check(p.gold - g0 == 40000 and p.has_item("legend_coin", Balance.START_PRESET_COINS), "começo 55: 40 000 de ouro e moedas para o conjunto 55 (%d)" % (p.gold - g0))
@@ -14977,7 +14987,7 @@ func _check_act2_gear_40(gd, sim) -> void:
 ## Teto 45 (Monte Kharzun, design/gdd/kharzun-fase3-plan.md WP1/KAC-03/KAC-13): faixa de XP 40-45, lendários e híbridos
 ## do 45 na Relicária (9 moedas, i_ef 6,5), linha de talento 45, pontos de teia e de ascensão no 45, bots no 45.
 func _check_kharzun_cap(gd, sim) -> void:
-	check(Balance.MAX_LEVEL >= 45 and Balance.ASC_MAX_LEVEL == 45, "teto do Ato II: nível 45 (agora %d, Ato III), ascensão até o 45" % Balance.MAX_LEVEL)
+	check(Balance.MAX_LEVEL >= 45 and Balance.ASC_ACT2_MAX_LEVEL == 45, "teto do Ato II: nível 45 (agora %d, Ato III), ascensão até o 45" % Balance.MAX_LEVEL)
 	check(Balance.XP_BANDS.has([40, 45]) and is_equal_approx(Balance.quest_share(40), 0.5), "faixa 40-45 com 50%% de XP de missão (F1)")
 	check(absf(Balance.xp_base_for_level(44) - 75390.0) <= 753.9, "F1: 44 -> 45 ≈ 75 390 ±1%% na curva base (%d)" % Balance.xp_base_for_level(44))
 	var h := 0.0
@@ -26285,7 +26295,7 @@ func _check_ancestral_forms(gd, sim) -> void:
 		var cost := 0
 		for nid in tr["nodes"]:
 			var nd: Dictionary = tr["nodes"][nid]
-			if nd["branch"] == bid:
+			if nd["branch"] == bid and not nd.has("a5"):          # Ato V (46-60) fora: conta do Ato II
 				cost += int(nd["cost"]) * (Balance.MASTERY_MAX if nd["kind"] == "mastery" else 1)
 		check(cost == 36, "%s: ramo da teia de ascensão custa 36 pontos aos 45 (%d)" % [bid, cost])
 		for flag in Balance.ANC_REFINE_FLAGS[f]:
@@ -26373,7 +26383,7 @@ func _check_ancestral_forms(gd, sim) -> void:
 	var p0: float = sim.resolve_skill(x, bolt).power
 	var root0: float = float(sim.resolve_skill(x, gd.skills["dru_cyclone"]).effects["root"]["duration"])
 	check(DruidAscension.refines(x) == 0 and is_equal_approx(p0, bolt.power), "nível 35: sem refino")
-	x.level = Balance.ASC_MAX_LEVEL
+	x.level = Balance.ASC_ACT2_MAX_LEVEL
 	ProgressionSystem.bot_spend_asc(sim, x)
 	x.form = "bird"
 	check(ProgressionSystem.asc_points_total(x) == 36 and ProgressionSystem.asc_points(x) == 0, "aos 45 o bot gasta os 36 pontos no ramo dele (sobra %d)" % ProgressionSystem.asc_points(x))
@@ -27237,7 +27247,7 @@ func _check_lord_of_dead(gd, sim) -> void:
 	var asc_ids := ["nec_asc_pact", "nec_asc_miasma", "nec_asc_grave_mark", "nec_asc_lich_form"]
 	for sid in asc_ids:
 		var s: SkillDef = gd.skills.get(sid)
-		var lv: int = Balance.ASC_MAX_LEVEL if sid == "nec_asc_lich_form" else Balance.ASC_LEVEL
+		var lv: int = Balance.ASC_ACT2_MAX_LEVEL if sid == "nec_asc_lich_form" else Balance.ASC_LEVEL
 		check(s != null and s.ascension and s.class_id == "necromancer" and s.unlock_level == lv and s.build == "", "ascensão: %s existe, é de ascensão (nível %d) e vale para as 3 builds" % [sid, lv])
 		if s:
 			check(not gd.trees["necromancer"]["nodes"].has("necromancer_s_" + sid) and gd.asc_trees["necromancer"]["nodes"].has("necromancer_a_s_" + sid), "%s fica fora da teia comum e dentro da teia de ascensão" % sid)
@@ -27254,8 +27264,9 @@ func _check_lord_of_dead(gd, sim) -> void:
 		check(not nd.is_empty() and nd["name"] == pair[1] and int(nd["level"]) == 40 and nd["branch"] == pair[2] and str(nd.get("flag", "")) != "", "refino %s é nó da teia de ascensão (nível 40, ramo %s)" % [pair[1], pair[2]])
 	var total := 0
 	for nid in web:
-		total += int(web[nid]["cost"]) * (Balance.MASTERY_MAX if web[nid]["kind"] == "mastery" else 1)
-	var budget: int = Balance.ASC_POINTS_PER_LEVEL * (Balance.ASC_MAX_LEVEL - Balance.ASC_LEVEL + 1) + Balance.ASC_QUEST_POINTS
+		if not web[nid].has("a5"):          # Ato V (46-60) fora: conta do Ato II
+			total += int(web[nid]["cost"]) * (Balance.MASTERY_MAX if web[nid]["kind"] == "mastery" else 1)
+	var budget: int = Balance.ASC_POINTS_PER_LEVEL * (Balance.ASC_ACT2_MAX_LEVEL - Balance.ASC_LEVEL + 1) + Balance.ASC_QUEST_POINTS
 	check(total >= budget and total <= budget + 8, "teia de ascensão do Necromante: %d pontos de conteúdo para %d aos 45" % [total, budget])
 
 	# ---- trava (AC-24) e o que vem de graça (AC-30b): duram x1,5 e +1 por tipo ----
@@ -27446,7 +27457,7 @@ func _check_lord_of_dead(gd, sim) -> void:
 	var lich_node := "necromancer_a_s_nec_asc_lich_form"
 	check(sim.tree_block_reason(n, lich_node) != "", "Forma de Lich travada no 35 (%s)" % sim.tree_block_reason(n, lich_node))
 	sim.despawn(n)
-	var l: SimEntity = _necro_asc_bot(gd, sim, "invocador", at, true, Balance.ASC_MAX_LEVEL)
+	var l: SimEntity = _necro_asc_bot(gd, sim, "invocador", at, true, Balance.ASC_ACT2_MAX_LEVEL)
 	check(l.knows("nec_asc_lich_form") and l.slot_of("nec_asc_lich_form") >= Balance.SKILL_SLOTS, "bot nível 45 compra a Forma de Lich (vaga 7-0)")
 	l.learned["nec_bone_hound"] = true
 	for o in NecroAscension.minions_of(sim, l):
@@ -27626,7 +27637,7 @@ func _check_assassin_ascension(gd, sim) -> void:
 	var total := 0
 	for nid in web:
 		total += int(web[nid]["cost"]) * (5 if web[nid]["kind"] == "mastery" else 1)
-	var at45: int = Balance.ASC_POINTS_PER_LEVEL * (Balance.ASC_MAX_LEVEL - Balance.ASC_LEVEL + 1) + Balance.ASC_QUEST_POINTS
+	var at45: int = Balance.ASC_POINTS_PER_LEVEL * (Balance.ASC_ACT2_MAX_LEVEL - Balance.ASC_LEVEL + 1) + Balance.ASC_QUEST_POINTS
 	check(total >= at45, "teia de ascensão do Assassino tem onde gastar os %d pontos do 45 (custo total %d)" % [at45, total])
 	check((gd.asc_trees["assassin"]["panes"] as Array).size() == 4, "teia do Assassino: Geral + 3 builds")
 	# trava (AC-24)
@@ -27977,12 +27988,12 @@ func _check_choir(gd, sim) -> void:
 		var found: Array = web["nodes"].values().filter(func(n): return str(n.get("flag", "")) == f)
 		check(found.size() == 1 and found[0]["branch"] == flags[f][0] and int(found[0]["level"]) == flags[f][1], "teia do Coro: portão %s no ramo %s, nível %d" % [f, flags[f][0], flags[f][1]])
 	check((ClassTalentsCatalog.ASC_REFINES_PENDING["bishop"] as Array).is_empty(), "refinos do Bispo saíram do pendente (viraram nós)")
-	var total_pts: int = Balance.ASC_POINTS_PER_LEVEL * (Balance.ASC_MAX_LEVEL - Balance.ASC_LEVEL + 1) + Balance.ASC_QUEST_POINTS
+	var total_pts: int = Balance.ASC_POINTS_PER_LEVEL * (Balance.ASC_ACT2_MAX_LEVEL - Balance.ASC_LEVEL + 1) + Balance.ASC_QUEST_POINTS
 	for bid in ["sacerdote", "inquisidor", "batalha"]:
 		var cost := 0
 		for nid in web["nodes"]:
 			var n: Dictionary = web["nodes"][nid]
-			if n["kind"] == "start" or not (n["branch"] in ["", bid]):
+			if n["kind"] == "start" or n.has("a5") or not (n["branch"] in ["", bid]):          # Ato V (46-60) fora
 				continue
 			cost += int(n["cost"]) * (Balance.MASTERY_MAX if n["kind"] == "mastery" else 1)
 		check(cost >= total_pts and cost <= total_pts + 6, "teia do Coro (%s): %d pontos de conteúdo para %d ganhos aos 45" % [bid, cost, total_pts])
@@ -28372,9 +28383,9 @@ func _check_falconer(gd, sim) -> void:
 	check(not flock.is_empty() and int(flock["level"]) == 45 and flock.get("flag", "") == Balance.FALCON_FLAG_FLOCK and flock["name"] == "Revoada", "Revoada: portão de nível 45 na teia de ascensão")
 	var total := 0
 	for nid in an:
-		if an[nid].get("branch", "") == "cacador":
+		if an[nid].get("branch", "") == "cacador" and not an[nid].has("a5"):          # Ato V (46-60) fora
 			total += int(an[nid]["cost"]) * (Balance.MASTERY_MAX if an[nid]["kind"] == "mastery" else 1)
-	var pts45: int = Balance.ASC_POINTS_PER_LEVEL * (Balance.ASC_MAX_LEVEL - Balance.ASC_LEVEL + 1) + Balance.ASC_QUEST_POINTS
+	var pts45: int = Balance.ASC_POINTS_PER_LEVEL * (Balance.ASC_ACT2_MAX_LEVEL - Balance.ASC_LEVEL + 1) + Balance.ASC_QUEST_POINTS
 	check(total == pts45, "teia do Caçador: conteúdo para os %d pontos aos 45 (%d)" % [pts45, total])
 	check(gd.asc_trees["ranger"]["panes"].any(func(p): return p["id"] == "cacador"), "aba Ascensão do Ranger tem o ramo do Caçador")
 	# teto das marcas somadas
@@ -28578,7 +28589,7 @@ func _check_falconer_bots(gd, sim) -> void:
 		"barragem no chão: o bot solta Olhos do Céu e sai do círculo")
 	m["hazards"] = had
 	# 45: compra os refinos e gasta os 36 pontos
-	hun.level = Balance.ASC_MAX_LEVEL
+	hun.level = Balance.ASC_ACT2_MAX_LEVEL
 	ProgressionSystem.bot_spend_asc(sim, hun)
 	check(ProgressionSystem.asc_flag(hun, Balance.FALCON_FLAG_ROYAL) and ProgressionSystem.asc_flag(hun, Balance.FALCON_FLAG_FLOCK), "bot Falcoeiro no 45 compra Falcão Real e Revoada")
 	check(ProgressionSystem.asc_points(hun) == 0 and hun.stats.falcon_pct > 0.0, "bot Falcoeiro no 45 gasta a teia inteira (sobra %d, garras %.0f%%)" % [ProgressionSystem.asc_points(hun), hun.stats.falcon_pct])
@@ -29173,7 +29184,7 @@ func _check_kharzun_quests(gd, sim) -> void:
 	# Prova 45: uma por classe, só a classe, 0 XP, depois da ascensão
 	for cid in gd.classes:
 		var q: QuestDef = gd.quests.get("hx_asc45_" + cid)
-		check(q != null and q.reward_xp == 0 and q.level_req == Balance.ASC_MAX_LEVEL and q.prereq_quest == "hx_asc_" + cid and q.giver_npc == "masters_herald"
+		check(q != null and q.reward_xp == 0 and q.level_req == Balance.ASC_ACT2_MAX_LEVEL and q.prereq_quest == "hx_asc_" + cid and q.giver_npc == "masters_herald"
 			and QuestsCatalog.class_of(q.id) == cid and q.reward_items.has("legend_coin"), "Prova 45 de %s: Arauto, 45, ascensão, 0 XP, moedas" % cid)
 	var bp: SimEntity = ws.spawn_player(gd.classes["bishop"], "Bispo", GameData.town_map_id())
 	bp.level = 45
@@ -42063,3 +42074,335 @@ func _check_tribute_arena(gd, sim) -> void:
 	check(not plain.is_alive(), "arena: monstro sem tribute_arena não tem piso")
 	check(Balance.CHAMPION_ECHO_HP_PCT == 0.03 and Balance.CHAMPION_ECHO_ATK_PCT == 0.25, "arena: pesos dos ecos-lacaio do Campeão no Balance (§7.7)")
 	_trib_end(gd, sim)
+
+# --- Ato V: ascensão 46-60, passivos de comportamento (Asc60Catalog, AscBehaviours) ---------------------------------
+## Bot ascendido de teste (sem cérebro) com SÓ os passivos do Ato V `buy` (nomes curtos) na teia de ascensão.
+func _a5_bot(gd, sim, cid: String, bid: String, buy: Array, at: Vector3 = Vector3(70, 0, -70), lv: int = 60) -> SimEntity:
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.BOT, gd.classes[cid], "A5_" + bid, "city_aldara", at, lv)
+	e.build_id = bid
+	e.quests_completed.append("hx_asc_" + cid)
+	sim._gear_bot(e)
+	sim._skill_bot(e)
+	e.brain = null
+	e.asc_tree = {}
+	for nm in buy:
+		e.asc_tree["%s_a_x_%s_a5_%s" % [cid, cid, nm]] = true
+	ProgressionSystem.recompute_tree_bonus(sim, e)
+	e.heal_full()
+	return e
+
+func _a5_mob(gd, sim, at: Vector3, hp: float = 1.0e6) -> SimEntity:
+	var g: SimEntity = sim.spawn_monster(gd.monsters["golem"], "city_aldara", at)
+	g.brain = null
+	g.stats.max_hp = maxf(g.stats.max_hp, hp)
+	g.hp = hp
+	return g
+
+func _a5_clear(sim, list: Array) -> void:
+	for x in list:
+		if x != null and sim.entities.has(x.id):
+			for o in sim.maps[x.map_id]["entities"].duplicate():
+				if o.owner_id == x.id:
+					sim.despawn(o)
+			sim.despawn(x)
+
+## Pontos do Ato V (opção A): 6 / 21 / 36 até o 45 como antes, +2 por nível depois, 66 no 60.
+func _check_asc60_points(gd, sim) -> void:
+	for row in [[35, 6], [40, 21], [45, 36], [46, 38], [50, 46], [55, 56], [60, 66], [61, 66]]:
+		check(ProgressionSystem.asc_points_at(row[0]) == row[1], "Ato V: %d pontos de ascensão no %d (deu %d)" % [row[1], row[0], ProgressionSystem.asc_points_at(row[0])])
+	var e: SimEntity = _a5_bot(gd, sim, "paladin", "guardiao", [], Vector3(70, 0, -70), 60)
+	check(ProgressionSystem.asc_points_total(e) == 66, "Ato V: personagem 60 ascendido tem 66 pontos (%d)" % ProgressionSystem.asc_points_total(e))
+	_a5_clear(sim, [e])
+
+## Todo passivo do Ato V existe na teia com nível/custo da regra, tem um gancho de comportamento (nada só de atributo),
+## cita skills que existem e toda flag é lida por algum sistema.
+func _check_asc60_nodes(gd, sim) -> void:
+	var src := ""
+	for dir in ["res://core/sim/systems/", "res://core/sim/"]:
+		for f in DirAccess.get_files_at(dir):
+			if f.ends_with(".gd") and f != "asc60_catalog.gd":
+				src += FileAccess.get_file_as_string(dir + f)
+	var total := 0
+	for cid in gd.classes:
+		var list: Array = Asc60Catalog.of(cid)
+		if list.is_empty():
+			continue
+		var cls: ClassDef = gd.classes[cid]
+		check(list.size() == 3 + 3 * cls.builds.size(), "Ato V %s: 3 gerais + 3 por build (%d)" % [cid, list.size()])
+		var nodes: Dictionary = gd.asc_trees[cid]["nodes"]
+		for b in cls.builds:
+			var lv: Array = list.filter(func(n): return n["branch"] == b["id"]).map(func(n): return int(n["level"]))
+			lv.sort()
+			check(lv == Balance.ASC5_LEVELS, "Ato V %s/%s: linha 50/55/60 (%s)" % [cid, b["id"], str(lv)])
+		check(list.filter(func(n): return n["branch"] == "").size() == 3, "Ato V %s: 3 gerais" % cid)
+		for n: Dictionary in list:
+			total += 1
+			var xid := "%s_a_x_%s" % [cid, n["id"]]
+			check(str(n["id"]).begins_with(cid + "_a5_") and nodes.has(xid), "Ato V: %s está na teia (%s)" % [n["id"], xid])
+			if not nodes.has(xid):
+				continue
+			var gen: bool = n["branch"] == ""
+			var want_cost: int = Balance.ASC5_GENERAL_COST if gen else int(Balance.ASC5_BUILD_COST[Balance.ASC5_LEVELS.find(int(n["level"]))])
+			check(int(nodes[xid]["cost"]) == want_cost and int(nodes[xid]["level"]) == int(n["level"]) and (nodes[xid]["stats"] as Dictionary).is_empty(),
+				"Ato V: %s custa %d, nível %d e não dá atributo" % [n["id"], want_cost, int(n["level"])])
+			var hooks: Array = Asc60Catalog.HOOK_KEYS.filter(func(k): return n.has(k))
+			check(not hooks.is_empty() and not n.has("stats"), "Ato V: %s é comportamento (ganchos %s)" % [n["id"], str(hooks)])
+			check(str(nodes[xid]["desc"]) != "" and not str(nodes[xid]["desc"]).contains("%d") and not str(nodes[xid]["desc"]).contains("%s"), "Ato V: %s tem texto pronto" % n["id"])
+			var refs: Array = []
+			for sid in n.get("ct", {}).get("skill_mods", {}):
+				refs.append(sid)
+			for cm in n.get("cond", []):
+				refs.append(cm["skill"])
+			if n.has("auto"):
+				refs.append(n["auto"]["skill"])
+			for fx in n.get("fx", []):
+				var on: String = fx["on"]
+				if on.contains(":"):
+					refs.append(on.split(":")[1])
+				for a in fx["do"]:
+					if a.has("skill"):
+						refs.append(a["skill"])
+					check(str(a["do"]) in ["cast", "cd_cut", "cd_reset", "curse", "ricochet", "barrier", "heal_allies", "cleanse", "gain", "extend", "summon", "zone", "clone"], "Ato V: %s ação %s existe" % [n["id"], a["do"]])
+					if a.has("monster"):
+						check(gd.monsters.has(a["monster"]), "Ato V: %s invoca %s (existe)" % [n["id"], a["monster"]])
+			for sid in refs:
+				check(gd.skills.has(sid) and (gd.skills[sid].class_id == cid if "class_id" in gd.skills[sid] else true), "Ato V: %s cita a skill %s (existe)" % [n["id"], sid])
+			if n.has("flag"):
+				check(src.contains('"%s"' % n["flag"]), "Ato V: a flag %s de %s é lida por um sistema" % [n["flag"], n["id"]])
+	check(total == 96, "Ato V: 96 passivos de comportamento (%d)" % total)
+
+## Um teste de comportamento por gancho novo (N3-N9) + uma amostra por classe; cada um compara com o mesmo bot SEM o nó
+## (a lógica desligada tem de falhar no mesmo teste).
+func _check_asc60_behaviours(gd, sim) -> void:
+	var at := Vector3(70, 0, -70)
+	var m: Dictionary = sim.maps["city_aldara"]
+	var tick := func(): ClassTalentSystem.tick(sim, m, ClassTalentSystem.TICK + 0.01)
+	# N3 cond_mods: Graça Ligeira (Imposição sem preparo e sem MP abaixo de 50%)
+	var lay: SkillDef = gd.skills["pal_lay_hands"]
+	for has in [true, false]:
+		var p: SimEntity = _a5_bot(gd, sim, "paladin", "guardiao", ["swift_grace"] if has else [], at)
+		var full: SkillDef = sim.resolve_skill(p, lay)
+		p.hp = p.stats.max_hp * 0.4
+		var low: SkillDef = sim.resolve_skill(p, lay)
+		check(is_equal_approx(full.startup, lay.startup), "N3 Graça Ligeira: vida cheia = preparo do catálogo")
+		check((low.startup == 0.0 and AscBehaviours.mp_mult(sim, p, lay) == 0.0) == has, "N3 Graça Ligeira %s: abaixo de 50%% preparo %.2f, MP x%.1f" % ["comprada" if has else "sem o nó", low.startup, AscBehaviours.mp_mult(sim, p, lay)])
+		_a5_clear(sim, [p])
+	# N4 auto_cast uses_cd: Fúria Derradeira
+	for has in [true, false]:
+		var b: SimEntity = _a5_bot(gd, sim, "berserker", "executor", ["last_fury"] if has else [], at)
+		b.cooldowns["ber_fury"] = 0.0
+		b.hp = b.stats.max_hp * 0.3
+		tick.call()
+		var fury: bool = b.buffs.any(func(x): return x.get("id") == "fury")
+		check((fury and float(b.cooldowns.get("ber_fury", 0.0)) > 0.0) == has, "N4 Fúria Derradeira %s: Fúria sozinha a 30%% e gasta a recarga (%s, cd %.1f)" % ["comprada" if has else "sem o nó", fury, float(b.cooldowns.get("ber_fury", 0.0))])
+		_a5_clear(sim, [b])
+	# N4 every + buff: Ira que Desce (Martelo dos Justos cai durante a Ira Vingadora)
+	for has in [true, false]:
+		var t: SimEntity = _a5_bot(gd, sim, "paladin", "templario", ["falling_wrath"] if has else [], at)
+		var g := _a5_mob(gd, sim, at + Vector3(0, 0, 2.0))
+		t.face_towards(g.position)
+		t.put_buff({"id": "avenging_wrath", "remaining": 10.0})
+		var hp0: float = g.hp
+		tick.call()
+		check((g.hp < hp0) == has, "N4 Ira que Desce %s: martelo no inimigo perto durante a Ira (%.0f -> %.0f)" % ["comprada" if has else "sem o nó", hp0, g.hp])
+		_a5_clear(sim, [t, g])
+	# N5 kill:<skill>: Estocada Encadeada
+	for has in [true, false]:
+		var c: SimEntity = _a5_bot(gd, sim, "paladin", "cruzado", ["lunge_chain"] if has else [], at)
+		var g := _a5_mob(gd, sim, at + Vector3(0, 0, 1.5), 1.0)
+		c.cooldowns["pal_lunge"] = 5.0
+		sim._strike(c, g, gd.skills["pal_lunge"], 50.0, SkillDef.Kind.PHYSICAL, c.position)
+		check(not g.is_alive() and (float(c.cooldowns["pal_lunge"]) == 0.0) == has, "N5 Estocada Encadeada %s: abate pela Estocada zera a recarga (%.1f)" % ["comprada" if has else "sem o nó", float(c.cooldowns["pal_lunge"])])
+		_a5_clear(sim, [c, g])
+	# N6 ambush: Dança ao Sair
+	for has in [true, false]:
+		var a: SimEntity = _a5_bot(gd, sim, "assassin", "laminas", ["vanish_dance"] if has else [], at)
+		a.learned["ass_dance"] = true
+		var g := _a5_mob(gd, sim, at + Vector3(0, 0, 1.5))
+		a.face_towards(g.position)
+		a.stealth_left = 5.0
+		var hp0: float = g.hp
+		sim._start_skill(a, gd.skills["ass_backstab"], 0, g.position)
+		check((g.hp < hp0) == has, "N6 Dança ao Sair %s: sair da furtividade golpeando lança a Dança (%.0f -> %.0f)" % ["comprada" if has else "sem o nó", hp0, g.hp])
+		_a5_clear(sim, [a, g])
+	# N7 extend (+N5): Tempestade que Come estica a Fúria
+	for has in [true, false]:
+		var b: SimEntity = _a5_bot(gd, sim, "berserker", "carniceiro", ["storm_feeds"] if has else [], at)
+		var g := _a5_mob(gd, sim, at + Vector3(0, 0, 1.5), 1.0)
+		b.put_buff({"id": "fury", "remaining": 5.0})
+		sim._strike(b, g, gd.skills["ber_bladestorm"], 50.0, SkillDef.Kind.PHYSICAL, b.position)
+		var left: float = b.buffs.filter(func(x): return x.get("id") == "fury")[0]["remaining"]
+		check(is_equal_approx(left, 5.0 + float(Balance.ASC5_BER_STORM_FEEDS["s"]) if has else 5.0), "N7 Tempestade que Come %s: abate estica a Fúria (%.1f s)" % ["comprada" if has else "sem o nó", left])
+		_a5_clear(sim, [b, g])
+	# N8 cast at target: Contágio Perpétuo (Pandemia onde o inimigo com 3 dots caiu)
+	for has in [true, false]:
+		var n: SimEntity = _a5_bot(gd, sim, "necromancer", "pestilento", ["endless_plague"] if has else [], at)
+		n.learned["nec_pandemic"] = true
+		var a := _a5_mob(gd, sim, at + Vector3(0, 0, 7.0), 1.0)
+		var b := _a5_mob(gd, sim, at + Vector3(2.0, 0, 7.0))
+		for i in range(3):
+			sim._apply_effects(n, a, {"dot": {"dps": 1, "duration": 6, "skill": "nec_rot_%d" % i}}, 0.0)
+		sim._strike(n, a, gd.skills["nec_rot"], 50.0, SkillDef.Kind.MAGICAL, n.position)
+		var plague: bool = b.debuffs.any(func(d): return d.get("kind") == "dot" and str(d.get("id", "")).contains("nec_pandemic"))
+		check(not a.is_alive() and plague == has, "N8 Contágio Perpétuo %s: Pandemia no lugar de quem caiu pega o vizinho (%s)" % ["comprado" if has else "sem o nó", plague])
+		_a5_clear(sim, [n, a, b])
+	# N9 minion_save: Servo Escudo
+	for has in [true, false]:
+		var n: SimEntity = _a5_bot(gd, sim, "necromancer", "invocador", ["minion_shield"] if has else [], at)
+		var sk: SimEntity = sim.spawn_summon(n, gd.monsters["skeleton_minion"], n.position + Vector3(1, 0, 0), 30.0, true)
+		var g := _a5_mob(gd, sim, at + Vector3(0, 0, 3.0))
+		n.hp = 10.0
+		sim._deal_damage(g, n, 999999, false, false, "physical", g.position, false)
+		check((n.is_alive() and n.hp >= n.stats.max_hp * float(Balance.ASC5_NEC_MINION_SHIELD["hp"]) - 1.0 and not sk.is_alive()) == has,
+			"N9 Servo Escudo %s: golpe fatal mata o servo e você fica com 20%% (vivo %s, servo %s)" % ["comprado" if has else "sem o nó", n.is_alive(), sk.is_alive()])
+		_a5_clear(sim, [n, g])
+	# Amostras por classe ----------------------------------------------------------------------------------------------
+	# "vigiar" do doc: Salva da Bandeira (Corsário 60) e Trovão Chamado (Raio 60) disparam
+	for row in [["assassin", "corsario", "flag_salvo", "buff", "black_flag"], ["elementalist", "raio", "called_thunder", "cast", "ele_storm_lord"]]:
+		for has in [true, false]:
+			var x: SimEntity = _a5_bot(gd, sim, row[0], row[1], [row[2]] if has else [], at)
+			var g := _a5_mob(gd, sim, at + Vector3(0, 0, 3.0))
+			x.face_towards(g.position)
+			if row[3] == "buff":
+				x.put_buff({"id": row[4], "remaining": 10.0})
+			else:
+				x.leg50_ready["a5_cast_" + row[4]] = sim.time
+			var hp0: float = g.hp
+			tick.call()
+			check((g.hp < hp0) == has, "%s %s: lançamento automático no inimigo perto (%.0f -> %.0f)" % [row[2], "comprado" if has else "sem o nó", hp0, g.hp])
+			_a5_clear(sim, [x, g])
+	# Paladino: Valor Inabalável (sem atordoar com o Valor)
+	for has in [true, false]:
+		var c: SimEntity = _a5_bot(gd, sim, "paladin", "cruzado", ["steady_valor"] if has else [], at)
+		c.put_buff({"id": "valor", "remaining": 8.0})
+		tick.call()
+		sim._apply_effects(_a5_mob(gd, sim, at + Vector3(0, 0, 2)), c, {"stun": {"duration": 2.0}}, 0.0)
+		check((c.state != SimEntity.State.STUNNED) == has, "Paladino Valor Inabalável %s: atordoar com o Valor ativo" % ["comprado" if has else "sem o nó"])
+		_a5_clear(sim, [c])
+	# Berserker: Bote Esquivo (o próximo golpe direto não pega)
+	for has in [true, false]:
+		var b: SimEntity = _a5_bot(gd, sim, "berserker", "punhos", ["tiger_slip"] if has else [], at)
+		var g := _a5_mob(gd, sim, at + Vector3(0, 0, 2))
+		var rs: SkillDef = sim.resolve_skill(b, gd.skills["ber_tiger_pounce"])
+		sim._apply_effects(b, b, {"buff": rs.talent_effects["buff"]} if rs.talent_effects.has("buff") else {}, 0.0)
+		b.stats.evasion = 0.0                 # sem a esquiva sorteada da AGI: só o Bote decide
+		var hp0: float = b.hp
+		var landed: bool = sim._deal_damage(g, b, 500, false, false, "physical", g.position)
+		check((not landed and b.hp == hp0) == has, "Berserker Bote Esquivo %s: o golpe depois do Bote é esquivado" % ["comprado" if has else "sem o nó"])
+		_a5_clear(sim, [b, g])
+	# Bispo: Julgamento que Consome (o Condenar sai e vira dano na hora)
+	for has in [true, false]:
+		var q: SimEntity = _a5_bot(gd, sim, "bishop", "inquisidor", ["judged_fire"] if has else [], at)
+		var g := _a5_mob(gd, sim, at + Vector3(0, 0, 4))
+		sim._apply_effects(q, g, {"dot": (gd.skills["bis_condemn"].effects["dot"] as Dictionary).merged({"skill": "bis_condemn"})}, 1.0)
+		q.skill_aim = g.position
+		sim._apply_skill(q, sim.resolve_skill(q, gd.skills["bis_judgement"]), m)
+		var left: bool = g.debuffs.any(func(d): return d.get("kind") == "dot" and str(d.get("id", "")).contains("bis_condemn"))
+		check(left != has, "Bispo Julgamento que Consome %s: o Condenar sai do alvo (%s)" % ["comprado" if has else "sem o nó", "ficou" if left else "saiu"])
+		_a5_clear(sim, [q, g])
+	# Druida: Montanha Desperta (4 inimigos mirando você)
+	for has in [true, false]:
+		var d: SimEntity = _a5_bot(gd, sim, "druid", "guardiao_verde", ["mountain_wakes"] if has else [], at)
+		var mobs: Array = []
+		for i in range(4):
+			var g := _a5_mob(gd, sim, at + Vector3(cos(i * 1.5) * 2.5, 0, sin(i * 1.5) * 2.5))
+			g.aggro_target = d.id
+			mobs.append(g)
+		d.cooldowns["dru_mountain"] = 0.0
+		tick.call()
+		check((float(d.cooldowns.get("dru_mountain", 0.0)) > 0.0) == has, "Druida Montanha Desperta %s: cercado por 4, a Fúria da Montanha sai sozinha" % ["comprada" if has else "sem o nó"])
+		_a5_clear(sim, [d] + mobs)
+	# Ranger: Tiro Plantado (parado 1 s: atravessa)
+	for has in [true, false]:
+		var r: SimEntity = _a5_bot(gd, sim, "ranger", "cacador", ["planted_shot"] if has else [], at)
+		tick.call()
+		r.leg50_ready["a5_still"] = sim.time - 2.0
+		var still: SkillDef = sim.resolve_skill(r, gd.skills["ran_power_shot"])
+		r.leg50_ready["a5_still"] = sim.time
+		var moving: SkillDef = sim.resolve_skill(r, gd.skills["ran_power_shot"])
+		check((still.projectile_pierce == (has or gd.skills["ran_power_shot"].projectile_pierce)) and moving.projectile_pierce == gd.skills["ran_power_shot"].projectile_pierce,
+			"Ranger Tiro Plantado %s: parado atravessa (%s), andando não muda" % ["comprado" if has else "sem o nó", still.projectile_pierce])
+		_a5_clear(sim, [r])
+	# Assassino: Eviscerar que Espalha (3 venenos -> 2 venenos novos no vizinho)
+	for has in [true, false]:
+		var a: SimEntity = _a5_bot(gd, sim, "assassin", "laminas", ["evis_spread"] if has else [], at)
+		var g := _a5_mob(gd, sim, at + Vector3(0, 0, 1.5))
+		var nb := _a5_mob(gd, sim, at + Vector3(2.5, 0, 1.5))
+		a.face_towards(g.position)
+		for i in range(3):
+			sim._apply_effects(a, g, {"dot": {"dps": 1, "duration": 6, "skill": "ass_poison_%d" % i}}, 0.0)
+		LegendEffects.legend_cast(sim, a, "ass_eviscerate", g.position)
+		check((WoundSystem.count(a, nb) >= int(Balance.ASC5_ASS_EVIS_SPREAD["n"])) == has, "Assassino Eviscerar que Espalha %s: vizinho com %d venenos" % ["comprado" if has else "sem o nó", WoundSystem.count(a, nb)])
+		_a5_clear(sim, [a, g, nb])
+	# Elementalista: Prisma que Abre (zera o Piscar)
+	for has in [true, false]:
+		var el: SimEntity = _a5_bot(gd, sim, "elementalist", "raio", ["prism_blink"] if has else [], at)
+		el.cooldowns["ele_blink"] = 10.0
+		LegendEffects.legend_cast(sim, el, "ele_prism", el.position + Vector3(0, 0, 5))
+		check((float(el.cooldowns["ele_blink"]) == 0.0) == has, "Elementalista Prisma que Abre %s: Piscar volta" % ["comprado" if has else "sem o nó"])
+		_a5_clear(sim, [el])
+	# Necromante: Muralha que Ergue (2 esqueletos)
+	for has in [true, false]:
+		var n: SimEntity = _a5_bot(gd, sim, "necromancer", "ceifador", ["bone_wall_rise"] if has else [], at)
+		var before: int = m["entities"].filter(func(o): return o.owner_id == n.id).size()
+		LegendEffects.legend_cast(sim, n, "nec_bone_wall", n.position)
+		var after: int = m["entities"].filter(func(o): return o.owner_id == n.id).size()
+		check((after - before == int(Balance.ASC5_NEC_BONE_WALL_RISE["n"])) == has, "Necromante Muralha que Ergue %s: +%d invocações" % ["comprada" if has else "sem o nó", after - before])
+		_a5_clear(sim, [n])
+
+## Bots no 60: gastam tudo (linha da build inteira + os 2 gerais da tabela) e nunca compram acima do nível.
+func _check_asc60_bots(gd, sim) -> void:
+	var at := Vector3(70, 0, -70)
+	for has in [true, false]:          # §4.2 Chamado do Bastião: com o automático pronto, o tanque bot não gasta o Provocar dele
+		var tk: SimEntity = _a5_bot(gd, sim, "paladin", "guardiao", ["bastion_call"] if has else [], at)
+		var al: SimEntity = _a5_bot(gd, sim, "bishop", "sacerdote", [], at + Vector3(2, 0, 0))
+		al.party_id = 777
+		tk.party_id = 777
+		var g := _a5_mob(gd, sim, at + Vector3(0, 0, 3))
+		g.aggro_target = al.id
+		tk.put_buff({"id": "bastion_aura", "remaining": INF})
+		check(AscBehaviours.auto_ready(sim, tk, "pal_taunt") == has, "bot Chamado do Bastião %s: Provocar automático pronto (o bot segura o dele)" % ["comprado" if has else "sem o nó"])
+		tk.party_id = -1
+		al.party_id = -1
+		_a5_clear(sim, [tk, al, g])
+	for has in [true, false]:          # §4.3 Tiro Plantado: com o chefe mirando outro, o bot só atira parado
+		var r: SimEntity = _a5_bot(gd, sim, "ranger", "cacador", ["planted_shot"] if has else [], at)
+		var g := _a5_mob(gd, sim, at + Vector3(0, 0, 6))
+		g.aggro_target = -1
+		r.leg50_ready["a5_still_for"] = 0.0
+		var moving: float = FusionEffects.bot_skill_mult(r, g, gd.skills["ran_power_shot"])
+		r.leg50_ready["a5_still_for"] = 2.0
+		var still: float = FusionEffects.bot_skill_mult(r, g, gd.skills["ran_power_shot"])
+		check((moving == 0.0) == has and still > 0.0, "bot Tiro Plantado %s: andando segura (%.1f), parado atira (%.1f)" % ["comprado" if has else "sem o nó", moving, still])
+		_a5_clear(sim, [r, g])
+	for has in [true, false]:          # §4.1 cura de lançamento automático fora da rotina de cura do bot
+		var p: SimEntity = _a5_bot(gd, sim, "paladin", "guardiao", ["vigil_hands"] if has else [], at)
+		check((AscBehaviours.bot_skill_mult(p, p, gd.skills["pal_lay_hands"]) == 0.0) == has, "bot Mãos Vigilantes %s: Imposição fica para o automático" % ["comprado" if has else "sem o nó"])
+		_a5_clear(sim, [p])
+	for has in [true, false]:          # §4: skill de lançamento automático que gasta a recarga fica para o automático (fora de emergência)
+		var hb: SimEntity = _a5_bot(gd, sim, "berserker", "executor", ["last_fury"] if has else [])
+		var held: float = FusionEffects.bot_skill_mult(hb, null, gd.skills["ber_fury"])
+		hb.hp = hb.stats.max_hp * 0.1
+		var urgent: float = FusionEffects.bot_skill_mult(hb, null, gd.skills["ber_fury"])
+		check((held == 0.0) == has and urgent > 0.0, "bot com Fúria Derradeira %s: segura a Fúria (peso %.1f), na emergência usa (%.1f)" % ["comprada" if has else "sem o nó", held, urgent])
+		_a5_clear(sim, [hb])
+	for cid in gd.classes:
+		if Asc60Catalog.of(cid).is_empty():
+			continue
+		for b in gd.classes[cid].builds:
+			var e: SimEntity = _a5_bot(gd, sim, cid, b["id"], [], Vector3(70, 0, -70), 60)
+			ProgressionSystem.bot_spend_asc(sim, e)
+			var line: Array = Asc60Catalog.of(cid).filter(func(n): return n["branch"] == b["id"]).map(func(n): return "%s_a_x_%s" % [cid, n["id"]])
+			var gens: Array = Asc60Catalog.bot_generals(cid, b["id"]).map(func(x): return "%s_a_x_%s" % [cid, x])
+			check(line.all(func(x): return e.asc_tree.has(x)), "bot %s/%s no 60: linha do Ato V inteira" % [cid, b["id"]])
+			var heavy: bool = b["id"] in ["guardiao", "templario"]          # 42 de conteúdo no Ato II: o caminho da linha custa mais
+			check(gens.size() == 2 and gens.filter(func(x): return e.asc_tree.has(x)).size() >= (1 if heavy else 2), "bot %s/%s no 60: os gerais da tabela %s" % [cid, b["id"], str(gens)])
+			var buyable: Array = gd.asc_trees[cid]["nodes"].keys().filter(func(x): return not e.asc_tree.has(x) and ProgressionSystem._asc_block_reason(e, x) == "")
+			check(ProgressionSystem.asc_points(e) == 0 or buyable.is_empty() or buyable.all(func(x): return int(gd.asc_trees[cid]["nodes"][x]["cost"]) > ProgressionSystem.asc_points(e)),
+				"bot %s/%s no 60: gasta a teia (sobra %d)" % [cid, b["id"], ProgressionSystem.asc_points(e)])
+			_a5_clear(sim, [e])
+			var l: SimEntity = _a5_bot(gd, sim, cid, b["id"], [], Vector3(70, 0, -70), 52)
+			ProgressionSystem.bot_spend_asc(sim, l)
+			var over: Array = l.asc_tree.keys().filter(func(x): return int(gd.asc_trees[cid]["nodes"].get(x, {}).get("level", 0)) > 52)
+			check(over.is_empty() and ProgressionSystem.asc_points(l) >= 0, "bot %s/%s no 52: nada acima do nível (%s)" % [cid, b["id"], str(over)])
+			_a5_clear(sim, [l])

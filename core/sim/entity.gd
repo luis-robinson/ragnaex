@@ -413,6 +413,8 @@ func recompute_stats() -> void:
 			form = ""                # trocou de arma: volta à forma humana
 			stats = Stats.compute(class_def, level, equipment, buffs + ([tree_bonus] if not tree_bonus.is_empty() else []) + ([card_fx["stats"]] if not card_fx.is_empty() else []))
 		TitanSystem.apply(self, stats)          # Garras de Titã (Punhos ascendido)
+		if ct.has("a5_fx"):
+			stats.piece_fx.append_array(ct["a5_fx"])     # Ato V: gatilhos dos passivos de ascensão (N2, motor do PieceEffects)
 		if class_def:
 			basic_skill = GameData.basic_skill_for_class(class_def, stats.weapon_type, stats.offhand_type, LegendEffects.signature_build(self))
 	hp = minf(hp, stats.max_hp)

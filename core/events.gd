@@ -30,6 +30,7 @@ signal entity_despawned(entity_id: int)
 signal entity_changed_map(entity_id: int, map_id: String)
 signal damage_dealt(attacker_id: int, target_id: int, amount: int, crit: bool, blocked: bool, kind: String)
 signal healed(source_id: int, target_id: int, amount: int)
+signal asc_auto_cast(entity_id: int, skill_id: String)     # Ato V: passivo de ascensão lançou a skill sozinho (AscBehaviours.auto_cast)
 signal entity_died(entity_id: int, killer_id: int)
 signal entity_respawned(entity_id: int)
 signal skill_cast(entity_id: int, skill_id: String, phase: String) # "startup" | "active" | "recovery"

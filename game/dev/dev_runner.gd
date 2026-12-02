@@ -1254,7 +1254,7 @@ func _lord_shot(path: String) -> void:
 	Sim.sync()
 	var p := Sim.player
 	p.brain = null
-	p.level = maxi(p.level, Balance.ASC_MAX_LEVEL)
+	p.level = maxi(p.level, Balance.ASC_ACT2_MAX_LEVEL)
 	if not p.quests_completed.has("hx_asc_necromancer"):
 		p.quests_completed.append("hx_asc_necromancer")
 	p.recompute_stats()
@@ -1360,7 +1360,7 @@ func _falcon_shot(path: String) -> void:
 	await get_tree().create_timer(1.0).timeout
 	Sim.sync()
 	var p := Sim.player
-	p.level = Balance.ASC_MAX_LEVEL
+	p.level = Balance.ASC_ACT2_MAX_LEVEL
 	if not p.quests_completed.has("hx_asc_ranger"):
 		p.quests_completed.append("hx_asc_ranger")
 	var m: Dictionary = Sim.maps[p.map_id]

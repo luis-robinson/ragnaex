@@ -27,11 +27,18 @@ static func is_asc_node(e: SimEntity, node_id: String) -> bool:
 	var tr := asc_tree_of(e)
 	return not tr.is_empty() and tr["nodes"].has(node_id)
 
-## Pontos de ascensão ganhos: ASC_POINTS_PER_LEVEL por nível do ASC_LEVEL ao ASC_MAX_LEVEL + ASC_QUEST_POINTS da missão.
+## Pontos de ascensão ganhos: ASC_POINTS_PER_LEVEL por nível do ASC_LEVEL ao ASC_ACT2_MAX_LEVEL + ASC_QUEST_POINTS da missão
+## + ASC_POINTS_PER_LEVEL_LATE por nível depois dele até o ASC_MAX_LEVEL (Ato V: 6 / 21 / 36 no 35/40/45, 66 no 60).
 static func asc_points_total(e: SimEntity) -> int:
 	if not has_ascension(e):
 		return 0
-	return Balance.ASC_POINTS_PER_LEVEL * (mini(e.level, Balance.ASC_MAX_LEVEL) - Balance.ASC_LEVEL + 1) + Balance.ASC_QUEST_POINTS
+	return asc_points_at(e.level)
+
+## Pontos de ascensão de quem ascendeu, no nível `lv` (sem missões opcionais).
+static func asc_points_at(lv: int) -> int:
+	if lv < Balance.ASC_LEVEL:
+		return 0
+	return Balance.ASC_POINTS_PER_LEVEL * (mini(lv, Balance.ASC_ACT2_MAX_LEVEL) - Balance.ASC_LEVEL + 1) + Balance.ASC_QUEST_POINTS 		+ Balance.ASC_POINTS_PER_LEVEL_LATE * maxi(0, mini(lv, Balance.ASC_MAX_LEVEL) - Balance.ASC_ACT2_MAX_LEVEL)
 
 ## Pontos gastos na teia de ascensão (maestria conta 1 por nível).
 static func asc_points_spent(e: SimEntity) -> int:
@@ -47,7 +54,10 @@ static func asc_points_spent(e: SimEntity) -> int:
 	return n
 
 static func asc_points(e: SimEntity) -> int:
-	return asc_points_total(e) - asc_points_spent(e)
+	return asc_points_total(e) - asc_points_spent(e) - _asc_reserve
+
+## Bots: pontos de ascensão guardados para a linha do Ato V enquanto compram o conteúdo do Ato II (bot_spend_asc).
+static var _asc_reserve := 0
 
 ## Portão da teia de ascensão comprado (nó com `flag`, AscensionCatalog.NODES): ex. "elem_ancestral".
 static func asc_flag(e: SimEntity, flag: String) -> bool:
@@ -131,6 +141,7 @@ static func bot_spend_asc(sim: WorldSim, e: SimEntity) -> void:
 	var nodes: Dictionary = tr["nodes"]
 	var order := AscensionCatalog.bot_order(e.class_def, e.build_id, GameData.skills)
 	var want_m := clampi(e.level / 6, 0, Balance.MASTERY_MAX)
+	_asc_reserve = maxi(0, asc_points_total(e) - asc_points_at(mini(e.level, Balance.ASC_ACT2_MAX_LEVEL)))     # Ato II primeiro, com os pontos dele
 	for sid in order:
 		var target := "%s_a_s_%s" % [cid, sid]
 		if not nodes.has(target) or int(nodes[target]["level"]) > e.level:
@@ -143,7 +154,7 @@ static func bot_spend_asc(sim: WorldSim, e: SimEntity) -> void:
 				break
 	for nid in nodes:              # refinos (portões) da build e do Geral antes das maestrias: o bot usa o que a build escolheu
 		var g: Dictionary = nodes[nid]
-		if not g.has("flag") or e.asc_tree.has(nid) or not (str(g["branch"]) in ["", e.build_id]) or int(g["level"]) > e.level:
+		if not g.has("flag") or g.has("a5") or e.asc_tree.has(nid) or not (str(g["branch"]) in ["", e.build_id]) or int(g["level"]) > e.level:
 			continue
 		for pid in _asc_path_to(e, tr, nid):
 			if not _asc_allocate(sim, e, pid):
@@ -161,11 +172,69 @@ static func bot_spend_asc(sim: WorldSim, e: SimEntity) -> void:
 		var best_score := -INF
 		for nid in nodes:
 			var n: Dictionary = nodes[nid]
-			if not (n["kind"] in ["stat", "notable"]) or e.asc_tree.has(nid) or _asc_block_reason(e, nid) != "":
+			if not (n["kind"] in ["stat", "notable"]) or n.has("a5") or e.asc_tree.has(nid) or _asc_block_reason(e, nid) != "":
 				continue
 			var score := (3.0 if n["kind"] == "notable" else 1.0) + (2.0 if n["branch"] == e.build_id else 0.0)
 			if str(n["branch"]) != "" and n["branch"] != e.build_id:
 				score -= 2.0          # ramo de outra build: só depois do Geral e do próprio (o portão Geral não fica para trás)
+			score -= (n["pos"] as Vector2).length() * 0.05
+			if score > best_score:
+				best_score = score
+				best = nid
+		if best == "" or not _asc_allocate(sim, e, best):
+			break
+		if best == "" and _asc_reserve > 0:
+			break
+	if _asc_reserve > 0:
+		_asc_reserve = 0
+		_bot_spend_late(sim, e, tr)              # Ato V: linha da build (50 -> 55 -> 60) e os 2 gerais da build
+		bot_spend_asc_rest(sim, e, tr)
+
+## Bots no Ato V: compra a linha da build na ordem e os gerais de Asc60Catalog.bot_generals (com o caminho até eles).
+static func _bot_spend_late(sim: WorldSim, e: SimEntity, tr: Dictionary) -> void:
+	var cid := e.class_def.id
+	var want: Array = []
+	for n: Dictionary in Asc60Catalog.of(cid):
+		if str(n["branch"]) == e.build_id:
+			want.append(n)
+	want.sort_custom(func(a, b): return int(a["level"]) < int(b["level"]))
+	for gid in Asc60Catalog.bot_generals(cid, e.build_id):
+		for n: Dictionary in Asc60Catalog.of(cid):
+			if n["id"] == gid:
+				want.append(n)
+	for n: Dictionary in want:
+		var target := "%s_a_x_%s" % [cid, n["id"]]
+		if not tr["nodes"].has(target) or int(n["level"]) > e.level or e.asc_tree.has(target):
+			continue
+		var path := _asc_path_to(e, tr, target)
+		var cost := 0
+		for pid in path:
+			cost += int(tr["nodes"][pid]["cost"])
+		if path.is_empty() or cost > asc_points(e):
+			continue
+		for pid in path:
+			if not _asc_allocate(sim, e, pid):
+				break
+
+## Sobra depois do Ato V: entradas/passivos do Ato II que ficaram de fora (nunca passivo do Ato V de outra build).
+static func bot_spend_asc_rest(sim: WorldSim, e: SimEntity, tr: Dictionary) -> void:
+	var nodes: Dictionary = tr["nodes"]
+	var guard := 0
+	while asc_points(e) > 0 and guard < 100:
+		guard += 1
+		var best := ""
+		var best_score := -INF
+		for nid in nodes:
+			var n: Dictionary = nodes[nid]
+			if not (n["kind"] in ["stat", "notable", "mastery"]) or (n.has("a5") and str(n["branch"]) != "") or (n["kind"] != "mastery" and e.asc_tree.has(nid)) or _asc_block_reason(e, nid) != "":
+				continue
+			var score := (3.0 if n["kind"] == "notable" else 1.0) + (2.0 if n["branch"] == e.build_id else 0.0)
+			if str(n["branch"]) != "" and n["branch"] != e.build_id:
+				score -= 2.0
+			if n.has("a5"):
+				score -= 4.0              # 3º geral: só com a sobra
+			if n["kind"] == "mastery":
+				score -= 6.0              # maestria de skill que ficou de fora: a última sobra
 			score -= (n["pos"] as Vector2).length() * 0.05
 			if score > best_score:
 				best_score = score
@@ -341,6 +410,8 @@ static func resolve_skill(sim: WorldSim, e: SimEntity, s: SkillDef) -> SkillDef:
 	out = _web_upgrades(e, s, out)                          # nós "Aprimorada"/"Ágil" da teia
 	if not e.ct.is_empty():
 		out = ClassTalentSystem.apply_mods(e, out)          # talentos de classe (recarga, área, efeitos...)
+		if e.ct.has("cond_mods"):
+			out = AscBehaviours.apply_cond(sim, e, out)         # Ato V: mods que só valem com a condição (N3)
 	if out.ascension:
 		out = NecroAscension.resolve(e, out)                # nós da teia de ascensão do Necromante (raio, duração)
 		out = RangerAscension.resolve(e, out)               # refinos da torreta (recarga)

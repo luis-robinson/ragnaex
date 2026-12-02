@@ -183,6 +183,7 @@ static func land(sim: WorldSim, e: SimEntity, s: SkillDef, m: Dictionary) -> voi
 		sim._strike(e, o, s, power if d <= Balance.DRAGON_JUMP_INNER else edge, SkillDef.Kind.PHYSICAL, to)
 		any = true
 	Events.post(&"skill_effect", s.id, to, to, s.radius)
+	AscBehaviours.on_land(sim, e, m)                 # Ato V: Pouso Bradado (renova e repete o Brado)
 	if any and s.hit_stop_frames > 0 and e == sim.player:
 		Events.post(&"hit_stop", Combat.hit_stop_frames(s, s.hit_stop_frames, false, false), e.id, [])
 

@@ -36,6 +36,7 @@ var signatures_on := true
 var signature_force := false      # revisão visual: a assinatura dispara sempre (com a recarga)          # sondas: desliga a assinatura para comparar
 var _ended: Array = []             # _update_entity: buffs "end_cast" e marcas dot_amp que acabaram (lista reaproveitada)
 var ult_quiet := false            # cura que não enche a Carga Suprema (poção; UltimateSystem.on_heal)
+var strike_skill := ""             # skill do golpe direto em andamento (_strike): o abate dispara kill:<skill> (AscBehaviours N5)
 var signature_casting := false     # assinatura em andamento: o que ela acertar não dispara outra
 var sig_stats: Dictionary = {}       # assinaturas de chefe: contagens para as sondas (BossSignatures.stat; boss_probe zera)
 var parties: Dictionary = {}       # party_id -> {"id", "leader": entity_id, "members": Array[int]}
@@ -1083,6 +1084,8 @@ func try_cast(e: SimEntity, slot: int, aim: Vector3, m: Dictionary) -> bool:
 	if e.cooldowns.get(s.id, 0.0) > 0.0:
 		return false
 	var cost := e.stats.mp_cost_of(s.mp_cost_at(lv) * ProgressionSystem.web_mp_mult(e, s.id))     # nó "Ágil" e desconto de mana (acessório lendário)
+	if e.ct.has("cond_mods"):
+		cost *= AscBehaviours.mp_mult(self, e, s)          # Ato V: Graça Ligeira (sem MP abaixo da vida)
 	if s.effects.has("arcane") and MountedCombat.arcane_on(e):
 		cost = 0.0                 # desligar as asas não custa MP (sem MP o bot ficava pedindo para desligar)
 	if e.mp < cost:
@@ -1244,7 +1247,10 @@ func _apply_skill_body(e: SimEntity, s: SkillDef, m: Dictionary) -> void:
 		ClassTalentSystem.merge_add(effects, s.talent_effects["add"])
 	if effects.get("dice") is Array and not (effects["dice"] as Array).is_empty():     # Dados da Sorte: sorteia UM dos buffs (rng da sim)
 		var faces: Array = effects["dice"]
-		effects["buff"] = (faces[rng.randi() % faces.size()] as Dictionary).duplicate()
+		var face := rng.randi() % faces.size()
+		if face == faces.size() - 1 and AscBehaviours.flag(e, "a5_loaded_dice"):
+			face = rng.randi() % faces.size()          # Ato V, Dados Viciados: o pior (a última face) rola de novo
+		effects["buff"] = (faces[face] as Dictionary).duplicate()
 	if lv > 0:                     # maestria fortalece os bônus de buff e de forma
 		var bm := 1.0 + Balance.MASTERY_BONUS_PCT * lv
 		if effects.get("buff") is Dictionary:
@@ -1268,6 +1274,8 @@ func _apply_skill_body(e: SimEntity, s: SkillDef, m: Dictionary) -> void:
 	var aim := Combat.clamp_aim(e, e.skill_aim, s.range)
 	if e.is_character() and not e.stats.fusion.is_empty():
 		FusionEffects.on_cast(self, e, s, aim)
+	if e.ct.has("auto"):
+		AscBehaviours.on_cast(self, e, s)              # Ato V: hora do lançamento (condição cast_within)
 	if e.is_character() and not e.stats.piece_fx.is_empty():
 		PieceEffects.on_cast(self, e, s, aim)          # Lendários do 50: gatilho de lançar e chão
 	var any_hit := false
@@ -1561,7 +1569,11 @@ func _apply_skill_body(e: SimEntity, s: SkillDef, m: Dictionary) -> void:
 				var hit_power := power * ShadowSystem.execution_mult(self, e, t) if effects.has("execute") else power     # Execução: cheia só abaixo do limiar
 				if effects.get("combust") is Dictionary and e.is_hostile_to(t):
 					var cb: Dictionary = effects["combust"]
-					if str(cb.get("kind", "fire")) == "poison":         # Eviscerar: os venenos saem e o golpe cresce por veneno
+					if str(cb.get("kind", "fire")) == "poison" and AscBehaviours.flag(e, "a5_evis_spread"):
+						AscBehaviours.on_evis(self, e, t, WoundSystem.count(e, t))     # Ato V: conta antes de consumir
+					if str(cb.get("kind", "fire")) == "skill":           # Ato V (Julgamento que Consome): os dots da skill citada saem
+						burn_left = consume_dots_of(e, t, str(cb.get("skill", "")))
+					elif str(cb.get("kind", "fire")) == "poison":         # Eviscerar: os venenos saem e o golpe cresce por veneno
 						var pz: Array = WoundSystem.consume(e, t)
 						PieceEffects.on_poison_consume(e, int(pz[1]))     # Veneno Letal Desperto
 						burn_left = pz[0]
@@ -1677,7 +1689,10 @@ func _strike(e: SimEntity, t: SimEntity, s: SkillDef, power: float, kind: SkillD
 	var ut := s.ultimate or is_ult_id(s.id)
 	if ut:
 		ult_tag += 1
+	var keep_sk := strike_skill
+	strike_skill = s.id                          # Ato V: o abate sabe a skill do golpe (evento kill:<skill>, N5)
 	var landed := _deal_damage(e, t, r["amount"], r["crit"], r["blocked"], "shatter" if frost > 1.0 and dk == "magical" else dk, from)
+	strike_skill = keep_sk
 	if ut:
 		ult_tag -= 1
 	if landed and e.kind != SimEntity.Kind.MONSTER:
@@ -2050,6 +2065,18 @@ func _renew_dot(t: SimEntity, nd: Dictionary) -> bool:
 	return false
 
 ## Combustão: tira as queimaduras de `src` em `t` e devolve quanto dano elas ainda iam causar.
+## Tira de `t` os danos no tempo de `src` vindos da skill `sid` e devolve o que faltava causar (combust kind "skill").
+func consume_dots_of(src: SimEntity, t: SimEntity, sid: String) -> float:
+	var left := 0.0
+	var keep: Array = []
+	for d in t.debuffs:
+		if d.get("kind") == "dot" and int(d.get("src", -1)) == src.id and str(d.get("id", "")).contains(sid):
+			left += float(d.get("dps", 0.0)) * maxf(0.0, float(d.get("remaining", 0.0))) + float(d.get("acc", 0.0))
+		else:
+			keep.append(d)
+	t.debuffs = keep
+	return left
+
 func consume_burns(src: SimEntity, t: SimEntity) -> float:
 	var left := 0.0
 	var keep: Array = []
@@ -2130,7 +2157,11 @@ func _deal_damage(attacker: SimEntity, target: SimEntity, amount: int, crit: boo
 		amount = Combat.core_low_dr(target, amount)           # Firme na Queda (fora do DR_CAP, teto próprio)
 	amount = ChoirSystem.damage_in(self, attacker, target, amount)      # Barreira Sagrada: menos dano dentro (45: segura em 1)
 	# esquiva (Assassino): o golpe direto não pega (zona avisada no chão não: decisão 2026-11-13)
-	if dodgeable and not kind.begins_with("dot") and attacker != target and target.is_character() and target.stats.evasion > 0.0 and rng.randf() * 100.0 < target.stats.evasion:
+	var sure := AscBehaviours.sure_dodge(self, target, attacker) if dodgeable and not kind.begins_with("dot") and attacker != target and attacker.is_hostile_to(target) and target.ct.has("a5") else ""
+	if sure == "shadow":
+		Events.post(&"dodged", target.id)          # Sombra Vigia: o clone leva o golpe
+		return false
+	if dodgeable and not kind.begins_with("dot") and attacker != target and target.is_character() and (sure == "dodge" or (target.stats.evasion > 0.0 and rng.randf() * 100.0 < target.stats.evasion)):
 		RiposteSystem.legend_dodge(self, target, attacker, kind)     # Riposte lendária: esquivou, responde e ganha Ímpeto
 		FistSystem.on_dodge(self, target, attacker, kind)          # Punhos de Fúria: esquiva vira Fúria e contra-ataque
 		FusionEffects.on_dodge(self, target, attacker)

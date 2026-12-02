@@ -502,7 +502,7 @@ func _fight_core(e: SimEntity, sim, m: Dictionary, mob: SimEntity, cmd: InputCom
 	if e.hp < e.stats.max_hp * 0.5:
 		for i in range(e.skills.size()):
 			var s := e.skills[i]
-			if s and s.kind == SkillDef.Kind.HEAL and e.level >= s.unlock_level and e.stats.meets(s.requires) and _ready_to_cast(e, s) and DruidAscension.form_ok(e, s.requires_form):
+			if s and s.kind == SkillDef.Kind.HEAL and e.level >= s.unlock_level and e.stats.meets(s.requires) and _ready_to_cast(e, s) and DruidAscension.form_ok(e, s.requires_form) 					and (not e.ct.has("auto") or AscBehaviours.bot_skill_mult(e, null, s) > 0.0):     # Ato V: cura de lançamento automático fica para ele
 				cmd.skill_slot = i
 				cmd.aim = e.position
 				return cmd
@@ -2004,6 +2004,8 @@ func _taunt_party(e: SimEntity, sim, m: Dictionary, members: Array, cmd: InputCo
 			continue
 		if not _ready_to_cast(e, s):
 			continue
+		if e.ct.has("auto") and AscBehaviours.auto_ready(sim, e, s.id):
+			continue                       # Ato V (Chamado do Bastião): o Provocar automático sai neste meio segundo
 		for o: SimEntity in m["entities"]:
 			if o.kind != SimEntity.Kind.MONSTER or not o.is_alive() or o.aggro_target < 0:
 				continue
@@ -2064,6 +2066,8 @@ func _heal_party(e: SimEntity, sim, members: Array, cmd: InputCommand, dt: float
 			continue
 		if not _ready_to_cast(e, base):
 			continue
+		if e.ct.has("auto") and AscBehaviours.bot_skill_mult(e, hurt, base) <= 0.0:
+			continue                       # Ato V (Mãos Vigilantes, Milagre Chamado): o automático lança quando precisa
 		var s: SkillDef = sim.resolve_skill(e, base)
 		var d := e.position.distance_to(hurt.position)
 		var reach := 0.0 if s.target == SkillDef.Target.SELF and s.radius <= 0.0 else (s.radius if s.target == SkillDef.Target.SELF else s.range)

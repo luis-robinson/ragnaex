@@ -1899,7 +1899,7 @@ static func trials45() -> Array:
 	for c in ASC_MASTERS:
 		out.append({"id": "hx_asc45_" + c, "title": "Prova do Mestre (%s)" % TRIAL45_TITLES[c], "giver_npc": "masters_herald", "type": KILL,
 			"target_id": target, "also_counts": also.duplicate(),
-			"count": 1, "level_req": Balance.ASC_MAX_LEVEL, "prereq_quest": "hx_asc_" + c, "reward_xp": 0, "reward_gold": 2000, "reward_items": {"legend_coin": 3},
+			"count": 1, "level_req": Balance.ASC_ACT2_MAX_LEVEL, "prereq_quest": "hx_asc_" + c, "reward_xp": 0, "reward_gold": 2000, "reward_items": {"legend_coin": 3},
 			"reward_title": "Mestre %s" % TRIAL45_TITLES[c],
 			"map_hint": "Cidadela de Kharzun: qualquer Chefe de Clã (leve um grupo)",
 			"description": "Prova opcional: derrube um Chefe de Clã da Cidadela lutando com a sua ascensão. Título: Mestre %s." % TRIAL45_TITLES[c],

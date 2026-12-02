@@ -984,8 +984,9 @@ func _skills(body: VBoxContainer) -> void:
 		top.add_child(UiKit.label("■ skill aprimorada  ◆ evolução  • ágil  ◉ notável  · atributo    dourado = comprado  verde = disponível", 12, UiKit.MUTED))
 	elif _skills_tab == "asc":
 		var why := "" if Sim.has_ascension(p) else "  · liberada no nível %d com a missão de ascensão" % Balance.ASC_LEVEL
-		top.add_child(UiKit.label("%d pontos por nível (%d-%d) + %d da missão · skills vão nas teclas %s%s" % [Balance.ASC_POINTS_PER_LEVEL,
-			Balance.ASC_LEVEL, Balance.ASC_MAX_LEVEL, Balance.ASC_QUEST_POINTS, KeyBindings.fill("{skill_7} {skill_8} {skill_9} {skill_10}"), why], 12, UiKit.MUTED))
+		top.add_child(UiKit.label("%d pontos por nível (%d-%d), %d (%d-%d) + %d da missão · skills vão nas teclas %s%s" % [Balance.ASC_POINTS_PER_LEVEL,
+			Balance.ASC_LEVEL, Balance.ASC_ACT2_MAX_LEVEL, Balance.ASC_POINTS_PER_LEVEL_LATE, Balance.ASC_ACT2_MAX_LEVEL + 1, Balance.ASC_MAX_LEVEL,
+			Balance.ASC_QUEST_POINTS, KeyBindings.fill("{skill_7} {skill_8} {skill_9} {skill_10}"), why], 12, UiKit.MUTED))
 	else:
 		top.add_child(UiKit.label("Talentos de classe: um por linha (a cada 5 níveis) · grátis · trocar: na cidade", 12, UiKit.MUTED))
 	var row := HBoxContainer.new()
@@ -1689,6 +1690,20 @@ func _book(body: VBoxContainer) -> void:
 	body.add_child(grid)
 	for sk in _book_skills(p, _book_tab):
 		grid.add_child(_book_card(p, sk))
+	if _book_tab == "asc":
+		_book_late(p, body)
+
+## Aba Ascensão da janela J: passivos de comportamento do Ato V (46-60) da classe, por ramo; comprados em dourado.
+func _book_late(p: SimEntity, body: VBoxContainer) -> void:
+	var list: Array = Asc60Catalog.of(p.class_def.id)
+	if list.is_empty():
+		return
+	body.add_child(UiKit.label("Passivos de comportamento (níveis %d-%d, compre na teia de ascensão)" % [Balance.ASC5_GENERAL_LEVEL, Balance.ASC_MAX_LEVEL], 14, UiKit.GOLD))
+	for n: Dictionary in list:
+		var owned: bool = p.asc_tree.has("%s_a_x_%s" % [p.class_def.id, n["id"]])
+		var branch: String = "Geral" if str(n["branch"]) == "" else str(p.class_def.build_by_id(n["branch"]).get("name", n["branch"]))
+		body.add_child(UiKit.para("%s %s (%s, nível %d, %d pts): %s" % ["◆" if owned else "◇", n["name"], branch, int(n["level"]), int(n["cost"]), n["desc"]],
+			12, UiKit.GOLD if owned else UiKit.MUTED))
 
 const BOOK_KIND := {SkillDef.Kind.PHYSICAL: "física", SkillDef.Kind.MAGICAL: "mágica", SkillDef.Kind.HEAL: "cura", SkillDef.Kind.BUFF: "buff", SkillDef.Kind.SUMMON: "invocação", SkillDef.Kind.MOVEMENT: "movimento"}
 

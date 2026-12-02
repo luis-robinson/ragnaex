@@ -113,6 +113,8 @@ static func on_event(sim: WorldSim, e: SimEntity, ev: String, t: SimEntity = nul
 	for fx: Dictionary in e.stats.piece_fx:
 		if fx["kind"] != "on_trigger" or str(fx["on"]) != ev:
 			continue
+		if fx.has("when") and not AscBehaviours.cond(sim, e, t, fx["when"]):
+			continue                                     # Ato V: gatilho com condição (N3)
 		var hits: Dictionary = {}
 		if int(fx.get("max_hits", 0)) > 0 and t != null:     # teto de alvos distintos por lançamento (on_cast zera)
 			hits = e.leg50_ready.get(_hits_key(fx), {})
@@ -152,6 +154,8 @@ static func on_kill(sim: WorldSim, dead: SimEntity, killer: SimEntity) -> void:
 		return
 	if dead.monster_def != null and dead.monster_def.xp > 0:
 		on_event(sim, killer, "kill", dead)
+		if sim.strike_skill != "":
+			on_event(sim, killer, "kill:" + sim.strike_skill, dead)     # Ato V: abate pela skill (N5)
 	var w := wake(killer, "spread")
 	if not w.is_empty() and not sim.signature_casting:
 		var sid := str(killer.stats.legend.get("skill", ""))
@@ -185,17 +189,55 @@ static func _act(sim: WorldSim, e: SimEntity, t: SimEntity, a: Dictionary, amoun
 			if sim.signature_casting or not knows(e, sid) or not GameData.skills.has(sid):
 				return
 			var at := e.position
-			if str(a.get("at", "")) == "foe":
-				var o := nearest_foe(sim, e, e, Balance.LEG50_CAST_RANGE)
-				if o == null:
-					return
-				at = o.position
+			match str(a.get("at", "")):
+				"foe":
+					var o := nearest_foe(sim, e, e, float(a.get("radius", Balance.LEG50_CAST_RANGE)))
+					if o == null:
+						return
+					at = o.position
+				"target":                                # Ato V (N8): no lugar do alvo do gatilho
+					if t == null:
+						return
+					at = t.position
+				"near_t":                                # Ato V: no inimigo mais perto do alvo do gatilho (fora ele)
+					var o := nearest_foe(sim, e, t, float(a.get("radius", Balance.LEG50_FOE_RANGE))) if t != null else null
+					if o == null:
+						return
+					at = o.position
 			sim.signature_casting = true
 			var keep := sim.power_scale
 			sim.power_scale = float(a["power"]) / 100.0
+			var home := e.position
+			if GameData.skills[sid].target == SkillDef.Target.SELF and str(a.get("at", "")) in ["target", "near_t"]:
+				e.position = Vector3(at.x, home.y, at.z)          # Ato V (N8): skill em volta de si sai no lugar do alvo
 			LegendEffects.legend_cast(sim, e, sid, at)
+			e.position = home
 			sim.power_scale = keep
 			sim.signature_casting = false
+			if a.get("a5", false):
+				Events.post(&"asc_auto_cast", e.id, sid)      # Ato V: aviso "auto" na tela
+		"extend":                                        # Ato V (N7): estica um buff seu ativo até `cap` s a mais
+			for b in e.buffs:
+				if b.get("id") == str(a["buff"]):
+					var gained := float(b.get("a5_ext", 0.0))
+					var add := minf(float(a["s"]), float(a["cap"]) - gained)
+					if add > 0.0:
+						b["remaining"] = float(b.get("remaining", 0.0)) + add
+						b["a5_ext"] = gained + add
+		"summon":                                        # Ato V: invocações com tempo (Muralha que Ergue, Frenesi da Matilha)
+			var md: MonsterDef = GameData.monsters.get(str(a["monster"]))
+			if md != null:
+				var pos := t.position if str(a.get("at", "")) == "target" and t != null else e.position
+				for i in range(int(a.get("n", 1))):
+					sim.spawn_summon(e, md, pos + Vector3(0.8 * (i - (int(a.get("n", 1)) - 1) * 0.5), 0, 0.6), float(a["time"]), true)
+		"zone":                                          # Ato V: chão no alvo do gatilho (Chão Gélido)
+			var sk: SkillDef = GameData.skills.get(str(a.get("skill", "")))
+			if sk != null:
+				var zs: SkillDef = sk.duplicate()
+				zs.radius = float(a.get("radius", sk.radius))
+				TrapSystem.place_zone(sim, e, zs, t.position if t != null else e.skill_aim, zs.power, {"zone": a["zone"]})
+		"clone":                                         # Ato V: o clone da Sombra Gêmea por `time` s (repete os golpes)
+			ShadowSystem.summon_clone(sim, e, float(a["time"]))
 		"heal":
 			sim._heal(e, e, maxi(1, int(e.stats.max_hp * float(a["pct"]) / 100.0)))
 		"mp":
@@ -341,6 +383,8 @@ static func bot_skill_mult(e: SimEntity, s: SkillDef) -> float:
 	if e == null or e.stats == null or e.stats.piece_fx.is_empty():
 		return 1.0
 	for fx: Dictionary in e.stats.piece_fx:
+		if fx.get("build", "") == "a5":
+			continue                                     # Ato V: peso próprio em AscBehaviours.bot_skill_mult (o viés de peça fazia o Raio piscar sem parar)
 		if (fx["kind"] == "on_trigger" and str(fx["on"]) in ["cast:" + s.id, "hit:" + s.id]) or (fx["kind"] == "zone_on_cast" and str(fx["skill"]) == s.id):
 			return Balance.LEG50_BOT_TRIGGER_BIAS
 	return 1.0

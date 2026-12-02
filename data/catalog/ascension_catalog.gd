@@ -231,6 +231,7 @@ const ARM_R := 1.25          # skill ao lado da entrada; a maestria do outro lad
 const WHEEL_R := 1.15        # círculo desenhado em volta da skill
 const SPINE_MAX := 4         # itens por espinha; ramo com mais abre em leque
 const SPINE_FAN := 0.75      # rad entre as espinhas do mesmo ramo
+const LATE_FAN := 0.32       # rad entre os gerais do Ato V (irmãos no fim do ramo Geral)
 
 static func build(classes: Dictionary, skills: Dictionary) -> Dictionary:
 	var out := {}
@@ -256,21 +257,45 @@ static func bot_order(cls: ClassDef, build_id: String, skills: Dictionary) -> Ar
 		out.append(s.id)
 	return out
 
+## Ato V: passivos do ramo `br` pendurados depois do último item dele (`last`), a partir do raio `r0`, no ângulo do ramo.
+## Linha da build = cadeia 50 -> 55 -> 60; gerais = irmãos em leque, todos ligados a `last`. Os nós do Ato II não mudam.
+static func _hang_late(cls: ClassDef, br: Dictionary, late: Array, nodes: Dictionary, last: String, ang: float, r0: float) -> void:
+	var mine: Array = late.filter(func(n): return str(n.get("branch", "")) == br["id"])
+	if mine.is_empty():
+		return
+	mine.sort_custom(func(a, b): return int(a["level"]) < int(b["level"]))
+	var gen: bool = br["id"] == ""
+	var prev := last
+	for k in range(mine.size()):
+		var n: Dictionary = mine[k]
+		var a := ang + (float(k) - (mine.size() - 1) * 0.5) * LATE_FAN if gen else ang
+		var r := r0 + (STEP if gen else STEP * k + STEP)
+		var xid := "%s_a_x_%s" % [cls.id, n["id"]]
+		nodes[xid] = TreeCatalog._node(xid, "notable", "", n["name"], n["desc"], int(n["level"]), int(n["cost"]), Vector2(cos(a), sin(a)) * r)
+		nodes[xid]["stats"] = {}
+		nodes[xid]["branch"] = br["id"]
+		nodes[xid]["a5"] = n
+		if n.has("flag"):
+			nodes[xid]["flag"] = n["flag"]
+		TreeCatalog._link(nodes, last if gen else prev, xid)
+		prev = xid
+
 static func _class_web(cls: ClassDef, skills: Dictionary) -> Dictionary:
 	var extra: Array = NODES.get(cls.id, [])
+	var late: Array = Asc60Catalog.of(cls.id)          # Ato V (46-60): passivos de comportamento, pendurados no fim de cada ramo
 	var asc_skills: Array = []
 	for sid in cls.skill_ids:
 		if skills[sid].ascension:
 			asc_skills.append(skills[sid])
-	if asc_skills.is_empty() and extra.is_empty():
+	if asc_skills.is_empty() and extra.is_empty() and late.is_empty():
 		return {}
 	# ramos: Geral + builds que têm conteúdo (skill da build ou nó com branch)
 	var branches: Array = [{"id": "", "role": "", "name": "Geral", "attr": "VIT"}]
 	for b in cls.builds:
-		var has: bool = asc_skills.any(func(s): return s.build == b["id"]) or extra.any(func(n): return str(n.get("branch", "")) == b["id"])
+		var has: bool = asc_skills.any(func(s): return s.build == b["id"]) or extra.any(func(n): return str(n.get("branch", "")) == b["id"]) 			or late.any(func(n): return str(n.get("branch", "")) == b["id"])
 		if has:
 			branches.append({"id": b["id"], "role": b["role"], "name": b["name"], "attr": b.get("attr", "FOR")})
-	if not asc_skills.any(func(s): return s.build == "") and not extra.any(func(n): return str(n.get("branch", "")) == ""):
+	if not asc_skills.any(func(s): return s.build == "") and not extra.any(func(n): return str(n.get("branch", "")) == "") 			and not late.any(func(n): return str(n.get("branch", "")) == ""):
 		branches.pop_front()
 	var nodes := {}
 	var start := "%s_a_start" % cls.id
@@ -341,6 +366,8 @@ static func _class_web(cls: ClassDef, skills: Dictionary) -> Dictionary:
 					nodes[xid]["flag"] = n["flag"]
 				TreeCatalog._link(nodes, prev, xid)
 				prevs[sp] = xid
+		_hang_late(cls, br, late, nodes, start if items.is_empty() else prevs[(items.size() - 1) % n_sp], ang,
+			START_R + STEP * ((items.size() - 1) / n_sp + 1) if not items.is_empty() else START_R)
 	# a janela abre no centro (0, 0): centraliza o desenho da teia (o início sai do meio quando ela é de um lado só)
 	var lo := Vector2(INF, INF)
 	var hi := -lo

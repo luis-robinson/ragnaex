@@ -69,6 +69,7 @@ static func dive(sim: WorldSim, e: SimEntity, t: SimEntity, power: float) -> voi
 	sim._deal_damage(e, t, r["amount"], r["crit"], r["blocked"], "physical", from)
 	if t.is_alive():
 		mark(e, t)
+		AscBehaviours.on_dive(sim, e, t)          # Ato V: Caça em Par (o lince vai junto)
 	show_dive(sim, e, t.position)
 
 ## Presa: maldição-marca do caçador `src` em `t` (renova; cada caçador tem a sua, o teto MARK_TAKEN_CAP segura a soma).

@@ -85,6 +85,7 @@ static func refresh(e: SimEntity) -> void:
 		for k in ["ambush_mult", "trap_max", "oath_max", "dot_boost"]:
 			if o.has(k):
 				ct[k] = o[k]
+	AscBehaviours.collect(e, ct)          # Ato V: ganchos dos passivos de ascensão 46-60 comprados (N1/N2)
 	e.ct = ct
 
 # --- skills -----------------------------------------------------------------------------------------------------
@@ -221,6 +222,8 @@ static func tick(sim: WorldSim, m: Dictionary, dt: float) -> void:
 			e.immortal_left = maxf(0.0, e.immortal_left - step)
 		if e.ct.is_empty() or not e.is_alive() or not e.is_character():
 			continue
+		if e.ct.has("a5"):
+			AscBehaviours.tick(sim, e)          # Ato V: lançamentos automáticos (N4), parado há quanto tempo, regras de flag
 		for pb in e.ct.get("permanent", []):
 			var b := passive_buff(pb[0], float(pb[1]))
 			if b.size() <= 2:
@@ -309,6 +312,8 @@ static func before_hit(sim: WorldSim, target: SimEntity, amount: int) -> int:
 		if not al.is_empty() and sim.time >= o.ct_ready_at and o.position.distance_to(target.position) <= float(al["radius"]):
 			_save(sim, o, target, float(al["cd"]), float(al["dur"]), false)
 			return maxi(0, int(target.hp) - 1)
+	if target.ct.has("minion_save"):
+		return AscBehaviours.minion_save(sim, target, amount)          # Servo Escudo (N9)
 	return amount
 
 static func _save(sim: WorldSim, owner: SimEntity, target: SimEntity, cd: float, dur: float, stealth: bool) -> void:

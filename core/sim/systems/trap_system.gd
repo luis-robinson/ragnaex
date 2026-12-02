@@ -61,14 +61,24 @@ static func update_traps(sim: WorldSim, m: Dictionary) -> void:
 		if not stepped:
 			continue
 		traps.erase(t)
-		for o: SimEntity in m["entities"]:        # dispara: dano e efeito em quem estiver na área
-			if o.is_alive() and owner.is_hostile_to(o) and Vector3(o.position.x, 0, o.position.z).distance_to(pos) <= float(t["radius"]) + o.radius:
-				var r := Combat.calc_damage(owner, o, float(t["power"]), SkillDef.Kind.PHYSICAL, sim.rng, pos)
-				sim._deal_damage(owner, o, r["amount"], r["crit"], false, "physical", pos)
-				sim._apply_effects(owner, o, t["effects"], float(t["power"]))
-		Events.post(&"trap_removed", t["id"], true)
-		Events.post(&"skill_effect", t["skill"], pos, pos, float(t["radius"]))
-		PieceEffects.on_event(sim, owner, "trap")          # botas do Atirador 50
+		_detonate(sim, t, owner, m)
+		if str(t["kind"]) == "mine" and AscBehaviours.flag(owner, "a5_chain_mines"):
+			for o in traps.duplicate():              # Ato V, Minas em Cadeia: as suas outras armadilhas perto explodem junto
+				if o["owner"] == owner.id and not (o["kind"] in [ZONE, WALL]) and (o["pos"] as Vector3).distance_to(pos) <= float(Balance.ASC5_RAN_CHAIN_MINES["radius"]):
+					traps.erase(o)
+					_detonate(sim, o, owner, m)
+
+## A armadilha `t` dispara: dano e efeito em quem estiver na área.
+static func _detonate(sim: WorldSim, t: Dictionary, owner: SimEntity, m: Dictionary) -> void:
+	var pos: Vector3 = t["pos"]
+	for o: SimEntity in m["entities"].duplicate():
+		if o.is_alive() and owner.is_hostile_to(o) and Vector3(o.position.x, 0, o.position.z).distance_to(pos) <= float(t["radius"]) + o.radius:
+			var r := Combat.calc_damage(owner, o, float(t["power"]), SkillDef.Kind.PHYSICAL, sim.rng, pos)
+			sim._deal_damage(owner, o, r["amount"], r["crit"], false, "physical", pos)
+			sim._apply_effects(owner, o, t["effects"], float(t["power"]))
+	Events.post(&"trap_removed", t["id"], true)
+	Events.post(&"skill_effect", t["skill"], pos, pos, float(t["radius"]))
+	PieceEffects.on_event(sim, owner, "trap")          # botas do Atirador 50
 
 ## Ergue a muralha: comprimento 2 × raio da skill (o talento de raio alarga), atravessada na direção de quem lança.
 static func place_wall(sim: WorldSim, e: SimEntity, s: SkillDef, aim: Vector3, power: float, effects: Dictionary) -> Dictionary:
@@ -152,6 +162,7 @@ static func place_zone(sim: WorldSim, e: SimEntity, s: SkillDef, aim: Vector3, p
 		"ally_buff": zd.get("ally_buff", {}), "foe_slow": float(zd.get("foe_slow", 0.0)),
 		"foe_radius": float(zd.get("foe_radius", 0.0)), "foe_max": int(zd.get("foe_max", 0)), "mend_pct": float(zd.get("mend_pct", 0.0)),
 		"pulse": float(zd.get("pulse", 1.0)), "next": sim.time + float(zd.get("pulse", 1.0)), "pulses": 0,
+		"foe_root": float(zd.get("foe_root", 0.0)), "rooted": {},          # Ato V, Anel da Geleira: prende 1 vez cada inimigo
 		"armed_at": sim.time, "expires": sim.time + float(zd.get("duration", 6.0)) + 0.001}     # folga: o pulso do fim cabe
 	sim._next_trap_id += 1
 	traps.append(t)
@@ -185,6 +196,9 @@ static func _zone_pulse(sim: WorldSim, t: Dictionary, owner: SimEntity, m: Dicti
 				continue
 		elif not in_zone(t, o):
 			continue
+		if owner.is_hostile_to(o) and float(t.get("foe_root", 0.0)) > 0.0 and not (t["rooted"] as Dictionary).has(o.id):
+			t["rooted"][o.id] = true
+			sim._apply_effects(owner, o, {"root": {"duration": float(t["foe_root"])}}, 0.0)
 		if owner.is_hostile_to(o):
 			if float(t["foe_power"]) > 0.0:
 				var r := Combat.calc_damage(owner, o, float(t["foe_power"]), SkillDef.Kind.MAGICAL if magical else SkillDef.Kind.PHYSICAL, sim.rng, pos)

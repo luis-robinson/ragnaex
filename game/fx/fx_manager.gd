@@ -36,6 +36,7 @@ func _ready() -> void:
 	cone_reticle = _make_reticle(2)
 	Events.damage_dealt.connect(_on_damage)
 	Events.healed.connect(_on_heal)
+	Events.asc_auto_cast.connect(_on_asc_auto)
 	Events.hit_stop.connect(_on_hit_stop_event)
 	arcs = WeaponArcs.new()
 	arcs.fx = self
@@ -275,6 +276,14 @@ func _on_heal(_src: int, target_id: int, amount: int) -> void:
 			return                             # cura dos outros: reduzida/desligada (AccessSettings)
 		_float_text(t.position + Vector3(0, 1.7 * t.scale, 0), "+%d" % amount, Color(0.5, 1, 0.5), 1.1, t.id)
 		SkillFx.burst(self, t.position + Vector3(0, 0.3, 0), "heal", 14, Vector3.UP, 0.35)
+
+## Ato V: passivo de ascensão lançou uma skill sozinho: "Auto: <skill>" sobre quem lançou (só o seu e o do grupo visível).
+func _on_asc_auto(entity_id: int, skill_id: String) -> void:
+	var e: SimEntity = Sim.get_entity(entity_id)
+	if e == null or e.map_id != main.current_map_id or (not _own(entity_id) and not AccessSettings.ally_pass()):
+		return
+	var s: SkillDef = GameData.skills.get(skill_id)
+	_float_text(e.position + Vector3(0, 2.1 * e.scale, 0), "Auto: %s" % (s.name if s else skill_id), Color(1.0, 0.85, 0.45), 0.8, e.id)
 
 func _on_block(target_id: int) -> void:
 	var t: SimEntity = Sim.get_entity(target_id)
