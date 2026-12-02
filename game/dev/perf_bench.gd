@@ -13,6 +13,10 @@ const SCENES := [
 	{"id": "lumeria", "map": "city_lumeria"},                     # cidade do Ato III
 	{"id": "dungeon", "map": "dg_catacumbas", "boss": true},     # sala do chefe
 ]
+## Cenas fora da spec: só rodam pedidas pelo nome (`--bench=living`).
+const EXTRA_SCENES := [
+	{"id": "living", "map": "field_living", "creep": true},      # Ato IV: na beira da biomassa de um nó (CreepView; A/B com --no_creep_view)
+]
 const MEASURE_S := 10.0
 const SETTLE_MIN_S := 2.5
 const SETTLE_MAX_S := 15.0
@@ -36,8 +40,8 @@ func run(only: PackedStringArray, tag: String) -> void:
 	Sim._skill_bot(p)
 	p.recompute_stats()
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
-	for sc: Dictionary in SCENES:
-		if only.is_empty() or str(sc["id"]) in only:
+	for sc: Dictionary in SCENES + EXTRA_SCENES:
+		if (only.is_empty() and sc in SCENES) or str(sc["id"]) in only:
 			await _scene(sc)
 	_write_csv(tag)
 	get_tree().quit()
@@ -74,6 +78,8 @@ func _scene(sc: Dictionary) -> void:
 				p.position = e.position + Vector3(4, 0, 4)
 	if sc.get("raid", false):
 		dev.perf_force_raid(0)
+	if sc.get("creep", false):
+		p.position = creep_spot(mid, GameData.maps[mid].spawn_point)
 	_fight = sc.get("fight", false) or sc.get("boss", false) or sc.get("raid", false)
 	# assentar: spawners do mapa cheios e fila de bonecos de perto vazia por 1 s (como o --perf)
 	var st0 := Time.get_ticks_usec()
@@ -116,6 +122,18 @@ func _scene(sc: Dictionary) -> void:
 		m["views_ms"], m["gpu_ms"], m["draws"], m["mem_mb"], m["maps"], m["entities"]])
 	_rows.append(_row(str(sc["id"]), m))
 	_fight = false
+
+## Ponto a 8 m do nó da colmeia vivo mais perto de `from` (dentro da biomassa dele, olhando a beira).
+static func creep_spot(mid: String, from: Vector3) -> Vector3:
+	var best := from
+	var bd := INF
+	for e: SimEntity in Sim.map_entities(mid):
+		if e.is_alive() and e.monster_def != null and not e.monster_def.creep_node.is_empty():
+			var d := e.position.distance_to(from)
+			if d < bd:
+				bd = d
+				best = e.position + (from - e.position).normalized() * 8.0
+	return best
 
 ## Uma linha do CSV (sem data/commit/tag) com as colunas de CSV_HEADER; o que faltar sai vazio.
 func _row(scene: String, m: Dictionary) -> String:

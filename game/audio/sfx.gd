@@ -203,7 +203,7 @@ const AURA_BEAT := 0.6           # s entre batidas do laço da aura
 ## Ato IV: os nós da colmeia batem como coração (NODE_BEAT, o mesmo relógio para todos: o chão "bate" junto).
 const MOB_LOOP := {"living_censer": "smoke_hiss", "hive_node": "node_heartbeat", "thresher_node": "node_heartbeat",
 	"brood_node": "node_heartbeat", "chamber_node": "node_heartbeat"}
-const NODE_BEAT := 1.6           # s entre batidas do coração do nó (GDD ato4 §7.4: o relógio da pulsação)
+const NODE_BEAT := CreepView.PULSE_PERIOD_S  # s entre batidas do nó = pulso do chão (GDD ato4 §7.4)
 ## Som de laço mais longo que a batida do tambor: s entre dois toques do MESMO monstro (o resto segue AURA_BEAT).
 const LOOP_EVERY := {"festim_bell": 1.8, "thirst_sigh": 2.6, "smoke_hiss": 2.2, "synapse_hum": 1.3, "node_heartbeat": NODE_BEAT}
 ## Uníssono Faminto (Coro, ato4 §10.2): cada lobo canalizando soa uma nota do acorde (por índice) e o tom sobe até o fim do canal.

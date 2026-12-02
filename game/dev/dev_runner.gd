@@ -386,6 +386,9 @@ func after_start() -> void:
 	if DevArgs.flag("--reflection_shot"):   # --reflection_shot=<pasta>: Reflexo Vaidoso no tom de quem olha (2 classes + sem alvo)
 		_smoke_test = false
 		Callable(preload("res://game/dev/reflection_shot.gd"), "run").call_deferred(self, main, DevArgs.value("--reflection_shot"))
+	if DevArgs.flag("--creep_shot"):    # --creep_shot=<pasta> [--creep_map=<id>,...]: biomassa do Ato IV (cheia, contraste, recuando, limpa, crescendo)
+		_smoke_test = false
+		Callable(preload("res://game/dev/creep_shot.gd"), "run").call_deferred(self, main, DevArgs.value("--creep_shot"))
 	if DevArgs.flag("--dash_shot"):     # --dash_shot=<pasta> [--dash_talent=<id>]: gomos do dash nos pés + vaga Shift (DashGauge)
 		_smoke_test = false
 		Callable(preload("res://game/dev/dash_shot.gd"), "run").call_deferred(self, main, DevArgs.value("--dash_shot"))
@@ -442,6 +445,10 @@ func after_start() -> void:
 		_falcon_shot.call_deferred(DevArgs.value("--falcon_shot"))
 	if DevArgs.flag("--buff_cast"):     # --buff_cast=<skill_id> [--buff_hold]: o jogador lança o buff no início (com --buff_hold dura até o --screenshot)
 		_cast_buff_at_start.call_deferred(DevArgs.value("--buff_cast"))
+
+## Tempo acelerado das revisões (creep_shot): o Engine.time_scale só muda aqui no DevRunner (check do hit-stop local).
+func set_time_scale(x: float) -> void:
+	Engine.time_scale = x
 
 ## Chamado pelo _process do Main com o jogo rodando.
 func tick(delta: float) -> void:

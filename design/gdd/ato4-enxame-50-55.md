@@ -270,7 +270,7 @@ nunca levanta · **Coração do Coro** = um coração-flor que se abre em pétal
 
 ### 4.4 Risco de paleta (para art-director)
 O **âmbar** das bolsas e das veias do enxame fica perto do **laranja de dano**. Regra proposta: âmbar só em **corpos e bolsas**
-(volumes, nunca plano no chão) e com brilho baixo; **veia de biomassa no chão = oliva escuro parado, e só vira vermelho-laranja no
+(volumes, nunca plano no chão) e com brilho baixo; **veia de biomassa no chão = ocre-oliva fosco com pulso lento só de valor (decisão do usuário 2026-12-02), e só vira vermelho-laranja no
 aviso** (é o aviso). O ácido é **oliva fosco** (`pool_glow: False`), nunca verde neon. A biomassa em si (§7) é tom do próprio chão
 puxado para oliva/osso, ±13% como o `floor_tones`: lê como "chão doente", não como aviso.
 
@@ -591,10 +591,10 @@ Números em `Balance.BOT_CREEP_*` / `BOT_SYNAPSE_*` (§9). Tudo em `BotBrain`, s
   `shaders/creep_ground.gdshader`, que lê uma `ImageTexture` R8 de `w × h` (o `cover` > 0 vira 255) com filtro linear (borda
   macia) + ruído de veias que pulsam devagar. **1 draw call**, sem sombra, sem contorno. No `creep_changed`, `Image.set_data` +
   `texture.update` (≤ 3,6 KB).
-- **Plano na pilha do chão** (regra de `zonas.md`): y = **6,6 mm**, acima das manchas de `Zone.patch` (5,0) e abaixo de nada que
-  colida; o chão dos lugares (6,0+) fica por baixo, então lugar com NPC já é mascarado (§7.1.2). Anotar no `build_<zona>.py` do
-  campo.
-- **Cor** (D14): tons do **próprio chão** puxados para oliva escuro e veias âmbar foscas (alfa ≤ 0,6); nunca vermelho, laranja,
+- **Plano na pilha do chão** (regra de `zonas.md`): construído a y = **15,5 mm** nos campos (`CreepView.OVER_ROAD_Y`, acima da estrada
+  12 e dos largos 14 mm: o enxame come a estrada; decisão do usuário 2026-12-02, antes 6,6 mm) e 26,6 mm nas masmorras; a faixa
+  15-16 mm fica livre nos mapas com biomassa.
+- **Cor** (D14): tons do **próprio chão** puxados para oliva escuro e veias ocre-oliva foscas (alfa ≤ 0,6); nunca vermelho, laranja,
   dourado ou roxo saturado (são da gramática de perigo). Contraste alto (`AccessSettings.contrast` ≥ 1): borda tracejada fria
   na beira da biomassa (o mesmo `TelePattern`), porque ficar em cima custa vida.
 - **Corpo**: `BuffLooks.LOOKS` para `biomassa` (brilho úmido verde-musgo nas costas do enxame), `devorar` (raízes finas nos pés,
@@ -1037,7 +1037,7 @@ Os números de alvo vêm das seções citadas; mudou lá, muda aqui.
 |---|---|---|---|---|
 | R1 | **Desempenho**: o check da sim já falha no master (47,0 s vs 43,1 s); 7 mapas + biomassa + bandos ×1,5 pioram | alta | alto | **WP0 primeiro** (§11.1); orçamento da §11.2; tetos de vivos e lacaios por mapa; `CREEP_TICK_S`/`CREEP_EFFECT_S` como válvula; `SWARM_SPAWN_MULT` pode cair para 1,0 sem mudar a regra |
 | R2 | **Slot de Blender** (2 agentes, 1 Fable): 4 zonas + 3 salões + ~25 modelos é o caminho crítico | alta | alto | stand-ins seguram WP3/WP8/WP9; visual 55 = 0 malha nova (§8.3); ninhadas = peças sobre a mesma base; 3ª masmorra já cortada (D3) |
-| R3 | **Biomassa ilegível ou feia** no chão (briga com manchas, estrada, cor de perigo) | média | médio | plano próprio a 6,6 mm (§7.4), tons do chão (D14), revisão por foto (AC4-20) antes de espalhar nos campos; o mapa de teste do WP-C vem primeiro |
+| R3 | **Biomassa ilegível ou feia** no chão (briga com manchas, estrada, cor de perigo) | média | médio | plano próprio a 15,5 mm (§7.4), tons do chão (D14), revisão por foto (AC4-20) antes de espalhar nos campos; o mapa de teste do WP-C vem primeiro |
 | R4 | **Biomassa frustrante**: lentidão + dreno parece punição, não tática | média | médio | dreno com piso de 10% (não mata), faixas da §7.7, `band_probe` mede vida perdida (AC4-07); `CREEP_DRAIN_PCT` 0 é um botão válido |
 | R5 | **Ferino confuso** (o bando "some" e o jogador não entende) | média | baixo | som de silêncio + olhos apagados (§10.2/§7.4), dica no texto da 1ª missão com sinapse (Q4-09), bots falam "mata o saco brilhante!" |
 | R6 | **Bots presos ou lentos** na biomassa e nos nós (stuck, grupo que não anda) | média | médio | WP9 com `stuck_probe` e `sim_probe --census` (`CREEP`); desvio de rota é opcional (§7.3 **(?)**); nó não puxa o bot para fora do grupo |

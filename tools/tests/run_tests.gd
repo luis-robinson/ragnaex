@@ -5741,6 +5741,8 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_creep(gd, sim)
 	_reseed(sim, "_check_creep_hazards")
 	_check_creep_hazards(gd, sim)
+	_reseed(sim, "_check_creep_view")
+	_check_creep_view(gd, sim)
 	_reseed(sim, "_check_synapse")
 	_check_synapse(gd, sim)
 	_reseed(sim, "_check_act4_mobs")
@@ -39516,6 +39518,117 @@ func _check_creep(gd, sim) -> void:
 		t += 0.1
 	check(not sim.creep_at("creep_lab_a", Vector3(8, 0, 2)), "biomassa: os dois recuaram, a casa limpa")
 	_creep_end(gd, sim)
+
+## Biomassa no chão (CreepView, GDD ato4-enxame-50-55 §7.4): 1 plano por mapa (nunca nó por casa), textura = grade efetiva,
+## segue a grade quando ela muda (só sobe quando algo mudou), cores fora da gramática de perigo, grama murcha em cima.
+func _check_creep_view(gd, sim) -> void:
+	var bad: Array = []
+	var n_maps := 0
+	for mid in sim.maps:
+		var grid: Dictionary = sim.creep_grid(mid)
+		if grid.is_empty():
+			if CreepView.create(mid, grid) != null:
+				bad.append("%s: view sem biomassa" % mid)
+			continue
+		n_maps += 1
+		var v := CreepView.create(mid, grid)
+		var w: int = grid["w"]
+		var h: int = grid["h"]
+		var want := 0
+		for i in w * h:
+			want += 1 if CreepView.effective(grid, i) else 0
+		var got := 0
+		for b in v.image.get_data():
+			got += 1 if b > 0 else 0
+		if v.get_child_count() != 1 or not (v.get_child(0) is MeshInstance3D) or v.mesh_instance.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			bad.append("%s: %d nós" % [mid, v.get_child_count()])
+		if v.image.get_width() != w or v.image.get_height() != h or v.image.get_format() != Image.FORMAT_R8 or got != want:
+			bad.append("%s: textura %dx%d %d/%d" % [mid, v.image.get_width(), v.image.get_height(), got, want])
+		var y: float = v.mesh_instance.position.y
+		if y < MapsCatalog.creep_plane_y(mid) - 0.00001 or y < CreepView.OVER_ROAD_Y - 0.00001 or y > 0.03:
+			bad.append("%s: plano a %.4f m" % [mid, y])
+		var pm := v.mesh_instance.mesh as PlaneMesh
+		if pm == null or absf(pm.size.x - w * float(grid["cell"])) > 0.01 or absf(pm.size.y - h * float(grid["cell"])) > 0.01:
+			bad.append("%s: plano fora da grade" % mid)
+		v.free()
+	var g_big: Dictionary = sim.creep_grid("hive_core")
+	if not g_big.is_empty():                 # custo de uma subida (só medida, sem limite: máquina varia)
+		var vb := CreepView.create("hive_core", g_big)
+		var us := 0
+		for r in 5:
+			vb._now[0] = 200 if vb._now[0] != 200 else 0       # força "mudou"
+			var t0 := Time.get_ticks_usec()
+			vb.refresh(g_big)
+			us += Time.get_ticks_usec() - t0
+		print("CREEP_VIEW refresh hive_core %d casas: %.3f ms" % [vb.cells, us / 5000.0])
+		vb.free()
+	check(n_maps >= 5 and bad.is_empty(), "CreepView: 1 plano por mapa com biomassa (%d mapas), textura = grade, sem sombra (%s)" % [n_maps, ", ".join(bad)])
+	# cores: tons do chão puxados para oliva; longe do carmim de dano, sem laranja/roxo saturado
+	var cbad: Array = []
+	for mid in ["field_living", "field_spore", "hive_core", "hive_heart", "dg_brood", "dg_digest", "city_semeadura"]:
+		var def: MapDef = gd.maps.get(mid)
+		if def == null:
+			cbad.append(mid + " sem MapDef")
+			continue
+		for c: Color in CreepView.look_colors(def.ground_color):
+			var dz := Vector3(c.r - FxManager.DANGER.r, c.g - FxManager.DANGER.g, c.b - FxManager.DANGER.b).length()
+			if c.s > 0.5 or dz < 0.55 or (c.s > 0.3 and (c.h < 0.08 or c.h > 0.7)):
+				cbad.append("%s %s" % [mid, c.to_html(false)])
+	check(cbad.is_empty(), "CreepView: cores do chão puxadas para oliva, fora da gramática de perigo (%s)" % ", ".join(cbad))
+	# segue a grade: nó morto recua, a textura acompanha (antes -> agora com blend do 0); sem mudança não sobe nada
+	var L := CreepFixtures.lab("creep_lab_view", [Vector3(2, 0, 2)])
+	_creep_begin(gd, sim, [L])
+	sim.tick(0.1)
+	var grid2: Dictionary = sim.creep_grid("creep_lab_view")
+	var root := Node3D.new()
+	var gnode := Node3D.new()
+	gnode.name = "Grass"
+	root.add_child(gnode)
+	var gmat := ShaderMaterial.new()
+	gmat.shader = load("res://shaders/grass.gdshader")
+	var mmi := MultiMeshInstance3D.new()
+	mmi.material_override = gmat
+	gnode.add_child(mmi)
+	var v2 := CreepView.create("creep_lab_view", grid2, root)
+	var full := _creep_view_count(v2)
+	check(full >= 70 and v2.updates == 0 and float(gmat.get_shader_parameter("creep_on")) == 1.0
+		and gmat.get_shader_parameter("creep_now") == v2.material.get_shader_parameter("creep_now"),
+		"CreepView: começa cheio (%d casas) e liga a grama do mapa às mesmas texturas" % full)
+	check(not v2.refresh(grid2) and v2.updates == 0, "CreepView: grade igual = textura não sobe")
+	var node: SimEntity = null
+	for e: SimEntity in sim.maps["creep_lab_view"]["entities"]:
+		if e.monster_def and e.monster_def.id == "test_hive_node":
+			node = e
+	if node:
+		sim._kill(node, null)
+	_creep_run(sim, Balance.CREEP_TICK_S * 3.0 + 0.05)
+	var moved := v2.refresh(grid2)
+	var part := _creep_view_count(v2)
+	var want2 := 0
+	for i in int(grid2["w"]) * int(grid2["h"]):
+		want2 += 1 if CreepView.effective(grid2, i) else 0
+	check(node != null and moved and v2.updates == 1 and v2.blend == 0.0 and part == want2 and part < full and part > 0,
+		"CreepView: nó morto recua e a textura acompanha (%d -> %d casas, blend %.1f)" % [full, part, v2.blend])
+	v2._set_blend(0.5)
+	_creep_run(sim, 60.0)
+	v2.refresh(grid2)
+	check(_creep_view_count(v2) == 0 and v2.updates == 2 and v2.get_child_count() == 1, "CreepView: limpo de tudo = textura vazia, ainda 1 plano")
+	CreepSystem.set_region(sim, "creep_lab_view", Vector3(2, 0, 2), 10.0, "", CreepSystem.FORCE_ON)
+	v2.refresh(grid2)
+	var forced := 0
+	for i in int(grid2["w"]) * int(grid2["h"]):
+		forced += 1 if CreepView.effective(grid2, i) else 0
+	check(forced > 10 and _creep_view_count(v2) == forced and v2.updates == 3, "CreepView: arena forçada (set_region) entra na textura (%d casas)" % forced)
+	CreepSystem.set_region(sim, "creep_lab_view", Vector3(2, 0, 2), 10.0, "", 0)
+	v2.free()
+	root.free()
+	_creep_end(gd, sim)
+
+func _creep_view_count(v: CreepView) -> int:
+	var n := 0
+	for b in v.image.get_data():
+		n += 1 if b > 0 else 0
+	return n
 
 func _check_creep_hazards(gd, sim) -> void:
 	var L := CreepFixtures.lab("creep_lab_hz", [Vector3(2, 0, 2)], [
