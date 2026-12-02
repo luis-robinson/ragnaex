@@ -378,6 +378,58 @@ DUNGEONS["hive_heart"] = {
         "edges": [("chegada", "limiar"), ("limiar", "coracao")],
     },
 }
+# ---------------------------------------------------------------------------------------------------------------
+# Ato V, "O Tributo" (GDD ato5-tributo-55-60 §2.2, §3.3, §4.1, §7.2). Acabamento em throne_dress.DRESS; `altar: True` =
+# salão marcado (o Altar do Tributo e a guarda nascem no acabamento; data["altar_hints"]). Ids de monstro do WP3
+# (grau fixo: masmorra não troca por estágio); ids de chefe de trabalho (WP8).
+# Arena dos Mil Juramentos (Campos de Cinza, 56-57): 3 salões + 1 lateral. Celas -> arquibancada (altar) -> a arena do
+# Lanista (20 m de raio: cabe o anel de 6 m do Desafio em qualquer ponto); o arsenal dos gladiadores fica de lado.
+DUNGEONS["dg_arena"] = {
+    "zone": "field_ash", "return": (-38.1, -51.08), "name": "Arena dos Mil Juramentos", "seed": 71, "level": 56,
+    "rock": (0.36, 0.33, 0.3), "floor": (0.5, 0.45, 0.38), "glow": (1.0, 0.56, 0.2), "top": (0.29, 0.27, 0.25),
+    "layout": {
+        "rooms": {
+            "celas": {"pos": (0, 20), "r": 11, "mobs": [("votive_blade_g1", 6)], "mob_off": (0.0, -6.0), "floor": (0.48, 0.44, 0.38)},
+            "arsenal": {"pos": (30, 6), "r": 8, "mobs": [("votive_headsman_g1", 1), ("votive_blade_g1", 2)], "floor": (0.47, 0.44, 0.4)},
+            "arquibancada": {"pos": (-26, -8), "r": 12, "mobs": [("rubro_brute_g1", 1), ("votive_blade_g1", 4)], "mob_off": (4.0, 3.0),
+                             "floor": (0.5, 0.46, 0.4), "altar": True},
+            "arena": {"pos": (6, -36), "r": 16, "boss": "boss_lanista", "statue": False, "pillars": False, "floor": (0.53, 0.47, 0.39)},
+        },
+        "edges": [("chegada", "celas"), ("celas", "arsenal"), ("celas", "arquibancada"), ("arquibancada", "arena")],
+        "packs": {"celas>arsenal": ("votive_blade_g1", 2), "celas>arquibancada": ("rubro_brute_g1", 1), "arquibancada>arena": ("votive_headsman_g1", 1)},
+    },
+}
+# Fundição de Almas (Forjas de Bronze, 58-59): em CADEIA. Fornalhas (poço de escória fria, fosco) -> moldes (altar) -> o
+# cadinho da Fundidora (20 m de raio: 4 bigornas seguras por maré, dois jogos; poças de escória na parede). Em "moldes" a
+# entrada e a saída ficam a ~80 graus uma da outra, com 23 m de rocha entre as bocas (não se fundem).
+DUNGEONS["dg_foundry"] = {
+    "zone": "field_forge", "return": (-40.0, -65.6), "name": "Fundição de Almas", "seed": 73, "level": 58,
+    "rock": (0.3, 0.29, 0.31), "floor": (0.43, 0.41, 0.42), "glow": (1.0, 0.62, 0.26), "top": (0.24, 0.23, 0.25),
+    "layout": {
+        "rooms": {
+            "fornalhas": {"pos": (0, 20), "r": 13, "mobs": [("votive_molten_g2", 5), ("votive_blade_g2", 3)], "mob_off": (0.0, -6.0),
+                          "floor": (0.42, 0.4, 0.41), "pool": (0.27, 0.24, 0.24), "pool_r": 0.16, "pool_glow": False},
+            "moldes": {"pos": (-30, -6), "r": 12, "mobs": [("votive_headsman_g2", 1), ("votive_molten_g2", 3)], "mob_off": (3.0, 2.0),
+                       "floor": (0.45, 0.43, 0.42), "altar": True},
+            "cadinho": {"pos": (6, -36), "r": 16, "boss": "boss_founder", "statue": False, "pillars": False, "floor": (0.46, 0.44, 0.44)},
+        },
+        "edges": [("chegada", "fornalhas"), ("fornalhas", "moldes"), ("moldes", "cadinho")],
+        "packs": {"fornalhas>moldes": ("rubro_brute_g2", 1), "moldes>cadinho": ("votive_molten_g2", 2)},
+    },
+}
+# O Trono Rubro (raide, 60; a Porta do Trono da throne_citadel, S4 = hx5_champion): um limiar e a arena redonda de 40 m.
+# Piso de bronze em tons próprios; o chefe é o Trono, no centro; a biomassa da F3 liga/desliga por metade (creep_hint).
+DUNGEONS["throne_heart"] = {
+    "zone": "throne_citadel", "return": (66.0, -47.0), "name": "O Trono Rubro", "seed": 79, "level": 60,
+    "rock": (0.34, 0.31, 0.3), "floor": (0.5, 0.43, 0.33), "glow": (1.0, 0.56, 0.2), "top": (0.27, 0.25, 0.24),
+    "layout": {
+        "rooms": {
+            "limiar": {"pos": (0, 24), "r": 7, "floor": (0.48, 0.42, 0.34)},
+            "trono": {"pos": (0, -14), "r": 16, "boss": "boss_red_throne", "statue": False, "pillars": False, "floor": (0.5, 0.43, 0.33), "creep": True},
+        },
+        "edges": [("chegada", "limiar"), ("limiar", "trono")],
+    },
+}
 DUNGEON_ARRIVE = (0.0, 44.0)   # chegada dentro de toda dungeon; a saída fica em DUNGEON_EXIT
 DUNGEON_EXIT = (0.0, 50.0)
 
