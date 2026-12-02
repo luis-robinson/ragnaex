@@ -14,6 +14,7 @@ var chat_timer: float = 0.0
 var target_pos: Vector3 = Vector3.ZERO
 var dest_map: String = ""
 var travel_map := ""           # mapa da última etapa da viagem: a cada portal passado o prazo (BOT_TRAVEL_LEG_S) recomeça
+var portal_via := ""           # viajando/voltando (TRAVEL/RETURN): mapa do portal da rota no último pensamento; "" = sem rota (takes_portal)
 var rng: RandomNumberGenerator
 var stuck_timer: float = 0.0
 var last_pos: Vector3 = Vector3.ZERO
@@ -111,6 +112,8 @@ func think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 	if e.state == SimEntity.State.CASTING and e.current_skill and e.current_skill.effects.has("channel"):
 		return cmd                 # canalizando: o bot segura até o fim (o jogador pode cortar com outra skill)
 	cmd = _think(e, sim, m, dt)
+	if portal_via == "" and (state == S.TRAVEL or state == S.RETURN) and lead.is_empty():
+		portal_via = _route_via(e, sim, m["def"])     # luta reativa no caminho: a rota continua valendo (takes_portal)
 	if cmd.dash and ult_committed(e):
 		cmd.dash = false           # a própria Suprema em andamento: o dash cortaria a mira ou os saltos
 	# andando fora de combate: às vezes monta (atacar desmonta sozinho, na sim)
@@ -121,6 +124,7 @@ func think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 
 func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 	var cmd := InputCommand.new()
+	portal_via = ""                # só o ramo que anda até um portal da rota (TRAVEL/RETURN) volta a pôr
 	timer -= dt
 	chat_timer -= dt
 	block_timer -= dt
@@ -243,6 +247,7 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 				state = S.TOWN_IDLE if in_town else S.HUNT
 				timer = 3.0
 			else:
+				portal_via = portal["target_map"]
 				cmd.move = _steer(e, portal["pos"], dt)
 				cmd.aim = portal["pos"]
 				if timer <= 0.0:
@@ -291,6 +296,7 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 			else:
 				var portal := _find_portal(def, home)
 				if not portal.is_empty():
+					portal_via = portal["target_map"]
 					cmd.move = _steer(e, portal["pos"], dt)
 					cmd.aim = portal["pos"]
 		S.SHOP:
@@ -323,6 +329,7 @@ func _world_boss(e: SimEntity, sim, m: Dictionary, boss: SimEntity, cmd: InputCo
 	var portal := _find_portal(m["def"], boss.map_id)
 	if portal.is_empty():
 		return cmd
+	portal_via = portal["target_map"]
 	cmd.move = _steer(e, portal["pos"], dt)
 	cmd.aim = portal["pos"]
 	return cmd
@@ -1517,6 +1524,19 @@ func _pick_hangout(e: SimEntity, m: Dictionary, def: MapDef) -> Vector3:
 ## e o bot ia e voltava pelo mesmo portal até a viagem expirar.
 func _find_portal(def: MapDef, target_map: String) -> Dictionary:
 	return PortalSystem.portal_towards(def, target_map, true)
+
+## O portal `pt` leva este bot? Viajando/voltando pela rota (portal_via), só o portal da rota: os outros no caminho
+## (boca de masmorra colada na linha reta, ex. Cripta de Vel'Thar a 20 m do portal da Fortaleza dos Ossos) são pisados
+## sem entrar, também lutando no caminho; antes o bot caía na masmorra e voltava pelo mesmo portal. Caça e grupo: vale como sempre.
+func takes_portal(pt: Dictionary) -> bool:
+	return portal_via == "" or str(pt["target_map"]) == portal_via
+
+## Mapa do portal da rota de agora (TRAVEL: até dest_map; RETURN: até a casa); "" = já no mapa ou sem portal.
+func _route_via(e: SimEntity, sim, def: MapDef) -> String:
+	var goal: String = dest_map if state == S.TRAVEL else PortalSystem.home_of(e, sim)["map"]
+	if goal == "" or goal == e.map_id:
+		return ""
+	return str(_find_portal(def, goal).get("target_map", ""))
 
 ## Sem recarga e com mana para a skill (no nível de maestria atual).
 func _ready_to_cast(e: SimEntity, s: SkillDef) -> bool:

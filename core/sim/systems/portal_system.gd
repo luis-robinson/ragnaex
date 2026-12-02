@@ -13,6 +13,8 @@ static func check_portals(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 			continue                      # longe (o caso comum; folga de 0,1%: o teste exato vem abaixo)
 		if pt.get("player_only", false) and e != sim.player:
 			continue                      # porta de casa: só o jogador entra
+		if e.kind == SimEntity.Kind.BOT and e.brain is BotBrain and not (e.brain as BotBrain).takes_portal(pt):
+			continue                      # bot viajando: portal fora da rota não leva (BotBrain.takes_portal)
 		if Vector2(e.position.x, e.position.z).distance_to(Vector2(pos.x, pos.z)) <= float(pt.get("radius", 2.0)):
 			var blocked := portal_block_reason(sim, e, pt)
 			if blocked == "":

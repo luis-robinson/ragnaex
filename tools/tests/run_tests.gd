@@ -23146,6 +23146,52 @@ func _check_bot_portal_route(gd, sim) -> void:
 	check(not back, "bot viajando não volta por um portal já passado (mapas: %s)" % " > ".join(visited))
 	check(e.map_id == dest, "bot nv 26 sai de Aldara e chega ao %s (mapas: %s)" % [dest, " > ".join(visited)])
 	sim.despawn(e)
+	# boca de masmorra no caminho: a linha reta da chegada de Aldara ao portal da Fortaleza passa a ~1 m do portal da
+	# Cripta de Vel'Thar (20, -84.9). Bot viajando/voltando parado EM CIMA dele não entra (só o portal da rota leva);
+	# quem vai à própria cripta entra. Antes o 1º caía na cripta e voltava pelo mesmo portal (falhava só com outro
+	# tick_count/_next_id: o passo do pensamento e o lado do desvio decidiam se pisava no disco).
+	var ruins := "field_ruins"
+	var crypt := "dg_cripta"
+	if gd.maps.has(ruins) and gd.maps.has(crypt):
+		for mid in [ruins, crypt]:
+			if not sim.maps.has(mid):
+				sim.load_map(gd.maps[mid])
+		var mouth: Vector3 = Vector3.INF
+		for pt in gd.maps[ruins].portals:
+			if pt["target_map"] == crypt:
+				mouth = pt["pos"]
+		var got := {}
+		for case in [["travel_fort", dest], ["return_home", town], ["travel_crypt", crypt], ["travel_fight", dest]]:
+			var b: SimEntity = sim.spawn_bot(gd.classes["paladin"], "Boca", ruins, mouth, 26)
+			b.hp = b.stats.max_hp * 1000.0
+			var foe: SimEntity = null
+			if case[0] == "travel_fight":       # luta reativa em cima da boca (o caso do run_all: esqueleto da guarda da cripta)
+				foe = sim.spawn_monster(gd.monsters["skel_guard"], ruins, mouth + Vector3(-3.0, 0, 0))
+			for o: SimEntity in sim.maps[ruins]["entities"]:
+				if o.kind == SimEntity.Kind.MONSTER and o != foe:
+					b.brain.ignore[o.id] = sim.time + 999.0          # sem luta reativa: só a rota decide
+			if case[0] == "return_home":
+				b.bind_map = town
+				b.bind_pos = gd.maps[town].spawn_point
+				b.brain.state = BotBrain.S.RETURN
+				b.brain.recall_retry = 999.0                         # anda pelos portais (sem G)
+			else:
+				b.brain.dest_map = case[1]
+				b.brain.state = BotBrain.S.TRAVEL
+				b.brain.timer = Balance.BOT_TRAVEL_LEG_S
+				b.brain.travel_map = ruins
+			b.position = mouth
+			for i in 6:
+				sim.tick(0.05)
+			got[case[0]] = b.map_id
+			if case[0] == "travel_fight":
+				got["fought"] = b.brain.hunt_target_id == foe.id or b.brain.engaged or foe.hp < foe.stats.max_hp
+				sim.despawn(foe)
+			sim.despawn(b)
+		check(mouth != Vector3.INF and got["travel_fort"] == ruins and got["return_home"] == ruins,
+			"bot viajando/voltando em cima da boca da Cripta não entra nela (fortaleza: %s, volta: %s)" % [got.get("travel_fort"), got.get("return_home")])
+		check(got.get("travel_crypt") == crypt, "bot que viaja à Cripta entra pelo portal dela (%s)" % got.get("travel_crypt"))
+		check(got.get("travel_fight") == ruins, "bot viajando que luta em cima da boca da Cripta não entra nela (%s; lutou: %s)" % [got.get("travel_fight"), got.get("fought")])
 
 ## Bots presos (production/qa/bot-stuck-diagnosis-2026-11-17.md): portão da vila sem ida e volta, alvo atrás do muro
 ## largado, ponta do rio de Aldara colada no lago, seguidor do jogador na porta de casa.
@@ -38483,17 +38529,26 @@ func _check_gvg_map(gd) -> void:
 func _gvg_cannon_ram(sim, run: Dictionary, ram: SimEntity, gate: SimEntity, foe: SimEntity, pl: SimEntity) -> void:
 	var m: Dictionary = sim.maps[str(run["map_id"])]
 	var dmg := 2000.0
+	# cada medida desfaz o que o golpe deixa no alvo (vida, barreira, aggro/ameaça): o 1º golpe virava o aggro do aríete
+	# para o `foe` e, se o bot sorteado tem notável de tanque (taunt_dmg_pct, "Fúria do Urso"), as medidas seguintes
+	# batiam +12% (run_all: tiro 2000 x golpe comum 2240, conforme a build que o mundo dos checks anteriores sorteou)
+	var undo := func(target: SimEntity, snap: Array) -> void:
+		target.hp = snap[0]
+		target.shield_hp = snap[1]
+		target.aggro_target = snap[2]
+		target.threat = snap[3]
+		target.damage_by = snap[4]
 	var shot := func(target: SimEntity, side: String, op: SimEntity) -> int:
-		var h0 := target.hp
+		var snap := [target.hp, target.shield_hp, target.aggro_target, target.threat.duplicate(), target.damage_by.duplicate()]
 		GvgSystem.land(sim, m, op, {"pos": target.position, "radius": Balance.GVG_CANNON_RADIUS, "side": side, "op": op.id, "dmg": dmg, "ram_shot": false})
-		var lost := h0 - target.hp
-		target.hp = h0
+		var lost: int = int(snap[0] - target.hp)
+		undo.call(target, snap)
 		return lost
 	var direct := func(target: SimEntity, op: SimEntity, amount: float) -> int:
-		var h0 := target.hp
+		var snap := [target.hp, target.shield_hp, target.aggro_target, target.threat.duplicate(), target.damage_by.duplicate()]
 		sim._deal_damage(op, target, int(round(amount)), false, false, "siege", target.position, false)
-		var lost := h0 - target.hp
-		target.hp = h0
+		var lost: int = int(snap[0] - target.hp)
+		undo.call(target, snap)
 		return lost
 	var keep_pl := pl.position
 	var keep_foe := foe.position
