@@ -1962,6 +1962,31 @@ func _check_char_create() -> void:
 	cc._set_look("hair_color", "b8322e")
 	cc.select_class("paladin")
 	check(cc.look.get("hair") == "spiky" and cc.look.get("hair_color") == "b8322e", "criação: trocar de classe mantém o visual")
+	# aparência ampliada (GDD aparencia-ampliada §3.3/§3.4/§3.6): grade de cabelos, controle de tom, pele em 2 linhas
+	cc.show_tab("hair")
+	var hb: Array = cc._grid_btns.get("hair", [])
+	check(hb.size() == LooksCatalog.HAIR.size() and hb.size() == 24, "criação: aba Cabelo mostra os 24 estilos numa grade (%d)" % hb.size())
+	var hgrid: GridContainer = (hb[0][1] as Button).get_parent() if not hb.is_empty() else null
+	check(hgrid != null and hgrid.columns == CharCreate.HAIR_COLS and hgrid.get_parent() is ScrollContainer, "criação: grade de cabelos em 4 colunas, com rolagem")
+	var afro_btn: Array = hb.filter(func(p): return p[0] == "afro")
+	if not afro_btn.is_empty():
+		(afro_btn[0][1] as Button).pressed.emit()
+	check(cc.look.get("hair") == "afro", "criação: clicar num estilo da grade troca o cabelo")
+	check(cc._shade_btns.has("hair_color") and cc._shade_btns["hair_color"].size() == 2 * Balance.LOOK_SHADE_STEPS + 1 and cc._shade_btns.has("beard_color"), "criação: controle de tom de 7 passos no cabelo e na barba")
+	cc._pick_shade("hair_color", 2)
+	check(cc.look["hair_color"] == LooksCatalog.shade("b8322e", 2) and cc.shade_of("hair_color") == [LooksCatalog.HAIR_COLORS.find("b8322e"), 2], "criação: tom +2 clareia a amostra e grava o hex final")
+	cc._pick_swatch("hair_color", "3a5aa8")
+	check(cc.look["hair_color"] == LooksCatalog.shade("3a5aa8", 2), "criação: outra amostra mantém o passo do tom")
+	var beard_ids: Array = cc._rows.get("beard", [null, {}])[1].keys()
+	check(beard_ids.size() == 11 and beard_ids.has("wizard"), "criação: barba percorre as 10 + Sem barba")
+	cc.show_tab("face")
+	check(cc._shade_btns.has("eye_color") and cc._shade_btns.has("mark_color") and cc._swatch_btns["eye_color"].size() == 16 and cc._swatch_btns["mark_color"].size() == 12, "criação: aba Rosto com olhos 16, marcas 12 e tom")
+	cc.show_tab("body")
+	var sk: Array = cc._swatch_btns.get("skin", [])
+	var skg: GridContainer = (sk[0][1] as Button).get_parent() if not sk.is_empty() else null
+	check(sk.size() == 18 and skg != null and skg.columns == LooksCatalog.SKIN_NATURAL and not cc._shade_btns.has("skin"), "criação: pele 18 em 2 linhas (naturais em cima), sem tom")
+	cc._set_look("hair_color", "b8322e")
+	cc._set_look("hair", "spiky")
 	cc.name_edit.text = "  Kaelor  "
 	cc.show_step(CharCreate.STEP_LOOK)
 	cc._primary()
@@ -6607,24 +6632,229 @@ func _check_looks(gd, sim) -> void:
 	var back := LooksCatalog.normalized(JSON.parse_string(JSON.stringify({"look": p.look}))["look"], cls)
 	check(back == p.look and back["hair"] == "ponytail", "visual sobrevive ao save (JSON)")
 	sim.despawn(p)
-	# kits: todas as variantes de cabelo/barba/olhos existem e o kit liga só a escolhida
-	for kit_path in ["res://assets/models/kit_male.glb", "res://assets/models/kit_paladin_female.glb"]:
-		if not ResourceLoader.exists(kit_path):
-			check(false, "kit existe: %s" % kit_path)
+	_check_looks_palettes(cls)
+	_check_looks_bots()
+	_check_looks_file()
+
+## GDD aparencia-ampliada §3.3/§4/§5: paletas, tom (shade) e save compatível.
+func _check_looks_palettes(cls: ClassDef) -> void:
+	check(LooksCatalog.HAIR.size() == 24 and LooksCatalog.BEARDS.size() == 11, "24 cabelos e 10 barbas + Sem barba (%d/%d)" % [LooksCatalog.HAIR.size(), LooksCatalog.BEARDS.size()])
+	check(LooksCatalog.HAIR_COLORS.size() == 24 and LooksCatalog.EYE_COLORS.size() == 16 and LooksCatalog.MARK_COLORS.size() == 12, "paletas 24/16/12")
+	check(LooksCatalog.SKIN_COLORS.size() == 18 and LooksCatalog.SKIN_NATURAL == 12, "pele: 12 naturais + 6 de fantasia")
+	# os hex antigos continuam na paleta (saves velhos batem com uma amostra)
+	var old := {"hair": ["1c1a20", "3b2a20", "6b4429", "a0663a", "d8a35a", "f0dc9a", "e8e4dc", "9a9aa6", "b8322e", "e0703a", "3a5aa8", "5c3a8a", "2e7a5a", "e48ab0"],
+		"eye": ["201828", "4a2e1e", "7a5230", "2e6a3a", "3a6ab0", "6ab0e0", "8a3ab0", "c03030", "d8a020", "9aa0a8"],
+		"mark": ["3a66d8", "c03030", "2e8a4a", "e0a020", "8a3ab0", "1c1a20", "f0f0f0"],
+		"skin": ["fae0cc", "f5d6b8", "e8c09a", "d4a07a", "b07a52", "8a5a3a", "5e3c28", "c8d8b0", "b8c8e8"]}
+	var pals := {"hair": LooksCatalog.HAIR_COLORS, "eye": LooksCatalog.EYE_COLORS, "mark": LooksCatalog.MARK_COLORS, "skin": LooksCatalog.SKIN_COLORS}
+	for k in old:
+		var pal: Array = pals[k]
+		var miss: Array = old[k].filter(func(h): return not pal.has(h))
+		check(miss.is_empty(), "paleta %s guarda os hex antigos (faltam %s)" % [k, str(miss)])
+		var seen := {}
+		for h in pal:
+			seen[h] = true
+		check(seen.size() == pal.size(), "paleta %s sem hex repetido" % k)
+	check(LooksCatalog.default_look(cls)["skin"] == "fae0cc" and LooksCatalog.SKIN_COLORS.find(LooksCatalog.DEFAULT_SKIN) < LooksCatalog.SKIN_NATURAL, "pele padrão continua a de sempre")
+	var lum := func(h: String) -> float: return LooksCatalog._to_hsl(Color.html(h)).z
+	for i in range(1, LooksCatalog.SKIN_NATURAL):     # naturais do muito claro ao muito escuro
+		check(lum.call(LooksCatalog.SKIN_COLORS[i]) < lum.call(LooksCatalog.SKIN_COLORS[i - 1]), "pele natural %d mais escura que a anterior" % i)
+	# tom: exemplo do GDD §7 (a0663a, L ~0,43 -> +2 ~0,59) e limites
+	var l0: float = lum.call("a0663a")
+	var l2: float = lum.call(LooksCatalog.shade("a0663a", 2))
+	check(absf(l2 - l0 - 2 * Balance.LOOK_SHADE_STEP) < 0.01, "tom +2 clareia 2 passos (%.3f -> %.3f)" % [l0, l2])
+	check(LooksCatalog.shade("a0663a", 0) == "a0663a", "tom 0 = a própria amostra")
+	check(lum.call(LooksCatalog.shade("e8e4dc", 3)) <= 0.962 and lum.call(LooksCatalog.shade("1c1a20", -3)) >= 0.035, "tom fica em 0,04-0,96")
+	var h0 := LooksCatalog._to_hsl(Color.html("3a6ab0"))
+	var h1 := LooksCatalog._to_hsl(Color.html(LooksCatalog.shade("3a6ab0", -2)))
+	check(absf(h0.x - h1.x) < 0.02 and absf(h0.y - h1.y) < 0.06, "tom mantém matiz e saturação")
+	# reabrir: hex sombreado volta para a mesma amostra + passo (ou um par que dá o mesmo hex)
+	var bad_round := 0
+	for key in LooksCatalog.SHADED:
+		var pal: Array = LooksCatalog.SHADED[key]
+		for i in pal.size():
+			for kk in range(-Balance.LOOK_SHADE_STEPS, Balance.LOOK_SHADE_STEPS + 1):
+				var hx := LooksCatalog.shade(pal[i], kk)
+				var back: Array = LooksCatalog.nearest_shade(hx, pal)
+				if LooksCatalog.shade(pal[back[0]], back[1]) != hx:
+					bad_round += 1
+	check(bad_round == 0, "hex sombreado volta para amostra + passo (%d errados)" % bad_round)
+	var off: Array = LooksCatalog.nearest_shade("123456", LooksCatalog.HAIR_COLORS)
+	check(off[1] == 0, "cor fora da paleta = amostra mais perto, passo 0")
+	check(LooksCatalog.nearest_shade("b8322e", LooksCatalog.HAIR_COLORS) == [LooksCatalog.HAIR_COLORS.find("b8322e"), 0], "amostra exata = passo 0")
+	# save antigo: ids/hex antigos ficam; id novo vale; id desconhecido e cor inválida caem no padrão
+	var old_look := {"sex": "male", "skin": "8a5a3a", "hair": "mohawk", "hair_color": "b8322e", "beard": "full", "beard_color": "3b2a20",
+		"eyes": "sharp", "eye_color": "2e6a3a", "brows": "angry", "mouth": "fang", "marks": "scar", "mark_color": "c03030"}
+	check(LooksCatalog.normalized(old_look, cls) == old_look, "look antigo carrega igual")
+	var nl := LooksCatalog.normalized({"hair": "afro", "beard": "wizard", "hair_color": LooksCatalog.shade("a0663a", -2), "skin": "zz", "eye_color": "#12"}, cls)
+	check(nl["hair"] == "afro" and nl["beard"] == "wizard" and nl["hair_color"] == LooksCatalog.shade("a0663a", -2), "ids e tons novos ficam")
+	check(nl["skin"] == LooksCatalog.DEFAULT_SKIN and nl["eye_color"] == "201828", "cor inválida cai no padrão")
+	var unk := LooksCatalog.normalized({"hair": "dragon", "beard": "x", "brows": "x", "mouth": "x", "marks": "x"}, cls)
+	check(unk["hair"] == "short" and unk["beard"] == "none" and unk["brows"] == "none" and unk["mouth"] == "none" and unk["marks"] == "none", "id desconhecido cai no padrão")
+
+## GDD §3.5 / critério 8.5: amostra de 500 looks de bot cobre todos os ids; pele de fantasia rara; tom -1..+1.
+func _check_looks_bots() -> void:
+	var rng := _seeded_rng()
+	rng.seed = 500
+	var seen := {"hair": {}, "beard": {}, "eyes": {}, "brows": {}, "mouth": {}, "marks": {}}
+	var fantasy := 0
+	var bad_beard := 0
+	var bad_tone := 0
+	var bad_norm := 0
+	var cls: ClassDef = GameData.classes["paladin"]
+	for i in range(500):
+		var r := LooksCatalog.random_look(rng)
+		for k in seen:
+			seen[k][r[k]] = true
+		if LooksCatalog.SKIN_COLORS.find(r["skin"]) >= LooksCatalog.SKIN_NATURAL:
+			fantasy += 1
+		if r["sex"] == "female" and r["beard"] != "none":
+			bad_beard += 1
+		for key in ["hair_color", "eye_color", "mark_color"]:
+			var pal: Array = LooksCatalog.SHADED[key]
+			var ok := false                  # algum par amostra + passo em -1..+1 dá esse hex (tons extremos podem coincidir)
+			for c in pal:
+				for kk in range(-Balance.LOOK_BOT_SHADE_STEPS, Balance.LOOK_BOT_SHADE_STEPS + 1):
+					ok = ok or LooksCatalog.shade(c, kk) == r[key]
+			if not ok:
+				bad_tone += 1
+		if LooksCatalog.normalized(r, cls) != r:
+			bad_norm += 1
+	var cats := {"hair": LooksCatalog.HAIR, "beard": LooksCatalog.BEARDS, "eyes": LooksCatalog.EYES, "brows": LooksCatalog.BROWS, "mouth": LooksCatalog.MOUTHS, "marks": LooksCatalog.MARKS}
+	for k in cats:
+		var got: Dictionary = seen[k]
+		var miss: Array = cats[k].keys().filter(func(id): return not got.has(id))
+		check(miss.is_empty(), "500 bots cobrem todo %s (faltam %s)" % [k, str(miss)])
+	check(fantasy >= 10 and fantasy <= 80, "pele de fantasia rara nos bots (%d/500, chance %.2f)" % [fantasy, Balance.LOOK_BOT_FANTASY_SKIN])
+	check(bad_beard == 0, "bot feminino nunca com barba")
+	check(bad_tone == 0, "tom dos bots em -%d..+%d (%d fora)" % [Balance.LOOK_BOT_SHADE_STEPS, Balance.LOOK_BOT_SHADE_STEPS, bad_tone])
+	check(bad_norm == 0, "look de bot é válido (normalized não muda nada)")
+	# o rng da sim gasta os mesmos sorteios de antes da aparência ampliada (bots e lutas calibradas não mudam)
+	var a := _seeded_rng()
+	var b2 := _seeded_rng()
+	var same := true
+	for i in range(200):
+		var r := LooksCatalog.random_look(a)
+		b2.randi(); b2.randi()                       # sexo, cor do cabelo
+		if r["sex"] == "male" and b2.randf() < 0.5:  # barba
+			b2.randi()
+		for j in range(6):                           # pele, cabelo, olhos, cor dos olhos, sobrancelha, boca
+			b2.randi()
+		if b2.randf() < 0.35:                        # marcas
+			b2.randi()
+		b2.randi()                                   # cor das marcas
+		same = same and a.state == b2.state
+	check(same, "random_look gasta do rng da sim os mesmos sorteios de antes")
+
+## GDD §3.7 / critério 8.1: arquivo de aparência por sexo com todo id; kits sem as malhas; só as peças escolhidas viram nós.
+func _check_looks_file() -> void:
+	var want := {"base_hair_": LooksCatalog.HAIR, "base_beard_": LooksCatalog.BEARDS, "base_eyes_": LooksCatalog.EYES,
+		"base_brows_": LooksCatalog.BROWS, "base_mouth_": LooksCatalog.MOUTHS, "base_marks_": LooksCatalog.MARKS}
+	for sex in ["male", "female"]:
+		check(ResourceLoader.exists(KitModel.LOOKS_PATH % sex), "arquivo de aparência existe: %s" % sex)
+		for pre in want:
+			var cat: Dictionary = want[pre]
+			var ids: Array = KitModel.look_ids(sex, pre)
+			var miss: Array = cat.keys().filter(func(id): return id != "none" and not ids.has(id))
+			var extra: Array = ids.filter(func(id): return not cat.has(id))
+			check(miss.is_empty() and extra.is_empty(), "kit_looks_%s: %s* = catálogo (faltam %s, sobram %s)" % [sex, pre, str(miss), str(extra)])
+	check(KitModel.looks_loads <= 2, "arquivo de aparência lido uma vez por sexo (%d)" % KitModel.looks_loads)
+	# kits de classe e genéricos: nenhuma malha de aparência dentro (moram no arquivo)
+	var leaked: Array = []
+	for sex in ["male", "female"]:
+		var paths := [KitModel.path_for(sex)]
+		for cid in GameData.classes:
+			paths.append(KitModel.path_for(sex, cid))
+		for p in paths:
+			var inst: Node = (load(p) as PackedScene).instantiate()
+			for mi in inst.find_children("*", "MeshInstance3D", true, false):
+				for pre in KitModel.LOOK_PREFIXES:
+					if str(mi.name).begins_with(pre):
+						leaked.append("%s:%s" % [str(p).get_file(), mi.name])
+			inst.free()
+	check(leaked.is_empty(), "kits sem malhas de aparência (%d: %s)" % [leaked.size(), str(leaked.slice(0, 4))])
+	# genérico (18 juntas), Paladino (19, shield_tip.L no meio), Bispo e Ranger: anexa só o escolhido, com o skin do kit
+	var helm: ItemDef = null
+	for it in GameData.items.values():
+		if it.slot == ItemDef.Slot.HEAD and it.armor_style == "plate":
+			helm = it
+			break
+	for spec in [["male", ""], ["female", "paladin"], ["male", "bishop"], ["female", "ranger"]]:
+		var tag := "%s/%s" % [spec[0], spec[1] if spec[1] != "" else "npc"]
+		var k := KitModel.create(spec[0], Color.WHITE, 0.0, spec[1])
+		check(k != null, "kit %s existe" % tag)
+		if k == null:
 			continue
-		var k := KitModel.create("female" if kit_path.contains("female") else "male", Color.WHITE, 0.0, "paladin" if kit_path.contains("paladin") else "")
-		for h in LooksCatalog.HAIR:
-			check(k._nodes.has("base_hair_" + h), "%s: cabelo %s" % [kit_path.get_file(), h])
-		for bd in LooksCatalog.BEARDS:
-			check(bd == "none" or k._nodes.has("base_beard_" + bd), "%s: barba %s" % [kit_path.get_file(), bd])
-		for ey in LooksCatalog.EYES:
-			check(k._nodes.has("base_eyes_" + ey), "%s: olhos %s" % [kit_path.get_file(), ey])
-		k.apply_look({"hair": "spiky", "beard": "goatee", "eyes": "big", "hair_color": "e8e4dc", "eye_color": "c03030"})
+		check(_look_nodes(k).is_empty(), "%s: boneco novo sem peça de aparência até o look" % tag)
+		var male: bool = spec[0] == "male"
+		k.apply_look({"hair": "afro", "beard": "wizard" if male else "none", "eyes": "big", "brows": "angry", "mouth": "smile", "marks": "scar",
+			"hair_color": "e8e4dc", "eye_color": "c03030", "mark_color": "20a8b0", "skin": "46301f"})
 		k.apply_equipment({})
-		var shown: Array = k._nodes.keys().filter(func(n): return (n.begins_with("base_hair_") or n.begins_with("base_beard_") or n.begins_with("base_eyes_")) and k._nodes[n].visible).map(func(n): return str(n))
-		shown.sort()
-		check(shown == ["base_beard_goatee", "base_eyes_big", "base_hair_spiky"], "%s: só o visual escolhido aparece (%s)" % [kit_path.get_file(), str(shown)])
+		var exp := ["base_brows_angry", "base_eyes_big", "base_hair_afro", "base_marks_scar", "base_mouth_smile"]
+		if male:
+			exp.append("base_beard_wizard")
+		exp.sort()
+		var shown := _look_shown(k)
+		check(shown == exp, "%s: só o visual escolhido aparece (%s)" % [tag, str(shown)])
+		check(_look_nodes(k).size() == exp.size(), "%s: só as peças escolhidas viram nós (%d)" % [tag, _look_nodes(k).size()])
+		var same_skin := true
+		for n in _look_nodes(k):
+			var mi: MeshInstance3D = k._nodes[n]
+			same_skin = same_skin and mi.skin == (k._nodes["base_body"] as MeshInstance3D).skin and mi.get_parent() == k.skeleton
+		check(same_skin, "%s: peças da aparência usam o skin e o esqueleto do kit" % tag)
+		var hair_ok := not k._hair.is_empty()
+		for m in k._hair:
+			hair_ok = hair_ok and (m as ShaderMaterial).get_shader_parameter("albedo") == Color.html("e8e4dc") and k.mats.has(m)
+		check(hair_ok, "%s: cabelo do arquivo pintado e no hit flash" % tag)
+		# trocar o look troca as peças
+		k.apply_look({"hair": "twin_buns", "beard": "none", "eyes": "round", "brows": "none", "mouth": "none", "marks": "none"})
+		check(_look_shown(k) == ["base_eyes_round", "base_hair_twin_buns"], "%s: trocar o look troca as peças (%s)" % [tag, str(_look_shown(k))])
+		# elmo esconde o cabelo (qualquer estilo); a barba fica
+		k.apply_look({"hair": "mane", "beard": "boxed" if male else "none", "eyes": "round"})
+		if helm:
+			k.apply_equipment({ItemDef.Slot.HEAD: helm})
+			var sh := _look_shown(k)
+			check(not sh.has("base_hair_mane") and (not male or sh.has("base_beard_boxed")), "%s: elmo esconde o cabelo, a barba fica (%s)" % [tag, str(sh)])
+			k.apply_equipment({})
+			check(_look_shown(k).has("base_hair_mane"), "%s: sem elmo o cabelo volta" % tag)
 		k.free()
+	check(helm != null, "há elmo de placa para o teste")
+	# elmo FECHADO esconde também a barba; aberto deixa (decisão 2026-12-02, KitModel.CLOSED_HELMS)
+	var head_of := {}            # estilo -> peça de cabeça
+	for it in GameData.items.values():
+		if it.slot == ItemDef.Slot.HEAD and it.armor_style != "" and not head_of.has(it.armor_style):
+			head_of[it.armor_style] = it
+	var ghost: Array = KitModel.CLOSED_HELMS.filter(func(st): return not head_of.has(st))
+	check(ghost.is_empty(), "todo elmo fechado da lista é estilo de peça de cabeça (sobram %s)" % str(ghost))
+	var pk := KitModel.create("male", Color.WHITE, 0.0, "paladin")
+	pk.apply_look({"hair": "short", "beard": "wizard", "eyes": "round"})
+	for pair in [["pal_g30", true], ["pal_c25", true], ["pal_t30", true], ["pal_c30", false], ["pal_c20", false], ["plate", false]]:
+		var hi: ItemDef = head_of.get(pair[0])
+		if hi == null:
+			check(false, "peça de cabeça %s existe" % pair[0])
+			continue
+		pk.apply_equipment({ItemDef.Slot.HEAD: hi})
+		var sh := _look_shown(pk)
+		var closed: bool = pair[1]
+		check(sh.has("base_beard_wizard") != closed and not sh.has("base_hair_short"), "elmo %s %s a barba (%s)" % [pair[0], "fechado esconde" if closed else "aberto deixa", str(sh)])
+	pk.apply_equipment({})
+	check(_look_shown(pk).has("base_beard_wizard"), "sem elmo a barba volta")
+	pk.free()
+	# sem o arquivo (build antigo): boneco sem cabelo, sem erro
+	var nk := KitModel.create("male", Color.WHITE, 0.0, "")
+	nk._body = "sem_arquivo"
+	nk.apply_look({"hair": "afro", "eyes": "big"})
+	nk.apply_equipment({})
+	check(_look_shown(nk).is_empty(), "sem arquivo de aparência: boneco sem cabelo/rosto, sem erro")
+	nk.free()
+
+func _look_nodes(k: KitModel) -> Array:
+	return k._nodes.keys().filter(func(n): return k._is_look_node(str(n))).map(func(n): return str(n))
+
+func _look_shown(k: KitModel) -> Array:
+	var out: Array = _look_nodes(k).filter(func(n): return k._vis.get(n, false))
+	out.sort()
+	return out
 
 func _check_hunts(gd, sim) -> void:
 	var hunts: Array = gd.quests.values().filter(func(q): return q.id.begins_with("h_"))
@@ -13861,7 +14091,9 @@ func _check_kit_addon(gd) -> void:
 		var k := KitModel.create(body, Color.WHITE, 0.025, cid)
 		if k == null or not KitModel.addon_exists(body, cid):
 			continue
-		var main_count: int = k.pieces("*").size()
+		# peças do kit sem as de aparência (essas vêm do kit_looks quando o look/equipamento é aplicado)
+		var kit_pieces := func() -> int: return k.pieces("*").filter(func(mi): return not k._is_look_node(str(mi.name))).size()
+		var main_count: int = kit_pieces.call()
 		check(main_count < 200, "kit extra: kit_paladin_%s principal abaixo de 200 malhas (%d)" % [body, main_count])
 		check(k.pieces("arm_pal_?35_*").is_empty(), "kit extra: nenhuma peça do Ato II no kit principal do Paladino (%s)" % body)
 		# equipamento do nível 30: nada do kit extra é lido nem anexado
@@ -13871,7 +14103,7 @@ func _check_kit_addon(gd) -> void:
 			var it: ItemDef = gd.items[pid]
 			eq30[ItemDef.Slot.OFFHAND if pid.ends_with("_offhand") else it.slot] = it
 		k.apply_equipment(eq30)
-		check(not k.addon_loaded and k.pieces("*").size() == main_count, "kit extra: conjunto do nível 30 não carrega o kit extra (%s)" % body)
+		check(not k.addon_loaded and kit_pieces.call() == main_count, "kit extra: conjunto do nível 30 não carrega o kit extra (%s)" % body)
 		# conjunto do Ato II: carrega, e as 4 peças de cada estilo estão lá, uma malha por slot, no esqueleto do kit
 		var eq := {}
 		var sd: SetDef = gd.sets["set_paladin_guardiao_%d" % Balance.HYBRID_LEVELS[0]]
@@ -13883,7 +14115,7 @@ func _check_kit_addon(gd) -> void:
 		for style: String in styles:
 			for slot: String in slots:
 				check(k.pieces("arm_%s_%s_*" % [style, slot]).size() == 1, "kit extra: %s do %s numa malha só (%s)" % [slot, style, body])
-		check(k.pieces("*").size() == main_count + styles.size() * slots.size(), "kit extra: só as 12 peças do Ato II entram (%d -> %d)" % [main_count, k.pieces("*").size()])
+		check(kit_pieces.call() == main_count + styles.size() * slots.size(), "kit extra: só as 12 peças do Ato II entram (%d -> %d)" % [main_count, kit_pieces.call()])
 		var style35: String = GearCatalog.ACT2_VISUALS["paladin_guardiao"]["style"]
 		var shown := 0
 		var same_skin := true

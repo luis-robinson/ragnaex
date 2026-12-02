@@ -284,10 +284,17 @@ peso `SIGNATURE_BUILD_POWER` 0,85. Correção junto: buff/cura % de SELF não sa
 obelisco depois). NPC só com repetíveis mostra **↻ azul** (`QuestSystem.REPEAT`; fonte com reserva de símbolos `UiKit.mark_font`).
 **Ranger**: básico de arco 13 m e skills de arco/mosquete × `ARCHER_RANGE_MULT` (1,35).
 
-**Criação de personagem**: na tela inicial, depois da classe, escolhe-se sexo (todas as classes têm os dois), cabelo (6 estilos), cor do cabelo,
-barba (4 + sem, só masculino) e cor, olhos (4 formas) e cor, com prévia 3D girável. O visual (`SimEntity.look`) é só apresentação: a sim não lê.
-Bots sorteiam o visual (`LooksCatalog.random_look`); save antigo usa o padrão da classe.
-Rosto: tom de pele (9), sobrancelhas, boca e marcas (cicatriz, sardas, pintura de guerra, rubor, tatuagem) com cor; 12 cabelos.
+**Criação de personagem**: na tela inicial, depois da classe, escolhe-se sexo (todas as classes têm os dois), cabelo (24 estilos numa grade de 4 colunas),
+cor do cabelo (24), barba (10 + sem, só masculino) e cor, olhos (4 formas) e cor (16), com prévia 3D girável. O visual (`SimEntity.look`) é só apresentação: a sim não lê.
+Rosto: pele (12 naturais + 6 de fantasia, em duas linhas), sobrancelhas, boca e marcas (cicatriz, sardas, pintura de guerra, rubor, tatuagem) com cor (12).
+**Aparência ampliada** (2026-12-02, `design/gdd/aparencia-ampliada.md`): cabelo, barba, olhos e marcas têm um controle de tom de 7 passos (-3..+3,
+`Balance.LOOK_SHADE_STEP` 0,08 de luminosidade HSL por passo, `LooksCatalog.shade`); o save guarda o hex final e a Criação acha a amostra + passo
+mais perto (`LooksCatalog.nearest_shade`; cor fora da paleta = amostra mais perto, passo 0). As malhas de aparência moram em
+`assets/models/kit_looks_<sexo>.glb` (os kits de classe não têm mais nenhuma): o `KitModel` lê o arquivo uma vez por sexo e anexa ao boneco
+só as peças escolhidas (`KitModel._ensure_look`), com o skin do kit (vale quando o osso `head` tem o mesmo índice nas duas skins). Sem o arquivo
+o boneco fica sem cabelo/rosto, sem erro. Bots sorteiam de todas as listas (`LooksCatalog.random_look`, que tira UM número do rng da sim):
+pele de fantasia com chance `LOOK_BOT_FANTASY_SKIN` (0,08), barba só no masculino (50%), tom em -1..+1. Save antigo: ids e hex de antes valem;
+id desconhecido ou cor inválida cai no padrão (`LooksCatalog.normalized`). Checks `_check_looks` (+ `_check_looks_palettes/_bots/_file`) e `_check_char_create`.
 **Ofício por classe**: ferreiro e alquimista só listam receitas que a sua classe pode usar (`CraftSystem.for_class`: arma do tipo da classe,
 peça restrita só para a classe dela; poções e materiais para todos) e `can_craft` recusa o resto.
 **Ícones dos conjuntos** (`tools/icons/set_icons.tscn`): enquadramento automático pelos vértices; arma vista pela face larga em diagonal

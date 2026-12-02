@@ -3117,7 +3117,7 @@ def build_kit(sex, out_dir=None, class_id=None):
     base = build_base("base", sex, 0.0, KIT_HAIR, "hair")
     base["player_kit"] = True             # escudo sem estilo também vai rente ao antebraço (kit_weapon -> kit_shield)
     import looks                          # cabelos, barbas e olhos da criação de personagem
-    looks.build_looks(sys.modules[__name__], base)
+    looks.build_looks(sys.modules[__name__], base, looks.KIT_LOOKS)      # "legacy" = os de sempre no kit; "none" = só no kit_looks
     mats = _kit_mats()
     for style, slots in KIT_STYLES.items():
         for slot, plist in slots.items():
@@ -3236,8 +3236,24 @@ def build_kits_a3(out_dir, only=None):
     build_kits_addon(out_dir, only, "_a3")
 
 
+def build_kit_looks(sex, out_dir=None):
+    """Arquivo de aparência (kit_looks_<sexo>.glb): todos os cabelos, barbas, olhos, sobrancelhas, bocas e marcas no esqueleto
+    do kit, sem corpo nem clipes (looks.build_looks_kit; GDD aparencia-ampliada §3.7)."""
+    import looks
+    return looks.build_looks_kit(sys.modules[__name__], sex, out_dir)
+
+
+def build_kits_looks(out_dir):
+    for sex in ("male", "female"):
+        build_kit_looks(sex, out_dir)
+    print("looks kits done")
+
+
 def build_kits(out_dir, only=None):
-    """Kits genéricos (NPCs) e um por classe. only = lista de classes (e/ou "male"/"female") para refazer só essas."""
+    """Kits genéricos (NPCs) e um por classe. only = lista de classes (e/ou "male"/"female") para refazer só essas;
+    "looks" em only (ou only None) refaz também os arquivos de aparência kit_looks_<sexo>.glb."""
+    if only is None or "looks" in only:
+        build_kits_looks(out_dir)
     for sex in ("male", "female"):
         if only is None or sex in only:
             build_kit(sex, out_dir)

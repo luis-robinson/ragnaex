@@ -32,6 +32,10 @@ const DRAG_ZONE := 0.4               # arrastar/roda só nos 40% da esquerda
 const DRAG_SPEED := 0.012
 const ZOOM_STEP := 0.06              # fração do FOV por clique da roda
 const ZOOM_MIN := 0.65               # FOV mínimo = 65% do da câmera
+const HAIR_COLS := 4                 # grade de cabelos (GDD aparencia-ampliada §3.6)
+const HAIR_ROWS := 6                 # linhas à vista; passou disso a grade rola
+const GRID_W := 150
+const GRID_H := 34
 const DEMO_FADE := 0.12
 const IDLE_FADE := 0.25
 
@@ -60,6 +64,8 @@ var _sig_row: HBoxContainer
 var _tab_btns: Dictionary = {}
 var _rows: Dictionary = {}           # campo -> [Label do valor, opções]
 var _swatch_btns: Dictionary = {}    # campo -> [[hex, Button]]
+var _shade_btns: Dictionary = {}     # campo de cor -> [[passo, Button]] (controle de tom, GDD aparencia-ampliada §3.3)
+var _grid_btns: Dictionary = {}      # campo -> [[id, Button]] (grade de estilos: cabelo)
 var _beard_box: Control
 var _preset_box: Control = null
 var _preset_btns: Dictionary = {}
@@ -136,9 +142,13 @@ func show_tab(t: String) -> void:
 		show_step(STEP_LOOK)
 	else:
 		_build_step()
-		var b: Button = _tab_btns.get(t)
-		if b:
-			b.grab_focus.call_deferred()
+		_focus_tab.call_deferred(t)
+
+## Foco na aba (adiado: a aba pode ter sido refeita ou a tela saído da árvore no meio).
+func _focus_tab(t: String) -> void:
+	var b: Button = _tab_btns.get(t)
+	if b and is_instance_valid(b) and b.is_inside_tree():
+		b.grab_focus()
 
 ## Esc: Visual -> Classe -> `back_requested`.
 func go_back() -> void:
@@ -341,6 +351,8 @@ func _build_step() -> void:
 	_cards.clear()
 	_rows.clear()
 	_swatch_btns.clear()
+	_shade_btns.clear()
+	_grid_btns.clear()
 	_tab_btns.clear()
 	_beard_box = null
 	_desc = null
@@ -452,22 +464,27 @@ func _build_look_step() -> void:
 	match tab:
 		"body":
 			box.add_child(_choice_row("Sexo", "sex", LooksCatalog.SEXES))
-			box.add_child(_section("Pele", _swatches("skin", LooksCatalog.SKIN_COLORS, 9)))
+			# pele: naturais na 1ª linha, fantasia na 2ª (sem controle de tom)
+			box.add_child(_section("Pele", _swatches("skin", LooksCatalog.SKIN_COLORS, LooksCatalog.SKIN_NATURAL)))
 		"hair":
-			box.add_child(_choice_row("Cabelo", "hair", LooksCatalog.HAIR))
-			box.add_child(_section("Cor", _swatches("hair_color", LooksCatalog.HAIR_COLORS, 7)))
+			box.add_child(_section("Cabelo", _choice_grid("hair", LooksCatalog.HAIR, HAIR_COLS)))
+			box.add_child(_section("Cor", _swatches("hair_color", LooksCatalog.HAIR_COLORS, 12)))
+			box.add_child(_section("Tom", _shade_row("hair_color")))
 			_beard_box = VBoxContainer.new()
 			_beard_box.add_theme_constant_override("separation", 10)
 			_beard_box.add_child(_choice_row("Barba", "beard", LooksCatalog.BEARDS))
-			_beard_box.add_child(_section("Cor", _swatches("beard_color", LooksCatalog.HAIR_COLORS, 7)))
+			_beard_box.add_child(_section("Cor", _swatches("beard_color", LooksCatalog.HAIR_COLORS, 12)))
+			_beard_box.add_child(_section("Tom", _shade_row("beard_color")))
 			box.add_child(_beard_box)
 		"face":
 			box.add_child(_choice_row("Olhos", "eyes", LooksCatalog.EYES))
-			box.add_child(_section("Cor", _swatches("eye_color", LooksCatalog.EYE_COLORS, 10)))
+			box.add_child(_section("Cor", _swatches("eye_color", LooksCatalog.EYE_COLORS, 8)))
+			box.add_child(_section("Tom", _shade_row("eye_color")))
 			box.add_child(_choice_row("Sobrancelha", "brows", LooksCatalog.BROWS))
 			box.add_child(_choice_row("Boca", "mouth", LooksCatalog.MOUTHS))
 			box.add_child(_choice_row("Marcas", "marks", LooksCatalog.MARKS))
-			box.add_child(_section("Cor", _swatches("mark_color", LooksCatalog.MARK_COLORS, 7)))
+			box.add_child(_section("Cor", _swatches("mark_color", LooksCatalog.MARK_COLORS, 12)))
+			box.add_child(_section("Tom", _shade_row("mark_color")))
 
 func _section(title: String, content: Control) -> Control:
 	var h := HBoxContainer.new()
@@ -509,11 +526,74 @@ func _swatches(key: String, colors: Array, cols: int) -> Control:
 		b.add_theme_stylebox_override("hover", sh)
 		b.add_theme_stylebox_override("pressed", sh)
 		b.add_theme_stylebox_override("focus", UiKit.panel_style(Color(0, 0, 0, 0), Color(1, 1, 1), 5, 2))
-		b.pressed.connect(_set_look.bind(key, hexc))
+		b.pressed.connect(_pick_swatch.bind(key, hexc))
 		g.add_child(b)
 		list.append([hexc, b])
 	_swatch_btns[key] = list
 	return g
+
+## Grade de estilos (aba Cabelo: 24 em HAIR_COLS colunas, rola se passar de HAIR_ROWS linhas). O escolhido fica dourado.
+func _choice_grid(key: String, options: Dictionary, cols: int) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	var val := UiKit.label("", 16)
+	v.add_child(val)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var rows := ceili(float(options.size()) / cols)
+	sc.custom_minimum_size = Vector2(cols * (GRID_W + 6), mini(rows, HAIR_ROWS) * (GRID_H + 6) - 6)
+	v.add_child(sc)
+	var g := GridContainer.new()
+	g.columns = cols
+	g.add_theme_constant_override("h_separation", 6)
+	g.add_theme_constant_override("v_separation", 6)
+	sc.add_child(g)
+	var list: Array = []
+	for id in options:
+		var b := _btn(str(options[id]), _set_look.bind(key, id), GRID_W, GRID_H)
+		b.add_theme_font_size_override("font_size", 14)
+		b.name = "Style_" + str(id)
+		g.add_child(b)
+		list.append([id, b])
+	_grid_btns[key] = list
+	_rows[key] = [val, options]
+	return v
+
+## Controle de tom (§3.3): 7 passos -3..+3 sobre a amostra escolhida; cada botão mostra a cor daquele passo.
+func _shade_row(key: String) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	var list: Array = []
+	for k in range(-Balance.LOOK_SHADE_STEPS, Balance.LOOK_SHADE_STEPS + 1):
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(44, 30)
+		b.focus_mode = Control.FOCUS_ALL
+		b.text = ("+%d" % k) if k > 0 else str(k)
+		b.add_theme_font_size_override("font_size", 12)
+		b.tooltip_text = "Mais claro" if k > 0 else ("Mais escuro" if k < 0 else "Cor da amostra")
+		b.add_theme_stylebox_override("focus", UiKit.panel_style(Color(0, 0, 0, 0), Color(1, 1, 1), 5, 2))
+		b.pressed.connect(_pick_shade.bind(key, k))
+		h.add_child(b)
+		list.append([k, b])
+	_shade_btns[key] = list
+	return h
+
+## Amostra + passo do campo de cor agora ([índice, passo] na paleta; a pele não tem tom).
+func shade_of(key: String) -> Array:
+	if not LooksCatalog.SHADED.has(key):
+		return [maxi(0, LooksCatalog.SKIN_COLORS.find(str(look.get(key, "")).to_lower())), 0]
+	var pal: Array = LooksCatalog.SHADED[key]
+	return LooksCatalog.nearest_shade(str(look.get(key, pal[0])), pal)
+
+## Clique numa amostra: a cor nova com o mesmo passo de tom.
+func _pick_swatch(key: String, hexc: String) -> void:
+	var k: int = int(shade_of(key)[1]) if LooksCatalog.SHADED.has(key) else 0
+	_set_look(key, LooksCatalog.shade(hexc, k))
+
+## Clique num passo do tom: a mesma amostra, mais clara/escura.
+func _pick_shade(key: String, k: int) -> void:
+	var pal: Array = LooksCatalog.SHADED[key]
+	_set_look(key, LooksCatalog.shade(pal[int(shade_of(key)[0])], k))
 
 func _cycle(key: String, options: Dictionary, dir: int) -> void:
 	var keys: Array = options.keys()
@@ -545,9 +625,31 @@ func _refresh() -> void:
 		var val: Label = _rows[key][0]
 		val.text = str(_rows[key][1].get(look.get(key, ""), "—"))
 	for key in _swatch_btns:
-		for pair in _swatch_btns[key]:
-			var chosen := str(look.get(key, "")).to_lower() == str(pair[0]).to_lower()
+		var at: Array = shade_of(key)
+		var list: Array = _swatch_btns[key]
+		for i in list.size():
+			var pair: Array = list[i]
+			var chosen: bool = i == int(at[0])
 			(pair[1] as Button).add_theme_stylebox_override("normal", UiKit.panel_style(Color.html(pair[0]), UiKit.GOLD if chosen else Color(0.1, 0.08, 0.06), 5, 3 if chosen else 2))
+	for key in _shade_btns:
+		var at: Array = shade_of(key)
+		var pal: Array = LooksCatalog.SHADED[key]
+		for pair in _shade_btns[key]:
+			var c := Color.html(LooksCatalog.shade(pal[int(at[0])], int(pair[0])))
+			var chosen: bool = int(pair[0]) == int(at[1])
+			var b: Button = pair[1]
+			b.add_theme_stylebox_override("normal", UiKit.panel_style(c, UiKit.GOLD if chosen else Color(0.1, 0.08, 0.06), 5, 3 if chosen else 2))
+			b.add_theme_stylebox_override("hover", UiKit.panel_style(c.lightened(0.1), UiKit.GOLD, 5, 2))
+			b.add_theme_stylebox_override("pressed", UiKit.panel_style(c, UiKit.GOLD, 5, 2))
+			var txt := Color(0.08, 0.06, 0.05) if c.get_luminance() > 0.55 else Color(0.96, 0.94, 0.9)
+			for st in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+				b.add_theme_color_override(st, txt)
+	for key in _grid_btns:
+		for pair in _grid_btns[key]:
+			var on: bool = str(look.get(key, "")) == str(pair[0])
+			var gb: Button = pair[1]
+			gb.modulate = Color(1, 1, 1) if on else Color(0.72, 0.72, 0.72)
+			gb.add_theme_color_override("font_color", UiKit.GOLD if on else Color(0.92, 0.9, 0.86))
 	if _beard_box:
 		_beard_box.visible = look.get("sex", "male") == "male"
 	_rebuild_model()

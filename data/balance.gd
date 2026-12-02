@@ -614,6 +614,11 @@ static func horde_stat(role: String, stat: String, level: int, mods: Dictionary 
 		_:
 			return base + (HORDE_D_DEF_COMMON if role == "comum" else HORDE_D_DEF) * dl
 const PATROL_PACE := 0.45              # líder em ronda anda devagar (a escolta acompanha)
+## Aparência (design/gdd/aparencia-ampliada.md §3.3/§3.5/§7): controle de tom das cores e pele de fantasia dos bots.
+const LOOK_SHADE_STEP := 0.08          # luminosidade (HSL) por passo do tom; faixa segura 0,05-0,12
+const LOOK_SHADE_STEPS := 3            # passos para cada lado (-3..+3)
+const LOOK_BOT_FANTASY_SKIN := 0.08    # chance de bot sortear pele de fantasia (senão natural)
+const LOOK_BOT_SHADE_STEPS := 1        # bots sorteiam o tom em -1..+1
 const START_PRESET_COINS := 999        # começo rápido (modo debug da criação): Moedas Lendárias para comprar o conjunto lendário
 const LEGEND_COIN_PRICE := 500         # Relicária vende uma Moeda Lendária por isto em ouro
 const SKILL_RESET_NPCS := ["elder", "high_priest"]   # quem reseta a árvore (Ancião Ravi; Alta Sacerdotisa no Bastião)

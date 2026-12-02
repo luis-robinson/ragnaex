@@ -40,6 +40,15 @@ var _look := {"hair": "", "beard": "none", "eyes": "round", "brows": "none", "mo
 ## prefixo da malha -> campo do look (uma variante ligada por campo; "none" = nenhuma)
 const LOOK_PARTS := {"base_beard_": "beard", "base_eyes_": "eyes", "base_brows_": "brows", "base_mouth_": "mouth", "base_marks_": "marks"}
 var _hide_hair := false
+var _hide_beard := false
+## Elmos FECHADOS (cobrem boca e queixo): além do cabelo, escondem a barba (decisão do usuário 2026-12-02). Estilo de armadura
+## da peça de cabeça (o que fica depois da troca do kit extra). Elmo aberto, capuz, tiara e as máscaras do Ato III deixam a barba.
+## Espelho À MÃO do Blender: chibi_kit.kit_set_pal1 (viseira até o queixo); paladin_sets PAL_SETS "helm": "closed" e "great"
+## (viseira jaw/bevor) + Ato II pal_g35/pal_c35 (bico)/pal_t35; berserker_sets "helm": "great" + ber_e35 (build_siege);
+## necromancer_sets nec_c35 (capuz de carrasco, rosto no escuro). Elmo fechado novo: entra aqui (check _check_looks_file).
+const CLOSED_HELMS := ["pal1", "pal_g10", "pal_g15", "pal_g20", "pal_g25", "pal_g30", "pal_c25",
+	"pal_t5", "pal_t10", "pal_t15", "pal_t20", "pal_t25", "pal_t30", "pal_g35", "pal_c35", "pal_t35",
+	"ber_e5", "ber_e15", "ber_e25", "ber_e30", "ber_e35", "nec_c35"]
 ## Otimização: peça que não aparece sai da árvore (não desenha, não processa) e só ganha material toon quando aparece a 1ª vez.
 static var prune := true             # --no_prune: comportamento antigo (tudo na árvore, materiais na criação), para medir
 var _parent_of: Dictionary = {}      # nome -> nó pai (para religar)
@@ -74,6 +83,19 @@ var addon_loaded := false                    # este boneco já tem as peças de 
 var _addon_path := ""                        # caminho do kit extra `_a2`; os outros sufixos saem dele (_addon_file)
 var _addon_tried: Dictionary = {}            # sufixo -> já tentou anexar
 var _addon_done: Dictionary = {}             # sufixo -> anexou
+## Arquivo de aparência (design/gdd/aparencia-ampliada.md §3.7; tools/blender looks.build_looks_kit): kit_looks_<sexo>.glb
+## tem SÓ as malhas base_hair_/beard_/eyes_/brows_/mouth_/marks_ de todos os estilos, presas no osso `head`. Os kits de
+## classe e os genéricos não têm mais essas malhas. O arquivo é lido uma vez por sexo (as malhas ficam guardadas) e cada
+## boneco ganha só as peças escolhidas (_ensure_look), com o skin do próprio kit: a skin do arquivo tem 18 juntas e a dos
+## kits de escudo 19 (shield_tip.L no meio), então vale quando o índice do `head` é o mesmo nas duas.
+## Sem o arquivo: boneco sem cabelo/rosto, sem erro. Kit antigo que ainda traz as malhas: usa as dele.
+const LOOKS_PATH := "res://assets/models/kit_looks_%s.glb"
+const LOOK_BONE := "head"
+const LOOK_PREFIXES := ["base_hair_", "base_beard_", "base_eyes_", "base_brows_", "base_mouth_", "base_marks_"]
+static var _look_lib: Dictionary = {}        # sexo -> {"head": índice do bind, "meshes": {nome: [Mesh, Transform3D]}} ({} = sem arquivo)
+static var looks_loads := 0                  # arquivos de aparência lidos do disco (checks)
+var _body := ""                              # "male" | "female" (qual arquivo de aparência)
+var _look_ok := -1                           # -1 = não testado; 0 = o skin deste kit não serve; 1 = serve
 
 ## kit_<classe>_<sexo>.glb (corpo + conjuntos da classe); senão kit_<classe>.glb antigo; senão o genérico kit_<male|female> (NPCs).
 static func path_for(body: String, class_id: String = "") -> String:
@@ -195,6 +217,7 @@ static func create(body: String, hair: Color, outline_width: float = 0.025, clas
 			if k.anim.has_animation(a):
 				k.anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	k._outline = outline_width
+	k._body = body
 	k._addon_path = addon_path_for(body, class_id)
 	k._cols["hair"] = hair
 	k._toon(inst, outline_width)
@@ -551,6 +574,7 @@ func apply_equipment(eq: Dictionary, bare_body: Color = Color(0.55, 0.42, 0.3), 
 	var glow_cols := {}      # prefixo/nó -> cor das peças acesas (alfa 0 = a da malha)
 	var acc_cols := {}       # prefixo/nó -> destaque (tint2) escolhido pelo conjunto (Ato II; alfa 0 = derivado da cor)
 	var hide_hair := false
+	var hide_beard := false
 	var slots := {"head": ItemDef.Slot.HEAD, "body": ItemDef.Slot.BODY, "legs": ItemDef.Slot.LEGS, "gloves": ItemDef.Slot.GLOVES,
 		"boots": ItemDef.Slot.BOOTS, "cape": ItemDef.Slot.CAPE}
 	var body_style := ""
@@ -585,7 +609,10 @@ func apply_equipment(eq: Dictionary, bare_body: Color = Color(0.55, 0.42, 0.3), 
 		_glow_of["arm_%s_%s_" % [style, slot_name]] = _plus_of.get(slots[slot_name], 0)
 		if slot_name == "head" and style not in ["cloth"]:
 			hide_hair = true
+		if slot_name == "head":
+			hide_beard = style in CLOSED_HELMS
 	_hide_hair = hide_hair
+	_hide_beard = hide_beard
 	var weapons := {}
 	var main: ItemDef = eq.get(ItemDef.Slot.WEAPON)
 	var off: ItemDef = eq.get(ItemDef.Slot.OFFHAND)
@@ -612,12 +639,13 @@ func apply_equipment(eq: Dictionary, bare_body: Color = Color(0.55, 0.42, 0.3), 
 	if shield_ground:
 		var sh: MeshInstance3D = _nodes.get(off_node_of(off)) if off and off.weapon_type == "shield" else null
 		shield_ground.setup(skeleton, sh.mesh if sh else null, sh.skin if sh else null)
+	var look_on := _look_wanted(hide_hair)       # antes do laço: anexa as peças do arquivo de aparência que faltam
 	for n in _nodes:
 		var vis := false
 		var col := Color.WHITE
 		var tinted := false
 		if _is_look_node(n):
-			vis = _look_shows(n, hide_hair)
+			vis = look_on.has(n)
 		elif n.begins_with("base_"):
 			vis = true
 		elif n.begins_with("arm_"):
@@ -670,27 +698,117 @@ func apply_look(look: Dictionary) -> void:
 		if _cols.has(pair[1]):
 			for m in pair[0]:
 				m.set_shader_parameter("albedo", _cols[pair[1]])
+	var look_on := _look_wanted(_hide_hair)
 	for n in _nodes:
 		if _is_look_node(n):
-			_show(n, _look_shows(n, _hide_hair))
+			_show(n, look_on.has(n))
 
-## Peça de aparência visível? Kit antigo (só "base_hair") continua mostrando o cabelo único.
+## Peça de aparência visível?
 func _look_shows(n: String, hide_hair: bool) -> bool:
-	if n.begins_with("base_hair"):
-		if hide_hair:
-			return false
-		if not n.begins_with("base_hair_") or not _nodes.has("base_hair_short"):
-			return true
-		var h: String = _look["hair"]
-		if h == "" or not _nodes.has("base_hair_" + h):
+	return _look_wanted(hide_hair).has(n)
+
+## Nomes das peças de aparência que aparecem agora (anexa do arquivo de aparência as que o boneco ainda não tem).
+## Cabelo: o escolhido; sem ele (id desconhecido / sem arquivo) o `short`; kit antigo de malha única "base_hair" mostra a dele.
+## Olhos: o escolhido ou `round`. Barba/sobrancelha/boca/marcas: a escolhida ("none" = nenhuma); elmo fechado
+## (CLOSED_HELMS, apply_equipment) esconde a barba.
+func _look_wanted(hide_hair: bool) -> Dictionary:
+	var out := {}
+	if not hide_hair:
+		var h := str(_look["hair"])
+		if h == "" or not _ensure_look("base_hair_" + h):
 			h = "short"
-		return n == "base_hair_" + h
-	if n.begins_with("base_eyes_") and not _nodes.has("base_eyes_" + str(_look["eyes"])):
-		return n == "base_eyes_round"
+		if _ensure_look("base_hair_" + h):
+			out["base_hair_" + h] = true
+		elif _nodes.has("base_hair"):
+			out["base_hair"] = true
+	var e := "base_eyes_" + str(_look["eyes"])
+	if not _ensure_look(e):
+		e = "base_eyes_round"
+	if _ensure_look(e):
+		out[e] = true
 	for pre in LOOK_PARTS:
-		if n.begins_with(pre):
-			return n == pre + str(_look[LOOK_PARTS[pre]])
-	return false
+		if pre == "base_eyes_" or (pre == "base_beard_" and _hide_beard):
+			continue
+		var v := str(_look[LOOK_PARTS[pre]])
+		if v != "none" and v != "" and _ensure_look(pre + v):
+			out[pre + v] = true
+	return out
+
+## Malhas do arquivo de aparência de um sexo (lidas uma vez e guardadas). {} = sem arquivo ou sem skin.
+static func look_library(body: String) -> Dictionary:
+	if _look_lib.has(body):
+		return _look_lib[body]
+	var lib := {}
+	_look_lib[body] = lib
+	var path := LOOKS_PATH % body
+	if body == "" or not ResourceLoader.exists(path):
+		return lib
+	var ps := load(path) as PackedScene
+	if ps == null:
+		return lib
+	looks_loads += 1
+	var inst: Node = ps.instantiate()
+	var sks := inst.find_children("*", "Skeleton3D", true, false)
+	var meshes := {}
+	var head := -1
+	for c in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if mi.mesh == null or mi.skin == null or sks.is_empty():
+			continue
+		var hi := Array(_bind_names(mi.skin, sks[0])).find(LOOK_BONE)
+		if hi < 0 or (head >= 0 and hi != head):
+			continue                       # todas as peças do arquivo dividem a mesma skin
+		head = hi
+		meshes[str(mi.name)] = [mi.mesh, mi.transform]
+	inst.free()
+	if head >= 0:
+		lib["head"] = head
+		lib["meshes"] = meshes
+	return lib
+
+## Ids de um tipo de peça presentes no arquivo de aparência (prefixo "base_hair_" etc.; checks e revisão).
+static func look_ids(body: String, prefix: String) -> Array:
+	var out: Array = []
+	for n in look_library(body).get("meshes", {}):
+		if String(n).begins_with(prefix):
+			out.append(String(n).trim_prefix(prefix))
+	return out
+
+## Garante a peça de aparência `n` no boneco: já existe (kit antigo / anexada antes) ou vem do arquivo de aparência
+## com o skin deste kit. false = não há (id desconhecido, sem arquivo ou skin sem o `head` no mesmo índice).
+func _ensure_look(n: String) -> bool:
+	if _nodes.has(n):
+		return true
+	if skeleton == null or _look_ok == 0:
+		return false
+	var lib := look_library(_body)
+	var meshes: Dictionary = lib.get("meshes", {})
+	if not meshes.has(n):
+		return false
+	var ref: MeshInstance3D = null
+	for k in _nodes:
+		if (_nodes[k] as MeshInstance3D).skin != null:
+			ref = _nodes[k]
+			break
+	if _look_ok < 0:
+		_look_ok = 1 if ref != null and Array(_bind_names(ref.skin, skeleton)).find(LOOK_BONE) == int(lib["head"]) else 0
+		if _look_ok == 0:
+			push_warning("arquivo de aparência não serve neste esqueleto (%s)" % _body)
+			return false
+	var mi := MeshInstance3D.new()
+	mi.name = n
+	mi.mesh = meshes[n][0]
+	mi.transform = meshes[n][1]
+	mi.skin = ref.skin                     # mesmo skin do kit: a malha fundida usa um só
+	mi.skeleton = NodePath("..")
+	mi.visible = false
+	_nodes[n] = mi
+	_parent_of[n] = skeleton
+	_vis[n] = false
+	if not prune:                          # modo antigo (fotos de ícone): tudo na árvore, materiais já criados
+		skeleton.add_child(mi)
+		_prepare(mi)
+	return true
 
 func _is_look_node(n: String) -> bool:
 	if n.begins_with("base_hair"):

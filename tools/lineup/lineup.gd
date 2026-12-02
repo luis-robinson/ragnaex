@@ -479,6 +479,8 @@ func _build_tiers() -> void:
 		add_child(k)
 		k.position = Vector3((-5.0 if levels.size() > 4 else -float(levels.size() - 1)) + i * 2.0, 0, 0)
 		k.rotation.y = PI + 0.5 if _front else 0.5
+		if DevArgs.flag("--beard"):              # --beard=<id>: barba (cabelo curto) para ver elmo fechado x barba
+			k.apply_look({"hair": "short", "beard": DevArgs.value("--beard"), "eyes": "round", "hair_color": "6b4429", "beard_color": "6b4429"})
 		k.apply_equipment(eq)
 		var clip := k.resolve(_anim)
 		if clip != "":

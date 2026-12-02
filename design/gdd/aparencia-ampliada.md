@@ -1,6 +1,6 @@
 # Aparência ampliada — cabelos, barbas, cores e pele
 
-**Estado:** **APROVADA PARA IMPLEMENTAR** (2026-11-28, aprovada como escrita pelo usuário) — decisões 1-5 do usuário no §9. Nada implementado.
+**Estado:** **APROVADA PARA IMPLEMENTAR** (2026-11-28, aprovada como escrita pelo usuário) — decisões 1-5 do usuário no §9. **Implementada 2026-12-02** (malhas: `production/session-state/agent-looks-meshes.md`; código: `agent-looks-code.md`). Nota: o `kit_looks` sai com a skin de 18 juntas do kit genérico (não 19); o `KitModel` aceita quando o `head` tem o mesmo índice. Pendente do usuário: comprimento da barba `wizard`.
 **Dono:** class-designer (dados/UI) + blender-modeler (Fable, malhas). Sistemas: `LooksCatalog`, `looks.py`, `KitModel.apply_look`, `char_create.gd`.
 
 ## 1. Visão geral
