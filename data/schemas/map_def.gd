@@ -57,6 +57,8 @@ extends Resource
 @export var conquest_vis: Array = []      ## peças do GLB que mudam com a conquista: {tag (parte do nome), if/unless} (MapBuilder.apply_conquest)
 @export var sortie: Dictionary = {}         ## surtida quando a investida chega à muralha: {from (porta), fighters {guard_id: n}, cooldown, say}
 @export var assaults: Array = []          ## levas aliadas que marcham (WorldState): {from, route, target, radius, fighters {guard_id: n}, every, max, first, say, if/unless}
+## Ato V: Tributo de Sangue ({} = sem; {herald: bool, herald_at: [x, z], gain_unless: quest}; TributeSystem, ato5 §7.1).
+@export var tribute: Dictionary = {}
 @export var decor: Array = []                       ## {"kind":"grass|flower|lamp|banner|path","pos":Vector3,"size":Vector3,"color":Color}
 
 ## Dentro da cidade (sem combate de bots, troca de skills, chat de cidade)?

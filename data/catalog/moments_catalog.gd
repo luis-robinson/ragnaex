@@ -5,6 +5,14 @@ extends RefCounted
 
 ## Chefe de mundo -> falas. `warn` = aviso 2 min antes (chat de todos os mapas), `spawn` = nasceu, `farewell` = sumiu sem
 ## morrer (WORLD_BOSS_LIFE), `killed` = caiu, `place` = onde (para o HUD).
+## Ato V: linha do chat quando o Tributo do mapa sobe de limiar (ato5 §7.4).
+const TRIBUTE_LINES := {
+	25: "O Senhor do Tributo manda um campeão.",
+	50: "Cães de brasa farejam o sangue derramado. Os Votivos ardem de fervor.",
+	75: "Um eco forte se ergue do sangue. Quebre os altares!",
+	100: "O Tributo transbordou: o Arauto está vindo!",
+}
+
 const WORLD_BOSS_LINES := {
 	"ancestral_boar": {"place": "na Campina de Aldara",
 		"warn": "Os chãos da Campina tremem... algo muito velho e muito grande desperta debaixo do Vale.",

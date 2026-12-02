@@ -183,6 +183,7 @@ func load_map(def: MapDef) -> Dictionary:
 	m["gather"] = GatherSystem.spread_gather(self, def)          # pontos de colheita (depois da colisão: só em chão livre)
 	for sp in def.spawners:
 		m["spawners"].append({"def": sp, "alive": [], "timer": 0.0, "primed": false})     # primed: já encheu a 1ª vez
+	TributeSystem.build(self, m)               # Tributo de Sangue: só mapa com MapDef.tribute (Ato V)
 	for n in def.npcs:
 		if not (n.has("if") or n.has("unless")):
 			_spawn_npc(n, def.id)
@@ -283,6 +284,8 @@ func spawn_monster(mdef: MonsterDef, map_id: String, pos: Vector3, spawner = nul
 		e.spawner_ref = spawner
 	if not mdef.creep_node.is_empty():
 		CreepSystem.on_node_spawn(self, e, spawner)
+	if maps[map_id].has("tribute") or not mdef.tribute_arena.is_empty():
+		TributeSystem.on_spawn(self, e, spawner)   # altar, alimentador, medidor de arena (Ato V)
 	return e
 
 func _add_skills(e: SimEntity, ids: Array) -> void:
@@ -522,6 +525,8 @@ func despawn(e: SimEntity) -> void:
 	if e.party_id >= 0 and e.kind != SimEntity.Kind.SUMMON:
 		PartySystem.party_leave(self, e)
 	invites.erase(e.id)
+	if e.monster_def != null and maps.has(e.map_id) and (maps[e.map_id].has("tribute") or e.tribute_arena > 0.0 or not e.monster_def.tribute_arena.is_empty()):
+		TributeSystem.on_despawn(self, e)          # recolhido não é morte: só sai das contas
 	entities.erase(e.id)
 	despawn_epoch += 1
 	if not e.spawner_ref.is_empty():
@@ -656,6 +661,11 @@ func tick(dt: float) -> void:
 			CreepSystem.tick(self, m, mdt)           # biomassa: crescer/recuar e efeito em quem pisa
 			if profile:
 				_prof("creep", ct)
+		if m.has("tribute"):
+			var tt := Time.get_ticks_usec() if profile else 0
+			TributeSystem.tick(self, m, mdt)         # Tributo: decaimento + passada lenta de TRIBUTE_TICK_S
+			if profile:
+				_prof("tribute", tt)
 		LootSystem.update_loot(self, m, mdt)
 		if profile:
 			_prof("r_loot", pt); pt = Time.get_ticks_usec()
@@ -2168,6 +2178,8 @@ func _deal_damage(attacker: SimEntity, target: SimEntity, amount: int, crit: boo
 	target.hurt_at = time
 	if target.monster_def != null and target.monster_def.dummy:
 		target.hp = maxf(target.hp, 1.0)          # boneco de treino: nunca cai
+	if target.tribute_arena > 0.0:
+		TributeSystem.arena_floor(target)         # Campeão: não passa do piso com o medidor de arena > 0
 	if amount > 0 and not target.sig.is_empty() and attacker != target:
 		if target.sig.has("channel"):
 			BossSignatures.on_damage(target, amount)     # canal do chefe: dano aplicado (depois do ward) quebra
@@ -2297,6 +2309,8 @@ func _kill(e: SimEntity, killer: SimEntity) -> void:
 	if e.monster_def != null and e.monster_def.dummy:    # boneco de treino: execução/morte direta também não o derruba
 		e.hp = maxf(e.hp, 1.0)
 		return
+	if e.tribute_arena > 0.0 and TributeSystem.arena_floor(e):
+		return                                          # Campeão: piso de vida enquanto o medidor de arena > 0
 	if e.shift_base != null or e.shift_left > 0.0:
 		ShiftSystem.revert(self, e, true)          # morre como a forma, mas XP/saque/quest contam pela base
 	if not e.sig.is_empty():
@@ -2334,6 +2348,7 @@ func _kill(e: SimEntity, killer: SimEntity) -> void:
 	e.set_state(SimEntity.State.DEAD)
 	e.dead_time = 0.0
 	Events.post(&"entity_died", e.id, killer.id if killer else -1)
+	TributeSystem.on_death(self, e, killer)    # Tributo de Sangue / medidor de arena (sai na hora fora do Ato V)
 	if e.gvg_side != "" and not gvg.is_empty():
 		GvgSystem.on_death(self, e, killer)        # Guerra de Guildas: placar, renascer, portão caído, cristal quebrado
 	if e.kind == SimEntity.Kind.MONSTER:
@@ -3416,3 +3431,8 @@ func creep_at(map_id: String, pos: Vector3) -> bool:
 
 func creep_grid(map_id: String) -> Dictionary:
 	return CreepSystem.creep_grid(self, map_id)
+## Tributo de Sangue (TributeSystem, ato5 §7.1.4): o m["tribute"] VIVO do mapa (só leitura; {} = sem Tributo) / pôr o medidor (testes, sondas, fotos).
+func tribute_of(map_id: String) -> Dictionary:
+	return TributeSystem.tribute_of(self, map_id)
+func tribute_set(map_id: String, level: float) -> void:
+	TributeSystem.set_level(self, map_id, level)

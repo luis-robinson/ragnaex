@@ -545,6 +545,9 @@ func _build_top_right() -> void:
 	map_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	map_label.size_flags_horizontal = Control.SIZE_SHRINK_END
 	col.add_child(map_label)
+	var tm := TributeMeter.new()             # Tributo de Sangue (Ato V): só aparece em mapa com Tributo
+	tm.size_flags_horizontal = Control.SIZE_SHRINK_END
+	col.add_child(tm)
 	fps_label = UiKit.label("", 13, Color(0.7, 0.95, 0.7))
 	fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	fps_label.size_flags_horizontal = Control.SIZE_SHRINK_END

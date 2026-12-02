@@ -321,6 +321,7 @@ static func hatch(sim: WorldSim, boss: SimEntity, frac: float) -> void:
 ## Chefe volta ao estado inicial depois de um wipe ou de ser puxado longe demais.
 static func reset_boss(sim: WorldSim, e: SimEntity) -> void:
 	ShiftSystem.revert(sim, e)
+	TributeSystem.arena_reset(e)               # medidor de arena volta ao começo (Ato V)
 	e.phase = 0
 	e.boss_spoke = false
 	e.dmg_mult = 1.0
@@ -573,6 +574,8 @@ static func update_spawners(sim: WorldSim, m: Dictionary, dt: float) -> void:
 			continue                             # cheio e sem escolta: nada a fazer (o caso comum)
 		if not WorldState.active(sim, sdef):    # fortaleza retomada (if/unless): o spawner fica calado
 			continue
+		if not TributeSystem.spawner_ok(sim, m, sdef):     # Tributo: tribute_min acima do medidor = calado (timer parado)
+			continue
 		if sp.has("escort"):                 # líder vivo e fora de combate: repõe quem caiu da escolta
 			sp["escort_t"] = float(sp.get("escort_t", 0.0)) - dt
 			if float(sp["escort_t"]) <= 0.0:
@@ -584,7 +587,7 @@ static func update_spawners(sim: WorldSim, m: Dictionary, dt: float) -> void:
 		if sp["alive"].size() < int(sdef.get("count", 1)):
 			sp["timer"] -= dt
 			if sp["timer"] <= 0.0:
-				var mdef: MonsterDef = GameData.monsters.get(sdef["monster_id"])
+				var mdef: MonsterDef = GameData.monsters.get(sdef["monster_id"] if not sdef.has("monster_ids") else TributeSystem.pick_monster_id(sim, sdef))
 				if mdef:
 					var pos := MapGeometry.random_walkable(sim, def, sdef["pos"], float(sdef.get("radius", 6.0)))
 					if sdef.get("creep_only", false):      # Boca-de-Raiz: só em casa com biomassa; sem casa, tenta no próximo passo

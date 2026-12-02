@@ -551,6 +551,48 @@ const ACT4_ID_BADGE_CHANCE := 0.2       # Placa de Identificação por Tomado ab
 const NODE_CHITIN_CHANCE := 0.25        # Nó da Colmeia: chance de 1 Quitina Viva (0,1–0,5)
 const CREEP_SWARM_BUFF := "biomassa"
 const CREEP_DEBUFF := "devorar"
+
+## Tributo de Sangue (TributeSystem; ato5-tributo-55-60 §7.1, §7.7). F-T1: Δ = W(vítima) × k_matador × k_região × k_mãe × k_estágio.
+## Ritmo medido no tribute_probe (WP-T, AC5-08): ver o relatório do WP-T em production/session-state/agent-act5-wpt.md.
+const TRIBUTE_MAX := 100.0              # escala do medidor (fixo; os limiares são frações dele)
+const TRIBUTE_THRESHOLDS := [25.0, 50.0, 75.0, 100.0]     # faixas 1..4 (F-T2)
+## Peso por vítima: papel F2 (stat_role) do monstro, eco (spawner tribute_min + elite), lacaio (0 XP, de chefe, ou do Tributo), personagem.
+const TRIBUTE_W := {"comum": 0.5, "bruto": 0.75, "elite": 1.0, "lacaio": 0.25, "eco": 2.0, "personagem": 5.0}
+const TRIBUTE_MOTHER_MULT := 2.0        # × com altar-mãe vivo no mapa (1,5–3)
+const TRIBUTE_WORLD_BOT_MULT := 0.3     # × quando um bot de fora do grupo do jogador mata o monstro (0,1–0,5)
+const TRIBUTE_ALTAR_DRAIN := 25.0       # quanto um altar quebrado tira (15–40)
+const TRIBUTE_ALTAR_REGION_R := 40.0    # m da região de um altar quebrado (25–60)
+const TRIBUTE_ALTAR_REGION_MULT := 0.5  # × do ganho na região até o altar renascer (0,3–0,8)
+const TRIBUTE_ALTAR_RESPAWN_S := 120.0  # s para o altar renascer (60–240)
+const TRIBUTE_ALTAR_SAFE_R := 30.0      # m mínimos de cristal, chegada e lugar com NPC (20–50)
+const TRIBUTE_DECAY_PER_S := 0.5        # decaimento por s sem altar vivo (0,25–1,0)
+const TRIBUTE_HYSTERESIS := 10.0        # pontos abaixo do limiar para descer de faixa e recolher (5–15)
+const TRIBUTE_SPAWN_RESPAWN_S := 90.0   # respawn dos spawners tribute_min (lido no catálogo; 60–180)
+const TRIBUTE_TICK_S := 1.0             # s da passada lenta (0,5–2)
+const TRIBUTE_FERVOR_KEEP := 2.0        # s que o tribute_fervor dura depois da última renovação (1–4)
+const TRIBUTE_FERVOR := {"id": "tribute_fervor", "atk_pct": 15.0, "aspd_pct": 10.0, "speed_pct": 0.0}     # (H) +10…+25 / 0…+15
+const TRIBUTE_FERVOR_BAND := 2          # faixa a partir da qual o tribute_fervor vale (50)
+const TRIBUTE_FACTION := "votive"       # facção que recebe o tribute_fervor
+const TRIBUTE_FEED_RADIUS := 8.0        # m do alimentador mais perto (5–12)
+const TRIBUTE_FEED_GAIN := 2.0          # W do lacaio que alimenta (1–4)
+## Efeito no chefe alimentador por id (WP8 preenche: Hargo {heal_pct 3, atk_pct 5, atk_max 6}); `reap` = Colheita (toda vítima).
+const TRIBUTE_FEED := {"herald": {"heal_pct": 5.0, "atk_pct": 0.0, "atk_max": 0, "reap": true}}
+const TRIBUTE_HERALD_ID := "herald"     # Chefe de Mundo que o 100 chama (D12)
+const TRIBUTE_HERALD_WARN_S := 20.0     # s de aviso antes de o Arauto nascer (10–60)
+const TRIBUTE_HERALD_REAP_R := 30.0     # m da Colheita do Arauto (20–40)
+const TRIBUTE_ARENA_START := 40.0       # medidor de arena do Campeão no começo da luta (20–60)
+const TRIBUTE_ARENA_FEED := 15.0        # eco morto perto do Campeão (10–20)
+const TRIBUTE_ARENA_BRAZIER := -25.0    # eco morto num Braseiro com o Campeão longe (−15…−40)
+const TRIBUTE_ARENA_DEATH := 10.0       # personagem morto na arena (0–20)
+const TRIBUTE_ARENA_MAX := 100.0
+const TRIBUTE_ARENA_HP_FLOOR := 0.01    # vida em que o Campeão para com o medidor de arena > 0 (0,005–0,03)
+const TRIBUTE_ARENA_RANGE := 40.0       # m do chefe em que a morte de personagem conta como "na arena"
+const TRIBUTE_BRAZIER_R := 3.0          # m do Braseiro (2–5)
+const TRIBUTE_ARENA_F4_DECAY := 0.0     # /s na F4 (0 = desligado)
+const TRIBUTE_LANISTA_FAST_AT := 40.0   # medidor de arena do Lanista que acelera o Desafio (20–60)
+const TRIBUTE_LANISTA_FAST_GAP := 12.0  # s do Desafio acelerado (8–16)
+const CHAMPION_ECHO_HP_PCT := 0.03      # vida do eco-lacaio do Campeão = × a dele (0,02–0,05)
+const CHAMPION_ECHO_ATK_PCT := 0.25     # ATK do eco-lacaio = × o do Campeão (0,15–0,40)
 const CREEP_SMOKE_BUFF := "fumo_de_fungo"
 ## Bots (WP9; números da §9.3; regras em BotSwarm/BotBrain)
 const BOT_CREEP_NODE_R := 18.0
@@ -2961,7 +3003,7 @@ const WORLD_BOSS_ROLL := Vector2(0.8, 0.4)     # §4: × (0,8 + 0,4 × rng)
 const WORLD_BOSS_WARN_S := 120.0               # aviso no chat de todos os mapas antes de nascer
 const WORLD_BOSS_LIFE := 15.0                  # min vivo sem morrer: some com fala de despedida
 const WORLD_BOSS_HOLD_S := 30.0                # outro chefe vivo / cerco ou investida no mapa: tenta de novo a cada isto
-const WORLD_BOSS_ACT_TOPS := [30, 45, 50]     # Ato IV (D15): 51+ = ato 4 (decisão do usuário 2026-12-01: com 55 os atos III e IV dividiriam o relógio)
+const WORLD_BOSS_ACT_TOPS := [30, 45, 50, 55] # Ato V (ato5 AC5-26): 56+ = ato 5. Ato IV (D15): 51+ = ato 4 (decisão do usuário 2026-12-01: com 55 os atos III e IV dividiriam o relógio)
 ## Participação (§4): ganha se dano+cura >= SHARE_MIN × vida do chefe / participantes (quem fez algum dano ou cura)
 const WORLD_BOSS_SHARE_MIN := 0.25             # 0,1-0,4: 0,25 = um quarto da parte justa
 const WORLD_BOSS_SHARE_RANGE := 40.0           # cura conta se o curado está a até isto do chefe

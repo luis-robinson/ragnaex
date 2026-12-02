@@ -49,6 +49,8 @@ const LOOKS := {
 	"elo": ["power", "nature"], "ferino": ["smoke", "earth"], "biomassa": ["armor", "nature"], "devorar": ["dark", "poison"], "fumo_de_fungo": ["smoke", "shadow"],
 	"mob_frenzy": ["power", "blood"], "boss_channel": ["power", "blood"], "boss_temper": ["power", "fire"],     # assinaturas de chefe
 	"ghar_wall": ["armor", "earth"],
+	# Ato V (WP-T): Fervor Votivo = rachaduras de brasa mais acesas (fogo, não sangue: D15); chefe alimentado pelo Tributo
+	"tribute_fervor": ["power", "fire"], "tribute_feed": ["power", "fire"],
 	"troll_regen": ["holy", "nature"],
 	"glory": ["power", "fire"],
 	"elem_ember": ["power", "fire"], "elem_fusion": ["power", "lightning"],
@@ -172,6 +174,8 @@ const SYSTEM_BUFFS := {
 	"boss_ward": "MobSystem (chefe protegido pelos lacaios: fase com ward)",
 	"boss_berserk": "MobSystem (chefe enlouquecido: berserk_after)",
 	"horde_fury": "AuraSystem.mob_aura (aura do Agitador nos monstros da Horda)",
+	"tribute_fervor": "TributeSystem._keep_fervor (Fervor Votivo: medidor do Tributo >= 50 nos Votivos acordados)",
+	"tribute_feed": "TributeSystem._feed (chefe alimentado pelos lacaios mortos perto dele, Balance.TRIBUTE_FEED)",
 	"horde_dismay": "AuraSystem.on_mob_death (bando desanimado: Agitador morto)",
 	"elo": "AuraSystem.mob_aura (elo da sinapse do enxame: o bando pega o alvo dela)",
 	"ferino": "AuraSystem.on_mob_death (sinapse morta: o bando foge sem atacar)",

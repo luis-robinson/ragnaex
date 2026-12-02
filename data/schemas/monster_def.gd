@@ -72,6 +72,10 @@ extends Resource
 @export var shift_stealth: bool = false    ## forma: entra furtiva (Balance.SHIFT_STEALTH_S); o 1º golpe é emboscada × Balance.SHIFT_AMBUSH_MULT
 ## Ato IV: nó da colmeia ({radius (m), mother (bool)}): espalha biomassa em volta (CreepSystem; ato4-enxame §7.1.4).
 @export var creep_node: Dictionary = {}
+## Ato V: altar do Tributo ({mother: bool}; {} = não é altar). Morto drena o medidor do mapa (TributeSystem, ato5 §7.2).
+@export var tribute_altar: Dictionary = {}
+## Ato V: medidor de arena do chefe ({start, feed, brazier, death, hp_floor[, fast_at, fast_gap]}; ato5 §7.1.6).
+@export var tribute_arena: Dictionary = {}
 ## Ato IV: família do monstro (cartas, missões "da família"); "" = o próprio id (family_id()).
 @export var family: String = ""
 @export var kite: bool = false             ## atirador que recua entre os tiros se o alvo chegar a menos de Balance.SHIFT_KITE_DIST m (gavião)

@@ -160,6 +160,7 @@ var crowd_mult: float = 1.0          # chefe: dano × por quem luta (Balance.BOS
 var crowd_t: float = 0.0             # s até recontar
 var crowd_peak: int = 0              # chefe: maior contagem nesta luta (só avisa quando passa dela)
 var boss_id: int = -1                # lacaio: chefe que o chamou
+var tribute_arena: float = 0.0       # Ato V: medidor de arena do chefe (MonsterDef.tribute_arena; TributeSystem)
 var leader_id: int = -1              # escolta: líder que este monstro segue (capitão, sargento)
 var escort_slot: int = 0             # escolta: vaga no anel em volta do líder
 var patrol_route: Array = []         # líder em ronda: pontos (Vector3) que ele percorre sem alvo

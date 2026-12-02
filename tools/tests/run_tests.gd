@@ -5830,6 +5830,14 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_creep(gd, sim)
 	_reseed(sim, "_check_creep_hazards")
 	_check_creep_hazards(gd, sim)
+	_reseed(sim, "_check_tribute")
+	_check_tribute(gd, sim)
+	_reseed(sim, "_check_tribute_spawns")
+	_check_tribute_spawns(gd, sim)
+	_reseed(sim, "_check_tribute_herald")
+	_check_tribute_herald(gd, sim)
+	_reseed(sim, "_check_tribute_arena")
+	_check_tribute_arena(gd, sim)
 	_reseed(sim, "_check_creep_view")
 	_check_creep_view(gd, sim)
 	_reseed(sim, "_check_synapse")
@@ -41563,3 +41571,306 @@ func _check_loot_shout_world(gd, sim) -> void:
 	for k in [a, b, c]:
 		sim.maps[k].erase("loot_shout_at")
 	sim.loot_shout_world = saved_world
+
+# ---------------------------------------------------------------------------
+# Ato V — Tributo de Sangue (TributeSystem; ato5-tributo-55-60 §7, AC5-04..07). Mapas de laboratório + TributeFixtures.
+# ---------------------------------------------------------------------------
+var _trib_saved: Dictionary = {}
+
+func _trib_begin(gd, sim, labs: Array) -> void:
+	_trib_saved = {"maps": sim.maps, "player": sim.player, "away": sim.away_every, "wb": sim.world_boss}
+	TributeFixtures.install(gd)
+	sim.maps = {}
+	sim.away_every = 1
+	sim.player = null
+	sim.world_boss = {}
+	for d in labs:
+		sim.load_map(d)
+
+func _trib_end(gd, sim) -> void:
+	for mid in sim.maps:
+		for e: SimEntity in (sim.maps[mid]["entities"] as Array).duplicate():
+			sim.despawn(e)
+	sim.maps = _trib_saved["maps"]
+	sim.player = _trib_saved["player"]
+	sim.away_every = _trib_saved["away"]
+	sim.world_boss = _trib_saved["wb"]
+	TributeFixtures.uninstall(gd)
+
+func _trib_mob(gd, sim, id: String, map_id: String, pos: Vector3) -> SimEntity:
+	return sim.spawn_monster(gd.monsters[id], map_id, pos)
+
+func _trib_lv(sim, map_id: String) -> float:
+	return float(sim.tribute_of(map_id).get("level", -1.0))
+
+func _trib_find(sim, map_id: String, mid: String) -> Array:
+	var out: Array = []
+	for e: SimEntity in sim.maps[map_id]["entities"]:
+		if e.monster_def != null and e.monster_def.id == mid and e.is_alive():
+			out.append(e)
+	return out
+
+func _trib_echoes(sim, map_id: String) -> Array:
+	return _trib_find(sim, map_id, "test_votive_echo") + _trib_find(sim, map_id, "test_votive_elite")
+
+## AC5-04: F-T1 (pesos, mãe ×2, mundo ×0,3, região ×0,5, lacaio 0,25, invocação 0, recolhido 0), dreno, decaimento, [0, 100], hub.
+func _check_tribute(gd, sim) -> void:
+	var W: Dictionary = Balance.TRIBUTE_W
+	check(Balance.TRIBUTE_MAX == 100.0 and float(W["comum"]) == 0.5 and float(W["bruto"]) == 0.75 and float(W["elite"]) == 1.0
+		and float(W["lacaio"]) == 0.25 and float(W["eco"]) == 2.0 and float(W["personagem"]) == 5.0 and Balance.TRIBUTE_MOTHER_MULT == 2.0
+		and Balance.TRIBUTE_WORLD_BOT_MULT == 0.3 and Balance.TRIBUTE_ALTAR_DRAIN == 25.0 and Balance.TRIBUTE_ALTAR_REGION_R == 40.0
+		and Balance.TRIBUTE_ALTAR_REGION_MULT == 0.5 and Balance.TRIBUTE_ALTAR_RESPAWN_S == 120.0 and Balance.TRIBUTE_DECAY_PER_S == 0.5
+		and Balance.TRIBUTE_HYSTERESIS == 10.0 and Balance.TRIBUTE_TICK_S == 1.0 and Balance.TRIBUTE_FERVOR_KEEP == 2.0,
+		"tributo: números da §7.7 no Balance")
+	var bad: Array = []
+	for mid in gd.maps:
+		var md: MapDef = gd.maps[mid]
+		if md.is_town and not md.tribute.is_empty():
+			bad.append(mid + " (vila com tributo)")
+		for sp in md.spawners:
+			if sp.has("monster_ids") and (str(sp.get("monster_id", "")) != str((sp["monster_ids"] as Array)[0]) or (sp["monster_ids"] as Array).any(func(x): return not gd.monsters.has(str(x)))):
+				bad.append(mid + " (monster_ids sem monster_id = o 1º ou com id que não existe)")
+			if sp.has("tribute_min") and md.tribute.is_empty():
+				bad.append(mid + " (tribute_min num mapa sem tributo)")
+	check(bad.is_empty(), "tributo: nenhuma vila com tributo; monster_ids com monster_id = o 1º; tribute_min só em mapa com tributo (%s)" % ", ".join(bad))
+	var A := TributeFixtures.lab("trib_a", [Vector3(-50, 0, 0), Vector3(50, 0, 0)], [], {"herald": false})
+	var H := TributeFixtures.lab("trib_hub", [], [], {})
+	var G := TributeFixtures.lab("trib_g", [], [], {"herald": false, "gain_unless": "test_q_tribute"})
+	_trib_begin(gd, sim, [A, H, G])
+	sim.tick(0.1)
+	var st: Dictionary = sim.tribute_of("trib_a")
+	check(not st.is_empty() and int(st.get("alive_altars", 0)) == 2 and _trib_find(sim, "trib_a", "test_votive_altar").size() == 2, "tributo: os 2 altares nasceram e contam como vivos")
+	check(sim.tribute_of("trib_hub").is_empty() and not sim.maps["trib_hub"].has("tribute"), "tributo: mapa sem MapDef.tribute não cria m[tribute] (hub)")
+	if st.is_empty():
+		_trib_end(gd, sim)
+		return
+	var far := Vector3(0, 0, 80)          # longe dos dois altares (> 40 m)
+	var lv0 := _trib_lv(sim, "trib_a")
+	sim._kill(_trib_mob(gd, sim, "test_votive_mob", "trib_a", far), null)
+	check(is_equal_approx(_trib_lv(sim, "trib_a") - lv0, 0.5), "tributo: comum morto soma 0,5 (%.3f)" % (_trib_lv(sim, "trib_a") - lv0))
+	lv0 = _trib_lv(sim, "trib_a")
+	sim._kill(_trib_mob(gd, sim, "test_votive_brute", "trib_a", far), null)
+	sim._kill(_trib_mob(gd, sim, "test_votive_elite", "trib_a", far), null)
+	check(is_equal_approx(_trib_lv(sim, "trib_a") - lv0, 1.75), "tributo: bruto 0,75 + elite 1,0 (%.3f)" % (_trib_lv(sim, "trib_a") - lv0))
+	lv0 = _trib_lv(sim, "trib_a")
+	sim._kill(_trib_mob(gd, sim, "test_votive_hound", "trib_a", far), null)
+	check(is_equal_approx(_trib_lv(sim, "trib_a") - lv0, 0.25), "tributo: lacaio (0 XP) soma 0,25")
+	var cls: ClassDef = gd.classes["berserker"]
+	var b1: SimEntity = sim.spawn_bot(cls, "TribBot1", "trib_a", far, 56)
+	var b2: SimEntity = sim.spawn_bot(cls, "TribBot2", "trib_a", far + Vector3(2, 0, 0), 56)
+	lv0 = _trib_lv(sim, "trib_a")
+	sim._kill(_trib_mob(gd, sim, "test_votive_mob", "trib_a", far), b1)
+	check(is_equal_approx(_trib_lv(sim, "trib_a") - lv0, 0.15), "tributo: comum morto por bot de fora do grupo do jogador vale ×0,3 (%.3f)" % (_trib_lv(sim, "trib_a") - lv0))
+	var sm: SimEntity = sim.spawn_summon(b2, gd.monsters["test_votive_mob"], far, 30.0)
+	lv0 = _trib_lv(sim, "trib_a")
+	sim._kill(_trib_mob(gd, sim, "test_votive_mob", "trib_a", far), sm)
+	check(is_equal_approx(_trib_lv(sim, "trib_a") - lv0, 0.15), "tributo: invocação de bot de fora conta como o dono (×0,3)")
+	lv0 = _trib_lv(sim, "trib_a")
+	sim._kill(sm, null)
+	check(is_equal_approx(_trib_lv(sim, "trib_a"), lv0), "tributo: invocação morta soma 0")
+	sim._kill(b1, null)
+	check(is_equal_approx(_trib_lv(sim, "trib_a") - lv0, 5.0), "tributo: personagem morto soma 5 (%.3f)" % (_trib_lv(sim, "trib_a") - lv0))
+	lv0 = _trib_lv(sim, "trib_a")
+	sim.despawn(_trib_mob(gd, sim, "test_votive_mob", "trib_a", far))
+	check(is_equal_approx(_trib_lv(sim, "trib_a"), lv0), "tributo: monstro recolhido (despawn) soma 0")
+	var mother := _trib_mob(gd, sim, "test_votive_mother", "trib_a", Vector3(0, 0, -80))
+	check(int(st["mothers"]) == 1 and int(st["alive_altars"]) == 3, "tributo: altar-mãe vivo conta (mothers 1)")
+	lv0 = _trib_lv(sim, "trib_a")
+	sim._kill(_trib_mob(gd, sim, "test_votive_mob", "trib_a", far), null)
+	sim._kill(b2, null)
+	check(is_equal_approx(_trib_lv(sim, "trib_a") - lv0, 11.0), "tributo: com a mãe viva tudo vale ×2 (comum 1 + personagem 10 = %.3f)" % (_trib_lv(sim, "trib_a") - lv0))
+	sim.tribute_set("trib_a", 60.0)
+	sim._kill(mother, null)
+	check(is_equal_approx(_trib_lv(sim, "trib_a"), 35.0) and int(st["mothers"]) == 0, "tributo: a mãe morta drena 25 e o ×2 some (%.2f)" % _trib_lv(sim, "trib_a"))
+	var altars: Array = _trib_find(sim, "trib_a", "test_votive_altar")
+	sim._kill(altars[0], null)
+	check(is_equal_approx(_trib_lv(sim, "trib_a"), 10.0) and int(st["alive_altars"]) == 1, "tributo: altar quebrado drena 25 (%.2f)" % _trib_lv(sim, "trib_a"))
+	var near_broken: Vector3 = (altars[0] as SimEntity).position + Vector3(0, 0, 20)
+	lv0 = _trib_lv(sim, "trib_a")
+	sim._kill(_trib_mob(gd, sim, "test_votive_mob", "trib_a", near_broken), null)
+	check(is_equal_approx(_trib_lv(sim, "trib_a") - lv0, 0.25), "tributo: a ≤ 40 m de altar quebrado vale ×0,5 (%.3f)" % (_trib_lv(sim, "trib_a") - lv0))
+	sim.tribute_set("trib_a", 5.0)
+	sim._kill(altars[1], null)
+	check(is_equal_approx(_trib_lv(sim, "trib_a"), 0.0), "tributo: nunca abaixo de 0 (dreno com 5)")
+	sim.tribute_set("trib_a", 20.0)
+	for i in 100:
+		sim.tick(0.1)
+	check(absf(_trib_lv(sim, "trib_a") - 15.0) < 0.06, "tributo: sem altar vivo decai 0,5/s (20 -> %.2f em 10 s)" % _trib_lv(sim, "trib_a"))
+	sim.tribute_set("trib_a", 98.0)
+	sim._kill(sim.spawn_bot(cls, "TribBot3", "trib_a", far, 56), null)
+	check(is_equal_approx(_trib_lv(sim, "trib_a"), 100.0), "tributo: nunca acima de 100 (98 + 5)")
+	var fake := SimEntity.new()
+	fake.quests_completed.append("test_q_tribute")
+	sim.player = fake
+	sim._kill(_trib_mob(gd, sim, "test_votive_mob", "trib_g", far), null)
+	check(is_equal_approx(_trib_lv(sim, "trib_g"), 0.0), "tributo: com a quest gain_unless feita o mapa não ganha (k_estágio 0)")
+	sim.player = null
+	var herald := _trib_mob(gd, sim, Balance.TRIBUTE_HERALD_ID, "trib_g", Vector3(0, 0, 0))
+	herald.hp = herald.stats.max_hp * 0.5
+	sim.player = fake
+	sim._kill(_trib_mob(gd, sim, "test_votive_mob", "trib_g", Vector3(20, 0, 0)), null)
+	sim.player = null
+	check(is_equal_approx(_trib_lv(sim, "trib_g"), 0.5) and herald.hp > herald.stats.max_hp * 0.54, "tributo: Colheita do Arauto (≤ 30 m) cura 5%% e soma mesmo com o estágio seco (%.2f)" % _trib_lv(sim, "trib_g"))
+	var hp0 := herald.hp
+	sim._kill(_trib_mob(gd, sim, "test_votive_mob", "trib_g", Vector3(45, 0, 0)), null)
+	check(herald.hp == hp0, "tributo: fora dos 30 m a Colheita não cura")
+	sim._kill(_trib_mob(gd, sim, "test_votive_mob", "trib_hub", far), null)
+	check(sim.tribute_of("trib_hub").is_empty(), "tributo: morte no hub não faz nada")
+	check(TributeMeter.fill_of({"level": 37.5}) == 0.375 and TributeMeter.fill_of({}) == 0.0 and TributeMeter.MARKS == [25.0, 50.0, 75.0, 100.0],
+		"tributo: medidor do HUD lê o nível (0-100) e tem as 4 marcas")
+	_trib_end(gd, sim)
+
+## AC5-05: ondas nascem só acima do limiar, recolhidas abaixo da histerese (a em luta fica); tribute_fervor no 50.
+func _check_tribute_spawns(gd, sim) -> void:
+	var L := TributeFixtures.lab_field("trib_s", {"herald": false})
+	_trib_begin(gd, sim, [L])
+	for i in 20:
+		sim.tick(0.1)
+	check(_trib_echoes(sim, "trib_s").is_empty() and _trib_find(sim, "trib_s", "test_votive_hound").is_empty(), "tributo: com o medidor em 0 as ondas não nascem")
+	sim.tribute_set("trib_s", 25.2)
+	for i in 20:
+		sim.tick(0.1)
+	var ech: Array = _trib_echoes(sim, "trib_s")
+	check(ech.size() == 1 and _trib_find(sim, "trib_s", "test_votive_hound").is_empty(), "tributo: no 25 nasce só o eco da patrulha (%d)" % ech.size())
+	if ech.size() == 1:
+		check(TributeSystem.role_of(ech[0]) == "eco", "tributo: o elite do spawner tribute_min é eco (W 2,0)")
+	var picked := {}
+	var sp_echo: Dictionary = {}
+	for sp in sim.maps["trib_s"]["spawners"]:
+		if sp["def"].has("monster_ids"):
+			sp_echo = sp["def"]
+	for i in 40:
+		picked[TributeSystem.pick_monster_id(sim, sp_echo)] = true
+	check(picked.size() == 2 and picked.has("test_votive_echo") and picked.has("test_votive_elite"), "tributo: monster_ids sorteia da lista (%s)" % str(picked.keys()))
+	sim.tribute_set("trib_s", 50.0)
+	for i in 20:
+		sim.tick(0.1)
+	var hounds: Array = _trib_find(sim, "trib_s", "test_votive_hound")
+	check(hounds.size() == 3, "tributo: no 50 nascem os 3 cães (%d)" % hounds.size())
+	if hounds.is_empty():
+		_trib_end(gd, sim)
+		return
+	check(TributeSystem.role_of(hounds[0]) == "lacaio", "tributo: o que nasce do Tributo e não é eco é lacaio (0,25)")
+	var mobs: Array = _trib_find(sim, "trib_s", "test_votive_mob")
+	var mob: SimEntity = mobs[0]
+	mob.hp = mob.stats.max_hp * 0.9                  # acordado (ferido não dorme)
+	var sleeper: SimEntity = mobs[1]
+	for i in 12:
+		sim.tick(0.1)
+	check(_has_state(mob.buffs, "tribute_fervor"), "tributo: com o medidor >= 50 o Votivo acordado tem tribute_fervor")
+	check(not sleeper.dormant or not _has_state(sleeper.buffs, "tribute_fervor"), "tributo: Votivo dormindo não recebe o tribute_fervor")
+	check(mob.buffs.filter(func(b): return b.get("id") == "tribute_fervor" and float(b.get("atk_pct", 0)) == float(Balance.TRIBUTE_FERVOR["atk_pct"])).size() == 1,
+		"tributo: tribute_fervor dá +%d%% de ATK (um só, renovado)" % int(Balance.TRIBUTE_FERVOR["atk_pct"]))
+	ech = _trib_echoes(sim, "trib_s")
+	var fighter: SimEntity = hounds[0]
+	sim.tribute_set("trib_s", 39.0)                   # abaixo de 50 − 10: cães recolhidos; 25 − 10 = 15 ainda segura o eco
+	fighter.aggro_target = mob.id                     # "em luta": tem alvo (a passada lenta direto: o cérebro largaria o alvo de mentira)
+	TributeSystem._slow(sim, sim.maps["trib_s"], sim.tribute_of("trib_s"))
+	fighter.aggro_target = -1
+	var left: Array = _trib_find(sim, "trib_s", "test_votive_hound")
+	check(left.size() == 1 and left[0] == fighter, "tributo: abaixo de 40 os cães sem alvo somem e o em luta fica (%d)" % left.size())
+	check(_trib_echoes(sim, "trib_s").size() == ech.size(), "tributo: 39 >= 25 − 10: o eco fica")
+	for i in 30:
+		sim.tick(0.1)
+	check(not _has_state(mob.buffs, "tribute_fervor"), "tributo: o tribute_fervor some 2 s depois de o medidor cair abaixo de 40")
+	sim.tribute_set("trib_s", 14.0)
+	for i in 12:
+		sim.tick(0.1)
+	check(_trib_echoes(sim, "trib_s").is_empty(), "tributo: abaixo de 15 o eco sem alvo é recolhido")
+	check(_trib_lv(sim, "trib_s") <= 14.0, "tributo: recolher não soma Tributo (%.2f)" % _trib_lv(sim, "trib_s"))
+	_trib_end(gd, sim)
+
+## AC5-06/AC5-26: 100 com `herald` chama o Arauto em herald_at e zera; trava com outro Chefe de Mundo; a morte dele zera e derruba os
+## altares; masmorra (sem herald) fica em 100; os atos dos Chefes de Mundo.
+func _check_tribute_herald(gd, sim) -> void:
+	check(Balance.WORLD_BOSS_ACT_TOPS == [30, 45, 50, 55] and WorldBossSystem.act_of_top(60) == 5 and WorldBossSystem.act_of_top(55) == 4,
+		"tributo: WORLD_BOSS_ACT_TOPS = [30, 45, 50, 55] (56+ = ato 5)")
+	if MonstersCatalog.WORLD_BOSSES.has("herald"):
+		check(WorldBossSystem.act_of_boss("herald") == 5 and (not MonstersCatalog.WORLD_BOSSES.has("boss_choir") or WorldBossSystem.act_of_boss("boss_choir") == 4),
+			"tributo: o Arauto é Chefe de Mundo do ato 5")
+	var F := TributeFixtures.lab("trib_f", [Vector3(-50, 0, 0), Vector3(50, 0, 0)], [], {"herald": true, "herald_at": [10.0, 60.0]})
+	var F2 := TributeFixtures.lab("trib_f2", [Vector3(60, 0, 60)], [], {"herald": true, "herald_at": [0.0, 0.0]})     # altar vivo: sem decaimento
+	var D := TributeFixtures.lab("trib_dg", [], [], {"herald": false})
+	_trib_begin(gd, sim, [F, F2, D])
+	sim.tick(0.1)
+	var cls: ClassDef = gd.classes["berserker"]
+	sim.tribute_set("trib_f", 97.0)
+	sim._kill(sim.spawn_bot(cls, "TribH1", "trib_f", Vector3(0, 0, 80), 56), null)
+	var w: Dictionary = sim.world_boss.get("warn", {})
+	check(_trib_lv(sim, "trib_f") == 0.0 and str(w.get("boss", "")) == Balance.TRIBUTE_HERALD_ID and str(w.get("map", "")) == "trib_f"
+		and is_equal_approx(float(w.get("left", 0)), Balance.TRIBUTE_HERALD_WARN_S), "tributo: 100 com herald avisa o Arauto no mapa (20 s) e zera")
+	check(WorldBossSystem.event_map(sim) == "trib_f", "tributo: event_map é o mapa chamado (o TierSystem o mantém rodando)")
+	sim._kill(sim.spawn_bot(cls, "TribH2", "trib_f", Vector3(0, 0, 80), 56), null)
+	check(is_equal_approx(_trib_lv(sim, "trib_f"), 5.0), "tributo: o resto das mortes soma a partir de 0")
+	sim.tribute_set("trib_f2", 100.0)
+	var st2: Dictionary = sim.tribute_of("trib_f2")
+	check(_trib_lv(sim, "trib_f2") == 100.0 and bool(st2.get("locked", false)), "tributo: outro mapa em 100 com o Arauto avisado trava em 100")
+	sim._kill(_trib_mob(gd, sim, "test_votive_mob", "trib_f2", Vector3(0, 0, 80)), null)
+	check(_trib_lv(sim, "trib_f2") == 100.0, "tributo: travado fica em 100")
+	var h: SimEntity = WorldBossSystem.spawn(sim, Balance.TRIBUTE_HERALD_ID)
+	check(h != null and h.map_id == "trib_f" and h.position.distance_to(Vector3(10, 0, 60)) < 0.01, "tributo: o Arauto nasce em herald_at do mapa chamado")
+	var st: Dictionary = sim.tribute_of("trib_f")
+	check(h != null and (st["feeders"] as Array).has(h.id), "tributo: o Arauto entra como alimentador (Colheita)")
+	sim.tribute_set("trib_f", 40.0)
+	var altars: Array = _trib_find(sim, "trib_f", "test_votive_altar")
+	if h != null:
+		sim._kill(h, null)
+	check(_trib_lv(sim, "trib_f") == 0.0 and _trib_find(sim, "trib_f", "test_votive_altar").is_empty() and int(st["alive_altars"]) == 0 and altars.size() == 2,
+		"tributo: a morte do Arauto zera o medidor e derruba os altares")
+	check(not st["altars"].is_empty() and float((st["altars"].values()[0] as Dictionary)["back_at"]) > sim.time, "tributo: os altares derrubados deixam a região ×0,5 até renascer")
+	for i in 12:
+		sim.tick(0.1)
+	check(not bool(st2["locked"]) and _trib_lv(sim, "trib_f2") == 0.0 and str(sim.world_boss.get("warn", {}).get("map", "")) == "trib_f2",
+		"tributo: o chefe caiu: o mapa travado em 100 chama na passada seguinte")
+	sim.world_boss = {}
+	sim.tribute_set("trib_dg", 100.0)
+	sim._kill(_trib_mob(gd, sim, "test_votive_mob", "trib_dg", Vector3(0, 0, 80)), null)
+	check(_trib_lv(sim, "trib_dg") == 100.0 and (sim.world_boss.get("warn", {}) as Dictionary).is_empty(), "tributo: mapa sem herald (masmorra) fica em 100 e não chama")
+	_trib_end(gd, sim)
+
+## AC5-07: medidor de arena (Campeão): 40 no começo, +15 eco perto, −25 no Braseiro com ele longe, +10 personagem, piso de 1%, reset 40.
+func _check_tribute_arena(gd, sim) -> void:
+	var R := TributeFixtures.lab("trib_r", [], [], {"herald": false})
+	_trib_begin(gd, sim, [R])
+	var c := _trib_mob(gd, sim, "test_votive_champion", "trib_r", Vector3(0, 0, 0))
+	check(c.tribute_arena == Balance.TRIBUTE_ARENA_START, "arena: o Campeão começa em 40 (%.1f)" % c.tribute_arena)
+	var echo := _trib_mob(gd, sim, "test_votive_champion_echo", "trib_r", Vector3(5, 0, 0))
+	echo.boss_id = c.id
+	sim._kill(echo, null)
+	check(c.tribute_arena == 55.0, "arena: eco morto a ≤ 8 m do Campeão soma 15 (%.1f)" % c.tribute_arena)
+	echo = _trib_mob(gd, sim, "test_votive_champion_echo", "trib_r", Vector3(30, 0, 1))
+	echo.boss_id = c.id
+	sim._kill(echo, null)
+	check(c.tribute_arena == 30.0, "arena: eco morto no Braseiro com o Campeão longe tira 25 (%.1f)" % c.tribute_arena)
+	c.position = Vector3(28, 0, 0)
+	echo = _trib_mob(gd, sim, "test_votive_champion_echo", "trib_r", Vector3(30, 0, 1))
+	echo.boss_id = c.id
+	sim._kill(echo, null)
+	check(c.tribute_arena == 45.0, "arena: perto do Campeão vence o Braseiro (+15, %.1f)" % c.tribute_arena)
+	c.position = Vector3.ZERO
+	echo = _trib_mob(gd, sim, "test_votive_champion_echo", "trib_r", Vector3(0, 0, 20))
+	echo.boss_id = c.id
+	sim._kill(echo, null)
+	check(c.tribute_arena == 45.0, "arena: eco longe dos dois não muda o medidor")
+	var cls: ClassDef = gd.classes["berserker"]
+	var b: SimEntity = sim.spawn_bot(cls, "TribA1", "trib_r", Vector3(0, 0, 6), 56)
+	c.aggro_target = b.id
+	sim._kill(b, null)
+	check(c.tribute_arena == 55.0, "arena: personagem morto na arena soma 10 (%.1f)" % c.tribute_arena)
+	var hitter: SimEntity = sim.spawn_bot(cls, "TribA2", "trib_r", Vector3(0, 0, 6), 56)
+	sim._deal_damage(hitter, c, int(c.stats.max_hp * 2.0), false, false, "physical", null, false)
+	check(c.is_alive() and absf(c.hp - c.stats.max_hp * Balance.TRIBUTE_ARENA_HP_FLOOR) < 1.0, "arena: com o medidor > 0 a vida não passa de 1%% (%.0f)" % c.hp)
+	sim._kill(c, null)
+	check(c.is_alive(), "arena: morte direta (execução) também para no piso")
+	c.tribute_arena = 0.0
+	sim._deal_damage(hitter, c, int(c.stats.max_hp * 2.0), false, false, "physical", null, false)
+	check(not c.is_alive(), "arena: medidor em 0 = o piso cai e ele morre")
+	var c2 := _trib_mob(gd, sim, "test_votive_champion", "trib_r", Vector3(0, 0, 0))
+	c2.tribute_arena = 0.0
+	sim.reset_boss(c2)
+	check(c2.tribute_arena == Balance.TRIBUTE_ARENA_START, "arena: reset_boss volta a 40")
+	var plain := _trib_mob(gd, sim, "test_votive_mob", "trib_r", Vector3(0, 0, 30))
+	sim._deal_damage(hitter, plain, int(plain.stats.max_hp * 2.0), false, false, "physical", null, false)
+	check(not plain.is_alive(), "arena: monstro sem tribute_arena não tem piso")
+	check(Balance.CHAMPION_ECHO_HP_PCT == 0.03 and Balance.CHAMPION_ECHO_ATK_PCT == 0.25, "arena: pesos dos ecos-lacaio do Campeão no Balance (§7.7)")
+	_trib_end(gd, sim)

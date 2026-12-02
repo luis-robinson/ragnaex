@@ -4,6 +4,8 @@ extends Node
 ## otimização da sim que não muda comportamento tem de dar a MESMA soma antes e depois.
 ##   godot --headless --path . tools/tests/sim_probe.tscn -- [--ticks=1200] [--warm=300] [--phases] [--at=x,z] [--map=<id>] [--suite] [--census] [--hops]
 ## --hops: registra cada troca de mapa dos bots (HOP) e conta idas e voltas A->B->A em menos de HOP_BOUNCE_S (vai-e-volta de portal).
+## --tribute_test: soma o mapa tribute_probe (2 altares + ondas, TributeFixtures) com o medidor em --tribute=60 (fase `tribute`).
+## --census também imprime KILLS <mapa> (monstros mortos por minuto; ato5 §15 #10) e TRIBUTE <mapa> (média, máximo, min >= 50).
 ## --creep_test: soma o mapa creep_probe (2 nós de teste, CreepFixtures) para medir a fase `creep`.
 ## --phases liga o Sim.profile (ms/tick por fase; o próprio perfil custa um pouco).
 
@@ -18,8 +20,15 @@ func _ready() -> void:
 		CreepFixtures.install(GameData)
 		GameData.maps["creep_probe"] = CreepFixtures.lab("creep_probe", [Vector3(-18, 0, 2), Vector3(14, 0, 2)],
 			[{"monster_id": "test_swarm_mob", "pos": Vector3(0, 0, 2), "radius": 20.0, "count": 12, "respawn": 10.0}])
+	if DevArgs.has("--tribute_test"):        # Ato V: mapa de laboratório com Tributo (fase `tribute` com --phases --map=tribute_probe)
+		TributeFixtures.install(GameData)
+		GameData.maps["tribute_probe"] = TributeFixtures.lab_field("tribute_probe")
 	for mid in GameData.maps:
 		Sim.load_map(GameData.maps[mid])
+	if DevArgs.has("--tribute_test"):
+		Sim.tribute_set("tribute_probe", float(DevArgs.value("--tribute", "60")))
+	Events.entity_died.connect(_on_died)
+	Events.tribute_herald.connect(func(_m): _herald_calls += 1 if _counting else 0)
 	var suite := DevArgs.has("--suite")       # o mundo do teste longo do run_tests (bots no ponto de entrada, classes em rodízio)
 	var town := GameData.town_map_id()
 	var map_id := DevArgs.value("--map", town)
@@ -49,6 +58,8 @@ func _ready() -> void:
 		TierSystem.refresh(Sim, true)
 	Sim.profile = DevArgs.has("--phases")
 	Sim.prof.clear()
+	_kills.clear()
+	_counting = true
 	var hops := DevArgs.has("--hops")
 	var census := DevArgs.has("--census")
 	if hops:
@@ -72,6 +83,8 @@ func _ready() -> void:
 		keys.sort_custom(func(a, b): return Sim.prof[a] > Sim.prof[b])
 		for k in keys.slice(0, 60):
 			print("SIM   %-24s %.3f ms/tick" % [k, Sim.prof[k] / n / 1000.0])
+		if Sim.prof.has("tribute"):
+			print("SIM tribute_phase %.4f ms/tick (Tributo, todos os mapas; alvo <= 0,1)" % [Sim.prof["tribute"] / n / 1000.0])
 		if Sim.prof.has("creep"):
 			print("SIM creep_phase %.4f ms/tick (biomassa, todos os mapas)" % [Sim.prof["creep"] / n / 1000.0])
 	var frozen_n := 0
@@ -93,6 +106,7 @@ func _ready() -> void:
 			_band_line(mid, m)
 		_band_report()
 		_creep_report(n)
+		_kills_report(n)
 	if hops:
 		_hop_report()
 	get_tree().quit()
@@ -218,6 +232,14 @@ func _band_sample() -> void:
 		_acc[mid] = a
 		if m.has("creep"):
 			_creep_sample(mid, m)
+		if m.has("tribute"):
+			var ta: Array = _trib_acc.get(mid, [0, 0.0, 0.0, 0])
+			var lv: float = m["tribute"]["level"]
+			ta[0] += 1
+			ta[1] += lv
+			ta[2] = maxf(ta[2], lv)
+			ta[3] += 1 if lv >= 50.0 else 0
+			_trib_acc[mid] = ta
 
 ## Biomassa (Ato IV §7.3, WP9): bots em cima dela (todas as amostras e só fora de luta) e nós mortos (o registro do nó
 ## morto fica enquanto a biomassa recua, CREEP_RECEDE_CELLS, bem mais que CENSUS_EVERY: a amostra não perde nenhum).
@@ -261,3 +283,30 @@ func _band_report() -> void:
 			continue
 		print("BANDAVG %-18s amostras=%d bots=%.1f acima=%.0f%% praca=%.1f praca_max=%d" % [mid, _samples, float(a[0]) / _samples,
 			100.0 * a[1] / a[0], float(a[2]) / _samples, a[3]])
+
+## Abates por mapa (ato5 §15 #10): monstros mortos por minuto durante a medida, e o Tributo amostrado no censo.
+var _kills := {}
+var _counting := false
+var _trib_acc := {}             # mapa -> [amostras, soma do nível, máximo, amostras >= 50]
+var _herald_calls := 0
+
+func _on_died(id: int, _killer: int) -> void:
+	if not _counting:
+		return
+	var e: SimEntity = Sim.entities.get(id)
+	if e != null and e.kind == SimEntity.Kind.MONSTER and not e.is_dummy():
+		_kills[e.map_id] = int(_kills.get(e.map_id, 0)) + 1
+
+func _kills_report(ticks: int) -> void:
+	var mins: float = maxf(ticks * DT / 60.0, 0.0001)
+	var ids: Array = _kills.keys()
+	ids.sort()
+	for mid in ids:
+		print("KILLS %-18s abates=%d por_min=%.2f jogador=%s" % [mid, int(_kills[mid]), int(_kills[mid]) / mins,
+			"sim" if Sim.player != null and Sim.player.map_id == mid else "não"])
+	for mid in _trib_acc:
+		var a: Array = _trib_acc[mid]
+		print("TRIBUTE %-18s media=%.1f max=%.1f min_50=%.1f amostras=%d (alvo sem jogador: media < 35)" % [mid, a[1] / maxi(1, a[0]), a[2],
+			a[3] * CENSUS_EVERY * DT / 60.0, a[0]])
+	if not _trib_acc.is_empty():
+		print("TRIBUTE arautos=%d por_hora=%.1f (alvo sem jogador: 0)" % [_herald_calls, _herald_calls / maxf(ticks * DT / 3600.0, 0.0001)])

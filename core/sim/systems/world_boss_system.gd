@@ -90,14 +90,34 @@ static func event_map(sim: WorldSim) -> String:
 		return str(a.get("map", ""))
 	var w: Dictionary = st.get("warn", {})
 	if not w.is_empty():
-		return str(MonstersCatalog.WORLD_BOSSES.get(str(w.get("boss", "")), {}).get("map", ""))
+		return _warn_map(w)
 	return ""
+
+## Mapa do aviso: o dado no summon_to (Arauto do Tributo) ou o fixo do catálogo.
+static func _warn_map(w: Dictionary) -> String:
+	if w.has("map"):
+		return str(w["map"])
+	return str(MonstersCatalog.WORLD_BOSSES.get(str(w.get("boss", "")), {}).get("map", ""))
+
+## Chama o chefe `bid` para um mapa e ponto dados (ato5 §7.1 F-T2, o 100 do Tributo): aviso de `warn_s` s, depois nasce
+## em `at`. Não mexe no relógio de reserva da faixa. false = já há chefe de mundo vivo/avisado, mapa fora ou chefe sem MonsterDef.
+static func summon_to(sim: WorldSim, bid: String, map_id: String, at: Vector3, warn_s: float) -> bool:
+	var st := _ensure(sim)
+	if not (st["active"] as Dictionary).is_empty() or not (st["warn"] as Dictionary).is_empty():
+		return false
+	if not sim.maps.has(map_id) or not GameData.monsters.has(bid):
+		return false
+	st["warn"] = {"boss": bid, "left": warn_s, "map": map_id, "at": [at.x, at.z]}
+	Events.post(&"chat_message", "Sistema", str(MomentsCatalog.WORLD_BOSS_LINES.get(bid, {}).get("warn", "Um Chefe de Mundo vai despertar!")), "system")
+	Events.post(&"world_boss_warning", bid, map_id, warn_s)
+	return true
 
 ## Outro chefe de mundo vivo, mapa fora do mundo ou cerco/investida no mapa dele (§5): espera.
 static func blocked(sim: WorldSim, bid: String) -> bool:
 	if not (sim.world_boss.get("active", {}) as Dictionary).is_empty():
 		return true
-	var map_id := str(MonstersCatalog.WORLD_BOSSES[bid]["map"])
+	var w: Dictionary = sim.world_boss.get("warn", {})
+	var map_id := _warn_map(w) if str(w.get("boss", "")) == bid else str(MonstersCatalog.WORLD_BOSSES.get(bid, {}).get("map", ""))
 	if not sim.maps.has(map_id):
 		return true
 	var m: Dictionary = sim.maps[map_id]
@@ -121,10 +141,12 @@ static func spawn(sim: WorldSim, bid: String) -> SimEntity:
 	var st := _ensure(sim)
 	var wb: Dictionary = MonstersCatalog.WORLD_BOSSES.get(bid, {})
 	var mdef: MonsterDef = GameData.monsters.get(bid)
-	var map_id := str(wb.get("map", ""))
+	var w: Dictionary = st["warn"]
+	var called := str(w.get("boss", "")) == bid and w.has("map")       # summon_to: mapa e ponto do aviso
+	var map_id := str(w["map"]) if called else str(wb.get("map", ""))
 	if mdef == null or not sim.maps.has(map_id) or not (st["active"] as Dictionary).is_empty():
 		return null
-	var at := spot(bid)
+	var at := Vector3(float(w["at"][0]), 0.0, float(w["at"][1])) if called else spot(bid)
 	var e := sim.spawn_monster(mdef, map_id, at)
 	e.world_boss = true
 	e.home_position = at
@@ -253,7 +275,7 @@ static func _bots_shout(sim: WorldSim, st: Dictionary, boss: SimEntity, lines: A
 
 ## O bot vai ao chefe? Da faixa (± SLACK), no mapa dele ou a 1 portal, fora do grupo do jogador.
 static func eligible(sim: WorldSim, e: SimEntity, boss: SimEntity) -> bool:
-	var band: Array = MonstersCatalog.WORLD_BOSSES[boss.monster_def.id]["band"]
+	var band: Array = MonstersCatalog.WORLD_BOSSES.get(boss.monster_def.id, {}).get("band", [boss.level, boss.level])
 	if e.level < int(band[0]) - Balance.WORLD_BOSS_BOT_SLACK or e.level > int(band[1]) + Balance.WORLD_BOSS_BOT_SLACK:
 		return false
 	if sim.player != null and e.party_id >= 0 and e.party_id == sim.player.party_id:
@@ -301,8 +323,11 @@ static func status(sim: WorldSim) -> Dictionary:
 		out["warned"] = true
 		out["warn_until"] = sim.time + float(w["left"])
 		out["next_in"] = float(w["left"])
-		var sp := spot(bid)
-		out["at"] = [sp.x, sp.z]
+		if w.has("at"):
+			out["at"] = [float(w["at"][0]), float(w["at"][1])]
+		else:
+			var sp := spot(bid)
+			out["at"] = [sp.x, sp.z]
 	else:
 		var best := INF
 		for b in st["bands"]:
@@ -312,7 +337,7 @@ static func status(sim: WorldSim) -> Dictionary:
 		out["next_in"] = best
 	if bid != "":
 		out["boss"] = bid
-		out["map"] = str(MonstersCatalog.WORLD_BOSSES[bid]["map"])
+		out["map"] = str(a["map"]) if not a.is_empty() else _warn_map(w)
 		var md: MonsterDef = GameData.monsters.get(bid)
 		out["name"] = md.name if md != null else bid
 		out["place"] = str(MomentsCatalog.WORLD_BOSS_LINES.get(bid, {}).get("place", ""))

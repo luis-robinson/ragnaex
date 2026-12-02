@@ -63,6 +63,10 @@ signal shield_block(target_id: int, attacker_id: int, theme: String, parried: bo
 signal buff_applied(entity_id: int, buff_id: String, duration: float)
 signal trap_placed(trap_id: int, kind: String, pos: Vector3, radius: float, map_id: String)     # armadilha no chão (Ranger)
 signal trap_removed(trap_id: int, triggered: bool)
+signal tribute_changed(map_id: String, level: float, band: int, locked: bool)     # medidor do Tributo (≤ 1/s; ato5 §7.1.3)
+signal tribute_threshold(map_id: String, threshold: int, up: bool)              # limiar 25/50/75/100 cruzado (na hora)
+signal tribute_herald(map_id: String)                                           # o 100 chamou o Arauto para o mapa
+signal tribute_fed(boss_id: int, map_id: String)                                # chefe alimentado (tribute_feed / Colheita)
 signal creep_changed(map_id: String)     # biomassa do mapa mudou (CreepSystem; no máx. 1 vez por CREEP_TICK_S, ou na hora com set_region)
 signal hazard_placed(map_id: String, pos: Vector3, radius: float, delay: float, skill_id: String)     # chefe: círculo de aviso que cai depois de delay s
 signal ally_strike_placed(map_id: String, pos: Vector3, radius: float, delay: float, skill_id: String)     # golpe avisado de Suprema (aliado: aviso em areia, nunca vermelho)
