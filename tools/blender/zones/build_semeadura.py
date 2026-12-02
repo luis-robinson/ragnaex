@@ -31,9 +31,15 @@ Estágios (WorldState; data["stage_tags"], o catálogo liga em conquest_vis; lot
 Cerco Vivo de um trecho só (S0): SEGMENTS + data["raids"] (rota `cerco_trincheira`, alvo no vão da Trincheira, fora do
 forte). Nós da colmeia: data["spawners"] só ao SUL, depois da Trincheira, a >= 40 m da muralha, `unless hx4_wall`.
 
+Ato V (GDD ato5-tributo-55-60 §2.1): a PORTA NORTE, garganta nor-nordeste (rumo 16) -> city_concordia, aberta só no
+epílogo do Ato IV (nível 55 + hx4_epilogue). Garganta TARDIA (padrão build_field_ruins): o anel usa `late_gorges` e a
+passagem, a trilha e o largo entram no FIM do build, sem sortear; o JSON só ganha o future_portal `to_city_concordia`
+(vira portal pelo act5_ready quando o mapa entrar no catálogo), `arrive_from_city_concordia`, a trilha e o largo em
+`roads` e a entrada em `poi`, e perde a decoração da encosta dentro da garganta (log "porta norte").
+
     set RAGNAEX_ROOT=<projeto ou worktree>
     blender -b --factory-startup --python tools/blender/zones/run_zone.py -- build_semeadura <pasta_png> --export
-    (SEMEADURA_POI=<trincheira|silos|moinho|acampamento|altar|chegada|portao_s|praca> escolhe o alvo da CAM_poi;
+    (SEMEADURA_POI=<trincheira|silos|moinho|acampamento|altar|chegada|portao_s|praca|porta_n> escolhe o alvo da CAM_poi;
      SEMEADURA_STAGE=<s0|s1|s4> esconde, só na foto, os lotes dos outros estágios: sem ele a foto mostra todos juntos)
 """
 import math
@@ -45,6 +51,7 @@ from mathutils import Vector
 import act2_dress
 import act4_dress
 import act4_ready
+import act5_ready
 import nature
 import places
 import zone_lib
@@ -74,6 +81,14 @@ WALL_Q, EPILOGUE_Q, HARVEST_Q = "hx4_wall", "hx4_epilogue", "hx4_harvest"
 # nós da colmeia (S0): ao sul, depois da Trincheira; raio de biomassa sugerido 18 m (~15% do vale, GDD §2.2)
 NODE_ID, NODE_R = "hive_node", 18.0      # id provisório: o WP3 dá o MonsterDef (creep_node.radius)
 NODES = [(-52.0, 66.0), (-28.0, 80.0), (18.0, 82.0), (42.0, 70.0), (54.0, 60.0)]
+# Ato V: a porta norte (bloco fechado em si, no fim do build). O rumo cai no vão entre duas árvores do cinturão; a trilha
+# de 3 m sai do anel nordeste e passa a leste dos silos. Sai-se pelo rumo 16 e chega-se na Concórdia pelo sudoeste
+# (rumo 215: `_check_world_layout` pede lados opostos, +-30 graus).
+CONCORDIA_DEG = -74.4
+CONCORDIA_ARRIVE = act5_ready.ARRIVE["city_concordia"]      # chegada em city_concordia (build_concordia imprime "BACK semeadura")
+NORTH_TRAIL = [(21.5, -74.5), (27.0, -83.0)]
+NORTH_W = 3.0
+NORTH_LARGO = 4.5
 
 GROUND = act4_dress.ASH
 
@@ -292,6 +307,8 @@ def build(export=False):
         d_green.flag(H(8.6, a + 14.0, GRANARY), act4_dress.WHEAT_L, h=4.2, rot=-a, tatter=False, w=0.9, drop=1.5)
 
     # ---------- relevo e vegetação queimada ----------
+    north_portal, north_arrive = polar(z, CONCORDIA_DEG, 7), polar(z, CONCORDIA_DEG, 18)
+    z.late_gorges.append(math.radians(CONCORDIA_DEG))        # garganta tardia (Ato V): a encosta baixa ali, o resto do anel sai igual
     z.cliffs(snow=False)
     dead = [(0.3, 0.26, 0.24), (0.36, 0.3, 0.26), (0.26, 0.24, 0.24)]
     z.scatter("dead_tree", [((-26.0, -88.0), 16, 7), ((46.0, -76.0), 18, 8), ((88.0, -24.0), 14, 5), ((84.0, 50.0), 16, 6), ((-80.0, 46.0), 14, 6),
@@ -370,10 +387,12 @@ def build(export=False):
     z.data["ground_hint"] = {"ground_color": list(GROUND), "note": "vale queimado cor de cinza-palha; anel escuro em volta do forte; forte cinza-pedra"}
 
     act4_ready.promote(z.data)       # future_portals de mapa já registrado viram portal (act4_ready.READY)
+    north_door(z, north_portal, north_arrive)
+    act5_ready.promote(z.data)       # idem para o Ato V (act5_ready.READY)
     for d in (dn, d_obra, d_pronta, d_burnt, d_green, d_lucid):
         d.flush()
     poi = {"trincheira": (0.0, 57.0), "silos": (SILOS[0], SILOS[1] - 2.0), "moinho": MILL, "acampamento": CAMP, "altar": ALTAR, "chegada": nw_in,
-           "portao_s": s_in, "praca": TOWN_C}[os.environ.get("SEMEADURA_POI", "trincheira")]
+           "portao_s": s_in, "praca": TOWN_C, "porta_n": north_arrive}[os.environ.get("SEMEADURA_POI", "trincheira")]
     data = z.finish(export, poi=poi, ground=GROUND)
     # só para a foto do loop de layout (depois do export, que leva TODOS os lotes): esconde os lotes dos outros estágios
     stage = os.environ.get("SEMEADURA_STAGE", "")
@@ -383,3 +402,48 @@ def build(export=False):
         if any(("det_%s_" % t) in o.name for t in hide):
             o.hide_render = True
     return data
+
+
+def north_door(z, portal, arrive):
+    """Porta norte (Ato V): passagem para o Acampamento da Concórdia. Entra por último e não sorteia do `z` nem dos lotes
+    da zona (lote próprio, sem colisor): nada acima muda. A trilha sai do anel nordeste; o que sobrar de sólido no caminho
+    é aviso `GORGE_CONFLICT` (tem de dar vazio), e nenhuma decoração é tirada do chão (só a da encosta, pelo anel)."""
+    V = zone_lib.Vector
+    ring_road = z.road_polys["anel_ne"]
+    start = min(ring_road, key=lambda q: (q - V((20.0, -66.0))).length)
+    poly = z.road("porta_norte", [(round(start.x, 2), round(start.y, 2))] + NORTH_TRAIL + [arrive, portal], w=NORTH_W, end_clearing=False)
+    z.arrival(arrive, toward=portal, r=NORTH_LARGO, name="chegada_norte")
+    z.data["future_portals"].append({"id": "to_city_concordia", "pos": list(portal), "arrive": list(arrive), "target_map": "city_concordia",
+                                     "label": "Acampamento da Concórdia (Lv 55-60)", "level": 55, "if": EPILOGUE_Q})
+    z.data["arrive_from_city_concordia"] = list(arrive)
+    z.data["poi"]["porta_norte"] = list(arrive)
+    print("BACK concordia (target_pos do portal de volta em city_concordia)", arrive, "| porta norte: portal", portal)
+    for o in z.data["obstacles"]:
+        if o["kind"] == "cliff" or o.get("y"):
+            continue
+        p = V(o["pos"])
+        half = max(o["size"][0], o["size"][2]) * 0.5
+        solid = o.get("solid", True)
+        if zone_lib.poly_dist(p, poly) < NORTH_W * 0.5 + (1.2 if solid else 0.3) + half or (solid and (p - V(arrive)).length < NORTH_LARGO + half):
+            print("GORGE_CONFLICT porta norte: %s em %s (%s)" % (o["kind"], o["pos"], o["size"]))
+    for sp in z.data["spawners"]:
+        if (V(sp["pos"]) - V(arrive)).length < 30.0:
+            print("GORGE_CONFLICT porta norte: spawner %s %s perto da chegada" % (sp["monster_id"], sp["pos"]))
+    # o marco da porta (só visual, lote próprio): dois esteios de pedra do forte com tocha, a flâmula clara da aliança e a placa
+    d = Dress(z, seed=207)
+    a = math.radians(CONCORDIA_DEG)
+    out = (math.cos(a), math.sin(a))
+    side = (-out[1], out[0])
+    mid = ((portal[0] + arrive[0]) * 0.5, (portal[1] + arrive[1]) * 0.5)
+    st, std = d.m("forte_pedra", act4_dress.STONE), d.m("forte_pedra_esc", act4_dress.STONE_D)
+    wood = d.m("forte_estaca", act4_dress.STAKE)
+    for s in (-1, 1):
+        q = (mid[0] + side[0] * s * 3.4, mid[1] + side[1] * s * 3.4)
+        d.cyl("porta_norte", std, q, 0.75, 0.7, 0.4, 0.0, 6)
+        d.cyl("porta_norte", st, q, 0.6, 0.5, 2.6, 0.4, 6)
+        d.cyl("porta_norte", std, q, 0.66, 0.66, 0.22, 3.0, 6)
+        d.cyl("porta_norte", wood, q, 0.16, 0.0, 0.7, 3.22, 5)
+        d.torch((q[0] - out[0] * 1.1, q[1] - out[1] * 1.1), 2.2, g="porta_norte")
+    d.flag((mid[0] + side[0] * 4.6, mid[1] + side[1] * 4.6), (0.9, 0.86, 0.74), h=4.8, rot=-CONCORDIA_DEG, tatter=False, w=1.1, drop=1.8)
+    d.signpost((arrive[0] - side[0] * 4.2 - out[0] * 2.0, arrive[1] - side[1] * 4.2 - out[1] * 2.0), 20.0)
+    d.flush()
