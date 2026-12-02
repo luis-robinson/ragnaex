@@ -14,13 +14,17 @@ import sys
 # mapa de destino -> ponto de chegada nele (o `target_pos` do portal).
 ARRIVE = {
     "city_concordia": (-48.4, 69.2),     # build_concordia imprime "BACK semeadura" (garganta sudoeste do Acampamento)
-    # field_ash / field_forge: o WP4 (build_ash_fields / build_bronze_forges) põe aqui a chegada de cada um
+    "field_ash": (85.4, 18.2),           # build_ash_fields imprime "BACK field_ash" (garganta leste, rumo 102)
+    "field_forge": (-22.4, 89.9),        # build_bronze_forges imprime "BACK field_forge" (garganta sul, rumo 194)
+    # throne_citadel / dg_arena / dg_foundry: o WP6 põe aqui a chegada de cada um (os campos já gravam a passagem futura)
 }
+# chegada nas Forjas de quem volta da Cidadela do Trono (build_bronze_forges imprime "BACK throne_citadel")
+FIELD_FORGE_THRONE_ARRIVE = (65.4, -65.4)
 # chegada em city_semeadura de quem volta da Concórdia (build_semeadura imprime "BACK concordia": a porta norte)
 SEMEADURA_NORTH_ARRIVE = (25.1, -89.9)
 # mapas já registrados no MapsCatalog (WP5 liga aqui e roda este arquivo com --apply)
 READY = ()
-ZONES = ("city_semeadura", "city_concordia")
+ZONES = ("city_semeadura", "city_concordia", "field_ash", "field_forge")
 ROOT = os.environ.get("RAGNAEX_ROOT", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))).replace("\\", "/")
 
 

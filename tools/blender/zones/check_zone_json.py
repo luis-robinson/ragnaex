@@ -2,6 +2,11 @@
 tudo o que a integração precisa existe e é alcançável a pé a partir do `spawn`.
 
     python tools/blender/zones/check_zone_json.py city_concordia [--map=<png>]
+    python tools/blender/zones/check_zone_json.py field_ash | field_forge [--map=<png>]      (WP4: campos do Ato V)
+
+Campos (`field_*`): rio sólido com vão só nos tabuleiros de `bridges` (como act3_fields.walk_check), os 4 tipos de lugar
+com as distâncias do `_check_places` (40-112 m do centro, 25 m entre si, 2+ cabanas), altares (3-5, cada um com spawner,
+a 30 m+ de cristal, chegadas e NPCs: GDD 7.2), chefe de campo e spawners alcançáveis, par de chegada com a Concórdia.
 
 Colisão como a de MapGeometry.build_collider_grid: obstáculo `solid` vira círculo (tree, rock, pillar, well, fountain,
 lamp, statue, pine, dead_tree, stump, hill; raio = maior lado / 2) ou caixa girada; estágio (`if`/`unless`) fora.
@@ -50,6 +55,32 @@ def grid_of(d):
                     hit = abs(lx) < sx * 0.5 + AGENT and abs(lz) < sz * 0.5 + AGENT
                 if hit:
                     blocked[j * n + i] = 1
+    for w in d.get("water", []):                      # rio: sólido, com vão só nos tabuleiros das pontes
+        if w.get("kind") != "river":
+            continue
+        pts = w["pts"]
+        hw = w["w"] * 0.5 + AGENT * 0.5
+        for k in range(len(pts) - 1):
+            (ax, az), (bx, bz) = pts[k], pts[k + 1]
+            i0, i1 = int((min(ax, bx) - hw + half) / STEP), int((max(ax, bx) + hw + half) / STEP) + 1
+            j0, j1 = int((min(az, bz) - hw + half) / STEP), int((max(az, bz) + hw + half) / STEP) + 1
+            L2 = (bx - ax) ** 2 + (bz - az) ** 2 or 1e-9
+            for j in range(max(0, j0), min(n, j1)):
+                for i in range(max(0, i0), min(n, i1)):
+                    px, pz = -half + (i + 0.5) * STEP, -half + (j + 0.5) * STEP
+                    t = max(0.0, min(1.0, ((px - ax) * (bx - ax) + (pz - az) * (bz - az)) / L2))
+                    if math.hypot(px - ax - (bx - ax) * t, pz - az - (bz - az) * t) > hw:
+                        continue
+                    on = False
+                    for br in d.get("bridges", []):
+                        ra = math.radians(br["rot"])
+                        tx, tz = math.cos(ra), -math.sin(ra)
+                        vx, vz = px - br["pos"][0], pz - br["pos"][1]
+                        if abs(vx * tx + vz * tz) <= br["len"] * 0.5 + 1.0 and abs(-vx * tz + vz * tx) <= br["w"] * 0.5 - 0.6:
+                            on = True
+                            break
+                    if not on:
+                        blocked[j * n + i] = 1
     return blocked, n, half
 
 
@@ -67,6 +98,122 @@ def flood(blocked, n, half, start):
                 seen[b * n + a] = 1
                 q.append((a, b))
     return seen, cell
+
+
+def field_checks(zone, d, ok):
+    """Campos do Ato V (GDD ato5-tributo-55-60 2.2 e 7.2; regras do `_check_places` e do `_check_world_layout`)."""
+    bad = []
+    for k in ("altar_hints", "boss_hint", "monster_hint", "landmark", "tribute_hint", "arrive_from_city_concordia", "spawners", "ground_hint"):
+        if k not in d:
+            bad.append("falta a chave %s" % k)
+    if d.get("tribute") is not True:
+        bad.append("tribute tem de ser true (D6: campos têm Tributo)")
+    pl = d.get("places", [])
+    cnt = {}
+    for p in pl:
+        cnt[p["type"]] = cnt.get(p["type"], 0) + 1
+        dist = math.hypot(*p["pos"])
+        if not 40.0 < dist < 112.0:
+            bad.append("lugar %s a %.0f m do centro (40-112)" % (p["id"], dist))
+        for q in pl:
+            if q is not p and math.hypot(p["pos"][0] - q["pos"][0], p["pos"][1] - q["pos"][1]) <= 25.0:
+                bad.append("lugar %s a menos de 25 m de %s" % (p["id"], q["id"]))
+    for t in ("cabin", "camp", "shrine", "dungeon"):
+        if cnt.get(t, 0) < 1:
+            bad.append("falta lugar do tipo %s" % t)
+    if cnt.get("cabin", 0) < 2:
+        bad.append("menos de 2 cabanas (%d)" % cnt.get("cabin", 0))
+    if len(d["hangouts"]) < 10:
+        bad.append("hangouts: %d (mínimo 10)" % len(d["hangouts"]))
+    # altares
+    hints = d.get("altar_hints", [])
+    if not 3 <= len(hints) <= 5:
+        bad.append("altares: %d (3-5 por campo)" % len(hints))
+    altar_id = d.get("monster_hint", {}).get("altar", "tribute_altar")
+    crystal = d["crystal_hint"]["pos"] if isinstance(d.get("crystal_hint"), dict) else d.get("crystal_hint")
+    safe = [("cristal", crystal)] + [(k, v) for k, v in d.items() if k.startswith("arrive_from_")]
+    safe += [("frente de " + p["id"], p["arrive"]) for p in d.get("future_portals", [])] + [("npc " + k, v[:2]) for k, v in d["npcs"].items()]
+    for h in hints:
+        if not ok(h["pos"]):
+            bad.append("%s fora do chão andável" % h["id"])
+        if not any(sp["monster_id"] == altar_id and sp["pos"] == h["pos"] for sp in d["spawners"]):
+            bad.append("%s sem spawner de %s no mesmo ponto" % (h["id"], altar_id))
+        for name, q in safe:
+            if q and math.hypot(h["pos"][0] - q[0], h["pos"][1] - q[1]) < 30.0:
+                bad.append("%s a %.0f m de %s (mínimo 30: TRIBUTE_ALTAR_SAFE_R)" % (h["id"], math.hypot(h["pos"][0] - q[0], h["pos"][1] - q[1]), name))
+    for sp in d["spawners"]:
+        if "tribute_min" in sp and "monster_ids" in sp and sp["monster_ids"][0] != sp["monster_id"]:
+            bad.append("spawner tribute_min: monster_id tem de ser o 1º de monster_ids (%s)" % sp["monster_id"])
+        if math.hypot(*sp["pos"]) < d["town"]["radius"] + 12.0:
+            bad.append("spawner %s a %.0f m do centro (dentro do hub + 12 m)" % (sp["monster_id"], math.hypot(*sp["pos"])))
+    for b in d.get("boss_hint", []):
+        for name, q in safe[:1] + [x for x in safe if x[0].startswith("arrive_from_")]:
+            if q and math.hypot(b["pos"][0] - q[0], b["pos"][1] - q[1]) < 30.0 + b.get("arena_r", 0.0):
+                bad.append("arena de %s a %.0f m de %s" % (b["id"], math.hypot(b["pos"][0] - q[0], b["pos"][1] - q[1]), name))
+    # pontes: um tabuleiro por cruzamento estrada x rio, cruzando de frente (>= 60 graus)
+    rivers = [w for w in d.get("water", []) if w.get("kind") == "river"]
+    if rivers:
+        def hit(a, b, c, e):
+            den = (b[0] - a[0]) * (e[1] - c[1]) - (b[1] - a[1]) * (e[0] - c[0])
+            if abs(den) < 1e-9:
+                return None
+            t = ((c[0] - a[0]) * (e[1] - c[1]) - (c[1] - a[1]) * (e[0] - c[0])) / den
+            u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / den
+            return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) if 0.0 <= t <= 1.0 and 0.0 <= u <= 1.0 else None
+        cross = []
+        for w in rivers:
+            for r in d["roads"]:
+                if r["kind"] != "road":
+                    continue
+                for i in range(len(w["pts"]) - 1):
+                    for j in range(len(r["pts"]) - 1):
+                        h = hit(w["pts"][i], w["pts"][i + 1], r["pts"][j], r["pts"][j + 1])
+                        if h and all(math.hypot(h[0] - c[0][0], h[1] - c[0][1]) > 0.5 for c in cross):
+                            rv = (w["pts"][i + 1][0] - w["pts"][i][0], w["pts"][i + 1][1] - w["pts"][i][1])
+                            rd = (r["pts"][j + 1][0] - r["pts"][j][0], r["pts"][j + 1][1] - r["pts"][j][1])
+                            cs = abs(rv[0] * rd[0] + rv[1] * rd[1]) / (math.hypot(*rv) * math.hypot(*rd))
+                            cross.append((h, math.degrees(math.acos(min(1.0, cs)))))
+        decks = d.get("bridges", [])
+        print("pontes: %d tabuleiros, %d cruzamentos (ângulos %s)" % (len(decks), len(cross), [round(c[1]) for c in cross]))
+        if len(decks) != len(cross) or not decks:
+            bad.append("pontes: %d tabuleiros para %d cruzamentos" % (len(decks), len(cross)))
+        for h, ang in cross:
+            if ang < 60.0:
+                bad.append("estrada cruza o rio em %s a %.0f graus (mínimo 60)" % ([round(h[0], 1), round(h[1], 1)], ang))
+            if all(math.hypot(h[0] - b["pos"][0], h[1] - b["pos"][1]) > 2.0 for b in decks):
+                bad.append("cruzamento em %s sem tabuleiro" % [round(h[0], 1), round(h[1], 1)])
+    # mundo: par com a Concórdia (rumos opostos +-30, borda >= 60% do meio-lado, volta junto da chegada, act5_ready.ARRIVE)
+    hub = load("city_concordia")
+    out = next((p for p in hub["portals"] + hub.get("future_portals", []) if p["target_map"] == zone), None)
+    back = next((p for p in d["portals"] if p["target_map"] == "city_concordia"), None)
+    if out is None or back is None:
+        bad.append("falta o par de passagens com city_concordia")
+    else:
+        bearing = lambda p: math.degrees(math.atan2(p[0], -p[1])) % 360.0
+        gap = lambda a, b: abs((a - b + 180.0) % 360.0 - 180.0)
+        arrive = d["arrive_from_city_concordia"]
+        hub_arrive = out.get("arrive") or out.get("target_pos")
+        back_to = out.get("arrive") or next(v for k, v in hub.items() if k == "arrive_from_" + zone)
+        g1, g2 = gap(bearing(arrive), bearing(out["pos"]) + 180.0), gap(bearing(back_to), bearing(back["pos"]) + 180.0)
+        print("mundo: a Concórdia sai pelo rumo %.0f, chega aqui pelo rumo %.0f (%.0f graus fora do oposto); a volta sai pelo rumo %.0f e chega lá pelo rumo %.0f (%.0f)" % (
+            bearing(out["pos"]), bearing(arrive), g1, bearing(back["pos"]), bearing(back_to), g2))
+        if g1 > 30.0 or g2 > 30.0:
+            bad.append("par com a Concórdia fora do lado oposto (%.0f / %.0f graus; máx 30)" % (g1, g2))
+        if list(back["target_pos"]) != list(back_to):
+            bad.append("to_city_concordia.target_pos %s != chegada na Concórdia %s" % (back["target_pos"], back_to))
+        half = d["size"][0] * 0.5
+        for name, p in (("portal de volta", back["pos"]), ("chegada", arrive)):
+            if math.hypot(*p) < half * 0.6:
+                bad.append("%s a %.0f m do centro (borda = >= %.0f)" % (name, math.hypot(*p), half * 0.6))
+        if math.hypot(arrive[0] - back["pos"][0], arrive[1] - back["pos"][1]) > 25.0:
+            bad.append("chegada a mais de 25 m do portal de volta")
+        import act5_ready
+        if list(act5_ready.ARRIVE.get(zone, ())) != list(arrive):
+            bad.append("act5_ready.ARRIVE[%s] %s != chegada %s" % (zone, act5_ready.ARRIVE.get(zone), arrive))
+    for p in d.get("future_portals", []):
+        if p["target_map"].startswith(("throne_", "field_", "city_")) and math.hypot(*p["pos"]) < d["size"][0] * 0.5 * 0.6:
+            bad.append("passagem %s a %.0f m do centro (portal de zona fica na borda)" % (p["id"], math.hypot(*p["pos"])))
+    return bad
 
 
 def main(argv):
@@ -102,17 +249,29 @@ def main(argv):
         pts.append(("gather " + g["item"], g["pos"]))
     for k in ("crystal_hint", "trainer_hint", "intendant_hint", "auction_hint"):
         if k in d:
-            pts.append((k, d[k]))
-    strict = ("spawn", "hangout", "portal", "future", "raid", "living", "crystal")
+            pts.append((k, d[k]["pos"] if isinstance(d[k], dict) else d[k]))
+    field = zone.startswith("field_")
+    for i, sp in enumerate(d.get("spawners", [])):
+        pts.append(("spawner %d %s" % (i, sp["monster_id"]), sp["pos"]))
+        pts += [("spawner route %d" % i, q) for q in sp.get("route", [])]
+    for b in d.get("boss_hint", []):
+        pts.append(("boss " + b["id"], b["pos"]))
+    if "landmark" in d:
+        pts.append(("landmark reach", d["landmark"]["reach"]))
+    strict = ("spawn", "hangout", "portal", "future", "raid", "living", "crystal", "spawner", "boss", "landmark")
     for name, p in pts:
         good = ok(p) if name.startswith(strict) else near_ok(p, 6.0 if name.startswith("poi") else 1.5)      # POI = centro de peça grande
         if not good:
             bad.append("%s em %s: fora do chão andável a partir do spawn" % (name, [round(p[0], 1), round(p[1], 1)]))
     # lugares: os 3 tipos de cidade, cada um com NPC que existe
     types = sorted(p["type"] for p in d.get("places", []))
-    if types != ["cabin", "camp", "shrine"]:
+    if not field and types != ["cabin", "camp", "shrine"]:
         bad.append("places: tipos %s (esperado cabin, camp, shrine: regra de cidade)" % types)
+    if field:
+        bad += field_checks(zone, d, ok)
     for p in d.get("places", []):
+        if p["type"] == "dungeon":
+            continue
         if p.get("npc") not in d["npcs"]:
             bad.append("place %s: npc %s não existe" % (p["id"], p.get("npc")))
     for nid in d.get("stage_npcs", {}):
