@@ -977,13 +977,13 @@ const STAND_INS := {}     # Ato IV: os chefes de verdade chegaram (WP8, Monsters
 ## Quests que abrem portões e ainda não existem neste ramo (pacote de missões, WP9). INTEGRAÇÃO: esvazie quando chegarem.
 const PENDING_GATE_QUESTS := []   # Ato III: as missões da Fenda/raide chegaram (WP10b)
 ## Ato IV: missões citadas por portão/cerco do WP5 que chegam no pacote de missões (WP10; o check pede que saiam daqui quando existirem).
-const PENDING_GATE_QUESTS_ACT4 := ["hx4_wall"]   # Ato III: as missões da Fenda/raide chegaram (WP10b)
+const PENDING_GATE_QUESTS_ACT4 := []   # Ato IV: as missões chegaram (WP10)
 ## NPCs de cabana cujas quests vêm do pacote de missões (ainda fora deste ramo). INTEGRAÇÃO: esvazie quando as quests chegarem.
 const PENDING_GIVERS := []   # Kharzun: as cadeias do Xamã Exilado e dos Libertos chegaram (WP9)
 ## Ato III parte 1 (WP5): cabanas que ainda não dão missão; as cadeias paralelas chegam no WP10 (GDD ato3-excesso-45-50 §5).
 const PENDING_GIVERS_ACT3 := []
 ## Ato IV (WP5): cabanas e acampamentos esperam as cadeias do WP10 (GDD ato4 §5, paralelas Q4-15..Q4-29).
-const PENDING_GIVERS_ACT4 := ["old_miller", "refugee_elder", "beekeeper_alda", "trigal_watchman", "reaper_captain", "mycologist", "spore_scout"]   # WP10: as 6 cabanas já dão missão (QuestsCatalog.ACT3_CHAINS)
+const PENDING_GIVERS_ACT4 := []   # WP10: as cabanas do Ato IV já dão missão (QuestsCatalog.ACT4_CHAINS)
 
 ## Id de monstro que existe no jogo: o do contrato ou, enquanto ele não chega, o substituto.
 static func mob(id: String) -> String:
@@ -3390,6 +3390,7 @@ const Q4_HARVEST := "hx4_harvest"      # S2 Colheita: metade dos nós dos Campos
 const Q4_SPORES := "hx4_spores"        # S3 Esporos: Ninhada III na Mata, Pilar para, Boca do Ninho abre
 const Q4_MOTHER := "hx4_mother"        # S4 Silêncio: os nós que sobram nos campos secam
 const Q4_EPILOGUE := "hx4_epilogue"    # fim do ato (trigo verde, tela "Fim do Ato IV")
+const ACT4_END_QUEST := Q4_EPILOGUE    # entregar à Comandante Brena = tela "Fim do Ato IV" (hud.show_act_end(4))
 const ACT4_STAGE_QUESTS := [Q4_WALL, Q4_HARVEST, Q4_SPORES, Q4_MOTHER, Q4_EPILOGUE]
 const ACT4_MAPS := ["city_semeadura", "field_living", "field_spore"]
 ## WP6 (Fable, em paralelo): entram no catálogo quando os JSON/GLB chegarem (passos no production/session-state/agent-act4-wp5.md).

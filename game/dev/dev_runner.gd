@@ -2310,7 +2310,8 @@ func _tip_shot(path: String) -> void:
 func _act_end_shot(path: String) -> void:
 	Sim.sync()
 	var act := int(DevArgs.value("--act", "1"))           # --act=2: fim do Ato II (vá ao porto/acampamento com --map); --act=3: Lumeria
-	Sim.player.quests_completed.append([MapsCatalog.VICTORY_QUEST, MapsCatalog.VICTORY_QUEST, MapsCatalog.VICTORY2_QUEST, MapsCatalog.VICTORY3_QUEST][clampi(act, 1, 3)])
+	Sim.player.quests_completed.append([MapsCatalog.VICTORY_QUEST, MapsCatalog.VICTORY_QUEST, MapsCatalog.VICTORY2_QUEST, MapsCatalog.VICTORY3_QUEST,
+		MapsCatalog.Q4_MOTHER][clampi(act, 1, 4)])      # --act=4: S4 Silêncio no Forte Semeadura (--preset=50)
 	await get_tree().create_timer(3.0).timeout
 	var fest: FestivalFx = main.world_root.get_node("FestivalFx")
 	for i in 3:

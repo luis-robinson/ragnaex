@@ -206,10 +206,13 @@ static func objective(e: SimEntity, q: QuestDef) -> Dictionary:
 		return _npc_spot(e, q.turnin())
 	match q.type:
 		QuestDef.Type.KILL:
-			var ids: Array = [q.target_id] + Array(q.also_counts)
+			var ids: Array = kill_ids(q)
 			var spot := _find(e, func(def: MapDef): return _spawner_of(def, ids))           # onde o monstro vive (um front, um ninho)
 			if spot.is_empty():
 				spot = _find(e, func(def: MapDef): return _raid_of(def, q.target_id))   # só vem nas investidas: o povoado atacado
+			if spot.is_empty() and MonstersCatalog.WORLD_BOSSES.has(q.target_id):    # Chefe de Mundo: o lugar onde ele nasce
+				var wb: Dictionary = MonstersCatalog.WORLD_BOSSES[q.target_id]
+				spot = {"map": str(wb["map"]), "pos": Vector3(float(wb["at"][0]), 0.0, float(wb["at"][1]))}
 			return spot
 		QuestDef.Type.COLLECT:
 			var spot := _find(e, func(def: MapDef): return _gather_of(def, q.target_id))
@@ -236,6 +239,16 @@ static func objective(e: SimEntity, q: QuestDef) -> Dictionary:
 				if r.result_item == q.target_id:
 					return _find(e, func(def: MapDef): return _role_of(def, r.station))
 	return {}
+
+## Monstros que contam numa KILL: o alvo, os `also_counts` e, com "family:<f>", todo monstro da família (Ato IV, ninhadas).
+static func kill_ids(q: QuestDef) -> Array:
+	var ids: Array = [q.target_id] + Array(q.also_counts)
+	if q.target_id.begins_with("family:"):
+		var fam := q.target_id.trim_prefix("family:")
+		for mid in GameData.monsters:
+			if (GameData.monsters[mid] as MonsterDef).family_id() == fam:
+				ids.append(mid)
+	return ids
 
 ## Ponto para onde a seta aponta no mapa atual: o objetivo, ou o portal que leva até ele.
 static func guide_point(e: SimEntity, q: QuestDef) -> Dictionary:

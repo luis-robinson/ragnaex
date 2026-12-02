@@ -1268,7 +1268,8 @@ static func _act4_loot() -> Array:
 		_lt("lt_swarm_leaper", [{"item": "living_chitin", "chance": 0.5, "min": 1, "max": 2}, {"item": "synapse_gland", "chance": 0.04}, {"item": "potion_hp_m", "chance": 0.1}]),
 		_lt("lt_swarm_sporecaster", [{"item": "living_chitin", "chance": 0.45}, {"item": "synapse_gland", "chance": 0.06}, {"item": "potion_mp_m", "chance": 0.12}]),
 		_lt("lt_swarm_carapace", [{"item": "living_chitin", "chance": 0.65, "min": 1, "max": 3}, {"item": "synapse_gland", "chance": 0.08}, {"item": "potion_hp_m", "chance": 0.12}]),
-		_lt("lt_swarm_taken", [{"item": "living_chitin", "chance": 0.4}, {"item": "herb_green", "chance": 0.4, "min": 1, "max": 2}, {"item": "potion_hp_m", "chance": 0.12}]),
+		_lt("lt_swarm_taken", [{"item": "living_chitin", "chance": 0.4}, {"item": "herb_green", "chance": 0.4, "min": 1, "max": 2}, {"item": "potion_hp_m", "chance": 0.12},
+			{"item": "taken_id_badge", "chance": Balance.ACT4_ID_BADGE_CHANCE}]),     # Pedra dos Nomes (hx4_names_1): drop raro
 		_lt("lt_swarm_root", [{"item": "living_chitin", "chance": 0.55, "min": 1, "max": 2}, {"item": "herb_green", "chance": 0.5, "min": 1, "max": 3}, {"item": "synapse_gland", "chance": 0.06}]),
 		_lt("lt_swarm_synapse", [{"item": "synapse_gland", "chance": 0.6, "min": 1, "max": 2}, {"item": "living_chitin", "chance": 0.5, "min": 1, "max": 3}, {"item": "elixir_might", "chance": 0.03}]),
 		_lt("lt_hive_node", [{"item": "living_chitin", "chance": Balance.NODE_CHITIN_CHANCE}]),

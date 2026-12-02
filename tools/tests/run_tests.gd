@@ -5747,6 +5747,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_act4_mobs(gd, sim)
 	_reseed(sim, "_check_act4_maps")
 	_check_act4_maps(gd, sim)
+	_check_act4_quests(gd, sim)
 	_reseed(sim, "_check_act4_bosses")
 	_check_act4_bosses(gd, sim)
 	_reseed(sim, "_check_bot_act4")
@@ -39498,6 +39499,139 @@ func _act4_creep_cells(gd, sim, mid: String) -> Dictionary:
 				var q := Vector2(float(c["ox"]) + (ix + 0.5) * cell - p.x, float(c["oz"]) + (iz + 0.5) * cell - p.z)
 				if mask[iz * w + ix] == 1 and q.length_squared() <= r * r:
 					out[iz * w + ix] = true
+	return out
+
+## Missões do Ato IV (WP10, GDD ato4 §5): códigos Q4-01..Q4-33 da tabela do GDD, linha principal em ordem com os 4 estágios,
+## quem dá/recebe existe, toda KILL tem spawner valendo quando a missão abre E depois de todos os estágios (ninhada que some),
+## REACH em mapa ou lugar que existe, CRAFT com receita, cadeias das cabanas, tela de fim, roteiro 50-55, Fumo de Fungo.
+## `--only=act4_quests`
+func _check_act4_quests(gd, sim) -> void:
+	var gdd := ["hx4_arrival", "hx4_trench", "hx4_wall", "hx4_brood2", "hx4_scarecrow", "hx4_brood_open", "hx4_harvest", "hx4_spore",
+		"hx4_synapse", "hx4_digest", "hx4_spores", "hx4_nest", "hx4_mother", "hx4_epilogue", "hx4_tome_1", "hx4_tome_2", "hx4_tome_3",
+		"hx4_reapers_1", "hx4_reapers_2", "hx4_reapers_3", "hx4_chapel_1", "hx4_chapel_2", "hx4_myco_1", "hx4_myco_2", "hx4_myco_3",
+		"hx4_names_1", "hx4_names_2", "hx4_refugees_1", "hx4_refugees_2", "hx4_thresher", "hx4_cocoon", "hx4_choir", "hx4_heart"]
+	var bad_code: Array = []
+	for i in gdd.size():
+		var q: QuestDef = gd.quests.get(gdd[i])
+		if q == null or q.code != "Q4-%02d" % (i + 1):
+			bad_code.append(gdd[i])
+	check(bad_code.is_empty(), "act4_quests: códigos Q4-01..Q4-33 batem com a tabela do GDD §5 (%s)" % [bad_code])
+	check(QuestsCatalog.ACT4_MAIN == gdd.slice(0, 14), "act4_quests: ACT4_MAIN = as 14 principais do GDD, em ordem")
+	for sq in MapsCatalog.ACT4_STAGE_QUESTS:
+		check(QuestsCatalog.ACT4_MAIN.has(sq), "act4_quests: missão de estágio %s está na linha principal" % sq)
+	check(MapsCatalog.PENDING_GATE_QUESTS_ACT4.is_empty() and MapsCatalog.PENDING_GIVERS_ACT4.is_empty(), "act4_quests: nada pendente do WP10 nos mapas")
+	# prereq: cada principal pede a anterior (Válvula-Mor sai do Para a Mata; o Pilar junta o Elo e a Válvula)
+	var main: Array = QuestsCatalog.ACT4_MAIN
+	var chain_ok: bool = gd.quests["hx4_arrival"].prereq_quest == MapsCatalog.ACT3_END_QUEST
+	for i in range(1, main.size()):
+		var q: QuestDef = gd.quests[main[i]]
+		var want: String = "hx4_spore" if main[i] == "hx4_digest" else ("hx4_synapse" if main[i] == "hx4_spores" else main[i - 1])
+		chain_ok = chain_ok and q.prereq_quest == want
+	chain_ok = chain_ok and gd.quests["hx4_spores"].prereq_all.has("hx4_digest")
+	check(chain_ok, "act4_quests: linha principal em cadeia (Elo e Válvula em qualquer ordem, o Pilar pede as duas)")
+	# NPCs, alvos, lugares, receitas
+	var npcs := {}
+	var places := {}
+	for mid in gd.maps:
+		for n in gd.maps[mid].npcs:
+			npcs[str(n.get("id", ""))] = true
+		for pl in gd.maps[mid].places:
+			places[str(pl["id"])] = true
+	var hx4: Array = gd.quests.keys().filter(func(k): return str(k).begins_with("hx4_"))
+	var probs: Array = []
+	for qid in hx4:
+		var q: QuestDef = gd.quests[qid]
+		if not npcs.has(q.giver_npc) or (q.turnin_npc != "" and not npcs.has(q.turnin_npc)):
+			probs.append("%s npc" % qid)
+		match q.type:
+			QuestDef.Type.REACH:
+				if not gd.maps.has(q.target_id) and not places.has(q.target_id):
+					probs.append("%s reach" % qid)
+			QuestDef.Type.TALK:
+				if not npcs.has(q.target_id):
+					probs.append("%s talk" % qid)
+			QuestDef.Type.CRAFT:
+				if not gd.recipes.values().any(func(r): return r.result_item == q.target_id):
+					probs.append("%s craft" % qid)
+			QuestDef.Type.COLLECT:
+				if not gd.items.has(q.target_id):
+					probs.append("%s collect" % qid)
+	check(probs.is_empty(), "act4_quests: quem dá/recebe, lugar do REACH, receita e item existem (%s)" % [probs])
+	# toda KILL tem spawner valendo quando abre e depois de todos os estágios (ninhada trocada, nó seco)
+	var pl: SimEntity = sim.player
+	var keep_done: Array = pl.quests_completed.duplicate()
+	var dead: Array = []
+	for qid in hx4:
+		var q: QuestDef = gd.quests[qid]
+		if q.type != QuestDef.Type.KILL or MonstersCatalog.WORLD_BOSSES.has(q.target_id):
+			continue                    # Chefe de Mundo: nasce pelo WorldBossSystem (não spawner) e credita quem participou
+		var pre := _act4_prereqs(gd, qid)
+		var late := pre.duplicate()
+		for sq in MapsCatalog.ACT4_STAGE_QUESTS:
+			if not late.has(sq):
+				late.append(sq)
+		for when in [pre, late]:
+			pl.quests_completed.assign(when)
+			var found := false
+			for mid in gd.maps:
+				for sp in gd.maps[mid].spawners:
+					var md: MonsterDef = gd.monsters.get(str(sp["monster_id"]))
+					if md == null:
+						continue
+					if (md.id == q.target_id or q.target_id == "family:" + md.family_id() or md.id in q.also_counts) and WorldState.active(sim, sp):
+						found = true
+						break
+				if found:
+					break
+			if not found:
+				dead.append("%s(%s)" % [qid, "abre" if when == pre else "fim"])
+	pl.quests_completed.assign(keep_done)
+	check(dead.is_empty(), "act4_quests: toda KILL tem spawner valendo quando abre e depois de todos os estágios (%s)" % [dead])
+	# cadeias das cabanas: quem dá começa uma, a última existe
+	var chains_ok := true
+	for npc in QuestsCatalog.ACT4_CHAINS:
+		chains_ok = chains_ok and gd.quests.has(QuestsCatalog.ACT4_CHAINS[npc]) and hx4.any(func(k): return gd.quests[k].giver_npc == npc)
+	check(chains_ok, "act4_quests: cada cabana/acampamento/santuário do Ato IV abre uma cadeia")
+	var quest_npcs: Array = []
+	for mid in MapsCatalog.ACT4_MAPS:
+		for n in gd.maps[mid].npcs:
+			if str(n.get("role", "")) == "quest" and not hx4.any(func(k): return gd.quests[k].giver_npc == str(n["id"])):
+				quest_npcs.append(n["id"])
+	check(quest_npcs.is_empty(), "act4_quests: todo NPC de missão dos mapas do Ato IV dá missão (%s)" % [quest_npcs])
+	# títulos, fim do ato, roteiro
+	check(gd.quests["hx4_chapel_2"].reward_title != "" and gd.quests["hx4_heart"].reward_title != "" and gd.quests["hx4_heart"].reward_items.has("chitin_petal_scale"),
+		"act4_quests: títulos da Capela e da raide; troféu da raide")
+	check(MapsCatalog.ACT4_END_QUEST == "hx4_epilogue" and Hud.ACT_END_TEXT.has(4), "act4_quests: entregar o epílogo abre a tela Fim do Ato IV")
+	var doc := FileAccess.get_file_as_string("res://docs/roteiro_50_55.md")
+	var missing: Array = []
+	for qid in hx4:
+		var c: String = gd.quests[qid].code
+		if not gd.quests[qid].repeatable and not doc.contains(c + " "):
+			missing.append(c)
+	check(doc != "" and missing.is_empty() and load("res://game/ui/windows.gd").roteiro_band_for(52) == "50_55", "act4_quests: roteiro 50-55 cita toda missão e abre no nível 50+ (%s)" % [missing])
+	check(gd.quests["hx3_epilogue"].dialog_complete.contains("estrelas verdes"), "act4_quests: o epílogo do Ato III dá o gancho das estrelas verdes")
+	# Fumo de Fungo: dá o buff que a biomassa respeita, pelo tempo do Balance, e tem visual
+	var smoke: ItemDef = gd.items.get("fungus_smoke")
+	var bf: Dictionary = smoke.consume.get("buff", {}) if smoke else {}
+	check(smoke != null and str(bf.get("id", "")) == Balance.CREEP_SMOKE_BUFF and float(bf.get("duration", 0.0)) == Balance.CREEP_SMOKE_S \
+		and BuffLooks.LOOKS.has(Balance.CREEP_SMOKE_BUFF), "act4_quests: Fumo de Fungo dá %s por %d s (com visual)" % [Balance.CREEP_SMOKE_BUFF, int(Balance.CREEP_SMOKE_S)])
+	var lt: Array = []
+	for e in (gd.loot_tables["lt_swarm_taken"].entries if gd.loot_tables.has("lt_swarm_taken") else []):
+		lt.append(str(e.get("item", "")))
+	check(lt.has("taken_id_badge"), "act4_quests: Tomados largam a Placa de Identificação (Pedra dos Nomes)")
+
+## Quests já feitas quando `qid` abre (prereq e prereq_all, em cadeia).
+func _act4_prereqs(gd, qid: String) -> Array:
+	var out: Array = []
+	var todo: Array = [qid]
+	while not todo.is_empty():
+		var q: QuestDef = gd.quests.get(todo.pop_back())
+		if q == null:
+			continue
+		for p in [q.prereq_quest] + Array(q.prereq_all):
+			if p != "" and not out.has(p):
+				out.append(p)
+				todo.append(p)
 	return out
 
 func _check_act4_maps(gd, sim) -> void:

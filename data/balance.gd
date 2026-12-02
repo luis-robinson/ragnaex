@@ -533,6 +533,7 @@ const CREEP_SWARM_FACTION := "swarm"    # facção que a biomassa fortalece
 const SWARM_UNIT_MOD := {"hp": 0.7, "atk": 1.0}
 const BROOD_MODS := {1: {"hp": 1.0, "atk": 1.0}, 2: {"hp": 1.15, "atk": 1.1}, 3: {"hp": 1.3, "atk": 1.2}}
 const SWARM_SPAWN_MULT := 1.5           # spawners do enxame nascem com × isto (WP5; 1,0–2,0)
+const ACT4_ID_BADGE_CHANCE := 0.2       # Placa de Identificação por Tomado abatido (hx4_names_1 pede 5: ~25 Tomados; 0,1–0,35)
 const NODE_CHITIN_CHANCE := 0.25        # Nó da Colmeia: chance de 1 Quitina Viva (0,1–0,5)
 const CREEP_SWARM_BUFF := "biomassa"
 const CREEP_DEBUFF := "devorar"

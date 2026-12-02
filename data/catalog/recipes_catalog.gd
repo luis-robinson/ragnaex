@@ -18,6 +18,9 @@ static func build() -> Array:
 		_r("potion_mp_m", 1, "alchemy", 8, 10, {"herb_blue": 3, "spider_silk": 1}),
 		_r("elixir_might", 1, "alchemy", 10, 40, {"boar_tusk": 2, "herb_green": 2, "wolf_pelt": 1}),
 		_r("elixir_stone", 1, "alchemy", 14, 40, {"ent_bark": 2, "iron_ore": 1, "herb_blue": 1}),
+		# Ato IV (missões do WP10): Semente Limpa (Velho Tomé, hx4_tome_3) e Fumo de Fungo (Micólogo, hx4_myco_2)
+		_r("clean_seed_herb", 1, "alchemy", 51, 200, {"herb_green": 4, "living_chitin": 2}),
+		_r("fungus_smoke", 2, "alchemy", 52, 150, {"synapse_gland": 1, "herb_green": 2}),
 		_r("clear_wine", 2, "alchemy", 46, 120, {"bitter_grapes": 3, "festim_ribbon": 1}),     # Vinho Claro (Destiladora, hx3_vd_wine)
 		_r("ring_gel", 1, "alchemy", 3, 20, {"slime_gel": 8, "herb_blue": 2}),
 		_r("amulet_silk", 1, "alchemy", 10, 60, {"spider_silk": 6, "herb_blue": 3}),

@@ -339,6 +339,24 @@ ordem do catálogo dá os números desta tabela (principais primeiro).
 **Contagem**: 14 principais + 15 paralelas (sem raide, Chefe de Mundo nem repetíveis) + 2 chefes de campo = **31 não repetíveis**
 na faixa 50–55 (≥ 10 ✓).
 
+**Construído no WP10 (2026-12-01)**: `QuestsCatalog.act4_swarm()` (+ `ACT4_MAIN`, `ACT4_CHAINS`), códigos Q4-01..Q4-33 iguais à tabela
+acima (gerador `quest_codes.tscn`), tela "Fim do Ato IV" (`MapsCatalog.ACT4_END_QUEST`, `hud.show_act_end(4)`), `docs/roteiro_50_55.md`
+e a faixa "50-55 Semeadura" na aba Roteiro; check `_check_act4_quests`. Ajustes ao que o motor faz hoje:
+- **Um objetivo por missão** (`QuestDef`): Q4-02 é só a DEFEND (os 3 nós ao sul do forte ficaram com o Moleiro, Q4-34); Q4-05, Q4-11 e
+  Q4-12 são só a KILL (o lugar vai no texto); Q4-01/Q4-08 são REACH com entrega ao NPC (o TALK é a entrega).
+- **REACH só em mapa ou `places` do JSON**: a família do Tomé (Q4-15) é TALK com a Anciã Joaquina; o Bosque de Talos (Q4-25) virou o
+  acampamento `patrulha_perdida`.
+- **Sem tipo de escolta**: Q4-28 = limpar a estrada (KILL 12 Roedores, `family:gnawer`).
+- **Sem NPC novo** (posição sai do JSON do Blender): o ferreiro de campo (Q4-20) é a Intendente Socorro; os NPCs novos do hub (Q4-29)
+  ficam no texto.
+- **Contagens que sobrevivem aos estágios**: Tomados = `family:taken` (Bois no `dg_brood` sempre), Bocas-de-Raiz = `family:root_maw`
+  (o Ninho sempre tem). O check exige spawner válido quando a missão abre **e** depois de todos os estágios.
+- **Q4-32/Q4-33 de uma vez** (não repetíveis, como a raide do Ato III; o código fica sem R). Q4-R01..R04 = caçadas por família no quadro
+  (`hx4_board_*`), Q4-R05 nós, Q4-R06 Quitina; os mapas do Ato IV seguem fora das caçadas geradas (`HUNT_PENDING_MAPS`).
+- **Cabanas do WP5 sem cadeia no plano** ganharam uma missão cada: Moleiro (Q4-34), Apicultora (Q4-35), Vigia (Q4-36), Batedora (Q4-37).
+- Itens novos: Semente Limpa (`clean_seed_herb`), Fumo de Fungo (`fungus_smoke`, buff `CREEP_SMOKE_BUFF`), Placa de Identificação
+  (`taken_id_badge`, `ACT4_ID_BADGE_CHANCE` nos Tomados), Pétala de Quitina (`chitin_petal_scale`, troféu; visual no WP11).
+
 **Investidas**: só em S0 no `city_semeadura` (Ninhada I pelo sul até a Trincheira). **Decidido (§15 #2)**: o Forte entra em
 `MapsCatalog.SIEGE` com **um trecho só** (`trincheira`, `pressure` fixo em "Fustigar" 1), relógio do `SiegeSystem` só com o jogador
 no mapa; a DEFEND da missão 2 conta as levas repelidas pelo caminho que já existe (`siege_system.gd` l.198). Em S1 o cerco desliga

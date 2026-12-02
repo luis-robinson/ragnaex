@@ -40,7 +40,7 @@ const PRESETS := {
 	# Ato IV (GDD ato4-enxame-50-55 §8.1): Ato III concluído, ascensão feita, teias gastas, moedas para o conjunto 50.
 	# Começa no Forte Semeadura (city_semeadura, WP5), na praça, ao lado do cristal (MapsCatalog.CRYSTALS).
 	50: {"label": "Nível 50", "hint": "Teste do Ato IV: nível 50, Ato III concluído, ascensão feita, teias gastas, Moedas Lendárias de sobra para o conjunto 50, grupo completo (paladino, bispo, berserker e elementalista). Começa no Forte Semeadura, ao lado do cristal; a Trincheira do sul está sob investida.",
-		"level": 50, "gold": 30000, "gear_tier": 6, "done": ["hx3_epilogue"], "spend_web": true, "map": "city_semeadura", "at": [2.2, 9.6],
+		"level": 50, "gold": 30000, "gear_tier": 6, "done": ["hx3_epilogue"], "quest": "hx4_arrival", "spend_web": true, "map": "city_semeadura", "at": [2.2, 9.6],
 		"items": {"legend_coin": Balance.START_PRESET_COINS, "potion_hp_m": 30, "potion_mp_m": 30, "elixir_might": 5},
 		"party": [["paladin", "guardiao"], ["bishop", "sacerdote"], ["berserker", "executor"], ["elementalist", "fogo"]],
 		"welcome": "Começo rápido (nível 50): Forte Semeadura, ao lado do cristal. O Comandante Brena está na praça; ao sul, a Ninhada sobe contra a Trincheira de Fogo."},

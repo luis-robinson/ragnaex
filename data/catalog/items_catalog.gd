@@ -121,6 +121,9 @@ static func build() -> Array:
 		{"id": "potion_hp_m", "name": "Poção de Vida (M)", "type": CON, "price": 45, "icon_color": Color(1, 0.2, 0.2), "description": "Recupera 35% do HP.", "consume": {"heal_pct": 0.35}, "consume_cooldown": 4.0, "level_req": 8},
 		{"id": "potion_mp_s", "name": "Poção de Mana (P)", "type": CON, "price": 18, "icon_color": Color(0.35, 0.5, 1), "description": "Recupera 40 MP.", "consume": {"mana": 40}, "consume_cooldown": 4.0},
 		{"id": "potion_mp_m", "name": "Poção de Mana (M)", "type": CON, "price": 50, "icon_color": Color(0.2, 0.35, 1), "description": "Recupera 35% do MP.", "consume": {"mana_pct": 0.35}, "consume_cooldown": 4.0, "level_req": 8},
+		{"id": "fungus_smoke", "name": "Fumo de Fungo", "type": CON, "price": 120, "icon_color": Color(0.7, 0.74, 0.5), "level_req": 52,
+			"description": "Defumador do Micólogo: por %d s o chão vivo não te devora (sem lentidão nem dreno na biomassa)." % int(Balance.CREEP_SMOKE_S),
+			"consume": {"buff": {"id": Balance.CREEP_SMOKE_BUFF, "duration": Balance.CREEP_SMOKE_S}}, "consume_cooldown": 6.0},
 		{"id": "elixir_might", "name": "Elixir da Força", "type": CON, "price": 90, "icon_color": Color(1, 0.7, 0.2), "description": "+20% ATK/MATK por 10 min.", "consume": {"buff": {"id": "elixir", "duration": 600, "atk_pct": 20, "matk_pct": 20}}, "consume_cooldown": 6.0},
 		{"id": "clear_wine", "name": "Vinho Claro", "type": CON, "price": 120, "icon_color": Color(0.86, 0.82, 1.0), "level_req": 46,
 		 "description": "Vinho filtrado na seda do Festim: recupera %d%% do MP." % roundi(Balance.CLEAR_WINE_MANA_PCT * 100.0),
@@ -227,6 +230,11 @@ static func build() -> Array:
 		# Ato IV (GDD ato4 §8.2): materiais do tier comum 54 (joias, capas e ranks da faixa 50-55)
 		_mat("living_chitin", "Quitina Viva", 80, "Placa de casco do enxame. Ainda se mexe um pouco quando ninguém olha.", Color(0.74, 0.8, 0.58)),
 		_mat("synapse_gland", "Glândula de Sinapse", 160, "Bolsa âmbar que zumbe baixinho. Era por aqui que o enxame pensava junto.", Color(0.86, 0.62, 0.26)),
+		# Ato IV, missões (WP10, GDD ato4 §5): Semente Limpa (Tomé, CRAFT), Placa de Identificação (Tomados, Pedra dos Nomes),
+		# Pétala de Quitina (troféu da raide, hx4_heart). Nomes com palavra da arte (herb/badge/scale).
+		_mat("clean_seed_herb", "Semente Limpa", 120, "Punhado de trigo lavado em água de cal e seco ao fogo. O enxame não pega nisto.", Color(0.86, 0.78, 0.46)),
+		_mat("taken_id_badge", "Placa de Identificação", 60, "Plaquinha de latão com nome e vila, presa ao pescoço de um Tomado. Alguém esperava por ele.", Color(0.74, 0.66, 0.42)),
+		_mat("chitin_petal_scale", "Pétala de Quitina", 400, "Uma pétala do Coração do Coro, dura como casco e ainda morna. Não zumbe mais.", Color(0.88, 0.7, 0.42)),
 		# troféu da raide (O Eco de Amarante, missão hx3_echo; D9): joias/capas 50 no WP11
 		_mat("empty_crown", "Coroa Vazia", 400, "A coroa que flutuava sobre o Eco de Amarante. Fria, leve, e ninguém consegue usá-la por muito tempo.", Color(0.9, 0.82, 0.6)),
 		# troféus dos chefes do Ato III (joias e capas 50, RecipesCatalog.LUMERIA_TROPHIES; caem dos chefes)

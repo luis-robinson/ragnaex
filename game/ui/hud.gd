@@ -1513,6 +1513,8 @@ func _on_act_quest(id: int, qid: String) -> void:
 		show_act_end(2)
 	elif Sim.player and id == Sim.player.id and qid == MapsCatalog.ACT3_END_QUEST:
 		show_act_end(3)
+	elif Sim.player and id == Sim.player.id and qid == MapsCatalog.ACT4_END_QUEST:
+		show_act_end(4)
 
 ## Texto da tela de fim de ato: [título, subtítulo, história (%s = nome), agradecimento, depois].
 const ACT_END_TEXT := {
@@ -1525,6 +1527,9 @@ const ACT_END_TEXT := {
 	3: ["FIM DO ATO III — PARTE 1", "Manhã em Lumeria",
 		"Da garganta leste do Kharzun ao Pavilhão do Roseiral Sem Fim: os sinos calaram, as Adegas secaram, a Condessa voltou para o espelho e Vessaline, a Anfitriã do Véu, caiu. Depois de quarenta anos de festa, Lumeria acordou com a vassoura na mão. Mas o Jardim não acaba no Pavilhão, e a dona da coroa vazia ainda tem sede. Hoje Lumeria dorme, e os Lúcidos repetem o nome de %s.",
 		"Você completou a Parte 1 do Ato III do RagnaEx. Obrigado por jogar!", "O mundo continua: a raide do Eco de Amarante, lendários de 50, os chefes do Excesso e o Conservatório esperam por você."],
+	4: ["FIM DO ATO IV", "A Colheita Volta",
+		"Das estrelas verdes que caíram sobre Verdália à Câmara da Mãe, no fundo do Ninho: a Trincheira voltou a arder, a Rainha-Ninhada e a Válvula-Mor caíram, o Pilar calou e a Mãe-Ninho parou de bater. Nos Campos Vivos brotou a primeira fileira de trigo verde. Mas o corpo caiu e o zumbido, não: na Cratera da Queda, alguma coisa ainda chama. O Forte Semeadura repete o nome de %s.",
+		"Você completou o Ato IV do RagnaEx. Obrigado por jogar!", "O mundo continua: o Coro Faminto na Cratera, a raide do Coração do Coro, lendários de 55 e as caçadas do Forte esperam por você."],
 }
 
 func show_act_end(act: int = 1) -> void:
