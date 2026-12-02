@@ -9764,6 +9764,8 @@ func _check_druid_builds(gd, sim) -> void:
 			var fsd: SetDef = gd.sets[set_id]
 			if fsd.class_id == "druid" and set_id.begins_with("set_druid_%s_" % pair[1]):
 				var style: String = GearCatalog.visual_of(set_id)["style"]
+				if KitModel.addon_suffix_of(style) == "_a5" and fm.pieces_of(style).is_empty():
+					style = GearCatalog.act2_fallback_style(style)          # nível 60 (Ato V): a armadura das formas vem na onda 2; até lá o FormModel veste a do 50 (_check_leg60_visuals)
 				check(fm.pieces_of(style).size() >= 4, "%s: armadura de animal (%d peças)" % [style, fm.pieces_of(style).size()])
 		var eq := {}
 		for iid in gd.legendary_pool(cls, 30, pair[1]):
@@ -12992,6 +12994,8 @@ func _check_dungeons(gd, sim) -> void:
 			check(_reached(seen, sp["pos"]), "%s: spawner %s alcançável" % [did, sp["monster_id"]])
 			bosses += 1 if gd.monsters[sp["monster_id"]].is_boss else 0
 		var want: int = MapsCatalog.DUNGEON_DEFS[did].get("bosses", 1)
+		if did in MapsCatalog.ACT5_WP6_MAPS:          # Ato V: o chefe entra com o WP8 (spawner do boss_hint só com o monstro no catálogo)
+			want = MapsCatalog.act5_bosses_ready(did)
 		check(bosses == want, "%s: %d chefe(s) (%d)" % [did, want, bosses])
 		for pt in md.portals:
 			check(_reached(seen, pt["pos"]), "%s: portal %s alcançável" % [did, pt["id"]])
@@ -13662,8 +13666,11 @@ func _check_act5_progression(gd, sim) -> void:
 		check(sd.pair.is_empty() and sd.apex == "" and is_equal_approx(float(sd.bonuses[4]["skill_dmg"].values()[0]), 52.0), "%s: conjunto de build, 4 peças 52%% de dano de skill" % sid)
 		var head: ItemDef = gd.items["leg_%s_60_head" % key]
 		var head55: ItemDef = gd.items["leg_%s_55_head" % key]
-		check(head.level_req == 60 and head.armor_style == head55.armor_style and head.icon_color.is_equal_approx(head55.icon_color) and head.name.ends_with(GearCatalog.TIER_EPITHETS[11])
-			and head.icon != "" and ResourceLoader.exists("res://assets/icons/%s.png" % head.icon), "%s: visual do 55 (provisório), nome do 60 e ícone (%s)" % [sid, head.name])
+		var a5: Dictionary = GearCatalog.ACT5_VISUALS.get(key, {})          # build com a malha própria do 60 (_check_leg60_visuals); as outras seguem no visual do 55
+		var want_style: String = str(a5["style"]) if not a5.is_empty() else head55.armor_style
+		var want_col: Color = a5["color"] if not a5.is_empty() else head55.icon_color
+		check(head.level_req == 60 and head.armor_style == want_style and head.icon_color.is_equal_approx(want_col) and head.name.ends_with(GearCatalog.TIER_EPITHETS[11])
+			and head.icon != "" and ResourceLoader.exists("res://assets/icons/%s.png" % head.icon), "%s: visual do 60 (ou do 55, provisório), nome do 60 e ícone (%s)" % [sid, head.name])
 		check(head.atk + head.def + head.matk > head55.atk + head55.def + head55.matk, "%s: peça do 60 mais forte que a do 55" % sid)
 		check(sim.relic_cost(head) == 12, "%s: 12 moedas na Relicária (%d)" % [sid, sim.relic_cost(head)])
 		check(not head.piece_fx.is_empty(), "%s: peça do 60 com o efeito de peça do 50" % sid)
@@ -14157,6 +14164,7 @@ func _check_act2_visuals(gd, _sim) -> void:
 	_check_kit_addon(gd)
 	_check_leg50_visuals(gd)
 	_check_leg50_weapons(gd)
+	_check_leg60_visuals(gd)
 
 ## Arma desperta do 50 (GDD ato3-lendarios-50 §3.3/§8, onda 4): armas, 2ª arma (WEAPON_ROLES) e armas da mão secundária do
 ## conjunto 50 levam o estilo do 50 e o KitModel usa wpn_<mão>_<tipo>_<estilo> do kit extra _a3; sem a malha (ou sem o
@@ -14280,6 +14288,109 @@ func _check_leg50_weapons(gd) -> void:
 				slots_on += 1 if on else 0
 			check(slots_on == 4, "leg50 forma: form_%s com o conjunto 50 veste %s nos 4 slots (%d)%s" % [form, want_st, slots_on, " (sem as peças do 50)" if drop50 else ""])
 			f.free()
+
+## Lendários do 60 com visual próprio (GDD ato5-conjuntos-60 §5; GearCatalog.ACT5_VISUALS): cada estilo <pre>_<b>60 mora no
+## kit extra kit_<classe>_<sexo>_a5.glb (4 malhas por build, addon <= 18), o kit principal não ganha malha, as peças de
+## armadura do conjunto 60 apontam para ele na cor "bronze e cinza", a arma continua a do 50 e, sem o arquivo, o boneco
+## cai na malha do 50 (e dela para o Ato II e o 30). `--only=leg60_visuals`
+func _check_leg60_visuals(gd) -> void:
+	var styles := {}
+	var per_class := {}
+	check(KitModel.ADDON_SUFFIXES.has("_a5") and GearCatalog.ACT5_COLORS.size() == 3, "leg60 visual: sufixo _a5 e cores de base do 60")
+	for key: String in GearCatalog.ACT5_VISUALS:
+		var a5: Dictionary = GearCatalog.ACT5_VISUALS[key]
+		var cid: String = key.get_slice("_", 0)
+		var style: String = a5["style"]
+		var sid := "set_%s_%d" % [key, Balance.ACT5_SET_LEVEL]
+		var sd: SetDef = gd.sets.get(sid)
+		check(sd != null and GearCatalog.ACT3_VISUALS.has(key), "leg60 visual: %s é build com conjunto 60 e visual do 50" % key)
+		check(style.ends_with("60") and KitModel.addon_suffix_of(style) == "_a5" and not styles.has(style) and str(a5["icon"]) == style, "leg60 visual: estilo %s próprio, no kit _a5" % style)
+		styles[style] = true
+		per_class[cid] = int(per_class.get(cid, 0)) + 1
+		if sd == null or not GearCatalog.ACT3_VISUALS.has(key):
+			continue
+		var a3: Dictionary = GearCatalog.ACT3_VISUALS[key]
+		check(GearCatalog.act2_fallback_style(style) == str(a3["style"]), "leg60 visual: %s sem o kit extra cai no %s" % [style, a3["style"]])
+		var vis: Dictionary = GearCatalog.visual_of(sid)
+		check(vis.get("act5", false) and not vis.get("act4", false) and vis["style"] == style and str(vis.get("wpn", "")) == str(a3.get("wpn", a3["style"])),
+			"leg60 visual: %s usa a malha do 60 e a arma do 50 (%s)" % [sid, vis.get("wpn", "")])
+		check(GearCatalog.act5_of("set_%s_55" % key).is_empty() and GearCatalog.act5_of("set_%s_50" % key).is_empty() and GearCatalog.visual_of("set_%s_55" % key).get("act4", false)
+			and GearCatalog.visual_of("set_%s_50" % key)["style"] == a3["style"], "leg60 visual: só o conjunto 60 de %s usa o visual do Ato V" % key)
+		check(GearCatalog.set_glow(sid).is_equal_approx(a5["glow"]) and GearCatalog.set_accent(sid).is_equal_approx(a5["accent"]), "leg60 visual: brilho e destaque de %s" % sid)
+		# paleta "bronze e cinza": cor quente e escura (bronze), destaque quase neutro (cinza de brasa), brilho de brasa (nunca vermelho saturado: é do aviso de golpe)
+		var col: Color = a5["color"]
+		var acc: Color = a5["accent"]
+		var glow: Color = a5["glow"]
+		check(col.r > col.g and col.g > col.b and col.v <= 0.7, "leg60 visual: %s em bronze escurecido (%s)" % [style, col])
+		check(acc.s <= 0.15, "leg60 visual: destaque de %s é cinza de brasa (saturação %.2f)" % [style, acc.s])
+		check(glow.r >= 0.9 and glow.g >= 0.4 and glow.g <= 0.7 and glow.b <= 0.35, "leg60 visual: brilho de %s é brasa baixa, não vermelho (%s)" % [style, glow])
+		var eq := {}
+		for pid in sd.pieces:
+			var it: ItemDef = gd.items[pid]
+			eq[ItemDef.Slot.OFFHAND if pid.ends_with("_offhand") else it.slot] = it
+			if sd.armor.has(pid) and it.slot != ItemDef.Slot.LEGS:
+				check(it.armor_style == style and it.icon == "%s_%s" % [a5["icon"], pid.get_slice("_", pid.get_slice_count("_") - 1)] and it.icon_color.is_equal_approx(col),
+					"leg60 visual: %s veste %s (%s, %s)" % [pid, style, it.armor_style, it.icon])
+			if it.slot == ItemDef.Slot.WEAPON and it.weapon_style != "":
+				var w50: ItemDef = gd.items.get(pid.replace("_%d_" % Balance.ACT5_SET_LEVEL, "_%d_" % Balance.LEG50_LEVEL))
+				check(w50 != null and it.weapon_style == w50.weapon_style, "leg60 visual: %s mantém a arma do 50 (%s)" % [pid, it.weapon_style])
+			if it.icon != "":
+				check(ResourceLoader.exists("res://assets/icons/%s.png" % it.icon), "leg60 visual: ícone %s.png existe" % it.icon)
+		for body in ["male", "female"]:
+			check(KitModel.addon_exists(body, cid, "_a5"), "leg60 visual: kit_%s_%s_a5.glb existe" % [cid, body])
+			var k := KitModel.create(body, Color.WHITE, 0.025, cid)
+			if k == null or not KitModel.addon_exists(body, cid, "_a5"):
+				continue
+			check(k.pieces("arm_%s_*" % style).is_empty(), "leg60 visual: o kit principal de %s (%s) não tem malha do %s" % [cid, body, style])
+			k.apply_equipment(eq)
+			var shown := 0
+			for slot in ["head", "body", "gloves", "boots"]:
+				var got: Array = k.pieces("arm_%s_%s_*" % [style, slot])
+				check(got.size() == 1, "leg60 visual: %s do %s numa malha só (kit_%s_%s_a5)" % [slot, style, cid, body])
+				shown += 1 if got.size() == 1 and k._vis.get(String((got[0] as Node).name), false) else 0
+			check(k.addon_loaded and k._addon_done.get("_a5", false) and shown == 4, "leg60 visual: vestir o conjunto 60 carrega o _a5 e liga as 4 peças do %s (%d, %s)" % [style, shown, body])
+			var lit := 0
+			var right := 0
+			for n in k._glows:
+				if k._vis.get(n, false) and String(n).begins_with("arm_%s_" % style):
+					for m: ShaderMaterial in k._glows[n]:
+						lit += 1
+						right += 1 if (m.get_shader_parameter("albedo") as Color).is_equal_approx(a5["glow"]) else 0
+			check(lit >= 2 and right == lit, "leg60 visual: brasas do %s na cor do conjunto (%d de %d, %s)" % [style, right, lit, body])
+			k.free()
+			var ps := load(KitModel.addon_path_for(body, cid, "_a5")) as PackedScene          # o arquivo: só malhas arm_<estilo do 60>_*, com skin, no máximo 18
+			var inst: Node = ps.instantiate() if ps else null
+			check(inst != null, "leg60 visual: kit_%s_%s_a5.glb abre" % [cid, body])
+			if inst:
+				var meshes: Array = inst.find_children("*", "MeshInstance3D", true, false)
+				var bad := 0
+				for mi: MeshInstance3D in meshes:
+					var nm := String(mi.name)
+					bad += 0 if mi.skin != null and (nm.begins_with("arm_") or nm.begins_with("wpn_")) and nm.contains("60_") else 1
+				check(meshes.size() >= 4 and meshes.size() <= 18 and bad == 0, "leg60 visual: kit_%s_%s_a5 com 4 a 18 malhas do 60, todas com skin (%d, %d fora)" % [cid, body, meshes.size(), bad])
+				inst.free()
+			var k2 := KitModel.create(body, Color.WHITE, 0.025, cid)          # sem o arquivo _a5: a malha do 50 (kit _a3) na cor do 60, nunca boneco pelado
+			k2._addon_tried["_a5"] = true
+			k2.apply_equipment(eq)
+			var fb := 0
+			for slot in ["head", "body", "gloves", "boots"]:
+				fb += 1 if k2._vis.get("arm_%s_%s_all" % [a3["style"], slot], false) else 0
+			check(fb == 4 and k2._addon_done.get("_a3", false), "leg60 visual: sem o _a5 o boneco veste a malha do 50 (%d peças do %s, %s %s)" % [fb, a3["style"], cid, body])
+			k2.free()
+			var k3 := KitModel.create(body, Color.WHITE, 0.025, cid)          # sem nenhum kit extra: Ato II ou o estilo do 30
+			k3._addon_path = "res://assets/models/kit_nao_existe_a2.glb"
+			k3.apply_equipment(eq)
+			var fb3 := 0
+			for slot in ["head", "body", "gloves", "boots"]:
+				for n in k3._vis:
+					if k3._vis[n] and String(n).begins_with("arm_") and String(n).contains("_%s_" % slot) and not String(n).begins_with("arm_%s_" % style) and not String(n).begins_with("arm_%s_" % a3["style"]):
+						fb3 += 1
+						break
+			check(fb3 == 4, "leg60 visual: sem kit extra nenhum o boneco veste outro estilo da build (%d peças, %s %s)" % [fb3, cid, body])
+			k3.free()
+	check(styles.size() >= 8 and per_class.size() == gd.classes.size(), "leg60 visual: onda 1 = uma build por classe (%d estilos, %d classes)" % [styles.size(), per_class.size()])
+	# Druida Lobo: a armadura das formas do 60 fica para a onda 2; até lá o FormModel cai na do 50 (frm_dru_w50_*) na cor do 60
+	check(GearCatalog.act2_fallback_style("dru_w60") == "dru_w50", "leg60 visual: formas do Lobo caem na armadura do 50")
 
 ## Lendários do 50 com visual próprio (GDD ato3-lendarios-50 AC-L50-06; GearCatalog.ACT3_VISUALS): cada estilo <pre>_<b>50 mora
 ## no kit extra kit_<classe>_<sexo>_a3.glb (4 malhas por build, addon <= 24), o kit principal não ganha malha, as peças de
@@ -16126,9 +16237,11 @@ func _check_character_models(gd, sim) -> void:
 				pal_styles[pit.armor_style] = true
 				check(pit.armor_style == GearCatalog.visual_of(set_id).get("style", ""), "%s usa o visual do conjunto" % iid)
 	# 18 visuais dos níveis 5..30 + 3 do Ato II (um por build, o mesmo no 35/40/45; malhas no kit extra, _check_kit_addon)
-	var pal_a3 := 0          # + os do nível 50 já feitos (Ato III, kit extra _a3)
+	var pal_a3 := 0          # + os do nível 50 já feitos (Ato III, kit extra _a3) e os do 60 (Ato V, kit extra _a5)
 	for a3_key: String in GearCatalog.ACT3_VISUALS:
 		pal_a3 += 1 if a3_key.begins_with("paladin_") else 0
+	for a5_key: String in GearCatalog.ACT5_VISUALS:
+		pal_a3 += 1 if a5_key.begins_with("paladin_") else 0
 	check(pal_styles.size() == 18 + 3 + pal_a3, "18 conjuntos do paladino até o 30 + 3 visuais do Ato II (%d)" % pal_styles.size())
 	var ber := 0
 	for set_id in gd.sets:
@@ -17747,7 +17860,7 @@ func _check_review_fixes(gd, sim) -> void:
 	for mid in gd.maps:
 		for pt in gd.maps[mid].portals:
 			if pt.has("gate"):
-				check(pt["id"].begins_with("to_") and gd.maps[pt["target_map"]].parent_map != "" and pt["target_map"] != gd.maps[mid].parent_map or pt["target_map"] in ["city_port", "field_forest", "field_ruins", "elf_city", "fort_ghoul", "fort_bones", "fort_frost", "lich_citadel", "field_steppe", "fort_trolls", "fort_fire", "fort_war", "field_kharzun", "city_lumeria", "field_parade", "rift_garden", "field_marsh", "field_oaths", "city_semeadura", "field_living", "field_spore", "hive_core", "city_concordia", "field_ash", "field_forge"] or (pt["id"].begins_with("door_in_") and gd.maps[pt["target_map"]].interior), "portão %s só na ida" % pt["id"])     # porta trancada de casa (Salão do Duque): só a entrada tem portão
+				check(pt["id"].begins_with("to_") and gd.maps[pt["target_map"]].parent_map != "" and pt["target_map"] != gd.maps[mid].parent_map or pt["target_map"] in ["city_port", "field_forest", "field_ruins", "elf_city", "fort_ghoul", "fort_bones", "fort_frost", "lich_citadel", "field_steppe", "fort_trolls", "fort_fire", "fort_war", "field_kharzun", "city_lumeria", "field_parade", "rift_garden", "field_marsh", "field_oaths", "city_semeadura", "field_living", "field_spore", "hive_core", "city_concordia", "field_ash", "field_forge", "throne_citadel"] or (pt["id"].begins_with("door_in_") and gd.maps[pt["target_map"]].interior), "portão %s só na ida" % pt["id"])     # porta trancada de casa (Salão do Duque): só a entrada tem portão
 	for x in [chief, near, mob, other, nec, ber, pal, bis]:
 		sim.despawn(x)
 
@@ -18655,6 +18768,7 @@ const WORLD := {
 	"city_semeadura": Vector2(10.15, -1.2), "field_living": Vector2(11.15, -1.2), "field_spore": Vector2(10.15, -0.2), "hive_core": Vector2(10.15, 0.4),
 	# Ato V: a Concórdia a nor-nordeste do Forte (porta norte, rumo 16), os Campos de Cinza a oeste dela e as Forjas ao norte
 	"city_concordia": Vector2(10.75, -1.9), "field_ash": Vector2(9.75, -1.9), "field_forge": Vector2(10.75, -2.9),
+	"throne_citadel": Vector2(11.75, -3.9),      # Ato V WP6: a nordeste das Forjas (Portão do Trono, rumo 45)
 }
 const WORLD_SEA_LINKS := ["to_city_port", "ship_field_ruins"]      # portais de navio (Bastião <-> Porto Esperança)
 ## Ato III: o Véu (Palco Grande do Cortejo <-> Posto da Aurora da Fenda) é um rasgo, não uma garganta: portal e chegada no meio
@@ -26705,9 +26819,9 @@ func _check_water_tints(gd) -> void:
 	check(coast.water_tints.has("water_dark"), "Costa: o braço do mangue tem cor própria (water_tints)")
 	for mid in gd.maps:
 		var md: MapDef = gd.maps[mid]
-		check(md.water_tints.is_empty() or mid in ["field_coast", "field_kharzun", "rift_garden", "city_semeadura", "field_spore", "hive_core", "dg_digest", "field_forge"], "%s: água no azul padrão (sem water_tints)" % mid)      # Fenda: Lago de Perfume lilás
+		check(md.water_tints.is_empty() or mid in ["field_coast", "field_kharzun", "rift_garden", "city_semeadura", "field_spore", "hive_core", "dg_digest", "field_forge", "dg_foundry"], "%s: água no azul padrão (sem water_tints)" % mid)      # Fenda: Lago de Perfume lilás
 		for k in md.water_tints:      # Kharzun: rios de lava (glow_lava brilha como fogo; a cor é a do minimapa)
-			check(k in ["water", "water_dark"] or mid in ["field_kharzun", "field_forge"] and k == "glow_lava" or mid in ["city_semeadura", "field_spore", "hive_core", "dg_digest"] and k.begins_with("agua_"), "%s: water_tints.%s é material de água do MapBuilder" % [mid, k])      # Ato IV: agua_rasa/agua_turva = material do GLB, cor pela WaterFx
+			check(k in ["water", "water_dark"] or mid in ["field_kharzun", "field_forge", "dg_foundry"] and k == "glow_lava" or mid in ["city_semeadura", "field_spore", "hive_core", "dg_digest"] and k.begins_with("agua_"), "%s: water_tints.%s é material de água do MapBuilder" % [mid, k])      # Ato IV: agua_rasa/agua_turva = material do GLB, cor pela WaterFx
 			check(md.water.any(func(w): return str(w.get("material", "")) == k), "%s: water_tints.%s é usado por um rio/lago da zona" % [mid, k])
 			check(md.water_tints[k] is Color, "%s: water_tints.%s é cor" % [mid, k])
 			check(md.water.any(func(w): return w.get("material", "") == k), "%s: algum rio/lago usa o material %s (minimapa)" % [mid, k])
@@ -42576,6 +42690,154 @@ func _check_act5_maps(gd, sim) -> void:
 		if not gate_n.is_empty():
 			pl.gates_open.clear()
 			check((PortalSystem.portal_block_reason(sim, pl, gate_n) == "") == (n_st >= 1), "Ato V %s: portão norte (Forjas) só abre com hx5_line" % st)
+	pl.quests_completed.clear()
+	sim.despawn(pl)
+	sim.player = old_player
+	_act5_wp6_maps(gd, sim)
+
+## Ato V WP6 na sim (ato5-masmorras-regras.md §5; GDD ato5 §2.1/§2.3/§7.2): Arena, Fundição, Cidadela do Trono e a raide.
+## Teto de vivos por mapa (GDD WP6): masmorra 70, raide 25, Cidadela 110 (contagem dos spawners ativos, ondas do Tributo inclusas).
+const ACT5_WP6_LIVE_CAP := {"dg_arena": 70, "dg_foundry": 70, "throne_heart": 25, "throne_citadel": 110}
+const ACT5_WP6_ENTRIES := {"dg_arena": ["field_ash", "to_dg_arena"], "dg_foundry": ["field_forge", "to_dg_foundry"],
+	"throne_citadel": ["field_forge", "to_throne_citadel"], "throne_heart": ["throne_citadel", "to_throne_heart"]}
+
+func _act5_wp6_maps(gd, sim) -> void:
+	var have: bool = MapsCatalog.ACT5_WP6_MAPS.all(func(m): return gd.maps.has(m))
+	check(have, "Ato V WP6: Arena, Fundição, Cidadela e raide no catálogo")
+	if not have:
+		return
+	for mid in MapsCatalog.ACT5_WP6_MAPS:
+		if not sim.maps.has(mid):
+			sim.load_map(gd.maps[mid])
+	var cit: MapDef = gd.maps["throne_citadel"]
+	var arena: MapDef = gd.maps["dg_arena"]
+	check(arena.parent_map == "field_ash" and gd.maps["dg_foundry"].parent_map == "field_forge" and gd.maps["throne_heart"].parent_map == "throne_citadel" and cit.parent_map == "",
+		"Ato V WP6: entradas nos mapas certos (Coliseu, Fundição, Porta do Trono; a Cidadela é zona)")
+	check(arena.level_range == Vector2i(56, 57) and gd.maps["dg_foundry"].level_range == Vector2i(58, 59) and cit.level_range == Vector2i(59, 60)
+		and gd.maps["throne_heart"].level_range == Vector2i(60, 60), "Ato V WP6: faixas (GDD §2.2)")
+	# portais promovidos (act5_ready.READY), portões do ACT5_WP6_GATES, chegadas e voltas
+	for mid in ACT5_WP6_ENTRIES:
+		var from: MapDef = gd.maps[ACT5_WP6_ENTRIES[mid][0]]
+		var pid: String = ACT5_WP6_ENTRIES[mid][1]
+		var pts: Array = from.portals.filter(func(q): return q["id"] == pid)
+		check(pts.size() == 1 and pts[0]["target_map"] == mid and pts[0].get("gate", {}) == MapsCatalog.ACT5_WP6_GATES[pid], "Ato V WP6: %s/%s promovido e com portão" % [from.id, pid])
+		if pts.size() == 1:
+			check(sim.is_walkable(pts[0]["target_pos"], gd.maps[mid], 0.45), "Ato V WP6: chegada em %s andável" % mid)
+		var back: Array = gd.maps[mid].portals.filter(func(q): return q["target_map"] == from.id)
+		check(back.size() == 1 and not back[0].has("gate") and sim.is_walkable(back[0]["target_pos"], from, 0.45)
+			and (pts.is_empty() or back[0]["target_pos"].distance_to(pts[0]["pos"]) > 3.0), "Ato V WP6: volta de %s para %s livre, fora do portal e andável" % [mid, from.id])
+		check(Music.MAP_THEME.has(mid), "Ato V WP6: %s tem tema de música" % mid)
+		check(DevRunner.TOURS.get(mid, []).size() >= 6, "Ato V WP6: tour do %s" % mid)
+	for zid in ["field_ash", "field_forge", "throne_citadel"]:
+		check((MapsCatalog.act3_zone_data(zid).get("future_portals", []) as Array).is_empty(), "Ato V WP6: %s sem passagem em future_portals" % zid)
+	var gate_lv := {"to_dg_arena": [56, "hx5_colosseum"], "to_dg_foundry": [58, "hx5_arena"], "to_throne_citadel": [59, "hx5_foundry"], "to_throne_heart": [60, "hx5_champion"]}
+	for pid in gate_lv:
+		var g: Dictionary = MapsCatalog.ACT5_WP6_GATES.get(pid, {})
+		check(int(g.get("level", 0)) == int(gate_lv[pid][0]) and str(g.get("quest", "")) == str(gate_lv[pid][1]), "Ato V WP6: portão %s = nível %d + %s" % [pid, gate_lv[pid][0], gate_lv[pid][1]])
+	# §4: Tributo só nos campos e na Cidadela
+	for mid in ["dg_arena", "dg_foundry", "throne_heart"]:
+		check(gd.maps[mid].tribute.is_empty() and sim.tribute_of(mid).is_empty(), "Ato V WP6: %s sem medidor de Tributo (regras §4)" % mid)
+	check(str(cit.tribute.get("gain_unless", "")) == "hx5_champion" and bool(cit.tribute.get("herald", false)) and not sim.tribute_of("throne_citadel").is_empty(),
+		"Ato V WP6: Cidadela com Tributo (Arauto; para de subir em S4)")
+	var hat: Array = cit.tribute.get("herald_at", [])
+	check(hat.size() == 2 and sim.is_walkable(Vector3(float(hat[0]), 0, float(hat[1])), cit, 0.8), "Ato V WP6: a Cidadela chama o Arauto em chão livre")
+	# spawners: monstro existe, unless em texto, chefe só com o monstro no catálogo, teto de vivos
+	var bad: Array = []
+	for mid in MapsCatalog.ACT5_WP6_MAPS:
+		var live := 0
+		for sp in gd.maps[mid].spawners:
+			if not gd.monsters.has(str(sp["monster_id"])):
+				bad.append("%s/%s" % [mid, sp["monster_id"]])
+			if sp.get("unless") is Array or sp.get("if") is Array:
+				bad.append("%s/%s condição em lista" % [mid, sp["monster_id"]])
+			if not sp.has("if"):              # par g1/g2 da Arena: conta só um lado
+				live += int(sp["count"])
+		check(live <= int(ACT5_WP6_LIVE_CAP[mid]), "Ato V WP6: %s com %d vivos no máximo (teto %d)" % [mid, live, ACT5_WP6_LIVE_CAP[mid]])
+		print("ACT5_WP6_LIVE %s %d (teto %d) chefes=%d" % [mid, live, ACT5_WP6_LIVE_CAP[mid], MapsCatalog.act5_bosses_ready(mid)])
+	check(bad.is_empty(), "Ato V WP6: spawners com monstro do catálogo e condição em texto (%s)" % [bad])
+	check(is_equal_approx(MapsCatalog.creep_plane_y("throne_heart"), 0.0266), "Ato V WP6: plano da biomassa da raide acima do piso do salão (26,6 mm)")
+	# §3: os 6 nichos da Galeria sorteiam os 6 ecos (monster_id = o 1º da lista), sem limiar do Tributo
+	var niches: Array = cit.spawners.filter(func(sp): return sp.has("monster_ids") and not sp.has("tribute_min"))
+	var ok_niche: bool = niches.size() == 6
+	for sp in niches:
+		var ids: Array = sp["monster_ids"]
+		ok_niche = ok_niche and ids.size() == 6 and MapsCatalog.ACT5_ECHO_IDS.all(func(x): return x in ids) and ids[0] == sp["monster_id"] and not sp.has("unless")
+	check(ok_niche, "Ato V WP6: 6 nichos da Galeria com os 6 ecos (%d)" % niches.size())
+	# Cidadela: Posto sem monstro, cristal só em S4, tudo alcançável a pé, altares longe de cristal/chegada/portal
+	check(not cit.spawners.any(func(sp): return Vector2(sp["pos"].x - cit.town_center.x, sp["pos"].z - cit.town_center.z).length() <= cit.town_radius + float(sp["radius"])),
+		"Ato V WP6: nenhum monstro dentro do Posto da Aliança")
+	check(cit.npcs.any(func(n): return n["role"] == "crystal" and n.get("if", "") == "hx5_champion"), "Ato V WP6: cristal do Posto da Cidadela só em S4")
+	var seen := _reach(sim, cit, cit.spawn_point)
+	var lost: Array = []
+	for n in cit.npcs:
+		if not _reached(seen, n["pos"]):
+			lost.append(n["id"])
+	for sp in cit.spawners:
+		if not _reached(seen, sp["pos"]):
+			lost.append(sp["monster_id"])
+	for pt in cit.portals:
+		if not _reached(seen, pt["pos"]):
+			lost.append(pt["id"])
+	for g in cit.gather:
+		if not _reached(seen, g["at"]):
+			lost.append(g["item"])
+	check(lost.is_empty(), "Ato V WP6: Cidadela, tudo alcançável a pé da chegada (%s)" % [lost])
+	var keep: Array = [cit.spawn_point]
+	for pt in cit.portals:
+		keep.append(pt["pos"])
+		keep.append(pt["target_pos"])
+	for n in cit.npcs:
+		if n["role"] == "crystal":
+			keep.append(n["pos"])
+	var near: Array = []
+	for sp in cit.spawners:
+		var md0: MonsterDef = gd.monsters.get(str(sp["monster_id"]))
+		if md0 != null and not md0.tribute_altar.is_empty():
+			for q in keep:
+				if Vector2(sp["pos"].x - q.x, sp["pos"].z - q.z).length() < Balance.TRIBUTE_ALTAR_SAFE_R:
+					near.append("(%.0f, %.0f)" % [sp["pos"].x, sp["pos"].z])
+	check(near.is_empty(), "Ato V WP6: altares da Cidadela a %.0f+ m de cristal, chegada e portal (%s)" % [Balance.TRIBUTE_ALTAR_SAFE_R, near])
+	# estágios: Arena g1 em S0-S1 e g2 em S2+ (§1); Cidadela sem altar, guarda de altar nem onda em S4 (§2); Galeria fica
+	var altar_at: Array = (MapsCatalog.act3_zone_data("throne_citadel").get("altar_hints", []) as Array).map(func(a): return Vector2(float(a["pos"][0]), float(a["pos"][1])))
+	var old_player = sim.player
+	var pl: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Act5Wp6Stage", "city_concordia", gd.maps["city_concordia"].spawn_point)
+	pl.level = 60
+	sim.player = pl
+	for st in ACT5_STAGES:
+		pl.quests_completed.assign(ACT5_STAGES[st])
+		var n_st := int(st.substr(1))
+		var grades := {}
+		var n_arena := 0
+		for sp in arena.spawners:
+			if not WorldState.active(sim, sp):
+				continue
+			n_arena += int(sp["count"])
+			var mid: String = sp["monster_id"]
+			if mid.ends_with("_g1") or mid.ends_with("_g2"):
+				grades[mid.right(2)] = true
+		var want: Array = ["g1"] if n_st < 2 else ["g2"]
+		check(grades.keys() == want, "Ato V WP6 %s: dg_arena só %s (regras §1) %s" % [st, want, grades.keys()])
+		var altars := 0
+		var guards := 0
+		var waves := 0
+		var gallery := 0
+		for sp in cit.spawners:
+			if not WorldState.active(sim, sp):
+				continue
+			var md1: MonsterDef = gd.monsters.get(str(sp["monster_id"]))
+			var at := Vector2(sp["pos"].x, sp["pos"].z)
+			if md1 != null and not md1.tribute_altar.is_empty():
+				altars += 1
+			elif altar_at.any(func(q): return at.distance_to(q) < 0.5):
+				guards += 1
+			elif sp.has("tribute_min"):
+				waves += 1
+			elif sp.has("monster_ids"):
+				gallery += 1
+		var s4 := n_st >= 4
+		check(altars == (0 if s4 else 3) and guards == (0 if s4 else 3) and (waves == 0) == s4 and gallery == 6,
+			"Ato V WP6 %s: Cidadela altares=%d guardas=%d ondas=%d galeria=%d (S4 seca, regras §2)" % [st, altars, guards, waves, gallery])
+		print("ACT5_WP6_STAGE %s arena=%s (%d vivos) cidadela altares=%d guardas=%d ondas=%d galeria=%d" % [st, grades.keys(), n_arena, altars, guards, waves, gallery])
 	pl.quests_completed.clear()
 	sim.despawn(pl)
 	sim.player = old_player

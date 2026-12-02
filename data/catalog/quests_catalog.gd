@@ -49,7 +49,7 @@ static func scale_xp(quests: Dictionary) -> void:
 ## contam todas as ninhadas), por isso nada é gerado nesses mapas.
 ## Ato V: as caçadas dos campos do Tributo saem do quadro da Concórdia (GDD ato5 §5.3, Q5-R02, WP10), não daqui.
 const HUNT_PENDING_MAPS := ["city_semeadura", "field_living", "field_spore", "hive_core", "dg_brood", "dg_digest", "hive_heart",
-	"city_concordia", "field_ash", "field_forge"]
+	"city_concordia", "field_ash", "field_forge", "dg_arena", "dg_foundry", "throne_citadel", "throne_heart"]
 
 static func hunts(monsters: Dictionary, maps: Dictionary, existing: Dictionary) -> Array:
 	var covered := {}

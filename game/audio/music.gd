@@ -37,6 +37,7 @@ const MAP_THEME := {"city_aldara": "aldara", "field_hollow": "campo", "field_cra
 	"hive_core": "hive", "dg_brood": "hive", "dg_digest": "hive", "hive_heart": "hive_raid",
 	# Ato V (WP5, provisório: o WP12 troca pelos temas do ato, GDD ato5 §10.1)
 	"city_concordia": "semeadura", "field_ash": "trevas", "field_forge": "kharzun",
+	"dg_arena": "kharzun", "dg_foundry": "kharzun", "throne_citadel": "kharzun_citadel", "throne_heart": "hive_raid",      # WP6 (provisório)
 	"guild_grounds": "arena", "gvg_field": "guerra"}
 ## Tema por estágio (só lê `quests_completed` do jogador): mapa -> [missão, tema depois dela]. Manhã em Lumeria (L4, GDD ato3 §2.3).
 ## Forte Semeadura em S4 (hx4_epilogue): a colheita volta, a mesma família calma (GDD ato4 §10.1).

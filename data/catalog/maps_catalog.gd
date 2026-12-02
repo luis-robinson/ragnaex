@@ -42,7 +42,7 @@ static func _sp(monster: String, x: float, z: float, radius: float, count: int, 
 	return {"monster_id": monster, "pos": Vector3(x, 0, z), "radius": radius, "count": count, "respawn": respawn}
 
 static func build() -> Array:
-	var out: Array = [_aldara(), _hollow(), _crab_beach(), _grove(), _forest(), _ruins(), _elf_city(), _port(), _coast(), _steppe(), _kharzun(), _kharzun_citadel(), _lumeria(), _perfume(), _parade(), _rift_garden(), _semeadura(), _living_fields(), _spore_wood(), _hive_core(), _concordia(), _ash_fields(), _bronze_forges()]
+	var out: Array = [_aldara(), _hollow(), _crab_beach(), _grove(), _forest(), _ruins(), _elf_city(), _port(), _coast(), _steppe(), _kharzun(), _kharzun_citadel(), _lumeria(), _perfume(), _parade(), _rift_garden(), _semeadura(), _living_fields(), _spore_wood(), _hive_core(), _concordia(), _ash_fields(), _bronze_forges(), _throne_citadel()]
 	if marsh_ready():
 		out.append(_marsh())
 	if oaths_ready():
@@ -87,10 +87,10 @@ const QUEST_BIND := {"hx_crossing": "city_port"}
 const CRYSTALS := {"city_aldara": [-6.4, 5.2], "field_forest": [-5.5, -5.5], "field_ruins": [25.6, 4.6], "city_port": [6.5, 13.0], "field_steppe": [-6.9, 4.0], "field_kharzun": [-12.79, 5.69],
 	"city_lumeria": [-71.43, -6.71], "field_parade": [5.3, 5.3], "rift_garden": [5.05, -6.46],
 	"city_semeadura": [2.19, 6.01], "field_spore": [5.23, 5.23], "hive_core": [-3.0, 77.65],       # Ato IV: crystal_hint dos JSON
-	"city_concordia": [1.37, 6.46], "field_ash": [0.76, 4.33], "field_forge": [0.76, 4.33]}       # Ato V: crystal_hint dos JSON
+	"city_concordia": [1.37, 6.46], "field_ash": [0.76, 4.33], "field_forge": [0.76, 4.33], "throne_citadel": [-15.24, 74.33]}       # Ato V: crystal_hint dos JSON
 ## Cristal que só aparece num estágio (Ato III: o Posto dos Lúcidos do Cortejo ganha cristal em L2 = hx3_cellars).
 const CRYSTAL_IF := {"field_parade": "hx3_cellars", "rift_garden": "hx3_veil", "field_spore": "hx4_harvest", "hive_core": "hx4_mother",
-	"field_ash": Q5_LINE, "field_forge": Q5_ARENA}      # Ato V: Posto dos Batedores em S1, Clãs Livres em S2      # Fenda: cristal no Posto da Aurora em L4 (crystal_hint do JSON)
+	"field_ash": Q5_LINE, "field_forge": Q5_ARENA, "throne_citadel": Q5_CHAMPION}      # Ato V: Posto dos Batedores em S1, Clãs Livres em S2, Posto da Aliança (Cidadela) em S4      # Fenda: cristal no Posto da Aurora em L4 (crystal_hint do JSON)
 const CRYSTAL_LINES := ["Uma pedra azul que zumbe baixinho. Toque para lembrar deste lugar.", "Os viajantes juram que o cristal os puxa de volta para casa."]
 
 static func crystal_npc(map_id: String) -> Array:
@@ -639,6 +639,8 @@ const GATHER := {
 	# Ato V (gather_hint dos JSON; os itens de missão do WP10 entram com as missões): Bronze Jurado no minério, Brasa de Juramento nas Forjas
 	"field_ash": [["votive_bronze", "ore", [-36.0, 48.0], 6.0, 3], ["votive_bronze", "ore", [22.0, -56.0], 6.0, 3]],
 	"field_forge": [["votive_bronze", "ore", [-55.0, 19.0], 6.0, 3], ["votive_bronze", "ore", [-14.0, -50.0], 6.0, 3], ["votive_ember", "star", [20.0, -64.0], 5.0, 2]],
+	"throne_citadel": [["votive_bronze", "ore", [-84.0, 10.0], 5.0, 3], ["votive_bronze", "ore", [44.0, 70.0], 5.0, 3], ["votive_ember", "star", [-22.0, -50.0], 5.0, 2],      # gather_hint do JSON (WP6)
+		["votive_ember", "star", [90.0, -6.0], 4.0, 2]],
 }
 
 ## Bichos de ambiente (só apresentação, game/world/ambient_life.gd): por mapa, [tipo, centro [x, z], raio, quantos].
@@ -822,6 +824,8 @@ static func _dungeon(id: String) -> MapDef:
 		var raw := act3_zone_data(id)
 		_swarm_spawners(z, raw, false)
 		_valves(z, raw, id)
+	if id in ACT5_WP6_MAPS:                 # Ato V: graus por estágio na Arena, ajustes votivos, chefe só se já existe (WP8)
+		_act5_dungeon(z, act3_zone_data(id), id)
 	var col: Color = d["ground"]
 	z.merge({"id": id, "name": d["name"], "is_town": false, "level_range": d["levels"], "parent_map": d["parent"],
 		"ground_color": col, "ground_color_alt": col.darkened(0.08), "ambient": d["ambient"], "sun_energy": d["sun"], "bot_population": 0, "npcs": npcs})
@@ -2242,6 +2246,11 @@ const DUNGEON_DEFS := {
 	"dg_brood": {"name": "Túneis da Ninhada", "parent": "field_living", "levels": Vector2i(51, 52), "ground": Color(0.34, 0.3, 0.24), "ambient": Color(0.86, 0.82, 0.66), "sun": 0.6},
 	"dg_digest": {"name": "Câmaras de Digestão", "parent": "field_spore", "levels": Vector2i(53, 54), "ground": Color(0.42, 0.44, 0.34), "ambient": Color(0.86, 0.9, 0.72), "sun": 0.6},
 	"hive_heart": {"name": "O Coração do Coro", "parent": "hive_core", "levels": Vector2i(55, 55), "ground": Color(0.44, 0.46, 0.36), "ambient": Color(0.95, 0.9, 0.75), "sun": 0.65},
+	# Ato V (WP6, build_dungeons.py + throne_dress.py): Arena dos Mil Juramentos (Coliseu dos Campos de Cinza), Fundição de Almas
+	# (Forjas de Bronze) e a sala da raide (throne_heart, Porta do Trono da Cidadela). Regras: MapsCatalog._act5_dungeon (sem Tributo).
+	"dg_arena": {"name": "Arena dos Mil Juramentos", "parent": "field_ash", "levels": Vector2i(56, 57), "ground": Color(0.4, 0.36, 0.3), "ambient": Color(0.96, 0.86, 0.74), "sun": 0.65},
+	"dg_foundry": {"name": "Fundição de Almas", "parent": "field_forge", "levels": Vector2i(58, 59), "ground": Color(0.34, 0.33, 0.34), "ambient": Color(1.0, 0.84, 0.7), "sun": 0.6},
+	"throne_heart": {"name": "O Trono Rubro", "parent": "throne_citadel", "levels": Vector2i(60, 60), "ground": Color(0.44, 0.38, 0.3), "ambient": Color(1.0, 0.88, 0.76), "sun": 0.65},
 }
 ## Portões de progressão por id de portal (só o jogador; ver WorldSim.portal_block_reason). `bosses` = selo: save antigo não abre.
 const PORTAL_GATES := {
@@ -3709,7 +3718,7 @@ const ACT5_WP6_MAPS := ["dg_arena", "dg_foundry", "throne_citadel", "throne_hear
 const PENDING_GATE_QUESTS_ACT5 := [Q5_LINE, Q5_ARENA, Q5_FOUNDRY, Q5_CHAMPION, "hx5_colosseum"]
 ## Cabanas/acampamentos com NPC de missão: as cadeias são do WP10 (GDD §5.2).
 const PENDING_GIVERS_ACT5 := ["concordia_chronicler", "concordia_healer", "ash_gravedigger", "ash_trench_veteran", "lost_bivouac_scout",
-	"deserter_smelter", "forge_charcoaler", "forge_lookout"]
+	"deserter_smelter", "forge_charcoaler", "forge_lookout", "citadel_post_captain"]
 ## Portões das passagens do WP6 (aplicados pelo load_zone quando o portal sair de future_portals). `hx5_colosseum` = Q5-06 (REACH ao
 ## Coliseu, WP10: o id é desta tabela).
 const ACT5_WP6_GATES := {
@@ -3966,6 +3975,93 @@ static func _bronze_forges() -> MapDef:
 		"tribute": {"herald": true, "herald_at": [6.0, -53.0], "gain_unless": Q5_CHAMPION},
 		"ground_color": Color(0.4, 0.39, 0.41), "ground_color_alt": Color(0.37, 0.36, 0.38), "ambient": Color(1.0, 0.9, 0.82), "sun_energy": 1.0,
 		"bot_population": 5}, true)
+	return _mk(z)
+
+# ---------------------------------------------------------------------------
+## Ato V WP6 (sim): masmorras, Cidadela e raide (regras aprovadas em design/gdd/ato5-masmorras-regras.md).
+## Chefes de masmorra/raide/Cidadela são do WP8 (paralelo): o spawner do JSON (boss_hint) só fica se o monstro já existe no catálogo.
+static func _act5_boss_ids(raw: Dictionary) -> Array:
+	var hint: Variant = raw.get("boss_hint", [])
+	var rows: Array = hint if hint is Array else [hint]
+	return rows.map(func(b): return str((b as Dictionary).get("id", "")))
+
+## Quantos chefes do mapa do WP6 já estão no catálogo (os checks de masmorra contam 0 chefe enquanto o WP8 não chega).
+static func act5_bosses_ready(map_id: String) -> int:
+	return _act5_boss_ids(act3_zone_data(map_id)).filter(func(b): return GameData.monsters.has(b)).size()
+
+## Spawner com `unless` acrescido (texto "a|b": qualquer uma das duas).
+static func _add_unless(sp: Dictionary, q: String) -> void:
+	var old := str(sp.get("unless", ""))
+	sp["unless"] = q if old == "" or old == q else "%s|%s" % [old, q]
+
+static func _drop_missing_bosses(z: Dictionary, raw: Dictionary) -> void:
+	var bosses := _act5_boss_ids(raw)
+	z["spawners"] = (z["spawners"] as Array).filter(func(sp): return not (str(sp["monster_id"]) in bosses) or GameData.monsters.has(str(sp["monster_id"])))
+
+## Masmorras e raide (ato5-masmorras-regras.md §1/§4): ajustes votivos de sempre; a Arena troca de grau com o estágio (Votivo `_g1`
+## antes de hx5_arena, Ungido `_g2` depois: o catálogo duplica cada spawner, o build_graph não tem condição); sem Tributo.
+static func _act5_dungeon(z: Dictionary, raw: Dictionary, id: String) -> void:
+	_votive_spawners(z, raw)
+	_drop_missing_bosses(z, raw)
+	if id == "dg_arena":
+		var extra: Array = []
+		for sp in z["spawners"]:
+			var mid: String = sp["monster_id"]
+			if not mid.ends_with("_g1"):
+				continue
+			var g2 := mid.trim_suffix("_g1") + "_g2"
+			if not GameData.monsters.has(g2):
+				continue
+			var twin: Dictionary = sp.duplicate(true)
+			twin["monster_id"] = g2
+			twin["if"] = Q5_ARENA
+			_add_unless(sp, Q5_ARENA)
+			extra.append(twin)
+		z["spawners"] = (z["spawners"] as Array) + extra
+	z.erase("tribute")
+
+## Posto da Aliança na entrada da Cidadela (hub, raio 12; cristal em S4). Nomes provisórios (GDD §5: placeholders).
+const CITADEL_NPCS := {
+	"citadel_post_captain": ["Capitã Leonora, da Aliança", "quest", Color(0.62, 0.58, 0.52), ["O Posto é o último pedaço de chão nosso antes do Trono. Daqui para cima, tudo jura.",
+		"A Galeria guarda os mortos de todas as guerras. Não pare para olhar: eles olham de volta."], {}],
+	"citadel_post_quartermaster": ["Intendente Rufino", "merchant", Color(0.8, 0.68, 0.5), ["Poção, corda e pedra de amolar. Lá em cima não tem mercador.",
+		"Bronze Jurado e Brasa eu compro. A Concórdia derrete tudo depois."], {"shop": "merchant"}],
+	"citadel_post_medic": ["Curandeira Ilda", "merchant", Color(0.92, 0.9, 0.86), ["Queimadura de brasa votiva não fecha sozinha. Poção cedo.",
+		"Quem volta da Arena do Campeão volta calado. Eu só enfaixo."], {"shop": "healer"}],
+}
+## Ecos Votivos (GDD §3.2): os 6 nichos da Galeria sorteiam qualquer um (ato5-masmorras-regras.md §3).
+const ACT5_ECHO_IDS := ["votive_echo_death_knight", "votive_echo_elf_king", "votive_echo_ghar", "votive_echo_kragmar", "votive_echo_prima_donna", "votive_echo_thresher"]
+
+## Cidadela do Trono (59-60; build_throne_citadel.py): Posto da Aliança na garganta sul (cristal em S4), Rampa de Terraços (visual),
+## Pátio das Lâminas, Galeria dos Campeões (6 nichos de eco, O), Câmara de Armas (L), Arena do Campeão (N, WP8), Porta do Trono
+## (throne_heart, S4) e o Trono Rubro ao fundo (marco). Tudo Ungido (o mapa abre em S3). Em S4 os 3 altares, os guardas deles e as
+## ondas do Tributo param de nascer (`unless hx5_champion`, ato5-masmorras-regras.md §2); a Galeria continua.
+static func _throne_citadel() -> MapDef:
+	var z := load_zone("throne_citadel")
+	var raw := act3_zone_data("throne_citadel")
+	var npc_pos: Dictionary = z["npc_pos"]
+	var npcs := _act5_npcs(CITADEL_NPCS, npc_pos, 2200)
+	npcs.append_array(crystal_npc("throne_citadel"))
+	_act3_finish(z, "throne_citadel", npcs, raw)
+	for pt in z["portals"]:                    # volta para as Forjas sem portão
+		if pt["target_map"] == "field_forge":
+			pt.erase("gate")
+	_votive_spawners(z, raw)
+	_drop_missing_bosses(z, raw)
+	var altars: Array = (raw.get("altar_hints", []) as Array).map(func(a): return Vector2(float(a["pos"][0]), float(a["pos"][1])))
+	var niches: Array = (raw.get("echo_hints", []) as Array).map(func(a): return Vector2(float(a["pos"][0]), float(a["pos"][1])))
+	for sp in z["spawners"]:
+		var at := Vector2(sp["pos"].x, sp["pos"].z)
+		var at_altar: bool = altars.any(func(q): return at.distance_to(q) < 0.5)
+		if at_altar or sp.has("tribute_min"):
+			_add_unless(sp, Q5_CHAMPION)
+		elif str(sp["monster_id"]) in ACT5_ECHO_IDS and niches.any(func(q): return at.distance_to(q) < 0.5):
+			var own: int = ACT5_ECHO_IDS.find(str(sp["monster_id"]))      # a lista começa pelo eco do nicho (monster_id = o 1º)
+			sp["monster_ids"] = ACT5_ECHO_IDS.slice(own) + ACT5_ECHO_IDS.slice(0, own)
+	z.merge({"id": "throne_citadel", "name": "Cidadela do Trono", "is_town": false, "hub": true, "level_range": Vector2i(59, 60), "mounts_ok": true,
+		"tribute": {"herald": true, "herald_at": [0.0, 17.5], "gain_unless": Q5_CHAMPION},
+		"ground_color": Color(0.5, 0.49, 0.48), "ground_color_alt": Color(0.46, 0.45, 0.44), "ambient": Color(0.98, 0.9, 0.82), "sun_energy": 1.0,
+		"bot_population": 3}, true)
 	return _mk(z)
 
 ## Concórdia (GDD §10.3; rotas do living_hint de data/zones/city_concordia.json): estacas para a Linha até S1, água do Poço,

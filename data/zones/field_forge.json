@@ -14435,6 +14435,34 @@
     -92.9
    ],
    "label": "Acampamento da Concórdia (Lv 55-60)"
+  },
+  {
+   "id": "to_dg_foundry",
+   "pos": [
+    -40.0,
+    -70.2
+   ],
+   "radius": 2.0,
+   "target_map": "dg_foundry",
+   "target_pos": [
+    0.0,
+    44.0
+   ],
+   "label": "Fundição de Almas (Lv 58-59)"
+  },
+  {
+   "id": "to_throne_citadel",
+   "pos": [
+    72.5,
+    -72.5
+   ],
+   "radius": 2.0,
+   "target_map": "throne_citadel",
+   "target_pos": [
+    -41.3,
+    88.5
+   ],
+   "label": "Cidadela do Trono (Lv 59-60)"
   }
  ],
  "spawners": [
@@ -17692,41 +17720,18 @@
    "note": "chefe de campo 2 (trio); altar-mãe (D11); F2 invoca 3 Cães de Brasa; Caçada (quem fica a > 12 m do aliado)"
   }
  ],
- "future_portals": [
-  {
-   "id": "to_dg_foundry",
-   "pos": [
-    -40.0,
-    -70.2
-   ],
-   "arrive": [
-    -40.0,
-    -65.6
-   ],
-   "target_map": "dg_foundry",
-   "label": "Fundição de Almas (Lv 58-59)",
-   "level": 58,
-   "if": "hx5_arena"
-  },
-  {
-   "id": "to_throne_citadel",
-   "pos": [
-    72.5,
-    -72.5
-   ],
-   "arrive": [
-    65.4,
-    -65.4
-   ],
-   "target_map": "throne_citadel",
-   "label": "Cidadela do Trono (Lv 59-60)",
-   "level": 59,
-   "if": "hx5_foundry"
-  }
- ],
+ "future_portals": [],
  "portal_gate_hint": {
   "to_city_concordia": {
    "note": "a volta é livre; a ida (city_concordia/to_field_forge) pede nível 57 + hx5_line"
+  },
+  "to_dg_foundry": {
+   "level": 58,
+   "if": "hx5_arena"
+  },
+  "to_throne_citadel": {
+   "level": 59,
+   "if": "hx5_foundry"
   }
  },
  "arrive_from_city_concordia": [

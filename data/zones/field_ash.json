@@ -14785,6 +14785,20 @@
     0.0
    ],
    "label": "Acampamento da Concórdia (Lv 55-60)"
+  },
+  {
+   "id": "to_dg_arena",
+   "pos": [
+    -42.86,
+    -52.25
+   ],
+   "radius": 2.0,
+   "target_map": "dg_arena",
+   "target_pos": [
+    0.0,
+    44.0
+   ],
+   "label": "Arena dos Mil Juramentos (Lv 56-57)"
   }
  ],
  "spawners": [
@@ -17022,25 +17036,13 @@
    "note": "chefe de campo 1 (trio); altar-mãe (D11: vivo, o ganho de Tributo do mapa x2); F2 invoca 4 Lâminas; Bandeira Faminta (tribute_feed 8 m)"
   }
  ],
- "future_portals": [
-  {
-   "id": "to_dg_arena",
-   "pos": [
-    -42.86,
-    -52.25
-   ],
-   "arrive": [
-    -38.1,
-    -51.08
-   ],
-   "target_map": "dg_arena",
-   "label": "Arena dos Mil Juramentos (Lv 56-57)",
-   "level": 56
-  }
- ],
+ "future_portals": [],
  "portal_gate_hint": {
   "to_city_concordia": {
    "note": "a volta é livre; a ida (city_concordia/to_field_ash) pede nível 55"
+  },
+  "to_dg_arena": {
+   "level": 56
   }
  },
  "arrive_from_city_concordia": [

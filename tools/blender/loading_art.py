@@ -339,6 +339,18 @@ ZONES = {
                    "hall": {"focus": (0, 17.5), "fill": 0.45},
                    "boss": {"id": "boss_choir_heart", "clip": "cast_ground", "frame": 10, "turn": 22, "foot": 1.6, "foot_col": (1.0, 0.84, 0.56)},
                    "cam": {"at": (0, 14.5), "h": 2.4, "az": -14, "dist": 18, "elev": 13, "pitch": 7, "fov": 46}},
+    # Ato V WP6 (provisório até o WP8/WP12: sem chefe na foto): a Cidadela em S3 (Porta do Trono fechada, sem cristal) e os salões
+    "throne_citadel": {"name": "Cidadela do Trono", "ground": (0.5, 0.49, 0.48), "mood": "dawn", "hide": ["s4_cristal", "s4_porta"],
+                       "cam": {"at": (0, 0), "az": -20, "dist": 140, "elev": 25, "pitch": 15, "fov": 50}},
+    "dg_arena": {"name": "Arena dos Mil Juramentos", "ground": (0.4, 0.36, 0.3), "mood": "dungeon", "ambient": (0.96, 0.86, 0.74),
+                 "hall": {"focus": (7.5, 45), "fill": 0.4},
+                 "cam": {"at": (7.5, 41.5), "h": 2.2, "az": -18, "dist": 17, "elev": 12, "pitch": 7, "fov": 46}},
+    "dg_foundry": {"name": "Fundição de Almas", "ground": (0.34, 0.33, 0.34), "mood": "dungeon", "ambient": (1.0, 0.84, 0.7),
+                   "hall": {"focus": (7.5, 45), "fill": 0.4},
+                   "cam": {"at": (7.5, 41.5), "h": 2.2, "az": -18, "dist": 17, "elev": 13, "pitch": 7, "fov": 46}},
+    "throne_heart": {"name": "O Trono Rubro", "ground": (0.44, 0.38, 0.3), "mood": "dungeon", "ambient": (1.0, 0.88, 0.76),
+                     "hall": {"focus": (0, 17.5), "fill": 0.45},
+                     "cam": {"at": (0, 14.5), "h": 2.4, "az": -14, "dist": 18, "elev": 13, "pitch": 7, "fov": 46}},
 }
 
 

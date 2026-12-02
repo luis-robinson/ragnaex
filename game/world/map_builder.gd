@@ -488,7 +488,7 @@ static func _ground(def: MapDef) -> Node3D:
 
 ## Grama e flores espalhadas por ruído (manchas), longe de obstáculos, caminhos e portais.
 ## Zonas de rocha e cinza (Kharzun): quase sem grama (fração da densidade normal).
-const BARREN_GRASS := {"field_kharzun": 0.12, "city_concordia": 0.35, "field_ash": 0.2, "field_forge": 0.1}      # Ato V: cinza e basalto
+const BARREN_GRASS := {"field_kharzun": 0.12, "city_concordia": 0.35, "field_ash": 0.2, "field_forge": 0.1, "throne_citadel": 0.1}      # Ato V: cinza, basalto e a pedra da Cidadela
 
 static func _grass(def: MapDef) -> Node3D:
 	var n := Node3D.new()

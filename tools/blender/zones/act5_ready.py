@@ -28,7 +28,7 @@ SEMEADURA_NORTH_ARRIVE = (25.1, -89.9)
 # chegada na Concórdia de quem volta de cada campo (o `arrive` das passagens do hub; some do JSON quando a passagem é promovida)
 CONCORDIA_GATE_ARRIVE = {"to_field_ash": (-93.4, 0.0), "to_field_forge": (0.0, -92.9)}
 # mapas já registrados no MapsCatalog (WP5 liga aqui e roda este arquivo com --apply)
-READY = ("city_concordia", "field_ash", "field_forge")
+READY = ("city_concordia", "field_ash", "field_forge", "dg_arena", "dg_foundry", "throne_citadel", "throne_heart")
 ZONES = ("city_semeadura", "city_concordia", "field_ash", "field_forge", "throne_citadel")
 ROOT = os.environ.get("RAGNAEX_ROOT", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))).replace("\\", "/")
 

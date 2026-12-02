@@ -14958,6 +14958,20 @@
     -65.4
    ],
    "label": "Forjas de Bronze (Lv 57-59)"
+  },
+  {
+   "id": "to_throne_heart",
+   "pos": [
+    71.69,
+    -53.27
+   ],
+   "radius": 2.0,
+   "target_map": "throne_heart",
+   "target_pos": [
+    0.0,
+    44.0
+   ],
+   "label": "O Trono Rubro (raide, Lv 60)"
   }
  ],
  "spawners": [
@@ -16607,26 +16621,14 @@
   }
  ],
  "water": [],
- "future_portals": [
-  {
-   "id": "to_throne_heart",
-   "pos": [
-    71.69,
-    -53.27
-   ],
-   "arrive": [
-    66.0,
-    -47.0
-   ],
-   "target_map": "throne_heart",
-   "label": "O Trono Rubro (raide, Lv 60)",
-   "level": 60,
-   "if": "hx5_champion"
-  }
- ],
+ "future_portals": [],
  "portal_gate_hint": {
   "to_field_forge": {
    "note": "a volta é livre; a ida (field_forge/to_throne_citadel) pede nível 59 + hx5_foundry"
+  },
+  "to_throne_heart": {
+   "level": 60,
+   "if": "hx5_champion"
   }
  },
  "arrive_from_field_forge": [
