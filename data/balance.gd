@@ -513,6 +513,11 @@ const MOB_AURAS := {
 	# Pedestais-sinapse da raide (Coração do Coro F2, §4.1): Elo = o enxame da sala bate mais; Casca = o chefe leva menos dano
 	"pedestal_link": {"id": "elo", "radius": 40.0, "ally": {"atk_pct": ACT4_PEDESTAL_ELO_ATK, "aspd_pct": 0.0, "speed_pct": 0.0}},
 	"pedestal_shell": {"id": "coro_casca", "radius": 40.0, "ally": {"atk_pct": 0.0, "aspd_pct": 0.0, "speed_pct": 0.0, "dr_pct": ACT4_PEDESTAL_CASCA_DR}},
+	# Ato V (ato5 §3): Porta-Estandarte = tribute_fervor local de 10 m (mesmo id e números de TRIBUTE_FERVOR: não soma com o do medidor);
+	# Estandarte Ungido morto = os Votivos a <= 10 m ficam enfurecidos 4 s (+25% ATK, -20% de redução = levam mais dano)
+	"votive_banner": {"id": "tribute_fervor", "radius": 10.0, "ally": {"atk_pct": 15.0, "aspd_pct": 10.0, "speed_pct": 0.0}},
+	"votive_banner_g2": {"id": "tribute_fervor", "radius": 10.0, "ally": {"atk_pct": 15.0, "aspd_pct": 10.0, "speed_pct": 0.0},
+		"demoralize": {"id": "votive_frenzy", "atk_pct": 25.0, "speed_pct": 0.0, "dr_pct": -20.0, "duration": 4.0, "radius": 10.0}},
 }
 ## Sinapse (§7.2): troca de alvo do elo só se o alvo atual está mais que isto mais longe que o da sinapse; fuga do ferino.
 const SYNAPSE_RETARGET_M := 6.0
@@ -551,6 +556,24 @@ const ACT4_ID_BADGE_CHANCE := 0.2       # Placa de Identificação por Tomado ab
 const NODE_CHITIN_CHANCE := 0.25        # Nó da Colmeia: chance de 1 Quitina Viva (0,1–0,5)
 const CREEP_SWARM_BUFF := "biomassa"
 const CREEP_DEBUFF := "devorar"
+
+## Ato V — os Votivos (ato5-tributo-55-60 §3, §6.2; WP3). mod_unidade "votivo" (o oposto do enxame) × mod_grau (Votivo/Ungido)
+## por cima do mod do monstro (MonstersCatalog._act5_mods). Todo elite votive (Porta-Estandarte, Carrasco, ecos) tem vida >=
+## VOTIVE_ELITE_HP_FLOOR × um comum do mesmo nível × unidade × grau (piso de campeão; o eco forte do limiar 75 × VOTIVE_ECHO_STRONG_HP depois).
+const VOTIVE_UNIT_MOD := {"hp": 1.3, "atk": 1.1}
+const VOTIVE_GRADE_MODS := {1: {"hp": 1.0, "atk": 1.0}, 2: {"hp": 1.15, "atk": 1.1}}     # Ungido: 1,0–1,5 (check)
+const VOTIVE_SPAWN_MULT := 0.8          # spawners votivos nascem com × isto (WP5; 0,6–1,0)
+const VOTIVE_ELITE_HP_FLOOR := 2.0      # piso de vida do elite votivo em comuns do mesmo nível (1,5–3,0)
+## Elite leve (Porta-Estandartes, "vida ×0,8" do GDD §3): piso menor (decisão do usuário 2026-12-03; solo perdia 1-2 de 8 duelos com 54% de vida).
+const VOTIVE_LIGHT_ELITE_HP_FLOOR := 1.6
+const VOTIVE_LIGHT_ELITES := ["votive_bearer"]   # famílias de elite leve
+const VOTIVE_ECHO_STRONG_HP := 1.5      # eco forte (limiar 75): × a vida do eco depois do piso (1,2–2,0)
+const VOTIVE_FRONT_GUARD := 0.5         # Ungido de Lâmina: corte do golpe físico de frente (no lugar do aparar; 0,3–0,6)
+## `mob_pick` (vítima própria da skill) vale para chefes e para estas facções (Ato V: o Cão caça o mais fraco / quem foge).
+const MOB_PICK_FACTIONS := ["votive"]
+## Execução de monstro (efeito "execute" com quem lança sendo monstro; Carrasco): × do golpe com o alvo abaixo da fração da vida.
+const MOB_EXECUTE_BELOW := 0.3          # fração da vida do alvo (0,2–0,35)
+const MOB_EXECUTE_MULT := 1.5           # × do golpe abaixo do limiar (1,25–2,0); acima = 1,0
 
 ## Tributo de Sangue (TributeSystem; ato5-tributo-55-60 §7.1, §7.7). F-T1: Δ = W(vítima) × k_matador × k_região × k_mãe × k_estágio.
 ## Ritmo medido no tribute_probe (WP-T, AC5-08): ver o relatório do WP-T em production/session-state/agent-act5-wpt.md.
@@ -2774,7 +2797,11 @@ const CARD_GROUP_BONUS := {
 	"sporecasters": [{"mp_pct": 7.0}, {"dot_pct": 16.0, "matk_pct": 3.0}],
 	"carapaces": [{"def_pct": 5.0}, {"low_dr": 10.0, "thorns": 8.0}],
 	"root_maws": [{"hp_pct": 5.0}, {"kill_heal": 3.0, "lifesteal": 0.75}],
-	"taken_fields": [{"xp_pct": 7.0}, {"atk_pct": 3.0, "matk_pct": 3.0}]}
+	"taken_fields": [{"xp_pct": 7.0}, {"atk_pct": 3.0, "matk_pct": 3.0}],
+	# Ato V (ato5 §6.6, WP3): Votivos; bônus de 2 ≈ uma comum de T8, de 3 ≈ duas
+	"votive_line": [{"def_pct": 6.0}, {"low_dr": 10.0, "family_def": {"votive": 8.0}}],
+	"rubro_pack": [{"speed_pct": 5.0}, {"aspd_pct": 7.0, "crit": 2.0}],
+	"bronze_forges": [{"hp_pct": 6.0}, {"cc_resist_pct": 10.0, "heal_taken_pct": 7.0}]}
 
 # --- Bots com Memória: elenco, rival, guilda, socorro (design/gdd/bots-com-memoria.md; RosterSystem/GuildSystem) ---
 const ROSTER_SIZE := 10                  # bots do elenco por save (§9.1)

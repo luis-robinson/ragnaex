@@ -150,6 +150,7 @@ func think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 		# Chefe: skill com mob_pick mira outra vítima (longe, curandeiro...) sem tirar o aggro do tanque.
 		if skill_timer <= 0.0 and e.can_act():
 			var boss := mdef.is_boss and not is_summon
+			var picks := boss or (not is_summon and mdef.faction != "" and mdef.faction in Balance.MOB_PICK_FACTIONS)     # Ato V: Votivos também
 			for i in range(e.skills.size() - 1, -1, -1):
 				var s: SkillDef = e.skills[i]
 				if float(e.cooldowns.get(s.id, 0.0)) > 0.0:
@@ -157,7 +158,7 @@ func think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 				if boss and s.effects.has("barrage") and BossSignatures.ground_busy(m, e):
 					continue                   # uma mecânica de chão por vez: a chuva espera as ilhas caírem
 				var v := target
-				if boss and s.mob_pick != "":
+				if picks and s.mob_pick != "":
 					var pv: SimEntity = MobSystem.pick_victim(sim, e, s.mob_pick)
 					if pv:
 						v = pv

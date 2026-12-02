@@ -130,6 +130,16 @@ const COMMONS := [
 	["taken_farmer_b1", "accessory", "gold_pct", "", "taken_fields"],
 	["taken_ox_b2", "offhand", "family_def", "swarm", "taken_fields"],
 	["hive_node", "weapon", "family_dmg", "swarm", "taken_fields"],
+	# Ato V (ato5 §6.6, WP3): uma carta por grau (toda carta do Ato V é da faixa de cima, o lixo começa no 56); 3 grupos de 3
+	["votive_blade_g1", "weapon", "family_dmg", "votive", "votive_line"],
+	["votive_blade_g2", "chest", "def_pct", "", "votive_line"],
+	["tribute_altar", "accessory", "lifesteal", "", "votive_line"],
+	["ember_hound_g1", "boots", "speed_pct", "", "rubro_pack"],
+	["ember_hound_g2", "weapon", "crit", "", "rubro_pack"],
+	["rubro_brute_g1", "chest", "hp_pct", "", "rubro_pack"],
+	["rubro_brute_g2", "head", "cc_resist_pct", "", "bronze_forges"],
+	["votive_molten_g1", "offhand", "ranged_def", "", "bronze_forges"],
+	["votive_molten_g2", "accessory", "heal_taken_pct", "", "bronze_forges"],
 ]
 
 ## Núcleos: [monstro, encaixe, efeito]. Chefe ou monstro comum (o MonsterDef diz).
@@ -167,12 +177,22 @@ const CORES := [
 	["boss_thresher", "weapon", "crit_dmg_pct"], ["boss_brood_queen", "weapon", "dot_pct"], ["boss_cocoon_grandmother", "accessory", "summon_time_pct"],
 	["boss_grand_valve", "accessory", "heal_pct"], ["boss_nest_mother", "chest", "hp_pct"], ["boss_choir", "head", "cdr"],
 	["boss_choir_heart", "chest", "dr_pct"],
+	# Ato V (WP3): elites votivas (× CARD_ELITE_ROLE_MULT); chefes no WP8
+	["votive_bearer_g1", "head", "buff_pct"], ["votive_bearer_g2", "weapon", "leader_dmg"],
+	["votive_headsman_g1", "weapon", "crit_dmg_pct"], ["votive_headsman_g2", "chest", "low_dr"],
 ]
 
 ## Eco de chefe dá a carta do chefe original (com Balance.CARD_CHANCE_ECHO).
 ## Acampamento Bandido (cadeia da Campina, momentos-do-mundo §3.2) também: bandido do acampamento dá a carta do bandido original.
 const ECHOES := {"echo_ghoul_giant": "ghoul_giant", "echo_death_knight": "death_knight", "echo_frost_mage": "frost_mage",
-	"camp_bandit": "bandit_footpad", "camp_bandit_boss": "bandit"}
+	"camp_bandit": "bandit_footpad", "camp_bandit_boss": "bandit",
+	# Ecos Votivos (Ato V §3.2): a carta do chefe original, limiar 25 e eco forte do 75
+	"votive_echo_death_knight": "death_knight", "votive_echo_death_knight_elite": "death_knight",
+	"votive_echo_elf_king": "elf_king", "votive_echo_elf_king_elite": "elf_king",
+	"votive_echo_ghar": "boss_ghar", "votive_echo_ghar_elite": "boss_ghar",
+	"votive_echo_kragmar": "boss_kragmar", "votive_echo_kragmar_elite": "boss_kragmar",
+	"votive_echo_prima_donna": "boss_prima_donna", "votive_echo_prima_donna_elite": "boss_prima_donna",
+	"votive_echo_thresher": "boss_thresher", "votive_echo_thresher_elite": "boss_thresher"}
 
 ## Família de cada monstro do Ato I (alvo de family_dmg / family_def). Chefes também.
 const FAMILY := {
@@ -208,6 +228,10 @@ const FAMILY := {
 		"sporecaster_b3", "carapace_b1", "carapace_b2", "carapace_b3", "root_maw_b1", "root_maw_b2", "root_maw_b3",
 		"taken_farmer_b1", "taken_ox_b2", "hive_node", "synapse_b2", "synapse_link", "grand_synapse_b3", "boss_thresher",
 		"boss_brood_queen", "boss_cocoon_grandmother", "boss_grand_valve", "boss_nest_mother", "boss_choir", "boss_choir_heart"],
+	# Ato V: os Votivos (Lâminas, Porta-Estandartes, Cães e Brutos Rubros, Fundidos, Carrascos, o Altar)
+	"votive": ["votive_blade_g1", "votive_blade_g2", "votive_bearer_g1", "votive_bearer_g2", "ember_hound_g1", "ember_hound_g2",
+		"rubro_brute_g1", "rubro_brute_g2", "votive_molten_g1", "votive_molten_g2", "votive_headsman_g1", "votive_headsman_g2",
+		"tribute_altar"],
 }
 
 ## Falas do bot que achou uma carta (%s = nome da carta).
@@ -216,7 +240,7 @@ const BOT_LINES := ["Opa! %s!", "Caiu uma %s aqui!", "Olha só, %s. Alguém quer
 
 ## Nome das famílias e dos grupos (texto do jogo).
 const FAMILY_NAMES := {"beast": "feras", "insect": "insetos", "undead": "mortos-vivos", "humanoid": "humanos",
-	"elf": "elfos", "construct": "constructos", "plant": "plantas", "horde": "a Horda", "festim": "o Festim", "swarm": "o Enxame"}
+	"elf": "elfos", "construct": "constructos", "plant": "plantas", "horde": "a Horda", "festim": "o Festim", "swarm": "o Enxame", "votive": "os Votivos"}
 const GROUP_NAMES := {
 	"aldara_fields": "Campos de Aldara", "crab_beach": "Praia dos Caranguejos", "hollow_swarm": "Enxame do Vale",
 	"bears": "Ursos da Mata", "wolf_pack": "Matilha", "catacomb_dead": "Mortos da Catacumba", "wraiths": "Espectros",
@@ -229,7 +253,8 @@ const GROUP_NAMES := {
 	"horde_archers": "Arqueiros da Horda", "kharzun_slopes": "Encostas de Kharzun",
 	"revelers": "Foliões", "parade": "Desfile", "senses": "Os Sentidos", "veiled": "Veladas",
 	"gnawers": "Roedores", "leapers": "Saltadores", "sporecasters": "Esporeiros", "carapaces": "Couraças",
-	"root_maws": "Bocas-de-Raiz", "taken_fields": "Lavoura Tomada"}
+	"root_maws": "Bocas-de-Raiz", "taken_fields": "Lavoura Tomada",
+	"votive_line": "Linha Votiva", "rubro_pack": "Matilha Rubra", "bronze_forges": "Forjas de Bronze"}
 const SLOT_NAMES := {"weapon": "Arma", "offhand": "Mão secundária", "head": "Cabeça", "chest": "Peito", "boots": "Botas",
 	"accessory": "Acessório"}
 
@@ -291,6 +316,8 @@ static func _prep(fam: String, fem: String, masc: String, plain: String) -> Stri
 		return "%s %s" % [fem, fam.substr(2)]
 	if fam.begins_with("o "):
 		return "%s %s" % [masc, fam.substr(2)]
+	if fam.begins_with("os "):                       # "os Votivos" -> "nos Votivos" / "dos Votivos"
+		return "%ss %s" % [masc, fam.substr(3)]
 	return "%s %s" % [plain, fam]
 
 ## Texto de um bônus de combo (dicionário de Balance.CARD_GROUP_BONUS).

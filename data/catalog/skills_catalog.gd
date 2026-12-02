@@ -598,6 +598,34 @@ static func build(classes: Dictionary) -> Array:
 		 "effects": {"barrage": {"count": 2, "radius": 2.4, "delay": 1.2, "spread": 3.0}}},
 		{"id": "mob_choir_pulse", "name": "Pulso do Coro", "clip": "shout", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 22.0, "radius": 10.5, "startup": 3.0, "active": 0.1, "recovery": 0.4, "icon_color": Color(1.0, 0.6, 0.25), "vfx": "lunar",
 		 "effects": {"rally": {"id": "unison", "radius": 16.0, "duration": 10.0, "atk_pct": 30.0}}},
+		# ---- Ato V, os Votivos (56-60; ato5-tributo-55-60 §3, WP3). `repeat` (R-D) é de chefe: Bruto Ungido = investida de recarga
+		# curta. `riposte` é só de jogador: o Ungido de Lâmina apara pela frente (MonsterDef.front_guard). mob_pick vale nos Votivos
+		# (Balance.MOB_PICK_FACTIONS); execute de monstro = Balance.MOB_EXECUTE_* (ShadowSystem.execution_mult) ----
+		{"id": "mob_votive_strikes", "name": "Dois Golpes Votivos", "target": T_CONE, "kind": K_PHYS, "power": 1.5, "cooldown": 6.0, "radius": 2.6, "cone_angle_deg": 100, "startup": 0.4, "active": 0.3, "recovery": 0.45, "hit_stop_frames": 3, "icon_color": Color(0.62, 0.46, 0.28), "vfx": "blood",
+		 "effects": {"strikes": {"weights": [0.5, 0.5], "at": [0.0, 0.25], "crit_last": false}}},
+		{"id": "mob_anointed_strikes", "name": "Três Golpes Ungidos", "target": T_CONE, "kind": K_PHYS, "power": 1.7, "cooldown": 6.0, "radius": 2.6, "cone_angle_deg": 100, "startup": 0.4, "active": 0.4, "recovery": 0.45, "hit_stop_frames": 3, "icon_color": Color(0.72, 0.5, 0.26), "vfx": "blood",
+		 "effects": {"strikes": {"weights": [0.3, 0.3, 0.4], "at": [0.0, 0.18, 0.36], "crit_last": false}}},
+		{"id": "mob_votive_javelin", "name": "Dardo Votivo", "clip": "atk_throw", "target": T_TARGET, "kind": K_PHYS, "power": 1.2, "cooldown": 7.0, "range": 10.0, "radius": 0.0, "max_targets": 1, "projectile_speed": 16.0, "startup": 0.45, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 2, "icon_color": Color(0.6, 0.48, 0.3), "vfx": "blood",
+		 "effects": {"slow": {"pct": 25, "duration": 2.0}}},
+		{"id": "mob_ember_bite", "name": "Bote de Brasa", "target": T_DIR, "kind": K_PHYS, "power": 1.3, "cooldown": 8.0, "range": 7.0, "radius": 1.4, "startup": 0.4, "active": 0.15, "recovery": 0.45, "hit_stop_frames": 3, "icon_color": Color(0.72, 0.36, 0.2), "mob_pick": "soft", "vfx": "fire",
+		 "effects": {"dash": 5.0, "dot": {"dps": 18, "duration": 3}}},
+		{"id": "mob_anointed_pounce", "name": "Salto Ungido", "target": T_DIR, "kind": K_PHYS, "power": 1.5, "cooldown": 8.0, "range": 9.0, "radius": 1.5, "startup": 0.55, "active": 0.15, "recovery": 0.45, "hit_stop_frames": 3, "icon_color": Color(0.8, 0.4, 0.2), "mob_pick": "far", "vfx": "fire",
+		 "effects": {"dash": 7.0, "slow": {"pct": 30, "duration": 2.0}}},
+		{"id": "mob_rubro_charge", "name": "Investida Rubra", "target": T_DIR, "kind": K_PHYS, "power": 1.4, "cooldown": 9.0, "range": 6.0, "radius": 1.3, "max_targets": 1, "startup": 0.55, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.45, 0.4, 0.38), "vfx": "blood",
+		 "effects": {"dash": 6.0, "stun": {"duration": 1.0}}},
+		{"id": "mob_rubro_double_charge", "name": "Investida Rubra Dobrada", "target": T_DIR, "kind": K_PHYS, "power": 1.4, "cooldown": 4.5, "range": 6.0, "radius": 1.3, "max_targets": 1, "startup": 0.55, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.55, 0.38, 0.32), "vfx": "blood",
+		 "effects": {"dash": 6.0, "stun": {"duration": 1.0}}},
+		{"id": "mob_slag_spit", "name": "Escória", "clip": "cast_ground", "target": T_GROUND, "kind": K_MAG, "power": 0.8, "cooldown": 9.0, "range": 10.0, "radius": 2.4, "startup": 0.55, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.72, 0.5, 0.3), "vfx": "fire",
+		 "effects": {"barrage": {"count": 1, "radius": 2.4, "delay": 1.2, "spread": 1.0, "linger": 3.0, "tick_power": 0.15}}},
+		{"id": "mob_slag_burn", "name": "Escória Ardente", "clip": "cast_ground", "target": T_GROUND, "kind": K_MAG, "power": 0.8, "cooldown": 9.0, "range": 10.0, "radius": 2.4, "startup": 0.55, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.8, 0.45, 0.22), "vfx": "fire",
+		 "effects": {"barrage": {"count": 1, "radius": 2.4, "delay": 1.2, "spread": 1.0, "linger": 3.0, "tick_power": 0.15}, "dot": {"dps": 20, "duration": 4}}},
+		{"id": "mob_headsman_chop", "name": "Golpe do Carrasco", "clip": "atk_sweep", "target": T_CONE, "kind": K_PHYS, "power": 1.8, "cooldown": 6.0, "radius": 2.8, "cone_angle_deg": 80, "startup": 0.55, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 5, "icon_color": Color(0.4, 0.32, 0.26), "vfx": "blood",
+		 "effects": {"execute": {}}},
+		{"id": "mob_headsman_hook", "name": "Gancho do Carrasco", "target": T_TARGET, "kind": K_PHYS, "power": 0.8, "cooldown": 12.0, "range": 9.0, "radius": 0.0, "max_targets": 1, "startup": 0.55, "active": 0.1, "recovery": 0.45, "hit_stop_frames": 3, "icon_color": Color(0.5, 0.36, 0.26), "mob_pick": "soft", "vfx": "blood",
+		 "effects": {"pull": {"gap": 0.8}}},
+		# Altar do Tributo (§3.1, §7.2): com alguém a <= 10 m chama 1 Cão de Brasa (0 XP) a cada ~15 s, teto 3 (raio >= 10,5: _skill_reach)
+		{"id": "mob_altar_call", "name": "Chamado do Altar", "clip": "summon", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 15.0, "radius": 10.5, "startup": 0.8, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.72, 0.4, 0.22), "vfx": "summon",
+		 "effects": {"boss_summon": {"id": "ember_hound_spawn", "count": 1, "max": 3}}},
 		# ---- Ato IV, chefes do Enxame (WP8; GDD ato4-enxame-50-55 §4.1; números das assinaturas em Balance.ACT4_*) ----
 		# A Debulhadora (field_living): mandíbula em pente, investida avisada (F3: duas seguidas, R-D), Raiz Que Sobe (assinatura)
 		{"id": "mob_thresher_comb", "name": "Mandíbula em Pente", "clip": "atk_sweep", "target": T_CONE, "kind": K_PHYS, "power": 1.8, "cooldown": 7.0, "radius": 3.4, "cone_angle_deg": 120, "startup": 0.55, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.74, 0.68, 0.42), "vfx": "blood"},

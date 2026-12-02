@@ -122,6 +122,10 @@ const MOB_VOICE := {
 	"boss_brood_queen": ["chitin_click", "swarm_hiss", "wet_squash"], "boss_grand_valve": ["digest", "swarm_hiss", "die_boss"],
 	"boss_nest_mother": ["node_heartbeat", "swarm_hiss", "die_boss"], "boss_choir": ["synapse_hum", "swarm_hiss", "die_boss"],
 	"boss_choir_heart": ["node_heartbeat", "swarm_hiss", "die_boss"], "choir_lobe": ["", "", "synapse_silence"], "hive_egg": ["", "", "egg_hatch"],
+	# Ato V, os Votivos (WP3; banco próprio no WP12, GDD ato5 §10.2): bancos que já existem. "votive_" cobre Lâminas, Estandartes,
+	# Fundidos, Carrascos e os Ecos; Rubros = ferro e brasa (troll/lobo); o altar só range e desaba
+	"votive_": ["orc", "swing", "die_monster"], "ember_hound": ["wolf_snarl", "dire_howl", "die_monster"],
+	"rubro_brute": ["troll_grunt", "troll_grunt", "troll_die"], "tribute_altar": ["", "drum_beat", "golem_crumble"],
 }
 ## Skill com som próprio na fase ativa (no lugar do vento da arma) e no impacto (no lugar do som do tema).
 const CAST_SOUND := {"mob_drum_beat": "war_drum", "mob_war_drum": "war_drum", "mob_net_throw": "net",
@@ -197,7 +201,8 @@ const SIG_EFFECT := {
 const AURA_SOUND := {"agitator": "drum_beat", "agitator_boss": "drum_beat", "clan_wolf": "drum_beat", "festim": "festim_bell", "sede": "thirst_sigh", "sense_sight": "drum_beat",
 	# Ato IV (WP12): o elo da sinapse zumbe baixo enquanto liga o bando (o Coro e os pedestais do elo/casca também)
 	"synapse": "synapse_hum", "synapse_link": "synapse_hum", "synapse_great": "synapse_hum", "choir": "synapse_hum",
-	"pedestal_link": "synapse_hum", "pedestal_shell": "synapse_hum"}
+	"pedestal_link": "synapse_hum", "pedestal_shell": "synapse_hum",
+	"votive_banner": "drum_beat", "votive_banner_g2": "drum_beat"}     # Ato V: o tambor do Porta-Estandarte
 const AURA_BEAT := 0.6           # s entre batidas do laço da aura
 ## Monstro sem aura que soa em laço enquanto vive (id -> som): o Incensário chiando o Fumo Doce.
 ## Ato IV: os nós da colmeia batem como coração (NODE_BEAT, o mesmo relógio para todos: o chão "bate" junto).

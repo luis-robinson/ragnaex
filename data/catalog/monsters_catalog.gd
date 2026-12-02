@@ -484,6 +484,7 @@ static func build() -> Array:
 	L.append_array(_act3_wp6_bosses())
 	L.append_array(_act4())
 	L.append_array(_act4_bosses())
+	L.append_array(_act5())
 	L.append_array(_marsh())
 	L.append_array(_viveiro())
 	L.append_array(_archive())
@@ -1261,6 +1262,173 @@ static func _act4() -> Array:
 		out.append(_act4_mods(full))
 	return out
 
+## Ato V — os Votivos (56-60; design/gdd/ato5-tributo-55-60.md §3, WP3). Seis famílias × 2 graus (id <família>_g1 Votivo /
+## _g2 Ungido, MonsterDef.family: missão KILL "family:<f>" e carta contam os dois), o Altar do Tributo (tribute_altar, §3.1/§7.2)
+## e os Ecos Votivos (§3.2: modelo do chefe original tingido, elite, 1-2 skills dele, sem fases/assinatura; o eco forte do limiar 75
+## = id + "_elite"). Números pela F2: mod do monstro × VOTIVE_UNIT_MOD × VOTIVE_GRADE_MODS (_act5_mods); todo elite tem o piso de
+## campeão (VOTIVE_ELITE_HP_FLOOR) dentro do unit_mods. Spawners ficam com os mapas (WP5, × VOTIVE_SPAWN_MULT).
+## Trocas (sem ferramenta de monstro): aparar do Ungido de Lâmina = front_guard; R-D do Bruto Ungido = investida de recarga curta;
+## a Muralha do Eco de Ghar = front_guard.
+## id -> [grau, família]
+const ACT5_GRADE := {
+	"votive_blade_g1": [1, "votive_blade"], "votive_blade_g2": [2, "votive_blade"],
+	"votive_bearer_g1": [1, "votive_bearer"], "votive_bearer_g2": [2, "votive_bearer"],
+	"ember_hound_g1": [1, "ember_hound"], "ember_hound_g2": [2, "ember_hound"],
+	"rubro_brute_g1": [1, "rubro_brute"], "rubro_brute_g2": [2, "rubro_brute"],
+	"votive_molten_g1": [1, "votive_molten"], "votive_molten_g2": [2, "votive_molten"],
+	"votive_headsman_g1": [1, "votive_headsman"], "votive_headsman_g2": [2, "votive_headsman"],
+	"tribute_altar": [1, "tribute_altar"],
+	"ember_hound_spawn": [1, "ember_hound_spawn"],     # lacaio 0 XP do altar: família própria (não conta "mate N Cães")
+}
+## Substituto de hoje por família (até o WP7 entregar mob_<família>[_g2].glb)
+const ACT5_STANDIN := {"votive_blade": "mob_clan_guard", "votive_bearer": "mob_fallen_bearer", "ember_hound": "mob_silk_hound",
+	"rubro_brute": "mob_troll_brute", "votive_molten": "mob_forge_golem", "votive_headsman": "mob_bandit_thug",
+	"tribute_altar": "mob_living_censer", "ember_hound_spawn": "mob_silk_hound"}
+## Ecos (§3.2): chefe original -> [id, nome (limiar 25), nome do eco forte (75), modelo, escala, raio, alcance, skills, magia]
+const ACT5_ECHOES := {
+	"death_knight": ["votive_echo_death_knight", "Vorhag, o Votivo", "Vorhag, Campeão Votivo", "mob_death_knight", 1.3, 0.7, 2.6, ["mob_bone_cleave", "mob_charge"], false],
+	"elf_king": ["votive_echo_elf_king", "Aelthar, o Votivo", "Aelthar, Campeão Votivo", "mob_elf_king", 1.35, 0.7, 2.4, ["mob_crown_blade", "mob_volley"], false],
+	"boss_ghar": ["votive_echo_ghar", "Ghar, o Votivo", "Ghar, Campeão Votivo", "mob_ghar", 1.55, 0.9, 2.9, ["mob_ghar_cleave"], false],
+	"boss_kragmar": ["votive_echo_kragmar", "Kragmar, o Votivo", "Kragmar, Campeão Votivo", "mob_kragmar", 1.55, 0.95, 3.0, ["mob_kragmar_hammer"], false],
+	"boss_prima_donna": ["votive_echo_prima_donna", "A Prima-Donna Votiva", "A Prima-Donna, Campeã Votiva", "mob_prima_donna", 1.2, 0.8, 2.6, ["mob_prima_fan", "mob_prima_notes"], true],
+	"boss_thresher": ["votive_echo_thresher", "A Debulhadora Votiva", "A Debulhadora, Campeã Votiva", "mob_thresher", 0.85, 1.1, 3.0, ["mob_thresher_comb", "mob_thresher_charge"], false],
+}
+const ACT5_ECHO_LEVEL := 57
+const ACT5_ECHO_STRONG_LEVEL := 58
+
+## Família -> nome do GLB do WP7a (tools/blender/votive_mobs.py)
+const ACT5_MODEL_BASE := {"votive_blade": "votive_blade", "votive_bearer": "votive_banner", "ember_hound": "ember_hound",
+	"rubro_brute": "red_brute", "votive_molten": "molten", "votive_headsman": "executioner", "tribute_altar": "tribute_altar",
+	"ember_hound_spawn": "ember_hound"}
+static func act5_final(id: String) -> String:
+	var g: Array = ACT5_GRADE[id]
+	var base: String = ACT5_MODEL_BASE.get(g[1], g[1])
+	return "mob_%s" % base if int(g[0]) == 1 else "mob_%s_g2" % base
+
+## Final se o GLB existir (do grau ou da família), senão o substituto: nada a trocar quando o WP7 entregar.
+static func votive_model(id: String) -> String:
+	for want in [act5_final(id), "mob_%s" % ACT5_MODEL_BASE.get(ACT5_GRADE[id][1], ACT5_GRADE[id][1])]:
+		if ResourceLoader.exists("res://assets/models/%s.glb" % want):
+			return want
+	return ACT5_STANDIN[ACT5_GRADE[id][1]]
+
+## Vida F2 do piso de campeão (Balance.VOTIVE_ELITE_HP_FLOOR × comum do nível × unidade × grau) em mod de vida do elite.
+static func votive_floor_mod(level: int, grade_hp: float, family: String = "") -> float:
+	var common := Balance.horde_stat("comum", "hp", level)
+	return votive_floor(family) * common * float(Balance.VOTIVE_UNIT_MOD["hp"]) * grade_hp / Balance.horde_stat("elite", "hp", level)
+
+## Piso de campeão da família (elite leve = Balance.VOTIVE_LIGHT_ELITE_HP_FLOOR).
+static func votive_floor(family: String) -> float:
+	return Balance.VOTIVE_LIGHT_ELITE_HP_FLOOR if family in Balance.VOTIVE_LIGHT_ELITES else Balance.VOTIVE_ELITE_HP_FLOOR
+
+## mod_unidade final do Ato V: o do monstro × votivo × grau (piso ACT3_MOD_FLOOR; 0 = sem ataque); elite com o piso de campeão.
+static func _act5_mods(d: Dictionary, grade: int, strong: bool = false) -> Dictionary:
+	var gm: Dictionary = Balance.VOTIVE_GRADE_MODS[grade]
+	var mods: Dictionary = (d.get("unit_mods", {}) as Dictionary).duplicate()
+	for k in ["hp", "atk"]:
+		var v := float(mods.get(k, 1.0)) * float(gm[k]) * float(Balance.VOTIVE_UNIT_MOD[k])
+		mods[k] = 0.0 if v == 0.0 else maxf(Balance.ACT3_MOD_FLOOR, snappedf(v, 0.001))
+	if d["stat_role"] == "elite":
+		mods["hp"] = maxf(float(mods["hp"]), snappedf(votive_floor_mod(int(d["level"]), float(gm["hp"]), str(d.get("family", ""))) + 0.001, 0.001))
+		if strong:
+			mods["hp"] = snappedf(float(mods["hp"]) * Balance.VOTIVE_ECHO_STRONG_HP, 0.001)
+	d["unit_mods"] = mods
+	d["faction"] = Balance.TRIBUTE_FACTION
+	return d
+
+static func _act5() -> Array:
+	var base := {"aggro_range": 10.0, "leash_range": 24.0, "attack_startup": 0.35}
+	var L := [
+		# ---- Lâminas (infantaria): dois golpes; Ungido = três golpes + apara de frente ----
+		{"id": "votive_blade_g1", "name": "Votivo", "level": 56, "stat_role": "comum", "move_speed": 4.8, "attack_range": 2.0, "attack_cooldown": 1.3, "xp": 2000,
+		 "radius": 0.55, "scale": 1.15, "color": Color(0.58, 0.44, 0.3), "shape": "capsule", "loot_table": "lt_votive_blade", "gold_min": 80, "gold_max": 160,
+		 "skill_ids": ["mob_votive_strikes"] as Array[String]},
+		{"id": "votive_blade_g2", "name": "Ungido de Lâmina", "level": 58, "stat_role": "comum", "front_guard": Balance.VOTIVE_FRONT_GUARD, "move_speed": 4.8, "attack_range": 2.0, "attack_cooldown": 1.3, "xp": 2150,
+		 "radius": 0.6, "scale": 1.25, "color": Color(0.66, 0.46, 0.26), "shape": "capsule", "loot_table": "lt_votive_blade", "gold_min": 86, "gold_max": 172,
+		 "skill_ids": ["mob_anointed_strikes"] as Array[String]},
+		# ---- Porta-Estandartes (elite leve, atrás do bando): fervor local de 10 m e recua; Ungido morto enfurece o bando ----
+		{"id": "votive_bearer_g1", "name": "Porta-Estandarte", "level": 56, "stat_role": "elite", "aura": "votive_banner", "ranged": true, "kite": true,
+		 "move_speed": 4.6, "attack_range": 9.0, "attack_cooldown": 1.6, "attack_startup": 0.4, "xp": 5000, "aggro_range": 12.0, "leash_range": 26.0,
+		 "radius": 0.65, "scale": 1.1, "color": Color(0.6, 0.44, 0.3), "shape": "capsule", "loot_table": "lt_votive_elite", "gold_min": 180, "gold_max": 360,
+		 "skill_ids": ["mob_votive_javelin"] as Array[String]},
+		{"id": "votive_bearer_g2", "name": "Estandarte Ungido", "level": 58, "stat_role": "elite", "aura": "votive_banner_g2", "ranged": true, "kite": true,
+		 "move_speed": 4.6, "attack_range": 9.0, "attack_cooldown": 1.6, "attack_startup": 0.4, "xp": 5400, "aggro_range": 12.0, "leash_range": 26.0,
+		 "radius": 0.7, "scale": 1.2, "color": Color(0.7, 0.46, 0.24), "shape": "capsule", "loot_table": "lt_votive_elite", "gold_min": 190, "gold_max": 380,
+		 "skill_ids": ["mob_votive_javelin"] as Array[String]},
+		# ---- Cães Rubros (demônio, matilha de 3): bote no mais fraco; Ungido salta 7 m em quem foge ----
+		{"id": "ember_hound_g1", "name": "Cão de Brasa", "level": 56, "stat_role": "comum", "unit_mods": {"hp": 0.8}, "move_speed": 6.2, "attack_range": 1.8, "attack_cooldown": 1.1, "xp": 1900,
+		 "radius": 0.5, "scale": 1.05, "color": Color(0.32, 0.28, 0.27), "shape": "box", "loot_table": "lt_ember_hound", "gold_min": 76, "gold_max": 152,
+		 "skill_ids": ["mob_ember_bite"] as Array[String]},
+		{"id": "ember_hound_g2", "name": "Cão Ungido", "level": 58, "stat_role": "comum", "unit_mods": {"hp": 0.8}, "move_speed": 6.2, "attack_range": 1.8, "attack_cooldown": 1.1, "xp": 2050,
+		 "radius": 0.55, "scale": 1.15, "color": Color(0.4, 0.3, 0.26), "shape": "box", "loot_table": "lt_ember_hound", "gold_min": 82, "gold_max": 164,
+		 "skill_ids": ["mob_anointed_pounce", "mob_ember_bite"] as Array[String]},
+		# ---- Brutos Rubros (demônio): investida que atordoa; Ungido investe de novo logo ----
+		{"id": "rubro_brute_g1", "name": "Rubro Bruto", "level": 57, "stat_role": "bruto", "unit_mods": {"hp": 1.6}, "move_speed": 4.2, "attack_range": 2.6, "attack_cooldown": 1.6, "attack_startup": 0.45, "xp": 2800,
+		 "radius": 0.9, "scale": 1.6, "color": Color(0.3, 0.27, 0.26), "shape": "box", "loot_table": "lt_rubro_brute", "gold_min": 110, "gold_max": 220,
+		 "skill_ids": ["mob_rubro_charge"] as Array[String]},
+		{"id": "rubro_brute_g2", "name": "Bruto Ungido", "level": 59, "stat_role": "bruto", "unit_mods": {"hp": 1.6}, "move_speed": 4.3, "attack_range": 2.6, "attack_cooldown": 1.6, "attack_startup": 0.45, "xp": 3000,
+		 "radius": 0.95, "scale": 1.7, "color": Color(0.38, 0.3, 0.26), "shape": "box", "loot_table": "lt_rubro_brute", "gold_min": 118, "gold_max": 236,
+		 "skill_ids": ["mob_rubro_double_charge"] as Array[String]},
+		# ---- Fundidos (à distância, Forjas/Fundição): poça de escória que fica 3 s; Ungido = poça que queima ----
+		{"id": "votive_molten_g1", "name": "Fundido", "level": 57, "stat_role": "comum", "matk_mult": 1.0, "ranged": true, "kite": true, "move_speed": 4.2, "attack_range": 9.0, "attack_cooldown": 1.7, "attack_startup": 0.45, "xp": 2100,
+		 "radius": 0.6, "scale": 1.0, "color": Color(0.62, 0.46, 0.28), "shape": "cone", "loot_table": "lt_votive_molten", "gold_min": 84, "gold_max": 168,
+		 "skill_ids": ["mob_slag_spit"] as Array[String]},
+		{"id": "votive_molten_g2", "name": "Fundido Ungido", "level": 59, "stat_role": "comum", "matk_mult": 1.0, "ranged": true, "kite": true, "move_speed": 4.2, "attack_range": 9.0, "attack_cooldown": 1.7, "attack_startup": 0.45, "xp": 2250,
+		 "radius": 0.65, "scale": 1.1, "color": Color(0.72, 0.44, 0.22), "shape": "cone", "loot_table": "lt_votive_molten", "gold_min": 90, "gold_max": 180,
+		 "skill_ids": ["mob_slag_burn"] as Array[String]},
+		# ---- Carrascos (elite): golpe que dói mais em quem está baixo; Ungido puxa o mais fraco ----
+		{"id": "votive_headsman_g1", "name": "Carrasco", "level": 57, "stat_role": "elite", "move_speed": 4.4, "attack_range": 2.6, "attack_cooldown": 1.5, "attack_startup": 0.45, "xp": 5200,
+		 "aggro_range": 11.0, "leash_range": 26.0, "radius": 0.75, "scale": 1.45, "color": Color(0.36, 0.3, 0.26), "shape": "capsule", "loot_table": "lt_votive_elite", "gold_min": 186, "gold_max": 372,
+		 "skill_ids": ["mob_headsman_chop"] as Array[String]},
+		{"id": "votive_headsman_g2", "name": "Carrasco Ungido", "level": 59, "stat_role": "elite", "move_speed": 4.4, "attack_range": 2.6, "attack_cooldown": 1.5, "attack_startup": 0.45, "xp": 5600,
+		 "aggro_range": 11.0, "leash_range": 26.0, "radius": 0.8, "scale": 1.55, "color": Color(0.44, 0.32, 0.24), "shape": "capsule", "loot_table": "lt_votive_elite", "gold_min": 196, "gold_max": 392,
+		 "skill_ids": ["mob_headsman_hook", "mob_headsman_chop"] as Array[String]},
+		# ---- Altar do Tributo (§3.1/§7.2): parado, 0 de ataque, DEF ×0,5, XP de comum; quebrado drena o medidor ----
+		{"id": "tribute_altar", "name": "Altar do Tributo", "level": 57, "stat_role": "bruto", "unit_mods": {"hp": 2.0, "atk": 0.0, "def": 0.5}, "tribute_altar": {"mother": false},
+		 "move_speed": 0.0, "attack_range": 0.5, "attack_cooldown": 3.0, "xp": 2000, "aggro_range": 10.0, "leash_range": 12.0,
+		 "radius": 1.1, "scale": 1.4, "color": Color(0.56, 0.42, 0.26), "shape": "cone", "loot_table": "lt_tribute_altar", "gold_min": 60, "gold_max": 120,
+		 "skill_ids": ["mob_altar_call"] as Array[String]},
+		# lacaio (0 XP, sem saque) do altar: meia vida, como o Roedor do Nó
+		{"id": "ember_hound_spawn", "name": "Cão de Brasa", "level": 56, "stat_role": "comum", "unit_mods": {"hp": 0.5}, "move_speed": 6.2, "attack_range": 1.8, "attack_cooldown": 1.1, "xp": 0,
+		 "aggro_range": 14.0, "leash_range": 30.0, "radius": 0.45, "scale": 0.95, "color": Color(0.32, 0.28, 0.27), "shape": "box", "loot_table": "", "gold_min": 0, "gold_max": 0},
+	]
+	var out: Array = []
+	for d in L:
+		var full: Dictionary = base.duplicate()
+		full.merge(d, true)
+		var g: Array = ACT5_GRADE[full["id"]]
+		full["family"] = g[1]
+		full = _act5_mods(full, int(g[0]))
+		full["model"] = votive_model(full["id"])
+		out.append(full)
+	for boss in ACT5_ECHOES:
+		var e: Array = ACT5_ECHOES[boss]
+		for strong in [false, true]:
+			var d := {"id": str(e[0]) + ("_elite" if strong else ""), "name": e[2] if strong else e[1], "level": ACT5_ECHO_STRONG_LEVEL if strong else ACT5_ECHO_LEVEL,
+				"stat_role": "elite", "move_speed": 4.6, "attack_range": e[6], "attack_cooldown": 1.3, "attack_startup": 0.45, "xp": 7000 if strong else 5200,
+				"aggro_range": 12.0, "leash_range": 30.0, "radius": e[5], "scale": e[4], "color": Color(0.62, 0.42, 0.24), "shape": "capsule",
+				"loot_table": "lt_votive_echo_strong" if strong else "lt_votive_echo", "gold_min": 220, "gold_max": 440, "model": e[3],
+				"family": "votive_echo", "skill_ids": Array(e[7], TYPE_STRING, "", null)}
+			if e[8]:
+				d["matk_mult"] = 1.0
+			if boss == "boss_ghar":
+				d["front_guard"] = Balance.VOTIVE_FRONT_GUARD     # a Muralha de Escudos, sem a assinatura
+			out.append(_act5_mods(d, 1, strong))
+	return out
+
+## Saque votivo: Bronze Jurado (comum) / Brasa de Juramento (rara); elites e ecos garantem material (saque de elite, nunca de chefe).
+static func _act5_loot() -> Array:
+	return [
+		_lt("lt_votive_blade", [{"item": "votive_bronze", "chance": 0.5, "min": 1, "max": 2}, {"item": "votive_ember", "chance": 0.04}, {"item": "potion_hp_m", "chance": 0.1}]),
+		_lt("lt_ember_hound", [{"item": "votive_bronze", "chance": 0.45}, {"item": "votive_ember", "chance": 0.06}, {"item": "potion_hp_m", "chance": 0.1}]),
+		_lt("lt_rubro_brute", [{"item": "votive_bronze", "chance": 0.65, "min": 1, "max": 3}, {"item": "votive_ember", "chance": 0.08}, {"item": "potion_hp_m", "chance": 0.12}]),
+		_lt("lt_votive_molten", [{"item": "votive_bronze", "chance": 0.55, "min": 1, "max": 2}, {"item": "votive_ember", "chance": 0.06}, {"item": "potion_mp_m", "chance": 0.12}]),
+		_lt("lt_votive_elite", [{"item": "votive_ember", "chance": 0.6, "min": 1, "max": 2}, {"item": "votive_bronze", "chance": 0.5, "min": 1, "max": 3}, {"item": "elixir_might", "chance": 0.03}]),
+		_lt("lt_tribute_altar", [{"item": "votive_bronze", "chance": 0.4, "min": 1, "max": 2}, {"item": "votive_ember", "chance": 0.1}]),
+		_lt("lt_votive_echo", [{"item": "votive_ember", "chance": 1.0, "min": 1, "max": 2}, {"item": "votive_bronze", "chance": 1.0, "min": 2, "max": 3}, {"item": "elixir_might", "chance": 0.05}]),
+		_lt("lt_votive_echo_strong", [{"item": "votive_ember", "chance": 1.0, "min": 2, "max": 3}, {"item": "votive_bronze", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 0.1}]),
+	]
+
 ## Saque do enxame: Quitina Viva (comum) / Glândula de Sinapse (rara). Sem equipamento (cai pelo gear_pool do tier).
 static func _act4_loot() -> Array:
 	return [
@@ -1401,7 +1569,7 @@ static func build_loot() -> Array:
 		_lt("lt_vessaline", [{"item": "hostess_fan", "chance": 1.0}, {"item": "weeping_porcelain", "chance": 1.0, "min": 3, "max": 4}, {"item": "festim_ribbon", "chance": 1.0, "min": 5, "max": 8}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.6}]),
 		_lt("lt_sylvare_echo", [{"item": "empty_crown", "chance": 1.0}, {"item": "weeping_porcelain", "chance": 1.0, "min": 4, "max": 5}, {"item": "festim_ribbon", "chance": 1.0, "min": 6, "max": 9}, {"item": "elixir_stone", "chance": 1.0}, {"item": "legend_coin", "chance": 1.0, "min": 1, "max": 2}]),
 		_lt("lt_dragonling", [{"item": "dragon_scale", "chance": 1.0, "min": 2, "max": 4}, {"item": "golem_core", "chance": 1.0, "min": 1, "max": 2}, {"item": "amulet_golem", "chance": 0.5}, {"item": "elixir_might", "chance": 1.0, "min": 1, "max": 2}, {"item": "crown_spectral", "chance": 0.4}]),
-	] + _act4_loot() + _act4_boss_loot() + _marsh_loot() + _viveiro_loot() + _archive_loot() + _oaths_loot() + _dawn_echo_loot() + _world_boss_loot() + _chain_loot()
+	] + _act4_loot() + _act5_loot() + _act4_boss_loot() + _marsh_loot() + _viveiro_loot() + _archive_loot() + _oaths_loot() + _dawn_echo_loot() + _world_boss_loot() + _chain_loot()
 
 # ======== Brejo das Teias (field_marsh, 12-16, campo opcional ao sul da Floresta; GDD design/gdd/brejo-das-teias.md §3.3) ========
 ## Modelos novos pedidos ao Blender (BLENDER REQUEST C); até o GLB existir, o monstro usa o modelo de reserva recolorido.

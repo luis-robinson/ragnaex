@@ -409,6 +409,8 @@ static func monster_tint(mdef: MonsterDef, col: Color, mat_name: String) -> Colo
 	if mat_name.begins_with("m_hair_") or (mat_name.begins_with("m_mob_") and not mat_name.ends_with("_cloth")):
 		return col
 	var base: MonsterDef = GameData.monsters.get(mdef.model.trim_prefix("mob_"))
+	if base == null and mdef.faction == Balance.TRIBUTE_FACTION:          # Eco Votivo: o chefe original é boss_<modelo>
+		base = GameData.monsters.get("boss_" + mdef.model.trim_prefix("mob_"))
 	if base == null or base == mdef or base.color.is_equal_approx(mdef.color):
 		return col
 	var v := clampf(col.v * (mdef.color.v / maxf(0.05, base.color.v)), 0.0, 1.0)

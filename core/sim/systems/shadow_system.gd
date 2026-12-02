@@ -178,6 +178,8 @@ static func tick_clone(sim: WorldSim, c: SimEntity) -> bool:
 
 ## Execução: poder cheio abaixo do limiar; acima, EXECUTION_WEAK. Nós "execute_pct" e o peso F5 valem no golpe cheio.
 static func execution_mult(sim: WorldSim, e: SimEntity, t: SimEntity) -> float:
+	if e.kind == SimEntity.Kind.MONSTER:         # Carrasco (Ato V): o monstro não tem build; golpe × MOB_EXECUTE_MULT no alvo baixo
+		return Balance.MOB_EXECUTE_MULT if t != null and t.stats != null and t.hp < t.stats.max_hp * Balance.MOB_EXECUTE_BELOW else 1.0
 	if t == null or t.stats == null or t.hp >= t.stats.max_hp * Balance.EXECUTION_BELOW:
 		return Balance.EXECUTION_WEAK / Balance.EXECUTION_POWER
 	return (1.0 + Balance.EXECUTION_NODE_PCT * e.stats.execute_pct / 100.0) * asc_power(sim, e)

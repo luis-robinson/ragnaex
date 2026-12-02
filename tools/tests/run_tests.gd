@@ -3232,11 +3232,11 @@ func _check_cards(gd, sim, save) -> void:
 	var want: Array = []
 	for mid in gd.monsters:
 		var md: MonsterDef = gd.monsters[mid]
-		if md.xp <= 0 or md.level > 55 or md.dummy or forms.has(mid) or CardsCatalog.ECHOES.has(mid) or md.elite_of != "":
+		if md.xp <= 0 or md.level > Balance.MAX_LEVEL or md.dummy or forms.has(mid) or CardsCatalog.ECHOES.has(mid) or md.elite_of != "" or md.is_boss and md.level > 55:
 			continue
 		var ok := true
 		for m in CardSystem.maps_of(mid):
-			if gd.maps[m].level_range.y > 55:
+			if gd.maps[m].level_range.y > 55 and md.faction != Balance.TRIBUTE_FACTION:
 				ok = false
 		if ok:
 			want.append(mid)
@@ -3287,7 +3287,7 @@ func _check_cards(gd, sim, save) -> void:
 		if not groups.has(g):
 			bad_g.append(g)
 	check(bad_g.is_empty(), "cards: todo grupo tem 3 comuns em encaixes diferentes e bônus de 2/3 (%s)" % [bad_g])
-	check(n_common == 123 and n_core == 78 and groups.size() == 41, "cards: Ato I (75 comuns, 37 núcleos, 25 grupos) + Ato II (18, 19, 6) + Ato III (12, 12, 4) + Ato IV (18, 10, 6) = 123/78/41 (%d/%d/%d)" % [n_common, n_core, groups.size()])
+	check(n_common == 132 and n_core == 82 and groups.size() == 44, "cards: Ato I (75 comuns, 37 núcleos, 25 grupos) + Ato II (18, 19, 6) + Ato III (12, 12, 4) + Ato IV (18, 10, 6) + Ato V (9, 4, 3) = 132/82/44 (%d/%d/%d)" % [n_common, n_core, groups.size()])
 	# Ato II (cartas-ato2.md, critérios 1-3): 24 comuns + 13 chefes de 31-45 com carta, lacaios/estandartes/iscas/wb_* sem
 	var act2: Array = ["goblin_lancer", "goblin_impaler", "goblin_agitator", "wolf_rider", "wolf_raider", "dire_wolf_rider", "naga_tide",
 		"naga_warrior", "orc_recruit", "troll_whelp", "troll", "troll_thrower", "orc_archer", "orc_crossbow", "orc_fire_archer", "dire_wolf",
@@ -3310,7 +3310,7 @@ func _check_cards(gd, sim, save) -> void:
 		"wb_platform_warrior", "wb_iron_wolf",
 		"convert_dancer", "convert_hound", "vine_sprout", "reveler_guest", "chorister_echo", "dancer_escort", "countess_decoy", "echo_decoy",
 		"organ_pipe", "standing_mirror", "sense_sight", "sense_hearing", "sense_smell", "sense_taste", "wb_porcelain_guest",
-		"gnawer_spawn", "hive_egg", "hatched_carapace", "thresher_node", "brood_node", "chamber_node", "mother_synapse", "brood_leaper",
+		"gnawer_spawn", "ember_hound_spawn", "hive_egg", "hatched_carapace", "thresher_node", "brood_node", "chamber_node", "mother_synapse", "brood_leaper",
 		"choir_lobe", "pedestal_link", "pedestal_shell", "pedestal_hunger", "pedestal_echo"]
 	var with_card: Array = no_card.filter(func(m): return gd.card_of.has(m) or not gd.monsters.has(m))
 	check(with_card.is_empty(), "cards: lacaios, estandartes, iscas, formas, pedestais, ovos, nós e wb_* sem carta (%s)" % [with_card])
@@ -5846,6 +5846,8 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_act4_polish(gd, sim)
 	_reseed(sim, "_check_act4_mobs")
 	_check_act4_mobs(gd, sim)
+	_reseed(sim, "_check_act5_mobs")
+	_check_act5_mobs(gd, sim)
 	_reseed(sim, "_check_act4_maps")
 	_check_act4_maps(gd, sim)
 	_check_act4_quests(gd, sim)
@@ -24628,6 +24630,189 @@ func _check_act3_dungeon_bosses(gd) -> void:
 
 ## Ato IV (ato4-enxame-50-55 §3/§6.2/§6.6, AC4-08): F2 × SWARM_UNIT_MOD × BROOD_MODS por id (±2%), ninhadas por família,
 ## facção swarm, Nó da Colmeia (creep_node), auras das sinapses e missão KILL "family:<f>" contando as três ninhadas.
+## Ato V, os Votivos (GDD ato5-tributo-55-60 §3, §6.2, §6.6, §7.2; WP3): AC5-03 (F2 × VOTIVE_*, piso de campeão, carta da faixa de
+## cima por família) e AC5-26 (nomes/ids: votive, nada de oath_/fervor novo), ferramentas de monstro (execução, mob_pick, fúria
+## do Estandarte, cão do altar) e lista proibida (AC5-18) nos nomes. `--only=act5_mobs`
+func _check_act5_mobs(gd, sim) -> void:
+	# id: [nível, papel, vida própria, ATK próprio, grau, família]
+	var plan := {
+		"votive_blade_g1": [56, "comum", 1.0, 1.0, 1, "votive_blade"], "votive_blade_g2": [58, "comum", 1.0, 1.0, 2, "votive_blade"],
+		"votive_bearer_g1": [56, "elite", 1.0, 1.0, 1, "votive_bearer"], "votive_bearer_g2": [58, "elite", 1.0, 1.0, 2, "votive_bearer"],
+		"ember_hound_g1": [56, "comum", 0.8, 1.0, 1, "ember_hound"], "ember_hound_g2": [58, "comum", 0.8, 1.0, 2, "ember_hound"],
+		"rubro_brute_g1": [57, "bruto", 1.6, 1.0, 1, "rubro_brute"], "rubro_brute_g2": [59, "bruto", 1.6, 1.0, 2, "rubro_brute"],
+		"votive_molten_g1": [57, "comum", 1.0, 1.0, 1, "votive_molten"], "votive_molten_g2": [59, "comum", 1.0, 1.0, 2, "votive_molten"],
+		"votive_headsman_g1": [57, "elite", 1.0, 1.0, 1, "votive_headsman"], "votive_headsman_g2": [59, "elite", 1.0, 1.0, 2, "votive_headsman"],
+		"tribute_altar": [57, "bruto", 2.0, 0.0, 1, "tribute_altar"], "ember_hound_spawn": [56, "comum", 0.5, 1.0, 1, "ember_hound_spawn"],
+	}
+	check(MonstersCatalog.ACT5_GRADE.size() == plan.size() and plan.keys().all(func(k): return MonstersCatalog.ACT5_GRADE.has(k)), "Ato V: %d Votivos no catálogo" % plan.size())
+	var um: Dictionary = Balance.VOTIVE_UNIT_MOD
+	check(is_equal_approx(float(um["hp"]), 1.3) and is_equal_approx(float(um["atk"]), 1.1) and Balance.VOTIVE_SPAWN_MULT >= 0.6 and Balance.VOTIVE_SPAWN_MULT <= 1.0,
+		"Ato V: mod votivo vida 1,3 / ATK 1,1 e VOTIVE_SPAWN_MULT 0,6-1,0 (§6.2)")
+	check(Balance.VOTIVE_ELITE_HP_FLOOR >= 1.5 and Balance.VOTIVE_ELITE_HP_FLOOR <= 3.0 and Balance.VOTIVE_ECHO_STRONG_HP >= 1.2 and Balance.VOTIVE_ECHO_STRONG_HP <= 2.0, "Ato V: piso de campeão 1,5-3,0 e eco forte 1,2-2,0")
+	for g in [1, 2]:
+		var gm: Dictionary = Balance.VOTIVE_GRADE_MODS[g]
+		for k in ["hp", "atk"]:
+			var v: float = float(gm[k]) * float(um[k])
+			check(float(gm[k]) >= 1.0 and float(gm[k]) <= 1.5 and v >= 0.6 and v <= 2.0, "Ato V: grau %d %s em 1,0-1,5 e votivo × grau em 0,6-2,0 (%.3f)" % [g, k, v])
+	for id in plan:
+		var p: Array = plan[id]
+		var md: MonsterDef = gd.monsters.get(id)
+		check(md != null, "Ato V: %s existe" % id)
+		if md == null:
+			continue
+		var gm: Dictionary = Balance.VOTIVE_GRADE_MODS[int(p[4])]
+		check(md.level == int(p[0]) and md.stat_role == str(p[1]) and md.level >= 56, "Ato V: %s nível %d (>= 56) papel %s" % [id, md.level, md.stat_role])
+		check(md.faction == Balance.TRIBUTE_FACTION and md.faction == "votive" and md.family == str(p[5]) and md.family_id() == str(p[5]), "Ato V: %s facção votive, família %s" % [id, p[5]])
+		var aw := Balance.horde_stat(str(p[1]), "atk", int(p[0]), {"atk": float(p[3]) * float(gm["atk"]) * float(um["atk"])})
+		check(absf(md.atk - aw) <= maxf(0.5, aw * 0.02), "Ato V: %s ATK = F2 × votivo × grau (%.1f, fórmula %.1f)" % [id, md.atk, aw])
+		if str(p[1]) == "elite":
+			var fl := _votive_floor(int(p[0]), float(gm["hp"]), str(p[5]))
+			check(md.hp >= fl * 0.995, "Ato V (AC5-03): %s elite com vida >= piso de campeão (%.0f >= %.0f)" % [id, md.hp, fl])
+		else:
+			var hw := Balance.horde_stat(str(p[1]), "hp", int(p[0]), {"hp": float(p[2]) * float(gm["hp"]) * float(um["hp"])})
+			check(absf(md.hp - hw) <= hw * 0.02, "Ato V: %s vida = F2 × votivo × grau (%.0f, fórmula %.0f)" % [id, md.hp, hw])
+		check((md.xp > 0) == (id != "ember_hound_spawn") and not md.is_boss and md.aggro_range > 0.0 and md.leash_range >= md.aggro_range, "Ato V: %s XP/aggro/leash" % id)
+		check(md.model.begins_with("mob_") and ResourceLoader.exists("res://assets/models/%s.glb" % md.model) and md.model == MonstersCatalog.votive_model(id), "Ato V: %s modelo %s existe (final %s)" % [id, md.model, MonstersCatalog.act5_final(id)])
+		for sid in md.skill_ids:
+			var sk: SkillDef = gd.skills.get(sid)
+			check(sk != null and sk.effects.keys().all(func(k): return k in SkillDef.EFFECT_KEYS) and not sk.boss_signature, "Ato V: %s usa skill %s que existe (sem assinatura)" % [id, sid])
+			if sk != null and sk.effects.has("boss_summon"):
+				var bs: Dictionary = sk.effects["boss_summon"]
+				var add: MonsterDef = gd.monsters.get(str(bs.get("id", "")))
+				check(add != null and add.xp == 0 and add.loot_table == "" and int(bs.get("max", 0)) == 3 and int(bs.get("count", 0)) == 1 and sk.radius >= 10.5 and absf(sk.cooldown - 15.0) <= 3.0,
+					"Ato V: %s chama 1 lacaio 0 XP a cada ~15 s, teto 3 (%s)" % [id, sid])
+		if md.xp > 0:
+			var lt: LootTable = gd.loot_tables.get(md.loot_table)
+			check(lt != null and str(lt.entries[0]["item"]) in ["votive_bronze", "votive_ember"] and float(lt.entries[0]["chance"]) >= 0.3, "Ato V: %s saque com material votivo primeiro" % id)
+			if lt != null:
+				for en in lt.entries:
+					var it: ItemDef = gd.items.get(en["item"])
+					check(it != null and it.type != ItemDef.Type.EQUIPMENT, "Ato V: saque de %s: %s existe e não é equipamento" % [id, en["item"]])
+			# carta (AC5-03): toda família com XP > 0 tem carta da faixa de cima, família de carta votive
+			var cid: String = gd.card_of.get(id, "")
+			check(cid != "" and gd.cards.has(cid) and gd.cards[cid].tier == Balance.CARD_TIER_LEVELS.size() and gd.card_family.get(id, "") == "votive",
+				"Ato V: %s tem carta da faixa de cima (T%d) e família votive" % [id, Balance.CARD_TIER_LEVELS.size() + 1])
+	# §6.2: exemplo do Ungido de Lâmina 58 = 26 712 HP / 247 ATK (DEF 34)
+	var b2: MonsterDef = gd.monsters.get("votive_blade_g2")
+	check(b2 != null and absf(b2.hp - 26712.0) <= 26712.0 * 0.02 and absf(b2.atk - 247.0) <= 247.0 * 0.02 and absf(b2.def - 34.0) <= 1.0,
+		"Ato V: Ungido de Lâmina 58 = 26 712 / 247 / 34 (%s)" % ("%.0f/%.1f/%.1f" % [b2.hp, b2.atk, b2.def] if b2 else "?"))
+	for f in ["votive_blade", "votive_bearer", "ember_hound", "rubro_brute", "votive_molten", "votive_headsman"]:
+		check(gd.monsters.has(f + "_g1") and gd.monsters.has(f + "_g2") and gd.monsters[f + "_g1"].level < gd.monsters[f + "_g2"].level, "Ato V: %s tem Votivo e Ungido (o Ungido mais alto)" % f)
+	# mecânicas (§3): o que cada grau soma
+	var s1: SkillDef = gd.skills["mob_votive_strikes"]
+	check(gd.monsters["votive_blade_g1"].skill_ids.has("mob_votive_strikes") and (s1.effects["strikes"]["weights"] as Array).size() == 2
+		and gd.monsters["votive_blade_g2"].front_guard > 0.0, "Ato V: Lâmina = 2 golpes; Ungido apara de frente (front_guard no lugar do riposte de monstro)")
+	var bear1: MonsterDef = gd.monsters["votive_bearer_g1"]
+	var bear2: MonsterDef = gd.monsters["votive_bearer_g2"]
+	var au1: Dictionary = Balance.MOB_AURAS.get(bear1.aura, {})
+	var au2: Dictionary = Balance.MOB_AURAS.get(bear2.aura, {})
+	check(bear1.kite and bear1.ranged and au1.get("id", "") == Balance.TRIBUTE_FERVOR["id"] and float(au1["radius"]) == 10.0 and not au1.has("demoralize")
+		and is_equal_approx(float(au1["ally"]["atk_pct"]), float(Balance.TRIBUTE_FERVOR["atk_pct"])) and is_equal_approx(float(au1["ally"]["aspd_pct"]), float(Balance.TRIBUTE_FERVOR["aspd_pct"])),
+		"Ato V: Porta-Estandarte = tribute_fervor de 10 m com os números do medidor, recua")
+	var dm: Dictionary = au2.get("demoralize", {})
+	check(au2.get("id", "") == "tribute_fervor" and dm.get("id", "") == "votive_frenzy" and float(dm["atk_pct"]) == 25.0 and float(dm["dr_pct"]) == -20.0 and float(dm["duration"]) == 4.0 and float(dm["radius"]) == 10.0,
+		"Ato V: Estandarte Ungido morto = Votivos a 10 m enfurecidos 4 s (+25% ATK, -20%)")
+	var hb: SkillDef = gd.skills["mob_ember_bite"]
+	var hp2: SkillDef = gd.skills["mob_anointed_pounce"]
+	check(hb.mob_pick == "soft" and hp2.mob_pick == "far" and float(hp2.effects["dash"]) == 7.0 and "votive" in Balance.MOB_PICK_FACTIONS and gd.monsters["ember_hound_g1"].move_speed >= 6.0,
+		"Ato V: Cão de Brasa caça o mais fraco, Cão Ungido salta 7 m em quem foge (mob_pick vale nos Votivos)")
+	check(gd.skills["mob_rubro_charge"].effects.has("stun") and float(gd.skills["mob_rubro_charge"].effects["dash"]) == 6.0
+		and gd.skills["mob_rubro_double_charge"].cooldown <= gd.skills["mob_rubro_charge"].cooldown * 0.6, "Ato V: Bruto investe 6 m e atordoa; Ungido investe de novo logo (no lugar do R-D)")
+	check(float(gd.skills["mob_slag_spit"].effects["barrage"].get("linger", 0.0)) == 3.0 and gd.skills["mob_slag_burn"].effects.has("dot") and gd.monsters["votive_molten_g1"].ranged,
+		"Ato V: Fundido = escória que fica 3 s; Ungido = a poça queima")
+	check(gd.skills["mob_headsman_chop"].effects.has("execute") and gd.skills["mob_headsman_hook"].effects.has("pull") and gd.skills["mob_headsman_hook"].mob_pick == "soft",
+		"Ato V: Carrasco executa; Ungido puxa o mais fraco")
+	var alt: MonsterDef = gd.monsters["tribute_altar"]
+	check(not alt.tribute_altar.is_empty() and not alt.tribute_altar.get("mother", true) and alt.move_speed == 0.0 and alt.atk == 0.0 and absf(alt.def - Balance.horde_stat("bruto", "def", alt.level) * 0.5) <= 0.2,
+		"Ato V: Altar do Tributo parado, 0 de ataque, DEF ×0,5, tribute_altar sem mãe")
+	# ecos (§3.2): 6 chefes × (limiar 25, forte do 75), modelo do original, elite com piso, 1-2 skills do original, sem fases
+	check(MonstersCatalog.ACT5_ECHOES.size() == 6, "Ato V: 6 Ecos Votivos")
+	for boss in MonstersCatalog.ACT5_ECHOES:
+		var row: Array = MonstersCatalog.ACT5_ECHOES[boss]
+		var orig: MonsterDef = gd.monsters.get(boss)
+		for strong in [false, true]:
+			var eid: String = str(row[0]) + ("_elite" if strong else "")
+			var ed: MonsterDef = gd.monsters.get(eid)
+			check(ed != null and orig != null, "Ato V: eco %s e o chefe %s existem" % [eid, boss])
+			if ed == null or orig == null:
+				continue
+			var fl := _votive_floor(ed.level, 1.0) * (Balance.VOTIVE_ECHO_STRONG_HP if strong else 1.0)
+			check(ed.stat_role == "elite" and not ed.is_boss and ed.phases.is_empty() and ed.faction == "votive" and ed.family == "votive_echo" and ed.hp >= fl * 0.995,
+				"Ato V: %s elite votive sem fases, vida >= piso%s (%.0f >= %.0f)" % [eid, " × forte" if strong else "", ed.hp, fl])
+			check(ed.model == orig.model and ResourceLoader.exists("res://assets/models/%s.glb" % ed.model) and ed.color != orig.color, "Ato V: %s usa o modelo de %s, tingido" % [eid, boss])
+			check(ed.skill_ids.size() >= 1 and ed.skill_ids.size() <= 2 and Array(ed.skill_ids).all(func(x): return x in orig.skill_ids and not gd.skills[x].boss_signature),
+				"Ato V: %s tem 1-2 skills do original e nenhuma assinatura (%s)" % [eid, str(ed.skill_ids)])
+			var elt: LootTable = gd.loot_tables.get(ed.loot_table)
+			check(elt != null and ed.coin_chance == 0.0 and elt.entries.any(func(x): return x["item"] == "votive_ember" and float(x["chance"]) >= 1.0) and ed.loot_table != orig.loot_table,
+				"Ato V: %s saque de elite (Brasa garantida, sem moeda nem saque de chefe)" % eid)
+			check(gd.card_of.get(eid, "") == gd.card_of.get(boss, "-") and CardsCatalog.ECHOES.get(eid, "") == boss, "Ato V: %s dá a carta de %s" % [eid, boss])
+			check(ed.name.contains("Votiv"), "Ato V: %s com epíteto votivo (%s)" % [eid, ed.name])
+	# AC5-26: nomes e ids
+	var act5_ids: Array = plan.keys()
+	for boss in MonstersCatalog.ACT5_ECHOES:
+		act5_ids.append(str(MonstersCatalog.ACT5_ECHOES[boss][0]))
+		act5_ids.append(str(MonstersCatalog.ACT5_ECHOES[boss][0]) + "_elite")
+	var new_skills := ["mob_votive_strikes", "mob_anointed_strikes", "mob_votive_javelin", "mob_ember_bite", "mob_anointed_pounce", "mob_rubro_charge",
+		"mob_rubro_double_charge", "mob_slag_spit", "mob_slag_burn", "mob_headsman_chop", "mob_headsman_hook", "mob_altar_call"]
+	check((act5_ids + new_skills).all(func(x): return not str(x).begins_with("oath_")) and new_skills.all(func(x): return gd.skills.has(x)), "Ato V (AC5-26): nenhum id novo com oath_")
+	check(Balance.MOB_AURAS["votive_banner"]["id"] != "fervor" and Balance.MOB_AURAS["votive_banner_g2"]["demoralize"]["id"] != "fervor" and BuffLooks.LOOKS.has("votive_frenzy"), "Ato V (AC5-26): buffs votivos não reusam o id fervor do Bispo")
+	check(gd.monsters.has("oath_sworn") and gd.monsters["oath_sworn"].name == "Juramentado" and gd.monsters["oath_sworn"].faction != "votive" and CardsCatalog.GROUP_NAMES.get("oathsworn", "") == "Juramentados"
+		and CardsCatalog.FAMILY.has("votive") and CardsCatalog.FAMILY_NAMES.get("votive", "") == "os Votivos", "Ato V (AC5-26): Juramentados do Ato I intactos; família de carta votive")
+	# AC5-18: lista proibida nos nomes e ids
+	var banned := ["khorne", "bloodletter", "bloodthirster", "juggernaut", "flesh hound", "berzerker", "blood god", "skull throne", "world eater"]
+	for id in act5_ids:
+		var md: MonsterDef = gd.monsters.get(id)
+		var txt := (str(id) + " " + (md.name if md else "")).to_lower()
+		check(banned.all(func(w): return not txt.contains(w)), "Ato V (AC5-18): %s sem nome da lista proibida" % id)
+	for sid in new_skills:
+		check(banned.all(func(w): return not gd.skills[sid].name.to_lower().contains(w)), "Ato V (AC5-18): skill %s sem nome proibido" % sid)
+	_act5_mob_tools(gd, sim)
+
+## Piso de campeão (§6.2): VOTIVE_ELITE_HP_FLOOR × vida F2 de um comum do nível × votivo × grau.
+func _votive_floor(lv: int, grade_hp: float, family: String = "") -> float:
+	return MonstersCatalog.votive_floor(family) * Balance.horde_stat("comum", "hp", lv) * float(Balance.VOTIVE_UNIT_MOD["hp"]) * grade_hp
+
+## Ferramentas de monstro do Ato V num mapa de laboratório: execução de monstro, fúria do Estandarte, fervor local, cão do altar.
+func _act5_mob_tools(gd, sim) -> void:
+	var L := TributeFixtures.lab("votive_lab", [], [], {"herald": false})
+	_trib_begin(gd, sim, [L])
+	var C: SimEntity = sim.spawn_monster(gd.monsters["votive_headsman_g1"], "votive_lab", Vector3(0, 0, 0))
+	var V: SimEntity = sim.spawn_bot(gd.classes["paladin"], "VotivoAlvo", "votive_lab", Vector3(0, 0, 2), 58)
+	V.brain = null
+	C.brain = null
+	V.hp = V.stats.max_hp * (Balance.MOB_EXECUTE_BELOW - 0.05)
+	var low := ShadowSystem.execution_mult(sim, C, V)
+	V.hp = V.stats.max_hp
+	var full := ShadowSystem.execution_mult(sim, C, V)
+	check(is_equal_approx(low, Balance.MOB_EXECUTE_MULT) and is_equal_approx(full, 1.0), "Ato V: execução de monstro = ×%.2f abaixo de %d%% da vida, ×1 acima (%.2f/%.2f; §15 #5)" % [Balance.MOB_EXECUTE_MULT, int(Balance.MOB_EXECUTE_BELOW * 100), low, full])
+	sim.despawn(C)
+	# Porta-Estandarte: fervor local; Estandarte Ungido morto = fúria em quem está a 10 m
+	var B1: SimEntity = sim.spawn_monster(gd.monsters["votive_bearer_g1"], "votive_lab", Vector3(20, 0, 0))
+	var B2: SimEntity = sim.spawn_monster(gd.monsters["votive_bearer_g2"], "votive_lab", Vector3(-40, 0, 0))
+	var n1: SimEntity = sim.spawn_monster(gd.monsters["votive_blade_g1"], "votive_lab", Vector3(24, 0, 0))
+	var n2: SimEntity = sim.spawn_monster(gd.monsters["votive_blade_g1"], "votive_lab", Vector3(-35, 0, 0))
+	var far: SimEntity = sim.spawn_monster(gd.monsters["votive_blade_g1"], "votive_lab", Vector3(-60, 0, 0))
+	for e: SimEntity in [B1, B2, n1, n2, far]:
+		e.brain = null
+	AuraSystem.mob_aura(sim, B1, sim.maps["votive_lab"])
+	check(_has_state(n1.buffs, "tribute_fervor") and not _has_state(far.buffs, "tribute_fervor"), "Ato V: Porta-Estandarte dá o tribute_fervor a quem está a 10 m")
+	var atk0: float = n2.stats.patk
+	sim._kill(B2, V)
+	check(_has_state(n2.buffs, "votive_frenzy") and not _has_state(far.buffs, "votive_frenzy") and n2.stats.patk > atk0, "Ato V: Estandarte Ungido caído enfurece os Votivos a 10 m (ATK %.0f -> %.0f)" % [atk0, n2.stats.patk])
+	for e: SimEntity in [B1, n1, n2, far]:
+		sim.despawn(e)
+	# Altar: com alguém a <= 10 m chama Cães de Brasa (0 XP), teto 3
+	var A: SimEntity = sim.spawn_monster(gd.monsters["tribute_altar"], "votive_lab", Vector3(60, 0, 60))
+	V.position = Vector3(60, 0, 66)
+	V.hp = V.stats.max_hp
+	var most := 0
+	for i in 600:
+		sim.tick(0.1)
+		V.hp = V.stats.max_hp
+		most = maxi(most, _trib_find(sim, "votive_lab", "ember_hound_spawn").size())
+	check(A.is_alive() and most >= 2 and most <= 3, "Ato V: altar chama Cães de Brasa com o jogador a 6 m, teto 3 (no máximo %d vivos em 60 s)" % most)
+	_trib_end(gd, sim)
+
 func _check_act4_mobs(gd, sim) -> void:
 	# id: [nível, papel, vida própria, ATK próprio, ninhada, família] (GDD §3 e §3.1/§3.2)
 	var plan := {
@@ -25032,6 +25217,10 @@ func _check_horde_stats(gd) -> void:
 				top = 2.0
 			if k == "atk" and not md.creep_node.is_empty():   # Nó da Colmeia: 0 de ataque (§3.2)
 				lo = 0.0
+			if md.faction == Balance.TRIBUTE_FACTION and md.stat_role != "chefe":     # Ato V: votivo × grau × papel (bruto 1,6, altar 2,0); elite com o piso de campeão (_check_act5_mobs confere)
+				top = 8.0 if k == "hp" else 2.0
+				if k == "atk" and not md.tribute_altar.is_empty():
+					lo = 0.0
 			check(k in ["hp", "atk", "def"] and float(md.unit_mods[k]) >= lo and float(md.unit_mods[k]) <= top, "%s: mod_unidade %s em %s-%s" % [id, k, str(lo), str(top)])
 	check(n >= 10, "F2 cobre os 8 monstros e 2 chefes da faixa 30-35 (%d)" % n)
 

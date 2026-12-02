@@ -50,7 +50,7 @@ const LOOKS := {
 	"mob_frenzy": ["power", "blood"], "boss_channel": ["power", "blood"], "boss_temper": ["power", "fire"],     # assinaturas de chefe
 	"ghar_wall": ["armor", "earth"],
 	# Ato V (WP-T): Fervor Votivo = rachaduras de brasa mais acesas (fogo, não sangue: D15); chefe alimentado pelo Tributo
-	"tribute_fervor": ["power", "fire"], "tribute_feed": ["power", "fire"],
+	"tribute_fervor": ["power", "fire"], "tribute_feed": ["power", "fire"], "votive_frenzy": ["power", "fire"],
 	"troll_regen": ["holy", "nature"],
 	"glory": ["power", "fire"],
 	"elem_ember": ["power", "fire"], "elem_fusion": ["power", "lightning"],
@@ -200,6 +200,7 @@ const SYSTEM_BUFFS := {
 	"apex_judged": "FusionEffects.judge (Ápice do Cruzado: alvo Julgado)",
 	"festim": "AuraSystem.mob_aura (aura festim do Mestre de Cerimônias, Balance.MOB_AURAS)",
 	"festim_dismay": "AuraSystem.on_mob_death (Mestre de Cerimônias caído: foliões desanimados)",
+	"votive_frenzy": "AuraSystem.on_mob_death (Estandarte Ungido caído: os Votivos a 10 m enfurecidos, Balance.MOB_AURAS votive_banner_g2)",
 	"sede": "AuraSystem.mob_aura (aura sede da Matriarca Velada)",
 	"unison": "MobSystem.rally (Uníssono do Maestro do Coro: mob_unison)",
 	"banquet": "BossSignatures._channel_done (Banquete do Varo: on_done.buff)",

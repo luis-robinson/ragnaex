@@ -36,6 +36,7 @@ const FAMILY_COLOR := {
 	"plant": Color(0.45, 0.6, 0.2), "construct": Color(0.44, 0.5, 0.6), "slime": Color(0.3, 0.52, 0.86),
 	"dragon": Color(0.88, 0.38, 0.14), "horde": Color(0.42, 0.44, 0.28),
 	"festim": Color(0.66, 0.3, 0.5), "swarm": Color(0.55, 0.58, 0.22),     # Ato III (rosa-ameixa do Festim) e Ato IV (oliva do Enxame)
+	"votive": Color(0.6, 0.42, 0.24),                                       # Ato V: bronze escurecido dos Votivos (D15)
 }
 ## palavra no id ou no modelo -> família (em ordem: a 1ª que bate vence; "rot_wolf" é morto-vivo antes de ser lobo)
 const FAMILY_WORDS := [
