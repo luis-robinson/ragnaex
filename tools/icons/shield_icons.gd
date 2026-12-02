@@ -2,6 +2,7 @@ extends Node
 ## Ícones dos escudos fotografados do próprio modelo: ícone e escudo nunca divergem.
 ##   godot --path . tools/icons/shield_icons.tscn [-- --only=<estilo>,<estilo>]   (com janela; depois rode --import)
 ##   --only = só os escudos desses estilos (ItemDef.shield_style), para não regravar os outros
+##   --set_level=55 = só os escudos dos conjuntos desse nível (Ato IV: cor do 55, ícones <pre>_<b>55_offhand)
 
 const TURN := 88.1     # iguais a chibi_kit SHIELD_TURN/SHIELD_TILT/SHIELD_SPIN
 const TILT := -12.2
@@ -58,9 +59,12 @@ func _ready() -> void:
 	sun.light_energy = 1.1
 	vp.add_child(sun)
 	var only := PackedStringArray()
+	var only_lv := 0          # --set_level=<n>: só escudos de conjunto desse nível (ex. 55, sem regravar os do 30/50)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
 			only = a.trim_prefix("--only=").split(",")
+		if a.begins_with("--set_level="):
+			only_lv = int(a.get_slice("=", 1))
 	for iid in GameData.items:
 		var it: ItemDef = GameData.items[iid]
 		if it.shield_style == "":
@@ -69,6 +73,8 @@ func _ready() -> void:
 			continue
 		# Ato II: os três níveis, o Ápice e o híbrido dividem UM ícone por build; a foto é a do conjunto da build no nível 40 (como set_icons)
 		var set_lv := int(it.set_id.get_slice("_", it.set_id.get_slice_count("_") - 1)) if it.set_id != "" else 0
+		if only_lv > 0 and (set_lv != only_lv or GameData.sets[it.set_id].is_hybrid()):
+			continue
 		if Balance.HYBRID_LEVELS.has(set_lv) and not GearCatalog.act2_of(it.set_id).is_empty() \
 				and (set_lv != 40 or GameData.sets[it.set_id].is_apex() or GameData.sets[it.set_id].is_hybrid()):
 			continue

@@ -1,7 +1,7 @@
 class_name ItemIcons
 extends Node2D
 ## Arte dos itens: um ícone colorido por item (assets/icons/art_<id>.png, 128 px) e as molduras por raridade (slot_r<0..4>.png).
-##   godot --path . tools/icons/item_icons.tscn [-- --only=<pedaço do id> --sheet=<png>]
+##   godot --path . tools/icons/item_icons.tscn [-- --only=<pedaço do id>[,<outro>...] --sheet=<png>]
 ## Tudo em laços: cada item sem `icon` próprio vira um job; a forma vem de art_key (tipo de arma, slot + estilo da armadura,
 ## palavra no id do material) e a cor principal é a do item (icon_color). Materiais fixos (aço, couro, madeira, ouro) nas outras partes.
 ## Sombreado toon de 3 tons automático: luz de cima/esquerda, faixa clara e faixa escura saem do recorte do polígono deslocado.
@@ -35,7 +35,7 @@ const SLOT_ART := {ItemDef.Slot.HEAD: "head", ItemDef.Slot.BODY: "body", ItemDef
 	ItemDef.Slot.BOOTS: "boots", ItemDef.Slot.CAPE: "cape", ItemDef.Slot.AMULET: "amulet", ItemDef.Slot.RING: "ring",
 	ItemDef.Slot.RING2: "ring", ItemDef.Slot.ACCESSORY: "ring"}
 ## material: palavra no id -> arte (o primeiro que bater)
-const MATERIAL_ART := [["mvp_chest", "chest"], ["refine_scroll", "scroll"], ["goblet", "goblet"], ["frame", "frame"], ["baton", "baton"], ["_fan", "fan"], ["grapes", "grapes"], ["legend_coin", "legend_coin"], ["honey", "sap"], ["stinger", "tusk"], ["shell", "shell"], ["mushroom", "mushroom"], ["relic", "relic"], ["basket", "basket"],
+const MATERIAL_ART := [["mvp_chest", "chest"], ["petal", "petal"], ["chitin", "chitin"], ["gland", "gland"], ["valve", "valve"], ["_lobe", "gland"], ["sickle", "tusk"], ["nest_heart", "core"], ["refine_scroll", "scroll"], ["goblet", "goblet"], ["frame", "frame"], ["baton", "baton"], ["_fan", "fan"], ["grapes", "grapes"], ["legend_coin", "legend_coin"], ["honey", "sap"], ["stinger", "tusk"], ["shell", "shell"], ["mushroom", "mushroom"], ["relic", "relic"], ["basket", "basket"],
 	["letter", "letter"], ["report", "letter"], ["orders", "letter"], ["oath_seal", "badge"], ["standard", "silk"], ["banner_scrap", "silk"], ["star_ore", "star"], ["goods", "basket"], ["gel", "gel"], ["pelt", "pelt"], ["hide", "pelt"], ["tusk", "tusk"], ["fang", "tusk"], ["herb", "herb"],
 	["ore", "ore"], ["silk", "silk"], ["bark", "bark"], ["badge", "badge"], ["bone", "bone"], ["dust", "dust"],
 	["essence", "essence"], ["core", "core"], ["scale", "scale"], ["feather", "feather"], ["steel", "ingot"], ["sap", "sap"], ["heartwood", "bark"], ["_log", "bark"], ["ribbon", "silk"], ["porcelain", "shell"], ["crown", "crown"], ["skin", "pelt"], ["bog_heart", "core"], ["ledger", "ledger"], ["vel_ink", "gel"], ["_page", "letter"]]
@@ -104,7 +104,7 @@ func _ready() -> void:
 	ids.sort()
 	ids.push_front("gold")
 	for iid in ids:
-		if only != "" and not str(iid).contains(only):
+		if only != "" and not Array(only.split(",")).any(func(o): return o != "" and str(iid).contains(o)):
 			continue
 		if iid == "gold":
 			_queue.append({"file": "art_gold", "key": "gold", "tint": Color(1.0, 0.8, 0.25), "rarity": 0, "id": "gold", "glow": false})
@@ -1401,6 +1401,76 @@ func _a_core() -> void:
 	_mark([0, 0.02, 0, 0.66], _tint.darkened(0.3), 0.03)
 	for q in [[-0.66, 0.4], [0.66, 0.42], [0.06, -0.72]]:
 		_mark([q[0], q[1], q[0] * 0.6, q[1] * 0.6], _tint.lightened(0.3), 0.04)
+
+func _a_chitin() -> void:
+	# Quitina Viva (Ato IV): placa curva de casco em gomos, quilha clara no meio, pontinha âmbar acesa
+	var a: Array = []
+	for k in range(13):
+		var t := PI * 1.08 + PI * 0.84 * k / 12.0
+		a.append(cos(t) * 0.92); a.append(0.5 + sin(t) * 1.18)
+	for k in range(12, -1, -1):
+		var t := PI * 1.08 + PI * 0.84 * k / 12.0
+		a.append(cos(t) * 0.62); a.append(0.78 + sin(t) * 0.74)
+	_poly(a, "tint", 0.06, 0.22)
+	for k in range(4):
+		var t := PI * 1.08 + PI * 0.84 * (k + 1) / 5.0
+		_mark([cos(t) * 0.62, 0.78 + sin(t) * 0.74, cos(t) * 0.92, 0.5 + sin(t) * 1.18], _pal("tint")[2], 0.05)
+	_mark(_arc(0.0, 0.62, 0.78, PI * 1.12, PI * 1.88, 14), _pal("tint")[0], 0.045)
+	_dot(0.0, -0.22, 0.09, Color(0.98, 0.7, 0.26))
+	_dot(-0.02, -0.25, 0.035, Color(1, 0.95, 0.75))
+	_shine(-0.42, -0.2, 0.12, 0.06, 0.5)
+
+func _a_gland() -> void:
+	# Glândula de Sinapse / Lobo do Coro: bolsa âmbar acesa num talo de musgo, veias escuras
+	if not _sil:
+		for i in range(5):
+			_cv.draw_circle(Vector2(0, 0.18), 0.86 - i * 0.1, Color(_tint, 0.07))
+	_poly([-0.1, -0.96, 0.12, -0.96, 0.16, -0.5, -0.14, -0.5], "green", 0.04, 0.05)
+	var pts: Array = []
+	for k in range(30):
+		var t := TAU * k / 30.0
+		var r := 0.7 + 0.06 * sin(t * 3.0)
+		pts.append(sin(t) * r); pts.append(0.2 - cos(t) * r * (0.92 if cos(t) > 0 else 1.0))
+	_poly(pts, "tint", 0.06, 0.24)
+	_ell(0.04, 0.3, 0.34, 0.4, _tint.lightened(0.35), 0.0)
+	_ell(0.06, 0.34, 0.16, 0.2, Color(1.0, 0.9, 0.55), 0.0)
+	for v in [[-0.1, -0.44, -0.36, 0.0, -0.3, 0.5], [0.08, -0.44, 0.3, -0.04, 0.42, 0.34], [0.0, -0.4, 0.04, 0.2, -0.06, 0.72]]:
+		_mark(v, _tint.darkened(0.4), 0.04)
+	_shine(-0.28, -0.12, 0.13, 0.2, 0.6)
+
+func _a_valve() -> void:
+	# Válvula de Digestão: anel de músculo com quatro abas que fecham para o meio
+	_circ(0, 0, 0.9, "tint", 0.06, 0.24)
+	_circ(0, 0, 0.5, Color(0.22, 0.16, 0.12), 0.04, 0.0)
+	for k in range(4):
+		var t := TAU * k / 4.0 + PI * 0.25
+		var c := Vector2(cos(t), sin(t))
+		var s := Vector2(-c.y, c.x)
+		var o := c * 0.56
+		var q := c * 0.12
+		_poly([o.x + s.x * 0.3, o.y + s.y * 0.3, q.x, q.y, o.x - s.x * 0.3, o.y - s.y * 0.3], "tint_light", 0.04, 0.08)
+	for k in range(8):
+		var t := TAU * k / 8.0
+		_mark([cos(t) * 0.62, sin(t) * 0.62, cos(t) * 0.86, sin(t) * 0.86], _pal("tint")[2], 0.04)
+	_dot(0, 0, 0.07, Color(0.98, 0.72, 0.3))
+	_shine(-0.46, -0.5, 0.16, 0.08, 0.5)
+
+func _a_petal() -> void:
+	# Pétala de Quitina (raide do Ato IV): pétala longa e dura, nervura âmbar, ponta virada
+	var a: Array = []
+	for k in range(17):
+		var t := k / 16.0
+		a.append(sin(t * PI) * 0.56 + t * 0.12); a.append(lerpf(0.94, -0.96, t))
+	for k in range(15, 0, -1):
+		var t := k / 16.0
+		a.append(-sin(t * PI) * 0.5 + t * 0.12); a.append(lerpf(0.94, -0.96, t))
+	_poly(a, "tint", 0.06, 0.22)
+	_line([0.0, 0.86, 0.04, 0.2, 0.08, -0.4, 0.12, -0.86], Color(0.96, 0.7, 0.28), 0.06, false)
+	for k in range(3):
+		var y := 0.5 - k * 0.42
+		_mark([0.04, y, 0.38, y - 0.18], _pal("tint")[2], 0.035)
+		_mark([0.04, y, -0.3, y - 0.2], _pal("tint")[2], 0.035)
+	_shine(-0.2, -0.3, 0.08, 0.2, 0.55)
 
 func _a_scale() -> void:
 	_poly([0, -1.0, 0.68, -0.52, 0.76, 0.2, 0.4, 0.78, 0, 1.0, -0.4, 0.78, -0.76, 0.2, -0.68, -0.52], "tint", 0.06, 0.22)

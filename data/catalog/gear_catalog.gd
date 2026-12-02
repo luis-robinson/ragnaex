@@ -526,7 +526,11 @@ static func act4_of(sid: String, second: bool = false) -> Dictionary:
 	var cols: Array = Balance.ACT4_COLORS.get(key, [])
 	if a3.is_empty() or cols.size() < 3:
 		return {}
-	return {"style": a3["style"], "icon": a3["icon"], "wpn": a3.get("wpn", a3["style"]), "color": cols[0], "accent": cols[1], "glow": cols[2], "act4": true}
+	return {"style": a3["style"], "icon": act4_icon(str(a3["icon"])), "wpn": a3.get("wpn", a3["style"]), "color": cols[0], "accent": cols[1], "glow": cols[2], "act4": true}
+
+## Prefixo dos ícones do 55 (set_icons.tscn fotografa a malha do 50 na cor do 55): "pal_g50" -> "pal_g55".
+static func act4_icon(icon50: String) -> String:
+	return icon50.trim_suffix(str(Balance.LEG50_LEVEL)) + str(Balance.ACT4_SET_LEVEL)
 
 ## Cor das peças acesas (tint_glow*) de um conjunto do Ato II no nível dele; alfa 0 = o kit fica com a cor da malha.
 static func set_glow(sid: String) -> Color:
@@ -1080,6 +1084,28 @@ static func lumeria_jewels() -> Array:
 			out.append(it)
 	return out
 
+## Joias e capas 55 "da Semeadura" (só por receita com troféu dos chefes do Enxame: RecipesCatalog.semeadura_recipes; GDD ato4
+## §8.2). Como as de Lumeria, um degrau acima: tema/atributos das comuns no nível 55 com Balance.SEMEADURA_JEWEL_MULT, papéis e
+## mana do tier comum 54; raridade épica (abaixo dos acessórios lendários 55). Ids `<peça>_<tema>_s55`.
+static func semeadura_jewels() -> Array:
+	var out: Array = []
+	var lv: int = Balance.SEMEADURA_JEWEL_LEVEL
+	var top := common_tier_at(lv)          # papéis/mana do tier comum do nível (54)
+	for piece in THEME_PIECES:
+		for theme in THEMES:
+			var t: Array = THEMES[theme]
+			var col: Color = (t[3] as Color).lerp(Color(0.78, 0.8, 0.52), 0.4)      # quitina e âmbar na cor do tema
+			var it := armor_item("%s_%s_s55" % [piece, theme], "%s %s da Semeadura" % [THEME_PIECES[piece], t[0]], piece, "leather", t[1], t[2], lv,
+				ItemDef.RARITY_LEGENDARY - 1, Balance.SEMEADURA_JEWEL_MULT, col)
+			it.armor_style = "cape" if piece == "cape" else ""
+			it.bonus = mana_bonus(piece, theme, top)
+			if piece != "cape":
+				it.def = 0.0
+				it.mdef = 0.0
+			acc_roles(it, piece, top, theme in Balance.MANA_SAGE_THEMES)
+			out.append(it)
+	return out
+
 ## Maior tier comum (índice em Balance.COMMON_TIER_LEVELS) que o nível alcança. Ex.: common_tier_at(50) = 6 (48).
 static func common_tier_at(level: int) -> int:
 	var t := 0
@@ -1104,7 +1130,7 @@ static func mana_bonus(piece: String, theme: String, tier: int) -> Dictionary:
 
 ## Peça que só sai da forja (joias/capas 45 com troféu): bots não a recebem de graça ao nascer.
 static func craft_only(it: ItemDef) -> bool:
-	return it.id.ends_with("_k45") or it.id.ends_with("_l50")
+	return it.id.ends_with("_k45") or it.id.ends_with("_l50") or it.id.ends_with("_s55")
 
 ## Escudos nomeados como itens lendários (peso da mão secundária).
 ## Para quem é o escudo nomeado: "paladin", "bishop" ou "both" (SHIELD_AFFINITY; sem entrada = ambos).
@@ -1926,6 +1952,7 @@ static func build(classes: Dictionary, skills: Dictionary) -> Dictionary:
 		items.append_array(wearables(tier))
 	items.append_array(kharzun_jewels())
 	items.append_array(lumeria_jewels())
+	items.append_array(semeadura_jewels())
 	items.append_array(named_shields())
 	# 2) conjuntos lendários: classe × build × nível
 	var mult: float = Balance.LEGENDARY_MULT

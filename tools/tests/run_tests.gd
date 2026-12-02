@@ -5899,6 +5899,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_web_rim(gd, sim)
 	_check_start_preset_45(gd, sim)
 	_check_act4_progression(gd, sim)
+	_check_act4_rewards(gd, sim)
 	_check_start_preset_50(gd, sim)
 	_check_act2_gear(gd, sim)
 	_check_hybrid_sets(gd, sim)
@@ -12976,6 +12977,104 @@ func _check_start_preset_45(gd, sim) -> void:
 	check(p.build_id != "" and p.mastery_points == 0 and ProgressionSystem.asc_points(p) == 0, "começo 45: teia e teia de ascensão gastas (%d, %d)" % [p.mastery_points, ProgressionSystem.asc_points(p)])
 	check(p.has_item("legend_coin", Balance.START_PRESET_COINS) and PartySystem.party_members(w, p).size() == Balance.PARTY_MAX, "começo 45: moedas e grupo cheio")
 	check(PartySystem.party_members(w, p).all(func(m): return m.level == 45 and m.map_id == "city_lumeria"), "começo 45: grupo do nível 45 ao lado")
+
+## Ato IV WP11 (GDD ato4 §8.2/§8.4/§8.6, AC4-15): troféus dos chefes do Enxame (item, arte, quem solta e com que chance), toda
+## receita "da Semeadura" (9 joias/capas 55: Quitina + Glândula + troféus), a joia fica entre a comum 54 e o acessório lendário 55,
+## só pela forja (bots não nascem com ela), títulos do ato, MVP faixa 5 paga o Coro, ícones do conjunto 55 próprios (cor do 55) e
+## as formas novas da arte dos materiais. `--only=act4_rewards`
+func _check_act4_rewards(gd, sim) -> void:
+	var t7: int = Balance.COMMON_TIER_LEVELS.find(54)
+	# 1) troféus: item com arte, chefe que solta (tema = sempre; peça/par = por chance de Balance)
+	var used := {}
+	for piece in GearCatalog.THEME_PIECES:
+		for theme in GearCatalog.THEMES:
+			for t in RecipesCatalog.semeadura_trophies(piece, theme):
+				used[t] = true
+	for t in RecipesCatalog.SWARM_TROPHIES:
+		var boss: String = RecipesCatalog.SWARM_TROPHIES[t]
+		var m: MonsterDef = gd.monsters.get(boss)
+		check(gd.items.has(t) and gd.items[t].type == ItemDef.Type.MATERIAL and ResourceLoader.exists("res://assets/icons/art_%s.png" % t), "act4_rewards: troféu %s é material com arte" % t)
+		var want: float = 1.0 if t in RecipesCatalog.SWARM_THEME_TROPHY.values() else (Balance.SWARM_LOBE_TROPHY_CHANCE if boss == "boss_choir" else Balance.SWARM_FIELD_TROPHY_CHANCE)
+		check(m != null and m.is_boss and gd.loot_tables.has(m.loot_table)
+			and gd.loot_tables[m.loot_table].entries.any(func(en): return en["item"] == t and is_equal_approx(float(en["chance"]), want)),
+			"act4_rewards: %s solta %s com chance %.2f" % [boss, t, want])
+		check(used.has(t), "act4_rewards: troféu %s tem receita que o usa" % t)
+	check(Balance.SWARM_FIELD_TROPHY_CHANCE >= 0.2 and Balance.SWARM_FIELD_TROPHY_CHANCE <= 0.5 and Balance.SWARM_LOBE_TROPHY_CHANCE >= 0.2
+		and Balance.SWARM_LOBE_TROPHY_CHANCE <= 0.5, "act4_rewards: chances de troféu na faixa segura 0,2-0,5")
+	check(RecipesCatalog.SWARM_THEME_TROPHY.values().all(func(t): return RecipesCatalog.SWARM_TROPHIES[t] in ["boss_brood_queen", "boss_grand_valve", "boss_nest_mother"]),
+		"act4_rewards: troféus de tema = chefes de masmorra e o chefe 55")
+	# 2) joias/capas 55 "da Semeadura"
+	var n55 := 0
+	for piece in GearCatalog.THEME_PIECES:
+		for theme in GearCatalog.THEMES:
+			var rid := "rec_%s_%s_s55" % [piece, theme]
+			var rec: RecipeDef = gd.recipes.get(rid)
+			var it: ItemDef = gd.items.get("%s_%s_s55" % [piece, theme])
+			var c54: ItemDef = gd.items.get("%s_%s_t%d" % [piece, theme, t7])
+			var l50: ItemDef = gd.items.get("%s_%s_l50" % [piece, theme])
+			check(rec != null and it != null and c54 != null and l50 != null, "act4_rewards: receita e item %s" % rid)
+			if rec == null or it == null or c54 == null or l50 == null:
+				continue
+			n55 += 1
+			check(rec.level_req == 55 and it.level_req == 55 and rec.result_item == it.id and rec.station == ("alchemy" if piece == "cape" else "smith")
+				and rec.gold_cost == Balance.SEMEADURA_JEWEL_GOLD, "%s: nível 55, estação e ouro" % rid)
+			var want_ing := {"living_chitin": Balance.SEMEADURA_JEWEL_CHITIN, "synapse_gland": Balance.SEMEADURA_JEWEL_GLAND}
+			for t in RecipesCatalog.semeadura_trophies(piece, theme):
+				want_ing[t] = 1
+			check(rec.ingredients == want_ing and rec.ingredients.has(RecipesCatalog.SWARM_THEME_TROPHY[theme]), "%s: 10 Quitinas + 6 Glândulas + troféus (%s)" % [rid, rec.ingredients])
+			var sum := func(x: ItemDef) -> float: return x.attributes.values().reduce(func(a, b): return a + b, 0.0)
+			check(sum.call(it) > sum.call(c54) and sum.call(it) > sum.call(l50) and it.rarity == ItemDef.RARITY_LEGENDARY - 1 and not it.is_legendary(),
+				"%s: épica e acima da comum 54 e da de Lumeria (%.0f > %.0f, %.0f)" % [rid, sum.call(it), sum.call(c54), sum.call(l50)])
+			check(it.def >= c54.def and it.atk >= c54.atk and it.matk >= c54.matk and float(it.bonus.get("hp_pct", 0)) >= float(c54.bonus.get("hp_pct", 0))
+				and it.bonus.keys() == c54.bonus.keys(), "%s: papéis e mana do tier 54" % rid)
+			check(GearCatalog.craft_only(it) and not sim.gear_pool(t7).has(it) and it.class_restriction.is_empty() and it.name.ends_with("da Semeadura")
+				and UiKit.item_texture(it) != null and ResourceLoader.exists("res://assets/icons/art_%s.png" % it.id), "%s: só pela forja, sem classe, nome e arte" % rid)
+	check(n55 == 9, "act4_rewards: 9 joias/capas 55 (%d)" % n55)
+	for piece in ["ring", "amulet", "cape"]:
+		var leg: ItemDef = gd.items.get("leg_acc_berserker_executor_55_%s" % piece)
+		var s55: ItemDef = gd.items.get("%s_guerreiro_s55" % piece)
+		if leg != null and s55 != null:
+			var s_leg: float = leg.attributes.values().reduce(func(a, b): return a + b, 0.0)
+			var s_j: float = s55.attributes.values().reduce(func(a, b): return a + b, 0.0)
+			check(s_leg > s_j and leg.is_legendary(), "act4_rewards: %s lendário 55 (%.0f) acima do da Semeadura (%.0f)" % [piece, s_leg, s_j])
+	check(gd.items.has("leg_acc_berserker_executor_55_ring"), "act4_rewards: acessório lendário 55 existe para comparar")
+	var b55: SimEntity = sim.spawn_bot(gd.classes["berserker"], "Joia55", "city_aldara", Vector3(0, 0, 6), 55)
+	check(not b55.equipment.values().any(func(x): return x != null and str(x.id).ends_with("_s55")), "act4_rewards: bot 55 não nasce com joia da Semeadura")
+	sim.despawn(b55)
+	# 3) títulos do ato
+	check(gd.quests["hx4_mother"].reward_title == "Quem Guardou a Colheita" and gd.quests["hx4_mother"].reward_gear_tier == t7
+		and gd.quests["hx4_heart"].reward_title == "Mais Forte que a Fome" and gd.quests["hx4_chapel_2"].reward_title == "Que Volta a Plantar",
+		"act4_rewards: títulos Quem Guardou a Colheita (Q4-13, + peça 54), Mais Forte que a Fome e Que Volta a Plantar")
+	var p: SimEntity = sim.spawn_bot(gd.classes["paladin"], "Titulos4", "city_aldara", Vector3(0, 0, 6), 55)
+	p.brain = null
+	p.quests_completed.append("hx4_mother")
+	check(p.honor_title() == "Quem Guardou a Colheita", "act4_rewards: a Mãe-Ninho dá o título (%s)" % p.honor_title())
+	p.quests_completed.append("hx4_heart")
+	check(p.honor_title() == "Mais Forte que a Fome", "act4_rewards: a raide dá o título (%s)" % p.honor_title())
+	# 4) MVP faixa 5 paga o Coro
+	check(MvpSystem.band_of("boss_choir") == 5 and Balance.MVP_COINS.size() == 6 and int(Balance.MVP_COINS[5]) >= int(Balance.MVP_COINS[4]), "act4_rewards: Coro na faixa MVP 5")
+	var res: Dictionary = MvpSystem.award(sim, "boss_choir", [p.id], {"scroll": false, "super": false, "cosmetic": false, "card": false})
+	var sm: Dictionary = res.get(p.id, {})
+	check(int(sm.get("band", -1)) == 5 and int(sm.get("coins", 0)) >= int(Balance.MVP_COINS[5]), "act4_rewards: MVP do Coro paga a faixa 5 (%s)" % [sm])
+	sim.despawn(p)
+	# 5) ícones do conjunto 55: arquivos próprios (malha do 50 na cor do 55), não os do 50
+	var bad_icon: Array = []
+	for key: String in GearCatalog.ACT3_VISUALS:
+		var a3: Dictionary = GearCatalog.ACT3_VISUALS[key]
+		for piece in ["head", "body", "gloves", "boots"]:
+			var it55: ItemDef = gd.items.get("leg_%s_55_%s" % [key, piece])
+			var want_icon := "%s_%s" % [GearCatalog.act4_icon(str(a3["icon"])), piece]
+			if it55 == null or it55.icon != want_icon or not ResourceLoader.exists("res://assets/icons/%s.png" % want_icon) or want_icon.begins_with(str(a3["icon"]) + "_"):
+				bad_icon.append("%s_%s" % [key, piece])
+	check(bad_icon.is_empty(), "act4_rewards: peças do 55 com ícone próprio <pre>_<b>55 (%s)" % [bad_icon])
+	# 6) arte dos materiais do Ato IV com forma própria (não o minério genérico)
+	var shapes := {"living_chitin": "chitin", "synapse_gland": "gland", "digest_valve": "valve", "chitin_petal_scale": "petal", "hungry_lobe": "gland",
+		"brood_crown": "crown", "nest_heart": "core", "thresher_sickle": "tusk", "grandmother_silk": "silk"}
+	var icons := ItemIcons.new()
+	for iid in shapes:
+		var k := ItemIcons.art_key(gd.items[iid])
+		check(k == shapes[iid] and icons.has_method("_a_" + k), "act4_rewards: arte de %s = %s (%s)" % [iid, shapes[iid], k])
+	icons.free()
 
 ## Ato IV (design/gdd/ato4-enxame-50-55.md §6, §8, AC4-02/AC4-15 do WP1): teto 55, F1 50-54, 384 pontos na teia (Orla Funda
 ## 51-54), tier comum 54 (cai de monstro 52+ pela folga de sempre), lendário 55 (tier 10, 11 moedas, 4 peças 50%) na malha do 50

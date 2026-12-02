@@ -32,6 +32,7 @@ static func build() -> Array:
 	L.append_array(gear_recipes())
 	L.append_array(kharzun_recipes())
 	L.append_array(lumeria_recipes())
+	L.append_array(semeadura_recipes())
 	L.append_array(hunt_recipes())
 	var out: Array = []
 	for d in L:
@@ -103,6 +104,35 @@ static func lumeria_recipes() -> Array:
 				ing[LUMERIA_PIECE_TROPHY[piece]] = 1
 			out.append(_r("%s_%s_l50" % [piece, theme], 1, "alchemy" if piece == "cape" else "smith", Balance.LUMERIA_JEWEL_LEVEL,
 				Balance.LUMERIA_JEWEL_GOLD, ing))
+	return out
+
+## Joias e capas 55 "da Semeadura" (GearCatalog.semeadura_jewels; GDD ato4 §8.2/§8.4): Quitinas + Glândulas + o troféu do tema
+## (chefes de masmorra e o chefe 55, 100%); a capa pede também a Foice da Debulhadora e o anel a Seda da Avó (chefes de campo, por
+## chance); o amuleto de sábio pede ainda o Lobo do Coro (Chefe de Mundo, por chance). Troféu -> chefe que o solta.
+const SWARM_TROPHIES := {"brood_crown": "boss_brood_queen", "digest_valve": "boss_grand_valve", "nest_heart": "boss_nest_mother",
+	"thresher_sickle": "boss_thresher", "grandmother_silk": "boss_cocoon_grandmother", "hungry_lobe": "boss_choir"}
+const SWARM_THEME_TROPHY := {"guerreiro": "brood_crown", "cacador": "digest_valve", "sabio": "nest_heart"}
+const SWARM_PIECE_TROPHY := {"cape": "thresher_sickle", "ring": "grandmother_silk"}
+const SWARM_PAIR_TROPHY := {"amulet_sabio": "hungry_lobe"}
+
+## Troféus que a receita `<peça>_<tema>_s55` pede (tema + peça + par).
+static func semeadura_trophies(piece: String, theme: String) -> Array:
+	var out: Array = [SWARM_THEME_TROPHY[theme]]
+	if SWARM_PIECE_TROPHY.has(piece):
+		out.append(SWARM_PIECE_TROPHY[piece])
+	if SWARM_PAIR_TROPHY.has("%s_%s" % [piece, theme]):
+		out.append(SWARM_PAIR_TROPHY["%s_%s" % [piece, theme]])
+	return out
+
+static func semeadura_recipes() -> Array:
+	var out: Array = []
+	for piece in GearCatalog.THEME_PIECES:
+		for theme in GearCatalog.THEMES:
+			var ing := {"living_chitin": Balance.SEMEADURA_JEWEL_CHITIN, "synapse_gland": Balance.SEMEADURA_JEWEL_GLAND}
+			for t in semeadura_trophies(piece, theme):
+				ing[t] = 1
+			out.append(_r("%s_%s_s55" % [piece, theme], 1, "alchemy" if piece == "cape" else "smith", Balance.SEMEADURA_JEWEL_LEVEL,
+				Balance.SEMEADURA_JEWEL_GOLD, ing))
 	return out
 
 static func gear_recipes() -> Array:

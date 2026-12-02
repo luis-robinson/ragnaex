@@ -235,6 +235,13 @@ static func build() -> Array:
 		_mat("clean_seed_herb", "Semente Limpa", 120, "Punhado de trigo lavado em água de cal e seco ao fogo. O enxame não pega nisto.", Color(0.86, 0.78, 0.46)),
 		_mat("taken_id_badge", "Placa de Identificação", 60, "Plaquinha de latão com nome e vila, presa ao pescoço de um Tomado. Alguém esperava por ele.", Color(0.74, 0.66, 0.42)),
 		_mat("chitin_petal_scale", "Pétala de Quitina", 400, "Uma pétala do Coração do Coro, dura como casco e ainda morna. Não zumbe mais.", Color(0.88, 0.7, 0.42)),
+		# troféus dos chefes do Ato IV (joias e capas 55 "da Semeadura", RecipesCatalog.SWARM_TROPHIES; GDD ato4 §8.4)
+		_mat("brood_crown", "Coroa da Rainha-Ninhada", 300, "Anel de quitina com pontas de ferrão que a Rainha usava na cabeça. Ainda cheira a celeiro.", Color(0.76, 0.8, 0.56)),
+		_mat("digest_valve", "Válvula de Digestão", 300, "Anel de músculo seco da Válvula-Mor. Fecha sozinho se alguém enfia o dedo.", Color(0.7, 0.6, 0.36)),
+		_mat("nest_heart", "Coração da Mãe-Ninho", 360, "O coração âmbar da colina que respirava. Parou, mas ainda está morno.", Color(0.95, 0.66, 0.24)),
+		_mat("thresher_sickle", "Foice da Debulhadora", 240, "Um dente da mandíbula em pente da Debulhadora. Corta trigo melhor que foice de ferreiro.", Color(0.8, 0.82, 0.62)),
+		_mat("grandmother_silk", "Seda da Avó", 240, "Fio de casulo da Avó-Casulo, grosso como barbante e verde como broto.", Color(0.72, 0.82, 0.52)),
+		_mat("hungry_lobe", "Lobo do Coro", 420, "Um pedaço do cérebro de coral do Coro Faminto. Quando o vento passa, ele quase canta.", Color(0.9, 0.7, 0.4)),
 		# troféu da raide (O Eco de Amarante, missão hx3_echo; D9): joias/capas 50 no WP11
 		_mat("empty_crown", "Coroa Vazia", 400, "A coroa que flutuava sobre o Eco de Amarante. Fria, leve, e ninguém consegue usá-la por muito tempo.", Color(0.9, 0.82, 0.6)),
 		# troféus dos chefes do Ato III (joias e capas 50, RecipesCatalog.LUMERIA_TROPHIES; caem dos chefes)

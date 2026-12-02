@@ -1869,15 +1869,16 @@ static func _act4_boss_adds() -> Array:
 		out.append(full)
 	return out
 
-## Saque dos chefes do Ato IV: material da faixa garantido (o troféu de receita é do WP11, GDD §8.4).
+## Saque dos chefes do Ato IV: material da faixa garantido + troféu das joias/capas 55 (RecipesCatalog.SWARM_TROPHIES, GDD §8.4):
+## masmorra e chefe 55 sempre, chefes de campo e o Coro por chance (Balance.SWARM_*_TROPHY_CHANCE).
 static func _act4_boss_loot() -> Array:
 	return [
-		_lt("lt_thresher", [{"item": "synapse_gland", "chance": 1.0, "min": 2, "max": 4}, {"item": "living_chitin", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 0.5}]),
-		_lt("lt_cocoon_grandmother", [{"item": "synapse_gland", "chance": 1.0, "min": 2, "max": 4}, {"item": "living_chitin", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 0.5}]),
-		_lt("lt_brood_queen", [{"item": "synapse_gland", "chance": 1.0, "min": 3, "max": 5}, {"item": "living_chitin", "chance": 1.0, "min": 4, "max": 6}, {"item": "elixir_might", "chance": 1.0}]),
-		_lt("lt_grand_valve", [{"item": "synapse_gland", "chance": 1.0, "min": 3, "max": 5}, {"item": "living_chitin", "chance": 1.0, "min": 4, "max": 6}, {"item": "elixir_might", "chance": 1.0}]),
-		_lt("lt_nest_mother", [{"item": "synapse_gland", "chance": 1.0, "min": 4, "max": 6}, {"item": "living_chitin", "chance": 1.0, "min": 5, "max": 8}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.5}]),
-		_lt("lt_choir", [{"item": "synapse_gland", "chance": 1.0, "min": 4, "max": 6}, {"item": "living_chitin", "chance": 1.0, "min": 6, "max": 9}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.5}]),
+		_lt("lt_thresher", [{"item": "thresher_sickle", "chance": Balance.SWARM_FIELD_TROPHY_CHANCE}, {"item": "synapse_gland", "chance": 1.0, "min": 2, "max": 4}, {"item": "living_chitin", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 0.5}]),
+		_lt("lt_cocoon_grandmother", [{"item": "grandmother_silk", "chance": Balance.SWARM_FIELD_TROPHY_CHANCE}, {"item": "synapse_gland", "chance": 1.0, "min": 2, "max": 4}, {"item": "living_chitin", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 0.5}]),
+		_lt("lt_brood_queen", [{"item": "brood_crown", "chance": 1.0}, {"item": "synapse_gland", "chance": 1.0, "min": 3, "max": 5}, {"item": "living_chitin", "chance": 1.0, "min": 4, "max": 6}, {"item": "elixir_might", "chance": 1.0}]),
+		_lt("lt_grand_valve", [{"item": "digest_valve", "chance": 1.0}, {"item": "synapse_gland", "chance": 1.0, "min": 3, "max": 5}, {"item": "living_chitin", "chance": 1.0, "min": 4, "max": 6}, {"item": "elixir_might", "chance": 1.0}]),
+		_lt("lt_nest_mother", [{"item": "nest_heart", "chance": 1.0}, {"item": "synapse_gland", "chance": 1.0, "min": 4, "max": 6}, {"item": "living_chitin", "chance": 1.0, "min": 5, "max": 8}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.5}]),
+		_lt("lt_choir", [{"item": "hungry_lobe", "chance": Balance.SWARM_LOBE_TROPHY_CHANCE}, {"item": "synapse_gland", "chance": 1.0, "min": 4, "max": 6}, {"item": "living_chitin", "chance": 1.0, "min": 6, "max": 9}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.5}]),
 		_lt("lt_choir_heart", [{"item": "synapse_gland", "chance": 1.0, "min": 5, "max": 8}, {"item": "living_chitin", "chance": 1.0, "min": 6, "max": 10}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 1.0}]),
 	]
 

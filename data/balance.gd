@@ -1702,6 +1702,14 @@ const LUMERIA_JEWEL_LEVEL := 50
 const LUMERIA_JEWEL_MULT := 1.1               # sobre a peça comum do mesmo nível (como o k45): o troféu pesa
 ## Joias e capas 55 "da Semeadura" (Ato IV §8.2; as peças e receitas são do WP11): sobre a comum do mesmo nível. Faixa 1,0-1,2.
 const SEMEADURA_JEWEL_MULT := 1.1
+const SEMEADURA_JEWEL_LEVEL := 55            # GearCatalog.semeadura_jewels (`<peça>_<tema>_s55`); papéis/mana do tier comum 54
+const SEMEADURA_JEWEL_GOLD := 3000            # ouro da receita (tier 54 cobra 1280, l50 2400)
+const SEMEADURA_JEWEL_CHITIN := 10            # Quitinas Vivas por receita (§8.2)
+const SEMEADURA_JEWEL_GLAND := 6              # Glândulas de Sinapse por receita (§8.2)
+## Troféus de chance (§8.4, (H)): chefes de campo (Foice da Debulhadora / Seda da Avó) e o Lobo do Coro (Chefe de Mundo).
+## Os troféus dos chefes de masmorra e do 55 caem sempre (100%). Faixa segura 0,2-0,5.
+const SWARM_FIELD_TROPHY_CHANCE := 0.35
+const SWARM_LOBE_TROPHY_CHANCE := 0.25
 const LUMERIA_JEWEL_GOLD := 2400              # ouro da receita (tier 48 cobra 980, k45 1500)
 const LUMERIA_JEWEL_RIBBON := 10              # Fitas do Festim por receita
 const LUMERIA_JEWEL_PORCELAIN := 6            # Porcelanas Chorosas por receita

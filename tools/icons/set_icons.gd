@@ -6,6 +6,8 @@ extends Node
 ## Ato II (GearCatalog.ACT2_VISUALS com "icon" igual ao estilo): UMA foto por build, do conjunto do nível ACT2_ICON_LEVEL
 ## (cor, destaque e brilho do 40); os três níveis, o Ápice e o híbrido usam o mesmo arquivo.
 ## Ato III (GearCatalog.ACT3_VISUALS): uma foto por build do conjunto do nível 50 (--only=<pre>_<b>50).
+## Ato IV (55): a malha do 50 na cor do 55 (Balance.ACT4_COLORS), arquivos <pre>_<b>55_<peça> (--only=<pre>_<b>55;
+## --only=<pre>_<b>50 refaz o 50 e o 55 da build).
 
 const SIZE := 128
 const ACT2_ICON_LEVEL := 40
@@ -59,9 +61,14 @@ func _ready() -> void:
 		var a3_sid := "set_%s_%d" % [key, Balance.LEG50_LEVEL]
 		if GameData.sets.has(a3_sid):
 			jobs[a3_sid] = GearCatalog.visual_of(a3_sid)
+	for key in GearCatalog.ACT3_VISUALS:          # Ato IV: a mesma malha do 50 na cor do 55, ícones <pre>_<b>55 (--only=<pre>_<b>55)
+		var a4_sid := "set_%s_%d" % [key, Balance.ACT4_SET_LEVEL]
+		if GameData.sets.has(a4_sid):
+			jobs[a4_sid] = GearCatalog.visual_of(a4_sid)
 	for set_id in jobs:
 		var vis: Dictionary = jobs[set_id]
-		if vis.get("icon", "") != vis.get("style", "-") or (only != "" and not (vis["style"] in only.split(","))):
+		var own: bool = vis.get("icon", "") == vis.get("style", "-") or vis.get("act4", false)
+		if not own or (only != "" and not (vis["style"] in only.split(",") or vis.get("icon", "") in only.split(","))):
 			continue
 		var sd: SetDef = GameData.sets[set_id]
 		var eq := {}

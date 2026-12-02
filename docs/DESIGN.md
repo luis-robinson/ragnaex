@@ -705,6 +705,13 @@ visual do 50/Ato II), epíteto "da Colheita Guardada", efeitos de peça do 50 (`
 (35..55, passo constante). Tier comum 54 "de Quitina-Ferro" (cai de monstro 52+, folga `LEGENDARY_LEVEL_SLACK`); materiais Quitina Viva e
 Glândula de Sinapse (joias/capas 54 e ranks da faixa); cartas T6 acima do 49. Teto `MAX_LEVEL` 55 (F1: 50→51 = 182 080 ... 54→55 = 204 400
 exigidos). Começo rápido 50 (`StartCatalog.PRESETS[50]`, Lumeria até o Forte Semeadura entrar).
+Ícones do 55: foto da malha do 50 na cor do 55 (`GearCatalog.act4_icon`: `<pre>_<b>55_<peça>`, `set_icons.tscn -- --only=<pre>_<b>55`;
+escudos `shield_icons.tscn -- --set_level=55`). **Joias/capas 55 "da Semeadura"** (WP11, §8.2/§8.4): `<peça>_<tema>_s55`, épicas,
+F10 do 55 × `SEMEADURA_JEWEL_MULT`, papéis/mana do tier 54, só pela forja (`GearCatalog.craft_only`); receita = 10 Quitinas + 6 Glândulas
++ troféus (`RecipesCatalog.SWARM_TROPHIES`): tema Coroa da Rainha-Ninhada (Guerreiro) / Válvula de Digestão (Caçador) / Coração da
+Mãe-Ninho (Sábio), 100%; capa Foice da Debulhadora e anel Seda da Avó (chefes de campo, `SWARM_FIELD_TROPHY_CHANCE`); amuleto de sábio
+também o Lobo do Coro (Chefe de Mundo, `SWARM_LOBE_TROPHY_CHANCE`). Títulos: "Quem Guardou a Colheita" (Mãe-Ninho), "Mais Forte que a
+Fome" (raide), "Que Volta a Plantar" (Capela). Check `_check_act4_rewards`.
 **35/40/45: mais dois tipos coexistem com o da build** (138 conjuntos): **híbridos** (só P3 Templário+Guardião, Bi3 Batalha+Sacerdote e os
 3 pares do Elementalista e do Necromante; 5 peças = Fusão) e **Ápices** (`design/gdd/apice-sets.md`; 14 builds: as 3 do Berserker, Ranger,
 Druida e Assassino, mais Cruzado e Iluminado). Ápice = armadura/atributos da build, as armas da build como peças alternativas (efeito
