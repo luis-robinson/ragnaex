@@ -3031,6 +3031,10 @@ def build_all(out_dir, only=None):
     import swarm_bosses
     importlib.reload(swarm_bosses)
     builders.update(swarm_bosses.BUILDERS)
+    # Ato V, o Tributo (55-60): Votivos (kit + bronze remendado), Cão de Brasa, Rubro Bruto, Fundido e o Altar do Tributo, cada um com o grau Ungido `_g2` (votive_mobs.py)
+    import votive_mobs
+    importlib.reload(votive_mobs)
+    builders.update(votive_mobs.BUILDERS)
     for name, fn in builders.items():
         if only and name not in only:
             continue
@@ -3045,7 +3049,7 @@ def build_all(out_dir, only=None):
                                                                               "mob_frost_mage", "mob_lich_king", "mob_skeleton", "mob_zombie", "mob_lich", "mob_skeleton_king", "form_demon", "form_lich",
                     "mob_elf_warrior", "mob_elf_archer", "mob_elf_warden", "mob_elf_king", "mob_elf_mage",
                     "mob_elf_captain_hunter", "mob_elf_captain_sky", "mob_elf_captain_sap", "mob_elf_citizen", "mob_elf_citizen_f",
-                    "mob_elf_fighter", "mob_elf_bowman") or name.startswith(("mob_goblin_", "mob_orc_", "mob_naga_", "mob_troll")) or name in ("mob_tide_mother", "mob_agitator_lord", "mob_crossbow_master", "mob_ghar") or name in kharzun_mobs.HUMANOIDS or name in grove_mobs.HUMANOIDS or name in lumeria_mobs.HUMANOIDS or name in lumeria_bosses.HUMANOIDS or name in lumeria_revelers.HUMANOIDS or name in lumeria_mobs_b.HUMANOIDS or name in oaths_mobs.HUMANOIDS or name in archive_mobs.HUMANOIDS or name in swarm_mobs.HUMANOIDS:
+                    "mob_elf_fighter", "mob_elf_bowman") or name.startswith(("mob_goblin_", "mob_orc_", "mob_naga_", "mob_troll")) or name in ("mob_tide_mother", "mob_agitator_lord", "mob_crossbow_master", "mob_ghar") or name in kharzun_mobs.HUMANOIDS or name in grove_mobs.HUMANOIDS or name in lumeria_mobs.HUMANOIDS or name in lumeria_bosses.HUMANOIDS or name in lumeria_revelers.HUMANOIDS or name in lumeria_mobs_b.HUMANOIDS or name in oaths_mobs.HUMANOIDS or name in archive_mobs.HUMANOIDS or name in swarm_mobs.HUMANOIDS or name in votive_mobs.HUMANOIDS:
             ck.export_glb(arm, os.path.join(out_dir, name + ".glb"))
         else:
             lp.export_glb(os.path.join(out_dir, name + ".glb"), [arm])
