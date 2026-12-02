@@ -230,6 +230,9 @@ static func build() -> Array:
 		# Ato IV (GDD ato4 §8.2): materiais do tier comum 54 (joias, capas e ranks da faixa 50-55)
 		_mat("living_chitin", "Quitina Viva", 80, "Placa de casco do enxame. Ainda se mexe um pouco quando ninguém olha.", Color(0.74, 0.8, 0.58)),
 		_mat("synapse_gland", "Glândula de Sinapse", 160, "Bolsa âmbar que zumbe baixinho. Era por aqui que o enxame pensava junto.", Color(0.86, 0.62, 0.26)),
+		# Ato V (GDD ato5 §3.3/§8.2): materiais do tier comum 58 (joias, capas e ranks da faixa 55-60); caem dos Votivos no WP3
+		_mat("votive_bronze", "Bronze Jurado", 90, "Placa de bronze escurecido com um voto riscado a ponta de faca. Ainda está morna.", Color(0.62, 0.46, 0.28)),
+		_mat("votive_ember", "Brasa de Juramento", 180, "Brasa que não apaga dentro de um coto de latão. Quem a segura ouve um juramento que não fez.", Color(0.72, 0.36, 0.2)),
 		# Ato IV, missões (WP10, GDD ato4 §5): Semente Limpa (Tomé, CRAFT), Placa de Identificação (Tomados, Pedra dos Nomes),
 		# Pétala de Quitina (troféu da raide, hx4_heart). Nomes com palavra da arte (herb/badge/scale).
 		_mat("clean_seed_herb", "Semente Limpa", 120, "Punhado de trigo lavado em água de cal e seco ao fogo. O enxame não pega nisto.", Color(0.86, 0.78, 0.46)),

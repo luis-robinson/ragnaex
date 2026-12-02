@@ -44,13 +44,14 @@ static func build() -> Array:
 ## Um tier por Balance.COMMON_TIER_LEVELS (1, 8, 16, 24 e, no Ato II, 32 Costa Partida e 40 Estepes de Cinza; Ato III 48); há check.
 ## Tier 48 (Ato III, GDD ato3 §3/§8): Fita do Festim / Porcelana Chorosa; tema = fita (Guerreiro), Uvas Amargas (Caçador), erva azul (Sábio).
 ## Tier 54 (Ato IV, GDD ato4 §8.2): Quitina Viva / Glândula de Sinapse; tema = Quitina (Guerreiro), Glândula (Caçador), erva azul (Sábio).
+## Tier 58 (Ato V, GDD ato5 §8.2): Bronze Jurado / Brasa de Juramento; tema = Bronze (Guerreiro), Brasa (Caçador), erva azul (Sábio).
 const JEWEL_MATS := [["iron_ore", "crab_shell"], ["spider_silk", "grave_dust"], ["bone_shard", "bandit_badge"], ["star_ore", "ancient_relic"],
-	["orc_tusk", "goblin_fang"], ["orc_steel", "troll_tusk"], ["festim_ribbon", "weeping_porcelain"], ["living_chitin", "synapse_gland"]]
+	["orc_tusk", "goblin_fang"], ["orc_steel", "troll_tusk"], ["festim_ribbon", "weeping_porcelain"], ["living_chitin", "synapse_gland"], ["votive_bronze", "votive_ember"]]
 const CAPE_MATS := [["wolf_pelt", "slime_gel"], ["spider_silk", "wolf_pelt"], ["ent_bark", "forest_mushroom"], ["ghost_essence", "ancient_relic"],
-	["rider_pelt", "horde_badge"], ["troll_hide", "horde_badge"], ["festim_ribbon", "weeping_porcelain"], ["living_chitin", "synapse_gland"]]
-const THEME_MAT := {"guerreiro": ["boar_tusk", "boar_tusk", "bandit_badge", "golem_core", "horde_badge", "orc_tusk", "festim_ribbon", "living_chitin"],
-	"cacador": ["wolf_pelt", "spider_silk", "ent_bark", "bone_shard", "rider_pelt", "ember_feather", "bitter_grapes", "synapse_gland"],
-	"sabio": ["herb_blue", "herb_blue", "forest_mushroom", "ghost_essence", "naga_scale", "naga_scale", "herb_blue", "herb_blue"]}
+	["rider_pelt", "horde_badge"], ["troll_hide", "horde_badge"], ["festim_ribbon", "weeping_porcelain"], ["living_chitin", "synapse_gland"], ["votive_bronze", "votive_ember"]]
+const THEME_MAT := {"guerreiro": ["boar_tusk", "boar_tusk", "bandit_badge", "golem_core", "horde_badge", "orc_tusk", "festim_ribbon", "living_chitin", "votive_bronze"],
+	"cacador": ["wolf_pelt", "spider_silk", "ent_bark", "bone_shard", "rider_pelt", "ember_feather", "bitter_grapes", "synapse_gland", "votive_ember"],
+	"sabio": ["herb_blue", "herb_blue", "forest_mushroom", "ghost_essence", "naga_scale", "naga_scale", "herb_blue", "herb_blue", "herb_blue"]}
 const BAG_RECIPES := [[3, 40, {"wolf_pelt": 4, "slime_gel": 4}], [10, 150, {"spider_silk": 6, "wolf_pelt": 4}],
 	[16, 300, {"ent_bark": 6, "bandit_badge": 4}], [24, 600, {"ghost_essence": 5, "ancient_relic": 3}]]
 

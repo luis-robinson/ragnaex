@@ -39,10 +39,10 @@ const WEAPON_NAMES := {
 }
 ## tipos que ganham versão comum gerada (os outros já existem em items_catalog)
 const NEW_COMMON_TYPES := ["sword2h", "mace", "mace2h", "axe", "orb", "scepter", "rifle", "spear", "pistol", "claw"]
-const COMMON_TIER_NAMES := ["de Bronze", "de Ferro", "de Mitril", "de Obsidiana", "de Adamante", "de Oricalco", "de Astralita", "de Quitina-Ferro"]     # 48: Ato III; 54: Ato IV
+const COMMON_TIER_NAMES := ["de Bronze", "de Ferro", "de Mitril", "de Obsidiana", "de Adamante", "de Oricalco", "de Astralita", "de Quitina-Ferro", "de Bronze Jurado"]     # 48: Ato III; 54: Ato IV; 58: Ato V
 ## Cor própria de um tier comum (sem entrada = a mistura de sempre): o 32 e o 40 dividem a raridade épica e a mistura
 ## para no tier 3, então o tier do 40 (Oricalco) ganha o dourado-cobre dele para não sair igual ao de Adamante.
-const COMMON_TIER_TINT := {5: Color(0.93, 0.7, 0.42), 6: Color(0.74, 0.84, 1.0), 7: Color(0.76, 0.82, 0.62)}     # 6 (48, Astralita): azul-estrela claro; 7 (54, Quitina-Ferro): osso-esverdeado (D14)
+const COMMON_TIER_TINT := {5: Color(0.93, 0.7, 0.42), 6: Color(0.74, 0.84, 1.0), 7: Color(0.76, 0.82, 0.62), 8: Color(0.66, 0.5, 0.32)}     # 6 (48, Astralita): azul-estrela claro; 7 (54, Quitina-Ferro): osso-esverdeado (D14); 8 (58, Bronze Jurado): bronze escurecido (Ato V D15)
 ## Tiers comuns sem armas/armaduras escritas à mão (items_catalog só vai até o tier 3): ganham TODAS as armas
 ## (WEAPONS) e cabeça/peito/luvas/botas por tipo de armadura geradas aqui (Ato II: tiers do 32 e do 40).
 const HAND_WRITTEN_TIERS := 4
@@ -99,7 +99,7 @@ const SHIELD_AFFINITY := {"bastiao": "paladin", "juramento": "paladin", "sol": "
 	"bis_b5": "bishop", "bis_b10": "bishop", "bis_b15": "bishop", "bis_b20": "bishop", "bis_b25": "bishop", "bis_b30": "bishop"}     # escudos de conjunto
 ## epíteto por nível lendário (5..30; Ato II: 35, 40 e 45; Ato III: 50)
 const TIER_EPITHETS := ["da Alvorada", "do Juramento", "da Vanguarda", "da Glória", "da Lenda", "da Eternidade", "da Ascensão", "do Triunfo", "do Apogeu",
-	"da Aurora Clara", "da Colheita Guardada"]     # 50: Ato III (§8; aprovado pelo usuário 2026-11-23); 55: Ato IV (§8.3, placeholder)
+	"da Aurora Clara", "da Colheita Guardada", "da Última Manhã"]     # 50: Ato III (§8; aprovado pelo usuário 2026-11-23); 55: Ato IV (§8.3, placeholder); 60: Ato V (§8.3, placeholder do epílogo "A Última Manhã")
 ## Último nível lendário com visual próprio por build (SET_VISUALS). Acima (Ato II, fatia 1) o conjunto reaproveita o
 ## visual do último nível com visual (visual_of), com o nome genérico da regra; modelos próprios vêm no polimento.
 const OWN_VISUALS_UNTIL := 30
@@ -448,7 +448,7 @@ static func visual_of(sid: String) -> Dictionary:
 			v["reuse"] = base + str(olv)
 			var a2: Dictionary = ACT2_VISUALS.get(bid_of_set(sid), {})
 			var li := Balance.ACT2_SET_LEVELS.find(lv)
-			if lv == Balance.ACT4_SET_LEVEL:          # Ato IV (55): parte do 50 (nome, escudo); malha e cor vêm de act4_of abaixo
+			if lv >= Balance.ACT4_SET_LEVEL:          # Ato IV (55) e Ato V (60, até a malha própria): parte do 50 (nome, escudo); malha e cor vêm de act4_of abaixo
 				li = Balance.ACT2_SET_LEVELS.size() - 1
 			if not a2.is_empty() and li >= 0:          # Ato II: malha nova da build, cor do nível (nomes e ícones seguem a regra do reaproveitado)
 				v["shield"] = a2.get("shield", v["style"])
@@ -519,7 +519,7 @@ static func pair_key(sid: String, second: bool = false) -> String:
 ## Ato IV (55, §8.3 opção (a)): a malha do 50 da build (ACT3_VISUALS) na cor de Balance.ACT4_COLORS. Vale para o conjunto da
 ## build e o híbrido do 55 (`second` = cor da 2ª build do par). {} = outro nível ou build sem visual do 50 (fica no visual do 50/Ato II).
 static func act4_of(sid: String, second: bool = false) -> Dictionary:
-	if int(sid.get_slice("_", sid.get_slice_count("_") - 1)) != Balance.ACT4_SET_LEVEL:
+	if int(sid.get_slice("_", sid.get_slice_count("_") - 1)) < Balance.ACT4_SET_LEVEL:          # 60 (Ato V) cai aqui até ter malha própria (WP7/WP11)
 		return {}
 	var key := pair_key(sid, second)
 	var a3: Dictionary = ACT3_VISUALS.get(key, {})

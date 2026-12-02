@@ -449,7 +449,8 @@ static func _class_tree(cls: ClassDef, skills: Dictionary, talents: Dictionary) 
 	_role_notables(cls, nodes)
 	_outer_web(cls, nodes, branches, hubs, used_cells, sector_of, out_clusters, far)
 	_rim_web(cls, nodes, branches, hubs, used_cells, sector_of, out_clusters)
-	_rim_web(cls, nodes, branches, hubs, used_cells, sector_of, out_clusters, true)          # Orla Funda (Ato IV, 51-55)
+	_rim_web(cls, nodes, branches, hubs, used_cells, sector_of, out_clusters, 2)          # Orla Funda (Ato IV, 51-55)
+	_rim_web(cls, nodes, branches, hubs, used_cells, sector_of, out_clusters, 3)          # Orla de Bronze (Ato V, 56-60)
 	_core_ring(cls, nodes, start)
 	_class_picks(cls, nodes)
 	return {"start": start, "nodes": nodes, "panes": panes, "clusters": out_clusters}
@@ -865,9 +866,27 @@ const DEEP_RIM_BUILD_NAMES := {
 	"raio": "Trovão de Sinapse", "invocador": "Exército da Terra", "ceifador": "Foice da Colheita", "pestilento": "Esporo Doce",
 }
 
-## Números de um anel da borda: a Orla (Ato III) e a Orla Funda (Ato IV), mesma construção.
-static func _rim_params(deep: bool) -> Dictionary:
-	if deep:
+## --- Orla de Bronze (Ato V, níveis 56-60; GDD ato5-tributo-55-60 §6.5) ---
+## 3º anel por fora da Orla Funda (Balance.WEB_BRONZE_RIM_MIN_K a WEB_BRONZE_RIM_GRID_K), sorteio próprio (`<classe>_teia_ato5`):
+## a teia do 55 não muda. Nível WEB_BRONZE_RIM_LEVEL (56 perto -> 59 longe); pedra-angular "de Bronze" no fundo.
+const BRONZE_RIM_BUILD_NAMES := {
+	"guardiao": "Escudo da Aliança", "cruzado": "Fé Sem Preço", "templario": "Brasa da Concórdia", "carniceiro": "Ceifa de Cinza",
+	"executor": "Corte Final", "punhos": "Punho de Bronze", "sacerdote": "Graça que Não Se Paga", "inquisidor": "Luz Contra o Trono",
+	"batalha": "Fé de Linha de Estacas", "guardiao_verde": "Raiz Sob a Cinza", "fera": "Faro de Brasa", "xama": "Chuva Sobre a Forja",
+	"cacador": "Olho Sem Voto", "atirador": "Pólvora de Bronze", "lanceiro": "Ponta de Bronze", "laminas": "Fio Sem Dono",
+	"duelista": "Passo Sem Juramento", "corsario": "Maré de Cinza", "fogo": "Forja Viva", "gelo": "Geada na Brasa",
+	"raio": "Trovão de Bronze", "invocador": "Exército Livre", "ceifador": "Foice da Última Manhã", "pestilento": "Névoa de Cinza",
+}
+
+## Números de um anel da borda: 1 = Orla (Ato III), 2 = Orla Funda (Ato IV), 3 = Orla de Bronze (Ato V); mesma construção.
+static func _rim_params(rim_i: int) -> Dictionary:
+	if rim_i == 3:
+		return {"seed": "_teia_ato5", "k2": Balance.WEB_BRONZE_RIM_GRID_K, "min_k": Balance.WEB_BRONZE_RIM_MIN_K, "cells": Balance.WEB_BRONZE_RIM_CELLS,
+			"geral": Balance.WEB_BRONZE_RIM_GERAL_CELLS, "level": Balance.WEB_BRONZE_RIM_LEVEL, "ks_level": Balance.WEB_BRONZE_RIM_KEYSTONE_LEVEL,
+			"ks_scale": Balance.WEB_BRONZE_RIM_KEYSTONE_SCALE, "ks_attr": Balance.WEB_BRONZE_RIM_KEYSTONE_ATTR, "ks_suffix": " de Bronze",
+			"attr": Balance.WEB_BRONZE_RIM_NOTABLE_ATTR, "mult": Balance.WEB_BRONZE_RIM_PASSIVE_MULT, "label": "Orla de Bronze", "names": BRONZE_RIM_BUILD_NAMES,
+			"arm_suffix": " de Bronze", "tag": 3}
+	if rim_i == 2:
 		return {"seed": "_teia_ato4", "k2": Balance.WEB_DEEP_RIM_GRID_K, "min_k": Balance.WEB_DEEP_RIM_MIN_K, "cells": Balance.WEB_DEEP_RIM_CELLS,
 			"geral": Balance.WEB_DEEP_RIM_GERAL_CELLS, "level": Balance.WEB_DEEP_RIM_LEVEL, "ks_level": Balance.WEB_DEEP_RIM_KEYSTONE_LEVEL,
 			"ks_scale": Balance.WEB_DEEP_RIM_KEYSTONE_SCALE, "ks_attr": Balance.WEB_DEEP_RIM_KEYSTONE_ATTR, "ks_suffix": " Profunda",
@@ -880,8 +899,8 @@ static func _rim_params(deep: bool) -> Dictionary:
 		"arm_suffix": " Maior", "tag": true}
 
 static func _rim_web(cls: ClassDef, nodes: Dictionary, branches: Array, hubs: Dictionary, used_cells: Dictionary,
-		sector_of: Callable, out_clusters: Array, deep: bool = false) -> void:
-	var pr := _rim_params(deep)
+		sector_of: Callable, out_clusters: Array, rim_i: int = 1) -> void:
+	var pr := _rim_params(rim_i)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(cls.id + str(pr["seed"]))
 	var k2: int = pr["k2"]
@@ -939,7 +958,7 @@ static func _rim_web(cls: ClassDef, nodes: Dictionary, branches: Array, hubs: Di
 		nodes[nn] = _node(nn, "notable", "", nname, "Notável da %s: %s." % [pr["label"], stat_text(nst)], lv, 1, c)
 		nodes[nn]["stats"] = nst
 		nodes[nn]["branch"] = br["id"]
-		nodes[nn]["rim"] = pr["tag"]          # true = Orla, 2 = Orla Funda
+		nodes[nn]["rim"] = pr["tag"]          # true = Orla, 2 = Orla Funda, 3 = Orla de Bronze
 		_link(nodes, nn, ring[2])
 		_link(nodes, nn, ring[3])
 		out_clusters.append({"center": c, "r": WHEEL_R, "kind": "notable", "branch": br["id"]})

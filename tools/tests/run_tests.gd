@@ -6002,6 +6002,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_web_rim(gd, sim)
 	_check_start_preset_45(gd, sim)
 	_check_act4_progression(gd, sim)
+	_check_act5_progression(gd, sim)
 	_reseed(sim, "_check_leg_acc_gain_55")
 	_check_leg_acc_gain_55(gd, sim)
 	_check_act4_rewards(gd, sim)
@@ -13404,11 +13405,11 @@ func _check_act4_rewards(gd, sim) -> void:
 ## 51-54), tier comum 54 (cai de monstro 52+ pela folga de sempre), lendário 55 (tier 10, 11 moedas, 4 peças 50%) na malha do 50
 ## e cor "quitina e âmbar", híbridos 55 sem Ápice, acessórios 55 pelo passo constante, cartas T6, materiais do tier 54.
 func _check_act4_progression(gd, sim) -> void:
-	check(Balance.MAX_LEVEL == 55 and Balance.ASC_MAX_LEVEL == 45, "Ato IV: teto 55, ascensão parada no 45 (%d, %d)" % [Balance.MAX_LEVEL, Balance.ASC_MAX_LEVEL])
+	check(Balance.MAX_LEVEL >= 55 and Balance.ASC_MAX_LEVEL == 45, "Ato IV: teto 55+ (Ato V: 60), ascensão parada no 45 (%d, %d)" % [Balance.MAX_LEVEL, Balance.ASC_MAX_LEVEL])
 	var f1 := {50: 182080, 51: 187540, 52: 193100, 53: 198720, 54: 204400}
 	for l in f1:
 		check(absi(Balance.xp_for_level(l) - int(f1[l])) <= 20, "F1 Ato IV: XP exigida %d -> %d ≈ %d (%d)" % [l, l + 1, f1[l], Balance.xp_for_level(l)])
-	check(Balance.xp_for_level(55) == 0 and Balance.XP_BANDS[-1] == [50, 55] and is_equal_approx(Balance.quest_share(50), 0.5), "sem XP no 55; faixa 50-55 com 50% de missão")
+	check((Balance.xp_for_level(55) == 0) == (Balance.MAX_LEVEL == 55) and Balance.XP_BANDS.has([50, 55]) and is_equal_approx(Balance.quest_share(50), 0.5), "XP no 55 só acima do teto; faixa 50-55 com 50% de missão")
 	var h := 0.0
 	for l in range(50, 55):
 		h += Balance.level_minutes(l) / 60.0
@@ -13423,8 +13424,8 @@ func _check_act4_progression(gd, sim) -> void:
 	e.xp = 0
 	ProgressionSystem.gain_xp(sim, e, Balance.xp_for_level(50) + 10)
 	check(e.level == 51 and e.xp == 10, "save no 50: sobe para o 51 com o resto de XP (%d, %d)" % [e.level, e.xp])
-	ProgressionSystem.gain_xp(sim, e, Balance.band_xp(51, 55) * 2)
-	check(e.level == 55 and e.xp == 0, "para no 55 com XP 0 (%d, %d)" % [e.level, e.xp])
+	ProgressionSystem.gain_xp(sim, e, Balance.band_xp(51, 55) - 10)
+	check(e.level == 55 and e.xp == 0, "chega ao 55 com a XP da faixa (%d, %d)" % [e.level, e.xp])
 	sim.despawn(e)
 	# tier comum 54
 	var t7 := Balance.COMMON_TIER_LEVELS.find(54)
@@ -13511,19 +13512,19 @@ func _check_act4_progression(gd, sim) -> void:
 	var caps := {"crit_dmg_pct": Balance.CRIT_DMG_CAP, "dot_pct": Balance.DOT_PCT_CAP, "cc_resist_pct": Balance.CC_RESIST_CAP, "mp_cost_pct": Balance.MP_COST_CAP, "summon_time_pct": Balance.SUMMON_TIME_CAP}
 	for stat in Balance.LEG_ACC_STEP:
 		var st: Array = Balance.LEG_ACC_STEP[stat]
-		check(st.size() == 5 and is_equal_approx(float(st[4]) - float(st[3]), float(st[3]) - float(st[2])) and float(st[4]) <= float(caps.get(stat, 999.0)),
+		check(st.size() >= 5 and is_equal_approx(float(st[4]) - float(st[3]), float(st[3]) - float(st[2])) and float(st[4]) <= float(caps.get(stat, 999.0)),
 			"F-LA 55: %s = 50 + passo do 45->50 (%.1f), dentro do teto" % [stat, float(st[-1])])
 	for cid in gd.classes:
 		for b in gd.classes[cid].builds:
 			var pool: Array = gd.legendary_accessory_pool(gd.classes[cid], 55, b["id"])
 			check(pool.size() == 4 and pool.all(func(x): return ResourceLoader.exists("res://assets/icons/art_%s.png" % x)), "%s/%s: 4 acessórios lendários 55 com arte" % [cid, b["id"]])
 	# cartas: a faixa do Ato IV é a T7 (monstro 50+; cartas-ato4.md opção B: o 45 entrou para o Ato III = T6 46-49)
-	check(Balance.CARD_TIER_LEVELS[-1] == 49 and CardsCatalog.tier_of(49) == 5 and CardsCatalog.tier_of(50) == 6, "cartas: T7 acima do 49 (Ato IV)")
+	check(Balance.CARD_TIER_LEVELS.has(49) and CardsCatalog.tier_of(49) == 5 and CardsCatalog.tier_of(50) == 6 and CardsCatalog.tier_of(55) == 6, "cartas: T7 de 50 a 55 (Ato IV)")
 	for tbl in [Balance.CARD_COMMON, Balance.CARD_CORE]:
 		for k in tbl:
 			var cv: Array = tbl[k]
 			var kk: float = (float(cv[6]) - float(cv[5])) / maxf(0.001, float(cv[2]) - float(cv[1]))
-			check(cv.size() == 7 and is_equal_approx(float(cv[5]) - float(cv[4]), float(cv[4]) - float(cv[3])) and (is_equal_approx(kk, 1.0) or is_equal_approx(kk, 0.5)),
+			check(cv.size() >= 7 and is_equal_approx(float(cv[5]) - float(cv[4]), float(cv[4]) - float(cv[3])) and (is_equal_approx(kk, 1.0) or is_equal_approx(kk, 0.5)),
 				"carta %s: T6 = T5 + passo e T7 = T6 + k×(T3 − T2), k 1 ou 0,5 (%s)" % [k, cv])
 	# Orla Funda (§6.5): por setor de build 3 círculos, o Geral 2; níveis 51-54; o bot no 55 compra e gasta tudo
 	for cid in gd.classes:
@@ -13533,8 +13534,8 @@ func _check_act4_progression(gd, sim) -> void:
 		var bad: Array = []
 		for nid in nodes:
 			var n: Dictionary = nodes[nid]
-			if n["kind"] == "pick" or int(n["level"]) < Balance.WEB_DEEP_RIM_LEVEL[0]:
-				continue
+			if n["kind"] == "pick" or int(n["level"]) < Balance.WEB_DEEP_RIM_LEVEL[0] or int(n["level"]) >= Balance.WEB_BRONZE_RIM_LEVEL[0]:
+				continue          # Orla de Bronze (Ato V, 56+): _check_act5_progression
 			if int(n["level"]) > Balance.WEB_DEEP_RIM_LEVEL[1]:
 				bad.append(nid)
 			if n["kind"] == "notable":
@@ -13562,6 +13563,180 @@ func _check_act4_progression(gd, sim) -> void:
 			else:
 				check(mine.size() >= 6 and bot.mastery_points == 0, "bot berserker/%s no 55: compra a Orla Funda (%d nós) e gasta tudo (%d)" % [b["id"], mine.size(), bot.mastery_points])
 			sim.despawn(bot)
+
+## Ato V (design/gdd/ato5-tributo-55-60.md §6, §8, AC5-01/AC5-02 do WP1): teto 60, F1 55-59, 420 pontos na teia (Orla de Bronze
+## 56-59), tier comum 58, lendário e acessórios 60 (12 moedas; visual do 55 até a malha própria), cartas T8 (código) acima do 55,
+## começo rápido 55. `--only=act5_progression`
+func _check_act5_progression(gd, sim) -> void:
+	check(Balance.MAX_LEVEL == 60 and Balance.ASC_MAX_LEVEL == 45, "Ato V: teto 60, ascensão ainda parada no 45 até a proposta ser aprovada (%d, %d)" % [Balance.MAX_LEVEL, Balance.ASC_MAX_LEVEL])
+	var f1 := {55: 210180, 56: 216020, 57: 221940, 58: 227920, 59: 233980}
+	for l in f1:
+		check(absi(Balance.xp_for_level(l) - int(f1[l])) <= 20, "F1 Ato V: XP exigida %d -> %d ≈ %d (%d)" % [l, l + 1, f1[l], Balance.xp_for_level(l)])
+	check(Balance.xp_for_level(60) == 0 and Balance.XP_BANDS[-1] == [55, 60] and is_equal_approx(Balance.quest_share(55), 0.5), "sem XP no 60; faixa 55-60 com 50% de missão")
+	check(absi(Balance.band_xp_base(55, 60) - 555020) <= 50, "faixa 55-60: curva base ≈ 555 020 (%d)" % Balance.band_xp_base(55, 60))
+	var h := 0.0
+	for l in range(55, 60):
+		h += Balance.level_minutes(l) / 60.0
+	check(absf(h - 6.46) < 0.1, "faixa 55-60 ≈ 6,5 h pela curva (%.2f)" % h)
+	var pts := 0
+	for l in range(2, 61):
+		pts += Balance.points_at(l)
+	check(Balance.points_at(60) == 8 and pts == 420, "teia: +1 no 60 e 420 pontos no 60 (%d)" % pts)
+	# o jogador sobe do 55 ao 60 e para
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Teto60", "city_aldara", Vector3(3, 0, 8))
+	e.level = 55
+	e.xp = 0
+	ProgressionSystem.gain_xp(sim, e, Balance.xp_for_level(55) + 10)
+	check(e.level == 56 and e.xp == 10, "save no 55: sobe para o 56 com o resto de XP (%d, %d)" % [e.level, e.xp])
+	ProgressionSystem.gain_xp(sim, e, Balance.band_xp(56, 60) * 2)
+	check(e.level == 60 and e.xp == 0, "para no 60 com XP 0 (%d, %d)" % [e.level, e.xp])
+	sim.despawn(e)
+	# tier comum 58 (F10: gear_factor = GearCatalog.level_factor = (L + GEAR_LEVEL_OFFSET) / (GEAR_REF_LEVEL + GEAR_LEVEL_OFFSET))
+	check(absf(GearCatalog.level_factor(58) - 2.214) < 0.001 and absf(GearCatalog.level_factor(60) - 2.286) < 0.001, "F10: fator 2,214 no 58 e 2,286 no 60")
+	var t8 := Balance.COMMON_TIER_LEVELS.find(58)
+	check(t8 == 8 and GearCatalog.COMMON_TIER_NAMES.size() == Balance.COMMON_TIER_LEVELS.size() and GearCatalog.COMMON_TIER_NAMES[t8] == "de Bronze Jurado"
+		and GearCatalog.COMMON_TIER_TINT.has(t8), "tier comum 58 (índice %d), nome e cor própria" % t8)
+	for arr in [Balance.ACC_RING_ATK, Balance.ACC_AMULET_HP_PCT, Balance.MANA_KILL_PCT, Balance.MANA_COMBAT_REGEN, Balance.MANA_SAGE_REGEN, Balance.SKILL_RANK_MATS,
+			RecipesCatalog.JEWEL_MATS, RecipesCatalog.CAPE_MATS] + RecipesCatalog.THEME_MAT.values():
+		check((arr as Array).size() == Balance.COMMON_TIER_LEVELS.size(), "tabela por tier comum cobre o 58 (%d)" % (arr as Array).size())
+	check(Balance.SKILL_RANK_MATS[t8] == ["votive_bronze", "votive_ember"] and RecipesCatalog.JEWEL_MATS[t8] == ["votive_bronze", "votive_ember"], "ranks e joias da faixa 55-60: Bronze Jurado + Brasa de Juramento")
+	for mid in ["votive_bronze", "votive_ember"]:
+		check(gd.items.has(mid) and gd.items[mid].type == ItemDef.Type.MATERIAL and ResourceLoader.exists("res://assets/icons/art_%s.png" % mid), "Ato V: material %s existe com arte" % mid)
+	var w54: ItemDef = gd.items.get("sword_t7")
+	var w58: ItemDef = gd.items.get("sword_t8")
+	check(w54 != null and w58 != null and w58.level_req == 58 and w58.atk > w54.atk and w58.rarity == GearCatalog.common_rarity(8) and w58.name.ends_with("de Bronze Jurado"),
+		"comum 58 bate mais que a do 54 (%.0f > %.0f)" % [w58.atk if w58 else 0.0, w54.atk if w54 else 0.0])
+	check(sim.gear_pool(t8).size() > 20 and sim.gear_pool(7).all(func(it): return it.level_req < 58), "tier 58 cai de monstro (%d peças) e não entra no pool do 54" % sim.gear_pool(t8).size())
+	var no_art: Array = sim.gear_pool(t8).filter(func(it): return not ResourceLoader.exists("res://assets/icons/art_%s.png" % it.id)).map(func(it): return it.id)
+	check(no_art.is_empty(), "tier 58: arte pintada de toda peça (%s)" % [no_art.slice(0, 4)])
+	for piece in ["ring", "amulet", "cape"]:
+		for theme in GearCatalog.THEMES:
+			check(gd.recipes.has("rec_%s_%s_t%d" % [piece, theme, t8]), "receita de %s %s do 58" % [piece, theme])
+	# folga de sempre (LEGENDARY_LEVEL_SLACK): o tier 58 cai de monstro 56+, nunca do 55 para baixo
+	var killer: SimEntity = sim.spawn_bot(gd.classes["berserker"], "Drop58", "city_aldara", Vector3(5, 0, 9), 60)
+	killer.brain = null
+	var boss: SimEntity = sim.spawn_monster(gd.monsters["boss_varo"], "city_aldara", Vector3(40, 0, 40))
+	boss.brain = null
+	var seen := {}
+	for lv in [55, 56, 57]:
+		boss.level = lv
+		var top := 0
+		for i in range(300):
+			var iid := LootSystem.roll_gear(sim, killer, boss)
+			if iid != "":
+				top = maxi(top, gd.items[iid].level_req)
+		seen[lv] = top
+	check(int(seen[55]) < 58 and int(seen[56]) == 58 and int(seen[57]) == 58, "tier 58 cai de monstro 56+ e não antes (%s)" % [seen])
+	sim.despawn(boss)
+	sim.despawn(killer)
+	# lendário 60: índice 11, 12 moedas, i_ef 8,0 (4 peças 52%), visual do 55 até a malha própria (WP7/WP11)
+	check(Balance.LEGENDARY_LEVELS.find(60) == 11 and Balance.legend_tier(60) == 11 and is_equal_approx(Balance.set_pct_tier(11), 8.0), "lendário 60 no índice 11 (i_ef 8,0)")
+	check(GearCatalog.TIER_EPITHETS.size() == Balance.LEGENDARY_LEVELS.size() and not GearCatalog.TIER_EPITHETS.slice(0, 11).has(GearCatalog.TIER_EPITHETS[11]), "epíteto próprio do 60 (%s)" % GearCatalog.TIER_EPITHETS[-1])
+	check(ItemSystem.relic_levels().has(60) and Balance.ACT5_SET_LEVEL == 60, "Relicária troca o 60")
+	var n60 := 0
+	for key: String in GearCatalog.ACT3_VISUALS:
+		var sid := "set_%s_60" % key
+		var sd: SetDef = gd.sets.get(sid)
+		check(sd != null, "%s existe" % sid)
+		if sd == null:
+			continue
+		n60 += 1
+		check(sd.pair.is_empty() and sd.apex == "" and is_equal_approx(float(sd.bonuses[4]["skill_dmg"].values()[0]), 52.0), "%s: conjunto de build, 4 peças 52%% de dano de skill" % sid)
+		var head: ItemDef = gd.items["leg_%s_60_head" % key]
+		var head55: ItemDef = gd.items["leg_%s_55_head" % key]
+		check(head.level_req == 60 and head.armor_style == head55.armor_style and head.icon_color.is_equal_approx(head55.icon_color) and head.name.ends_with(GearCatalog.TIER_EPITHETS[11])
+			and head.icon != "" and ResourceLoader.exists("res://assets/icons/%s.png" % head.icon), "%s: visual do 55 (provisório), nome do 60 e ícone (%s)" % [sid, head.name])
+		check(head.atk + head.def + head.matk > head55.atk + head55.def + head55.matk, "%s: peça do 60 mais forte que a do 55" % sid)
+		check(sim.relic_cost(head) == 12, "%s: 12 moedas na Relicária (%d)" % [sid, sim.relic_cost(head)])
+		check(not head.piece_fx.is_empty(), "%s: peça do 60 com o efeito de peça do 50" % sid)
+		var legs: ItemDef = gd.items["leg_%s_60_legs" % key]
+		check(ResourceLoader.exists("res://assets/icons/art_%s.png" % legs.id), "%s: arte pintada da calça" % legs.id)
+	check(n60 == 24, "24 conjuntos de build no 60 (%d)" % n60)
+	check(not gd.sets.values().any(func(x): return x.level == 60 and (x.is_hybrid() or x.is_apex())), "sem híbrido nem Ápice no 60")
+	# acessórios 60: 55 + passo do 50->55, dentro dos tetos
+	var caps := {"crit_dmg_pct": Balance.CRIT_DMG_CAP, "dot_pct": Balance.DOT_PCT_CAP, "cc_resist_pct": Balance.CC_RESIST_CAP, "mp_cost_pct": Balance.MP_COST_CAP, "summon_time_pct": Balance.SUMMON_TIME_CAP}
+	check(Balance.LEG_ACC_LEVELS[-1] == 60, "acessórios lendários no 60")
+	for stat in Balance.LEG_ACC_STEP:
+		var st: Array = Balance.LEG_ACC_STEP[stat]
+		check(st.size() == 6 and is_equal_approx(float(st[5]) - float(st[4]), float(st[4]) - float(st[3])) and float(st[5]) <= float(caps.get(stat, 999.0)),
+			"F-LA 60: %s = 55 + passo do 50->55 (%.1f), dentro do teto" % [stat, float(st[-1])])
+	for cid in gd.classes:
+		for b in gd.classes[cid].builds:
+			var pool: Array = gd.legendary_accessory_pool(gd.classes[cid], 60, b["id"])
+			check(pool.size() == 4 and pool.all(func(x): return ResourceLoader.exists("res://assets/icons/art_%s.png" % x)), "%s/%s: 4 acessórios lendários 60 com arte" % [cid, b["id"]])
+	# cartas: a faixa do Ato V (no código T8; "T7" no GDD) é todo monstro acima do 55 (lixo do Ato V começa no 56; os chefes 55 do Ato IV seguem T7)
+	check(Balance.CARD_TIER_LEVELS[-1] == 55 and CardsCatalog.tier_of(55) == 6 and CardsCatalog.tier_of(56) == 7 and CardsCatalog.tier_of(60) == 7, "cartas: T8 acima do 55 (Ato V)")
+	for tbl in [Balance.CARD_COMMON, Balance.CARD_CORE]:
+		for k in tbl:
+			var cv: Array = tbl[k]
+			var want: float = float(cv[6]) + (float(cv[6]) - float(cv[5]))
+			if k == "crit_dmg_pct":
+				want = minf(want, Balance.CRIT_DMG_CAP)
+			check(cv.size() == 8 and is_equal_approx(float(cv[7]), want), "carta %s: T8 = T7 + o passo do T6->T7 (%s)" % [k, cv])
+	for cd in gd.cards.values():
+		var m: MonsterDef = gd.monsters.get(cd.monster_id)
+		if m and m.level > 55:
+			check(cd.tier == 7, "carta do Ato V %s na faixa do Ato V (%d)" % [cd.id, cd.tier])
+	# Orla de Bronze (§6.5): por setor de build 3 círculos, o Geral 2; níveis 56-59; o bot no 60 compra e gasta tudo
+	for cid in gd.classes:
+		var cls: ClassDef = gd.classes[cid]
+		var nodes: Dictionary = gd.trees[cid]["nodes"]
+		var rim := {}
+		var bad: Array = []
+		for nid in nodes:
+			var n: Dictionary = nodes[nid]
+			if n["kind"] == "pick" or int(n["level"]) < Balance.WEB_BRONZE_RIM_LEVEL[0]:
+				continue
+			if int(n["level"]) > Balance.WEB_BRONZE_RIM_LEVEL[1]:
+				bad.append(nid)
+			for k in n["stats"]:
+				if not (str(k).begins_with("attr_") or k in Stats.STAT_KEYS):
+					bad.append("%s:%s" % [nid, k])
+			if n["kind"] == "notable":
+				var br: String = n["branch"]
+				if not rim.has(br):
+					rim[br] = [0, 0]
+				rim[br][1 if n.has("keystone") else 0] += 1
+				if not n.has("keystone") and n.get("rim", false) != 3:
+					bad.append(nid)
+		check(bad.is_empty(), "%s: Orla de Bronze só nos níveis %s e com stats conhecidos (%s)" % [cid, Balance.WEB_BRONZE_RIM_LEVEL, bad.slice(0, 3)])
+		for b in [{"id": ""}] + cls.builds:
+			var r: Array = rim.get(b["id"], [0, 0])
+			var want: int = (Balance.WEB_BRONZE_RIM_GERAL_CELLS if b["id"] == "" else Balance.WEB_BRONZE_RIM_CELLS) - 1
+			check(r[0] == want and r[1] == 2, "%s/%s: Orla de Bronze com %d notáveis e 1 pedra-angular (%s)" % [cid, b["id"] if b["id"] != "" else "geral", want, r])
+	var nodes_b: Dictionary = gd.trees["berserker"]["nodes"]
+	for b in gd.classes["berserker"].builds:
+		for lv in [55, 60]:
+			var bot: SimEntity = sim.spawn_bot(gd.classes["berserker"], "Bronze", "city_aldara", Vector3(0, 0, 8), lv)
+			bot.brain = null
+			bot.build_id = b["id"]
+			sim._skill_bot(bot)
+			var mine: Array = bot.tree.keys().filter(func(x): return nodes_b.has(x) and nodes_b[x]["kind"] != "pick" and int(nodes_b[x]["level"]) >= Balance.WEB_BRONZE_RIM_LEVEL[0])
+			if lv == 55:
+				check(mine.is_empty(), "bot berserker/%s no 55: nada da Orla de Bronze" % b["id"])
+			else:
+				check(mine.size() >= 6 and bot.mastery_points == 0, "bot berserker/%s no 60: compra a Orla de Bronze (%d nós) e gasta tudo (%d)" % [b["id"], mine.size(), bot.mastery_points])
+			sim.despawn(bot)
+	# começo rápido 55 (§8.1): no Acampamento da Concórdia quando o mapa existir (WP5); até lá no Forte Semeadura
+	check(StartCatalog.PRESETS.has(55) and int(StartCatalog.PRESETS[55]["level"]) == 55, "começo rápido 55 existe (botão Debug lista PRESETS)")
+	var w := WorldSim.new()
+	for mid in gd.maps:
+		w.load_map(gd.maps[mid])
+	var p: SimEntity = w.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Rapido55", "city_aldara", Vector3(0, 0, 8))
+	w.player = p
+	var g0: int = p.gold
+	w.apply_start_preset(p, 55)
+	var want_map: String = "city_concordia" if gd.maps.has("city_concordia") and str(StartCatalog.PRESETS[55]["map"]) == "city_concordia" else "city_semeadura"
+	var md: MapDef = gd.maps[p.map_id]
+	check(p.level == 55 and p.map_id == want_map and w.is_walkable(p.position, md, 0.45), "começo 55: nível 55 em %s, em chão livre (%s)" % [want_map, p.map_id])
+	check(p.quests_completed.has("hx4_epilogue") and p.quests_completed.has("hx3_epilogue") and ProgressionSystem.has_ascension(p), "começo 55: Ato IV concluído e ascensão feita")
+	check(p.build_id != "" and p.mastery_points == 0 and ProgressionSystem.asc_points(p) == 0, "começo 55: teia e teia de ascensão gastas (%d, %d)" % [p.mastery_points, ProgressionSystem.asc_points(p)])
+	var pw: ItemDef = p.equipment.get(ItemDef.Slot.WEAPON)
+	check(pw != null and pw.level_req == 54, "começo 55: equipamento do tier 54 (%s)" % [pw.id if pw else "-"])
+	check(p.gold - g0 == 40000 and p.has_item("legend_coin", Balance.START_PRESET_COINS), "começo 55: 40 000 de ouro e moedas para o conjunto 55 (%d)" % (p.gold - g0))
+	var party: Array = PartySystem.party_members(w, p)
+	check(party.size() == Balance.PARTY_MAX and party.all(func(m): return m.level == 55 and m.map_id == p.map_id), "começo 55: grupo cheio do nível 55 ao lado (%d)" % party.size())
+	check(w.relic_cost(gd.items["leg_paladin_guardiao_55_head"]) <= Balance.START_PRESET_COINS / 5, "começo 55: moedas compram o conjunto 55 inteiro")
 
 ## Começo rápido 50 (Ato IV §8.1): nível 50, Ato III concluído, ascensão feita, teias gastas, moedas, ouro 30 000, grupo de 4.
 ## Mapa: Lumeria até o Forte Semeadura (city_semeadura, WP5) entrar no catálogo.
@@ -14875,7 +15050,7 @@ func _own_visual_levels() -> Array:
 	return Balance.LEGENDARY_LEVELS.filter(func(l): return l <= GearCatalog.OWN_VISUALS_UNTIL)
 
 ## Faixas de XP abertas antes das missões delas chegarem (outra árvore de trabalho). Tire a entrada depois do merge.
-const QUEST_PENDING_BANDS := [40]     # 45-50: missões do Ato III chegaram (WP10); 50-55: as do Ato IV também (WP10), cobrada sempre
+const QUEST_PENDING_BANDS := [40, 55]     # 45-50: missões do Ato III chegaram (WP10); 50-55: as do Ato IV também (WP10), cobrada sempre
 
 ## Ritmo: ~15 h até o 30 e as quests dando ~45% de cada faixa.
 func _check_xp_budget(gd) -> void:
@@ -15550,7 +15725,7 @@ func _mount_opt(opts: Array, kind: String) -> Dictionary:
 ## Material que dá para conseguir: cai de alguma tabela de saque ou se colhe em algum mapa.
 ## Materiais do Ato IV cujos monstros/colheita ainda não entraram (monstros: WP3). Saem da cobrança sozinhos quando
 ## qualquer tabela de saque ou ponto de colheita os tiver; até lá a conta de fonte só imprime PENDENTE.
-const ACT4_PENDING_MATS := ["living_chitin", "synapse_gland"]
+const ACT4_PENDING_MATS := ["living_chitin", "synapse_gland", "votive_bronze", "votive_ember"]     # + Ato V: caem dos Votivos no WP3
 func _mat_pending(gd, iid: String) -> bool:
 	if not (iid in ACT4_PENDING_MATS) or _dropped_somewhere(gd, iid):
 		return false
@@ -22787,9 +22962,9 @@ func _check_mana_accessories(gd, sim) -> void:
 	sim.despawn(b)
 
 ## Acessórios lendários por build (spec production/qa/legendary-accessories-spec-2026-11-16.md §6, re-base da rev2 dos acessórios).
-const LEG_ACC_RING_MAIN := [94, 121, 155, 200, 258]      # atributo principal do Anel/Sinete no 35/40/45 (escala nova; spec rev2 §8); 50 = Ato III, 55 = Ato IV (medidos)
-const LEG_ACC_AMULET_MAIN := [109, 141, 181, 233, 301]
-const LEG_ACC_CAPE_DEF := [[13, 9], [17, 12], [22, 16], [29, 20], [37, 26]]
+const LEG_ACC_RING_MAIN := [94, 121, 155, 200, 258, 332]      # atributo principal do Anel/Sinete no 35/40/45 (escala nova; spec rev2 §8); 50 = Ato III, 55 = Ato IV, 60 = Ato V (medidos)
+const LEG_ACC_AMULET_MAIN := [109, 141, 181, 233, 301, 388]
+const LEG_ACC_CAPE_DEF := [[13, 9], [17, 12], [22, 16], [29, 20], [37, 26], [48, 33]]
 func _check_legendary_accessories(gd, sim) -> void:
 	var rng_keep: int = sim.rng.state          # o resto da suíte não sente este check (bots e sorteios daqui gastam o rng da sim)
 	_legacc_body(gd, sim)
@@ -22850,7 +23025,7 @@ func _legacc_body(gd, sim) -> void:
 						var v := float(Balance.ACC_RING_ATK_K45)
 						if not (is_equal_approx(it.matk, v if magic else 0.0) and is_equal_approx(it.atk, 0.0 if magic else v)):
 							bad.append("%s ATK/MATK %.0f/%.0f" % [iid, it.atk, it.matk])
-	check(n == expect_n and expect_n == 24 * 4 * Balance.LEG_ACC_LEVELS.size(), "acessórios lendários: %d de %d (24 builds x %d níveis x 4 peças; 50 = Ato III, 55 = Ato IV)" % [n, expect_n, Balance.LEG_ACC_LEVELS.size()])
+	check(n == expect_n and expect_n == 24 * 4 * Balance.LEG_ACC_LEVELS.size(), "acessórios lendários: %d de %d (24 builds x %d níveis x 4 peças; 50 = Ato III, 55 = Ato IV, 60 = Ato V)" % [n, expect_n, Balance.LEG_ACC_LEVELS.size()])
 	check(bad.is_empty(), "acessórios lendários: campos, bônus, atributos e papéis pela spec (%d erros: %s)" % [bad.size(), str(bad.slice(0, 4))])
 	for stat in Balance.LEG_ACC_STEP:
 		var st: Array = Balance.LEG_ACC_STEP[stat]
