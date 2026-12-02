@@ -2635,7 +2635,7 @@ const CARD_CHANCE_BOSS := 1.0 / 12.0       # núcleo de chefe
 const CARD_CHANCE_ECHO := 1.0 / 24.0       # Eco de chefe: a carta do chefe original
 const CARD_ELITE_MULT := 10.0              # Rei (elite_of) da base
 const CARD_CORE_MAX := 2                   # núcleos encaixados ao mesmo tempo (D8)
-const CARD_TIER_LEVELS := [10, 20, 30, 37, 49] # nível do monstro <= 10 = T1, <= 20 = T2, <= 30 = T3, <= 37 = T4 (Ato II), <= 49 = T5, acima = T6 (Ato IV §3.3)
+const CARD_TIER_LEVELS := [10, 20, 30, 37, 45, 49] # nível do monstro <= 10 = T1, <= 20 = T2, <= 30 = T3, <= 37 = T4, <= 45 = T5 (Ato II), <= 49 = T6 (Ato III), acima = T7 (Ato IV; cartas-ato4.md, opção B)
 const CARD_ELITE_ROLE_MULT := 10.0         # núcleo de monstro elite (MonsterDef.stat_role "elite", Ato II; usuário 2026-11-27: x10, medir em grupo antes de subir)
 const CARD_FAMILY_DEF_CAP := 25.0          # teto do -% de dano recebido de uma família
 const CARD_POISON_ATK_PCT := 15.0          # proc_poison: dps = % do maior entre ATK/MATK
@@ -2647,26 +2647,26 @@ const CARD_PRICE_COMMON := 30              # preço da carta (o mercador paga a 
 const CARD_PRICE_CORE := 120
 const CARD_LOOT_TIME := 120.0              # s que o baú da carta fica no chão
 const CARD_LOCK_TIME := 110.0              # s presa ao dono (regra do lendário)
-## Efeito comum -> [T1, T2, T3, T4, T5, T6] (T6 = Ato IV: T5 + passo do T4->T5; T4/T5 = Ato II, cartas-ato2.md: T3 + k×passo, k = 1 ou 0,5 nos efeitos com teto/controle;
+## Efeito comum -> [T1, ..., T7] (T6 = Ato III; T7 = Ato IV: T6 + k×(T3 − T2), cartas-ato4.md; T4/T5 = Ato II, cartas-ato2.md: T3 + k×passo, k = 1 ou 0,5 nos efeitos com teto/controle;
 ## ranged_def/regen_cut T1-T3 só completam a tabela)
 const CARD_COMMON := {
-	"family_dmg": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0], "family_def": [5.0, 7.0, 9.0, 10.0, 11.0, 12.0], "ranged_def": [5.0, 7.0, 9.0, 10.0, 11.0, 12.0], "proc_poison": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0],
-	"proc_slow": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0], "regen_cut": [1.0, 1.5, 2.0, 2.5, 3.0, 3.5], "crit": [1.0, 1.5, 2.0, 2.5, 3.0, 3.5], "thorns": [4.0, 6.0, 8.0, 10.0, 12.0, 14.0],
-	"block": [2.0, 3.0, 4.0, 4.5, 5.0, 5.5], "cc_resist_pct": [8.0, 10.0, 12.0, 13.0, 14.0, 15.0], "mp_regen_combat": [0.2, 0.3, 0.4, 0.5, 0.6, 0.7], "xp_pct": [3.0, 4.0, 5.0, 6.0, 7.0, 8.0],
-	"hp_pct": [2.0, 3.0, 4.0, 5.0, 6.0, 7.0], "def_pct": [3.0, 4.0, 5.0, 6.0, 7.0, 8.0], "heal_taken_pct": [4.0, 5.0, 6.0, 7.0, 8.0, 9.0], "speed_pct": [3.0, 4.0, 5.0, 5.5, 6.0, 6.5],
-	"dash_pct": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0], "evasion": [1.0, 1.5, 2.0, 2.25, 2.5, 2.75], "gold_pct": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0], "mp_on_kill": [2.0, 3.0, 4.0, 5.0, 6.0, 7.0],
-	"lifesteal": [0.5, 0.75, 1.0, 1.25, 1.5, 1.75]}
-## Efeito de núcleo -> [T1, T2, T3, T4, T5, T6] (mesma regra; storm_pct e leader_dmg entram no Ato II)
+	"family_dmg": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0], "family_def": [5.0, 7.0, 9.0, 10.0, 11.0, 12.0, 13.0], "ranged_def": [5.0, 7.0, 9.0, 10.0, 11.0, 12.0, 13.0], "proc_poison": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0],
+	"proc_slow": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0], "regen_cut": [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0], "crit": [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0], "thorns": [4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0],
+	"block": [2.0, 3.0, 4.0, 4.5, 5.0, 5.5, 6.0], "cc_resist_pct": [8.0, 10.0, 12.0, 13.0, 14.0, 15.0, 16.0], "mp_regen_combat": [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8], "xp_pct": [3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0],
+	"hp_pct": [2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0], "def_pct": [3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0], "heal_taken_pct": [4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0], "speed_pct": [3.0, 4.0, 5.0, 5.5, 6.0, 6.5, 7.0],
+	"dash_pct": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0], "evasion": [1.0, 1.5, 2.0, 2.25, 2.5, 2.75, 3.0], "gold_pct": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0], "mp_on_kill": [2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0],
+	"lifesteal": [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0]}
+## Efeito de núcleo -> [T1, ..., T7] (mesma regra; storm_pct e leader_dmg entram no Ato II)
 const CARD_CORE := {
-	"dr_pct": [6.0, 8.0, 10.0, 11.0, 12.0, 13.0], "kill_heal": [2.0, 3.0, 4.0, 5.0, 6.0, 7.0], "proc_stun": [3.0, 4.0, 5.0, 5.5, 6.0, 6.5], "hp_pct": [5.0, 7.0, 9.0, 11.0, 13.0, 15.0],
-	"def_pct": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0], "atk_pct": [4.0, 5.0, 6.0, 7.0, 8.0, 9.0], "matk_pct": [4.0, 5.0, 6.0, 7.0, 8.0, 9.0], "lifesteal": [2.0, 3.0, 4.0, 5.0, 6.0, 7.0],
-	"cdr": [4.0, 6.0, 8.0, 9.0, 10.0, 11.0], "crit": [3.0, 4.0, 5.0, 6.0, 7.0, 8.0], "crit_dmg_pct": [10.0, 15.0, 20.0, 25.0, 30.0, 35.0], "aspd_pct": [5.0, 7.0, 9.0, 11.0, 13.0, 15.0],
-	"dot_pct": [8.0, 12.0, 16.0, 20.0, 24.0, 28.0], "low_dr": [10.0, 15.0, 20.0, 22.5, 25.0, 27.5], "low_leech": [4.0, 5.0, 6.0, 7.0, 8.0, 9.0], "cc_resist_pct": [20.0, 25.0, 30.0, 32.5, 35.0, 37.5],
-	"heal_pct": [5.0, 7.0, 9.0, 11.0, 13.0, 15.0], "heal_taken_pct": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0], "buff_pct": [10.0, 15.0, 20.0, 25.0, 30.0, 35.0], "summon_time_pct": [10.0, 15.0, 20.0, 25.0, 30.0, 35.0],
-	"pet_pct": [8.0, 12.0, 16.0, 20.0, 24.0, 28.0], "mp_cost_pct": [6.0, 9.0, 12.0, 13.5, 15.0, 16.5], "mp_regen_combat": [0.6, 0.8, 1.0, 1.2, 1.4, 1.6], "frost_pct": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0],
-	"fire_pct": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0], "storm_pct": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0], "thorns": [10.0, 15.0, 20.0, 25.0, 30.0, 35.0], "block": [4.0, 6.0, 8.0, 9.0, 10.0, 11.0],
-	"speed_pct": [6.0, 8.0, 10.0, 11.0, 12.0, 13.0], "evasion": [3.0, 4.0, 5.0, 5.5, 6.0, 6.5], "threat_pct": [15.0, 20.0, 25.0, 30.0, 35.0, 40.0], "backstab": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0],
-	"gold_pct": [15.0, 20.0, 25.0, 30.0, 35.0, 40.0], "leader_dmg": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0]}
+	"dr_pct": [6.0, 8.0, 10.0, 11.0, 12.0, 13.0, 14.0], "kill_heal": [2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0], "proc_stun": [3.0, 4.0, 5.0, 5.5, 6.0, 6.5, 7.0], "hp_pct": [5.0, 7.0, 9.0, 11.0, 13.0, 15.0, 17.0],
+	"def_pct": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0], "atk_pct": [4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0], "matk_pct": [4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0], "lifesteal": [2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0],
+	"cdr": [4.0, 6.0, 8.0, 9.0, 10.0, 11.0, 12.0], "crit": [3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0], "crit_dmg_pct": [10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0], "aspd_pct": [5.0, 7.0, 9.0, 11.0, 13.0, 15.0, 17.0],
+	"dot_pct": [8.0, 12.0, 16.0, 20.0, 24.0, 28.0, 32.0], "low_dr": [10.0, 15.0, 20.0, 22.5, 25.0, 27.5, 30.0], "low_leech": [4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0], "cc_resist_pct": [20.0, 25.0, 30.0, 32.5, 35.0, 37.5, 40.0],
+	"heal_pct": [5.0, 7.0, 9.0, 11.0, 13.0, 15.0, 17.0], "heal_taken_pct": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0], "buff_pct": [10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0], "summon_time_pct": [10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0],
+	"pet_pct": [8.0, 12.0, 16.0, 20.0, 24.0, 28.0, 32.0], "mp_cost_pct": [6.0, 9.0, 12.0, 13.5, 15.0, 16.5, 18.0], "mp_regen_combat": [0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8], "frost_pct": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0],
+	"fire_pct": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0], "storm_pct": [6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0], "thorns": [10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0], "block": [4.0, 6.0, 8.0, 9.0, 10.0, 11.0, 12.0],
+	"speed_pct": [6.0, 8.0, 10.0, 11.0, 12.0, 13.0, 14.0], "evasion": [3.0, 4.0, 5.0, 5.5, 6.0, 6.5, 7.0], "threat_pct": [15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0], "backstab": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0],
+	"gold_pct": [15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0], "leader_dmg": [8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0]}
 ## Combos (D7): grupo -> [bônus com 2 do grupo, bônus a mais com as 3]. Chaves de Stats.STAT_KEYS ou ganchos das cartas
 ## (family_dmg/family_def = {família: %}).
 const CARD_GROUP_BONUS := {
@@ -2701,7 +2701,19 @@ const CARD_GROUP_BONUS := {
 	"broken_coast": [{"heal_taken_pct": 6.0}, {"hp_pct": 4.0, "mp_pct": 6.0}],
 	"trolls": [{"hp_pct": 5.0}, {"kill_heal": 3.0}],
 	"horde_archers": [{"crit": 2.0}, {"crit_dmg_pct": 14.0}],
-	"kharzun_slopes": [{"lifesteal": 0.75}, {"dot_pct": 14.0}]}
+	"kharzun_slopes": [{"lifesteal": 0.75}, {"dot_pct": 14.0}],
+	# Ato III (cartas-ato3.md, G32-G35): bônus de 2 ≈ uma comum de T6, de 3 ≈ duas
+	"revelers": [{"xp_pct": 7.0}, {"cc_resist_pct": 10.0, "mp_pct": 7.0}],
+	"parade": [{"speed_pct": 4.0}, {"aspd_pct": 6.0, "evasion": 1.5}],
+	"senses": [{"heal_taken_pct": 7.0}, {"cdr": 3.0, "mp_cost_pct": 6.0}],
+	"veiled": [{"lifesteal": 1.0}, {"low_leech": 6.0, "heal_taken_pct": 6.0}],
+	# Ato IV (cartas-ato4.md, opção P, G36-G41: as 3 ninhadas de uma família): bônus de 2 ≈ uma comum de T7, de 3 ≈ duas
+	"gnawers": [{"hp_pct": 6.0}, {"def_pct": 4.0, "thorns": 10.0}],
+	"leapers": [{"evasion": 1.5}, {"dash_pct": 12.0, "crit_dmg_pct": 12.0}],
+	"sporecasters": [{"mp_pct": 7.0}, {"dot_pct": 16.0, "matk_pct": 3.0}],
+	"carapaces": [{"def_pct": 5.0}, {"low_dr": 10.0, "thorns": 8.0}],
+	"root_maws": [{"hp_pct": 5.0}, {"kill_heal": 3.0, "lifesteal": 0.75}],
+	"taken_fields": [{"xp_pct": 7.0}, {"atk_pct": 3.0, "matk_pct": 3.0}]}
 
 # --- Bots com Memória: elenco, rival, guilda, socorro (design/gdd/bots-com-memoria.md; RosterSystem/GuildSystem) ---
 const ROSTER_SIZE := 10                  # bots do elenco por save (§9.1)

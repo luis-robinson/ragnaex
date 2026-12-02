@@ -1,6 +1,6 @@
 class_name CardsCatalog
 extends RefCounted
-## Cartas de Monstro dos Atos I e II (GDD design/gdd/cartas.md, listas em cartas-ato1.md e cartas-ato2.md). Números SÓ em Balance.CARD_*.
+## Cartas de Monstro dos Atos I-IV (GDD design/gdd/cartas.md, listas em cartas-ato1.md ... cartas-ato4.md). Números SÓ em Balance.CARD_*.
 
 ## Comuns: [monstro, encaixe, efeito, família do efeito ("" = não usa), grupo]
 const COMMONS := [
@@ -98,6 +98,38 @@ const COMMONS := [
 	["dire_wolf", "boots", "evasion", "", "kharzun_slopes"],
 	["goblin_assassin", "weapon", "proc_poison", "", "kharzun_slopes"],
 	["lava_salamander", "chest", "def_pct", "", "kharzun_slopes"],
+	# Ato III (cartas-ato3.md, G32-G35)
+	["masked_reveler", "accessory", "gold_pct", "", "revelers"],
+	["chorister", "offhand", "ranged_def", "", "revelers"],
+	["convert", "head", "cc_resist_pct", "", "revelers"],
+	["veil_dancer", "weapon", "crit", "", "parade"],
+	["silk_hound", "boots", "dash_pct", "", "parade"],
+	["parade_alpha", "chest", "hp_pct", "", "parade"],
+	["thirsty_vine", "accessory", "lifesteal", "", "senses"],
+	["living_censer", "head", "mp_regen_combat", "", "senses"],
+	["vain_reflection", "boots", "evasion", "", "senses"],
+	["seductress", "weapon", "family_dmg", "festim", "veiled"],
+	["flayer", "chest", "def_pct", "", "veiled"],
+	["veil_singer", "offhand", "family_def", "festim", "veiled"],
+	# Ato IV (cartas-ato4.md, opção P, G36-G41): uma carta por ninhada; o grupo = as 3 ninhadas da família
+	["gnawer_b1", "boots", "speed_pct", "", "gnawers"],
+	["gnawer_b2", "chest", "def_pct", "", "gnawers"],
+	["gnawer_b3", "weapon", "proc_poison", "", "gnawers"],
+	["leaper_b1", "boots", "dash_pct", "", "leapers"],
+	["leaper_b2", "head", "cc_resist_pct", "", "leapers"],
+	["leaper_b3", "weapon", "crit", "", "leapers"],
+	["sporecaster_b1", "offhand", "ranged_def", "", "sporecasters"],
+	["sporecaster_b2", "head", "mp_regen_combat", "", "sporecasters"],
+	["sporecaster_b3", "accessory", "mp_on_kill", "", "sporecasters"],
+	["carapace_b1", "chest", "hp_pct", "", "carapaces"],
+	["carapace_b2", "offhand", "thorns", "", "carapaces"],
+	["carapace_b3", "weapon", "proc_slow", "", "carapaces"],
+	["root_maw_b1", "chest", "heal_taken_pct", "", "root_maws"],
+	["root_maw_b2", "weapon", "regen_cut", "", "root_maws"],
+	["root_maw_b3", "accessory", "lifesteal", "", "root_maws"],
+	["taken_farmer_b1", "accessory", "gold_pct", "", "taken_fields"],
+	["taken_ox_b2", "offhand", "family_def", "swarm", "taken_fields"],
+	["hive_node", "weapon", "family_dmg", "swarm", "taken_fields"],
 ]
 
 ## Núcleos: [monstro, encaixe, efeito]. Chefe ou monstro comum (o MonsterDef diz).
@@ -125,6 +157,16 @@ const CORES := [
 	# Ato II: núcleos de monstro comum (2 brutos + 4 elites, estas com Balance.CARD_ELITE_ROLE_MULT)
 	["orc_warrior", "head", "buff_pct"], ["troll_brute", "chest", "low_dr"], ["orc_warlord", "weapon", "leader_dmg"],
 	["goblin_slayer", "weapon", "backstab"], ["clan_guard", "offhand", "block"], ["basalt_golem", "chest", "dr_pct"],
+	# Ato III (cartas-ato3.md): 4 elites (x CARD_ELITE_ROLE_MULT), chefes de campo/masmorra, Vessaline, raide e o Gamo (MVP faixa 4)
+	["ceremony_master", "head", "buff_pct"], ["first_dancer", "weapon", "aspd_pct"], ["choir_maestro", "accessory", "mp_cost_pct"],
+	["thirst_matriarch", "chest", "low_leech"], ["boss_vindima", "accessory", "kill_heal"], ["boss_varo", "chest", "hp_pct"],
+	["boss_prima_donna", "weapon", "matk_pct"], ["boss_countess", "weapon", "crit"], ["boss_ressoa", "head", "cdr"],
+	["vessaline", "weapon", "atk_pct"], ["boss_sylvare_echo", "offhand", "dr_pct"], ["porcelain_stag", "boots", "speed_pct"],
+	# Ato IV (cartas-ato4.md): 3 sinapses (elites), chefes de campo/masmorra, Mãe-Ninho, Coro Faminto (MVP faixa 5) e a raide
+	["synapse_b2", "head", "cc_resist_pct"], ["synapse_link", "accessory", "buff_pct"], ["grand_synapse_b3", "weapon", "leader_dmg"],
+	["boss_thresher", "weapon", "crit_dmg_pct"], ["boss_brood_queen", "weapon", "dot_pct"], ["boss_cocoon_grandmother", "accessory", "summon_time_pct"],
+	["boss_grand_valve", "accessory", "heal_pct"], ["boss_nest_mother", "chest", "hp_pct"], ["boss_choir", "head", "cdr"],
+	["boss_choir_heart", "chest", "dr_pct"],
 ]
 
 ## Eco de chefe dá a carta do chefe original (com Balance.CARD_CHANCE_ECHO).
@@ -137,7 +179,7 @@ const FAMILY := {
 	"beast": ["boar", "wolf", "crab", "crab_sand", "crab_hermit", "bear_cub", "bear", "grove_bear", "grove_wolf", "elf_lynx",
 		"griffin", "griffin_raider", "bog_toad", "tower_bat", "carrion_crow", "rest_bear", "boar_brute", "boar_king", "crab_king",
 		"bear_mother", "bog_mother", "dragonling", "elf_captain_sky", "ancestral_boar", "ancient_elk", "ruins_basilisk",
-		"dire_wolf", "lava_salamander", "boss_dire_mother", "war_rhino", "iron_wolf_king"],
+		"dire_wolf", "lava_salamander", "boss_dire_mother", "war_rhino", "iron_wolf_king", "porcelain_stag"],
 	"insect": ["wasp", "wasp_soldier", "hive", "spider", "marsh_spider", "sap_spider", "marsh_leech", "web_weaver", "larva", "spider_queen"],
 	"undead": ["zombie", "bone_recruit", "bone_archer", "ghoul", "wraith", "ghost", "rest_thaw_wraith", "rot_wolf", "rot_zombie",
 		"rot_ghoul", "rest_ghoul", "rot_bear", "skel_archer", "skeleton", "skel_guard", "rest_bones", "rest_bone_archer",
@@ -150,13 +192,22 @@ const FAMILY := {
 	"elf": ["elf_raider", "elf_raider_archer", "elf_raider_mage", "elf_archer", "elf_warrior", "elf_sergeant", "elf_warden",
 		"elf_tender", "elf_captain_hunter", "elf_captain_sap", "elf_king"],
 	"construct": ["slime", "slime_blue", "golem_moss", "golem_stone", "golem_shard", "golem", "archive_warden", "slime_king",
-		"golem_ancient", "crystal_warden", "quarry_heart", "basalt_golem"],
-	"plant": ["trent_young", "ent", "trent", "sap_sprout", "boss_sap_mother"],
+		"golem_ancient", "crystal_warden", "quarry_heart", "basalt_golem", "living_censer"],
+	"plant": ["trent_young", "ent", "trent", "sap_sprout", "boss_sap_mother", "thirsty_vine", "boss_vindima"],
 	# Ato II: a Horda (goblins, orcs, trolls, ginetes); bichos da Horda ficam em beast
 	"horde": ["goblin_lancer", "goblin_impaler", "goblin_agitator", "wolf_rider", "wolf_raider", "dire_wolf_rider", "orc_recruit",
 		"orc_warrior", "orc_warlord", "troll_whelp", "troll", "troll_thrower", "troll_brute", "orc_archer", "orc_crossbow",
 		"orc_fire_archer", "goblin_assassin", "goblin_slayer", "clan_guard", "boss_agitator_lord", "boss_troll_king",
 		"boss_crossbow_master", "boss_ghar", "boss_shazka", "boss_ulgra", "boss_gorbash", "boss_kragmar", "boss_durgash"],
+	# Ato III: o Festim (Foliões, Convertidos e demônios do Véu; os Galgos de Seda são bestas do Véu, não bichos)
+	"festim": ["masked_reveler", "convert", "ceremony_master", "veil_dancer", "first_dancer", "silk_hound", "parade_alpha",
+		"chorister", "choir_maestro", "vain_reflection", "seductress", "flayer", "veil_singer", "thirst_matriarch",
+		"boss_varo", "boss_prima_donna", "boss_countess", "boss_ressoa", "vessaline", "boss_sylvare_echo"],
+	# Ato IV: o Enxame (toda ninhada com XP e os 7 chefes)
+	"swarm": ["gnawer_b1", "gnawer_b2", "gnawer_b3", "leaper_b1", "leaper_b2", "leaper_b3", "sporecaster_b1", "sporecaster_b2",
+		"sporecaster_b3", "carapace_b1", "carapace_b2", "carapace_b3", "root_maw_b1", "root_maw_b2", "root_maw_b3",
+		"taken_farmer_b1", "taken_ox_b2", "hive_node", "synapse_b2", "synapse_link", "grand_synapse_b3", "boss_thresher",
+		"boss_brood_queen", "boss_cocoon_grandmother", "boss_grand_valve", "boss_nest_mother", "boss_choir", "boss_choir_heart"],
 }
 
 ## Falas do bot que achou uma carta (%s = nome da carta).
@@ -165,7 +216,7 @@ const BOT_LINES := ["Opa! %s!", "Caiu uma %s aqui!", "Olha só, %s. Alguém quer
 
 ## Nome das famílias e dos grupos (texto do jogo).
 const FAMILY_NAMES := {"beast": "feras", "insect": "insetos", "undead": "mortos-vivos", "humanoid": "humanos",
-	"elf": "elfos", "construct": "constructos", "plant": "plantas", "horde": "a Horda"}
+	"elf": "elfos", "construct": "constructos", "plant": "plantas", "horde": "a Horda", "festim": "o Festim", "swarm": "o Enxame"}
 const GROUP_NAMES := {
 	"aldara_fields": "Campos de Aldara", "crab_beach": "Praia dos Caranguejos", "hollow_swarm": "Enxame do Vale",
 	"bears": "Ursos da Mata", "wolf_pack": "Matilha", "catacomb_dead": "Mortos da Catacumba", "wraiths": "Espectros",
@@ -175,7 +226,10 @@ const GROUP_NAMES := {
 	"bone_legion": "Legião de Ossos", "masterless": "Desgarrados", "lich_cult": "Culto do Lich", "gravediggers": "Coveiros",
 	"oathsworn": "Juramentados", "velthar_archive": "Arquivo de Vel'Thar",
 	"goblin_caves": "Grutas Goblin", "riders": "Ginetes", "broken_coast": "Costa Partida", "trolls": "Trolls",
-	"horde_archers": "Arqueiros da Horda", "kharzun_slopes": "Encostas de Kharzun"}
+	"horde_archers": "Arqueiros da Horda", "kharzun_slopes": "Encostas de Kharzun",
+	"revelers": "Foliões", "parade": "Desfile", "senses": "Os Sentidos", "veiled": "Veladas",
+	"gnawers": "Roedores", "leapers": "Saltadores", "sporecasters": "Esporeiros", "carapaces": "Couraças",
+	"root_maws": "Bocas-de-Raiz", "taken_fields": "Lavoura Tomada"}
 const SLOT_NAMES := {"weapon": "Arma", "offhand": "Mão secundária", "head": "Cabeça", "chest": "Peito", "boots": "Botas",
 	"accessory": "Acessório"}
 
@@ -184,8 +238,8 @@ static func describe(effect: String, v: float, family: String = "") -> String:
 	var n := ("%d" % int(v)) if is_equal_approx(v, roundf(v)) else ("%.2f" % v).rstrip("0").replace(".", ",")
 	var fam: String = FAMILY_NAMES.get(family, family)
 	match effect:
-		"family_dmg": return ("+%s%% de dano na %s" % [n, fam.substr(2)]) if fam.begins_with("a ") else ("+%s%% de dano em %s" % [n, fam])
-		"family_def": return ("-%s%% de dano recebido da %s" % [n, fam.substr(2)]) if fam.begins_with("a ") else ("-%s%% de dano recebido de %s" % [n, fam])
+		"family_dmg": return "+%s%% de dano %s" % [n, _prep(fam, "na", "no", "em")]
+		"family_def": return "-%s%% de dano recebido %s" % [n, _prep(fam, "da", "do", "de")]
 		"proc_poison": return "%s%% de chance de envenenar ao acertar" % n
 		"proc_slow": return "%s%% de chance de deixar lento ao acertar" % n
 		"proc_stun": return "%s%% de chance de atordoar ao acertar" % n
@@ -230,6 +284,14 @@ static func describe(effect: String, v: float, family: String = "") -> String:
 		"ranged_def": return "-%s%% de dano recebido de ataques à distância" % n
 		"leader_dmg": return "+%s%% de dano em líderes, elites e chefes" % n
 	return "%s %s" % [effect, n]
+
+## Preposição + nome da família: "a Horda" -> "na Horda", "o Festim" -> "no Festim", "feras" -> "em feras".
+static func _prep(fam: String, fem: String, masc: String, plain: String) -> String:
+	if fam.begins_with("a "):
+		return "%s %s" % [fem, fam.substr(2)]
+	if fam.begins_with("o "):
+		return "%s %s" % [masc, fam.substr(2)]
+	return "%s %s" % [plain, fam]
 
 ## Texto de um bônus de combo (dicionário de Balance.CARD_GROUP_BONUS).
 static func describe_bonus(b: Dictionary) -> String:

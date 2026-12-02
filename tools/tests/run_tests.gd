@@ -3223,8 +3223,8 @@ func _check_loading_steps() -> void:
 ## em encaixes diferentes, encaixar/tirar (grátis), teto de núcleos, combos nos stats, sorteio com rng fixo, bestiário,
 ## save no TEST_SLOT, bots nunca encaixam e os ganchos (família, ouro, dash, cura no abate). `--only=cards`
 func _check_cards(gd, sim, save) -> void:
-	# 1) elegíveis dos Atos I e II (cartas-ato2.md): XP > 0, nível <= 45, não é forma de metamorfose nem Eco, nasce só em mapa
-	#    até o 45 (ou investida/chefe de mundo, sem spawner); o Ato III fica fora
+	# 1) elegíveis dos Atos I-IV (cartas-ato3.md/cartas-ato4.md): XP > 0, nível <= 55, não é forma de metamorfose nem Eco, nasce só
+	#    em mapa até o 55 (ou investida/chefe de mundo, sem spawner)
 	var forms := {}
 	for mid in gd.monsters:
 		for f in gd.monsters[mid].shift_forms:
@@ -3232,11 +3232,11 @@ func _check_cards(gd, sim, save) -> void:
 	var want: Array = []
 	for mid in gd.monsters:
 		var md: MonsterDef = gd.monsters[mid]
-		if md.xp <= 0 or md.level > 45 or md.dummy or forms.has(mid) or CardsCatalog.ECHOES.has(mid) or md.elite_of != "":
+		if md.xp <= 0 or md.level > 55 or md.dummy or forms.has(mid) or CardsCatalog.ECHOES.has(mid) or md.elite_of != "":
 			continue
 		var ok := true
 		for m in CardSystem.maps_of(mid):
-			if gd.maps[m].level_range.y > 45:
+			if gd.maps[m].level_range.y > 55:
 				ok = false
 		if ok:
 			want.append(mid)
@@ -3246,7 +3246,7 @@ func _check_cards(gd, sim, save) -> void:
 		by_mob[cd.monster_id] = int(by_mob.get(cd.monster_id, 0)) + 1
 	var missing: Array = want.filter(func(m): return int(by_mob.get(m, 0)) != 1)
 	var extra: Array = by_mob.keys().filter(func(m): return not (m in want))
-	check(missing.is_empty() and extra.is_empty(), "cards: uma carta por monstro elegível dos Atos I-II (faltam/repetidas %s, sobram %s)" % [missing, extra])
+	check(missing.is_empty() and extra.is_empty(), "cards: uma carta por monstro elegível dos Atos I-IV (faltam/repetidas %s, sobram %s)" % [missing, extra])
 	check(gd.cards.size() == want.size(), "cards: %d cartas = %d elegíveis" % [gd.cards.size(), want.size()])
 	for e in CardsCatalog.ECHOES:
 		check(gd.card_of.get(e, "") == "card_" + CardsCatalog.ECHOES[e], "cards: Eco %s dá a carta do chefe" % e)
@@ -3287,7 +3287,7 @@ func _check_cards(gd, sim, save) -> void:
 		if not groups.has(g):
 			bad_g.append(g)
 	check(bad_g.is_empty(), "cards: todo grupo tem 3 comuns em encaixes diferentes e bônus de 2/3 (%s)" % [bad_g])
-	check(n_common == 93 and n_core == 56 and groups.size() == 31, "cards: Ato I (75 comuns, 37 núcleos, 25 grupos) + Ato II (18, 19, 6) = 93/56/31 (%d/%d/%d)" % [n_common, n_core, groups.size()])
+	check(n_common == 123 and n_core == 78 and groups.size() == 41, "cards: Ato I (75 comuns, 37 núcleos, 25 grupos) + Ato II (18, 19, 6) + Ato III (12, 12, 4) + Ato IV (18, 10, 6) = 123/78/41 (%d/%d/%d)" % [n_common, n_core, groups.size()])
 	# Ato II (cartas-ato2.md, critérios 1-3): 24 comuns + 13 chefes de 31-45 com carta, lacaios/estandartes/iscas/wb_* sem
 	var act2: Array = ["goblin_lancer", "goblin_impaler", "goblin_agitator", "wolf_rider", "wolf_raider", "dire_wolf_rider", "naga_tide",
 		"naga_warrior", "orc_recruit", "troll_whelp", "troll", "troll_thrower", "orc_archer", "orc_crossbow", "orc_fire_archer", "dire_wolf",
@@ -3295,28 +3295,50 @@ func _check_cards(gd, sim, save) -> void:
 		"boss_tide_mother", "boss_agitator_lord", "boss_troll_king", "boss_crossbow_master", "boss_ghar", "boss_dire_mother", "boss_shazka",
 		"boss_ulgra", "boss_gorbash", "boss_kragmar", "boss_durgash", "war_rhino", "iron_wolf_king"]
 	check(act2.size() == 37 and act2.all(func(m): return int(by_mob.get(m, 0)) == 1), "cards: os 37 monstros do Ato II têm uma carta cada")
+	# Ato III (cartas-ato3.md, critérios 1-2): 16 comuns + 8 chefes; Ato IV (cartas-ato4.md, opção P): 21 ninhadas/nós + 7 chefes
+	var act3: Array = ["masked_reveler", "veil_dancer", "silk_hound", "chorister", "thirsty_vine", "seductress", "convert", "living_censer",
+		"flayer", "ceremony_master", "vain_reflection", "veil_singer", "first_dancer", "parade_alpha", "choir_maestro", "thirst_matriarch",
+		"boss_vindima", "boss_varo", "boss_prima_donna", "boss_countess", "boss_ressoa", "vessaline", "boss_sylvare_echo", "porcelain_stag"]
+	check(act3.size() == 24 and act3.all(func(m): return int(by_mob.get(m, 0)) == 1), "cards: os 24 monstros do Ato III têm uma carta cada")
+	var act4: Array = ["gnawer_b1", "gnawer_b2", "gnawer_b3", "leaper_b1", "leaper_b2", "leaper_b3", "sporecaster_b1", "sporecaster_b2",
+		"sporecaster_b3", "carapace_b1", "carapace_b2", "carapace_b3", "root_maw_b1", "root_maw_b2", "root_maw_b3", "taken_farmer_b1",
+		"taken_ox_b2", "hive_node", "synapse_b2", "synapse_link", "grand_synapse_b3", "boss_thresher", "boss_brood_queen",
+		"boss_cocoon_grandmother", "boss_grand_valve", "boss_nest_mother", "boss_choir", "boss_choir_heart"]
+	check(act4.size() == 28 and act4.all(func(m): return int(by_mob.get(m, 0)) == 1), "cards: os 28 monstros do Ato IV (uma carta por ninhada) têm uma carta cada")
 	var no_card: Array = ["naga_spawn", "goblin_rabble", "troll_runt", "orc_marksman", "orc_vanguard", "dire_pup", "shadow_apprentice",
 		"ulgra_rider", "stone_shaman", "forge_golemling", "throne_guard", "banner_wolf", "banner_stone", "banner_forge", "shazka_decoy",
-		"wb_platform_warrior", "wb_iron_wolf", "masked_reveler"]
-	check(no_card.all(func(m): return not gd.card_of.has(m)), "cards: lacaios, estandartes, isca, wb_* e o Ato III sem carta")
+		"wb_platform_warrior", "wb_iron_wolf",
+		"convert_dancer", "convert_hound", "vine_sprout", "reveler_guest", "chorister_echo", "dancer_escort", "countess_decoy", "echo_decoy",
+		"organ_pipe", "standing_mirror", "sense_sight", "sense_hearing", "sense_smell", "sense_taste", "wb_porcelain_guest",
+		"gnawer_spawn", "hive_egg", "hatched_carapace", "thresher_node", "brood_node", "chamber_node", "mother_synapse", "brood_leaper",
+		"choir_lobe", "pedestal_link", "pedestal_shell", "pedestal_hunger", "pedestal_echo"]
+	var with_card: Array = no_card.filter(func(m): return gd.card_of.has(m) or not gd.monsters.has(m))
+	check(with_card.is_empty(), "cards: lacaios, estandartes, iscas, formas, pedestais, ovos, nós e wb_* sem carta (%s)" % [with_card])
 	var bad_n: Array = []
 	for t in [Balance.CARD_COMMON, Balance.CARD_CORE]:
 		for k in t:
 			if (t[k] as Array).size() != Balance.CARD_TIER_LEVELS.size() + 1:
 				bad_n.append(k)
 	check(bad_n.is_empty(), "cards: toda lista de CARD_COMMON/CARD_CORE tem %d faixas (%s)" % [Balance.CARD_TIER_LEVELS.size() + 1, bad_n])
-	check(CardsCatalog.tier_of(30) == 2 and CardsCatalog.tier_of(31) == 3 and CardsCatalog.tier_of(37) == 3 and CardsCatalog.tier_of(38) == 4 and CardsCatalog.tier_of(45) == 4,
-		"cards: faixas T3 <= 30, T4 31-37, T5 38-45")
-	check(Balance.CARD_COMMON["family_dmg"].slice(0, 3) == [6.0, 8.0, 10.0] and Balance.CARD_CORE["dr_pct"].slice(0, 3) == [6.0, 8.0, 10.0], "cards: T1-T3 do Ato I iguais")
+	check(CardsCatalog.tier_of(30) == 2 and CardsCatalog.tier_of(31) == 3 and CardsCatalog.tier_of(37) == 3 and CardsCatalog.tier_of(38) == 4 and CardsCatalog.tier_of(45) == 4
+		and CardsCatalog.tier_of(46) == 5 and CardsCatalog.tier_of(49) == 5 and CardsCatalog.tier_of(50) == 6 and CardsCatalog.tier_of(55) == 6,
+		"cards: faixas T3 <= 30, T4 31-37, T5 38-45, T6 46-49 (Ato III), T7 50+ (Ato IV)")
+	check(Balance.CARD_COMMON["family_dmg"].slice(0, 6) == [6.0, 8.0, 10.0, 12.0, 14.0, 16.0] and Balance.CARD_CORE["dr_pct"].slice(0, 6) == [6.0, 8.0, 10.0, 11.0, 12.0, 13.0]
+		and Balance.CARD_COMMON["evasion"].slice(0, 6) == [1.0, 1.5, 2.0, 2.25, 2.5, 2.75] and Balance.CARD_CORE["mp_cost_pct"].slice(0, 6) == [6.0, 9.0, 12.0, 13.5, 15.0, 16.5],
+		"cards: T1-T6 iguais aos de antes do Ato IV (a T7 só foi acrescentada)")
 	var spot := {"card_goblin_lancer": [2, 5.0], "card_goblin_impaler": [3, 12.0], "card_troll": [4, 3.0], "card_orc_crossbow": [4, 11.0],
 		"card_naga_tide": [3, 0.5], "card_dire_wolf": [4, 2.5], "card_boss_agitator_lord": [3, 12.0], "card_boss_crossbow_master": [4, 30.0],
-		"card_troll_brute": [4, 25.0], "card_orc_warlord": [4, 16.0], "card_basalt_golem": [4, 12.0], "card_war_rhino": [4, 16.0]}
+		"card_troll_brute": [4, 25.0], "card_orc_warlord": [4, 16.0], "card_basalt_golem": [4, 12.0], "card_war_rhino": [4, 16.0],
+		# Ato III (cartas-ato3.md critério 6) e Ato IV (cartas-ato4.md critério 5)
+		"card_masked_reveler": [4, 14.0], "card_seductress": [5, 16.0], "card_ceremony_master": [5, 35.0], "card_vessaline": [6, 10.0],
+		"card_boss_sylvare_echo": [6, 14.0], "card_hive_node": [6, 18.0], "card_grand_synapse_b3": [6, 20.0], "card_boss_choir": [6, 12.0],
+		"card_boss_choir_heart": [6, 14.0], "card_parade_alpha": [5, 7.0], "card_root_maw_b2": [6, 4.0], "card_boss_prima_donna": [5, 9.0]}
 	var bad_v: Array = []
 	for cid in spot:
 		var cd2: CardDef = gd.cards.get(cid)
 		if cd2 == null or cd2.tier != int(spot[cid][0]) or not is_equal_approx(cd2.value, float(spot[cid][1])):
 			bad_v.append(cid)
-	check(bad_v.is_empty(), "cards: faixa e valor das cartas do Ato II batem com a tabela (%s)" % [bad_v])
+	check(bad_v.is_empty(), "cards: faixa e valor das cartas dos Atos II-IV batem com a tabela (%s)" % [bad_v])
 	check(CardsCatalog.FAMILY.has("horde") and CardsCatalog.FAMILY_NAMES.has("horde") and gd.card_family.get("orc_warlord", "") == "horde"
 		and gd.card_family.get("war_rhino", "") == "beast", "cards: família horde (Rinoceronte é fera)")
 	var horde_cards: Array = gd.cards.values().filter(func(c): return c.family == "horde")
@@ -3324,6 +3346,50 @@ func _check_cards(gd, sim, save) -> void:
 	check(CardsCatalog.describe("family_dmg", 12.0, "horde") == "+12% de dano na Horda" and not CardsCatalog.describe("storm_pct", 12.0).begins_with("storm")
 		and not CardsCatalog.describe("regen_cut", 3.0).begins_with("regen") and not CardsCatalog.describe("ranged_def", 11.0).begins_with("ranged")
 		and not CardsCatalog.describe("leader_dmg", 16.0).begins_with("leader"), "cards: textos dos efeitos novos")
+	# famílias do Ato III/IV: festim e swarm, uma carta de dano e uma de defesa de cada; texto com "no"/"do"
+	for fam in ["festim", "swarm"]:
+		var fc: Array = gd.cards.values().filter(func(c): return c.family == fam)
+		check(CardsCatalog.FAMILY.has(fam) and CardsCatalog.FAMILY_NAMES.has(fam) and fc.size() == 2 and fc.any(func(c): return c.effect == "family_dmg")
+			and fc.any(func(c): return c.effect == "family_def"), "cards: família %s com uma carta de dano e uma de defesa (%d)" % [fam, fc.size()])
+	check(CardsCatalog.describe("family_dmg", 16.0, "festim") == "+16% de dano no Festim" and CardsCatalog.describe("family_def", 13.0, "swarm") == "-13% de dano recebido do Enxame"
+		and CardsCatalog.describe("family_dmg", 8.0, "undead") == "+8% de dano em mortos-vivos", "cards: texto da família com \"o \" (no Festim, do Enxame)")
+	var fam_miss: Array = (act3 + act4).filter(func(m): return not gd.card_family.has(m))
+	check(fam_miss.is_empty() and act4.all(func(m): return gd.card_family.get(m, "") == "swarm") and gd.card_family.get("porcelain_stag", "") == "beast"
+		and gd.card_family.get("vessaline", "") == "festim", "cards: todo monstro dos Atos III-IV tem família; Enxame inteiro em swarm (%s)" % [fam_miss])
+	# Ato IV, opção P (critério 7): toda carta do ato cai em todo estágio S0-S5 em algum mapa do ato (Chefe de Mundo fora: WorldBossSystem)
+	var act4_maps: Array = MapsCatalog.ACT4_MAPS + MapsCatalog.ACT4_WP6_MAPS
+	var keep_q: Array = sim.player.quests_completed.duplicate()
+	var lost: Array = []
+	for stage in range(MapsCatalog.ACT4_STAGE_QUESTS.size() + 1):
+		sim.player.quests_completed.assign(MapsCatalog.ACT4_STAGE_QUESTS.slice(0, stage))
+		for mid4 in act4:
+			if MonstersCatalog.WORLD_BOSSES.has(mid4):
+				continue
+			var live := false
+			for map_id in act4_maps:
+				for sp in gd.maps[map_id].spawners:
+					if str(sp.get("monster_id", "")) == mid4 and WorldState.active(sim, sp):
+						live = true
+			if not live:
+				lost.append("%s@S%d" % [mid4, stage])
+	sim.player.quests_completed.assign(keep_q)
+	check(lost.is_empty(), "cards: toda carta do Ato IV tem spawner em todo estágio (creche da Ninhada I no dg_brood) (%s)" % [lost])
+	var nursery: Array = gd.maps["dg_brood"].spawners.filter(func(sp): return str(sp["monster_id"]) in ["leaper_b1", "sporecaster_b1", "taken_farmer_b1", "root_maw_b1", "root_maw_b2"])
+	var bad_ns: Array = []
+	for sp in nursery:
+		var pos: Vector3 = sp["pos"]
+		if sp.has("if") or sp.has("unless") or not sim.is_walkable(pos, gd.maps["dg_brood"], 0.6) or pos.distance_to(gd.maps["dg_brood"].spawn_point) < 15.0:
+			bad_ns.append(sp["monster_id"])
+		if str(sp["monster_id"]).begins_with("root_maw") and not sp.get("creep_only", false):
+			bad_ns.append("%s sem creep_only" % sp["monster_id"])
+	check(nursery.size() == 5 and bad_ns.is_empty(), "cards: creche da Ninhada I (+ Boca-de-Raiz II) no dg_brood: 5 spawners fixos, em chão livre, longe da chegada (%s)" % [bad_ns])
+	# MVP (cartas-ato4.md critério 6): a Carta de MVP do Gamo e do Coro = o núcleo deles
+	var keep_mvp := [sim.player.mvp_fights.duplicate(), sim.player.mvp_coins]
+	for wb in ["porcelain_stag", "boss_choir"]:
+		var rw: Dictionary = MvpSystem.award(sim, wb, [sim.player.id], {"scroll": false, "super": false, "cosmetic": false, "card": true})
+		check(str(rw.get(sim.player.id, {}).get("card", "")) == "card_" + wb and gd.cards["card_" + wb].core, "cards: MVP do %s dá a carta de núcleo dele" % wb)
+	sim.player.mvp_fights = keep_mvp[0]
+	sim.player.mvp_coins = keep_mvp[1]
 	var unk: Array = CatalogUtil.unknown_keys.filter(func(k): return str(k).begins_with("CardDef"))
 	check(unk.is_empty(), "cards: CardDef sem chave desconhecida (%s)" % [unk])
 	# 3) encaixar / tirar / núcleos
@@ -3538,8 +3604,8 @@ func _check_cards(gd, sim, save) -> void:
 	p.inventory = keep[0]; p.cards = keep[1]; p.bestiary = keep[2]; p.gold = keep[3]
 	CardSystem.refresh(p)
 
-## Arte das Cartas (GDD cartas.md §9.4): toda carta do Ato I (GameData.cards; sem catálogo, a regra do §3.1 em
-## card_icons.gd) tem a foto assets/icons/card_<monstro>.png. Refazer: tools/icons/card_icons.tscn -- --band=1-45. `--only=card_icons`
+## Arte das Cartas (GDD cartas.md §9.4): toda carta dos Atos I-IV (GameData.cards; sem catálogo, a regra do §3.1 em
+## card_icons.gd) tem a foto assets/icons/card_<monstro>.png. Refazer: tools/icons/card_icons.tscn -- --band=1-55. `--only=card_icons`
 ## Chefes de Mundo (momentos-do-mundo §10): um por faixa, chefe de verdade no topo da faixa, modelo próprio, 3 fases com
 ## lacaios 0 XP, fúria, falas; toda skill do kit existe e pede um clipe que o GLB tem (e que tem quadro de impacto); uma
 ## assinatura com aviso de som; voz; carta + arte só os do Ato I; na boss_probe no mapa da faixa.
@@ -3587,29 +3653,27 @@ func _check_world_boss_data(gd) -> void:
 				sigs[s.name] = true
 				check(Sfx.SIG_WARN.has(sid), "%s: assinatura %s avisa com som (Sfx.SIG_WARN)" % [bid, sid])
 		check(sigs.size() == 1, "%s: uma assinatura (%s)" % [bid, sigs.keys()])
-		# cartas: os dos Atos I e II (cartas-ato2.md; o Ato III vem com a leva dele)
+		# cartas: todos (Atos I-IV, cartas-ato2/3/4.md)
 		var card: String = "card_%s" % bid
-		if md.level <= 45:
-			check(gd.cards.has(card) and gd.cards[card].core and ResourceLoader.exists("res://assets/icons/card_%s.png" % bid), "%s: carta de núcleo com arte" % bid)
-		else:
-			check(not gd.cards.has(card), "%s: sem carta até a leva do Ato III" % bid)
+		check(gd.cards.has(card) and gd.cards[card].core and ResourceLoader.exists("res://assets/icons/card_%s.png" % bid), "%s: carta de núcleo com arte" % bid)
 
 func _check_card_icons(gd) -> void:
 	var tool = load("res://tools/icons/card_icons.gd")
 	check(tool != null, "card_icons: card_icons.gd carrega")
 	if tool == null:
 		return
-	var ids: Array = tool.card_monsters(1, 45)
-	check(ids.size() > 0, "card_icons: há monstros com carta nos Atos I-II")
-	check(tool.card_monsters(31, 45).size() == 36 and ids.has("goblin_lancer"), "card_icons: a ferramenta lista os 37 do Ato II (36 de 31-45 + o Lanceiro, nível 30) (%d)" % tool.card_monsters(31, 45).size())
+	var ids: Array = tool.card_monsters(1, 55)
+	check(ids.size() > 0, "card_icons: há monstros com carta nos Atos I-IV")
+	check(tool.card_monsters(31, 45).size() == 37 and ids.has("goblin_lancer"), "card_icons: 31-45 = os 36 do Ato II (+ o Lanceiro, nível 30) e o Folião do Ato III, nível 45 (%d)" % tool.card_monsters(31, 45).size())
+	check(tool.card_monsters(46, 55).size() == 51, "card_icons: 46-55 = os outros 23 do Ato III e os 28 do Ato IV (%d)" % tool.card_monsters(46, 55).size())
 	var missing: Array = []
 	for mid in ids:
 		if not ResourceLoader.exists("res://assets/icons/card_%s.png" % mid):
 			missing.append(mid)
-	check(missing.is_empty(), "card_icons: carta dos Atos I-II sem arte (rode card_icons.tscn -- --only=...): %s" % [missing])
+	check(missing.is_empty(), "card_icons: carta dos Atos I-IV sem arte (rode card_icons.tscn -- --only=...): %s" % [missing])
 	for cid in gd.cards:
 		var m: MonsterDef = gd.monsters.get(gd.cards[cid].monster_id)
-		if m and m.level <= 45:
+		if m and m.level <= 55:
 			check(ids.has(m.id), "card_icons: carta %s está na lista da ferramenta" % cid)
 
 func _check_loading_art(gd) -> void:
@@ -13427,11 +13491,14 @@ func _check_act4_progression(gd, sim) -> void:
 		for b in gd.classes[cid].builds:
 			var pool: Array = gd.legendary_accessory_pool(gd.classes[cid], 55, b["id"])
 			check(pool.size() == 4 and pool.all(func(x): return ResourceLoader.exists("res://assets/icons/art_%s.png" % x)), "%s/%s: 4 acessórios lendários 55 com arte" % [cid, b["id"]])
-	# cartas T6 (monstro 50+)
-	check(Balance.CARD_TIER_LEVELS[-1] == 49 and CardsCatalog.tier_of(49) == 4 and CardsCatalog.tier_of(50) == 5, "cartas: T6 acima do 49")
-	for k in Balance.CARD_COMMON:
-		var cv: Array = Balance.CARD_COMMON[k]
-		check(cv.size() == 6 and is_equal_approx(float(cv[5]) - float(cv[4]), float(cv[4]) - float(cv[3])), "carta %s: T6 = T5 + passo (%s)" % [k, cv])
+	# cartas: a faixa do Ato IV é a T7 (monstro 50+; cartas-ato4.md opção B: o 45 entrou para o Ato III = T6 46-49)
+	check(Balance.CARD_TIER_LEVELS[-1] == 49 and CardsCatalog.tier_of(49) == 5 and CardsCatalog.tier_of(50) == 6, "cartas: T7 acima do 49 (Ato IV)")
+	for tbl in [Balance.CARD_COMMON, Balance.CARD_CORE]:
+		for k in tbl:
+			var cv: Array = tbl[k]
+			var kk: float = (float(cv[6]) - float(cv[5])) / maxf(0.001, float(cv[2]) - float(cv[1]))
+			check(cv.size() == 7 and is_equal_approx(float(cv[5]) - float(cv[4]), float(cv[4]) - float(cv[3])) and (is_equal_approx(kk, 1.0) or is_equal_approx(kk, 0.5)),
+				"carta %s: T6 = T5 + passo e T7 = T6 + k×(T3 − T2), k 1 ou 0,5 (%s)" % [k, cv])
 	# Orla Funda (§6.5): por setor de build 3 círculos, o Geral 2; níveis 51-54; o bot no 55 compra e gasta tudo
 	for cid in gd.classes:
 		var cls: ClassDef = gd.classes[cid]

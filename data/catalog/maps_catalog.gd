@@ -1988,10 +1988,24 @@ const CATALOG_SPAWNERS := {
 		["echo_frost_mage", 20.0, -72.0, 2.0, 1, Balance.DAWN_ECHO_RESPAWN, "dw_frost_boss"]],
 }
 
+## Ato IV, creche da Ninhada I (cartas-ato4.md, opção P): a carta é por ninhada e a Ninhada I some dos Campos no S1/S2
+## (e o Esporeiro I nunca teve spawner). No Celeiro Inchado ela fica para sempre: Saltador e Esporeiro no porão (sala sem
+## saída, junto da Couraça I), Camponês Tomado no túnel de entrada (os Tomados entraram atrás dos bichos) e a Boca-de-Raiz
+## no viveiro (sala com biomassa do nó; `creep_only` vem do _swarm_spawners), com a Boca-de-Raiz II, que seca dos campos no S4
+## (o check de disponibilidade achou). "" = sem `if` (vale em todo estágio).
+const ACT4_NURSERY := {
+	"dg_brood": [["leaper_b1", 37.5, 7.5, 4.5, 2, 30.0, ""], ["sporecaster_b1", 37.5, 7.5, 4.5, 2, 30.0, ""],
+		["taken_farmer_b1", 7.0, 26.0, 3.0, 2, 30.0, ""], ["root_maw_b1", -32.5, -10.0, 6.0, 1, 45.0, ""],
+		["root_maw_b2", -30.0, -6.0, 5.0, 1, 45.0, ""]],
+}
+
 static func catalog_spawners(id: String) -> Array:
 	var out: Array = []
-	for r in CATALOG_SPAWNERS.get(id, []):
-		out.append({"monster_id": r[0], "pos": [r[1], r[2]], "radius": r[3], "count": r[4], "respawn": r[5], "if": r[6]})
+	for r in CATALOG_SPAWNERS.get(id, []) + ACT4_NURSERY.get(id, []):
+		var sp := {"monster_id": r[0], "pos": [r[1], r[2]], "radius": r[3], "count": r[4], "respawn": r[5]}
+		if str(r[6]) != "":
+			sp["if"] = r[6]
+		out.append(sp)
 	return out
 
 ## Rondas de monstro de MOB_PATROLS como spawners (mesmo formato do JSON).

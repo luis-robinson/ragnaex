@@ -2019,6 +2019,21 @@ Rei ou chefe; lista `GameData.card_leaders`). Núcleo de elite (`stat_role` elit
 Sonda: `card_probe.tscn -- --level=N --per_mob` (32 Costa 6,0 cartas/h, 38 Estepes 2,5, 43 Kharzun 2,8 com ×5; núcleos de elite
 22-67 h a ×5, por isso ×10; medir em grupo na cidadela e em `dg_slayers` antes de subir). Fotos `--cards_shot=<pasta> --cards_act2`.
 
+**Atos III e IV (2026-12-02, `design/gdd/cartas-ato3.md` + `cartas-ato4.md` opção P)**: +52 cartas (Ato III 12 comuns em G32-G35,
+4 elites + 8 chefes; Ato IV 18 comuns em G36-G41, 3 sinapses + 7 chefes) = 123 comuns / 78 núcleos / 41 grupos. Faixas
+`CARD_TIER_LEVELS = [10, 20, 30, 37, 45, 49]`: T6 46-49 = Ato III (os valores T6 de antes), **T7 50-55** = Ato IV (um valor novo por lista,
+`v(T6) + k × (T3 − T2)`, k = 0,5 nos efeitos com teto/controle); T1-T6 não mudaram. Famílias novas `festim` ("no Festim") e `swarm`
+("no Enxame"), uma carta de dano e uma de defesa cada; `CardsCatalog.describe` trata nome com "o ". Ato IV = **uma carta por ninhada**
+(o grupo de combo é a família: I/II/III); a Ninhada I que some dos Campos no S1/S2 (e o Esporeiro I, sem spawner) fica para sempre na
+creche do `dg_brood` (`MapsCatalog.ACT4_NURSERY`: Saltador e Esporeiro no porão, Camponês no túnel, Bocas-de-Raiz I e II no viveiro com
+biomassa); `_check_cards` exige spawner válido de toda carta do Ato IV em todo estágio S0-S5. MVP: Gamo (faixa 4) e Coro (faixa 5) dão o
+núcleo deles. Vessaline/Prima-Donna trazem de volta `atk_pct`/`matk_pct`. Arte: `card_icons.tscn -- --band=46-55` (todos com o modelo
+final). Sonda (bot solo, estágio S0, `--per_mob`): 46 = 2,3 cartas/h (Perfume 2,4, Lumeria 2,1), 49 = 2,2 (Desfile 2,7, Jardim da Fenda 1,6),
+51 = 1,55 (Campos 1,5, `dg_brood` 1,6), 53 = 1,2 (Mata 2,15, `dg_digest` 0,3: o bot quase não caça lá), 55 = 0,35 (`hive_core`, 102 abates/h: o
+bot solo não aguenta o Ninho). Em grupo de 4 bots com o estágio (`card_probe -- --comp=... --stage=N`, por jogador, sem chefes):
+49 = 2,3-3,2 (controle do Ato III), 51 = 3,7-4,8 (S0/S1), 53 = 2,1-2,9 (S2), 54 = 5,2 (Mata S3, Ninhada III), 55 = 2,4-3,9 (Ninho S3/S4);
+sem multiplicador por faixa (proposta em aberto). Saída em `production/qa/evidence/cards34/` e `.../party/summary.txt`.
+
 ## Casa de Leilões (2026-11-27; GDD `design/gdd/casa-de-leiloes.md`) — `AuctionSystem`, `Balance.AUCTION_*`
 
 Leiloeiro (papel `Balance.AUCTION_NPC_ROLE`, `MapsCatalog.auction_npc`) em Aldara, Porto Esperança e Lumeria; um mercado só. Compra

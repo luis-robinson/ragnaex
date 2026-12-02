@@ -35,6 +35,7 @@ const FAMILY_COLOR := {
 	"spirit": Color(0.3, 0.62, 0.74), "humanoid": Color(0.68, 0.24, 0.24), "elf": Color(0.2, 0.58, 0.42),
 	"plant": Color(0.45, 0.6, 0.2), "construct": Color(0.44, 0.5, 0.6), "slime": Color(0.3, 0.52, 0.86),
 	"dragon": Color(0.88, 0.38, 0.14), "horde": Color(0.42, 0.44, 0.28),
+	"festim": Color(0.66, 0.3, 0.5), "swarm": Color(0.55, 0.58, 0.22),     # Ato III (rosa-ameixa do Festim) e Ato IV (oliva do Enxame)
 }
 ## palavra no id ou no modelo -> família (em ordem: a 1ª que bate vence; "rot_wolf" é morto-vivo antes de ser lobo)
 const FAMILY_WORDS := [
@@ -249,7 +250,7 @@ func _ready() -> void:
 			img.save_png("res://assets/icons/card_%s.png" % mid)
 		_sheet.append(img)
 		made += 1
-		print("carta %s %s %s %s" % [mid, "nucleo" if core else "comum", _job["family"], slot if slot != "" else "-"])
+		print("carta %s %s %s %s %s" % [mid, "nucleo" if core else "comum", _job["family"], slot if slot != "" else "-", mdef.model])
 	if sheet_path != "":
 		_save_sheet(sheet_path)
 	print("CARD_ICONS_OK ", made)
@@ -584,6 +585,21 @@ func _emblem(fam: String, c: Vector2, s: float, bg: Color) -> void:
 			_fill(_P(c, s, [-0.62, 0.5, 0.62, 0.5, 0.5, 0.86, -0.5, 0.86]), bg.lightened(0.45))
 			for sx: float in [-1.0, 1.0]:
 				_fill(_P(c, s, [sx * -0.52, 0.62, sx * -0.74, 0.12, sx * -0.6, -0.42, sx * -0.28, -0.88, sx * -0.36, -0.3, sx * -0.24, 0.24, sx * -0.18, 0.62]), p)
+		"festim":                                         # meia-máscara do baile, com a lágrima do Véu
+			_fill(_P(c, s, [-0.9, -0.3, -0.45, -0.55, 0.0, -0.35, 0.45, -0.55, 0.9, -0.3, 0.75, 0.2, 0.35, 0.38, 0.0, 0.12, -0.35, 0.38, -0.75, 0.2]), p)
+			_cv.draw_colored_polygon(_ellipse(c + Vector2(-0.4, -0.1) * s, 0.2 * s, 0.12 * s, 0.25), INK)
+			_cv.draw_colored_polygon(_ellipse(c + Vector2(0.4, -0.1) * s, 0.2 * s, 0.12 * s, -0.25), INK)
+			_fill(_P(c, s, [0.4, 0.42, 0.5, 0.62, 0.4, 0.82, 0.3, 0.62]), bg.lightened(0.45), 3.0)
+		"swarm":                                          # favo do ninho: célula hexagonal com a bolsa de âmbar
+			for o: Vector2 in [Vector2(0, -0.48), Vector2(-0.42, 0.24), Vector2(0.42, 0.24)]:
+				var hx := PackedVector2Array()
+				for i in range(6):
+					var a := TAU * i / 6.0
+					hx.append(c + (o + Vector2(cos(a), sin(a)) * 0.4) * s)
+				_fill(hx, p, 4.0)
+			_cv.draw_circle(c + Vector2(0, -0.48) * s, 0.16 * s, Color(0.95, 0.68, 0.22))
+			_cv.draw_circle(c + Vector2(-0.42, 0.24) * s, 0.12 * s, bg.lightened(0.3))
+			_cv.draw_circle(c + Vector2(0.42, 0.24) * s, 0.12 * s, bg.lightened(0.3))
 		"beast":                                          # pata
 			_fill(_ellipse(c + Vector2(0, 0.32) * s, 0.46 * s, 0.38 * s), p)
 			for t in [[-0.62, -0.18], [-0.24, -0.58], [0.24, -0.58], [0.62, -0.18]]:

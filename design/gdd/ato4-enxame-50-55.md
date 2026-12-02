@@ -84,7 +84,7 @@ e o chão está com fome."
 | `act2-boss-signatures.md` (R-A..R-G) | círculos, `invert`, marcas, canais, `repeat` | flag nova `on_creep` e forma `creep_all` no R-A (§7.1.6) |
 | `act2-siege-life.md` (Cerco Vivo) | `SiegeSystem`, DEFEND | o Forte Semeadura é um cerco de **um trecho só** (Trincheira, só em S0) |
 | `momentos-do-mundo.md` / `WorldBossSystem` / `MvpSystem` | relógio, aviso, MVP | o Coro Faminto + faixa MVP 5 (D15) |
-| `cartas.md` (`CardSystem`) | faixas de carta | T6 + família `swarm` |
+| `cartas.md` (`CardSystem`) | faixas de carta | T7 + família `swarm` (`cartas-ato4.md`) |
 | `bots-com-memoria.md` (`RosterSystem`) | ritmo de fala | 3 falas novas sobre nó/sinapse (§10.3) |
 | `ato3-lendarios-50.md` | malha do 50 (addon `_a3`) | a 5ª cor "quitina e âmbar" no 55 (§8.3) |
 
@@ -173,8 +173,10 @@ facção**: corpo **baixo e largo, muitas patas, bolsas de esporo translúcidas 
 esverdeado com musgo nas juntas**. Ninguém anda ereto como um humano; a única exceção são os Tomados, que são gente.
 
 **Ninhadas (D4)**: cada família tem **I, II e III**. A ninhada nova é a **mesma malha base + peças mutadas** (placas extras,
-espinhos, bolsas de ácido, cor da bolsa mais quente), com um `MonsterDef` por variante (id `<família>_b1|b2|b3`). Missão e carta
-contam **por família** (campo novo `MonsterDef.family`, decidido no §15 #1; a quest KILL conta por `family`, mesma ideia da base do `ShiftSystem`).
+espinhos, bolsas de ácido, cor da bolsa mais quente), com um `MonsterDef` por variante (id `<família>_b1|b2|b3`). A missão conta
+**por família** (campo novo `MonsterDef.family`, decidido no §15 #1; a quest KILL conta por `family`, mesma ideia da base do `ShiftSystem`); a carta é
+**por ninhada** (decisão do usuário 2026-12-02, opção P de `cartas-ato4.md`: as 3 ninhadas de uma família formam o grupo de combo; a Ninhada I
+fica para sempre na creche do `dg_brood`, `MapsCatalog.ACT4_NURSERY`).
 Mecânicas marcadas com **(?)** ainda precisam ter a ferramenta confirmada no WP3; se a ferramenta não existir, a mecânica sai
 ou vira pergunta para o usuário.
 
@@ -213,8 +215,8 @@ Esporeiros Pestilentos · 5 Roedores soltos (sem sinapse: "cardume") · Camponê
 **Materiais** (comum / raro; também `SKILL_RANK_MATS`, joias/capas do tier 54 e as receitas 55): **Quitina Viva** / **Glândula de
 Sinapse**; troféus dos chefes (§4): Coroa da Rainha-Ninhada, Válvula de Digestão, Coração da Mãe-Ninho, Lobo do Coro. Com isto,
 os materiais provisórios de Kharzun do tier 48 também podem ser trocados (pergunta aberta, §15).
-**Cartas** (`CardSystem`): toda família com XP > 0 e spawner ganha carta (regra do `_check_cards`). A faixa nova é T6 em
-`CARD_TIER_LEVELS`, com família de carta `swarm`.
+**Cartas** (`CardSystem`; lista em `cartas-ato4.md`, opção P): todo monstro com XP > 0 e spawner ganha carta, uma por ninhada (regra do
+`_check_cards`). A faixa nova é **T7** em `CARD_TIER_LEVELS = [10, 20, 30, 37, 45, 49]` (o Ato III ficou com a T6, 46-49), com família de carta `swarm`.
 
 ## 4. Chefes (grupo primeiro: calibrar em grupo de bots, nunca pela vitória solo)
 
@@ -436,7 +438,7 @@ Geral), com nível exigido 51 (perto) a 54 (longe). Faixa nova **(H)**: `WEB_GAI
 
 ### 6.6 Ninhada e missão (contagem)
 `conta(quest KILL alvo F, morto m) = (m.family == F)`: a ninhada não muda a família, então "mate 10 Roedores" conta I, II e III.
-A carta e o `band_probe` também contam por família. A quest de apresentação de ninhada (ex.: Q4-04) mira a **variante** (`roedor_b2`). **Decidido (§15 #1)**: campo novo `MonsterDef.family` (String; vazio = o próprio id), lido por `QuestSystem` (KILL com `target_id` de família = `family:<nome>`), `CardSystem` e `band_probe`.
+O `band_probe` também conta por família (a carta é por ninhada, `cartas-ato4.md` opção P). A quest de apresentação de ninhada (ex.: Q4-04) mira a **variante** (`roedor_b2`). **Decidido (§15 #1)**: campo novo `MonsterDef.family` (String; vazio = o próprio id), lido por `QuestSystem` (KILL com `target_id` de família = `family:<nome>`) e `band_probe`.
 
 ## 7. Biomassa e sinapse (regras novas)
 
@@ -710,7 +712,7 @@ linhas novas nas tabelas que já existem. Números de F10/F-LA/teia no §6; cons
 | **Raide "Coração do Coro"** | moedas + título **"Mais Forte que a Fome"** (`honor_title`, Q4-33) + **Pétala de Quitina** (adereço só visual, sem stats) |
 | Missão final Q4-13 | título **"Quem Guardou a Colheita"** + peça vestível `reward_gear_tier` 54 |
 | Nós da colmeia | XP de comum, sem saque de equipamento; 25% de 1 Quitina Viva (é o "farm" do material comum enquanto se limpa o campo) **(H)** |
-| Cartas (`CardSystem`) | faixa **T6** em `CARD_TIER_LEVELS` (§3.3), um valor novo por lista `CARD_*` (regra de faixa de hoje) |
+| Cartas (`CardSystem`) | faixa **T7** em `CARD_TIER_LEVELS` (§3.3; o 45 entrou para o Ato III), um valor novo por lista `CARD_*` (`cartas-ato4.md`) |
 
 - Montaria: **nenhuma nova** (D12). Ouro por missão/abate: a F de ouro atual, sem mudança.
 - Repetíveis do quadro (Q4-R01..R03): moedas de caçada e Quitina, como as do 45–50.
@@ -753,7 +755,7 @@ quando houver uma. Nada de número do ato no catálogo ou em `core/`/`game/`.
 | `ACT4_COLORS` (nova) | — | 1 linha por build: cor/destaque/brilho do 55 sobre a malha do 50 | §8.3 opção (a) |
 | `SKILL_RANK_MATS` | 7 tiers | + **1 tier** `["living_chitin", "synapse_gland"]` | §8.2 |
 | `SEMEADURA_JEWEL_MULT` (nova) | — | **1,1** (faixa 1,0–1,2) | igual a `LUMERIA_JEWEL_MULT`; joia 55 entre a comum 54 e o lendário (§8.2) |
-| `CARD_TIER_LEVELS` | [10, 20, 30, 37] | + **49** (≤ 49 = T5, acima = **T6**) + 1 valor por lista `CARD_*` | §3.3, §8.4 |
+| `CARD_TIER_LEVELS` | [10, 20, 30, 37] | + **45, 49** (≤ 45 = T5, 46-49 = T6 do Ato III, acima = **T7**) + 1 valor por lista `CARD_*` | §3.3, §8.4, `cartas-ato4.md` |
 | `START_PRESET_*` | 45 | + preset **50** em `StartCatalog.PRESETS` (ouro 30 000) | §8.1 |
 
 ### 9.2 Monstros e mundo (WP3, WP5, WP8)
@@ -990,7 +992,7 @@ Os números de alvo vêm das seções citadas; mudou lá, muda aqui.
   na ninhada I; vida perdida por caçada 14–22% (ninhada I/II) e **18–28% (ninhada III)**, a pressão escrita na §6.2; `--only=audit`:
   XP de missão 40–50% e ≥ 10 missões; `BROOD_MODS` dentro de 1,0–1,5. — sonda + `_check_act4_balance`.
 - **AC4-08 (monstros)** atributos = F2 × `SWARM_UNIT_MOD` × `BROOD_MODS` ±2%; toda família tem as 3 ninhadas; quest "mate N <família>"
-  conta as 3 (§6.6); todo monstro com XP > 0 e spawner tem carta (T6). — `_check_act4_mobs`, `_check_cards`.
+  conta as 3 (§6.6); todo monstro com XP > 0 e spawner tem carta (T7, uma por ninhada). — `_check_act4_mobs`, `_check_cards`.
 - **AC4-09 (chefes de grupo, §4.2)** Rainha-Ninhada, Válvula-Mor, Mãe-Ninho: completo de 4 ≥ 95% (0,3–1 morte), 4 sorteados 65–85%,
   Mãe-Ninho em 90–150 s. — `boss_probe.tscn -- --party=4 --comp=paladin:guardiao,bishop:sacerdote,berserker:executor,elementalist:fogo
   --trials=40 --boss=<id>` (+ `--seed=7`).
