@@ -13655,6 +13655,20 @@
     -90.9
    ],
    "label": "Mata de Esporos (Lv 52-54)"
+  },
+  {
+   "id": "to_city_concordia",
+   "pos": [
+    28.1,
+    -100.5
+   ],
+   "radius": 2.0,
+   "target_map": "city_concordia",
+   "target_pos": [
+    -48.4,
+    69.2
+   ],
+   "label": "Acampamento da Concórdia (Lv 55-60)"
   }
  ],
  "spawners": [
@@ -15460,23 +15474,7 @@
    ]
   }
  ],
- "future_portals": [
-  {
-   "id": "to_city_concordia",
-   "pos": [
-    28.1,
-    -100.5
-   ],
-   "arrive": [
-    25.1,
-    -89.9
-   ],
-   "target_map": "city_concordia",
-   "label": "Acampamento da Concórdia (Lv 55-60)",
-   "level": 55,
-   "if": "hx4_epilogue"
-  }
- ],
+ "future_portals": [],
  "portal_gate_hint": {
   "to_city_lumeria": {
    "note": "a volta é livre; a ida (city_lumeria/to_city_semeadura) pede nível 50 + hx3_epilogue"
@@ -15487,6 +15485,10 @@
   "to_field_spore": {
    "level": 52,
    "if": "hx4_wall"
+  },
+  "to_city_concordia": {
+   "level": 55,
+   "if": "hx4_epilogue"
   }
  },
  "stage_tags": [

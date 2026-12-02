@@ -45,10 +45,10 @@ const PRESETS := {
 		"party": [["paladin", "guardiao"], ["bishop", "sacerdote"], ["berserker", "executor"], ["elementalist", "fogo"]],
 		"welcome": "Começo rápido (nível 50): Forte Semeadura, ao lado do cristal. O Comandante Brena está na praça; ao sul, a Ninhada sobe contra a Trincheira de Fogo."},
 	# Ato V (GDD ato5-tributo-55-60 §8.1): Ato IV concluído, ascensão feita, teias gastas, equipamento tier 54, moedas para o conjunto 55.
-	# Por ora no Forte Semeadura: o Acampamento da Concórdia (city_concordia) entra no catálogo no WP5; aí o começo passa para lá.
-	55: {"label": "Nível 55", "hint": "Teste do Ato V: nível 55, Ato IV concluído, ascensão feita, teias gastas, Moedas Lendárias de sobra para o conjunto 55, grupo completo (paladino, bispo, berserker e elementalista). Por enquanto começa no Forte Semeadura: o Acampamento da Concórdia ainda não está no jogo.",
-		"level": 55, "gold": 40000, "gear_tier": 7, "done": ["hx4_epilogue"], "spend_web": true, "map": "city_semeadura", "at": [2.2, 9.6],
+	# Começa no Acampamento da Concórdia (city_concordia, WP5), na praça, ao lado do cristal (MapsCatalog.CRYSTALS).
+	55: {"label": "Nível 55", "hint": "Teste do Ato V: nível 55, Ato IV concluído, ascensão feita, teias gastas, Moedas Lendárias de sobra para o conjunto 55, grupo completo (paladino, bispo, berserker e elementalista). Começa no Acampamento da Concórdia, ao lado do cristal; a Linha de Estacas ao norte está sob investida.",
+		"level": 55, "gold": 40000, "gear_tier": 7, "done": ["hx4_epilogue"], "spend_web": true, "map": "city_concordia", "at": [1.4, 9.8],
 		"items": {"legend_coin": Balance.START_PRESET_COINS, "potion_hp_m": 30, "potion_mp_m": 30, "elixir_might": 5},
 		"party": [["paladin", "guardiao"], ["bishop", "sacerdote"], ["berserker", "executor"], ["elementalist", "fogo"]],
-		"welcome": "Começo rápido (nível 55): Forte Semeadura, ao lado do cristal. O Ato IV acabou; o Acampamento da Concórdia (Ato V) ainda está sendo erguido."},
+		"welcome": "Começo rápido (nível 55): Acampamento da Concórdia, ao lado do cristal. A Marechala Vitória está na praça; ao norte, os Votivos marcham contra a Linha de Estacas."},
 }

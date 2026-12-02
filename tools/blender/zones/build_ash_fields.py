@@ -86,7 +86,10 @@ def concordia_arrive(pid):
     with open("%s/data/zones/city_concordia.json" % zone_lib.ROOT, encoding="utf-8") as f:
         d = json.load(f)
     p = next(q for q in d.get("future_portals", []) + d["portals"] if q["id"] == pid)
-    return tuple(p.get("arrive") or p["target_pos"])
+    if "arrive" in p:
+        return tuple(p["arrive"])
+    import act5_ready                     # já promovida (act5_ready.READY): o target_pos dela é a chegada NO CAMPO, não a da Concórdia
+    return tuple(act5_ready.CONCORDIA_GATE_ARRIVE[pid])
 
 
 def zigzag(x, z0, z1, amp=1.9, step=5.0, phase=0):

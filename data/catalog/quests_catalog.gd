@@ -47,7 +47,9 @@ static func scale_xp(quests: Dictionary) -> void:
 ## Quem oferece depende do nível (quadro da vila, pedra druídica, obelisco). Gerado depois de monstros e mapas.
 ## Ato IV: as caçadas dos mapas do enxame são as do quadro do Forte (QuestsCatalog.act4_swarm, hx4_board_*: por família,
 ## contam todas as ninhadas), por isso nada é gerado nesses mapas.
-const HUNT_PENDING_MAPS := ["city_semeadura", "field_living", "field_spore", "hive_core", "dg_brood", "dg_digest", "hive_heart"]
+## Ato V: as caçadas dos campos do Tributo saem do quadro da Concórdia (GDD ato5 §5.3, Q5-R02, WP10), não daqui.
+const HUNT_PENDING_MAPS := ["city_semeadura", "field_living", "field_spore", "hive_core", "dg_brood", "dg_digest", "hive_heart",
+	"city_concordia", "field_ash", "field_forge"]
 
 static func hunts(monsters: Dictionary, maps: Dictionary, existing: Dictionary) -> Array:
 	var covered := {}

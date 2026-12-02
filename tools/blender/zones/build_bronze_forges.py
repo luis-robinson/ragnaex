@@ -91,7 +91,10 @@ def concordia_arrive(pid):
     with open("%s/data/zones/city_concordia.json" % zone_lib.ROOT, encoding="utf-8") as f:
         d = json.load(f)
     p = next(q for q in d.get("future_portals", []) + d["portals"] if q["id"] == pid)
-    return tuple(p.get("arrive") or p["target_pos"])
+    if "arrive" in p:
+        return tuple(p["arrive"])
+    import act5_ready                     # já promovida (act5_ready.READY): o target_pos dela é a chegada NO CAMPO, não a da Concórdia
+    return tuple(act5_ready.CONCORDIA_GATE_ARRIVE[pid])
 
 
 def build(export=False):
@@ -138,7 +141,7 @@ def build(export=False):
     road("leste", [gate(0.0), (30.0, 4.0), (46.0, -3.0), j_e])
     road("oeste", [gate(180.0), (-30.0, -3.0), (-44.0, 5.0), j_w])
     road("laco_no", [j_w, (-60.0, -10.0), (-60.0, -26.0), (-58.0, -40.0), (-55.0, -52.0), (-42.0, -61.0), (-20.0, -62.0), j_n], w=3.6)
-    road("laco_ne", [j_n, (20.0, -63.0), (38.0, -60.0), (50.0, -52.0), (58.0, -40.0), (60.0, -28.0), (62.0, -14.0), j_e], w=3.6)
+    road("laco_ne", [j_n, (20.0, -63.0), (38.0, -60.0), (50.0, -52.0), (61.8, -40.0), (60.0, -28.0), (58.8, -18.0), j_e], w=3.6)      # cruza o Rio de Escória de frente (a 73° um canto do tabuleiro ficava na escória)
     road("laco_se", [j_e, (64.0, 28.0), (52.0, 37.0), (30.0, 43.0), (10.0, 55.0), j_s], w=3.6)
     road("laco_so", [j_s, (-30.0, 60.0), (-48.0, 48.0), (-60.0, 30.0), j_w], w=3.6)
     road("trono", [t_out, t_in, (56.0, -58.0), (50.0, -52.0)])

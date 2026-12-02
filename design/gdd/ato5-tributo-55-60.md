@@ -975,7 +975,7 @@ PNG/registro em `production/qa/evidence/ato5/<wp>/`.
    ascensão, missão?) e ela volta ao usuário antes de construir.
 2. ~~**Corcel de Bronze**~~ **Fechada 2026-12-03 (usuário): SIM** (D13 b): montaria da 1ª vitória na raide (modelo no WP7, prêmio no WP11).
 3. ~~**Malhas novas** no lendário 60~~ **Fechada 2026-12-03 (usuário): SIM**, visual próprio por build no nível 60 (kit extra, como o
-   Ato III; carga grande de Fable no WP7/WP11).
+   Ato III; carga grande de Fable no WP7/WP11). Spec: [`ato5-conjuntos-60.md`](ato5-conjuntos-60.md).
 4. Onde mora o `gear_factor(L) = (L + 4) ÷ 28` no código (WP1 confirma; o valor do tier 58 depende disso).
 5. `riposte` de **monstro** existe ou precisa ser criado (WP3)? (Estreitada em 2026-12-02: o efeito `execute` já existe no caminho
    comum de skill, `world_sim.gd` + `ShadowSystem.execution_mult`; o WP3 só confere com quem lança sendo monstro. O `riposte` é buff de
@@ -996,3 +996,5 @@ PNG/registro em `production/qa/evidence/ato5/<wp>/`.
     FORMA" de `conteudo.md`). Alternativa: roxo (família de controle). Decide o usuário (com o art-director). **Fechada 2026-12-03 (usuário): aro de bronze tracejado + bandeira.**
 14. ~~Ato V no Campo de Caça da Guilda?~~ **Fechada 2026-12-02 (usuário, parcial)**: altares, monstros de spawner `tribute_min` e ecos
     ficam fora do sorteio do `ArenaSystem`; Hargo e a Matilheira entram como chefes de campo comuns (sem altar-mãe) (§1.1).
+15. **Masmorras, cidadela e raide (revisão do WP6, usuário 2026-12-03)**: arena muda de grau com o estágio, altares da cidadela
+    secam em S4, galeria sorteia o eco, Tributo só nos campos e na cidadela (muda o D6). Spec: [`ato5-masmorras-regras.md`](ato5-masmorras-regras.md).

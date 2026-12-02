@@ -5850,6 +5850,8 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_act5_mobs(gd, sim)
 	_reseed(sim, "_check_act4_maps")
 	_check_act4_maps(gd, sim)
+	_reseed(sim, "_check_act5_maps")
+	_check_act5_maps(gd, sim)
 	_check_act4_quests(gd, sim)
 	_reseed(sim, "_check_act4_bosses")
 	_check_act4_bosses(gd, sim)
@@ -12570,7 +12572,7 @@ func _check_places(gd, sim, md: MapDef) -> void:
 	for n in md.npcs:
 		if MapsCatalog.PLACE_NPCS[mid].has(n["id"]) and n["role"] == "quest":
 			quest_npcs += 1
-			var has_quest: bool = n["id"] in MapsCatalog.PENDING_GIVERS or n["id"] in MapsCatalog.PENDING_GIVERS_ACT3 or n["id"] in MapsCatalog.PENDING_GIVERS_ACT4       # quests do Ato II/III chegam pelo pacote de missões
+			var has_quest: bool = n["id"] in MapsCatalog.PENDING_GIVERS or n["id"] in MapsCatalog.PENDING_GIVERS_ACT3 or n["id"] in MapsCatalog.PENDING_GIVERS_ACT4 or n["id"] in MapsCatalog.PENDING_GIVERS_ACT5       # quests do Ato II/III chegam pelo pacote de missões
 			for qid in gd.quests:
 				has_quest = has_quest or gd.quests[qid].giver_npc == n["id"]
 			check(has_quest, "%s: %s dá quest" % [mid, n["id"]])
@@ -17745,7 +17747,7 @@ func _check_review_fixes(gd, sim) -> void:
 	for mid in gd.maps:
 		for pt in gd.maps[mid].portals:
 			if pt.has("gate"):
-				check(pt["id"].begins_with("to_") and gd.maps[pt["target_map"]].parent_map != "" and pt["target_map"] != gd.maps[mid].parent_map or pt["target_map"] in ["city_port", "field_forest", "field_ruins", "elf_city", "fort_ghoul", "fort_bones", "fort_frost", "lich_citadel", "field_steppe", "fort_trolls", "fort_fire", "fort_war", "field_kharzun", "city_lumeria", "field_parade", "rift_garden", "field_marsh", "field_oaths", "city_semeadura", "field_living", "field_spore", "hive_core"] or (pt["id"].begins_with("door_in_") and gd.maps[pt["target_map"]].interior), "portão %s só na ida" % pt["id"])     # porta trancada de casa (Salão do Duque): só a entrada tem portão
+				check(pt["id"].begins_with("to_") and gd.maps[pt["target_map"]].parent_map != "" and pt["target_map"] != gd.maps[mid].parent_map or pt["target_map"] in ["city_port", "field_forest", "field_ruins", "elf_city", "fort_ghoul", "fort_bones", "fort_frost", "lich_citadel", "field_steppe", "fort_trolls", "fort_fire", "fort_war", "field_kharzun", "city_lumeria", "field_parade", "rift_garden", "field_marsh", "field_oaths", "city_semeadura", "field_living", "field_spore", "hive_core", "city_concordia", "field_ash", "field_forge"] or (pt["id"].begins_with("door_in_") and gd.maps[pt["target_map"]].interior), "portão %s só na ida" % pt["id"])     # porta trancada de casa (Salão do Duque): só a entrada tem portão
 	for x in [chief, near, mob, other, nec, ber, pal, bis]:
 		sim.despawn(x)
 
@@ -18128,7 +18130,7 @@ func _check_progression(gd, sim) -> void:
 	check(gd.quests["q11_chief"].prereq_quest == "q10b_nest" and gd.quests["q14_dragon"].prereq_quest == "q13b_crypt", "Ninho e Cripta fazem parte da história")
 	for pid in MapsCatalog.PORTAL_GATES:
 		var g: Dictionary = MapsCatalog.PORTAL_GATES[pid]
-		check(g.get("quest", "") == "" or gd.quests.has(g["quest"]) or g["quest"] in MapsCatalog.PENDING_GATE_QUESTS or g["quest"] in MapsCatalog.PENDING_GATE_QUESTS_ACT4, "portão %s: quest existe (ou vem no pacote de missões)" % pid)
+		check(g.get("quest", "") == "" or gd.quests.has(g["quest"]) or g["quest"] in MapsCatalog.PENDING_GATE_QUESTS or g["quest"] in MapsCatalog.PENDING_GATE_QUESTS_ACT4 or g["quest"] in MapsCatalog.PENDING_GATE_QUESTS_ACT5, "portão %s: quest existe (ou vem no pacote de missões)" % pid)
 		for gq in g.get("quests", []):
 			check(gd.quests.has(gq) or gq in MapsCatalog.PENDING_GATE_QUESTS, "portão %s: quest %s (de várias) existe (ou vem no pacote de missões)" % [pid, gq])
 		for b in g.get("bosses", []):
@@ -18651,6 +18653,8 @@ const WORLD := {
 	"rift_garden": Vector2(11.0, -1.0),      # além do Véu (WORLD_VEIL: sem rumo)
 	# Ato IV: o Forte Semeadura ao sul de Lumeria (postigo sul), os Campos Vivos a leste dele e a Mata de Esporos ao sul
 	"city_semeadura": Vector2(10.15, -1.2), "field_living": Vector2(11.15, -1.2), "field_spore": Vector2(10.15, -0.2), "hive_core": Vector2(10.15, 0.4),
+	# Ato V: a Concórdia a nor-nordeste do Forte (porta norte, rumo 16), os Campos de Cinza a oeste dela e as Forjas ao norte
+	"city_concordia": Vector2(10.75, -1.9), "field_ash": Vector2(9.75, -1.9), "field_forge": Vector2(10.75, -2.9),
 }
 const WORLD_SEA_LINKS := ["to_city_port", "ship_field_ruins"]      # portais de navio (Bastião <-> Porto Esperança)
 ## Ato III: o Véu (Palco Grande do Cortejo <-> Posto da Aurora da Fenda) é um rasgo, não uma garganta: portal e chegada no meio
@@ -18739,7 +18743,7 @@ func _check_siege_data(gd) -> void:
 		if str(cfg.get("kind", "")) == "trench":          # Forte Semeadura (Ato IV S0): um trecho, só a low_route, sem obra/assédio/batedores
 			check(segs.size() == 1 and routes.has(str(cfg.get("low_route", ""))) and str(segs[0]["route"]) == str(cfg["low_route"])
 				and str(routes[segs[0]["route"]].get("unless", "")) == SiegeSystem.segment_cond(def, segs[0]), "%s: trincheira = 1 trecho, a rota dele é a low_route com `unless` do trecho" % mid)
-			check((gd.quests.has(segs[0]["quest"]) or segs[0]["quest"] in MapsCatalog.PENDING_GATE_QUESTS_ACT4) and str(segs[0].get("label", "")) != "", "%s: trecho com missão e nome" % mid)
+			check((gd.quests.has(segs[0]["quest"]) or segs[0]["quest"] in MapsCatalog.PENDING_GATE_QUESTS_ACT4 or segs[0]["quest"] in MapsCatalog.PENDING_GATE_QUESTS_ACT5) and str(segs[0].get("label", "")) != "", "%s: trecho com missão e nome" % mid)
 			var tg := {}
 			for cv in def.conquest_vis:
 				tg[cv["tag"]] = cv
@@ -23658,7 +23662,8 @@ func _check_bot_portal_route(gd, sim) -> void:
 	e.brain.travel_map = town
 	var visited: Array = [town]
 	var back := false
-	for i in range(int(Balance.BOT_TRAVEL_LEG_S * 2.0 * 20)):
+	# 3 pernas de tempo: as Ruínas têm monstros ×2 (decisão do usuário) e o viajante luta no caminho (reativo); a regra é não voltar
+	for i in range(int(Balance.BOT_TRAVEL_LEG_S * 3.0 * 20)):
 		sim.tick(0.05)
 		if e.map_id != visited.back():
 			back = back or e.map_id in visited
@@ -24377,7 +24382,9 @@ func _check_act3_bot_ai(gd) -> void:
 	var lv_parade: int = gd.maps["field_parade"].level_range.x + Balance.BOT_HOME_STEP_UP
 	check(BotBandSystem.home_map(lv_parade, ws) == "city_lumeria", "WP9: bot %d sem o cristal do Posto de pé: casa em Lumeria (%s)" % [lv_parade, BotBandSystem.home_map(lv_parade, ws)])
 	check(BotBandSystem.home_map(50, ws) == "city_lumeria" or gd.maps.has("city_semeadura"), "WP9: bot 50 sem estágio: casa em Lumeria, não na Fenda/Posto")
-	check(not gd.maps.has("city_semeadura") or BotBandSystem.home_map(Balance.MAX_LEVEL, ws) == "city_semeadura", "Ato IV: bot no teto mora no Forte Semeadura (%s)" % BotBandSystem.home_map(Balance.MAX_LEVEL, ws))
+	check(not gd.maps.has("city_semeadura") or BotBandSystem.home_map(54, ws) == "city_semeadura", "Ato IV: bot 54 mora no Forte Semeadura (%s)" % BotBandSystem.home_map(54, ws))
+	# Ato V (GDD ato5 §2.2): a Concórdia é o hub 55-60, então o bot no teto (60) mora lá (BOT_HOME_AT 0)
+	check(not gd.maps.has("city_concordia") or BotBandSystem.home_map(Balance.MAX_LEVEL, ws) == "city_concordia", "Ato V: bot no teto mora no Acampamento da Concórdia (%s)" % BotBandSystem.home_map(Balance.MAX_LEVEL, ws))
 	check(BotBandSystem.home_map(lv_parade) == "field_parade", "WP9: sem sim (estático), o Posto conta como antes")
 	var acts: Dictionary = {}
 	var tb: SimEntity = (mk.call("druid", at + Vector3(4, 0, -6), "dps") as Array)[0]
@@ -26698,9 +26705,9 @@ func _check_water_tints(gd) -> void:
 	check(coast.water_tints.has("water_dark"), "Costa: o braço do mangue tem cor própria (water_tints)")
 	for mid in gd.maps:
 		var md: MapDef = gd.maps[mid]
-		check(md.water_tints.is_empty() or mid in ["field_coast", "field_kharzun", "rift_garden", "city_semeadura", "field_spore", "hive_core", "dg_digest"], "%s: água no azul padrão (sem water_tints)" % mid)      # Fenda: Lago de Perfume lilás
+		check(md.water_tints.is_empty() or mid in ["field_coast", "field_kharzun", "rift_garden", "city_semeadura", "field_spore", "hive_core", "dg_digest", "field_forge"], "%s: água no azul padrão (sem water_tints)" % mid)      # Fenda: Lago de Perfume lilás
 		for k in md.water_tints:      # Kharzun: rios de lava (glow_lava brilha como fogo; a cor é a do minimapa)
-			check(k in ["water", "water_dark"] or mid == "field_kharzun" and k == "glow_lava" or mid in ["city_semeadura", "field_spore", "hive_core", "dg_digest"] and k.begins_with("agua_"), "%s: water_tints.%s é material de água do MapBuilder" % [mid, k])      # Ato IV: agua_rasa/agua_turva = material do GLB, cor pela WaterFx
+			check(k in ["water", "water_dark"] or mid in ["field_kharzun", "field_forge"] and k == "glow_lava" or mid in ["city_semeadura", "field_spore", "hive_core", "dg_digest"] and k.begins_with("agua_"), "%s: water_tints.%s é material de água do MapBuilder" % [mid, k])      # Ato IV: agua_rasa/agua_turva = material do GLB, cor pela WaterFx
 			check(md.water.any(func(w): return str(w.get("material", "")) == k), "%s: water_tints.%s é usado por um rio/lago da zona" % [mid, k])
 			check(md.water_tints[k] is Color, "%s: water_tints.%s é cor" % [mid, k])
 			check(md.water.any(func(w): return w.get("material", "") == k), "%s: algum rio/lago usa o material %s (minimapa)" % [mid, k])
@@ -29352,7 +29359,7 @@ func _check_kharzun_citadel(gd, sim) -> void:
 	check(PortalSystem.portal_block_reason(ws, pl, go_s) == "", "Matadores: com a palavra do Xamã entra em qualquer nível")
 	pl.level = 43
 	check(PortalSystem.portal_block_reason(ws, pl, go_c) == "", "Cidadela: nível 43 com o aríete entra")
-	for q in MapsCatalog.PENDING_GATE_QUESTS + MapsCatalog.PENDING_GATE_QUESTS_ACT4:
+	for q in MapsCatalog.PENDING_GATE_QUESTS + MapsCatalog.PENDING_GATE_QUESTS_ACT4 + MapsCatalog.PENDING_GATE_QUESTS_ACT5:
 		check(not gd.quests.has(q), "portões: %s já existe, tire de PENDING_GATE_QUESTS(_ACT4)" % q)
 	# ---- Salão dos Matadores: quatro salões, elenco do plano, chefe no fundo ----
 	var sl_ids := {}
@@ -29738,7 +29745,7 @@ const ALDARA_FIELD_B := Vector3(34, 0, -44)
 ## aberta, nada de estátua/chafariz no miolo, nada alto perto do hub, cristal na praça e um bairro por lado (2026-11-21, vila
 ## de bairros: Quartel e pátio de treino ao norte, Mercado a leste, casas/Taverna/celeiro ao sul, Ofícios a oeste). Cada NPC
 ## de serviço atende do lado de FORA, na porta/balcão do prédio dele.
-const TOWN_LIVING := ["city_aldara", "field_forest", "city_lumeria", "elf_city", "field_ruins", "city_semeadura"]         # mapas com LIVING_NPCS ligado (AC-B1; Lumeria = Ato III, GDD §10)
+const TOWN_LIVING := ["city_aldara", "field_forest", "city_lumeria", "elf_city", "field_ruins", "city_semeadura", "city_concordia"]         # mapas com LIVING_NPCS ligado (AC-B1; Lumeria = Ato III, GDD §10)
 ## serviço -> [prédio do town.centerpiece.buildings, lado do bairro: eixo e sinal]
 const ALDARA_SERVICES := {"elder": ["elder", "z", -1.0], "captain": ["quartel", "z", -1.0], "merchant": ["tobias", "x", 1.0], "relic": ["relic", "x", 1.0],
 	"storage": ["armazem", "x", 1.0], "smith": ["smithy", "x", -1.0], "alchemist": ["botica", "x", -1.0]}
@@ -30036,7 +30043,7 @@ func _check_act3_quests(gd, sim) -> void:
 	for pid in MapsCatalog.PORTAL_GATES:
 		var g: Dictionary = MapsCatalog.PORTAL_GATES[pid]
 		for k in (g.get("quests", []) as Array) + ([g["quest"]] if g.has("quest") else []):
-			check(gd.quests.has(k) or k in MapsCatalog.PENDING_GATE_QUESTS or k in MapsCatalog.PENDING_GATE_QUESTS_ACT4, "portão %s: quest %s existe (ou pendente do WP10b)" % [pid, k])
+			check(gd.quests.has(k) or k in MapsCatalog.PENDING_GATE_QUESTS or k in MapsCatalog.PENDING_GATE_QUESTS_ACT4 or k in MapsCatalog.PENDING_GATE_QUESTS_ACT5, "portão %s: quest %s existe (ou pendente do WP10b)" % [pid, k])
 	check(gd.quests[MapsCatalog.Q3_BELLS].prereq_quest == "hx3_masks" and gd.quests["hx3_parade"].prereq_quest == MapsCatalog.Q3_BELLS, "Ato III: Sinos -> Cortejo")
 	# caçadas repetíveis da faixa no Quadro dos Lúcidos
 	for mid in MonstersCatalog.ACT3_MOBS:
@@ -33054,7 +33061,7 @@ func _check_save_skill_ranks(gd, sim, save) -> void:
 ## Mestres de Skills (plano tidy-painting-biscuit 2026-11-18): um por hub, papel em Balance.SKILL_TRAINER_ROLES, em chão livre
 ## (fora de colisor, com folga), alcançável a pé desde a chegada do mapa, e um jogador ao lado dele sobe o rank com ouro + materiais
 ## (e sem o Mestre por perto, não sobe).
-const TRAINER_HUBS := ["city_aldara", "field_forest", "elf_city", "field_ruins", "city_port", "field_kharzun", "city_lumeria", "city_semeadura"]
+const TRAINER_HUBS := ["city_aldara", "field_forest", "elf_city", "field_ruins", "city_port", "field_kharzun", "city_lumeria", "city_semeadura", "city_concordia"]
 func _check_trainers(gd) -> void:
 	check(MapsCatalog.TRAINERS.size() == TRAINER_HUBS.size(), "Mestres de Skills: um por hub (%d)" % MapsCatalog.TRAINERS.size())
 	for mid in TRAINER_HUBS:
@@ -42406,3 +42413,169 @@ func _check_asc60_bots(gd, sim) -> void:
 			var over: Array = l.asc_tree.keys().filter(func(x): return int(gd.asc_trees[cid]["nodes"].get(x, {}).get("level", 0)) > 52)
 			check(over.is_empty() and ProgressionSystem.asc_points(l) >= 0, "bot %s/%s no 52: nada acima do nível (%s)" % [cid, b["id"], str(over)])
 			_a5_clear(sim, [l])
+## Ato V, mapas na sim (WP5; GDD ato5 §2, §7.2, AC5-09/10/11): Concórdia, Campos de Cinza e Forjas de Bronze.
+const ACT5_STAGES := {"S0": [], "S1": ["hx5_line"], "S2": ["hx5_line", "hx5_arena"], "S3": ["hx5_line", "hx5_arena", "hx5_foundry"],
+	"S4": ["hx5_line", "hx5_arena", "hx5_foundry", "hx5_champion", "hx5_epilogue"]}
+## Altares do Tributo ativos por estágio (GDD §7.2: Cinza 5 em S0-S2 e 3 em S3; Forjas 4; S4 secam).
+const ACT5_ALTARS := {"field_ash": {"S0": 5, "S1": 5, "S2": 5, "S3": 3, "S4": 0}, "field_forge": {"S0": 4, "S1": 4, "S2": 4, "S3": 4, "S4": 0}}
+
+func _check_act5_maps(gd, sim) -> void:
+	var have: bool = MapsCatalog.ACT5_MAPS.all(func(m): return gd.maps.has(m))
+	check(have, "Ato V: Concórdia, Campos de Cinza e Forjas de Bronze no catálogo")
+	if not have:
+		return
+	for mid in MapsCatalog.ACT5_MAPS + ["city_semeadura"]:
+		if not sim.maps.has(mid):
+			sim.load_map(gd.maps[mid])
+	var con: MapDef = gd.maps["city_concordia"]
+	var ash: MapDef = gd.maps["field_ash"]
+	var frg: MapDef = gd.maps["field_forge"]
+	var sem: MapDef = gd.maps["city_semeadura"]
+	check(con.level_range == Vector2i(55, 60) and ash.level_range == Vector2i(55, 57) and frg.level_range == Vector2i(57, 59), "Ato V: faixas dos mapas (GDD §2.2)")
+	check(MapsCatalog.ACT5_MAPS.all(func(m): return Music.MAP_THEME.has(m)), "Ato V: tema de música nos três mapas")
+	check(not MapsCatalog.ACT5_WP6_MAPS.any(func(m): return gd.maps.has(m)) or MapsCatalog.ACT5_WP6_MAPS.all(func(m): return gd.maps.has(m)), "Ato V: mapas do WP6 entram juntos")
+	# portais e portões (§2.1)
+	var by_id := func(md: MapDef, pid: String) -> Dictionary:
+		for pt in md.portals:
+			if pt["id"] == pid:
+				return pt
+		return {}
+	var north: Dictionary = by_id.call(sem, "to_city_concordia")
+	check(not north.is_empty() and north["target_map"] == "city_concordia" and int(north.get("gate", {}).get("level", 0)) == 55 and north["gate"].get("quest", "") == "hx4_epilogue",
+		"Ato V: porta norte de Semeadura leva à Concórdia (nível 55 + hx4_epilogue)")
+	var back: Dictionary = by_id.call(con, "to_city_semeadura")
+	check(not back.is_empty() and not back.has("gate") and back["target_map"] == "city_semeadura", "Ato V: a volta da Concórdia para Semeadura é livre")
+	if not north.is_empty():
+		check(sim.is_walkable(north["target_pos"], con, 0.4), "Ato V: chegada de Semeadura na Concórdia em chão livre")
+	var west: Dictionary = by_id.call(con, "to_field_ash")
+	var gate_n: Dictionary = by_id.call(con, "to_field_forge")
+	check(not west.is_empty() and int(west.get("gate", {}).get("level", 0)) == 55 and west["gate"].get("quest", "") == "", "Ato V: portão oeste da Concórdia (Campos de Cinza, nível 55)")
+	check(not gate_n.is_empty() and int(gate_n.get("gate", {}).get("level", 0)) == 57 and gate_n["gate"].get("quest", "") == "hx5_line", "Ato V: portão norte da Concórdia (Forjas, nível 57 + hx5_line)")
+	for md in [ash, frg]:
+		var pt: Dictionary = by_id.call(md, "to_city_concordia")
+		check(not pt.is_empty() and not pt.has("gate"), "Ato V: volta de %s à Concórdia sem portão" % md.id)
+	for md in [con, ash, frg]:
+		check(md.portals.all(func(p): return gd.maps.has(str(p["target_map"]))), "Ato V: %s sem portal para mapa fora da sim (WP6 em future_portals)" % md.id)
+	for pid in MapsCatalog.ACT5_WP6_GATES:
+		var g: Dictionary = MapsCatalog.ACT5_WP6_GATES[pid]
+		check(int(g.get("level", 0)) >= 56 and str(g.get("text", "")) != "", "Ato V: portão futuro %s tem nível e texto" % pid)
+	# lugares (AC5-11): campos com os 4 tipos; a Concórdia segue a regra de cidade (tudo alcançável a pé)
+	_check_places(gd, sim, ash)
+	_check_places(gd, sim, frg)
+	var seen := _reach(sim, con, con.spawn_point)
+	var unreached: Array = []
+	for n in con.npcs:
+		if not _reached(seen, n["pos"]):
+			unreached.append(n["id"])
+	for pt in con.portals:
+		if not _reached(seen, pt["pos"]):
+			unreached.append(pt["id"])
+	check(unreached.is_empty(), "Ato V: Concórdia, tudo alcançável a pé da chegada (%s)" % [unreached])
+	var tps: Array = con.places.map(func(p): return p["type"])
+	check(tps.has("cabin") and tps.has("camp") and tps.has("shrine"), "Ato V: Concórdia tem cabana, acampamento e santuário (%s)" % [tps])
+	for role in ["crystal", "smith", "alchemy", "merchant", "storage", "trainer", "board", "relic", "hunt", Balance.AUCTION_NPC_ROLE]:
+		check(con.npcs.any(func(n): return n["role"] == role and not n.has("if") and not n.has("unless")), "Ato V: Concórdia tem %s em todos os estágios" % role)
+	# AC5-09: o hub nunca tem Tributo nem spawner (nem altar); os campos têm Tributo que seca em S4
+	check(con.tribute.is_empty() and con.spawners.is_empty() and sim.tribute_of("city_concordia").is_empty(), "Ato V: Concórdia sem Tributo, sem spawner, sem altar (AC5-09)")
+	for md in [ash, frg]:
+		check(str(md.tribute.get("gain_unless", "")) == "hx5_champion" and bool(md.tribute.get("herald", false)) and not sim.tribute_of(md.id).is_empty(),
+			"Ato V: %s com Tributo (Arauto, para de subir em S4)" % md.id)
+		var hat: Array = md.tribute.get("herald_at", [])
+		check(hat.size() == 2 and sim.is_walkable(Vector3(float(hat[0]), 0, float(hat[1])), md, 0.8), "Ato V: %s chama o Arauto em chão livre" % md.id)
+	# spawners votivos: monstro existe, unless em texto, chaves do Tributo, matilha de 3, renascer de altar/onda
+	var bad: Array = []
+	var echoes := {}
+	for md in [ash, frg]:
+		for sp in md.spawners:
+			var mid: String = sp["monster_id"]
+			var mdef: MonsterDef = gd.monsters.get(mid)
+			if mdef == null:
+				bad.append("%s/%s não existe" % [md.id, mid])
+				continue
+			if sp.get("unless") is Array:
+				bad.append("%s/%s unless em lista" % [md.id, mid])
+			if mid.begins_with("ember_hound") and int(sp["count"]) != MapsCatalog.VOTIVE_HOUND_PACK:
+				bad.append("%s/%s matilha de %d" % [md.id, mid, int(sp["count"])])
+			if not mdef.tribute_altar.is_empty() and not is_equal_approx(float(sp["respawn"]), Balance.TRIBUTE_ALTAR_RESPAWN_S):
+				bad.append("%s altar renasce em %.0f" % [md.id, float(sp["respawn"])])
+			if sp.has("tribute_min") and not is_equal_approx(float(sp["respawn"]), Balance.TRIBUTE_SPAWN_RESPAWN_S):
+				bad.append("%s/%s onda renasce em %.0f" % [md.id, mid, float(sp["respawn"])])
+			if sp.has("monster_ids"):
+				echoes[md.id] = int(echoes.get(md.id, 0)) + 1
+				if not sp.has("tribute_min"):
+					bad.append("%s/%s eco sem tribute_min" % [md.id, mid])
+	check(bad.is_empty(), "Ato V: spawners votivos válidos (monstro existe, unless em texto, Cães em matilha, renascer de altar/onda) %s" % [bad])
+	check(int(echoes.get("field_ash", 0)) >= 3 and int(echoes.get("field_forge", 0)) >= 3, "Ato V: ecos do Tributo (monster_ids) nos dois campos (%s)" % [echoes])
+	# altares longe (TRIBUTE_ALTAR_SAFE_R) de cristal, chegada/portal e lugar com NPC (§7.2)
+	var arrivals := {}
+	for mid in gd.maps:
+		for pt in gd.maps[mid].portals:
+			if pt["target_map"] in MapsCatalog.ACT5_FIELDS:
+				if not arrivals.has(pt["target_map"]):
+					arrivals[pt["target_map"]] = []
+				arrivals[pt["target_map"]].append(pt["target_pos"])
+	var near: Array = []
+	for md in [ash, frg]:
+		var keep: Array = arrivals.get(md.id, []).duplicate()
+		for pt in md.portals:
+			keep.append(pt["pos"])
+		for n in md.npcs:
+			if n["role"] == "crystal":
+				keep.append(n["pos"])
+		for pl in md.places:
+			if pl["type"] != "dungeon":
+				keep.append(pl["pos"])
+		for sp in md.spawners:
+			var mdef: MonsterDef = gd.monsters.get(str(sp["monster_id"]))
+			if mdef == null or mdef.tribute_altar.is_empty():
+				continue
+			for q in keep:
+				var d: float = Vector2(sp["pos"].x - q.x, sp["pos"].z - q.z).length()
+				if d < Balance.TRIBUTE_ALTAR_SAFE_R:
+					near.append("%s altar (%.0f, %.0f) a %.0f m de (%.0f, %.0f)" % [md.id, sp["pos"].x, sp["pos"].z, d, q.x, q.z])
+	check(near.is_empty(), "Ato V: altares a %.0f+ m de cristal, chegada e lugar (%s)" % [Balance.TRIBUTE_ALTAR_SAFE_R, near])
+	# estágios (AC5-10): altares, graus, hub sem hostil, NPCs, cristais, cerco, portões
+	var old_player = sim.player
+	var pl: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Act5Stage", "city_concordia", con.spawn_point)
+	pl.level = 57
+	sim.player = pl
+	for st in ACT5_STAGES:
+		pl.quests_completed.assign(ACT5_STAGES[st])
+		var n_st := int(st.substr(1))
+		for md in [con, ash, frg]:
+			var altars := 0
+			var grades := {}
+			var hub_hostile: Array = []
+			for sp in md.spawners:
+				if not WorldState.active(sim, sp):
+					continue
+				var mid: String = sp["monster_id"]
+				var mdef: MonsterDef = gd.monsters.get(mid)
+				if mdef != null and not mdef.tribute_altar.is_empty():
+					altars += 1
+				elif mid.ends_with("_g1") or mid.ends_with("_g2"):
+					grades[mid.right(2)] = true
+				var pos: Vector3 = sp["pos"]
+				if md.town_radius > 0.0 and Vector2(pos.x - md.town_center.x, pos.z - md.town_center.z).length() <= md.town_radius + float(sp["radius"]):
+					hub_hostile.append(mid)
+			check(hub_hostile.is_empty(), "Ato V %s: %s sem monstro dentro do acampamento (%s)" % [st, md.id, hub_hostile])
+			if md == con:
+				continue
+			check(altars == int(ACT5_ALTARS[md.id][st]), "Ato V %s: %s com %d altares (alvo %d)" % [st, md.id, altars, int(ACT5_ALTARS[md.id][st])])
+			var want: Array = ["g1"] if n_st < 2 else ["g2"]
+			check(grades.keys() == want, "Ato V %s: %s só %s (Votivos antes da Unção, Ungidos depois) %s" % [st, md.id, want, grades.keys()])
+			print("ACT5_STAGE %s %s altares=%d graus=%s" % [st, md.id, altars, grades.keys()])
+		var envoys: Array = con.npcs.filter(func(n): return str(n["id"]).begins_with("concordia_envoy_") and WorldState.active(sim, n))
+		check(envoys.size() == (5 if n_st >= 1 else 0), "Ato V %s: tendas dos cinco povos só do S1 em diante (%d)" % [st, envoys.size()])
+		var cry_a: bool = ash.npcs.any(func(n): return n["role"] == "crystal" and WorldState.active(sim, n))
+		var cry_f: bool = frg.npcs.any(func(n): return n["role"] == "crystal" and WorldState.active(sim, n))
+		check(cry_a == (n_st >= 1) and cry_f == (n_st >= 2), "Ato V %s: cristal do Posto dos Batedores do S1, dos Clãs Livres do S2" % st)
+		var routes := RaidSystem.routes(con)
+		check(routes.size() == 1 and str(routes[0].get("side", "")) == "cerco_estacas", "Ato V: a Concórdia tem só a rota da Linha de Estacas")
+		check(SiegeSystem.pressure(sim, con) == (1 if n_st == 0 else 0) and WorldState.active(sim, routes[0]) == (n_st == 0), "Ato V %s: cerco da Linha só em S0 (pressão 1)" % st)
+		if not gate_n.is_empty():
+			pl.gates_open.clear()
+			check((PortalSystem.portal_block_reason(sim, pl, gate_n) == "") == (n_st >= 1), "Ato V %s: portão norte (Forjas) só abre com hx5_line" % st)
+	pl.quests_completed.clear()
+	sim.despawn(pl)
+	sim.player = old_player

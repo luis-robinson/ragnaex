@@ -216,11 +216,157 @@ def field_checks(zone, d, ok):
     return bad
 
 
+def _hint_points(b):
+    """Todos os pontos [x, z] de uma dica de chefe (listas de pontos e dicionários com `pos`)."""
+    out = []
+    for k, v in b.items():
+        if k == "pos":
+            continue
+        if isinstance(v, dict) and "pos" in v:
+            out.append((k, v["pos"]))
+        elif isinstance(v, list) and v and isinstance(v[0], (int, float)) and len(v) == 2:
+            out.append((k, v))
+        elif isinstance(v, list) and v and isinstance(v[0], list):
+            out += [("%s[%d]" % (k, i), q[:2]) for i, q in enumerate(v)]
+    return out
+
+
+def act5_wp6_checks(zone, d, ok, dungeon):
+    """WP6 do Ato V: masmorras (dg_arena, dg_foundry), raide (throne_heart) e a Cidadela do Trono. GDD 2.2, 4.1, 7.2."""
+    import act5_ready
+    bad = []
+    for k in ("boss_hint", "altar_hints", "monster_hint", "spawners"):
+        if k not in d:
+            bad.append("falta a chave %s" % k)
+    if d.get("tribute") is not True:
+        bad.append("tribute tem de ser true (D6)")
+    bosses = d["boss_hint"] if isinstance(d.get("boss_hint"), list) else [d.get("boss_hint", {})]
+    solids = [o for o in d["obstacles"] if o.get("solid", True) and o["kind"] not in ("water", "cliff")]
+    for b in bosses:
+        if not any(sp["monster_id"] == b["id"] and sp["pos"] == b["pos"] for sp in d["spawners"]):
+            bad.append("chefe %s sem spawner no ponto da dica" % b["id"])
+        cr = b.get("clear_r", b.get("arena_r", 0.0))
+        for o in solids:
+            dist = math.hypot(o["pos"][0] - b["pos"][0], o["pos"][1] - b["pos"][1]) - (max if o["kind"] in CIRCLE else min)(o["size"][0], o["size"][2]) * 0.5      # caixa: o lado comprido corre pela parede
+            if dist < cr - 0.3:
+                bad.append("colisor %s em %s dentro do raio livre de %s (%.1f < %.1f)" % (o["kind"], o["pos"], b["id"], dist, cr))
+        for name, q in _hint_points(b):
+            dist = math.hypot(q[0] - b["pos"][0], q[1] - b["pos"][1])
+            if name.startswith(("heart", "throne", "tribune", "landmark")):
+                continue
+            if not ok(q):
+                bad.append("%s.%s em %s: fora do chão andável" % (b["id"], name, q))
+            if dist > b.get("arena_r", 1e9) + 0.5 and not name.startswith("entry"):
+                bad.append("%s.%s a %.1f m do centro (arena_r %.1f)" % (b["id"], name, dist, b["arena_r"]))
+    hints = d.get("altar_hints", [])
+    lim = (1, 2) if zone.startswith("dg_") else ((0, 0) if dungeon else (3, 3))
+    if not lim[0] <= len(hints) <= lim[1]:
+        bad.append("altares: %d (esperado %d-%d: GDD 7.2)" % (len(hints), lim[0], lim[1]))
+    crystal = d["crystal_hint"]["pos"] if isinstance(d.get("crystal_hint"), dict) else None
+    safe = [("chegada", d["spawn"]), ("cristal", crystal)] + [(k, v) for k, v in d.items() if k.startswith("arrive_from_")]
+    safe += [("frente de " + p["id"], p["arrive"]) for p in d.get("future_portals", [])] + [("npc " + k, v[:2]) for k, v in d["npcs"].items()]
+    for h in hints:
+        if not ok(h["pos"]):
+            bad.append("%s fora do chão andável" % h["id"])
+        if not any(sp["monster_id"] == "tribute_altar" and sp["pos"] == h["pos"] for sp in d["spawners"]):
+            bad.append("%s sem spawner de tribute_altar no mesmo ponto" % h["id"])
+        for name, q in safe:
+            if q and math.hypot(h["pos"][0] - q[0], h["pos"][1] - q[1]) < 30.0:
+                bad.append("%s a %.0f m de %s (mínimo 30)" % (h["id"], math.hypot(h["pos"][0] - q[0], h["pos"][1] - q[1]), name))
+        for b in bosses:
+            if math.hypot(h["pos"][0] - b["pos"][0], h["pos"][1] - b["pos"][1]) < b.get("arena_r", 0.0) + 8.0:
+                bad.append("%s colado na arena de %s" % (h["id"], b["id"]))
+    known = {"votive_blade", "votive_bearer", "ember_hound", "rubro_brute", "votive_molten", "votive_headsman"}
+    live = 0
+    for sp in d["spawners"]:
+        ids = sp.get("monster_ids", [sp["monster_id"]])
+        for mid in ids:
+            fam = mid.rsplit("_", 1)[0]
+            if not (mid == "tribute_altar" or mid.startswith(("boss_", "votive_echo_")) or (fam in known and mid.endswith(("_g1", "_g2")))):
+                bad.append("spawner com id fora do WP3: %s" % mid)
+            if mid.startswith("oath_"):
+                bad.append("AC5-26: id com prefixo oath_ (%s)" % mid)
+        if "tribute_min" not in sp:
+            live += int(math.ceil(sp["count"] * 1.6 * 0.8)) if sp["count"] > 1 else 1
+    cap = 70 if dungeon else 110
+    print("vivos (x1,28, sem ondas do Tributo): %d [teto %d]" % (live, cap))
+    if live > cap:
+        bad.append("vivos %d > %d" % (live, cap))
+    if list(act5_ready.ARRIVE.get(zone, ())) != list(d["spawn"]):
+        bad.append("act5_ready.ARRIVE[%s] %s != chegada %s" % (zone, act5_ready.ARRIVE.get(zone), d["spawn"]))
+    # par com o mapa de fora: a saída volta para a frente da passagem futura de lá
+    parent = {"dg_arena": "field_ash", "dg_foundry": "field_forge", "throne_heart": "throne_citadel", "throne_citadel": "field_forge"}[zone]
+    back = next((p for p in d["portals"] if p["target_map"] == parent), None)
+    try:
+        par = load(parent)
+    except OSError:
+        par = None
+    if back is None:
+        bad.append("falta a saída para %s" % parent)
+    elif par is None:
+        bad.append("sem o JSON de %s para conferir a volta" % parent)
+    else:
+        out = next((p for p in par["portals"] + par.get("future_portals", []) if p["target_map"] == zone), None)
+        if out is None:
+            bad.append("%s não tem passagem para %s" % (parent, zone))
+        else:
+            to = out.get("arrive") or par.get("arrive_from_" + zone)
+            if [round(v, 2) for v in back["target_pos"]] != [round(v, 2) for v in to]:
+                bad.append("saída %s.target_pos %s != frente da passagem em %s %s" % (back["id"], back["target_pos"], parent, to))
+            if not dungeon:
+                bearing = lambda p: math.degrees(math.atan2(p[0], -p[1])) % 360.0
+                gap = lambda a, b: abs((a - b + 180.0) % 360.0 - 180.0)
+                g1, g2 = gap(bearing(d["spawn"]), bearing(out["pos"]) + 180.0), gap(bearing(to), bearing(back["pos"]) + 180.0)
+                print("mundo: %s sai pelo rumo %.0f, chega aqui pelo rumo %.0f (%.0f graus fora do oposto); a volta sai pelo rumo %.0f e chega lá pelo rumo %.0f (%.0f)" % (
+                    parent, bearing(out["pos"]), bearing(d["spawn"]), g1, bearing(back["pos"]), bearing(to), g2))
+                if g1 > 30.0 or g2 > 30.0:
+                    bad.append("par com %s fora do lado oposto (%.0f / %.0f graus; máx 30)" % (parent, g1, g2))
+                half = d["size"][0] * 0.5
+                for name, p in (("portal de volta", back["pos"]), ("chegada", d["spawn"])):
+                    if math.hypot(*p) < half * 0.6:
+                        bad.append("%s a %.0f m do centro (borda = >= %.0f)" % (name, math.hypot(*p), half * 0.6))
+    if zone == "throne_citadel":
+        for k in ("town", "poi", "stage_tags", "crystal_hint", "landmark", "echo_hints", "terrace_hint", "ground_hint"):
+            if k not in d:
+                bad.append("falta a chave %s" % k)
+        fp = next((p for p in d.get("future_portals", []) if p["target_map"] == "throne_heart"), None)
+        if fp is None or fp.get("if") != "hx5_champion":
+            bad.append("falta a passagem futura para throne_heart com `if hx5_champion`")
+        if d.get("crystal_hint", {}).get("if") != "hx5_champion":
+            bad.append("cristal da cidadela tem de ser `if hx5_champion` (S4)")
+        if len(d["hangouts"]) < 10:
+            bad.append("hangouts: %d (mínimo 10)" % len(d["hangouts"]))
+        b = bosses[0]
+        br = b.get("braziers", [])
+        if len(br) != 4:
+            bad.append("Braseiros da Aliança: %d (esperado 4)" % len(br))
+        echoes = [sp for sp in d["spawners"] if sp["monster_id"].startswith("votive_echo_") and "tribute_min" not in sp]
+        if len(echoes) < 4:
+            bad.append("ecos fixos da Galeria: %d (mínimo 4)" % len(echoes))
+        for sp in d["spawners"]:
+            if math.hypot(sp["pos"][0] - d["town"]["center"][0], sp["pos"][1] - d["town"]["center"][1]) < d["town"]["radius"] + 12.0:
+                bad.append("spawner %s dentro do Posto + 12 m" % sp["monster_id"])
+            if sp["monster_id"].endswith("_g1"):
+                bad.append("cidadela: tudo Ungido (%s)" % sp["monster_id"])
+        for o in d["obstacles"]:                              # muros baixos perto do caminho (<= 3 m a menos de 6 m de estrada)
+            if o["kind"] != "wall" or o["size"][1] <= 3.0:
+                continue
+            for r in d["roads"]:
+                if r["kind"] == "road" and any(math.hypot(o["pos"][0] - q[0], o["pos"][1] - q[1]) < 6.0 for q in r["pts"]):
+                    bad.append("muro de %.1f m colado na estrada em %s (máx 3)" % (o["size"][1], o["pos"]))
+                    break
+    return bad
+
+
 def main(argv):
     zone = argv[0]
     d = load(zone)
     bad = []
+    dungeon = zone.startswith("dg_") or zone == "throne_heart"
+    wp6 = dungeon or zone == "throne_citadel"
     need = ("spawn", "town", "obstacles", "portals", "npcs", "hangouts", "roads", "places", "poi", "stage_tags", "future_portals", "crystal_hint")
+    if dungeon:
+        need = ("spawn", "obstacles", "portals", "npcs", "hangouts", "roads", "spawners", "boss_hint")
     for k in need:
         if k not in d:
             bad.append("falta a chave %s" % k)
@@ -254,10 +400,12 @@ def main(argv):
     for i, sp in enumerate(d.get("spawners", [])):
         pts.append(("spawner %d %s" % (i, sp["monster_id"]), sp["pos"]))
         pts += [("spawner route %d" % i, q) for q in sp.get("route", [])]
-    for b in d.get("boss_hint", []):
+    for b in (d.get("boss_hint", []) if isinstance(d.get("boss_hint", []), list) else [d["boss_hint"]]):
         pts.append(("boss " + b["id"], b["pos"]))
-    if "landmark" in d:
+    if "landmark" in d and "reach" in d["landmark"]:
         pts.append(("landmark reach", d["landmark"]["reach"]))
+    for e in d.get("echo_hints", []):
+        pts.append(("spawner eco " + e["id"], e["pos"]))
     strict = ("spawn", "hangout", "portal", "future", "raid", "living", "crystal", "spawner", "boss", "landmark")
     for name, p in pts:
         good = ok(p) if name.startswith(strict) else near_ok(p, 6.0 if name.startswith("poi") else 1.5)      # POI = centro de peça grande
@@ -265,7 +413,9 @@ def main(argv):
             bad.append("%s em %s: fora do chão andável a partir do spawn" % (name, [round(p[0], 1), round(p[1], 1)]))
     # lugares: os 3 tipos de cidade, cada um com NPC que existe
     types = sorted(p["type"] for p in d.get("places", []))
-    if not field and types != ["cabin", "camp", "shrine"]:
+    if wp6:
+        bad += act5_wp6_checks(zone, d, ok, dungeon)
+    if not field and not wp6 and types != ["cabin", "camp", "shrine"]:
         bad.append("places: tipos %s (esperado cabin, camp, shrine: regra de cidade)" % types)
     if field:
         bad += field_checks(zone, d, ok)

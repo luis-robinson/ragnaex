@@ -35,6 +35,8 @@ const MAP_THEME := {"city_aldara": "aldara", "field_hollow": "campo", "field_cra
 	# batida de coração no Ninho e nas masmorras, a raide com batida que acelera
 	"city_semeadura": "semeadura", "field_living": "living_fields", "field_spore": "spore_wood",
 	"hive_core": "hive", "dg_brood": "hive", "dg_digest": "hive", "hive_heart": "hive_raid",
+	# Ato V (WP5, provisório: o WP12 troca pelos temas do ato, GDD ato5 §10.1)
+	"city_concordia": "semeadura", "field_ash": "trevas", "field_forge": "kharzun",
 	"guild_grounds": "arena", "gvg_field": "guerra"}
 ## Tema por estágio (só lê `quests_completed` do jogador): mapa -> [missão, tema depois dela]. Manhã em Lumeria (L4, GDD ato3 §2.3).
 ## Forte Semeadura em S4 (hx4_epilogue): a colheita volta, a mesma família calma (GDD ato4 §10.1).

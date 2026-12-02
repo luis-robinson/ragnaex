@@ -50,8 +50,15 @@ func _ready() -> void:
 	p.hp = p.stats.max_hp * 1000.0          # o jogador parado não morre (estado estável para comparar)
 	var warm := int(DevArgs.value("--warm", "300"))
 	var n := int(DevArgs.value("--ticks", "1200"))
+	# Ato V (GDD ato5 §11.4): `--map=<campo> --tribute=60` põe o medidor do mapa real nesse valor antes e depois do aquecimento
+	var trib_map := map_id if not DevArgs.has("--tribute_test") and DevArgs.value("--tribute", "") != "" and not Sim.tribute_of(map_id).is_empty() else ""
+	if trib_map != "":
+		Sim.tribute_set(trib_map, float(DevArgs.value("--tribute")))
 	for i in warm:
 		Sim.tick(DT)
+	if trib_map != "":
+		Sim.tribute_set(trib_map, float(DevArgs.value("--tribute")))
+		print("TRIBUTE_SET %s %.0f" % [trib_map, float(Sim.tribute_of(trib_map).get("level", 0.0))])
 	BotSwarm.enabled = not DevArgs.has("--no_swarm")      # A/B do WP9 (bots do Ato IV)
 	if DevArgs.has("--tiers"):              # mapas longe congelados (TierSystem), já de cara: mede o tick como no jogo
 		Sim.tiers_on = true

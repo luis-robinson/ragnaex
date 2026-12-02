@@ -16,6 +16,8 @@ const SCENES := [
 ## Cenas fora da spec: só rodam pedidas pelo nome (`--bench=living`).
 const EXTRA_SCENES := [
 	{"id": "living", "map": "field_living", "creep": true},      # Ato IV: na beira da biomassa de um nó (CreepView; A/B com --no_creep_view)
+	{"id": "semeadura", "map": "city_semeadura"},                # Ato IV: hub sitiado (referência do GDD ato5 §11.4)
+	{"id": "concordia", "map": "city_concordia", "level": 60},   # Ato V: hub cheio, nível 60 (§11.4: FPS >= o da semeadura -10%)
 ]
 const MEASURE_S := 10.0
 const SETTLE_MIN_S := 2.5
@@ -70,6 +72,11 @@ func _scene(sc: Dictionary) -> void:
 		_rows.append(_row("change:%s->%s" % [from, mid], {"build_ms": main.map_build_ms, "screen_ms": screen}))
 	if Sim.tiers_on:
 		TierSystem.refresh(Sim, true)            # mapas congelados já no regime de jogo (sem esperar TIER_DEMOTE_S)
+	if sc.has("level"):                          # cena com nível próprio (Concórdia no 60): reequipa como os bots
+		p.level = int(sc["level"])
+		Sim._gear_bot(p)
+		Sim._skill_bot(p)
+		p.recompute_stats()
 	if sc.get("fight", false):
 		p.position = busiest_spawner(Sim.maps[mid])
 	if sc.get("boss", false):

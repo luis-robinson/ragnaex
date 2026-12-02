@@ -16,15 +16,20 @@ ARRIVE = {
     "city_concordia": (-48.4, 69.2),     # build_concordia imprime "BACK semeadura" (garganta sudoeste do Acampamento)
     "field_ash": (85.4, 18.2),           # build_ash_fields imprime "BACK field_ash" (garganta leste, rumo 102)
     "field_forge": (-22.4, 89.9),        # build_bronze_forges imprime "BACK field_forge" (garganta sul, rumo 194)
-    # throne_citadel / dg_arena / dg_foundry: o WP6 põe aqui a chegada de cada um (os campos já gravam a passagem futura)
+    "throne_citadel": (-41.3, 88.5),     # build_throne_citadel imprime "BACK throne_citadel" (garganta sul-sudoeste, rumo 205)
+    "dg_arena": (0.0, 44.0),             # places.DUNGEON_ARRIVE (WP6): toda masmorra chega no mesmo ponto
+    "dg_foundry": (0.0, 44.0),
+    "throne_heart": (0.0, 44.0),         # raide (a Porta do Trono da throne_citadel, S4)
 }
 # chegada nas Forjas de quem volta da Cidadela do Trono (build_bronze_forges imprime "BACK throne_citadel")
 FIELD_FORGE_THRONE_ARRIVE = (65.4, -65.4)
 # chegada em city_semeadura de quem volta da Concórdia (build_semeadura imprime "BACK concordia": a porta norte)
 SEMEADURA_NORTH_ARRIVE = (25.1, -89.9)
+# chegada na Concórdia de quem volta de cada campo (o `arrive` das passagens do hub; some do JSON quando a passagem é promovida)
+CONCORDIA_GATE_ARRIVE = {"to_field_ash": (-93.4, 0.0), "to_field_forge": (0.0, -92.9)}
 # mapas já registrados no MapsCatalog (WP5 liga aqui e roda este arquivo com --apply)
-READY = ()
-ZONES = ("city_semeadura", "city_concordia", "field_ash", "field_forge")
+READY = ("city_concordia", "field_ash", "field_forge")
+ZONES = ("city_semeadura", "city_concordia", "field_ash", "field_forge", "throne_citadel")
 ROOT = os.environ.get("RAGNAEX_ROOT", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))).replace("\\", "/")
 
 

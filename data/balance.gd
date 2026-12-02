@@ -627,7 +627,7 @@ const BOT_CREEP_DETOUR := 1.3
 const BOT_CREEP_PAD := 0.4               # m de folga na borda da biomassa / da metade (golpe de chão vivo)
 const BOT_CREEP_ESCAPE_R := 14.0         # m: até onde procura casa limpa para fugir do Pulso/Maré Viva (sala cheia: fica e luta)
 const BOT_CREEP_ANCHOR_W := 0.35         # peso da distância ao alvo na escolha da casa limpa (corpo a corpo não atravessa a sala)
-const BOT_HOME_AT := {"city_semeadura": 0}     # povoado-casa com degrau próprio (no lugar de BOT_HOME_STEP_UP): Forte Semeadura aos 50 (§7.3)
+const BOT_HOME_AT := {"city_semeadura": 0, "city_concordia": 0}     # povoado-casa com degrau próprio (no lugar de BOT_HOME_STEP_UP): Forte Semeadura aos 50 (§7.3)
 
 ## F3: regeneração do troll (MonsterDef.regen × isto × vida máxima por segundo; MobSystem.update_regen). Zero enquanto queima
 ## ou está envenenado (qualquer dano no tempo que não seja sangramento) e por TROLL_REGEN_LINGER s depois do último efeito.
@@ -1525,7 +1525,7 @@ const RAID_RALLY_REGEN := 0.015            # Bastião: fração da vida máxima 
 const RAID_SCALE_FROM := 15
 const RAID_SCALE_TO := 20
 ## Teto por mapa (no lugar de RAID_SCALE_TO): o Bastião (faixa 20-30) acompanha o jogador até o 30 (2026-11-21).
-const RAID_SCALE_TO_MAP := {"field_ruins": 30, "city_semeadura": 15}   # Forte Semeadura (Ato IV): a Ninhada I já é 50, sem passo de força
+const RAID_SCALE_TO_MAP := {"field_ruins": 30, "city_semeadura": 15, "city_concordia": 15}   # Forte Semeadura (Ato IV): a Ninhada I já é 50, sem passo de força
 ## Mapas em que todas as rotas atacam juntas: relógio único (m["raid_sync"]) que só anda sem leva viva; ao zerar,
 ## todas as rotas que valem soltam a leva no mesmo tick (RaidSystem.update_raids). Intervalo x RAID_RECLAIM_EVERY^k.
 ## Vazio desde o Cerco Vivo do Bastião (design/gdd/bastiao-cerco-vivo.md R1: o field_ruins passou para o SiegeSystem).
@@ -2020,6 +2020,8 @@ const SIEGE_XP_SHARE := 0.8               # meta das sondas: XP/min do cerco <= 
 const SIEGE_MAP := {
 	# Forte Semeadura (Ato IV, S0): pressão fixa 1 (Fustigar), leva inteira (sem o x0,6 da patrulha), uma a cada ~2 min, sem assédio
 	"city_semeadura": {"first_wave": 40.0, "every_mult": {1: 1.0}, "size_mult": {1: 1.0}, "big_nth": {1: 2}},
+	# Acampamento da Concórdia (Ato V, S0): o mesmo ritmo do Forte (um trecho, pressão 1)
+	"city_concordia": {"first_wave": 40.0, "every_mult": {1: 1.0}, "size_mult": {1: 1.0}, "big_nth": {1: 2}},
 	"field_forest": {"first_wave": 60.0, "first_harass": 40.0, "harass_every": 60.0, "harass_dmg_pct": 8.0, "harass_shooters": 2},
 	"field_ruins": {"first_wave": 60.0, "first_harass": 40.0, "harass_every": 55.0, "harass_dmg_pct": 10.0, "harass_shooters": 3,
 		"every_mult": {1: 2.0, 2: 1.0, 3: 0.77, 4: 0.6}, "size_mult": {1: 0.6, 2: 1.0, 3: 1.0, 4: 1.0},

@@ -328,6 +328,13 @@ ZONES = {
                   # Maré Ácida subindo: luz oliva-clara no poço
                   "boss": {"id": "boss_grand_valve", "clip": "cast_ground", "frame": 10, "turn": 20, "foot": 1.4, "foot_col": (0.86, 0.95, 0.6)},
                   "cam": {"at": (7.5, 41.5), "h": 2.2, "az": -18, "dist": 17, "elev": 13, "pitch": 7, "fov": 46}},
+    # Ato V (WP5): Concórdia em S0 (Linha em obra, sem as tendas), Campos de Cinza e Forjas antes da Manhã
+    "city_concordia": {"name": "Acampamento da Concórdia", "ground": (0.55, 0.54, 0.52), "mood": "dawn", "hide": ["pal_estacas_pronta", "s1_povos", "s4_manha"],
+                       "cam": {"at": (0, 10), "az": -20, "dist": 140, "elev": 25, "pitch": 15, "fov": 50}},
+    "field_ash": {"name": "Campos de Cinza", "ground": (0.62, 0.61, 0.59), "mood": "day", "hide": ["s1_cristal", "s4_manha"],
+                  "cam": {"at": (0, 10), "az": -20, "dist": 140, "elev": 25, "pitch": 15, "fov": 50}},
+    "field_forge": {"name": "Forjas de Bronze", "ground": (0.4, 0.39, 0.41), "mood": "dawn", "hide": ["s2_cristal", "s2_fundicao", "s3_portao", "s4_manha"],
+                    "cam": {"at": (0, 10), "az": -20, "dist": 140, "elev": 25, "pitch": 15, "fov": 50}},
     "hive_heart": {"name": "O Coração do Coro", "ground": (0.44, 0.46, 0.36), "mood": "dungeon", "ambient": (0.95, 0.9, 0.75),
                    "hall": {"focus": (0, 17.5), "fill": 0.45},
                    "boss": {"id": "boss_choir_heart", "clip": "cast_ground", "frame": 10, "turn": 22, "foot": 1.6, "foot_col": (1.0, 0.84, 0.56)},

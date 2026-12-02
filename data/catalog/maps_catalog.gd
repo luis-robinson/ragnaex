@@ -42,7 +42,7 @@ static func _sp(monster: String, x: float, z: float, radius: float, count: int, 
 	return {"monster_id": monster, "pos": Vector3(x, 0, z), "radius": radius, "count": count, "respawn": respawn}
 
 static func build() -> Array:
-	var out: Array = [_aldara(), _hollow(), _crab_beach(), _grove(), _forest(), _ruins(), _elf_city(), _port(), _coast(), _steppe(), _kharzun(), _kharzun_citadel(), _lumeria(), _perfume(), _parade(), _rift_garden(), _semeadura(), _living_fields(), _spore_wood(), _hive_core()]
+	var out: Array = [_aldara(), _hollow(), _crab_beach(), _grove(), _forest(), _ruins(), _elf_city(), _port(), _coast(), _steppe(), _kharzun(), _kharzun_citadel(), _lumeria(), _perfume(), _parade(), _rift_garden(), _semeadura(), _living_fields(), _spore_wood(), _hive_core(), _concordia(), _ash_fields(), _bronze_forges()]
 	if marsh_ready():
 		out.append(_marsh())
 	if oaths_ready():
@@ -86,9 +86,11 @@ static func _drop_dangling_portals(maps: Array) -> void:
 const QUEST_BIND := {"hx_crossing": "city_port"}
 const CRYSTALS := {"city_aldara": [-6.4, 5.2], "field_forest": [-5.5, -5.5], "field_ruins": [25.6, 4.6], "city_port": [6.5, 13.0], "field_steppe": [-6.9, 4.0], "field_kharzun": [-12.79, 5.69],
 	"city_lumeria": [-71.43, -6.71], "field_parade": [5.3, 5.3], "rift_garden": [5.05, -6.46],
-	"city_semeadura": [2.19, 6.01], "field_spore": [5.23, 5.23], "hive_core": [-3.0, 77.65]}       # Ato IV: crystal_hint dos JSON
+	"city_semeadura": [2.19, 6.01], "field_spore": [5.23, 5.23], "hive_core": [-3.0, 77.65],       # Ato IV: crystal_hint dos JSON
+	"city_concordia": [1.37, 6.46], "field_ash": [0.76, 4.33], "field_forge": [0.76, 4.33]}       # Ato V: crystal_hint dos JSON
 ## Cristal que só aparece num estágio (Ato III: o Posto dos Lúcidos do Cortejo ganha cristal em L2 = hx3_cellars).
-const CRYSTAL_IF := {"field_parade": "hx3_cellars", "rift_garden": "hx3_veil", "field_spore": "hx4_harvest", "hive_core": "hx4_mother"}      # Fenda: cristal no Posto da Aurora em L4 (crystal_hint do JSON)
+const CRYSTAL_IF := {"field_parade": "hx3_cellars", "rift_garden": "hx3_veil", "field_spore": "hx4_harvest", "hive_core": "hx4_mother",
+	"field_ash": Q5_LINE, "field_forge": Q5_ARENA}      # Ato V: Posto dos Batedores em S1, Clãs Livres em S2      # Fenda: cristal no Posto da Aurora em L4 (crystal_hint do JSON)
 const CRYSTAL_LINES := ["Uma pedra azul que zumbe baixinho. Toque para lembrar deste lugar.", "Os viajantes juram que o cristal os puxa de volta para casa."]
 
 static func crystal_npc(map_id: String) -> Array:
@@ -118,6 +120,7 @@ const TRAINERS := {
 	"field_kharzun": ["Gaspar, Mestre de Skills", -11.0, -3.0, 90.0, ["Aço de orc e presa de troll: as skills mais altas pedem o que só esta montanha dá."]],
 	"city_lumeria": ["Leonor, Mestra de Skills", -84.36, 11.98, 142.0, ["Treino atrás das barricadas. Lá fora eles dançam rápido: quem não domina a própria skill vira par de baile."]],
 	"city_semeadura": ["Otávio, Mestre de Skills", 9.65, -1.7, 100.0, ["Quitina Viva e Glândula de Sinapse pagam o treino daqui. O enxame aprende; quem não domina a própria skill vira comida."]],
+	"city_concordia": ["Heitor, Mestre de Skills", 9.65, -1.7, 100.0, ["Bronze Jurado e Brasa de Juramento pagam o treino aqui. O último ato não perdoa skill mal aprendida."]],     # Ato V: trainer_hint do JSON
 }
 
 ## O Mestre de Skills do hub `map_id` (lista vazia se o mapa não tem).
@@ -141,6 +144,7 @@ const INTENDANTS := {
 	"field_kharzun": ["Intendente Ragna, das Caçadas", -10.0, -0.5, 90.0, ["O Rei dos Lobos de Ferro anda pelo Kharzun. A barda dele vale mais que muita espada."]],
 	"city_lumeria": ["Intendente Aurélio, das Caçadas", -80.0, 12.0, 142.0, ["Até o gamo daqui é de porcelana. Traga insígnias e eu arranjo um igual para você montar."]],
 	"city_semeadura": ["Intendente Doroteia, das Caçadas", -9.42, -2.7, -106.0, ["Dizem que na Cratera da Queda o chão pensa. Quem voltar de lá com insígnia tem crédito comigo."]],
+	"city_concordia": ["Intendente Gilda, das Caçadas", -9.42, -2.7, -106.0, ["Quando o Tributo enche, o Arauto vem. Quem ajudar a derrubar tem insígnia comigo."]],     # Ato V: intendant_hint
 }
 
 ## Leiloeiro (casa-de-leiloes.md §3.1/D4; AuctionSystem): papel Balance.AUCTION_NPC_ROLE nas três capitais, um mercado só.
@@ -154,6 +158,7 @@ const AUCTIONEERS := {
 	"city_port": ["Leiloeiro Anselmo", -4.0, 9.0, 180.0, ["Tudo que chega no navio passa por mim primeiro. Quase tudo."]],
 	"city_lumeria": ["Leiloeira Madalena", -87.0, 0.0, 90.0, ["Máscara, taça, carta: em Lumeria tudo tem preço. Até o silêncio."]],
 	"city_semeadura": ["Leiloeiro Custódio", -5.48, 8.12, -34.0, ["Em cerco, até casca de bicho tem freguês. Anuncie, que alguém de Lumeria compra."]],
+	"city_concordia": ["Leiloeira Quitéria", -5.48, 8.12, -34.0, ["Cinco povos, uma moeda. Até o bronze dos Votivos tem preço aqui."]],     # Ato V: auction_hint
 }
 
 ## O Leiloeiro do hub `map_id` (lista vazia se o mapa não tem).
@@ -631,10 +636,17 @@ const GATHER := {
 		["synapse_gland", "mushroom", [-36.0, -52.0], 6.0, 2]],
 	"field_parade": [["festim_ribbon", "crate", [12.0, -62.0], 8.0, 5], ["festim_ribbon", "crate", [-64.0, 36.0], 7.0, 3], ["weeping_porcelain", "relic", [55.0, -63.0], 6.0, 2],
 		["weeping_porcelain", "relic", [-52.0, 74.0], 6.0, 2]],
+	# Ato V (gather_hint dos JSON; os itens de missão do WP10 entram com as missões): Bronze Jurado no minério, Brasa de Juramento nas Forjas
+	"field_ash": [["votive_bronze", "ore", [-36.0, 48.0], 6.0, 3], ["votive_bronze", "ore", [22.0, -56.0], 6.0, 3]],
+	"field_forge": [["votive_bronze", "ore", [-55.0, 19.0], 6.0, 3], ["votive_bronze", "ore", [-14.0, -50.0], 6.0, 3], ["votive_ember", "star", [20.0, -64.0], 5.0, 2]],
 }
 
 ## Bichos de ambiente (só apresentação, game/world/ambient_life.gd): por mapa, [tipo, centro [x, z], raio, quantos].
 const AMBIENT_LIFE := {
+	# Acampamento da Concórdia (Ato V): corvos sobre a Linha de Estacas e o Cemitério de Bandeiras, mariposas na Mesa da Concórdia
+	"city_concordia": [["crow", [0.0, -55.0], 16.0, 4], ["crow", [61.0, -5.0], 14.0, 3], ["moth", [0.0, 0.0], 6.0, 6], ["crow", [-62.0, 26.0], 10.0, 2]],
+	"field_ash": [["crow", [-66.0, 0.0], 18.0, 4], ["vulture", [6.0, -60.0], 16.0, 3], ["crow", [52.0, -41.0], 12.0, 3]],
+	"field_forge": [["ember", [4.0, -65.0], 12.0, 10], ["ember", [0.5, -30.0], 14.0, 8], ["vulture", [43.0, 55.0], 14.0, 3]],
 	# Forte Semeadura (Ato IV): corvos sobre os silos queimados e a Trincheira, mariposas no braseiro do farol
 	"city_semeadura": [["crow", [3.0, -74.0], 16.0, 4], ["crow", [0.0, 56.0], 18.0, 3], ["moth", [14.14, -14.14], 6.0, 6], ["crow", [-72.0, -12.0], 12.0, 2]],
 	# Cidade Élfica (faixa élfica viva): gaviões altos sobre o lago oeste no lugar dos grifos (só visual), borboletas no jardim da
@@ -1171,6 +1183,12 @@ const SIEGE := {
 		"segments": [{"id": "trincheira", "quest": Q4_WALL, "label": "Trincheira de Fogo", "route": "cerco_trincheira"}],
 		"low_route": "cerco_trincheira", "pressure": [{"p": 0, "if": Q4_WALL}, {"p": 1}],
 		"say_scorch": "A Ninhada pisoteou a Trincheira e apagou as tochas! Repilam a próxima leva para reacender a linha."},
+	# Acampamento da Concórdia (Ato V, GDD ato5 §2.3 S0): cerco de UM trecho (a Linha de Estacas), pressão 1 até hx5_line. Sem
+	# `close_all` (a peça pal_estacas_obra/pronta do JSON troca só com o trecho).
+	"city_concordia": {"kind": "trench", "morale_buff": "muralha_de_pe",
+		"segments": [{"id": "estacas", "quest": Q5_LINE, "label": "Linha de Estacas", "route": "cerco_estacas"}],
+		"low_route": "cerco_estacas", "pressure": [{"p": 0, "if": Q5_LINE}, {"p": 1}],
+		"say_scorch": "Os Votivos derrubaram estacas da Linha! Repilam a próxima fila para fincar de novo."},
 }
 ## Fortes do Bastião: os três retomados = fim do cerco (pressão 0).
 const DAWN_FORT_QUESTS := ["dw_ghoul_boss", "dw_bones_boss", "dw_frost_boss"]
@@ -1329,6 +1347,7 @@ const ELF_LIVING_MAX := 10
 ## Faixa da Aurora viva: teto de NPCs de rotina vivos ao mesmo tempo no Bastião, por estado (cerco / depois do Lich).
 const DAWN_LIVING_MAX := 10
 const LIVING_NPCS := {
+	"city_concordia": CONCORDIA_LIVING,       # Ato V (tabela no fim do arquivo)
 	# Forte Semeadura (Ato IV, GDD ato4 §10.3; rotas do living_hint de data/zones/city_semeadura.json): estacas para a Trincheira
 	# até S1, grão dos silos e farinha do moinho, a carroça de Lumeria, a vigia do muro; em S2 a lavoura volta, em S4 a dança.
 	"city_semeadura": {
@@ -2040,6 +2059,8 @@ const RAIDS := {
 	"field_ruins": DAWN_RAIDS,
 	# Forte Semeadura (Ato IV, S0): a Ninhada I sobe pelo sul até a Trincheira (SIEGE["city_semeadura"], rota no `raids` do JSON)
 	"city_semeadura": SEMEADURA_RAIDS,
+	# Acampamento da Concórdia (Ato V, S0): Votivos descem do norte até a Linha de Estacas (SIEGE["city_concordia"])
+	"city_concordia": CONCORDIA_RAIDS,
 }
 
 ## Levas do Cerco Vivo do Bastião (bastiao-cerco-vivo §3.4): normal + leva grande (`every_nth` -> Balance.SIEGE_MAP.field_ruins.big_nth).
@@ -2099,6 +2120,8 @@ const PLACE_NPC_COND := {"marsh_bento": {"unless": BENTO_HOME}}
 
 ## NPCs dos lugares (places.py), por zona: nome, papel, cor, falas. A posição vem do JSON.
 const PLACE_NPCS := {
+	# Ato V (GDD ato5 §2.2): tabelas no fim do arquivo; cadeias de missão no WP10 (PENDING_GIVERS_ACT5)
+	"city_concordia": CONCORDIA_PLACE_NPCS, "field_ash": ASH_PLACE_NPCS, "field_forge": FORGE_PLACE_NPCS,
 	# Ato IV (GDD ato4 §2.2): lugares do Forte e dos dois campos; as cadeias de missão são do WP10 (PENDING_GIVERS_ACT4)
 	"city_semeadura": {
 		"old_miller": ["Moleiro Zacarias", "quest", Color(0.72, 0.66, 0.54), ["O moinho parou quando as pás pegaram raiz. Raiz que sobe do chão, moço.", "Eu fico. Moinho sem moleiro vira ninho."]],
@@ -2264,6 +2287,11 @@ const PORTAL_GATES := {
 	"to_city_semeadura": {"level": 50, "quest": ACT3_END_QUEST, "text": "O postigo sul está escorado. A Irmã Clara só manda gente para o sul depois que a Manhã chegar a Lumeria."},
 	"to_field_living": {"level": 50, "text": "O Comandante fecha o portão leste para quem ainda não tem nível 50: lá fora o trigo come gente."},
 	"to_field_spore": {"level": 52, "quest": Q4_WALL, "text": "A porta sul do Forte só abre com a Trincheira reacesa (nível 52). Fale com o Comandante Brena."},
+	# Ato V (GDD ato5 §2.1): porta norte de Semeadura no 55 com o epílogo do Ato IV; portão oeste da Concórdia no 55; portão norte
+	# no 57 com a Linha segura (hx5_line). As voltas são livres (_act5_free_back).
+	"to_city_concordia": {"level": 55, "quest": Q4_EPILOGUE, "text": "A porta norte está trancada. A Comandante Brena só abre para quem viu a colheita voltar (nível 55)."},
+	"to_field_ash": {"level": 55, "text": "O portão oeste dá para os Campos de Cinza. A Marechala só deixa sair quem tem nível 55."},
+	"to_field_forge": {"level": 57, "quest": Q5_LINE, "text": "O portão norte fica fechado enquanto a Linha de Estacas não estiver segura (nível 57). Fale com o Sargento Aragão."},
 	"door_in_duke_hall": {"level": 48, "quest": "hx3_duke_hall", "text": "A porta lateral do Palácio está trancada. O Duque Leopoldo só reabre o salão quando as máscaras forem quebradas."},
 }
 const MERCHANT_SHOP := ["potion_hp_s", "potion_mp_s", "potion_hp_m", "potion_mp_m", "elixir_might", "elixir_stone", "cap_leather", "boots_leather"]
@@ -2328,6 +2356,8 @@ static func load_zone(id: String) -> Dictionary:
 			portals[-1]["gate"] = OATHS_GATES[p["id"]]
 		elif ACT4_WP6_GATES.has(p["id"]):    # Ato IV: masmorras/Ninho do WP6 (o portal sai de future_portals quando o mapa entra)
 			portals[-1]["gate"] = ACT4_WP6_GATES[p["id"]]
+		elif ACT5_WP6_GATES.has(p["id"]):    # Ato V: Arena, Fundição, Cidadela e raide (WP6)
+			portals[-1]["gate"] = ACT5_WP6_GATES[p["id"]]
 	z["spawners"] = (z["spawners"] as Array) + catalog_spawners(id)     # Restos da Noite e ecos (CATALOG_SPAWNERS)
 	var spawners: Array = []
 	var dense: float = Balance.SPAWN_COUNT_MULT_DUNGEON if is_dungeon_id(id) else Balance.SPAWN_COUNT_MULT
@@ -3658,3 +3688,312 @@ static func _hive_core() -> MapDef:
 		"ground_color": Color(0.5, 0.52, 0.4), "ground_color_alt": Color(0.46, 0.48, 0.37), "ambient": Color(0.94, 0.9, 0.78), "sun_energy": 0.95,
 		"bot_population": 3}, true)
 	return _mk(z)
+
+# ---------------------------------------------------------------------------
+## Ato V — O Tributo (55-60; GDD design/gdd/ato5-tributo-55-60.md, WP5). Três mapas do Blender: o Acampamento da Concórdia
+## (hub sitiado, tools/blender/zones/build_concordia.py), os Campos de Cinza (build_ash_fields.py) e as Forjas de Bronze
+## (build_bronze_forges.py). Estágios S0-S4 (GDD §2.3) pelas missões abaixo (WP10): spawners, NPCs, cristais, portais e peças do
+## GLB por `if`/`unless` (WorldState). Tributo de Sangue só nos campos (MapDef.tribute; nunca no hub, AC5-09). A Arena, a Fundição,
+## a Cidadela e a raide são do WP6 (ACT5_WP6_MAPS): até entrarem, as passagens ficam em `future_portals` dos JSON
+## (tools/blender/zones/act5_ready.py) e os portões em ACT5_WP6_GATES.
+const Q5_LINE := "hx5_line"            # S1 Linha: o cerco para, tendas dos povos, cristal no Posto dos Batedores, abre field_forge
+const Q5_ARENA := "hx5_arena"          # S2 Unção: Ungidos (g2) nos dois campos, abre dg_foundry, cristal nos Clãs Livres
+const Q5_FOUNDRY := "hx5_foundry"      # S3 Portão: 2 dos 5 altares dos Campos de Cinza somem, abre throne_citadel
+const Q5_CHAMPION := "hx5_champion"    # S4 Última Manhã: os altares dos campos secam (o Tributo dos campos não sobe mais), throne_heart
+const Q5_EPILOGUE := "hx5_epilogue"    # fim do jogo (tela "Fim do Jogo", WP10)
+const ACT5_STAGE_QUESTS := [Q5_LINE, Q5_ARENA, Q5_FOUNDRY, Q5_CHAMPION, Q5_EPILOGUE]
+const ACT5_MAPS := ["city_concordia", "field_ash", "field_forge"]
+const ACT5_FIELDS := ["field_ash", "field_forge"]
+const ACT5_WP6_MAPS := ["dg_arena", "dg_foundry", "throne_citadel", "throne_heart"]
+## Missões que os portões e o cerco já pedem e que chegam no WP10 (os checks aceitam enquanto não existem; esvazie quando chegarem).
+const PENDING_GATE_QUESTS_ACT5 := [Q5_LINE, Q5_ARENA, Q5_FOUNDRY, Q5_CHAMPION, "hx5_colosseum"]
+## Cabanas/acampamentos com NPC de missão: as cadeias são do WP10 (GDD §5.2).
+const PENDING_GIVERS_ACT5 := ["concordia_chronicler", "concordia_healer", "ash_gravedigger", "ash_trench_veteran", "lost_bivouac_scout",
+	"deserter_smelter", "forge_charcoaler", "forge_lookout"]
+## Portões das passagens do WP6 (aplicados pelo load_zone quando o portal sair de future_portals). `hx5_colosseum` = Q5-06 (REACH ao
+## Coliseu, WP10: o id é desta tabela).
+const ACT5_WP6_GATES := {
+	"to_dg_arena": {"level": 56, "quest": "hx5_colosseum", "text": "Areia escorre pela porta do Coliseu. Ninguém desce sem antes achar a entrada com os Batedores (nível 56)."},
+	"to_dg_foundry": {"level": 58, "quest": Q5_ARENA, "text": "A Fundição está fechada a ferro quente. Só depois que o Lanista cair os Clãs Livres arrombam o portão (nível 58)."},
+	"to_throne_citadel": {"level": 59, "quest": Q5_FOUNDRY, "text": "O Portão do Trono não cede enquanto a Fundidora alimentar a chama dele (nível 59)."},
+	"to_throne_heart": {"level": 60, "quest": Q5_CHAMPION, "text": "O Trono Rubro dorme atrás do Campeão Eterno. Derrube-o primeiro (nível 60)."},
+}
+## Pacote de Cães de Brasa: matilha de 3 (GDD §3.3), fora do × de densidade e do VOTIVE_SPAWN_MULT.
+const VOTIVE_HOUND_PACK := 3
+
+## Concórdia: serviços da praça e tendas dos povos (posição do npc_pos do JSON; estágio de `stage_npcs`). Formato de LUMERIA_NPCS.
+## Nomes são provisórios (GDD §5: placeholders até o narrative-director).
+const CONCORDIA_NPCS := {
+	"concordia_leader": ["Marechala Vitória, da Concórdia", "quest", Color(0.66, 0.6, 0.5), ["Cinco povos, um acampamento, uma linha de estacas. Ninguém aqui confia em ninguém, e é por isso que funciona.",
+		"Os Votivos não morrem direito. Morrem e o chão fica com sede. Quebre os altares antes de encher o chão de corpos."], {}],
+	"concordia_board": ["Quadro da Concórdia", "board", Color(0.7, 0.64, 0.52), ["Avisos em cinco letras diferentes. Um diz: \"altar perto da trincheira velha\". Outro só tem um desenho de cão em chamas.",
+		"Embaixo, riscado a faca: \"quem matar demais perto do altar, chama o Arauto\"."], {"model": "prop_statue"}],
+	"concordia_smith": ["Ferreira Odete", "smith", Color(0.7, 0.5, 0.36), ["Bronze dos Votivos é morno mesmo frio. Eu bato assim mesmo.", "Aprimoro o que você trouxer. O malho não pergunta de que povo você é."], {}],
+	"concordia_alchemist": ["Alquimista Severino", "alchemy", Color(0.56, 0.7, 0.58), ["Brasa de Juramento não apaga nem na água. Na poção, ela segura o fôlego.", "Poção antes do altar. Depois, só reza."], {}],
+	"concordia_merchant": ["Mercadora Iracema", "merchant", Color(0.82, 0.68, 0.46), ["Chega carroça de Semeadura toda manhã. O que não é pão, eu vendo.", "Bronze Jurado eu compro. Ninguém sabe derreter, mas todo mundo quer."], {"shop": "merchant"}],
+	"concordia_storage": ["Guarda-volumes Firmino", "storage", Color(0.48, 0.58, 0.72), ["O baú é o mesmo de Aldara até aqui. Nunca perdi uma moeda; já perdi muito sono.", "Deixe o peso aqui. Na cinza, quem anda pesado afunda."], {}],
+	"concordia_relic": ["Irmã Rosália, a Relicária", "relic", Color(0.94, 0.72, 0.38), ["Moeda lendária vira peça de lenda, até no fim do mundo.", "Ouro compra moeda, se a pressa apertar."], {}],
+	"concordia_envoy_aurora": ["Emissária da Aurora", "quest", Color(0.3, 0.42, 0.72), ["A Aurora mandou escudos e quem sabe rezar. Os dois acabam rápido aqui.", "Já seguramos portão contra morto que andava. Morto que jura é pior."], {}],
+	"concordia_envoy_elfos": ["Emissário dos Elfos", "quest", Color(0.36, 0.62, 0.42), ["Os nossos arqueiros estão na Linha. Pedi que não errassem; eles riram.", "Vinte anos de guerra com vocês. Agora a gente divide a fogueira."], {}],
+	"concordia_envoy_kharzun": ["Emissário dos Clãs Livres", "quest", Color(0.82, 0.48, 0.2), ["Os clãs que largaram o Senhor da Guerra vieram. Os outros viraram Votivo.", "Orc jura uma vez. O Trono Rubro fez eles jurarem de novo. Isso eu não perdoo."], {}],
+	"concordia_envoy_lumeria": ["Emissária de Lumeria", "quest", Color(0.62, 0.5, 0.8), ["Lumeria acordou da festa. Viemos ver o que se faz acordado.", "Trouxe lanternas. Aqui a noite é vermelha demais."], {}],
+	"concordia_envoy_semeadura": ["Emissário de Semeadura", "quest", Color(0.88, 0.76, 0.36), ["O trigo verde voltou em Semeadura. A gente trouxe pão, e trouxe foice.", "O Forte aguentou o enxame. A Concórdia aguenta isso."], {}],
+	"line_sergeant": ["Sargento Aragão, da Linha", "quest", Color(0.6, 0.56, 0.5), ["A Linha de Estacas é tudo que separa o Acampamento da cinza. Cada estaca tem um nome riscado.",
+		"Eles vêm em bando e não recuam. Segure a leva no vão até ela quebrar."], {}],
+	"concordia_wounded_a": ["Ferido Otacílio", "villager", Color(0.6, 0.54, 0.48), ["Ele caiu e levantou. Eu vi. Caiu e levantou com o mesmo juramento na boca.", "Não é a perna que dói. É lembrar."], {"unless": Q5_EPILOGUE}],
+	"concordia_wounded_b": ["Ferida Marisa", "villager", Color(0.66, 0.56, 0.52), ["Era batedora. Agora conto estaca de deitada.", "A Curandeira diz que eu volto pra Linha. Eu acredito nela."], {"unless": Q5_EPILOGUE}],
+	"concordia_wounded_c": ["Ferido Bartolomeu", "villager", Color(0.56, 0.52, 0.46), ["Os cães de brasa mordem e a mordida continua queimando.", "Água. Só isso. Água."], {"unless": Q5_EPILOGUE}],
+	"concordia_wounded_d": ["Ferida Celeste", "villager", Color(0.84, 0.7, 0.58), ["Eu era de Lumeria. Dancei três anos sem parar. Isso aqui cansa mais.", "Quando sarar, vou pra tenda do meu povo."], {"unless": Q5_EPILOGUE}],
+}
+
+## Campos de Cinza: o Posto dos Batedores (hub; cristal em S1) e o ferido do Bivaque Perdido. Mesmo formato.
+const ASH_NPCS := {
+	"scout_captain": ["Capitão Batedor Silas", "quest", Color(0.6, 0.58, 0.5), ["O Posto é a ponta da Concórdia na cinza. Daqui a gente vê os altares acenderem.",
+		"Matar Votivo perto de altar alimenta o altar. Quebre a pedra primeiro, depois a fila."], {}],
+	"scout_quartermaster": ["Intendente Neusa", "merchant", Color(0.8, 0.68, 0.5), ["Poção, corda e pano para o rosto. A cinza entra em tudo.", "Bronze e brasa, eu compro. A Concórdia derrete depois."], {"shop": "merchant"}],
+	"scout_healer": ["Curandeiro Abel", "merchant", Color(0.92, 0.9, 0.86), ["Queimadura de cão de brasa eu enfaixo. A febre do juramento, não.", "Poção cedo. Na cinza ninguém espera você."], {"shop": "healer"}],
+	"lost_bivouac_wounded": ["Batedor Cosme, ferido", "villager", Color(0.58, 0.54, 0.46), ["A patrulha acampou aqui e não voltou. Eu fiquei porque não consigo andar.", "Ouvi espadas a noite toda. Ninguém gritou. Isso é o pior."], {}],
+}
+
+## Forjas de Bronze: o Acampamento dos Clãs Livres (hub; cristal em S2) e o 2º olheiro. Mesmo formato.
+const FORGE_NPCS := {
+	"clan_chief": ["Chefe Brakka, dos Clãs Livres", "quest", Color(0.6, 0.5, 0.4), ["Os clãs que juraram ao Trono viraram bronze. Os que não juraram estão aqui, comigo.",
+		"A forja deles nunca apaga. A gente apaga um ferreiro de cada vez."], {}],
+	"clan_provisioner": ["Provedora Urza", "merchant", Color(0.8, 0.66, 0.48), ["Carne seca, poção e pedra de amolar. O resto, os Ungidos levaram.", "Bronze Jurado? Compro. Meu clã sabe o que fazer com ele."], {"shop": "merchant"}],
+	"clan_smith": ["Ferreiro Durgan", "smith", Color(0.66, 0.46, 0.32), ["Eu malhava pro Senhor da Guerra. Agora malho contra quem ficou do lado dele.", "Aprimoro sua peça na bigorna do clã. Ela não tem juramento nenhum."], {}],
+	"forge_lookout_b": ["Olheiro Morv", "villager", Color(0.56, 0.5, 0.42), ["Daqui eu vejo a Forja-Mãe respirar. Quando ela clareia, sai mais Votivo.", "A Kesha anota. Eu só aponto."], {}],
+}
+
+## Lugares (places do JSON) do Ato V. Formato de PLACE_NPCS: nome, papel, cor, falas (+ modelo da pedra que fala).
+const CONCORDIA_PLACE_NPCS := {
+	"concordia_chronicler": ["Cronista Teófilo, de Lumeria", "quest", Color(0.62, 0.56, 0.74), ["Escrevo tudo: quem chegou, quem caiu, quem dividiu o pão com quem.", "Daqui a cem anos alguém vai querer saber como cinco povos aguentaram uma noite juntos."]],
+	"concordia_healer": ["Curandeira Benta", "quest", Color(0.92, 0.88, 0.82), ["Elfo, orc, gente de Lumeria: sangue é tudo vermelho na atadura.", "Me traga poção. Aqui elas acabam antes do dia."]],
+	"five_banners_stone": ["Pedra das Cinco Bandeiras", "board", Color(0.74, 0.7, 0.62), ["Uma pedra alta com cinco fitas amarradas, uma de cada cor.", "Gravado em cinco línguas a mesma frase: 'Juntos, ou não.'"], "prop_statue"],
+}
+const ASH_PLACE_NPCS := {
+	"ash_gravedigger": ["Coveiro Anacleto", "quest", Color(0.6, 0.55, 0.5), ["Enterro estandarte. Gente eu já desisti: eles levantam.", "Cada bandeira que eu enterro é um juramento a menos chamando o Trono."]],
+	"ash_trench_veteran": ["Veterano Gervásio, o Trincheiro", "quest", Color(0.56, 0.54, 0.48), ["Cavei estas trincheiras numa guerra que ninguém lembra. Agora elas servem de novo.", "Abaixe a cabeça na vala. Os Carrascos miram em quem fica de pé."]],
+	"lost_bivouac_scout": ["Batedora Jussara", "quest", Color(0.62, 0.58, 0.5), ["Eu era da patrulha que acampou aqui. Sobrou eu e o Cosme.", "As outras três trincheiras ainda têm gente nossa. Ou o que sobrou."]],
+	"thousand_tombs_stone": ["Santuário das Mil Tumbas", "board", Color(0.72, 0.7, 0.66), ["Mil lápides sem nome, uma ao lado da outra, todas viradas para o norte.", "Na base: 'Juraram e cumpriram. Deixem dormir.'"], "prop_statue"],
+}
+const FORGE_PLACE_NPCS := {
+	"deserter_smelter": ["Fundidor Varão, o Desertor", "quest", Color(0.66, 0.5, 0.38), ["Eu fundia o bronze dos juramentos. Um dia li o que estava escrito no molde e fugi.", "Sei fazer peça que não queima a mão. Traga material e eu mostro."]],
+	"forge_charcoaler": ["Carvoeiro Tibúrcio", "quest", Color(0.46, 0.42, 0.4), ["Carvão é o que alimenta a Forja-Mãe. Eu parei de vender. Eles vieram buscar.", "Meu forno fica quieto agora. Quieto e escondido."]],
+	"forge_lookout": ["Olheira Kesha", "quest", Color(0.6, 0.54, 0.44), ["Do alto eu conto os Ungidos que saem da Forja-Mãe. A conta só cresce.", "O Portão do Trono fica a nordeste. Ninguém que passou voltou para contar."]],
+	"broken_vow_stone": ["Pedra do Juramento Quebrado", "board", Color(0.7, 0.62, 0.5), ["Uma pedra rachada ao meio, com um juramento gravado dos dois lados da rachadura.", "Alguém escreveu por cima, a carvão: 'Eu desisti. Ainda dá tempo.'"], "prop_statue"],
+}
+
+## Sentinelas das portas dos hubs dos campos ([x, z, virado°]; viram `dawn_garrison`, força Balance.KHARZUN_GUARD_POWER).
+const ACT5_HUB_GUARDS := {
+	"field_ash": {"ash_g_spearman_0": [12.0, 3.0, 90.0], "ash_g_crossbow_1": [-12.0, -3.0, 270.0], "ash_g_spearman_2": [3.0, -12.0, 180.0], "ash_g_crossbow_3": [-3.0, 12.0, 0.0]},
+	"field_forge": {"forge_g_spearman_0": [3.0, 12.0, 0.0], "forge_g_crossbow_1": [12.0, -3.0, 90.0], "forge_g_spearman_2": [-3.0, -12.0, 180.0], "forge_g_crossbow_3": [-12.0, 3.0, 270.0]},
+}
+## Concórdia: sentinelas da Linha de Estacas (`concordia_l_<papel>_<n>` do JSON; élficas no arco, lanceiros acodem o vão) e a guarda da
+## chegada de Semeadura. Papel -> monstro lutador.
+const CONCORDIA_LINE_FIGHTERS := {"archer": "guard_archer", "spearman": "guard_spearman"}
+const CONCORDIA_LINE_NAMES := {"archer": ["Sentinela Élfica Nyriel", "Sentinela Élfica Tauren"], "spearman": ["Lanceiro Joaquim, da Linha", "Lanceira Tereza, da Linha"]}
+## Modelo próprio por papel (guard_archer não tem GLB: as Caçadoras do Posto são bonecos do kit com arco). Sentinela élfica = arqueiro élfico.
+const CONCORDIA_LINE_MODELS := {"archer": "mob_elf_archer"}
+const CONCORDIA_ARRIVAL_GUARDS := {"concordia_arrival_guard_a": "Guarda Ulisses, da Estrada", "concordia_arrival_guard_b": "Guarda Ivone, da Estrada"}
+
+## Investida de S0 (GDD §2.3/§5): Votivos descem do norte até o vão da Linha de Estacas. Uma rota só (`cerco_estacas` do JSON,
+## `unless hx5_line`), no relógio do SiegeSystem em pressão 1 (SIEGE["city_concordia"]); números do ritmo em Balance.SIEGE_MAP.
+const CONCORDIA_RAIDS := {
+	"cerco_estacas": {"every": 120.0, "jitter": 20.0, "lifetime": 200.0,
+		"waves": [{"mobs": {"votive_blade_g1": 4, "ember_hound_g1": 2}}, {"mobs": {"votive_bearer_g1": 1}, "every_nth": 2}],
+		"say_start": "Tambores de bronze ao norte: uma fila de Votivos marcha pela cinza rumo à Linha de Estacas!",
+		"say_arrived": "Os Votivos chegaram às estacas! Segurem o vão!",
+		"say_repelled": "A fila quebrou na Linha. As estacas seguem de pé!",
+		"say_retreat": "O que sobrou da fila volta para a cinza, ainda murmurando o juramento."},
+}
+
+## Ajustes dos spawners votivos (catálogo, sobre o que o JSON traz; GDD §3.3/§7.2/§11.2):
+## - chaves do Tributo do JSON (`tribute_min`, `monster_ids`) passam para o MapDef (o load_zone não as conhece);
+## - `unless` em lista vira "a|b" (qualquer uma; o WorldState lê lista como "todas"): guardas de altar somem com a Unção OU o S3/S4;
+## - bandos votivos (count > 1) × Balance.VOTIVE_SPAWN_MULT (raio × √mult: mesma densidade); Cães de Brasa em matilha de 3;
+## - altar renasce em TRIBUTE_ALTAR_RESPAWN_S e ondas do Tributo em TRIBUTE_SPAWN_RESPAWN_S (sem o × de respawn dos campos).
+static func _votive_spawners(z: Dictionary, raw: Dictionary) -> void:
+	var src: Array = raw.get("spawners", [])
+	var sps: Array = z["spawners"]
+	for i in mini(src.size(), sps.size()):
+		var s: Dictionary = src[i]
+		var sp: Dictionary = sps[i]
+		if s.has("tribute_min"):
+			sp["tribute_min"] = float(s["tribute_min"])
+			sp["respawn"] = Balance.TRIBUTE_SPAWN_RESPAWN_S
+		if s.has("monster_ids"):
+			sp["monster_ids"] = (s["monster_ids"] as Array).map(func(x): return str(x))
+		if sp.get("unless") is Array:
+			sp["unless"] = "|".join((sp["unless"] as Array).map(func(x): return str(x)))
+		var mid: String = sp["monster_id"]
+		var md: MonsterDef = GameData.monsters.get(mid)
+		if md == null:
+			continue
+		if not md.tribute_altar.is_empty():
+			sp["respawn"] = Balance.TRIBUTE_ALTAR_RESPAWN_S
+		elif mid.begins_with("ember_hound"):
+			sp["count"] = VOTIVE_HOUND_PACK
+		elif md.faction == Balance.TRIBUTE_FACTION and int(sp["count"]) > 1:
+			sp["count"] = maxi(2, int(round(int(sp["count"]) * Balance.VOTIVE_SPAWN_MULT)))
+			sp["radius"] = float(sp["radius"]) * sqrt(Balance.VOTIVE_SPAWN_MULT)
+
+## Volta para o hub sem portão (ids reaproveitados: `to_city_semeadura` é também o postigo de Lumeria, `to_city_concordia` a porta
+## norte de Semeadura).
+static func _act5_free_back(z: Dictionary) -> void:
+	for pt in z["portals"]:
+		if pt["target_map"] in ["city_semeadura", "city_concordia"]:
+			pt.erase("gate")
+
+static func _act5_guards(map_id: String) -> Array:
+	var out: Array = []
+	for d in dawn_garrison(ACT5_HUB_GUARDS.get(map_id, {}), map_id.trim_prefix("field_") + "_g_"):
+		d["power"] = Balance.KHARZUN_GUARD_POWER
+		d["respawn"] = KHARZUN_RESPAWN
+		out.append(d)
+	return out
+
+## NPCs de uma tabela do Ato V (posição do JSON) com `if`/`unless`/`wander` do próprio registro.
+static func _act5_npcs(table: Dictionary, npc_pos: Dictionary, seed0: int) -> Array:
+	var out := _act3_npcs(table, npc_pos, seed0)
+	for d in out:
+		var ex: Dictionary = (table[d["id"]] as Array)[4]
+		for k in ["if", "unless", "wander"]:
+			if ex.has(k):
+				d[k] = ex[k]
+	return out
+
+## Sentinelas da Linha de Estacas e guardas da chegada (Concórdia): lutadores com nome, renascem como a guarnição.
+static func _concordia_fighters(npc_pos: Dictionary) -> Array:
+	var out: Array = []
+	var count := {}
+	var seed := 1960
+	var ids: Array = npc_pos.keys()
+	ids.sort()
+	for nid in ids:
+		var role := ""
+		var nm := ""
+		if str(nid).begins_with("concordia_l_"):
+			for r in CONCORDIA_LINE_FIGHTERS:
+				if str(nid).split("_").has(r):
+					role = r
+			if role == "":
+				continue
+			var k: int = count.get(role, 0)
+			count[role] = k + 1
+			var names: Array = CONCORDIA_LINE_NAMES[role]
+			nm = names[k % names.size()]
+		elif CONCORDIA_ARRIVAL_GUARDS.has(nid):
+			role = "spearman"
+			nm = CONCORDIA_ARRIVAL_GUARDS[nid]
+		else:
+			continue
+		var fighter: String = CONCORDIA_LINE_FIGHTERS[role]
+		var mdef: MonsterDef = GameData.monsters.get(fighter)
+		if mdef == null:
+			continue
+		var p: Array = npc_pos[nid]
+		var d := _npc(nid, nm, float(p[0]), float(p[1]), "guard", Color(0.85, 0.85, 0.9), DAWN_ROLE_LINES["crossbow" if role == "archer" else "spearman"], float(p[2]))
+		d["fighter"] = fighter
+		d["model"] = CONCORDIA_LINE_MODELS.get(role, mdef.model)
+		d["power"] = Balance.KHARZUN_GUARD_POWER
+		d["respawn"] = KHARZUN_RESPAWN
+		d["look_seed"] = seed
+		seed += 13
+		if role == "spearman" and str(nid).begins_with("concordia_l_"):
+			d["responder"] = true                    # lanceiros da Linha acodem o vão (SiegeSystem)
+		out.append(d)
+	return out
+
+## Acampamento da Concórdia (55-60): acampamento murado de raio 30 no centro (Mesa da Concórdia, cristal, serviços, tendas dos
+## cinco povos em S1), Linha de Estacas ao norte (cerco de S0), Cemitério de Bandeiras (L), Poço da Aliança (S), chegada de
+## Semeadura (SO), portão oeste (Campos de Cinza) e norte (Forjas, S1). Nunca tem Tributo, monstro, nem altar (AC5-09).
+static func _concordia() -> MapDef:
+	var z := load_zone("city_concordia")
+	var raw := act3_zone_data("city_concordia")
+	var npc_pos: Dictionary = z["npc_pos"]
+	var npcs := _place_npcs("city_concordia", npc_pos) + _act5_npcs(CONCORDIA_NPCS, npc_pos, 1900)
+	for d in dawn_garrison(npc_pos, "concordia_g_"):                # portas da paliçada
+		d["power"] = Balance.KHARZUN_GUARD_POWER
+		d["respawn"] = KHARZUN_RESPAWN
+		npcs.append(d)
+	npcs.append_array(_concordia_fighters(npc_pos))
+	npcs.append_array(crystal_npc("city_concordia"))
+	npcs.append_array(trainer_npc("city_concordia"))
+	npcs.append_array(intendant_npc("city_concordia"))
+	npcs.append_array(auction_npc("city_concordia"))
+	npcs.append_array(living_npcs(LIVING_NPCS["city_concordia"]))
+	_act3_finish(z, "city_concordia", npcs, raw)
+	_act5_free_back(z)
+	z.merge({"id": "city_concordia", "name": "Acampamento da Concórdia", "is_town": false, "hub": true, "level_range": Vector2i(55, 60), "road_events": [],
+		"siege": SIEGE["city_concordia"],
+		"ground_color": Color(0.55, 0.54, 0.52), "ground_color_alt": Color(0.51, 0.5, 0.48), "ambient": Color(0.96, 0.92, 0.86), "sun_energy": 1.05,
+		"bot_population": 8}, true)
+	return _mk(z)
+
+## Campos de Cinza (55-57): Posto dos Batedores no centro (cristal em S1), Trincheiras Velhas (O), Campo das Espadas (N), Altar Partido
+## (NE, Hargo WP8), Torre caída (S), Coliseu enterrado (dg_arena WP6), colosso de bronze caído (marco). 5 altares (3 em S3), secam em S4.
+static func _ash_fields() -> MapDef:
+	var z := load_zone("field_ash")
+	var raw := act3_zone_data("field_ash")
+	var npc_pos: Dictionary = z["npc_pos"]
+	var npcs := _place_npcs("field_ash", npc_pos) + _act5_npcs(ASH_NPCS, npc_pos, 2000)
+	npcs.append_array(_act5_guards("field_ash"))
+	npcs.append_array(crystal_npc("field_ash"))
+	_act3_finish(z, "field_ash", npcs, raw)
+	_act5_free_back(z)
+	_votive_spawners(z, raw)
+	_field_bosses(z, raw)
+	z.merge({"id": "field_ash", "name": "Campos de Cinza", "is_town": false, "hub": true, "level_range": Vector2i(55, 57),
+		"tribute": {"herald": true, "herald_at": [6.0, -52.0], "gain_unless": Q5_CHAMPION},
+		"ground_color": Color(0.62, 0.61, 0.59), "ground_color_alt": Color(0.58, 0.57, 0.55), "ambient": Color(0.96, 0.92, 0.86), "sun_energy": 1.05,
+		"bot_population": 6}, true)
+	return _mk(z)
+
+## Forjas de Bronze (57-59): Acampamento dos Clãs Livres no centro (cristal em S2), Forja-Mãe (N), Rio de Escória (3 pontes), Pátio dos
+## Ungidos (O), Canil dos Rubros (SE, Matilheira WP8), Fundição (dg_foundry WP6), Portão do Trono (NE, throne_citadel WP6). 4 altares.
+static func _bronze_forges() -> MapDef:
+	var z := load_zone("field_forge")
+	var raw := act3_zone_data("field_forge")
+	var npc_pos: Dictionary = z["npc_pos"]
+	var npcs := _place_npcs("field_forge", npc_pos) + _act5_npcs(FORGE_NPCS, npc_pos, 2100)
+	npcs.append_array(_act5_guards("field_forge"))
+	npcs.append_array(crystal_npc("field_forge"))
+	_act3_finish(z, "field_forge", npcs, raw)
+	_act5_free_back(z)
+	_votive_spawners(z, raw)
+	_field_bosses(z, raw)
+	z.merge({"id": "field_forge", "name": "Forjas de Bronze", "is_town": false, "hub": true, "level_range": Vector2i(57, 59),
+		"tribute": {"herald": true, "herald_at": [6.0, -53.0], "gain_unless": Q5_CHAMPION},
+		"ground_color": Color(0.4, 0.39, 0.41), "ground_color_alt": Color(0.37, 0.36, 0.38), "ambient": Color(1.0, 0.9, 0.82), "sun_energy": 1.0,
+		"bot_population": 5}, true)
+	return _mk(z)
+
+## Concórdia (GDD §10.3; rotas do living_hint de data/zones/city_concordia.json): estacas para a Linha até S1, água do Poço,
+## a carroça de Semeadura, a vigia da paliçada, sentinelas élficas na Linha; ferreiro dos clãs, cozinheira, escriba e curandeira
+## chegam com as tendas (S1); criança na praça no fim (S4).
+const CONCORDIA_LIVING := {
+	"stake_carrier_a": ["Carregador Damasceno", Color(0.56, 0.44, 0.32), ["Estaca pra Linha. Cada uma leva um nome riscado de quem já caiu.", "A cinza não segura estaca. A gente finca fundo."],
+		["Estaca passando!", "Abre caminho!", "Mais uma pra Linha."], [-9.54, -12.21], [[-9.54, -12.21, 4.0], [0.0, -28.0], [2.0, -39.0], [1.0, -45.5], [-12.58, -50.46, 5.0], [1.0, -45.5], [2.0, -39.0], [0.0, -28.0]], {"carry": "carry_log", "unless": Q5_LINE, "alarm": [3.0, 5.2]}],
+	"stake_carrier_b": ["Carregadora Zuleica", Color(0.6, 0.48, 0.36), ["Lá em Kharzun eu carregava pedra. Aqui é madeira; pesa igual.", "Não olho pro norte. Olho pra estaca."],
+		["Pro norte!", "Pesada, essa.", "Segura a ponta!"], [-14.37, -5.81], [[-14.37, -5.81, 4.0], [0.0, -28.0], [2.0, -39.0], [1.0, -45.5], [14.33, -49.99, 5.0], [1.0, -45.5], [2.0, -39.0], [0.0, -28.0]], {"carry": "carry_log", "unless": Q5_LINE, "alarm": [3.0, 5.2]}],
+	"kharzun_smith": ["Ferreiro Gorr, dos Clãs", Color(0.74, 0.5, 0.3), ["Malho do meu clã, ferro da Aurora. Nunca pensei ver isso.", "Caixa de rebite pra Linha. Depois, mais uma."],
+		["Rebite!", "Abre aí.", "Ferro pro norte."], [-12.85, 8.67], [[-12.85, 8.67, 6.0], [-8.5, 9.0], [-5.0, 0.0], [7.14, -9.14, 8.0], [-5.0, 0.0], [-8.5, 9.0]], {"carry": "carry_crate", "if": Q5_LINE, "alarm": [3.0, 5.2]}],
+	"semeadura_cook": ["Cozinheira Joana, de Semeadura", Color(0.88, 0.74, 0.42), ["Trigo verde de Semeadura vira pão na Concórdia. É o que a gente sabe dar.", "Elfo come pouco, orc come muito. Eu cozinho pros dois."],
+		["Pão quente!", "Mais farinha!", "Quem tem fome?"], [-6.79, 13.93], [[-6.79, 13.93, 5.0], [-3.68, 14.75, 8.0]], {"carry": "carry_sack", "if": Q5_LINE, "alarm": [3.0, 5.2]}],
+	"elf_sentinel_walk": ["Sentinela Élfica Ilyra", Color(0.36, 0.62, 0.42), ["Ronda da Linha, lado oeste. Nenhum Votivo passa sem ganhar uma flecha.", "Os humanos dormem pouco. Nós, menos ainda."],
+		["Oeste limpo.", "Olho na cinza.", "Nada se mexe."], [-34.13, -37.9], [[-34.13, -37.9], [-19.1, -47.29], [-8.86, -50.23], [-19.1, -47.29]], {"flow": true, "fighter": "guard_archer", "power": Balance.KHARZUN_GUARD_POWER, "model": "mob_elf_archer"}],
+	"elf_sentinel_walk_b": ["Sentinela Élfico Caelan", Color(0.34, 0.58, 0.4), ["Lado leste da Linha. Daqui eu vejo o brilho da Forja-Mãe.", "Já atirei em humano daqui. Hoje atiro por eles."],
+		["Leste limpo.", "Fumaça no norte.", "Firmes."], [34.13, -37.9], [[34.13, -37.9], [19.1, -47.29], [8.86, -50.23], [19.1, -47.29]], {"flow": true, "fighter": "guard_archer", "power": Balance.KHARZUN_GUARD_POWER, "model": "mob_elf_archer"}],
+	"lumeria_scribe": ["Escriba Aurélia, de Lumeria", Color(0.62, 0.5, 0.8), ["Levo os nomes da Tenda do Cronista para a Mesa. Toda noite a lista muda.", "Em Lumeria eu copiava convites. Aqui eu copio o que importa."],
+		["Com licença!", "Mais nomes.", "A lista cresce."], [54.2, -31.4], [[54.2, -31.4, 8.0], [43.0, -18.0], [45.0, 3.0], [28.0, 0.0], [9.54, 12.21, 8.0], [28.0, 0.0], [45.0, 3.0], [43.0, -18.0]], {"if": Q5_LINE, "alarm": [3.0, 5.2]}],
+	"aurora_healer_walk": ["Irmã Constância, da Aurora", Color(0.92, 0.9, 0.84), ["Ataduras dos Feridos para a tenda da Aurora, e de volta.", "A Luz cura. A atadura ajuda a Luz."],
+		["Ataduras!", "Abram caminho.", "Força, irmãos."], [-62.13, 26.43], [[-62.13, 26.43, 6.0], [-48.5, 20.0], [-44.0, 4.0], [-28.0, 0.0], [-9.54, -12.21, 6.0], [-28.0, 0.0], [-44.0, 4.0], [-48.5, 20.0]], {"carry": "carry_crate", "if": Q5_LINE, "alarm": [3.0, 5.2]}],
+	"water_carrier": ["Aguadeiro Matias", Color(0.5, 0.58, 0.68), ["Água do Poço da Aliança. Cinco povos, um poço só.", "O poço é a única coisa aqui que ninguém discute."],
+		["Água!", "Balde cheio.", "Do poço pra praça."], [3.0, 62.5], [[3.0, 62.5, 5.0], [0.5, 56.0], [-1.0, 49.0], [1.5, 40.0], [0.0, 28.0], [0.61, 17.49, 5.0], [0.0, 28.0], [1.5, 40.0], [-1.0, 49.0], [0.5, 56.0]], {"carry": "carry_sack", "alarm": [3.0, 5.2]}],
+	"supply_cart": ["Carroceiro Silvério", Color(0.5, 0.46, 0.4), ["Venho de Semeadura com o que o Forte manda. Volto vazio, que ninguém quer sair daqui.", "A estrada do sul ainda é nossa."],
+		["Ê, boi!", "Carga de Semeadura!", "Abre o portão!"], [-48.4, 69.2], [[-48.4, 69.2], [-47.0, 57.0], [-43.5, 45.0], [-39.0, 35.0], [-48.5, 20.0], [-44.0, 4.0], [-38.0, 1.5], [-26.0, 0.0, 8.0], [-38.0, 1.5], [-44.0, 4.0], [-48.5, 20.0], [-39.0, 35.0], [-43.5, 45.0], [-47.0, 57.0]], {"carry": "cart_draft", "alarm": [3.0, 5.2], "flow": true}],
+	"camp_watch": ["Vigia Leôncio", Color(0.58, 0.6, 0.66), ["Ando a paliçada inteira e volto. Se a cinza se mexer, eu grito.", "De noite a cinza estala. Parece passo."],
+		["Tudo quieto...", "Olho no norte!", "Paliçada firme."], [15.65, 2.2], [[15.65, 2.2], [11.17, 11.17], [5.4, 14.85], [-5.92, 14.65], [-11.74, 10.57], [-15.33, 3.82], [-15.56, -2.74], [-12.0, -8.0], [-11.0, -12.0], [-5.92, -14.65], [5.92, -14.65], [14.65, -5.92]], {"alarm": [3.0, 5.2], "flow": true}],
+	"plaza_child_a": ["Menino Pedro", Color(0.86, 0.72, 0.5), ["A guerra acabou! O vigia disse que agora eu posso correr na praça!", "Quando crescer vou ser emissário dos cinco povos!"],
+		["Pega-pega!", "Não me pega!", "Hihi!"], [-3.98, 2.3], [[-3.98, 2.3], [3.1, 5.37], [4.51, -1.64], [0.5, -4.6], [-5.37, -3.1]], {"if": Q5_EPILOGUE, "flow": true}],
+}
