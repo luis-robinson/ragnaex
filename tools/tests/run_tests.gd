@@ -5845,6 +5845,16 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_act4_bosses(gd, sim)
 	_reseed(sim, "_check_bot_act4")
 	_check_bot_act4(gd, sim)
+	_reseed(sim, "_check_creep_mother_growth")
+	_check_creep_mother_growth(gd, sim)
+	_reseed(sim, "_check_bot_synapse_focus")
+	_check_bot_synapse_focus(gd, sim)
+	_reseed(sim, "_check_minion_map_cap")
+	_check_minion_map_cap(gd, sim)
+	_reseed(sim, "_check_loot_shout_world")
+	_check_loot_shout_world(gd, sim)
+	_reseed(sim, "_check_wp13_tools")
+	_check_wp13_tools(gd, sim)
 	_check_keep_buffs(gd)
 	_check_heavy_startup(gd)
 	_check_dps_spread(gd, sim)
@@ -5992,6 +6002,8 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_web_rim(gd, sim)
 	_check_start_preset_45(gd, sim)
 	_check_act4_progression(gd, sim)
+	_reseed(sim, "_check_leg_acc_gain_55")
+	_check_leg_acc_gain_55(gd, sim)
 	_check_act4_rewards(gd, sim)
 	_check_start_preset_50(gd, sim)
 	_check_act2_gear(gd, sim)
@@ -11828,6 +11840,20 @@ func _check_water_shader(gd) -> void:
 	check(mg.shader == sh and w.material_for("water_dark", Color.GRAY) == mg, "água: um material por tipo (cacheado)")
 	var sc: Color = mg.get_shader_parameter("shallow_color")
 	check(absf(sc.g - tint.g) < 0.2 and sc.b < 0.6, "água: mangue mantém o verde turvo da zona")
+	# agua_* com cor da zona (ácido da Colmeia, água turva dos Esporos) usa a cor da zona, não o azul do mar
+	for mid_t in ["hive_core", "field_spore"]:
+		var dz: MapDef = gd.maps[mid_t]
+		for k in dz.water_tints:
+			if not str(k).begins_with("agua_"):
+				continue
+			var wz := WaterFx.new()
+			wz.def = dz
+			wz._shader = sh
+			var zt: Color = dz.water_tints[k]
+			var zc: Color = wz.material_for(str(k), Color.GRAY).get_shader_parameter("shallow_color")
+			check(absf(zc.r - zt.r) < 0.15 and absf(zc.g - zt.g) < 0.15 and absf(zc.b - zt.b) < 0.15,
+				"água: %s/%s usa a cor da zona, não o azul do mar (%s vs %s)" % [mid_t, k, zc, zt])
+			wz.free()
 	check(float(w.material_for("soulwater", Color(0.1, 0.3, 0.2)).get_shader_parameter("glow_amount")) > 0.0, "água: poço de almas brilha")
 	check(float(w.material_for("icewater", Color(0.05, 0.1, 0.18)).get_shader_parameter("flow_speed")) < 1.0, "água: gelo quase parado")
 	check(not w.natural, "água: gelo/almas/bile sem peixe nem folha")
@@ -14849,7 +14875,7 @@ func _own_visual_levels() -> Array:
 	return Balance.LEGENDARY_LEVELS.filter(func(l): return l <= GearCatalog.OWN_VISUALS_UNTIL)
 
 ## Faixas de XP abertas antes das missões delas chegarem (outra árvore de trabalho). Tire a entrada depois do merge.
-const QUEST_PENDING_BANDS := [40, 50]     # 45-50: missões do Ato III chegaram (WP10); 50-55: missões do Ato IV (WP de missões) ainda não
+const QUEST_PENDING_BANDS := [40]     # 45-50: missões do Ato III chegaram (WP10); 50-55: as do Ato IV também (WP10), cobrada sempre
 
 ## Ritmo: ~15 h até o 30 e as quests dando ~45% de cada faixa.
 func _check_xp_budget(gd) -> void:
@@ -28651,10 +28677,13 @@ func _check_act2_playtest(gd, sim, save) -> void:
 	sim.despawn(boss)
 	# grito de moeda lendária: 1 por mapa a cada BOT_LOOT_SHOUT_GAP
 	m.erase("loot_shout_at")
+	sim.loot_shout_world = -1e9                     # o intervalo do mundo tem check próprio (_check_loot_shout_world)
 	check(LootSystem.loot_shout_ok(sim, "city_port") and not LootSystem.loot_shout_ok(sim, "city_port"), "grito de moeda lendária: o 2º no mesmo instante cala")
 	m["loot_shout_at"] = sim.time - Balance.BOT_LOOT_SHOUT_GAP - 0.1
+	sim.loot_shout_world = -1e9
 	check(LootSystem.loot_shout_ok(sim, "city_port"), "grito de moeda lendária: depois do intervalo, volta")
 	m.erase("loot_shout_at")
+	sim.loot_shout_world = -1e9
 	for x in [e, b, old, kept, fresh]:
 		sim.despawn(x)
 
@@ -40991,6 +41020,192 @@ func _check_bot_act4(gd, sim) -> void:
 	# viagem: casa no Forte Semeadura aos 50 (não 52)
 	check(BotBandSystem.home_map(50) == "city_semeadura" and BotBandSystem.home_map(49) != "city_semeadura", "bots Ato IV: aos 50 a casa é o Forte Semeadura (%s / %s)" % [BotBandSystem.home_map(50), BotBandSystem.home_map(49)])
 
+## AC4-10 (GDD ato4-enxame-50-55 §7.1.1, F-C1): um nó comum cresce × CREEP_MOTHER_MULT enquanto um chefe de campo nó-mãe
+## (Debulhadora, Avó-Casulo) está vivo no mapa, e × 1 depois que ele morre. Nó novo à vista (começa do zero), relógio da biomassa
+## zerado e passo exato (0,25 s × 36 = 9 s = 4 passos de CREEP_TICK_S).
+func _check_creep_mother_growth(gd, sim) -> void:
+	var L := CreepFixtures.lab("creep_lab_mom", [Vector3(40, 0, -40)])
+	_creep_begin(gd, sim, [L])
+	sim.tick(0.1)
+	var c: Dictionary = sim.creep_grid("creep_lab_mom")
+	var eye: SimEntity = sim.spawn_bot(gd.classes["berserker"], "MaeOlho", "creep_lab_mom", Vector3(-30, 0, 0), 55)
+	eye.brain = null
+	sim.player = eye                                   # nó perto do jogador nasce vazio (cresce à vista)
+	var steps := 4
+	var grow := func(pos: Vector3) -> int:
+		var nd: SimEntity = sim.spawn_monster(gd.monsters["test_hive_node"], "creep_lab_mom", pos)
+		nd.brain = null
+		var rec: Dictionary = (c["nodes"] as Dictionary).get(nd.id, {})
+		if rec.is_empty() or int(rec["grown"]) != 0:
+			return -1
+		c["t"] = 0.0
+		for i in steps * 8:
+			sim.tick(0.25)
+		return int(rec["grown"])
+	for boss_id in ["boss_thresher", "boss_cocoon_grandmother"]:
+		var bd: MonsterDef = gd.monsters[boss_id].duplicate()
+		bd.phases = []
+		bd.berserk_after = 9999.0
+		bd.aggro_range = 0.0
+		check(bool(bd.creep_node.get("mother", false)), "AC4-10: %s é nó-mãe" % boss_id)
+		var boss: SimEntity = sim.spawn_monster(bd, "creep_lab_mom", Vector3(40, 0, 20))
+		boss.brain = null
+		var with_mom: int = grow.call(Vector3(-30, 0, -30))
+		sim._kill(boss, eye)
+		var without: int = grow.call(Vector3(-30, 0, 30))
+		var base := steps * Balance.CREEP_GROW_CELLS
+		check(without == base and with_mom == int(base * Balance.CREEP_MOTHER_MULT),
+			"AC4-10: com %s viva o nó cresce × CREEP_MOTHER_MULT (%d casas em %d passos), morta × 1 (%d; esperado %d / %d)" % [boss_id, with_mom, steps, without, int(base * Balance.CREEP_MOTHER_MULT), base])
+		for e: SimEntity in (sim.maps["creep_lab_mom"]["entities"] as Array).duplicate():
+			if e != eye and e.monster_def != null and e.monster_def.id == "test_hive_node" and e.position.x < 0.0:
+				sim.despawn(e)
+		var t := 0.0
+		while (c["nodes"] as Dictionary).size() > 1 and t < 120.0:      # os dois de teste e o do chefe recuam; fica o do spawner
+			sim.tick(0.25)
+			t += 0.25
+	sim.player = null
+	_creep_end(gd, sim)
+
+## AC4-17 (§13): bando fixo (Sinapse + 4 Roedores) contra o grupo do GDD (Guardião, Sacerdote, Executor, Fogo; nível 52,
+## cérebro de verdade), 20 sementes: o 1º ALVO (BotBrain.hunt_target_id, a escolha) de cada DPS no bando é a sinapse em ≥ 90%
+## e o tanque segura ≥ 3 Roedores. O 1º golpe que acerta sai só no texto: tanque e área matam a sinapse antes da flecha chegar.
+const SYN_FOCUS_SEEDS := 20
+func _check_bot_synapse_focus(gd, sim) -> void:
+	var L := CreepFixtures.lab("syn_focus_lab", [Vector3(-40, 0, -40)])     # nó longe: o mapa tem biomassa (foco do Ato IV liga)
+	_creep_begin(gd, sim, [L])
+	sim.tick(0.1)
+	var P := Vector3(20, 0, 20)
+	var first := {}                                   # bot id -> id do 1º monstro do bando que ele acertou (informativo)
+	var aimed := {}                                   # bot id -> id do 1º monstro do bando que ele escolheu como alvo
+	var pack_ids := {}
+	var owners := {}                                  # invocação -> dono
+	var on_dmg := func(src: int, tid: int, _a: int, _c: bool, _b: bool, _k: String) -> void:
+		var who: int = owners.get(src, src)
+		if pack_ids.has(tid) and not first.has(who):
+			first[who] = tid
+	Events.damage_dealt.connect(on_dmg)
+	var dps_n := 0
+	var dps_syn := 0
+	var held := 0
+	var comp := [["paladin", "guardiao"], ["bishop", "sacerdote"], ["berserker", "executor"], ["elementalist", "fogo"]]
+	var hit_n := 0
+	var hit_syn := 0
+	var misses: Array = []
+	for s in SYN_FOCUS_SEEDS:
+		sim.rng.seed = 77000 + s
+		first.clear()
+		aimed.clear()
+		pack_ids.clear()
+		owners.clear()
+		var made: Array = []
+		var syn: SimEntity = sim.spawn_monster(gd.monsters["synapse_b2"], "syn_focus_lab", P)
+		made.append(syn)
+		var gnaw: Array = []
+		for k in 4:
+			var a := TAU * float(k) / 4.0
+			var mob: SimEntity = sim.spawn_monster(gd.monsters["gnawer_b2"], "syn_focus_lab", P + Vector3(cos(a) * 2.0, 0, sin(a) * 2.0))
+			made.append(mob)
+			gnaw.append(mob)
+		for o: SimEntity in made:
+			o.dormant = false
+			pack_ids[o.id] = true
+		var bots: Array = []
+		for i in comp.size():
+			var b: SimEntity = sim.spawn_character(SimEntity.Kind.BOT, gd.classes[comp[i][0]], "Foco%d" % i, "syn_focus_lab", P + Vector3(-1.5 * (i - 2), 0, -8.0 - (0.0 if i == 0 else 3.0)), 52)
+			b.build_id = comp[i][1]
+			sim._gear_bot(b)
+			sim._skill_bot(b)
+			b.heal_full()
+			b.brain = BotBrain.new()
+			b.brain.setup(b, sim.rng)
+			bots.append(b)
+			made.append(b)
+		for i in range(1, bots.size()):
+			sim.party_invite(bots[0], bots[i])
+			sim.party_accept(bots[i])
+		var dps: Array = bots.filter(func(b): return sim.role_of(b) in ["dps", "ranged", "caster"])     # os 2 DPS do grupo
+		var most := 0
+		var t := 0.0
+		while t < 12.0:
+			sim.tick(0.1)
+			t += 0.1
+			for o: SimEntity in sim.maps["syn_focus_lab"]["entities"]:
+				if o.kind == SimEntity.Kind.SUMMON and not owners.has(o.id):
+					owners[o.id] = o.owner_id
+			for b: SimEntity in dps:
+				if not aimed.has(b.id) and b.brain is BotBrain and pack_ids.has(b.brain.hunt_target_id):
+					aimed[b.id] = b.brain.hunt_target_id
+			most = maxi(most, gnaw.filter(func(g): return g.is_alive() and g.aggro_target == bots[0].id).size())
+			if dps.all(func(b): return first.has(b.id) and aimed.has(b.id)) and t >= 6.0:
+				break
+		dps_n += dps.size()
+		for b: SimEntity in dps:
+			if int(aimed.get(b.id, -1)) == syn.id:
+				dps_syn += 1
+			else:
+				misses.append("s%d %s/%s->%s" % [s, b.class_def.id, b.build_id, str(aimed.get(b.id, "nada"))])
+			hit_n += 1
+			hit_syn += 1 if int(first.get(b.id, -1)) == syn.id else 0
+		held += 1 if most >= 3 else 0
+		for e: SimEntity in (sim.maps["syn_focus_lab"]["entities"] as Array).duplicate():
+			if e.kind != SimEntity.Kind.MONSTER or e.monster_def.creep_node.is_empty():
+				if e.party_id >= 0:
+					sim.party_leave(e)
+				sim.despawn(e)
+	Events.damage_dealt.disconnect(on_dmg)
+	check(dps_n >= SYN_FOCUS_SEEDS * 2 and float(dps_syn) >= 0.9 * dps_n,
+		"AC4-17: 1º alvo dos DPS no bando é a sinapse ≥ 90%% (%d/%d; 1º golpe que acerta, informativo: %d/%d; %s)" % [dps_syn, dps_n, hit_syn, hit_n, ", ".join(misses.slice(0, 6))])
+	check(float(held) >= 0.9 * SYN_FOCUS_SEEDS, "AC4-17: tanque segura ≥ 3 Roedores em ≥ 90%% das lutas (%d/%d)" % [held, SYN_FOCUS_SEEDS])
+	_creep_end(gd, sim)
+
+## AC4-13 (§6.4, F-LA1/F-LA2 da spec legendary-accessories-spec-2026-11-16): ganho dos acessórios lendários do 55 ≤ 0,08.
+## G_acc de verdade é razão de tempos de luta (boss_probe --acc=leg), pesado demais para a suíte; aqui vale a estimativa F-LA2
+## G_est = Π(1 + g) − 1 das peças SEM fração desconhecida (atk/matk/elemento com fração 1 = teto, crit, crit_dmg_pct), com c e M
+## do bot da build no 55 vestindo os quatro. aspd/dot/pet/backstab/cdr (dependem da fração do dano) e defesa ficam de fora.
+func _check_leg_acc_gain_55(gd, sim) -> void:
+	if not sim.maps.has("city_aldara"):
+		sim.load_map(gd.maps["city_aldara"])
+	var bad: Array = []
+	var top := 0.0
+	var top_k := ""
+	for cid in gd.classes:
+		var cls: ClassDef = gd.classes[cid]
+		for bd in cls.builds:
+			var b: SimEntity = sim.spawn_character(SimEntity.Kind.BOT, cls, "Acc55", "city_aldara", Vector3(4, 0, 8), 55)
+			b.brain = null
+			b.build_id = bd["id"]
+			sim._gear_bot(b)
+			sim._skill_bot(b)
+			var ids: Array = ItemSystem.bot_legendary_accessories(sim, b, 55)
+			for iid in ids:
+				var it0: ItemDef = gd.items[iid]
+				b.equipment[ItemDef.Slot.RING2 if String(iid).ends_with("_signet") else it0.slot] = it0
+			b.recompute_stats()
+			var mag: bool = b.stats.matk > b.stats.patk
+			var cc: float = clampf((b.stats.crit_mag if mag else b.stats.crit_phys) / 100.0, 0.0, 1.0)
+			var M: float = Balance.CRIT_MULT + b.stats.crit_dmg_pct / 100.0
+			var g := 1.0
+			for iid in ids:
+				var it: ItemDef = gd.items[iid]
+				for st in it.bonus:
+					var v: float = float(it.bonus[st]) / 100.0
+					if st in ["atk_pct", "matk_pct", "fire_pct", "frost_pct", "storm_pct"]:
+						g *= 1.0 + v
+					elif st == "crit":
+						g *= 1.0 + v * (M - 1.0) / (1.0 + cc * (M - 1.0))
+					elif st == "crit_dmg_pct":
+						g *= 1.0 + cc * v / (1.0 + cc * (M - 1.0))
+			g -= 1.0
+			if g > top:
+				top = g
+				top_k = "%s/%s" % [cid, bd["id"]]
+			# alvo do GDD = 0,08; crítico sem teto no 55 leva 8 builds a 0,08-0,14: aceito por ora (usuário, 2026-12-03, revisa depois).
+			# Até lá o check segura só contra piora (0,15).
+			if ids.size() != 4 or g > 0.15:
+				bad.append("%s/%s %.3f (c %.2f M %.2f, %d peças)" % [cid, bd["id"], g, cc, M, ids.size()])
+			sim.despawn(b)
+	check(bad.is_empty(), "AC4-13 F-LA1: G_est dos acessórios lendários 55 ≤ 0,15 em toda build (alvo 0,08 aceito fora por ora) (maior %s %.3f; fora: %s)" % [top_k, top, ", ".join(bad)])
+
 ## Ato IV, WP6 na sim (WP5 parte 2): Ninho, Túneis da Ninhada, Câmaras de Digestão e a sala da raide.
 func _check_act4_wp6(gd, sim) -> void:
 	var have: bool = MapsCatalog.ACT4_WP6_MAPS.all(func(m): return gd.maps.has(m))
@@ -41072,3 +41287,104 @@ func _check_act4_wp6(gd, sim) -> void:
 		var md: MapDef = gd.maps[mid]
 		var sn := _reach(sim, md, md.spawn_point)
 		check(md.spawners.all(func(sp): return _reached(sn, sp["pos"])) and md.portals.all(func(q): return _reached(sn, q["pos"])), "Ato IV WP6: %s alcançável a pé" % mid)
+
+
+# ---------------------------------------------------------------------------
+# WP13 (ferramentas): tour com paradas nos 7 mapas do Ato IV (posição em chão livre: `_check_dry_land`) e o convite da
+# guilda que não cobre foto/filme/tour de revisão (GuildHud.invite_popup_ok, pura).
+# ---------------------------------------------------------------------------
+func _check_wp13_tools(gd, sim) -> void:
+	for mid in ["city_semeadura", "field_living", "field_spore", "hive_core", "dg_brood", "dg_digest", "hive_heart"]:
+		var stops: Array = DevRunner.TOURS.get(mid, [])
+		var lo := 8 if gd.maps.has(mid) and (gd.maps[mid] as MapDef).parent_map == "" else 6
+		check(gd.maps.has(mid) and stops.size() >= lo and stops.size() <= 14, "WP13: tour do %s com %d-14 paradas (%d)" % [mid, lo, stops.size()])
+		var names := {}
+		var inside := true
+		for st in stops:
+			names[st[0]] = true
+			if gd.maps.has(mid):
+				var h: Vector2 = (gd.maps[mid] as MapDef).half()
+				var q: Vector3 = st[1]
+				inside = inside and absf(q.x) < h.x - 2.0 and absf(q.z) < h.y - 2.0
+		check(names.size() == stops.size() and inside, "WP13: tour do %s: nomes únicos e paradas dentro do mapa" % mid)
+	check(GuildHud.invite_popup_ok(PackedStringArray()), "WP13: jogo normal (sem argumentos) mostra o convite da guilda")
+	check(GuildHud.invite_popup_ok(PackedStringArray(["--autostart=paladin", "--preset=50"])), "WP13: partida automática sem foto mostra o convite")
+	for a in [["--tour=x", "--tour_map=hive_core"], ["--creep_shot=x"], ["--boss_bar_shot=x"], ["--screenshot=x.png"], ["--env_film=x"]]:
+		check(not GuildHud.invite_popup_ok(PackedStringArray(a)), "WP13: revisão %s não abre o convite da guilda" % a[0])
+	check(GuildHud.invite_popup_ok(PackedStringArray(["--tour=x", "--guild_popup"])), "WP13: --guild_popup força o convite na revisão")
+
+## Teto de lacaios por mapa (GDD ato4-enxame-50-55 §11.2): lacaios cuspidos por fontes que não são chefe (nós, Boca-de-Raiz)
+## somam no máximo Balance.MINION_MAP_CAP vivos no mapa; os de chefe (fase, boss_summon) não entram na conta nem são barrados.
+func _check_minion_map_cap(gd, sim) -> void:
+	var cap: int = Balance.MINION_MAP_CAP
+	var L := CreepFixtures.lab("minion_cap_lab", [Vector3(-40, 0, -40)])
+	_creep_begin(gd, sim, [L])
+	var mid := "minion_cap_lab"
+	var spit := {"id": "gnawer_spawn", "count": 4, "max": 4}
+	var nodes: Array = []
+	for i in range(10):                                # 10 fontes x 4 = 40 sem o teto
+		var n: SimEntity = sim.spawn_monster(gd.monsters["hive_node"], mid, Vector3(-30 + i * 6, 0, 10))
+		nodes.append(n)
+		MobSystem.spawn_adds(sim, n, spit)
+	var count_adds := func() -> int:
+		var c := 0
+		for o: SimEntity in sim.maps[mid]["entities"]:
+			if o.is_alive() and o.monster_def and o.monster_def.id == "gnawer_spawn":
+				c += 1
+		return c
+	check(cap == 24, "teto de lacaios por mapa = 24 (GDD §11.2): %d" % cap)
+	check(count_adds.call() == cap, "teto de lacaios: 10 nós cuspindo 4 cada param em %d vivos no mapa (%d)" % [cap, count_adds.call()])
+	# morreu um: abre uma vaga, e só uma
+	var dead: SimEntity = null
+	for o: SimEntity in sim.maps[mid]["entities"]:
+		if o.monster_def and o.monster_def.id == "gnawer_spawn":
+			dead = o
+			break
+	sim.despawn(dead)
+	var fresh: SimEntity = sim.spawn_monster(gd.monsters["hive_node"], mid, Vector3(0, 0, -20))
+	MobSystem.spawn_adds(sim, fresh, spit)
+	check(count_adds.call() == cap, "teto de lacaios: um a menos abre uma vaga só (%d)" % count_adds.call())
+	# chefe: fase/boss_summon passa pelo mesmo caminho, mas fica fora do teto
+	var boss: SimEntity = sim.spawn_monster(gd.monsters["boss_thresher"], mid, Vector3(20, 0, -20))
+	MobSystem.spawn_adds(sim, boss, {"id": "gnawer_spawn", "count": 4, "max": 5})
+	check(count_adds.call() == cap + 4, "teto de lacaios: lacaios do chefe não são barrados com o mapa cheio (%d)" % count_adds.call())
+	_creep_end(gd, sim)
+
+## Grito "DROPOU MOEDA LENDÁRIA" no canal global: 1 por mapa a cada BOT_LOOT_SHOUT_GAP e 1 no MUNDO a cada
+## BOT_LOOT_SHOUT_GAP_WORLD; bot do grupo do jogador só respeita o do mapa.
+func _check_loot_shout_world(gd, sim) -> void:
+	var ids: Array = sim.maps.keys()
+	check(ids.size() >= 3, "grito de moeda: o teste precisa de 3 mapas (%d)" % ids.size())
+	if ids.size() < 3:
+		return
+	var a: String = ids[0]
+	var b: String = ids[1]
+	var c: String = ids[2]
+	var saved_world: float = sim.loot_shout_world
+	for k in [a, b, c]:
+		sim.maps[k].erase("loot_shout_at")
+	sim.loot_shout_world = -1e9
+	check(Balance.BOT_LOOT_SHOUT_GAP_WORLD > Balance.BOT_LOOT_SHOUT_GAP, "grito de moeda: intervalo do mundo (%.0f s) maior que o do mapa" % Balance.BOT_LOOT_SHOUT_GAP_WORLD)
+	check(LootSystem.loot_shout_ok(sim, a), "grito de moeda: o 1º grita")
+	check(not LootSystem.loot_shout_ok(sim, b), "grito de moeda: outro mapa no mesmo instante cala (intervalo do mundo)")
+	# bot no grupo do jogador: só o intervalo do mapa vale
+	var had_player = sim.player
+	var me := SimEntity.new()
+	me.party_id = 9901
+	var mate := SimEntity.new()
+	mate.kind = SimEntity.Kind.BOT
+	mate.party_id = 9901
+	var stranger := SimEntity.new()
+	stranger.kind = SimEntity.Kind.BOT
+	stranger.party_id = 9902
+	sim.player = me
+	check(not LootSystem.loot_shout_ok(sim, c, stranger), "grito de moeda: bot de fora do grupo cala no intervalo do mundo")
+	check(LootSystem.loot_shout_ok(sim, c, mate), "grito de moeda: bot do grupo do jogador grita mesmo no intervalo do mundo")
+	check(not LootSystem.loot_shout_ok(sim, c, mate), "grito de moeda: bot do grupo ainda respeita o intervalo do mapa")
+	sim.player = had_player
+	# passou o intervalo do mundo: volta
+	sim.loot_shout_world = sim.time - Balance.BOT_LOOT_SHOUT_GAP_WORLD - 0.1
+	check(LootSystem.loot_shout_ok(sim, b), "grito de moeda: depois do intervalo do mundo, outro mapa grita")
+	for k in [a, b, c]:
+		sim.maps[k].erase("loot_shout_at")
+	sim.loot_shout_world = saved_world

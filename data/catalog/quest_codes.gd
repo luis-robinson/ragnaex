@@ -495,4 +495,7 @@ const CODES := {
 	"hx4_board_carapace": "Q4-R04",
 	"hx4_board_nodes": "Q4-R05",
 	"hx4_chitin": "Q4-R06",
+	"hx4_outpost_1": "Q4-38",
+	"hx4_outpost_2": "Q4-39",
+	"hx4_scout_2": "Q4-40",
 }

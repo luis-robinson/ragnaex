@@ -93,10 +93,12 @@ static func spawn_adds(sim: WorldSim, boss: SimEntity, sm: Dictionary) -> void:
 			alive += 1
 			if own:
 				taken.append(o.position)
+	var capped := boss.monster_def == null or not boss.monster_def.is_boss     # cuspido por nó/Boca-de-Raiz: entra no teto do mapa (chefe fica fora)
+	var room := minion_room(sim, m) if capped else 1 << 30
 	var at: Array = sm.get("at", [])                   # pontos fixos da sala: [x, z] a partir do ponto de nascer do chefe (Tubos de Órgão)
 	var k := 0
 	for i in range(int(sm.get("count", 1))):
-		if alive >= int(sm.get("max", 6)):
+		if alive >= int(sm.get("max", 6)) or room <= 0:
 			break
 		var pos := MapGeometry.random_walkable(sim, m["def"], boss.position, 5.0)
 		if not at.is_empty():
@@ -124,6 +126,21 @@ static func spawn_adds(sim: WorldSim, boss: SimEntity, sm: Dictionary) -> void:
 			add.raid_route = boss.raid_route
 			(RaidSystem.state(m, boss.raid_route)["ids"] as Array).append(add.id)
 		alive += 1
+		if capped:
+			(m["minions"] as Array).append(add.id)
+			room -= 1
+
+## Vagas no teto de lacaios do mapa (Balance.MINION_MAP_CAP): limpa da lista `m["minions"]` os mortos/sumidos.
+## Só roda quando alguém cospe lacaios (lista curta, <= teto): nada de varrer as entidades por tick.
+static func minion_room(sim: WorldSim, m: Dictionary) -> int:
+	if not m.has("minions"):
+		m["minions"] = []
+	var ids: Array = m["minions"]
+	for i in range(ids.size() - 1, -1, -1):
+		var o: SimEntity = sim.entities.get(ids[i])
+		if o == null or not o.is_alive() or o.map_id != str(m["def"].id):
+			ids.remove_at(i)
+	return Balance.MINION_MAP_CAP - ids.size()
 
 ## Fala de chefe (abertura, fase, queda): aviso na tela só para quem está no mapa.
 static func boss_say(sim: WorldSim, e: SimEntity, text: String) -> void:

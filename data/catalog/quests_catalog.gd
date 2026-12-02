@@ -1119,7 +1119,7 @@ const ACT4_MAIN := ["hx4_arrival", "hx4_trench", "hx4_wall", "hx4_brood2", "hx4_
 ## Paralelas do Ato IV: quem abre -> última missão da cadeia (toda cabana/acampamento/santuário dá missão, `_check_places`).
 const ACT4_CHAINS := {"old_tome": "hx4_tome_3", "reaper_captain": "hx4_reapers_3", "harvest_chapel": "hx4_chapel_2",
 	"mycologist": "hx4_myco_3", "names_stone": "hx4_names_2", "refugee_elder": "hx4_refugees_2",
-	"old_miller": "hx4_mill", "beekeeper_alda": "hx4_bees", "trigal_watchman": "hx4_watch", "spore_scout": "hx4_scout"}
+	"old_miller": "hx4_mill", "beekeeper_alda": "hx4_bees", "trigal_watchman": "hx4_watch", "spore_scout": "hx4_scout_2"}
 
 static func act4_swarm() -> Array:
 	var L := [
@@ -1321,9 +1321,9 @@ static func act4_swarm() -> Array:
 		 "dialog_offer": "Bilhete no quadro: 'Ninho Velho, sul da Mata. A Avó enrola gente em casulo e guarda para depois. Tirem nossos batedores de lá'.",
 		 "dialog_progress": "Os ovos que ela bota chocam: quebre antes. Quem ficar enrolado em casulo, o grupo tira batendo no casulo.",
 		 "dialog_complete": "Embaixo do bilhete, em outra letra: 'Voltaram dois. Obrigado'."},
-		# ---- Chefe de Mundo e raide (S4; 0 XP de missão, a XP é a do chefe) ----
+		# ---- Chefe de Mundo e raide (S4). XP de missão desde 2026-12-03 (decisão do usuário: peso de chefe de masmorra, como os do Ato III) ----
 		{"id": "hx4_choir", "title": "O Zumbido", "giver_npc": "semeadura_commander", "type": KILL, "target_id": "boss_choir", "count": 1, "level_req": 54, "prereq_quest": "hx4_mother",
-		 "reward_xp": 0, "reward_gold": 5000, "reward_items": {"legend_coin": 3, "synapse_gland": 4}, "map_hint": "Mata de Esporos: Cratera da Queda (leste). Chefe de Mundo: junte-se a quem estiver lá",
+		 "reward_xp": 9000, "reward_gold": 5000, "reward_items": {"legend_coin": 3, "synapse_gland": 4}, "map_hint": "Mata de Esporos: Cratera da Queda (leste). Chefe de Mundo: junte-se a quem estiver lá",
 		 "description": "O zumbido não parou com a Mãe-Ninho. Ajude a derrubar o Coro Faminto na Cratera da Queda quando ele aparecer.",
 		 "dialog_offer": "Você ouviu, não ouviu? O corpo caiu, o zumbido ficou. Ele vem da Cratera, onde as estrelas bateram. De tempos em tempos sobe de lá uma coisa com três cérebros. Junte quem puder e cale aquilo.",
 		 "dialog_progress": "O Coro aparece na Cratera da Queda, a leste da Mata. A seta laranja no canto da tela aponta quando ele estiver de pé. Os três lobos dele batem em ritmos diferentes: quando afinarem, cuidado.",
@@ -1360,6 +1360,25 @@ static func act4_swarm() -> Array:
 		 "dialog_offer": "Daqui eu vejo a Cratera, quando os Esporeiros deixam. Eles soltam nuvem baixa e eu fico cega. Oito, e eu volto a avisar o forte do que sobe da Cratera.",
 		 "dialog_progress": "O Esporeiro cospe de longe e a nuvem deixa você lento: feche a distância e não brigue dentro da nuvem.",
 		 "dialog_complete": "Limpou. Lá está a Cratera. O chão de lá respira, viu? Às vezes sobe alguma coisa. Quando subir, o forte vai saber."},
+		# ---- nível 53 (decisão do usuário 2026-12-03: o 53 tinha só 3 missões): Posto Avançado e Batedora ----
+		{"id": "hx4_outpost_1", "title": "Pulo Duplo", "giver_npc": "outpost_sergeant", "type": KILL, "target_id": "family:leaper", "count": 8, "level_req": 53, "prereq_quest": "hx4_spore",
+		 "reward_xp": 5600, "reward_gold": 1400, "reward_items": {"potion_hp_m": 2}, "map_hint": "Mata de Esporos: Saltadores na estrada entre o Posto Avançado e o Recife de Quitina (norte)",
+		 "description": "Derrube 8 Saltadores que caem em cima das sentinelas na estrada do Posto Avançado.",
+		 "dialog_offer": "Minhas sentinelas aprenderam a sair da linha do pulo. Aí os Saltadores aprenderam a pular de novo, no meio do ar. Oito a menos e eu volto a pôr gente na estrada do Recife.",
+		 "dialog_progress": "Saia da linha do pulo e não bata logo: os desta mata podem emendar um segundo salto. Bata quando ele cair de vez. Dash (Shift) guardado para o segundo.",
+		 "dialog_complete": "Oito. Contei pelos cascos que você trouxe. As sentinelas voltaram para a estrada, e pela primeira vez ninguém pediu para trocar de turno."},
+		{"id": "hx4_outpost_2", "title": "Casca no Recife", "giver_npc": "outpost_sergeant", "type": KILL, "target_id": "family:carapace", "count": 6, "level_req": 53, "prereq_quest": "hx4_outpost_1",
+		 "reward_xp": 5800, "reward_gold": 1500, "reward_items": {"potion_mp_m": 2}, "map_hint": "Mata de Esporos: Couraças em volta do Recife de Quitina (norte, entrada das Câmaras de Digestão)",
+		 "description": "Derrube 6 Couraças que rolam em volta do Recife de Quitina e fecham o caminho das Câmaras de Digestão.",
+		 "dialog_offer": "O Recife é onde o chão vira casca. As Couraças rolam ali em volta como pedra em ladeira e derrubam quem vai para as Câmaras. Seis. Abra o caminho e o Posto passa a ser porta, não fim de linha.",
+		 "dialog_progress": "Fique fora da linha da rolada e bata quando ela desenrolar. Perto do Recife o chão brilha: lute na terra limpa, que a biomassa segura o pé.",
+		 "dialog_complete": "O caminho do Recife está aberto. Mandei pintar uma faixa na pedra: daqui para lá, o Posto responde. É pouco. Mas é nosso."},
+		{"id": "hx4_scout_2", "title": "Notícia da Cratera", "giver_npc": "spore_scout", "turnin_npc": "outpost_sergeant", "type": TALK, "target_id": "outpost_sergeant", "count": 1, "level_req": 53, "prereq_quest": "hx4_scout",
+		 "reward_xp": 3000, "reward_gold": 900, "reward_items": {"potion_hp_m": 2}, "map_hint": "Mata de Esporos: leve o recado ao Posto Avançado (Sargenta Valéria, no centro da Mata)",
+		 "description": "Leve à Sargenta Valéria o que a Batedora Neves viu na Cratera da Queda.",
+		 "dialog_offer": "Ontem à noite a Cratera respirou mais fundo. Subiu uma nuvem que não era esporo: era som. Um zumbido com três notas. Eu não saio daqui, alguém tem de olhar. Leve isto à Sargenta Valéria, palavra por palavra.",
+		 "dialog_progress": "A Sargenta Valéria fica no Posto Avançado, no centro da Mata. Siga a estrada de terra limpa; o mapa (M) mostra o Posto.",
+		 "dialog_complete": "Três notas. Ela tem certeza? ... Eu anoto. Se for o que eu penso, não é bicho que se caça: é coisa que se espera, com gente junto. Obrigada. Diga a ela que o Posto ouviu."},
 		# ---- repetíveis do quadro do forte (Q4-R) ----
 		{"id": "hx4_board_gnawer", "title": "Forte: Roedores", "giver_npc": "semeadura_board", "type": KILL, "target_id": "family:gnawer", "count": 15, "level_req": 50, "prereq_quest": "hx4_arrival", "repeatable": true,
 		 "reward_xp": 30000, "reward_gold": 1600, "reward_items": {"living_chitin": 2}, "map_hint": "Campos Vivos, Mata e Ninho: Roedores da ninhada de agora",

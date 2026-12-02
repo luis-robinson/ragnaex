@@ -12,7 +12,7 @@ var _offer_seen := ""                    # estado do convite já tratado (save c
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hook(&"guild_invite", on_guild_invite)
+	_hook(&"guild_invite", _on_invite_signal)
 	_hook(&"guild_changed", func(_g): on_guild_changed())
 	_hook(&"roster_changed", func(): on_roster_changed())
 	_hook(&"bot_help_request", on_help_request)
@@ -31,7 +31,7 @@ func _process(delta: float) -> void:
 		hud.refresh_chat_tabs()
 	var o := GuildUi.offer()                 # convite pendente que veio do save: mostra uma vez
 	var st := str(o.get("state", "none"))
-	if st == "pending" and _offer_seen != "pending" and invite_panel == null:
+	if st == "pending" and _offer_seen != "pending" and invite_panel == null and invite_popup_ok(DevArgs.all()):
 		on_guild_invite(str(o.get("guild_id", "")), str(o.get("from", "")))
 	_offer_seen = st
 
@@ -48,6 +48,15 @@ func on_roster_changed() -> void:
 func _refresh_window() -> void:
 	if hud and hud.windows_script and hud.windows_script.is_open("guild"):
 		hud.windows_script.refresh_window("guild")
+
+## Pura: o convite sozinho (sinal ou save) abre a caixa? Fotos/filmes/tours de revisão não (a caixa cobria a foto);
+## `--guild_popup` força. O jogo normal (sem argumentos) sempre abre. `--guild_shot` chama `on_guild_invite` direto.
+static func invite_popup_ok(args: PackedStringArray) -> bool:
+	return "--guild_popup" in args or not DevRunner.review_shots_in(args)
+
+func _on_invite_signal(guild_id: String, from_name: String) -> void:
+	if invite_popup_ok(DevArgs.all()):
+		on_guild_invite(guild_id, from_name)
 
 ## Convite do nível da guilda: caixa no meio da tela.
 func on_guild_invite(guild_id: String, from_name: String) -> void:

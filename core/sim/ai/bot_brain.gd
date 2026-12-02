@@ -865,6 +865,11 @@ func _focus(e: SimEntity, sim, m: Dictionary, mob: SimEntity) -> SimEntity:
 	var r2 := Balance.BOT_FOCUS_RANGE * Balance.BOT_FOCUS_RANGE
 	var p2 := Balance.BOT_FOCUS_PACK * Balance.BOT_FOCUS_PACK
 	var n2 := maxf(Balance.BOT_CREEP_NODE_R, Balance.BOT_FOCUS_RANGE) * maxf(Balance.BOT_CREEP_NODE_R, Balance.BOT_FOCUS_RANGE)
+	var role := _role(e, sim)
+	var far_syn: bool = swarm and BotSwarm.enabled and (role == "ranged" or role == "caster")     # DPS de longe: sinapse até BOT_SYNAPSE_FOCUS_R
+	var s2 := Balance.BOT_SYNAPSE_FOCUS_R * Balance.BOT_SYNAPSE_FOCUS_R
+	if far_syn:
+		n2 = maxf(n2, s2)
 	for o in m["entities"]:
 		if o.kind != SimEntity.Kind.MONSTER or o == mob:
 			continue
@@ -872,8 +877,8 @@ func _focus(e: SimEntity, sim, m: Dictionary, mob: SimEntity) -> SimEntity:
 		if d2 > (n2 if swarm else r2) or not o.is_alive() or o.monster_def == null or o.monster_def.is_boss:
 			continue
 		var node: bool = swarm and not o.monster_def.creep_node.is_empty()
-		if d2 > r2 and not node:
-			continue                       # nó da colmeia conta até BOT_CREEP_NODE_R m; o resto até BOT_FOCUS_RANGE
+		if d2 > r2 and not node and not (far_syn and d2 <= s2 and BotSwarm.is_synapse(o) and MapGeometry.line_walkable(sim, m, e.position, o.position, o.radius + 0.6)):
+			continue                       # nó da colmeia conta até BOT_CREEP_NODE_R m; sinapse (DPS de longe) até BOT_SYNAPSE_FOCUS_R; o resto até BOT_FOCUS_RANGE
 		if o.aggro_target < 0 and o.position.distance_squared_to(mob.position) > p2 and not node:
 			continue                       # bando de outro lugar, ainda quieto: não puxa (nó da colmeia puxa, §7.3)
 		if not e.is_hostile_to(o) or o.stealth_left > 0.0 or (swarm and BotSwarm.feral_far(e, o)):

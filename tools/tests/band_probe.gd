@@ -197,6 +197,9 @@ func _audit() -> void:
 	for lv in range(lv_from, lv_to):
 		need += Balance.xp_for_level(lv)
 	print("AUDIT xp das quests %d de %d para subir %d->%d (%.0f%%); quests por nível %s" % [xp_band, need, lv_from, lv_to, 100.0 * xp_band / maxf(1, need), str(per_level)])
+	# o alvo do scale_xp (Balance.quest_share) é sobre a curva base; a XP exigida é XP_LEVEL_MULT × a base
+	var need_base := Balance.band_xp_base(lv_from, lv_to)
+	print("AUDIT curva base %d: quests dão %.0f%% (alvo do scale_xp %.0f%%; exigido = %.1fx a base)" % [need_base, 100.0 * xp_band / maxf(1, need_base), 100.0 * Balance.quest_share(lv_from), Balance.XP_LEVEL_MULT])
 
 ## --build=<build>[,...]: nos duelos, o bot da classe usa essa build (se a classe a tiver); "" = a sorteada.
 func _arg_build(cid: String) -> String:

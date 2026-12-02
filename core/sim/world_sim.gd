@@ -53,6 +53,7 @@ var chains: Dictionary = {}        # cadeias de eventos (ChainSystem): passo ati
 var world_marks: Dictionary = {}   # marcas de mundo com prazo (WorldState.set_mark): {id: {left, map}}
 var gvg: Dictionary = {}           # Guerra de Guildas (GvgSystem): a partida em andamento ({} = nenhuma); formato no wave6-contract
 var gvg_meta: Dictionary = {}      # Guerra de Guildas: recorde, por guilda, loja comprada (vai no save)
+var loot_shout_world := -1e9       # último grito de moeda lendária de bot no canal global (LootSystem.loot_shout_ok)
 var gbank: Dictionary = {}         # Banco da Guilda (GuildBankSystem): itens, ouro, Contribuição, encomendas, pedidos
 # Casa de Leilões (AuctionSystem; design/gdd/casa-de-leiloes.md): liga com roster_start; sorteios só no auction_rng
 var auction_on := false
@@ -152,6 +153,7 @@ func reset_world() -> void:
 	choir_returned.clear()
 	tick_count = 0
 	time = 0.0
+	loot_shout_world = -1e9
 	roster_on = false
 	roster.clear()
 	guilds.clear()
@@ -1852,9 +1854,16 @@ func _update_projectiles(m: Dictionary, dt: float) -> void:
 		if not remove and ChoirSystem.stops_projectile(self, m, p, owner):
 			remove = true                    # Barreira Sagrada: projétil de fora para na borda
 		if not remove:
+			# trecho voado neste passo (não só a ponta): passo grosso (testes, mapa longe) não atravessa o alvo sem acertar
+			var seg_b := Vector2(p.position.x, p.position.z)
+			var seg := Vector2(p.direction.x, p.direction.z) * step
+			var seg_a := seg_b - seg
+			var seg_l2 := seg.length_squared()
 			for t: SimEntity in m["entities"]:
 				# longe primeiro (o barato): as outras condições são puras, a ordem não muda o resultado
-				var d := Vector2(t.position.x, t.position.z).distance_to(Vector2(p.position.x, p.position.z))
+				var c := Vector2(t.position.x, t.position.z)
+				var u := clampf((c - seg_a).dot(seg) / seg_l2, 0.0, 1.0) if seg_l2 > 0.0 else 1.0
+				var d := c.distance_to(seg_a + seg * u)
 				if d > t.radius + p.radius or not t.is_alive() or t.id in p.hit_ids or not owner.is_hostile_to(t):
 					continue
 				p.hit_ids.append(t.id)

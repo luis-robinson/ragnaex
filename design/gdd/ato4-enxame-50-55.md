@@ -356,6 +356,12 @@ e a faixa "50-55 Semeadura" na aba Roteiro; check `_check_act4_quests`. Ajustes 
 - **Q4-32/Q4-33 de uma vez** (não repetíveis, como a raide do Ato III; o código fica sem R). Q4-R01..R04 = caçadas por família no quadro
   (`hx4_board_*`), Q4-R05 nós, Q4-R06 Quitina; os mapas do Ato IV seguem fora das caçadas geradas (`HUNT_PENDING_MAPS`).
 - **Cabanas do WP5 sem cadeia no plano** ganharam uma missão cada: Moleiro (Q4-34), Apicultora (Q4-35), Vigia (Q4-36), Batedora (Q4-37).
+- **Passe de XP (2026-12-03, decisão do usuário)**: o nível 53 tinha 3 missões; entraram Q4-38 `hx4_outpost_1` *Pulo Duplo* (Sargenta
+  Valéria, KILL 8 `family:leaper`), Q4-39 `hx4_outpost_2` *Casca no Recife* (Valéria, KILL 6 `family:carapace`) e Q4-40 `hx4_scout_2`
+  *Notícia da Cratera* (Batedora Neves → Valéria, TALK; a cadeia da Batedora termina nela). Q4-32 passa a ter XP de missão
+  (peso 9000, como os chefes de masmorra; a tabela acima dizia 0); Q4-33 (raide) fica em 0: a Porta do Coração pede 55, onde XP não
+  conta (como `hx3_echo` no Ato III). O total da faixa não muda: `scale_xp` dá 50% da curva base
+  (= 25% da XP exigida, que é `XP_LEVEL_MULT` × a base, como em toda faixa).
 - Itens novos: Semente Limpa (`clean_seed_herb`), Fumo de Fungo (`fungus_smoke`, buff `CREEP_SMOKE_BUFF`), Placa de Identificação
   (`taken_id_badge`, `ACT4_ID_BADGE_CHANCE` nos Tomados), Pétala de Quitina (`chitin_petal_scale`, troféu; visual no WP11).
 
@@ -678,7 +684,7 @@ linhas novas nas tabelas que já existem. Números de F10/F-LA/teia no §6; cons
   "a Trincheira do sul é a 1ª missão". Botão de 50 no seletor "Debug" da Criação (como 10/16/20/30/45).
 
 ### 8.2 Equipamento comum e de ofício (tier 54)
-- **Tier comum 54** (`COMMON_TIER_LEVELS += 54`, F10 2,071): armas/armaduras caem de monstro **53+** (`WorldSim.gear_pool`, filtradas
+- **Tier comum 54** (`COMMON_TIER_LEVELS += 54`, F10 2,071): armas/armaduras caem de monstro **52+** (folga `LEGENDARY_LEVEL_SLACK` 2, igual aos outros tiers; decisão do usuário 2026-12-03) (`WorldSim.gear_pool`, filtradas
   pela classe); nome de trabalho **"de Quitina-Ferro"**, cor própria em `COMMON_TIER_TINT` (osso-esverdeado, D14), raridade épica,
   só gerado (sem malha nova: os estilos comuns de hoje, na cor nova).
 - Joias e capas 54 por receita (`RecipesCatalog.gear_recipes`, tier novo) com **Quitina Viva** (comum) + **Glândula de Sinapse** (rara).
@@ -725,7 +731,7 @@ linhas novas nas tabelas que já existem. Números de F10/F-LA/teia no §6; cons
 
 ### 8.6 Critérios desta seção (entram no §13)
 - `_check_act4_progression`: `MAX_LEVEL` 55; XP exigida 50–54 = tabela F1 (±10); 384 pontos no 55; Relicária oferece o 55 por 11
-  moedas; tier 54 cai de monstro 53+ e não antes; joia "da Semeadura" fica entre a comum 54 e o acessório lendário 55 em poder (F10).
+  moedas; tier 54 cai de monstro 52+ e não antes; joia "da Semeadura" fica entre a comum 54 e o acessório lendário 55 em poder (F10).
 - `_check_act4_rewards`: todo chefe do Ato IV com troféu tem a receita que o usa; MVP faixa 5 dá prêmio ao Coro; títulos existem.
 - `web_probe --level=55` dentro de `WEB_GAIN_LATE[55]`; `boss_probe` do chefe 55 com o conjunto 55 (AC4-07/AC4-13).
 
@@ -1010,7 +1016,7 @@ Os números de alvo vêm das seções citadas; mudou lá, muda aqui.
   só em quem está na biomassa); som de aviso existe; cor pela gramática; não esquivável pela AGI. — `_check_act4_signatures`,
   `_check_boss_sig_rules`.
 - **AC4-15 (recompensas, §8)** conjunto/híbrido/acessório 55 para as 24 builds na cor "quitina e âmbar" (`ACT4_COLORS`); tier 54 cai de
-  monstro 53+ e não antes; joia "da Semeadura" entre a comum 54 e o lendário 55; todo troféu tem receita; preset 50 abre no Forte com
+  monstro 52+ e não antes; joia "da Semeadura" entre a comum 54 e o lendário 55; todo troféu tem receita; preset 50 abre no Forte com
   grupo de 4. — `_check_act4_rewards`, `_check_legendary_accessories`, `_check_start_presets`.
 - **AC4-16 (missões e fim, §5)** Q4-01..Q4-33 e Q4-R01..R03 existem com **esses códigos** (`QuestCodes.CODES`); ≥ 10 não repetíveis
   na faixa; `hx4_mother` + `hx4_epilogue` → S4 e tela "Fim do Ato IV". — `_check_quest_codes`, `_check_act4_quests` + `-- --autostart=<c>

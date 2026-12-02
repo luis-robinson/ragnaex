@@ -77,7 +77,7 @@ func material_for(mname: String, base: Color) -> ShaderMaterial:
 	var sparkle := 0.7
 	var glow := 0.0
 	var alpha := 0.93
-	if key.begins_with("agua_"):                     # mar e poças de maré: cores do Blender
+	if key.begins_with("agua_") and not def.water_tints.has(key):   # mar e poças de maré: cores do Blender (ácido/turva da zona vão no water_tints)
 		shallow = Color(0.45, 0.84, 0.86) if key == "agua_rasa" else base.lerp(Color(0.45, 0.85, 0.88), 0.3).lightened(0.05)
 		deep = Color(0.16, 0.5, 0.66) if key != "agua_rasa" else shallow.darkened(0.12)
 		deep_dist = 7.5 if key != "agua_rasa" else 1.4

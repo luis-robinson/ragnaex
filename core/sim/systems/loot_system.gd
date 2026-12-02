@@ -70,7 +70,7 @@ static func on_monster_killed(sim: WorldSim, mob: SimEntity, killer: SimEntity) 
 				if c == sim.player:
 					Events.post(&"notification", "✦ %d Moeda%s Lendária%s! Troque com a Relicária em Aldara" % [coins, "s" if coins > 1 else "", "s" if coins > 1 else ""])
 					BotChat.party_event(sim, c, "loot_legend")
-				elif c.kind == SimEntity.Kind.BOT and loot_shout_ok(sim, mob.map_id):
+				elif c.kind == SimEntity.Kind.BOT and loot_shout_ok(sim, mob.map_id, c):
 					Events.post(&"chat_message", c.name, "DROPOU MOEDA LENDÁRIA!!!", "global")
 		if mob.monster_def.is_boss and lt:       # coleta ativa de item de chefe: 1 garantido para quem precisa (ascensões do Ato II)
 			for c in sharers:
@@ -124,12 +124,17 @@ static func quest_needs(c: SimEntity, lt: LootTable) -> Array:
 				break
 	return out
 
-## Grito de moeda lendária dos bots: no máximo 1 por mapa a cada Balance.BOT_LOOT_SHOUT_GAP s (vários bots no mesmo abate não enchem o chat).
-static func loot_shout_ok(sim: WorldSim, map_id: String) -> bool:
+## Grito de moeda lendária dos bots: no máximo 1 por mapa a cada Balance.BOT_LOOT_SHOUT_GAP s (vários bots no mesmo abate não enchem o chat)
+## e 1 no mundo a cada BOT_LOOT_SHOUT_GAP_WORLD (canal global com muitos mapas). Bot do grupo do jogador só respeita o do mapa.
+static func loot_shout_ok(sim: WorldSim, map_id: String, bot: SimEntity = null) -> bool:
 	var m: Dictionary = sim.maps[map_id]
 	if sim.time < float(m.get("loot_shout_at", -1e9)) + Balance.BOT_LOOT_SHOUT_GAP:
 		return false
+	var mate := sim.player != null and PartySystem.same_party(sim, bot, sim.player)
+	if not mate and sim.time < sim.loot_shout_world + Balance.BOT_LOOT_SHOUT_GAP_WORLD:
+		return false
 	m["loot_shout_at"] = sim.time
+	sim.loot_shout_world = sim.time
 	return true
 
 ## Muitos abates do mesmo monstro comum num mapa: surge o Rei dele (5x mais forte, lendário garantido).

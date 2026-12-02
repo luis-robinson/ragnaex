@@ -77,6 +77,9 @@ você por 30 s. Mate a **Sinapse** atrás do bando primeiro: sem ela o bando fic
 | Q4-10 A Válvula-Mor | Sargenta Valéria (Posto Avançado) | Câmaras de Digestão (Recife de Quitina, norte da Mata, nível 53): as válvulas abrem 90 s quando o nó do salão morre. Peça + Moedas. |
 | Q4-25 A Patrulha Perdida (Micólogo) | Micólogo | Achar o acampamento da patrulha sumida (sudeste do Posto). Moeda. |
 | Q4-31 A Avó-Casulo | Quadro do Forte | Chefe de campo no Ninho Velho (sul da Mata). Grupo. Peça + Moeda. |
+| Q4-38 Pulo Duplo (Posto Avançado) | Sargenta Valéria | 8 Saltadores na estrada do Posto ao Recife: guarde o dash para o 2º salto. |
+| Q4-39 Casca no Recife (Posto Avançado) | Sargenta Valéria | Depois do Pulo Duplo: 6 Couraças em volta do Recife de Quitina. |
+| Q4-40 Notícia da Cratera (Batedora) | Batedora Neves → Sargenta Valéria | Depois da Nuvem Baixa: levar ao Posto o zumbido de três notas. |
 
 ## Nível 54: o Pilar e o Ninho (S3)
 
@@ -91,7 +94,7 @@ você por 30 s. Mate a **Sinapse** atrás do bando primeiro: sem ela o bando fic
 
 | Quest | Quem dá | O que é |
 |---|---|---|
-| Q4-32 O Zumbido | Brena | Chefe de Mundo: o Coro Faminto na Cratera da Queda (seta laranja quando aparece). 0 XP de missão (a XP é do chefe). |
+| Q4-32 O Zumbido | Brena | Chefe de Mundo: o Coro Faminto na Cratera da Queda (seta laranja quando aparece). XP de missão de chefe de masmorra (desde 2026-12-03), além da XP do chefe. |
 | Q4-33 Mais Forte que a Fome | Brena | Raide de 5 pela Porta do Coração (Ninho): o Coração do Coro. **Título "Mais Forte que a Fome"** + Pétala de Quitina + Moedas. |
 
 ## Repetíveis (quadro do Forte)
@@ -108,3 +111,5 @@ Forte: Quebre os Nós (8, depois da Muralha). Quitina Viva (10, Ferreiro Damião
 - O ferreiro de campo dos Ceifeiros e os NPCs novos dos Refugiados no forte ficaram só no texto (sem NPC novo).
 - O Zumbido e o Coração do Coro são de uma vez só (não repetíveis): o Coro continua dando XP e saque toda vez.
 - Moleiro, Apicultora, Vigia e Batedora (cabanas do WP5) ganharam uma missão cada (Q4-34..37).
+- Nível 53 (2026-12-03, decisão do usuário): +3 missões (Q4-38..40, Posto Avançado e Batedora); O Zumbido e o Coração do Coro
+  passaram a dar XP de missão (peso de chefe de masmorra).

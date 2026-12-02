@@ -136,6 +136,10 @@ static func focus_bonus(m: Dictionary, e: SimEntity, o: SimEntity) -> float:
 		return Balance.BOT_FOCUS_AURA * Balance.BOT_SYNAPSE_WEIGHT
 	return 0.0
 
+## Sinapse do bando (aura `synapse*`): o DPS de longe mira nela primeiro (§7.3).
+static func is_synapse(o: SimEntity) -> bool:
+	return o.monster_def != null and o.monster_def.aura.begins_with("synapse")
+
 ## Nó da colmeia que o chefe pôs na fase (Debulhadora 70%, Rainha 65%, Mãe-Ninho 40%): o mais perto a até BOT_CREEP_NODE_R m
 ## de `e` (null = nenhum). "Na fase certa": o nó só existe vivo como lacaio do chefe naquela fase (§4.1, §7.3).
 static func boss_node(m: Dictionary, e: SimEntity, boss: SimEntity) -> SimEntity:

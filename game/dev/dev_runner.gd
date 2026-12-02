@@ -9,6 +9,27 @@ var main: Node                    # game/main.gd
 
 ## Paradas nas fortalezas: já no mapa girado (zone_lib.FORT_TURN; o desenho original tem a chegada ao sul).
 const TOURS := {
+	# Ato IV (Enxame, 50-55): `poi`/`places`/`boss_hint` dos JSON; masmorras = salões (`street` das roads) e meio dos corredores.
+	# Chefe: parada na borda da arena, não em cima dele. Sólidos (farol, coração, poço) ficam ao lado.
+	"city_semeadura": [["chegada", Vector3(-47.8, 0, -73.6)], ["praca", Vector3(0.0, 0, 6.0)], ["farol", Vector3(8.0, 0, -8.0)], ["celeiro", Vector3(-8.0, 0, -8.0)],
+		["silos", Vector3(3.0, 0, -66.0)], ["moinho", Vector3(56.0, 0, -8.0)], ["refugiados", Vector3(-66.0, 0, -6.0)], ["altar", Vector3(-60.0, 0, 26.0)],
+		["trincheira", Vector3(0.0, 0, 54.0)], ["ninhos_sul", Vector3(18.0, 0, 74.0)], ["portao_leste", Vector3(91.3, 0, 0.0)], ["portao_sul", Vector3(0.0, 0, 94.0)]],
+	"field_living": [["chegada", Vector3(-93.4, 0, 0.0)], ["granja", Vector3(0.0, 0, 4.0)], ["vigia", Vector3(-82.0, 0, 40.0)], ["trigal", Vector3(-45.0, 0, 35.0)],
+		["apiario", Vector3(-47.0, 0, -50.0)], ["celeiro", Vector3(-6.0, 0, -72.0)], ["debulhadora", Vector3(36.0, 0, -36.0)], ["capela", Vector3(80.0, 0, 8.0)],
+		["espantalho", Vector3(68.0, 0, 65.0)], ["posto", Vector3(14.0, 0, 76.0)]],
+	"field_spore": [["chegada", Vector3(0.0, 0, -90.9)], ["posto", Vector3(0.0, 0, 5.0)], ["boca", Vector3(-29.0, 0, -36.0)], ["recife", Vector3(41.9, 0, -68.8)],
+		["micologo", Vector3(-53.0, 0, -18.0)], ["batedor", Vector3(50.0, 0, -30.0)], ["coro", Vector3(62.0, 0, 10.0)], ["bosque", Vector3(-63.0, 0, 16.0)],
+		["pilar", Vector3(-38.0, 0, 66.0)], ["pedra", Vector3(-31.0, 0, 72.0)], ["avo_casulo", Vector3(4.0, 0, 72.0)], ["patrulha", Vector3(66.0, 0, 53.0)]],
+	"hive_core": [["chegada", Vector3(0.0, 0, 96.5)], ["posto", Vector3(0.0, 0, 75.0)], ["galeria", Vector3(0.0, 0, 40.0)], ["lago", Vector3(0.0, 0, 32.0)],
+		["ninhada", Vector3(42.0, 0, 46.0)], ["oeste", Vector3(-64.0, 0, 8.0)], ["porta", Vector3(71.0, 0, -43.0)], ["camara_entrada", Vector3(0.0, 0, -52.0)],
+		["camara", Vector3(0.0, 0, -62.0)], ["coracao", Vector3(0.0, 0, -88.0)]],
+	"dg_brood": [["chegada", Vector3(0.0, 0, 44.0)], ["tunel_entrada", Vector3(2.2, 0, 31.3)], ["tunel", Vector3(0.0, 0, 25.0)], ["corredor_porao", Vector3(17.8, 0, 10.4)],
+		["porao", Vector3(37.5, 0, 7.5)], ["corredor_viveiro", Vector3(-12.5, 0, 1.8)], ["viveiro", Vector3(-32.5, 0, -10.0)], ["corredor_camara", Vector3(-16.2, 0, -34.1)],
+		["camara", Vector3(7.5, 0, -36.0)]],
+	"dg_digest": [["chegada", Vector3(0.0, 0, 44.0)], ["estomago", Vector3(0.0, 0, 25.0)], ["corredor_1", Vector3(-22.3, 0, 22.1)], ["valvula_1", Vector3(-37.5, 0, 10.0)],
+		["corredor_2", Vector3(-30.6, 0, -11.2)], ["valvula_2", Vector3(-35.0, 0, -30.0)], ["corredor_3", Vector3(-12.7, 0, -44.3)], ["cisterna", Vector3(11.2, 0, -34.4)]],
+	"hive_heart": [["chegada", Vector3(0.0, 0, 44.0)], ["limiar", Vector3(0.0, 0, 30.0)], ["corredor", Vector3(-6.6, 0, 4.7)], ["arena_entrada", Vector3(-3.3, 0, -8.0)],
+		["arena_leste", Vector3(12.0, 0, -17.5)], ["arena_oeste", Vector3(-12.0, 0, -17.5)], ["arena_sul", Vector3(0.0, 0, -30.0)], ["coracao", Vector3(0.0, 0, -12.0)]],
 	# Ato III parte 1 (WP5): Lumeria e os dois campos (paradas = `poi` dos JSON; no Bairro, Mercado e Jardim, ao lado do sino/fonte sólidos)
 	"city_lumeria": [["chegada", Vector3(-96.0, 0, 0.0)], ["bairro", Vector3(-70.0, 0, -3.0)], ["praca", Vector3(0.0, 0, 0.0)], ["mercado", Vector3(5.0, 0, -56.0)], ["opera", Vector3(51.0, 0, -4.0)], ["jardim", Vector3(4.0, 0, 54.0)], ["relojoeiro", Vector3(46.61, 0, -48.36)], ["capela", Vector3(-31.84, 0, 43.24)], ["portao_n", Vector3(0.0, 0, -94.0)], ["portao_se", Vector3(72.01, 0, 60.42)]],
 	"field_perfume": [["chegada", Vector3(0.0, 0, 107.7)], ["quinta", Vector3(0.0, 0, 6.5)], ["terracos", Vector3(-76.0, 0, -2.0)], ["lagar", Vector3(10.0, 0, -72.0)], ["marco", Vector3(10.0, 0, -54.0)], ["nevoa", Vector3(-40.0, 0, -57.0)], ["santuario", Vector3(82.0, 0, -16.0)], ["fugidos", Vector3(-45.0, 0, 75.0)], ["tanoeiro", Vector3(22.0, 0, 66.0)], ["destiladora", Vector3(79.0, 0, -45.0)]],
@@ -254,7 +275,11 @@ func before_start(returning: bool) -> String:
 
 ## Modo de revisão que tira foto/filme (o boneco tem de estar lá quando a foto sai): `*shot*`, `*film*`, `--tour`...
 static func _review_shots() -> bool:
-	for a in DevArgs.all():
+	return review_shots_in(DevArgs.all())
+
+## Pura: os argumentos pedem foto/filme/tour (revisão que não pode ter caixa no meio da tela).
+static func review_shots_in(args: PackedStringArray) -> bool:
+	for a in args:
 		for k in ["shot", "film", "tour", "showcase", "playtest", "sheet"]:
 			if a.begins_with("--") and a.split("=")[0].contains(k):
 				return true
