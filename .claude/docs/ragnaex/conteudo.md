@@ -152,6 +152,8 @@
   contrária (`glow_*` verde/ciano de prop de aviso vira quente, ex. `SHARD_GLOW`). Golpe físico de monstro = tema `blood`, não `physical`.
   Dano de zona avisada no chão (assinatura/perigo de chefe) NÃO é esquivado pela AGI (decisão 2026-11-13): passa por `BossSignatures._hit` →
   `_deal_damage(..., dodgeable=false)`; só sair da zona salva. Mecânica nova de chão de chefe usa o mesmo caminho (check em `_check_boss_sig_rules`).
+  Aviso de golpe no chão vivo (Pulso do Coração, Maré Viva): com o plano da biomassa na tela são as VEIAS que acendem na cor de dano (shader
+  `creep_ground`, `CreepView.update_warn`; ver `zonas.md` "Aviso do chão vivo nas veias"), nunca o chão inteiro; os quadrados de `BossSigView._creep_warn` são a reserva.
   Ato IV (WP8, `docs/DESIGN.md` "Ato IV — chefes do Enxame", check `_check_act4_bosses`): fase com `ward_of` (prefixo dos lacaios que seguram o
   escudo), `ward_each` (escudo × vivos) e `drop` (skill que sai); `boss_summon`/`summon` com `own`; efeitos `lay_eggs` (ovos com tempo),
   `lobe_channel` (canal R-C nos lacaios), `tide_half` (meia arena de biomassa); barrage `creep_targets`/`creep_all` + `drag`; marca `need`/`fail_summon`;

@@ -22,6 +22,13 @@ const OCHRE := Color(0.6, 0.5, 0.28)       # âmbar fosco e escuro das veias (pu
 const OLIVE_PULL := 0.6
 const VEIN_PULL := 0.4
 const DASH_COLD := Color(0.72, 0.86, 1.0)  # tracejado do alto contraste (frio = "cuidado com o chão", não golpe)
+## Aviso de golpe do chão vivo (GDD §4.3: as VEIAS acendem na cor de dano, não o chão inteiro): até WARN_MAX golpes
+## pendentes (`creep_all` do Pulso do Coração, `half` + `on_creep` da Maré Viva) vão ao shader como uniforms
+## (`warn_zone` = cx, cz, raio (0 = sem limite), metade 0 todo/1 N/2 S/3 E/4 W; `warn_t` = carga 0..1). Sem nó, sem textura.
+const WARN_MAX := 4
+const HALF_CODE := {"N": 1, "S": 2, "E": 3, "W": 4}
+## Rollover do TIME dos shaders (rendering/limits/time/time_rollover_secs, padrão 3600): beat() segue o mesmo relógio.
+const TIME_ROLLOVER_S := 3600.0
 
 var map_id := ""
 var cells := 0                             # w × h
@@ -38,6 +45,46 @@ var _prev := PackedByteArray()
 var _next := PackedByteArray()                # grade nova (reusada; só vira _now se mudou)
 var _grass: ShaderMaterial = null
 var _dash := -1
+var warn_count := 0                         # golpes avisados no shader agora (testes/medida)
+var warn_zones := PackedVector4Array()      # reusados: WARN_MAX entradas, só a contagem muda
+var warn_ts := PackedFloat32Array()
+var _warn_sent := 0                         # contagem que o shader tem (0 e 0 = nada a escrever)
+
+## Mapa com plano de biomassa na tela (BossSigView: com ele o aviso do chão vivo é das veias; sem ele, os quadrados).
+static var shown_map := ""
+
+## Batida das veias no ponto `p` (0..1), a mesma conta do shader (fase anda pelo mundo): o Nó da Colmeia pulsa com o chão.
+static func beat(p: Vector3, t: float = -1.0) -> float:
+	if t < 0.0:
+		t = fmod(Time.get_ticks_msec() * 0.001, TIME_ROLLOVER_S)
+	var b := 0.5 + 0.5 * sin(t * TAU / PULSE_PERIOD_S - (p.x * 0.045 + p.z * 0.03))
+	return b * b
+
+## Golpes de chão vivo pendentes em `hazards` -> `zones`/`ts` (já com WARN_MAX entradas); devolve quantos. Puro (testes).
+static func warn_zones_of(hazards: Array, now: float, zones: PackedVector4Array, ts: PackedFloat32Array) -> int:
+	var n := 0
+	for h in hazards:
+		if n >= WARN_MAX:
+			break
+		if h.get("landed", false):
+			continue
+		var shape := str(h.get("shape", ""))
+		var half := 0
+		if shape == "half":
+			if not h.get("on_creep", false):
+				continue
+			half = int(HALF_CODE.get(str(h.get("half", "")), 0))
+		elif shape != "creep_all":
+			continue
+		var at := float(h["at"])
+		var total := maxf(0.2, at - float(h.get("t0", at - 1.5)))
+		var p: Vector3 = h["pos"]
+		zones[n] = Vector4(p.x, p.z, float(h.get("radius", 0.0)), float(half))
+		ts[n] = clampf(1.0 - (at - now) / total, 0.01, 1.0)
+		n += 1
+	for i in range(n, WARN_MAX):
+		ts[i] = 0.0
+	return n
 
 ## Plano da biomassa do mapa `id` (grade = Sim.creep_grid(id); {} = mapa sem biomassa, devolve null). `map_root` = nó do
 ## MapBuilder (acha a grama para murchar). Tudo montado aqui, fora da árvore: os testes inspecionam sem tela.
@@ -110,6 +157,11 @@ func _build(grid: Dictionary, def: MapDef) -> void:
 	material.set_shader_parameter("color_bone", cols[2])
 	material.set_shader_parameter("color_vein", cols[3])
 	material.set_shader_parameter("pulse_period", PULSE_PERIOD_S)
+	warn_zones.resize(WARN_MAX)
+	warn_ts.resize(WARN_MAX)
+	material.set_shader_parameter("warn_n", 0)
+	material.set_shader_parameter("warn_zone", warn_zones)
+	material.set_shader_parameter("warn_t", warn_ts)
 	mesh_instance = MeshInstance3D.new()
 	mesh_instance.name = "CreepPlane"
 	var pm := PlaneMesh.new()
@@ -146,7 +198,12 @@ func _ready() -> void:
 	Events.creep_changed.connect(_on_creep_changed)
 	_apply_dash()
 
+func _enter_tree() -> void:
+	shown_map = map_id
+
 func _exit_tree() -> void:
+	if shown_map == map_id:
+		shown_map = ""
 	if _grass != null:
 		_grass.set_shader_parameter("creep_on", 0.0)
 
@@ -197,9 +254,25 @@ func _process(delta: float) -> void:
 		_apply_dash()
 	if blend < 1.0:
 		_set_blend(minf(1.0, blend + delta / BLEND_S))
+	var m: Dictionary = Sim.maps.get(map_id, {})
+	update_warn(m.get("hazards", []) if not m.is_empty() else [], Sim.time)
+
+## Relê os golpes de chão vivo pendentes e escreve no shader (nada escrito com 0 antes e 0 agora).
+func update_warn(hazards: Array, now: float) -> void:
+	warn_count = warn_zones_of(hazards, now, warn_zones, warn_ts) if not hazards.is_empty() else 0
+	if warn_count == 0 and _warn_sent == 0:
+		return
+	_warn_sent = warn_count
+	material.set_shader_parameter("warn_n", warn_count)
+	if warn_count > 0:
+		material.set_shader_parameter("warn_zone", warn_zones)
+		material.set_shader_parameter("warn_t", warn_ts)
 
 ## Alto contraste / daltônico: tracejado frio na beira (padrão, não só cor).
 func _apply_dash() -> void:
 	_dash = AccessSettings.contrast
 	material.set_shader_parameter("dash_on", 1.0 if _dash >= AccessSettings.Contrast.HIGH else 0.0)
 	material.set_shader_parameter("dash_color", AccessSettings.tele_color(AccessSettings.Mech.SAFE, DASH_COLD))
+	var dc := AccessSettings.tele_color(AccessSettings.Mech.DAMAGE, FxManager.DANGER)
+	material.set_shader_parameter("warn_color", Color(dc.r, dc.g, dc.b, 1.0))
+	material.set_shader_parameter("warn_hatch", 1.0 if AccessSettings.patterns_on() else 0.0)

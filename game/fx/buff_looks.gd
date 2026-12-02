@@ -46,7 +46,7 @@ const LOOKS := {
 	"pack": ["power", "nature"], "overload": ["power", "lightning"], "blood_instinct": ["power", "blood"], "black_flag": ["power", "fire"], "fist_fury": ["power", "blood"],
 	"horde_fury": ["power", "blood"], "war_cry": ["power", "blood"], "clan_wolf": ["speed", "blood"],
 	# Ato IV (WP12): biomassa/elo/ferino nos monstros, devorar e Fumo de Fungo no jogador; partículas e cor em SWARM
-	"elo": ["power", "nature"], "ferino": ["dark", "shadow"], "biomassa": ["armor", "nature"], "devorar": ["dark", "poison"], "fumo_de_fungo": ["smoke", "shadow"],
+	"elo": ["power", "nature"], "ferino": ["smoke", "earth"], "biomassa": ["armor", "nature"], "devorar": ["dark", "poison"], "fumo_de_fungo": ["smoke", "shadow"],
 	"mob_frenzy": ["power", "blood"], "boss_channel": ["power", "blood"], "boss_temper": ["power", "fire"],     # assinaturas de chefe
 	"ghar_wall": ["armor", "earth"],
 	"troll_regen": ["holy", "nature"],
@@ -104,6 +104,8 @@ const LUMERIA := {
 	"banquet_vuln": ["shards", Color(0.96, 0.92, 0.86), Color(0.95, 0.8, 0.45)],     # Banquete quebrado: a porcelana racha e cai
 	"sweet_smoke": ["rose_mist", Color(0.86, 0.66, 0.92), Color(1.0, 0.84, 0.92)],   # Fumo Doce: névoa lilás-rosa nos pés
 }
+## Entrada sem o estouro do tema: só um anel na cor própria (SWARM). Ferino = cinza de cinzas; roxo é só do controle (decisão 2026-12-02).
+const QUIET_ENTRY := {"ferino": true}
 ## Ato IV (O Enxame Vivo, GDD ato4 §7.4/§10.5): id -> [partículas (BuffAura.PRESETS com cor própria), cor da borda, destaque].
 ## Paleta "quitina e âmbar": musgo úmido, oliva, âmbar fosco, cinza de cinza; nada de vermelho/roxo (são da gramática de perigo).
 ## Sem casca de chama: o enxame não pega fogo.

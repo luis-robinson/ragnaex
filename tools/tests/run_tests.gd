@@ -5745,6 +5745,8 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_creep_view(gd, sim)
 	_reseed(sim, "_check_synapse")
 	_check_synapse(gd, sim)
+	_reseed(sim, "_check_act4_polish")
+	_check_act4_polish(gd, sim)
 	_reseed(sim, "_check_act4_mobs")
 	_check_act4_mobs(gd, sim)
 	_reseed(sim, "_check_act4_maps")
@@ -39755,6 +39757,150 @@ func _check_creep_hazards(gd, sim) -> void:
 	check((m["hazards"] as Array).any(func(h): return h.get("on_creep", false) and h["skill"] == "test_on_creep_barrage"), "on_creep: chave da barrage chega ao hazard")
 	Events.damage_dealt.disconnect(on_dmg)
 	_creep_end(gd, sim)
+
+## Acabamento do Ato IV (GDD ato4-enxame §7.4/§4.3): fio do elo (1 malha, um fio por monstro ligado, teto e distância),
+## ferino (brilho apagado + tremida; volta ao normal), Nó da Colmeia pulsando no relógio das veias e o aviso do chão vivo
+## no shader da biomassa (uniforms) com os quadrados do BossSigView como reserva sem CreepView.
+func _check_act4_polish(gd, sim) -> void:
+	# --- fio do elo ---
+	check(EloThreads.has_links(gd.maps.get("field_living")) and not EloThreads.has_links(gd.maps.get("city_aldara")),
+		"elo: fio só em mapa com monstro de aura de elo (field_living sim, Aldara não)")
+	var L := CreepFixtures.lab("polish_lab", [])
+	_creep_begin(gd, sim, [L])
+	var m: Dictionary = sim.maps["polish_lab"]
+	var S: SimEntity = sim.spawn_monster(gd.monsters["test_synapse"], "polish_lab", Vector3(0, 0, 0))
+	S.brain = null
+	var near: Array = []
+	for i in 5:
+		var e: SimEntity = sim.spawn_monster(gd.monsters["test_swarm_mob"], "polish_lab", Vector3(3 + i, 0, 2))
+		e.brain = null
+		near.append(e)
+	var far: SimEntity = sim.spawn_monster(gd.monsters["test_swarm_mob"], "polish_lab", Vector3(60, 0, 0))
+	far.brain = null
+	_creep_run(sim, Balance.AURA_TICK * 2.0 + 0.1)
+	var linked := 0
+	for e: SimEntity in m["entities"]:
+		if e.buffs.any(func(b): return b.get("id") == "elo" and int(b.get("aura_from", -1)) == S.id):
+			linked += 1
+	var ends := PackedVector3Array()
+	var n := EloThreads.collect(m, sim.entities, Vector3.INF, ends, {})
+	check(linked == 5 and n == linked and ends.size() == n * 2 and Vector2(ends[1].x - S.position.x, ends[1].z - S.position.z).length() < 0.01,
+		"elo: um fio por monstro ligado, do monstro até a sinapse (%d ligados, %d fios)" % [linked, n])
+	check(EloThreads.collect(m, sim.entities, Vector3(200, 0, 200), ends, {}) == 0
+		and EloThreads.collect(m, sim.entities, Vector3(EloThreads.RANGE_M - 1.0, 0, 0), ends, {}) == n,
+		"elo: só fios a até %.0f m da câmera" % EloThreads.RANGE_M)
+	var th := EloThreads.new()
+	th.map_id = "polish_lab"
+	EloThreads.collect(m, sim.entities, Vector3.INF, th._ends, {})
+	th.draw(Vector3(0, 20, 15))
+	check(th.threads == 5 and th.get_child_count() == 0 and th._im.get_surface_count() == 1
+		and (th._im.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() == 5 * EloThreads.SEGS * 6,
+		"elo: todos os fios numa malha só, sem nó por fio (%d fios, %d superfícies)" % [th.threads, th._im.get_surface_count()])
+	for i in 30:
+		var e2: SimEntity = sim.spawn_monster(gd.monsters["test_swarm_mob"], "polish_lab", Vector3(-4 - (i % 6), 0, -3 - int(i / 6.0)))
+		e2.brain = null
+	_creep_run(sim, Balance.AURA_TICK + 0.1)
+	check(EloThreads.collect(m, sim.entities, Vector3.INF, th._ends, {}) == EloThreads.MAX_THREADS, "elo: teto de %d fios por quadro" % EloThreads.MAX_THREADS)
+	th.free()
+	sim._kill(S, null)
+	check(EloThreads.collect(m, sim.entities, Vector3.INF, ends, {}) == 0, "elo: sinapse morta = nenhum fio")
+	# --- ferino e nó (EntityView, modelo de verdade) ---
+	var feral_n := 0
+	for e: SimEntity in near:
+		feral_n += 1 if AuraSystem.is_feral(e) else 0
+	check(feral_n == 5 and BuffLooks.LOOKS.has("ferino") and BuffLooks.LOOKS.has("elo"), "ferino: sinapse morta deixa o bando ferino (%d) e há visual no corpo" % feral_n)
+	_creep_end(gd, sim)
+	var nd: SimEntity = sim.spawn_monster(gd.monsters["hive_node"], "city_aldara", Vector3(0, 0, 30))
+	nd.brain = null
+	var v := EntityView.new()
+	add_child(v)
+	v.setup(nd, false)
+	v._swarm_look()
+	var glow0: Array = []
+	for mt in v._mats:
+		var e0 = (mt as ShaderMaterial).get_shader_parameter("emission_amount") if mt is ShaderMaterial else null
+		if e0 != null and float(e0) > 0.0:
+			glow0.append(mt)
+	var want_k := lerpf(EntityView.NODE_PULSE.x, EntityView.NODE_PULSE.y, CreepView.beat(nd.position))
+	check(not glow0.is_empty() and absf(v.glow_k - want_k) < 0.05,
+		"nó da colmeia: brilho na batida das veias (CreepView.beat, k=%.2f quer %.2f, %d peças acesas)" % [v.glow_k, want_k, glow0.size()])
+	check(is_equal_approx(CreepView.beat(Vector3.ZERO, 0.0), 0.25) and is_equal_approx(CreepView.beat(Vector3.ZERO, CreepView.PULSE_PERIOD_S * 0.25), 1.0),
+		"nó da colmeia: batida = a conta do shader (período %.1f s)" % CreepView.PULSE_PERIOD_S)
+	nd.put_buff({"id": "ferino", "remaining": 4.0, "duration": 4.0, "feral": true, "mob_stat": true})
+	var p0 := v.position
+	v._swarm_look()
+	var dim := not glow0.is_empty()
+	for mt in glow0:
+		var gb: Array = v._glow_base[mt]
+		var al: Color = (mt as ShaderMaterial).get_shader_parameter("albedo")
+		dim = dim and float((mt as ShaderMaterial).get_shader_parameter("emission_amount")) <= float(gb[0]) * EntityView.FERAL_GLOW + 0.001 and al.v < (gb[1] as Color).v - 0.05
+	check(v.feral_shown and is_equal_approx(v.glow_k, EntityView.FERAL_GLOW) and dim, "ferino: brilho apagado (x %.2f)" % EntityView.FERAL_GLOW)
+	var moved := false
+	for k in 90:                      # a tremida vem em rajadas (FERAL_TWITCH_EVERY); mexe no desenho, não na sim
+		v.position = p0
+		v._swarm_look()
+		moved = moved or v.position.distance_to(p0) > 0.001
+		OS.delay_msec(15)
+	check(moved and nd.position.distance_to(Vector3(0, 0, 30)) < 0.001, "ferino: tremida curta no desenho (a sim não se mexe)")
+	nd.drop_buff("ferino")
+	v._swarm_look()
+	var back := true
+	for mt in glow0:
+		back = back and ((mt as ShaderMaterial).get_shader_parameter("albedo") as Color).is_equal_approx(v._glow_base[mt][1])
+	check(not v.feral_shown and v.glow_k > EntityView.FERAL_GLOW + 0.2 and back, "ferino: fim do debuff devolve o brilho e a cor")
+	remove_child(v)
+	v.free()
+	sim.despawn(nd)
+	# --- aviso do chão vivo no shader ---
+	var zones := PackedVector4Array()
+	zones.resize(CreepView.WARN_MAX)
+	var ts := PackedFloat32Array()
+	ts.resize(CreepView.WARN_MAX)
+	var hz := [
+		{"shape": "creep_all", "pos": Vector3(4, 0, -2), "radius": 20.0, "at": 12.0, "t0": 10.0},
+		{"shape": "half", "on_creep": true, "half": "E", "pos": Vector3(0, 0, 0), "radius": 20.0, "at": 13.0, "t0": 10.0},
+		{"shape": "half", "half": "W", "pos": Vector3(0, 0, 0), "radius": 20.0, "at": 13.0, "t0": 10.0},
+		{"shape": "circle", "pos": Vector3(0, 0, 0), "radius": 3.0, "at": 11.0, "t0": 10.0},
+		{"shape": "creep_all", "pos": Vector3(0, 0, 0), "radius": 0.0, "at": 11.0, "t0": 10.0, "landed": true}]
+	var wn := CreepView.warn_zones_of(hz, 11.0, zones, ts)
+	check(wn == 2 and zones[0] == Vector4(4, -2, 20, 0) and zones[1] == Vector4(0, 0, 20, 3) and is_equal_approx(ts[0], 0.5)
+		and is_equal_approx(ts[1], 1.0 / 3.0) and ts[2] == 0.0,
+		"aviso do chão vivo: Pulso e Maré Viva (on_creep) viram zonas do shader com a carga; círculo comum e caído ficam fora (%d)" % wn)
+	var cg: Dictionary = sim.creep_grid("field_living")
+	check(not cg.is_empty(), "aviso do chão vivo: field_living tem biomassa para o teste")
+	if not cg.is_empty():
+		var cv := CreepView.create("field_living", cg)
+		cv.update_warn(hz, 11.0)
+		var su = cv.material.get_shader_parameter("warn_zone")
+		check(cv.warn_count == 2 and int(cv.material.get_shader_parameter("warn_n")) == 2 and su is PackedVector4Array and (su as PackedVector4Array)[0] == Vector4(4, -2, 20, 0),
+			"aviso do chão vivo: as zonas chegam ao shader da biomassa (warn_n=%s)" % str(cv.material.get_shader_parameter("warn_n")))
+		cv.update_warn([], 12.5)
+		check(int(cv.material.get_shader_parameter("warn_n")) == 0, "aviso do chão vivo: some do shader quando cai")
+		var old := AccessSettings.contrast
+		AccessSettings.contrast = AccessSettings.Contrast.OFF
+		cv._apply_dash()
+		var wc: Color = cv.material.get_shader_parameter("warn_color")
+		check(Vector3(wc.r - FxManager.DANGER.r, wc.g - FxManager.DANGER.g, wc.b - FxManager.DANGER.b).length() < 0.01 and float(cv.material.get_shader_parameter("warn_hatch")) == 0.0,
+			"aviso do chão vivo: cor de dano da gramática (FxManager.DANGER), sem listras fora do contraste")
+		AccessSettings.contrast = AccessSettings.Contrast.COLORBLIND
+		cv._apply_dash()
+		var cb: Color = cv.material.get_shader_parameter("warn_color")
+		check(float(cv.material.get_shader_parameter("warn_hatch")) == 1.0 and cb.g > 0.3, "aviso do chão vivo: daltônico = laranja da paleta segura + listras (TelePattern)")
+		AccessSettings.contrast = old
+		cv._apply_dash()
+		add_child(cv)
+		check(BossSigView.creep_in_shader("field_living") and not BossSigView.creep_in_shader("city_aldara"), "aviso do chão vivo: com o CreepView na tela o BossSigView não desenha os quadrados")
+		remove_child(cv)
+		check(not BossSigView.creep_in_shader("field_living"), "aviso do chão vivo: sem CreepView volta aos quadrados (reserva)")
+		cv.free()
+	check(float(BossSigView.TIDE_FILL_VEINS[0]) < float(BossSigView.TIDE_FILL[0]) * 0.5 and float(BossSigView.TIDE_FILL_VEINS[1]) < float(BossSigView.TIDE_FILL[1]) * 0.5,
+		"Maré Viva: com as veias no shader o miolo da meia-lua fica fraco (as veias levam a leitura)")
+	var fl := BuffLooks.look("ferino")
+	var fc: Color = fl["color"]
+	check(BuffLooks.QUIET_ENTRY.has("ferino") and str(fl["theme"]) != "shadow" and str(fl["family"]) != "dark" and fc.s < 0.15,
+		"ferino: cinza de cinzas, sem roxo (tema %s, família %s; roxo é do controle)" % [fl["theme"], fl["family"]])
+	var sh := FileAccess.get_file_as_string("res://shaders/creep_ground.gdshader")
+	check(sh.contains("uniform vec4 warn_zone[4]") and sh.contains("warn_hatch") and CreepView.WARN_MAX == 4, "aviso do chão vivo: o shader lê as zonas (WARN_MAX = tamanho do array)")
 
 func _check_synapse(gd, sim) -> void:
 	for k in ["synapse", "synapse_link", "synapse_great", "choir"]:

@@ -1420,6 +1420,8 @@ func _process_view(delta: float) -> void:
 	elif mat:
 		mat.set_shader_parameter("flash", flash)
 	_update_status()
+	if entity.kind == SimEntity.Kind.MONSTER:
+		_swarm_look()
 	var look_debuff := _has_look_debuff()
 	if buff_aura == null and BuffAura.enabled and (not entity.buffs.is_empty() or entity.shield_hp > 0.0 or look_debuff):
 		buff_aura = BuffAura.new()
@@ -1437,6 +1439,65 @@ func _process_view(delta: float) -> void:
 		_np_lv = entity.level
 		_np_ally = ally
 		_refresh_nameplate()
+
+# --- Ato IV (GDD ato4-enxame §7.4): Nó da Colmeia pulsa com as veias do chão; ferino = brilho apagado + tremida curta ---
+const FERAL_GLOW := 0.2              # × emission_amount das peças acesas (olhos/bolsas) no ferino: "o brilho apaga"
+const FERAL_TWITCH_EVERY := 1.1      # s entre tremidas (fase por id: o bando não treme junto)
+const FERAL_TWITCH_S := 0.22         # s de cada tremida
+const FERAL_TWITCH_M := 0.06         # m de tremida (× escala do modelo), cai até 0 no fim
+const FERAL_TWITCH_YAW := 0.14       # rad de tranco da cabeça/corpo no começo da tremida
+const FERAL_DARKEN := 0.55           # quanto a cor das peças acesas escurece no ferino (a emissão sozinha deixa o âmbar claro)
+const FERAL_DIM_AT := 0.6            # k abaixo disto já escurece a cor (a batida do nó nunca chega: começa em 0,6)
+const NODE_PULSE := Vector2(0.6, 1.4)     # × brilho do nó: vazio/cheio da batida (CreepView.beat, o relógio das veias)
+var _glow_base: Dictionary = {}      # material toon aceso -> emission_amount original
+var _glow_from: Array = []           # _mats de onde _glow_base saiu (troca de modelo = refaz)
+var glow_k := 1.0                    # multiplicador de brilho de agora (testes)
+var feral_shown := false             # ferino desenhado (testes)
+
+## Monstro: brilho do nó na batida das veias e o ferino (só desenho; lê o buff `ferino` da sim).
+func _swarm_look() -> void:
+	var md := entity.monster_def
+	if md == null:
+		return
+	var alive := entity.is_alive()
+	var node := alive and not md.creep_node.is_empty()
+	var feral := alive and not entity.buffs.is_empty() and AuraSystem.is_feral(entity)
+	if not node and not feral and not feral_shown and glow_k == 1.0:
+		return
+	feral_shown = feral
+	var k := 1.0
+	if feral:
+		k = FERAL_GLOW
+	elif node:
+		k = lerpf(NODE_PULSE.x, NODE_PULSE.y, CreepView.beat(entity.position))
+	if not is_equal_approx(k, glow_k) or (k != 1.0 and not is_same(_glow_from, _mats)):     # troca de modelo: refaz
+		set_glow_k(k)
+	if feral:
+		var t := fmod(Time.get_ticks_msec() * 0.001 + float(entity.id) * 0.37, FERAL_TWITCH_EVERY)
+		if t < FERAL_TWITCH_S:
+			var f := 1.0 - t / FERAL_TWITCH_S
+			var amp := FERAL_TWITCH_M * _base_scale * f
+			position += Vector3(sin(t * 97.0) * amp, 0.0, cos(t * 83.0) * amp)
+			model_root.rotation.y += sin(t * 61.0) * FERAL_TWITCH_YAW * f
+
+## Multiplica o brilho das peças acesas do modelo (emission_amount > 0) por `k` (1 = como saiu do GLB).
+func set_glow_k(k: float) -> void:
+	if not is_same(_glow_from, _mats):
+		_glow_from = _mats
+		_glow_base.clear()
+		for m in _mats:
+			if m is ShaderMaterial:
+				var e = (m as ShaderMaterial).get_shader_parameter("emission_amount")
+				var al = (m as ShaderMaterial).get_shader_parameter("albedo")
+				if e != null and float(e) > 0.0 and al is Color:
+					_glow_base[m] = [float(e), al]
+	glow_k = k
+	var dark := clampf(k / FERAL_DIM_AT, 0.0, 1.0)      # abaixo do vazio da batida a cor também apaga (o âmbar vira casca baça)
+	for m in _glow_base:
+		var base: Array = _glow_base[m]
+		var al: Color = base[1]
+		(m as ShaderMaterial).set_shader_parameter("emission_amount", float(base[0]) * k)
+		(m as ShaderMaterial).set_shader_parameter("albedo", Color(al, al.a).darkened((1.0 - dark) * FERAL_DARKEN))
 
 ## Estados que o jogador precisa ler de longe: atordoado (estrelas), queimando (brasas + laranja), retardado/preso (anel de gelo + azul).
 func _update_status() -> void:

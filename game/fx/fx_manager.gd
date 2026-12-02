@@ -986,6 +986,9 @@ func _on_buff(entity_id: int, buff_id: String, duration: float) -> void:
 		return
 	# estouro curto na entrada; o que fica enquanto dura é da BuffAura (no próprio boneco)
 	var sc := e.scale
+	if BuffLooks.QUIET_ENTRY.has(buff_id):          # ferino: anel cinza, sem estouro de tema (nada de roxo)
+		_ring(e.position, 0.9 * sc, lk.get("color", Color(0.6, 0.6, 0.56)), 0.4, false, false)
+		return
 	SkillFx.burst(self, e.position + Vector3(0, 0.9 * sc, 0), th, 18, Vector3.UP, 0.3 * sc, sc)
 	_ring(e.position, 0.9 * sc, SkillFx.col(th, 0), 0.4, false, false)
 

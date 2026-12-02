@@ -540,6 +540,9 @@ func _show_map(map_id: String) -> void:
 		var creep := CreepView.create(map_id, Sim.creep_grid(map_id), map_node)
 		if creep:
 			map_node.add_child(creep)
+	var elo := EloThreads.create(map_id, self) if not DevArgs.has("--no_elo_threads") else null     # fio do elo, 1 malha; null sem sinapse; --no_elo_threads = A/B
+	if elo:
+		map_node.add_child(elo)
 	for e in Sim.map_entities(map_id):                   # o jogador na hora; o resto pela fila, os de perto já neste quadro
 		if e == Sim.player:
 			_create_view(e)

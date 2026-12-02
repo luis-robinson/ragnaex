@@ -389,6 +389,9 @@ func after_start() -> void:
 	if DevArgs.flag("--creep_shot"):    # --creep_shot=<pasta> [--creep_map=<id>,...]: biomassa do Ato IV (cheia, contraste, recuando, limpa, crescendo)
 		_smoke_test = false
 		Callable(preload("res://game/dev/creep_shot.gd"), "run").call_deferred(self, main, DevArgs.value("--creep_shot"))
+	if DevArgs.flag("--polish_shot"):   # --polish_shot=<pasta> [--polish_map=<id>]: fio do elo, ferino e aviso do chão vivo nas veias (Ato IV)
+		_smoke_test = false
+		Callable(preload("res://game/dev/polish_shot.gd"), "run").call_deferred(self, main, DevArgs.value("--polish_shot"))
 	if DevArgs.flag("--dash_shot"):     # --dash_shot=<pasta> [--dash_talent=<id>]: gomos do dash nos pés + vaga Shift (DashGauge)
 		_smoke_test = false
 		Callable(preload("res://game/dev/dash_shot.gd"), "run").call_deferred(self, main, DevArgs.value("--dash_shot"))

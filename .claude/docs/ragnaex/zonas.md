@@ -65,13 +65,28 @@ Referência: `C:\Users\luisf\Desktop\projects\erenpg` (`blender/scripts/build_va
   > 0 = biomassa efetiva; sem arena forçada é o `cover` cru, cópia nativa; o shader interpola o "> 0" à mão): `creep_prev` (o que se via) e `creep_now`, com `blend` 0 -> 1 em `CreepView.BLEND_S` (cada ponto troca num instante
   próprio pelo ruído: a frente cresce/recua viva). Sobe a textura só no `Events.creep_changed` do mapa e só se algum byte mudou. Borda torcida por ruído,
   membrana em células com dobras, veias ocre-oliva foscas (alfa <= 0,6) com pulso lento só de valor, crosta clara de osso na beira; cores de
-  `CreepView.look_colors(ground_color)` (chão puxado para oliva escuro; nunca vermelho/laranja/dourado/roxo saturado: o aviso do Pulso/Maré é do
-  `BossSigView._creep_warn`). Alto contraste: tracejado frio na beira. A grama do mapa murcha em cima (`grass.gdshader`, `creep_on`). Altura do plano:
+  `CreepView.look_colors(ground_color)` (chão puxado para oliva escuro; nunca vermelho/laranja/dourado/roxo saturado fora do aviso). Alto contraste: tracejado frio na beira. A grama do mapa murcha em cima (`grass.gdshader`, `creep_on`). Altura do plano:
   `max(MapsCatalog.creep_plane_y, CreepView.OVER_ROAD_Y)` = 15,5 mm nos campos (acima da estrada 12 e dos largos 14 mm: o enxame come a estrada),
   26,6 mm nas masmorras; a faixa 15-16 mm fica livre nos mapas com biomassa. Check `_check_creep_view` (`--only=creep_view`). Fotos:
   `-- --autostart=<c> --creep_shot=<pasta> [--creep_map=field_living,hive_core,dg_brood] [--creep_at=x,z] [--creep_dist=24] [--creep_speed=8]`
   (`<mapa>_a_spread/_b_contrast/_c_receding/_d_receded/_e_regrow.png`: mata os nós a 45 m e acelera o tempo pelo `DevRunner.set_time_scale`).
   Custo: bancada `-- --bench=living` (cena extra, fora das 5 da spec) contra `--no_creep_view` (sem o plano nem a grama ligada); ~+1 ms de GPU a 1080p.
+  **Aviso do chão vivo nas veias** (2026-12-02, GDD §4.3): golpe pendente `creep_all` (Pulso do Coração) ou `half` + `on_creep` (Maré Viva) do mapa vai ao shader
+  como uniforms (`CreepView.update_warn` a cada quadro, `warn_zones_of` puro; até `CreepView.WARN_MAX` = 4 golpes: `warn_zone` cx, cz, raio (0 = sem limite),
+  metade 1 N/2 S/3 E/4 W; `warn_t` = carga): só as VEIAS da biomassa acendem em `FxManager.DANGER` (área fraca desde o começo + miolo que cresce do centro,
+  batida que acelera até o golpe, borda creme no raio), a membrana não. Contraste (`AccessSettings`): cor por `tele_color(DAMAGE)` e listras diagonais do
+  `TelePattern` (`warn_hatch`). Com o `CreepView` na tela (`CreepView.shown_map`, `BossSigView.creep_in_shader`) o `BossSigView` não desenha os quadrados
+  de `_creep_warn`; sem ele (mapa sem plano, `--no_creep_view`) os quadrados voltam. A meia-lua/costura da Maré Viva continua do `BossSigView` (a metade que
+  liga inclui chão ainda limpo), com o miolo fraco quando as veias acendem (`BossSigView.TIDE_FILL_VEINS`; sem o plano, `TIDE_FILL`). Batida: `CreepView.beat(p)` = a conta do shader (mesmo relógio, rollover 3600 s); o Nó da Colmeia pulsa o brilho nela
+  (`EntityView._swarm_look`, `NODE_PULSE` 0,6-1,4 × `emission_amount`).
+- **Fio do elo e ferino** (Ato IV, 2026-12-02, GDD §7.4; só visual): `EloThreads` (game/fx/elo_threads.gd, criado no `main._show_map` só em mapa com
+  monstro de aura de elo, `has_links`) = UMA `ImmediateMesh` refeita por quadro com um fio âmbar fosco e pendurado de cada monstro com o buff `elo` até a
+  sinapse (`aura_from`), conta clara correndo na batida; só fios a até `RANGE_M` (30 m) do alvo da câmera, teto `MAX_THREADS` (24), nó da colmeia fora
+  (recebe o elo pela facção, mas não caça); `--no_elo_threads` = A/B. Ferino (buff `feral` da sinapse morta): `EntityView._swarm_look` apaga as peças acesas
+  (`FERAL_GLOW` × emissão + cor escurecida `FERAL_DARKEN`) e dá tremidas curtas no desenho (`FERAL_TWITCH_*`); volta no fim do debuff. Corpo do ferino em cinza de cinzas
+  (`BuffLooks` `["smoke", "earth"]` + `QUIET_ENTRY`: entrada só com anel cinza, sem estouro de tema; roxo é só do controle). Check
+  `_check_act4_polish` (`--only=act4_polish`). Fotos: `-- --autostart=<c> --preset=50 --polish_shot=<pasta> [--polish_map=<id>]` (`a_elo`, `b_feral[_close]`,
+  `c_pulse_early/late/contrast/colorblind`, `d_tide`, `e_fallback`; no estágio sem sinapse põe uma no maior bando, só dev).
 - Mar com ondas quebrando na areia: mapa em `WaterFx.SURF_MAPS` (uniform `surf_amount` do `spatial_env_water.gdshader`, padrão 0). Foto de
   carregamento de zona com mar de outro lado: `"sea": "W"` em `loading_art.ZONES`. Zona girada no fim do build: `Zone.apply_turn` (Praia dos Caranguejos).
 - **Ato III, Fenda e masmorras** (WP6, 2026-11-23): `build_rift.py` = `rift_garden` (laço: Posto da Aurora no centro com o Véu, anel de

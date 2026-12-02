@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode blend_mix, cull_back, depth_draw_never;
-// Alvo: Forward+ desktop; 1 draw call por mapa, ~3 samples de textura + 2 voronoi 3x3 por pixel coberto (discard fora).
+// Alvo: Forward+ desktop; 1 draw call por mapa, ~3 samples de textura + 2 voronoi 3x3 por pixel coberto (discard fora);
+// aviso: laço de warn_n (0 fora de luta, 1-2 numa luta) sem textura.
 
 // Biomassa do enxame (GDD ato4-enxame-50-55 §7.4; CreepView). Um plano por mapa lê a grade do CreepSystem numa textura R8
 // (1 texel por casa de 4 m: > 0 = biomassa efetiva) com bilinear à mão (occ); a borda é torcida por ruído (orgânica, não quadrada).
@@ -27,6 +28,15 @@ uniform float edge_warp = 1.4;                      // m que a borda anda para d
 uniform float cover_alpha : hint_range(0.0, 1.0) = 0.93;
 uniform float dash_on = 0.0;                        // alto contraste (AccessSettings.contrast >= 1)
 uniform vec4 dash_color : source_color = vec4(0.72, 0.86, 1.0, 1.0);
+// Aviso de golpe do chão vivo (Pulso do Coração, Maré Viva; CreepView.update_warn): as VEIAS acendem na cor de dano
+// (FxManager.DANGER pelo AccessSettings.tele_color), o chão não. Área fraca desde o começo + miolo que cresce do centro com a
+// carga, batida que acelera até o golpe e borda creme no limite do raio (só em cima da biomassa). Alto contraste: listras.
+uniform int warn_n = 0;
+uniform vec4 warn_zone[4];                          // cx, cz, raio (<= 0 = sem limite), metade (0 todo, 1 N, 2 S, 3 E, 4 W; N = -z)
+uniform float warn_t[4];                            // carga 0..1
+uniform vec4 warn_color : source_color = vec4(0.9, 0.08, 0.16, 1.0);
+uniform vec4 warn_rim : source_color = vec4(1.0, 0.95, 0.8, 1.0);    // FxManager.DANGER_RIM
+uniform float warn_hatch = 0.0;                     // AccessSettings.patterns_on(): listras diagonais (TelePattern do dano)
 
 #include "res://shaders/toon_light.gdshaderinc"
 
@@ -121,7 +131,36 @@ void fragment() {
 	float vein = max(minor, major);
 
 	vec3 vcol = color_vein.rgb * (1.0 - pulse_amount + 2.0 * pulse_amount * beat);
-	col = mix(col, vcol, vein * vein_alpha);
+	// aviso: quanto este ponto está na zona (área fraca 0,3 + miolo que cresce), carga e borda do raio
+	float wz = 0.0;
+	float wt = 0.0;
+	float wrim = 0.0;
+	for (int i = 0; i < warn_n; i++) {
+		vec4 z = warn_zone[i];
+		vec2 d = p - z.xy;
+		float l = length(d);
+		int hf = int(z.w + 0.5);
+		float side = hf == 1 ? step(d.y, 0.0) : (hf == 2 ? step(0.0, d.y) : (hf == 3 ? step(0.0, d.x) : (hf == 4 ? step(d.x, 0.0) : 1.0)));
+		float r = z.z > 0.0 ? z.z : 1000.0;
+		float inr = (1.0 - smoothstep(r - 0.3, r, l)) * side;
+		float t = warn_t[i];
+		float grow = 1.0 - smoothstep(r * t - 1.5, r * t, l);      // miolo do centro para fora (raio 0: o mapa inteiro sobe junto)
+		if (z.z <= 0.0) { grow = t; }
+		float a = inr * (0.3 + 0.7 * grow);
+		if (a > wz) { wz = a; wt = t; }
+		if (z.z > 0.0) {
+			wrim = max(wrim, smoothstep(r - 0.55, r - 0.35, l) * (1.0 - smoothstep(r - 0.15, r, l)) * side);
+		}
+	}
+	float wv = 0.0;
+	if (wz > 0.0) {
+		float fast = 0.5 + 0.5 * sin(TIME * 6.2831 * mix(1.0, 4.0, wt) / pulse_period);    // a batida acelera até o golpe
+		float thick = 1.0 - smoothstep(0.02, 0.075 + 0.03 * wt, big.y);                     // só o miolo da veia grossa (fina de cima)
+		wv = max(minor * 0.35, thick) * (0.4 + 0.4 * wz);                                   // teto 0,8: a membrana aparece entre as veias
+		vcol = mix(vcol, warn_color.rgb * (0.75 + 0.3 * fast), 0.35 + 0.65 * wz);          // área fraca = ocre avermelhado; miolo = carmim
+		col = mix(col, color_dark.rgb * 0.75, 0.25 * wz);                                   // membrana escurece um pouco: o vermelho salta
+	}
+	col = mix(col, vcol, max(vein * vein_alpha, wv));
 	// pústulas de osso (pontos raros no miolo das bolhas)
 	float pust = (1.0 - smoothstep(0.05, 0.09, mid.x)) * step(0.94, mid.z);
 	col = mix(col, color_bone.rgb * 0.85, pust * 0.5);
@@ -132,6 +171,19 @@ void fragment() {
 		float band = smoothstep(0.45, 0.48, field) * (1.0 - smoothstep(0.56, 0.6, field));
 		float dash = step(0.5, fract(p.x * 0.42)) == step(0.5, fract(p.y * 0.42)) ? 1.0 : 0.0;
 		col = mix(col, dash_color.rgb, band * dash);
+	}
+	if (wz > 0.0) {
+		float rp = 0.6 + 0.4 * (0.5 + 0.5 * cos(TIME * 19.6));     // borda creme pulsa (FxManager.DANGER_RIM_PULSE 0,16 s)
+		col = mix(col, warn_rim.rgb, wrim * rp * 0.85);
+		if (warn_hatch > 0.5) {                                    // TelePattern do dano: listras diagonais 0,75 m, contorno escuro
+			float s = abs(fract((p.x + p.y) * 0.9428) - 0.5) * 0.75;    // 0,75 m entre listras na diagonal
+			float stripe = 1.0 - smoothstep(0.07, 0.09, s);
+			float edge = (1.0 - smoothstep(0.11, 0.13, s)) - stripe;
+			float k = step(0.25, wz);                              // a zona inteira (área fraca 0,3 em diante)
+			col = mix(col, vec3(0.04, 0.03, 0.05), edge * 0.85 * k);
+			col = mix(col, warn_color.rgb, stripe * 0.8 * k);
+		}
+		EMISSION = warn_color.rgb * wv * wz * (0.1 + 0.2 * wt);      // a veia acende de verdade (lê no escuro da masmorra)
 	}
 	ALBEDO = col;
 	ALPHA = cover * cover_alpha;

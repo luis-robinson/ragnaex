@@ -251,14 +251,16 @@ func _hazard(h: Dictionary, now: float, m: Dictionary) -> void:
 					arrow.position.y = 0.18 * sin(now * 5.0)
 		return
 	match str(h.get("shape", "circle")):
-		"creep_all":                                  # Pulso do Coração (Ato IV): as casas de biomassa no raio acendem na cor de dano
-			_creep_warn(h, p, float(h["radius"]), "", t, m)
+		"creep_all":                                  # Pulso do Coração (Ato IV): as veias da biomassa no raio acendem na cor de dano
+			if not creep_in_shader(str(m["def"].id)):  # com o plano do CreepView o aviso é dele (creep_ground.gdshader)
+				_creep_warn(h, p, float(h["radius"]), "", t, m)
 		"half":                                       # Maré Viva (Ato IV): a metade que vai ligar, na cor de dano, enchendo do centro
 			var dmg := AccessSettings.Mech.DAMAGE
 			var r := float(h["radius"])
 			var arc: Array = HALF_ARC.get(str(h["half"]), [0.0, TAU])
-			_ring(p, 0.0, r, _k(Color(RED, 0.12), dmg), 0.066, float(arc[0]), float(arc[1]))
-			_ring(p, 0.0, r * t, _k(Color(RED, 0.22), dmg), 0.07, float(arc[0]), float(arc[1]))
+			var fa: Array = TIDE_FILL_VEINS if creep_in_shader(str(m["def"].id)) else TIDE_FILL     # com as veias acesas o miolo fica fraco
+			_ring(p, 0.0, r, _k(Color(RED, float(fa[0])), dmg), 0.066, float(arc[0]), float(arc[1]))
+			_ring(p, 0.0, r * t, _k(Color(RED, float(fa[1])), dmg), 0.07, float(arc[0]), float(arc[1]))
 			_ring(p, r - 0.2, r, _rim, 0.074, float(arc[0]), float(arc[1]))
 			var a := Vector3(sin(float(arc[0])), 0, cos(float(arc[0])))     # o diâmetro (a costura) bem marcado
 			_strip(p - a * r, a, r * 2.0, 0.22, _rim, 0.075)
@@ -303,10 +305,19 @@ func _hazard(h: Dictionary, now: float, m: Dictionary) -> void:
 			_ring(p, float(h["radius"]) - ew, float(h["radius"]), edge, 0.065)
 			_ring(p, float(h["inner"]), float(h["inner"]) + ew, edge, 0.065)
 
+## Maré Viva: alfa da área fraca e do miolo que enche. Com o shader da biomassa na tela as veias acesas levam a leitura e o miolo
+## fica fraco (decisão 2026-12-02; costura e borda continuam fortes); sem ele (reserva) os valores de antes.
+const TIDE_FILL := [0.12, 0.22]
+const TIDE_FILL_VEINS := [0.05, 0.09]
+
 ## Arco (a0, a1) de cada metade da arena no desenho (_ring: direção = (sin t, 0, cos t); norte = -z, como CreepSystem.set_region).
 const HALF_ARC := {"N": [PI * 0.5, PI * 1.5], "S": [-PI * 0.5, PI * 0.5], "E": [0.0, PI], "W": [PI, TAU]}
 
-## Aviso de golpe do chão vivo (creep_all): cada casa com biomassa a `r` m de `p` (0 = todas) ganha um quadrado na cor de dano
+## O aviso do chão vivo deste mapa sai no shader da biomassa (CreepView na tela)? Senão, os quadrados de _creep_warn (reserva).
+static func creep_in_shader(map_id: String) -> bool:
+	return map_id != "" and CreepView.shown_map == map_id
+
+## Aviso de golpe do chão vivo (creep_all), RESERVA para mapa sem CreepView (ou --no_creep_view): cada casa com biomassa a `r` m de `p` (0 = todas) ganha um quadrado na cor de dano
 ## que acende com o tempo `t` (as "veias" do plano da biomassa; o plano em si é do CreepView). `half` = só a metade.
 func _creep_warn(_h: Dictionary, p: Vector3, r: float, half: String, t: float, m: Dictionary) -> void:
 	var c: Dictionary = Sim.creep_grid(str(m["def"].id))
