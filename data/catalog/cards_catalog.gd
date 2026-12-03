@@ -180,6 +180,10 @@ const CORES := [
 	# Ato V (WP3): elites votivas (× CARD_ELITE_ROLE_MULT); chefes no WP8
 	["votive_bearer_g1", "head", "buff_pct"], ["votive_bearer_g2", "weapon", "leader_dmg"],
 	["votive_headsman_g1", "weapon", "crit_dmg_pct"], ["votive_headsman_g2", "chest", "low_dr"],
+	# Ato V (WP8): chefes de campo, masmorras, Campeão Eterno, Arauto (MVP faixa 6) e a raide (T8, o topo)
+	["boss_hargo", "accessory", "kill_heal"], ["boss_houndmistress", "boots", "speed_pct"], ["boss_lanista", "weapon", "crit_dmg_pct"],
+	["boss_founder", "chest", "def_pct"], ["boss_eternal_champion", "weapon", "atk_pct"], ["herald", "head", "cdr"],
+	["boss_red_throne", "chest", "dr_pct"],
 ]
 
 ## Eco de chefe dá a carta do chefe original (com Balance.CARD_CHANCE_ECHO).
@@ -231,7 +235,7 @@ const FAMILY := {
 	# Ato V: os Votivos (Lâminas, Porta-Estandartes, Cães e Brutos Rubros, Fundidos, Carrascos, o Altar)
 	"votive": ["votive_blade_g1", "votive_blade_g2", "votive_bearer_g1", "votive_bearer_g2", "ember_hound_g1", "ember_hound_g2",
 		"rubro_brute_g1", "rubro_brute_g2", "votive_molten_g1", "votive_molten_g2", "votive_headsman_g1", "votive_headsman_g2",
-		"tribute_altar"],
+		"tribute_altar", "boss_hargo", "boss_houndmistress", "boss_lanista", "boss_founder", "boss_eternal_champion", "herald", "boss_red_throne"],
 }
 
 ## Falas do bot que achou uma carta (%s = nome da carta).

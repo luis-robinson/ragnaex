@@ -126,6 +126,12 @@ const MOB_VOICE := {
 	# Fundidos, Carrascos e os Ecos; Rubros = ferro e brasa (troll/lobo); o altar só range e desaba
 	"votive_": ["orc", "swing", "die_monster"], "ember_hound": ["wolf_snarl", "dire_howl", "die_monster"],
 	"rubro_brute": ["troll_grunt", "troll_grunt", "troll_die"], "tribute_altar": ["", "drum_beat", "golem_crumble"],
+	# Ato V, chefes votivos (WP8; banco próprio no WP12): bancos que já existem
+	"boss_hargo": ["war_drum", "orc", "die_boss"], "boss_houndmistress": ["dire_howl", "wolf_snarl", "dire_howl"],
+	"boss_lanista": ["war_drum", "orc", "die_boss"], "boss_founder": ["golem_rumble", "troll_slam", "golem_crumble"],
+	"boss_eternal_champion": ["war_drum", "orc", "die_boss"], "herald": ["war_drum", "dire_howl", "die_boss"],
+	"boss_red_throne": ["golem_rumble", "troll_slam", "golem_crumble"], "hargo_blade": ["orc", "swing", "die_monster"],
+	"hunt_hound": ["wolf_snarl", "dire_howl", "die_monster"], "champion_echo": ["orc", "swing", "die_monster"], "herald_echo": ["orc", "swing", "die_monster"],
 }
 ## Skill com som próprio na fase ativa (no lugar do vento da arma) e no impacto (no lugar do som do tema).
 const CAST_SOUND := {"mob_drum_beat": "war_drum", "mob_war_drum": "war_drum", "mob_net_throw": "net",
@@ -178,6 +184,11 @@ const SIG_WARN := {
 	"mob_queen_heavy_egg": ["active", "sig_warn", "heavy_egg"], "mob_valve_tide": ["active", "sig_warn", "acid_tide"], "mob_valve_tide_f3": ["active", "sig_warn", "acid_tide"],
 	"mob_valve_digest": ["active", "sig_warn", "digest"], "mob_mother_pulse": ["active", "sig_warn", "heart_pulse"], "mob_mother_pulse_f4": ["active", "sig_warn", "heart_pulse"],
 	"mob_choir_unison": ["active", "sig_warn", "unison_voice"], "mob_choir_unison_f3": ["active", "sig_warn", "unison_voice"], "mob_heart_tide": ["active", "sig_warn", "living_tide"],
+	# Ato V (WP8): bandeira que chama, caçada, desafio, maré de escória, molde, glória, correntes, muralha/gota/maré do Trono
+	"mob_hargo_call": ["active", "sig_warn", "war_drum"], "mob_hm_hunt": ["active", "sig_warn", "dire_howl"], "mob_hm_hunt_f3": ["active", "sig_warn", "dire_howl"],
+	"mob_lanista_duel": ["active", "sig_warn", "war_drum"], "mob_founder_tide": ["active", "sig_warn", "golem_rumble"], "mob_founder_tide_f3": ["active", "sig_warn", "golem_rumble"],
+	"mob_founder_mold": ["active", "sig_warn", "golem_rumble"], "mob_champ_echoes": ["active", "sig_warn", "war_drum"], "mob_herald_chains": ["active", "sig_warn", "drum_beat"],
+	"mob_throne_wall": ["active", "sig_warn", "war_drum"], "mob_throne_marks": ["active", "sig_warn", "bells"], "mob_throne_tide": ["active", "sig_warn", "nature"],
 }
 ## Impacto/quebra das assinaturas (id do skill_effect, inclusive os que não são skill: BossSignatures.*_FX).
 const SIG_EFFECT := {
@@ -197,6 +208,9 @@ const SIG_EFFECT := {
 	"mob_thresher_roots": "root_burst", "mob_granny_hatch": "egg_hatch", "mob_granny_hatch_f3": "egg_hatch", "mob_queen_heavy_egg": "egg_slam",
 	"mob_valve_tide": "acid_splash", "mob_valve_tide_f3": "acid_splash", "mob_valve_digest": "acid_splash", "mob_mother_pulse": "vein_burst", "mob_mother_pulse_f4": "vein_burst",
 	"mob_choir_unison": "unison_snap", "mob_choir_unison_f3": "unison_snap", "mob_heart_tide": "root_burst",
+	"mob_hargo_call": "war_drum", "mob_hm_hunt": "troll_slam", "mob_hm_hunt_f3": "troll_slam", "mob_lanista_duel": "war_drum",
+	"mob_founder_tide": "golem_crumble", "mob_founder_tide_f3": "golem_crumble", "mob_founder_mold": "golem_crumble", "mob_champ_echoes": "war_drum",
+	"mob_herald_chains": "troll_slam", "mob_throne_wall": "troll_slam", "mob_throne_marks": "goblet_break", "mob_throne_tide": "earth",
 }
 const AURA_SOUND := {"agitator": "drum_beat", "agitator_boss": "drum_beat", "clan_wolf": "drum_beat", "festim": "festim_bell", "sede": "thirst_sigh", "sense_sight": "drum_beat",
 	# Ato IV (WP12): o elo da sinapse zumbe baixo enquanto liga o bando (o Coro e os pedestais do elo/casca também)

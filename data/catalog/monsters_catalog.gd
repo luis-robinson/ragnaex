@@ -485,6 +485,7 @@ static func build() -> Array:
 	L.append_array(_act4())
 	L.append_array(_act4_bosses())
 	L.append_array(_act5())
+	L.append_array(_act5_bosses())
 	L.append_array(_marsh())
 	L.append_array(_viveiro())
 	L.append_array(_archive())
@@ -1569,7 +1570,7 @@ static func build_loot() -> Array:
 		_lt("lt_vessaline", [{"item": "hostess_fan", "chance": 1.0}, {"item": "weeping_porcelain", "chance": 1.0, "min": 3, "max": 4}, {"item": "festim_ribbon", "chance": 1.0, "min": 5, "max": 8}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.6}]),
 		_lt("lt_sylvare_echo", [{"item": "empty_crown", "chance": 1.0}, {"item": "weeping_porcelain", "chance": 1.0, "min": 4, "max": 5}, {"item": "festim_ribbon", "chance": 1.0, "min": 6, "max": 9}, {"item": "elixir_stone", "chance": 1.0}, {"item": "legend_coin", "chance": 1.0, "min": 1, "max": 2}]),
 		_lt("lt_dragonling", [{"item": "dragon_scale", "chance": 1.0, "min": 2, "max": 4}, {"item": "golem_core", "chance": 1.0, "min": 1, "max": 2}, {"item": "amulet_golem", "chance": 0.5}, {"item": "elixir_might", "chance": 1.0, "min": 1, "max": 2}, {"item": "crown_spectral", "chance": 0.4}]),
-	] + _act4_loot() + _act5_loot() + _act4_boss_loot() + _marsh_loot() + _viveiro_loot() + _archive_loot() + _oaths_loot() + _dawn_echo_loot() + _world_boss_loot() + _chain_loot()
+	] + _act4_loot() + _act5_loot() + _act4_boss_loot() + _act5_boss_loot() + _marsh_loot() + _viveiro_loot() + _archive_loot() + _oaths_loot() + _dawn_echo_loot() + _world_boss_loot() + _chain_loot()
 
 # ======== Brejo das Teias (field_marsh, 12-16, campo opcional ao sul da Floresta; GDD design/gdd/brejo-das-teias.md §3.3) ========
 ## Modelos novos pedidos ao Blender (BLENDER REQUEST C); até o GLB existir, o monstro usa o modelo de reserva recolorido.
@@ -2051,6 +2052,162 @@ static func _act4_boss_loot() -> Array:
 	]
 
 
+# ======== Ato V, chefes votivos (WP8; GDD ato5-tributo-55-60 §4; números em Balance.ACT5_*) ========
+const ACT5_BOSSES := ["boss_hargo", "boss_houndmistress", "boss_lanista", "boss_founder", "boss_eternal_champion", "herald", "boss_red_throne"]
+const ACT5_BOSS_MODELS := {"boss_hargo": "mob_hargo", "boss_houndmistress": "mob_houndmistress", "boss_lanista": "mob_lanista",
+	"boss_founder": "mob_founder", "boss_eternal_champion": "mob_eternal_champion", "herald": "mob_herald", "boss_red_throne": "mob_red_throne"}
+const ACT5_BOSS_ADDS := ["hargo_blade", "hunt_hound", "lanista_headsman", "founder_brute", "champion_echo", "herald_echo"]
+## Braseiros da Aliança (boss_hint de throne_citadel: braziers - pos do Campeão; a 12 m do centro, fora do raio de alimentar)
+const ACT5_BRAZIERS := [[8.49, 8.49], [-8.49, 8.49], [-8.49, -8.49], [8.49, -8.49]]
+## Bigornas da Fundidora (boss_hint de dg_foundry: anvils / anvils_alt - pos da Fundidora)
+const ACT5_ANVILS := [[8.6, -7.17], [7.17, 8.6], [-8.6, 7.17], [-7.17, -8.6]]
+const ACT5_ANVILS_ALT := [[11.95, 1.09], [-1.09, 11.95], [-11.95, -1.09], [1.09, -11.95]]
+## Portões dos Carrascos do Lanista (boss_hint de dg_arena: headsman_gates - pos do Lanista)
+const ACT5_HEADSMAN_GATES := [[-10.54, -12.04], [10.54, 12.04]]
+
+## Vida/ATK (F2 de chefe) de um chefe do Ato V.
+static func act5_boss_stat(id: String, stat: String) -> float:
+	return Balance.horde_stat("chefe", stat, int(Balance.ACT5_BOSS_LEVELS[id]), Balance.ACT5_BOSS_MODS[id])
+
+static func _act5_bosses() -> Array:
+	var F := Balance.TRIBUTE_FACTION
+	var boss := {"stat_role": "chefe", "faction": F, "is_boss": true, "coin_chance": 1.0, "shape": "box"}
+	var L := [
+		# ---- Hargo, o Insepulto (field_ash, Altar Partido, 56, campo/trio, altar-mãe): Bandeira Faminta (matar longe dele) ----
+		{"id": "boss_hargo", "name": "Hargo, o Insepulto", "move_speed": 4.4, "attack_range": 3.0, "attack_cooldown": 1.4, "attack_startup": 0.45, "xp": 7600,
+		 "aggro_range": 12.0, "leash_range": 26.0, "radius": 1.1, "scale": 1.5, "color": Color(0.62, 0.48, 0.3), "berserk_after": 180, "loot_table": "lt_hargo",
+		 "gold_min": 700, "gold_max": 1000, "coin_min": 3, "coin_max": 5, "tribute_altar": {"mother": true},
+		 "skill_ids": ["mob_hargo_banner_strike", "mob_hargo_charge"] as Array[String],
+		 "intro": "(o elmo fechado de bronze se ergue devagar; a bandeira rasgada estala no vento de cinza, e o pano parece ter fome)",
+		 "last_words": "(Hargo cai de joelhos sobre a bandeira; o pano rasgado para de se mexer, pela primeira vez em muito tempo)",
+		 "phases": [{"hp": 0.65, "say": "(a bandeira tremula e chama: Lâminas saem da cinza! Matem longe dele, a bandeira come!)", "skills": ["mob_hargo_call"],
+				"summon": {"id": "hargo_blade", "count": 4, "max": 4}},
+			{"hp": 0.3, "say": "(o pano se abre inteiro: a fome da bandeira chega mais longe)", "feed_r": Balance.ACT5_HARGO_FEED_R_F3, "enrage": 1.3}]},
+		# ---- A Matilheira (field_forge, Canil dos Rubros, 58, campo/trio, altar-mãe): Caçada (ficar junto) ----
+		{"id": "boss_houndmistress", "name": "A Matilheira", "move_speed": 5.2, "attack_range": 2.8, "attack_cooldown": 1.3, "attack_startup": 0.4, "xp": 8000,
+		 "aggro_range": 12.0, "leash_range": 26.0, "radius": 1.3, "scale": 1.3, "color": Color(0.32, 0.28, 0.27), "berserk_after": 180, "loot_table": "lt_houndmistress",
+		 "gold_min": 740, "gold_max": 1060, "coin_min": 3, "coin_max": 5, "tribute_altar": {"mother": true},
+		 "skill_ids": ["mob_hm_bite", "mob_hm_howl", "mob_hm_hunt"] as Array[String],
+		 "intro": "(a brasa do ventre acende por entre as grades de ferro; a coroa de chifres se vira para quem ficou mais longe)",
+		 "last_words": "(a Matilheira deita no chão do canil; as trelas partidas dos flancos ficam quietas, e a brasa do ventre esfria)",
+		 "phases": [{"hp": 0.6, "say": "(um uivo de forja: Cães de Brasa saem do canil!)", "skills": ["mob_hm_pack"], "summon": {"id": "ember_hound_spawn", "count": 3, "max": 4}},
+			{"hp": 0.3, "say": "(ela fareja de novo, mais rápido: quem se afastar vira presa)", "skills": ["mob_hm_hunt_f3"], "drop": ["mob_hm_hunt"], "enrage": 1.3}]},
+		# ---- O Lanista (dg_arena, 57, grupo de 4): Desafio (o duelo) ----
+		{"id": "boss_lanista", "name": "O Lanista", "move_speed": 4.2, "attack_range": 3.2, "attack_cooldown": 1.4, "attack_startup": 0.45, "xp": 9200,
+		 "aggro_range": 13.0, "leash_range": 30.0, "radius": 1.1, "scale": 1.4, "color": Color(0.7, 0.56, 0.36), "berserk_after": 200, "loot_table": "lt_lanista",
+		 "gold_min": 860, "gold_max": 1200, "coin_min": 4, "coin_max": 6,
+		 "tribute_arena": {"start": 0.0, "feed": 0.0, "brazier": 0.0, "death": Balance.ACT5_DUEL_DEATH, "hp_floor": 0.0, "fast_at": Balance.TRIBUTE_LANISTA_FAST_AT, "fast_gap": Balance.TRIBUTE_LANISTA_FAST_GAP,
+			"death_atk": Balance.ACT5_ARENA_DEATH_ATK, "death_need": "duel"},
+		 "skill_ids": ["mob_lanista_whip", "mob_lanista_trident"] as Array[String],
+		 "intro": "(a máscara de bronze sorri para a arquibancada vazia; o chicote estala uma vez, para chamar o público)",
+		 "last_words": "(o Lanista tomba de costas na areia; a máscara sorridente rola e fica de frente para a tribuna)",
+		 "phases": [{"hp": 0.65, "say": "(ele aponta o tridente: \"Você! Um duelo! O resto, assista!\")", "skills": ["mob_lanista_duel"]},
+			{"hp": 0.3, "say": "(os portões de grade se abrem: Carrascos entram na arena!)", "enrage": 1.3,
+				"summon": {"id": "lanista_headsman", "count": 2, "max": 2, "at": ACT5_HEADSMAN_GATES}}]},
+		# ---- A Fundidora (dg_foundry, cadinho, 59, grupo de 4): Moldar o Ungido (interromper) + Maré de Escória (bigornas) ----
+		{"id": "boss_founder", "name": "A Fundidora", "move_speed": 3.4, "attack_range": 3.4, "attack_cooldown": 1.5, "attack_startup": 0.45, "xp": 9800,
+		 "aggro_range": 14.0, "leash_range": 32.0, "radius": 1.8, "scale": 1.2, "color": Color(0.62, 0.46, 0.28), "berserk_after": 200, "loot_table": "lt_founder",
+		 "gold_min": 900, "gold_max": 1280, "coin_min": 4, "coin_max": 6,
+		 "skill_ids": ["mob_founder_pincer", "mob_founder_slag", "mob_founder_tide"] as Array[String],
+		 "intro": "(o cadinho range no aro; a escória lá dentro acende, e as pinças se abrem sobre as quatro pernas de bigorna)",
+		 "last_words": "(o cadinho tomba e esfria em silêncio; o bronze derramado endurece sem forma nenhuma)",
+		 "phases": [{"hp": 0.6, "say": "(as pinças descem: ela vai MOLDAR um Ungido!)", "skills": ["mob_founder_mold"]},
+			{"hp": 0.3, "say": "(o cadinho ferve: a escória vem cada vez mais rápido)", "skills": ["mob_founder_tide_f3"], "drop": ["mob_founder_tide"], "enrage": 1.3}]},
+		# ---- O Campeão Eterno (throne_citadel, Arena do Campeão, 60, CHEFE PRINCIPAL, grupo de 4): Glória Sem Fim (escolher onde matar) ----
+		{"id": "boss_eternal_champion", "name": "O Campeão Eterno", "move_speed": 4.6, "attack_range": 3.0, "attack_cooldown": 1.3, "attack_startup": 0.4, "xp": 13000,
+		 "aggro_range": 16.0, "leash_range": 34.0, "radius": 1.0, "scale": 1.5, "color": Color(0.66, 0.5, 0.32), "berserk_after": 210, "loot_table": "lt_eternal_champion",
+		 "gold_min": 1100, "gold_max": 1600, "coin_min": 4, "coin_max": 6, "front_guard": Balance.VOTIVE_FRONT_GUARD,
+		 "tribute_arena": {"start": Balance.TRIBUTE_ARENA_START, "feed": Balance.TRIBUTE_ARENA_FEED, "brazier": Balance.TRIBUTE_ARENA_BRAZIER,
+			"death": Balance.TRIBUTE_ARENA_DEATH, "hp_floor": Balance.TRIBUTE_ARENA_HP_FLOOR, "braziers": ACT5_BRAZIERS, "rel": true},
+		 "skill_ids": ["mob_champ_strikes", "mob_champ_charge"] as Array[String],
+		 "intro": "(o Campeão crava a espada larga na areia e espera; o aro de lâminas quebradas nas costas acende, uma lâmina por vez)",
+		 "last_words": "(\"...Glória.\" O Campeão cai sobre a própria espada; o aro das costas se apaga, lâmina por lâmina)",
+		 "phases": [{"hp": 0.7, "say": "(os mortos de todas as guerras se levantam por ele: ecos! Levem-nos aos Braseiros!)", "skills": ["mob_champ_echoes"],
+				"summon": {"id": "champion_echo", "count": 2, "max": 4, "at": ACT5_BRAZIERS, "far": true}},
+			{"hp": 0.4, "say": "(a arquibancada ruge: enquanto houver Tributo, a Glória não deixa o Campeão cair!)"},
+			{"hp": 0.15, "say": "(o aro inteiro acende)", "enrage": 1.3}]},
+		# ---- O Arauto do Tributo (Chefe de Mundo, mapa do Ato V que chegou a 100, 60): Colheita (não morrer) ----
+		{"id": "herald", "name": "O Arauto do Tributo", "move_speed": 4.4, "attack_range": 3.4, "attack_cooldown": 1.5, "attack_startup": 0.45, "xp": 20000,
+		 "aggro_range": 16.0, "leash_range": 40.0, "radius": 1.6, "scale": 2.5, "color": Color(0.32, 0.27, 0.26), "berserk_after": 330, "loot_table": "lt_herald",
+		 "gold_min": 1600, "gold_max": 2400, "coin_min": 5, "coin_max": 8,
+		 "skill_ids": ["mob_herald_cleave", "mob_herald_chains", "mob_herald_horn"] as Array[String],
+		 "intro": "(a corneta de chifre soa uma vez, longa; as correntes se arrastam pela cinza. O Tributo veio cobrar)",
+		 "last_words": "(o Arauto cai de joelhos e a corneta racha; em todo o campo, os altares se apagam juntos)",
+		 "phases": [{"hp": 0.66, "say": "(os mortos do campo atendem à corneta: ecos!)", "skills": ["mob_herald_call"], "summon": {"id": "herald_echo", "count": 2, "max": 4}},
+			{"hp": 0.33, "say": "(a Colheita fica mais forte: cada morte perto dele o enche de vida)", "feed_mult": Balance.ACT5_HERALD_FEED_MULT_F3, "enrage": 1.3}]},
+		# ---- O Trono Rubro (throne_heart, RAIDE de 5, 60, PARADO): O Preço da Guerra (uma regra de cada ato) ----
+		{"id": "boss_red_throne", "name": "O Trono Rubro", "move_speed": 0.0, "attack_range": 6.0, "attack_cooldown": 1.4, "attack_startup": 0.45, "xp": 14000,
+		 "aggro_range": 18.0, "leash_range": 40.0, "radius": 2.4, "scale": 2.0, "color": Color(0.6, 0.42, 0.26), "berserk_after": 225, "loot_table": "lt_red_throne",
+		 "gold_min": 1400, "gold_max": 2000, "coin_min": 5, "coin_max": 8, "creep_node": {"radius": 0.0, "mother": false},
+		 "tribute_arena": {"start": 0.0, "feed": 0.0, "brazier": 0.0, "death": Balance.TRIBUTE_ARENA_DEATH, "hp_floor": 0.0, "death_atk": Balance.ACT5_ARENA_DEATH_ATK, "death_below": Balance.ACT5_THRONE_F4},
+		 "skill_ids": ["mob_throne_slam", "mob_throne_reach", "mob_throne_wall"] as Array[String],
+		 "intro": "(o trono de bronze range; o espaldar desencosta, braços longos saem dos apoios, e a coroa de lâminas sobe sem rosto nenhum embaixo)",
+		 "last_words": "(o Trono afunda de volta no próprio assento; a coroa de lâminas cai, partida, e a gota se apaga)",
+		 "phases": [{"hp": 0.7, "say": "(o Excesso: a gota se divide! Juntem-se E se espalhem!)", "skills": ["mob_throne_marks"]},
+			{"hp": 0.4, "say": "(o Enxame: o chão da sala acorda, metade por vez!)", "skills": ["mob_throne_tide"]},
+			{"hp": Balance.ACT5_THRONE_F4, "say": "(tudo junto, e cada morte é Tributo: o deus fica mais forte com quem cai!)", "enrage": 1.3}]},
+	]
+	var out: Array = []
+	for d in L:
+		var full: Dictionary = boss.duplicate()
+		full.merge(d, true)
+		full["level"] = Balance.ACT5_BOSS_LEVELS[d["id"]]
+		full["unit_mods"] = Balance.ACT5_BOSS_MODS[d["id"]]
+		full["model"] = ACT5_BOSS_MODELS[d["id"]]
+		out.append(full)
+	out.append_array(_act5_boss_adds())
+	return out
+
+## Lacaios dos chefes do Ato V (0 XP, sem saque, facção votiva).
+static func _act5_boss_adds() -> Array:
+	var F := Balance.TRIBUTE_FACTION
+	var add := {"xp": 0, "loot_table": "", "gold_min": 0, "gold_max": 0, "faction": F, "aggro_range": 16.0, "leash_range": 40.0, "attack_startup": 0.4}
+	var vu: Dictionary = Balance.VOTIVE_UNIT_MOD
+	var champ_hp := roundf(act5_boss_stat("boss_eternal_champion", "hp") * Balance.CHAMPION_ECHO_HP_PCT)
+	var champ_atk := snappedf(act5_boss_stat("boss_eternal_champion", "atk") * Balance.CHAMPION_ECHO_ATK_PCT, 0.1)
+	var L := [
+		{"id": "hargo_blade", "name": "Lâmina da Bandeira", "level": 56, "stat_role": "comum", "unit_mods": {"hp": 0.8 * float(vu["hp"]), "atk": float(vu["atk"])},
+		 "move_speed": 4.8, "attack_range": 2.0, "attack_cooldown": 1.3, "radius": 0.55, "scale": 1.15, "color": Color(0.58, 0.44, 0.3), "shape": "capsule",
+		 "model": votive_model("votive_blade_g1"), "skill_ids": ["mob_votive_strikes"] as Array[String]},
+		# Cão Ungido da Caçada: cai do salto em quem ficou sozinho (meia vida, rápido)
+		{"id": "hunt_hound", "name": "Cão Ungido da Caçada", "level": 58, "stat_role": "comum", "unit_mods": {"hp": 0.5 * float(vu["hp"]), "atk": float(vu["atk"])},
+		 "move_speed": 6.2, "attack_range": 1.8, "attack_cooldown": 1.1, "radius": 0.55, "scale": 1.15, "color": Color(0.4, 0.3, 0.26), "shape": "box",
+		 "model": votive_model("ember_hound_g2"), "skill_ids": ["mob_ember_bite"] as Array[String]},
+		{"id": "lanista_headsman", "name": "Carrasco da Arena", "level": 57, "stat_role": "elite", "unit_mods": {"hp": 0.8 * float(vu["hp"]), "atk": float(vu["atk"])},
+		 "move_speed": 4.4, "attack_range": 2.6, "attack_cooldown": 1.5, "attack_startup": 0.45, "radius": 0.75, "scale": 1.45, "color": Color(0.36, 0.3, 0.26), "shape": "capsule",
+		 "model": votive_model("votive_headsman_g1"), "skill_ids": ["mob_headsman_chop"] as Array[String]},
+		# Bruto Ungido moldado pela Fundidora (canal completo)
+		{"id": "founder_brute", "name": "Bruto Moldado", "level": 59, "stat_role": "bruto", "unit_mods": {"hp": 1.2 * float(vu["hp"]), "atk": float(vu["atk"])},
+		 "move_speed": 4.3, "attack_range": 2.6, "attack_cooldown": 1.6, "attack_startup": 0.45, "radius": 0.95, "scale": 1.7, "color": Color(0.38, 0.3, 0.26), "shape": "box",
+		 "model": votive_model("rubro_brute_g2"), "skill_ids": ["mob_rubro_charge"] as Array[String]},
+		# Eco-lacaio do Campeão (§3.2, B3: leve; vida/ATK em % dos dele, check)
+		{"id": "champion_echo", "name": "Eco do Campeão", "level": 60, "hp": champ_hp, "atk": champ_atk, "def": 40, "mdef": 34,
+		 "move_speed": 0.0, "ranged": true, "attack_range": 16.0, "attack_cooldown": 1.6, "radius": 0.8, "scale": 1.3, "color": Color(0.62, 0.42, 0.24), "shape": "capsule",
+		 "model": "mob_death_knight"},     # parado no Braseiro em que nasceu: o tanque decide se o Campeão chega a 8 m dele (+15) ou não (−25)
+		{"id": "herald_echo", "name": "Eco do Arauto", "level": 60, "stat_role": "elite", "unit_mods": {"hp": float(vu["hp"]), "atk": float(vu["atk"])},
+		 "move_speed": 4.6, "attack_range": 2.6, "attack_cooldown": 1.3, "radius": 0.9, "scale": 1.4, "color": Color(0.62, 0.42, 0.24), "shape": "capsule",
+		 "model": "mob_ghar", "skill_ids": ["mob_ghar_cleave"] as Array[String]},
+	]
+	var out: Array = []
+	for d in L:
+		var full: Dictionary = add.duplicate()
+		full.merge(d, true)
+		out.append(full)
+	return out
+
+## Saque dos chefes do Ato V: material votivo garantido (Brasa de Juramento = tier 58); troféus (Balance.ACT5_TROPHIES) chegam no WP11.
+static func _act5_boss_loot() -> Array:
+	return [
+		_lt("lt_hargo", [{"item": "votive_ember", "chance": 1.0, "min": 2, "max": 4}, {"item": "votive_bronze", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 0.5}]),
+		_lt("lt_houndmistress", [{"item": "votive_ember", "chance": 1.0, "min": 2, "max": 4}, {"item": "votive_bronze", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 0.5}]),
+		_lt("lt_lanista", [{"item": "votive_ember", "chance": 1.0, "min": 3, "max": 5}, {"item": "votive_bronze", "chance": 1.0, "min": 4, "max": 6}, {"item": "elixir_might", "chance": 1.0}]),
+		_lt("lt_founder", [{"item": "votive_ember", "chance": 1.0, "min": 3, "max": 5}, {"item": "votive_bronze", "chance": 1.0, "min": 4, "max": 6}, {"item": "elixir_might", "chance": 1.0}]),
+		_lt("lt_eternal_champion", [{"item": "votive_ember", "chance": 1.0, "min": 4, "max": 6}, {"item": "votive_bronze", "chance": 1.0, "min": 5, "max": 8}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.5}]),
+		_lt("lt_herald", [{"item": "votive_ember", "chance": 1.0, "min": 4, "max": 6}, {"item": "votive_bronze", "chance": 1.0, "min": 6, "max": 9}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.5}]),
+		_lt("lt_red_throne", [{"item": "votive_ember", "chance": 1.0, "min": 5, "max": 8}, {"item": "votive_bronze", "chance": 1.0, "min": 6, "max": 10}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 1.0}]),
+	]
+
+
 # ======== Chefes de Mundo (GDD design/gdd/momentos-do-mundo.md §3.1/§9-§10): um por faixa, luta aberta de 8-15 ========
 ## Feitos para a multidão (BOSS_CROWD_MULT já escala o dano até PARTY_MAX). Sem spawner: nascem com hora marcada pelo
 ## WorldBossSystem (aviso, bots da faixa, prêmio por participação). Teste: `--world_boss=<id>` (DevRunner) e a boss_probe.
@@ -2065,9 +2222,10 @@ const WORLD_BOSSES := {
 	"iron_wolf_king": {"map": "field_kharzun", "at": [83.0, 44.0], "band": [40, 45]},
 	"porcelain_stag": {"map": "field_parade", "at": [62.0, 68.0], "band": [45, 50]},
 	"boss_choir": {"map": "field_spore", "at": [77.0, 10.0], "band": [50, 55]},     # Ato IV (D15): Cratera da Queda (world_boss_hint do JSON); modelo mob_hungry_choir
+	"herald": {"map": "field_ash", "at": [0.0, -66.0], "band": [55, 60]},     # Ato V (D12): o 100 do Tributo chama onde chegou (summon_to); o relógio de reserva usa este lugar (herald_at de field_ash)
 }
 ## Lacaios dos chefes de mundo (0 XP, sem saque).
-const WORLD_BOSS_ADDS := ["wb_boar_kin", "wb_crystal_deer", "wb_ruin_statue", "wb_platform_warrior", "wb_iron_wolf", "wb_porcelain_guest", "choir_lobe", "brood_leaper"]
+const WORLD_BOSS_ADDS := ["wb_boar_kin", "wb_crystal_deer", "wb_ruin_statue", "wb_platform_warrior", "wb_iron_wolf", "wb_porcelain_guest", "choir_lobe", "brood_leaper", "herald_echo"]
 
 static func _world_bosses() -> Array:
 	return [

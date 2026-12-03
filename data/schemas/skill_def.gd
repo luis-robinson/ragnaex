@@ -24,7 +24,8 @@ const EFFECT_KEYS := ["dot", "slow", "stun", "root", "buff", "shield", "dash", "
 	"storm", "hop_strikes", "intercept", "dot_amp", "curse_spread", "pet_revive",
 	"oath_fill", "leap_iframe", "sunder_fill", "ult_execute", "grace_dome", "ally_heal", "force_form",
 	"sure_crit", "pierce_rest", "channel_end", "hit_heal", "cd_reset",     # onda B2
-	"lay_eggs", "lobe_channel", "tide_half"]     # Ato IV (chefes do Enxame, WP8)
+	"lay_eggs", "lobe_channel", "tide_half",     # Ato IV (chefes do Enxame, WP8)
+	"hunt", "duel"]     # Ato V (Caçada da Matilheira, Desafio do Lanista; WP8)
 
 @export var id: String = ""
 @export var name: String = ""

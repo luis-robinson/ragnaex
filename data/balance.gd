@@ -599,7 +599,8 @@ const TRIBUTE_FACTION := "votive"       # facção que recebe o tribute_fervor
 const TRIBUTE_FEED_RADIUS := 8.0        # m do alimentador mais perto (5–12)
 const TRIBUTE_FEED_GAIN := 2.0          # W do lacaio que alimenta (1–4)
 ## Efeito no chefe alimentador por id (WP8 preenche: Hargo {heal_pct 3, atk_pct 5, atk_max 6}); `reap` = Colheita (toda vítima).
-const TRIBUTE_FEED := {"herald": {"heal_pct": 5.0, "atk_pct": 0.0, "atk_max": 0, "reap": true}}
+const TRIBUTE_FEED := {"herald": {"heal_pct": 5.0, "atk_pct": 0.0, "atk_max": 0, "reap": true},
+	"boss_hargo": {"heal_pct": 3.0, "atk_pct": 5.0, "atk_max": 6}}     # Bandeira Faminta (§4.1)
 const TRIBUTE_HERALD_ID := "herald"     # Chefe de Mundo que o 100 chama (D12)
 const TRIBUTE_HERALD_WARN_S := 20.0     # s de aviso antes de o Arauto nascer (10–60)
 const TRIBUTE_HERALD_REAP_R := 30.0     # m da Colheita do Arauto (20–40)
@@ -616,6 +617,48 @@ const TRIBUTE_LANISTA_FAST_AT := 40.0   # medidor de arena do Lanista que aceler
 const TRIBUTE_LANISTA_FAST_GAP := 12.0  # s do Desafio acelerado (8–16)
 const CHAMPION_ECHO_HP_PCT := 0.03      # vida do eco-lacaio do Campeão = × a dele (0,02–0,05)
 const CHAMPION_ECHO_ATK_PCT := 0.25     # ATK do eco-lacaio = × o do Campeão (0,15–0,40)
+## ---- Ato V, chefes votivos (WP8; GDD ato5-tributo-55-60 §4; (H) = calibrado no boss_probe) ----
+const ACT5_BOSS_LEVELS := {"boss_hargo": 56, "boss_houndmistress": 58, "boss_lanista": 57, "boss_founder": 59,
+	"boss_eternal_champion": 60, "herald": 60, "boss_red_throne": 60}
+## mod_unidade de cada chefe (H; os lacaios em % da vida saem daqui)
+const ACT5_BOSS_MODS := {"boss_hargo": {"hp": 2.4, "atk": 1.4}, "boss_houndmistress": {"hp": 2.8, "atk": 1.45},
+	"boss_lanista": {"hp": 5.5, "atk": 1.7}, "boss_founder": {"hp": 4.8, "atk": 1.7}, "boss_eternal_champion": {"hp": 6.0, "atk": 1.55},
+	"herald": {"hp": 6.0, "atk": 0.6}, "boss_red_throne": {"hp": 9.8, "atk": 1.0}}
+const ACT5_HARGO_FEED_R_F3 := 11.0      # m da Bandeira Faminta na F3 ("mais larga"; o normal é TRIBUTE_FEED_RADIUS)
+const ACT5_HARGO_CALL_EVERY := 20.0     # s entre as Lâminas da F2 (Bandeira Faminta)
+const ACT5_HUNT_EVERY := 24.0           # Caçada da Matilheira (s; F3 = ACT5_HUNT_EVERY_F3)
+const ACT5_HUNT_EVERY_F3 := 16.0
+const ACT5_HUNT_GAP := 12.0             # m até o aliado mais perto acima do qual a vítima leva o salto
+const ACT5_HUNT_WARN := 1.5             # s do aviso em linha
+const ACT5_HUNT_POWER := 1.8
+const ACT5_HUNT_HOUNDS := 2             # Cães Ungidos (lacaio) por salto
+const ACT5_DUEL_EVERY := 20.0           # Desafio do Lanista (o rápido é TRIBUTE_LANISTA_FAST_GAP)
+const ACT5_DUEL_R := 6.0                # m do anel
+const ACT5_DUEL_TIME := 8.0
+const ACT5_DUEL_TICK_POWER := 0.6       # quem ENTRA no anel (fora o desafiado), por tique de BOSS_LINGER_TICK
+const ACT5_DUEL_DEATH := 20.0           # medidor de arena do Lanista quando o desafiado cai
+const ACT5_ARENA_DEATH_ATK := 10.0      # % de ATK do chefe por queda que conta (Lanista: desafiado; Trono: F4)
+const ACT5_MOLD_EVERY := 26.0           # Moldar o Ungido (canal R-C)
+const ACT5_MOLD_TIME := 4.0
+const ACT5_MOLD_VULN := 15.0
+const ACT5_MOLD_VULN_S := 6.0
+const ACT5_SLAG_EVERY := 30.0           # Maré de Escória (ilhas = 4 bigornas; F3 = ACT5_SLAG_EVERY_F3)
+const ACT5_SLAG_EVERY_F3 := 20.0
+const ACT5_SLAG_DELAY := 3.0
+const ACT5_SLAG_POWER := 1.5
+const ACT5_ECHO_EVERY := 30.0           # ecos-lacaio do Campeão (2 por onda, nos Braseiros)
+const ACT5_HERALD_CHAINS_EVERY := 18.0  # correntes (R-B spread em 3)
+const ACT5_HERALD_CHAINS_POWER := 1.6
+const ACT5_HERALD_FEED_MULT_F3 := 2.0   # Colheita da F3: cura × isto
+const ACT5_THRONE_MARK_SOAK := 2.4      # Brinde Dividido do Trono (F2+)
+const ACT5_THRONE_MARK_SPREAD := 1.2
+const ACT5_THRONE_TIDE_EVERY := 22.0    # meia arena de biomassa (F3+)
+const ACT5_THRONE_TIDE_WARN := 2.0
+const ACT5_THRONE_TIDE_POWER := 2.0
+const ACT5_THRONE_F4 := 0.15            # vida em que a F4 começa: queda conta no medidor (+ATK do deus)
+## Troféus dos chefes (WP11 cria os itens; até lá o saque não os cita)
+const ACT5_TROPHIES := {"boss_hargo": "hargo_banner", "boss_houndmistress": "broken_chain", "boss_lanista": "lanista_mask",
+	"boss_founder": "founder_mold", "boss_eternal_champion": "champion_sword", "herald": "herald_horn", "boss_red_throne": "broken_crown"}
 const CREEP_SMOKE_BUFF := "fumo_de_fungo"
 ## Bots (WP9; números da §9.3; regras em BotSwarm/BotBrain)
 const BOT_CREEP_NODE_R := 18.0
@@ -2992,8 +3035,8 @@ const WORLD_BOSS_HP_MOD_MAX := 30.0      # teto do mod_unidade de vida dos chefe
 
 ## Prêmios de MVP (design/gdd/mvp-premios.md; MvpSystem). Faixa = índice pelo começo da faixa do chefe (MonstersCatalog.WORLD_BOSSES):
 ## 0 = 1-10, 1 = 10-20, 2 = 20-30, 3 = 30-40, 4 = 40-45 e 45-50.
-const MVP_BAND_STARTS := [1, 10, 20, 30, 40, 50]
-const MVP_COINS := [2, 3, 3, 4, 5, 6]                 # Insígnias de Caçada por luta (§4)
+const MVP_BAND_STARTS := [1, 10, 20, 30, 40, 50, 55]
+const MVP_COINS := [2, 3, 3, 4, 5, 6, 7]               # Insígnias de Caçada por luta (§4)
 const MVP_SCROLL_CHANCE := 0.25                     # Pergaminho de Refino (15-35%)
 const MVP_SUPER_SCROLL_CHANCE := 0.08               # Pergaminho Superior (5-12%), só da faixa MVP_SUPER_MIN_BAND em diante
 const MVP_SUPER_MIN_BAND := 4
@@ -3012,6 +3055,7 @@ const MVP_CHEST := [
 	[{"items": {"star_ore": 4}, "gold": 0}, {"items": {"holy_silver": 4}, "gold": 0}, {"items": {"dawn_shard": 3}, "gold": 0}],
 	[{"items": {"dwarf_steel": 5}, "gold": 0}, {"items": {"kharzun_ember_core": 2}, "gold": 0}, {"items": {"star_ore": 4}, "gold": 600}],
 	[{"items": {"living_chitin": 8}, "gold": 0}, {"items": {"synapse_gland": 3}, "gold": 0}, {"items": {"living_chitin": 4}, "gold": 900}],     # Ato IV (Coro Faminto)
+	[{"items": {"votive_bronze": 8}, "gold": 0}, {"items": {"votive_ember": 3}, "gold": 0}, {"items": {"votive_bronze": 4}, "gold": 1100}],     # Ato V (Arauto do Tributo)
 ]
 ## Loja do Intendente das Caçadas (§3.6): preços em insígnias
 const MVP_SHOP_SCROLL := 12

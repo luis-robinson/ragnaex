@@ -96,6 +96,11 @@ static func spawn_adds(sim: WorldSim, boss: SimEntity, sm: Dictionary) -> void:
 	var capped := boss.monster_def == null or not boss.monster_def.is_boss     # cuspido por nó/Boca-de-Raiz: entra no teto do mapa (chefe fica fora)
 	var room := minion_room(sim, m) if capped else 1 << 30
 	var at: Array = sm.get("at", [])                   # pontos fixos da sala: [x, z] a partir do ponto de nascer do chefe (Tubos de Órgão)
+	if sm.get("far", false) and at.size() > 1:        # Ato V (ecos do Campeão): os pontos mais longe do chefe primeiro
+		var hp0 := boss.home_position
+		var bp := boss.position
+		at = at.duplicate()
+		at.sort_custom(func(qa, qb): return Vector2(hp0.x + float(qa[0]) - bp.x, hp0.z + float(qa[1]) - bp.z).length_squared() > Vector2(hp0.x + float(qb[0]) - bp.x, hp0.z + float(qb[1]) - bp.z).length_squared())
 	var k := 0
 	for i in range(int(sm.get("count", 1))):
 		if alive >= int(sm.get("max", 6)) or room <= 0:
@@ -177,6 +182,9 @@ static func update_boss(sim: WorldSim, e: SimEntity, dt: float = 0.0) -> void:
 			spawn_adds(sim, e, ph["summon"])
 		if ph.has("hatch"):
 			hatch(sim, e, float(ph["hatch"]))
+		for k in ["feed_r", "feed_mult"]:                  # Ato V: Bandeira Faminta mais larga (Hargo), Colheita mais forte (Arauto)
+			if ph.has(k):
+				e.sig[k] = float(ph[k])
 		if ph.has("enrage"):
 			e.enrage_mult = float(ph["enrage"])
 			_apply_fury(e)
@@ -344,6 +352,8 @@ static func reset_boss(sim: WorldSim, e: SimEntity) -> void:
 	e.debuffs.clear()
 	e.drop_buff("boss_ward")
 	e.drop_buff("boss_berserk")
+	e.drop_buff("tribute_feed")                  # Ato V: o ATK da Bandeira Faminta e das quedas da arena some no reset
+	e.drop_buff(TributeSystem.ARENA_FURY)
 	e.threat.clear()
 	e.damage_by.clear()
 	e.taunt_left = 0.0

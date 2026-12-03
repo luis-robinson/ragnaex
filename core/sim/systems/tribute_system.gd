@@ -11,6 +11,8 @@ extends RefCounted
 const EMPTY := {}                           # tribute_of de mapa sem Tributo (constante: sem alocar)
 
 ## Monta m["tribute"] (load_map, depois dos spawners).
+const ARENA_FURY := "arena_fury"     # +ATK por queda que conta (Lanista, Trono F4)
+
 static func build(_sim: WorldSim, m: Dictionary) -> void:
 	var def: MapDef = m["def"]
 	if def.tribute.is_empty():
@@ -222,7 +224,7 @@ static func _feeder_for(sim: WorldSim, st: Dictionary, e: SimEntity, role: Strin
 		var reap := bool((Balance.TRIBUTE_FEED[f.monster_def.id] as Dictionary).get("reap", false))
 		if not reap and role != "lacaio":
 			continue
-		var r: float = Balance.TRIBUTE_HERALD_REAP_R if reap else Balance.TRIBUTE_FEED_RADIUS
+		var r: float = Balance.TRIBUTE_HERALD_REAP_R if reap else float(f.sig.get("feed_r", Balance.TRIBUTE_FEED_RADIUS))     # Hargo F3: mais larga
 		var d2 := f.position.distance_squared_to(e.position)
 		if d2 <= r * r and d2 < best_d:
 			best_d = d2
@@ -231,7 +233,7 @@ static func _feeder_for(sim: WorldSim, st: Dictionary, e: SimEntity, role: Strin
 
 ## Efeito no chefe alimentado: cura % e ATK % por acúmulo (até atk_max).
 static func _feed(f: SimEntity, cfg: Dictionary) -> void:
-	var heal: float = float(cfg.get("heal_pct", 0.0))
+	var heal: float = float(cfg.get("heal_pct", 0.0)) * float(f.sig.get("feed_mult", 1.0))     # Arauto F3: Colheita mais forte
 	if heal > 0.0:
 		f.hp = minf(f.stats.max_hp, f.hp + f.stats.max_hp * heal / 100.0)
 	var mx := int(cfg.get("atk_max", 0))
@@ -418,21 +420,60 @@ static func _arena_on_death(sim: WorldSim, m: Dictionary, e: SimEntity) -> void:
 			continue
 		var cfg: Dictionary = b.monster_def.tribute_arena
 		if e.is_character():
-			if b.aggro_target >= 0 and b.position.distance_to(e.position) <= Balance.TRIBUTE_ARENA_RANGE:
+			if b.aggro_target >= 0 and b.position.distance_to(e.position) <= Balance.TRIBUTE_ARENA_RANGE and _death_counts(b, cfg, e):
 				_arena_add(b, float(cfg.get("death", Balance.TRIBUTE_ARENA_DEATH)))
+				_death_atk(b, cfg)
+				BossSignatures.stat(sim, "arena_death")
 			continue
 		if e.boss_id != b.id:
 			continue
 		if b.position.distance_squared_to(e.position) <= feed_r2:
 			_arena_add(b, float(cfg.get("feed", Balance.TRIBUTE_ARENA_FEED)))
-		elif in_brazier(cfg, e.position):
+			BossSignatures.stat(sim, "arena_feed")
+		elif in_brazier(cfg, e.position, b.home_position if bool(cfg.get("rel", false)) else Vector3.ZERO):
 			_arena_add(b, float(cfg.get("brazier", Balance.TRIBUTE_ARENA_BRAZIER)))
+			BossSignatures.stat(sim, "arena_brazier")
 
 ## Ponto dentro de um Braseiro (`braziers` [[x, z], ...] do tribute_arena; posições do boss_hint no WP6/WP8).
-static func in_brazier(cfg: Dictionary, p: Vector3) -> bool:
+static func in_brazier(cfg: Dictionary, p: Vector3, origin: Vector3 = Vector3.ZERO) -> bool:
 	var r2: float = Balance.TRIBUTE_BRAZIER_R * Balance.TRIBUTE_BRAZIER_R
 	for q in cfg.get("braziers", EMPTY_IDS):
 		var a: Array = q
-		if Vector2(p.x - float(a[0]), p.z - float(a[1])).length_squared() <= r2:
+		if Vector2(p.x - origin.x - float(a[0]), p.z - origin.z - float(a[1])).length_squared() <= r2:
 			return true
 	return false
+
+## Pontos dos Braseiros no mapa (`rel` = offsets da casa do chefe, como o boss_hint menos a pos dele). Apresentação/bots leem.
+static func brazier_points(b: SimEntity) -> Array:
+	var out: Array = []
+	if b.monster_def == null:
+		return out
+	var cfg: Dictionary = b.monster_def.tribute_arena
+	var o: Vector3 = b.home_position if bool(cfg.get("rel", false)) else Vector3.ZERO
+	for q in cfg.get("braziers", EMPTY_IDS):
+		out.append(Vector3(o.x + float(q[0]), 0.0, o.z + float(q[1])))
+	return out
+
+## A queda conta no medidor? `death_need: "duel"` = só o desafiado do Lanista; `death_below` = só com o chefe abaixo dessa vida (Trono F4).
+static func _death_counts(b: SimEntity, cfg: Dictionary, e: SimEntity) -> bool:
+	if str(cfg.get("death_need", "")) == "duel" and int((b.sig.get("duel", EMPTY) as Dictionary).get("victim", -1)) != e.id:
+		return false
+	var below := float(cfg.get("death_below", 0.0))
+	return below <= 0.0 or b.hp <= b.stats.max_hp * below + 0.5
+
+## `death_atk`: cada queda que conta = +N% de ATK do chefe (acumula até o reset).
+static func _death_atk(b: SimEntity, cfg: Dictionary) -> void:
+	var pct := float(cfg.get("death_atk", 0.0))
+	if pct <= 0.0:
+		return
+	var n := b.buff_stacks(ARENA_FURY) + 1
+	b.put_buff({"id": ARENA_FURY, "stacks": n, "atk_pct": pct * n, "mob_stat": true, "remaining": 1.0e9})
+	b.recompute_stats()
+	Events.post(&"buff_applied", b.id, ARENA_FURY, 0.0)
+
+## Recarga do Desafio do Lanista: rápida com o medidor de arena >= `fast_at`.
+static func fast_gap(b: SimEntity, normal: float) -> float:
+	var cfg: Dictionary = b.monster_def.tribute_arena if b.monster_def != null else EMPTY
+	if cfg.has("fast_at") and b.tribute_arena >= float(cfg["fast_at"]):
+		return float(cfg.get("fast_gap", normal))
+	return normal

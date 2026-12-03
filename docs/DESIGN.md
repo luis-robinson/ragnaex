@@ -1671,6 +1671,22 @@ Mãe-Ninho 3,5/1,0 · Coro 8,5/0,65 · Coração 2,7/1,0.
 | Coro Faminto | mundo (8) ~80%; 4 do grupo ≤ 30% | 8: 32/40 (80%), 160-182 s, 1,1-1,6 · completo de 4: 0/20 | OK (bots quebram ~20% dos canais dos lobos: WP9) |
 | Coração do Coro | 5 completo 75-85% (0,5-2 mortes, ~120 s); 5 sorteados 45-65%; 4 completo ≤ 10% | 5: 28/40 (70%), 94-98 s, 1,6-1,9 · sorteados 16/20 (80%, hp 2,6) · 4: 0/10 (hp 3,0) | completo um pouco abaixo; **sorteados acima** (o sorteio tem mais dano que o completo com 2 Bispos: mede DPS, não mecânica) |
 
+### Ato V — chefes votivos (WP8, 2026-12-02; GDD `ato5-tributo-55-60` §4)
+Vida/ATK pela F2 de chefe × `Balance.ACT5_BOSS_MODS` (níveis em `ACT5_BOSS_LEVELS`); números das assinaturas só em `Balance.ACT5_*`;
+lacaios 0 XP (`MonstersCatalog.ACT5_BOSS_ADDS`). Regras novas (check `_check_act5_bosses`): fase com `feed_r`/`feed_mult` (Bandeira Faminta
+mais larga, Colheita mais forte); `tribute_arena` com `death_need: "duel"`, `death_below`, `death_atk` (buff `arena_fury`), `fast_at`/`fast_gap`
+e Braseiros `rel` (offsets da casa); efeitos `hunt` (Caçada) e `duel` (Desafio); ilhas `at_alt`; marca `chains` (roxo); `boss_summon` com `far`.
+Arenas que ainda não estão no catálogo (WP6): `boss_probe.PROVISIONAL` (chão plano com o chefe no ponto do `boss_hint`).
+| Chefe | Onde | Kit e fases | Assinatura |
+|---|---|---|---|
+| Hargo, o Insepulto (`boss_hargo`, campo/trio, altar-mãe) | `field_ash`, Altar Partido, 56 | Golpe de Bandeira, Investida; 65%: 4 Lâminas (+ a cada 20 s); 30%: fúria, bandeira a 11 m | **Bandeira Faminta**: Lâmina morta a ≤ 8 m cura 3% e +5% ATK (até 6); aro de bronze tracejado + bandeirinhas |
+| A Matilheira (`boss_houndmistress`, campo/trio, altar-mãe) | `field_forge`, Canil dos Rubros, 58 (boss_hint `boss_matilheira`) | Mordida, Uivo de Forja (lento); 60%: 3 Cães de Brasa; 30%: fúria + Caçada a cada 16 s | **Caçada** (24 s): quem está a > 12 m de todo aliado leva a faixa do salto (1,5 s) e 2 Cães Ungidos |
+| O Lanista (`boss_lanista`, grupo de 4) | `dg_arena`, 57 | Chicote (puxa o mais longe), Tridente (3 golpes); 65%: Desafio; 30%: 2 Carrascos nos portões + fúria | **Desafio** (20 s; 12 s com o medidor ≥ 40): anel roxo de 6 m por 8 s, prende o desafiado, quem entra sangra; desafiado caído = +20 e +10% ATK |
+| A Fundidora (`boss_founder`, grupo de 4) | `dg_foundry`, 59 | Pinça, Jato de Escória (poças); 60%: Moldar o Ungido; 30%: maré a cada 20 s + fúria | **Maré de Escória** (4 bigornas que alternam) + **Moldar o Ungido** (canal R-C 4 s: completo = Bruto Moldado; quebrado = vulnerável 15% 6 s) |
+| O Campeão Eterno (`boss_eternal_champion`, principal, grupo de 4) | `throne_citadel`, 60 | Golpes do Campeão (3, último crítico), Investida, apara pela frente; 70%: 2 ecos-lacaio parados nos Braseiros mais longe dele (a cada 30 s); 15%: fúria; berserk 210 | **Glória Sem Fim**: piso de 1% com o medidor de arena > 0 (40; eco perto +15, no Braseiro −25, queda +10) |
+| O Arauto do Tributo (`herald`, Chefe de Mundo, MVP faixa 6) | campo que chegou a 100 (reserva: `field_ash`) | Talho, Correntes (marca roxa em 3), Corneta (anéis + atordoar); 66%: 2 ecos; 33%: Colheita ×2 + fúria | **Colheita**: toda morte a ≤ 30 m cura 5% e soma ao Tributo do mapa |
+| O Trono Rubro (`boss_red_throne`, raide de 5, parado, dorme e se levanta) | `throne_heart`, 60 | Mão do Trono, Braço Longo; F1 Muralha (ir às costas); 70% Gota Dividida (dividir/espalhar); 40% Maré do Trono (meia arena); 15% tudo + cada queda = +10% ATK; berserk 225 | **O Preço da Guerra** |
+
 ### Ato IV — bots no enxame (WP9, 2026-12-01; GDD `ato4-enxame-50-55` §4.2, §7.3)
 Regras em `BotSwarm` (core/sim/ai/bot_swarm.gd, funções puras) chamadas pelo `BotBrain`; números `Balance.BOT_CREEP_*`/`BOT_SYNAPSE_WEIGHT`/
 `BOT_FERAL_CHASE_M`/`BOT_HOME_AT`; check `_check_bot_act4`; A/B na sonda: `boss_probe -- --no_swarm`.

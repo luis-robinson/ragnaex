@@ -3556,8 +3556,12 @@ static func _swarm_spawners(z: Dictionary, raw: Dictionary, mult: bool = true) -
 ## Chefes de campo (boss_hint dos JSON, WP8): um spawner por chefe que já existe no catálogo; renasce em WORLD_BOSS_RESPAWN_S.
 static func _field_bosses(z: Dictionary, raw: Dictionary) -> void:
 	for b in raw.get("boss_hint", []):
-		if GameData.monsters.has(str(b["id"])):
-			z["spawners"].append(_sp(str(b["id"]), float(b["pos"][0]), float(b["pos"][1]), 2.0, 1, Balance.WORLD_BOSS_RESPAWN_S))
+		var bid: String = FIELD_BOSS_ALIAS.get(str(b["id"]), str(b["id"]))
+		if GameData.monsters.has(bid):
+			z["spawners"].append(_sp(bid, float(b["pos"][0]), float(b["pos"][1]), 2.0, 1, Balance.WORLD_BOSS_RESPAWN_S))
+
+## boss_hint do JSON com outro id que o do catálogo (Ato V: o build_bronze_forges grava "boss_matilheira").
+const FIELD_BOSS_ALIAS := {"boss_matilheira": "boss_houndmistress"}
 
 ## Volta para o Forte sem portão (o id `to_city_semeadura` é o mesmo do postigo de Lumeria).
 static func _act4_free_back(z: Dictionary) -> void:
@@ -3953,7 +3957,7 @@ static func _ash_fields() -> MapDef:
 	_votive_spawners(z, raw)
 	_field_bosses(z, raw)
 	z.merge({"id": "field_ash", "name": "Campos de Cinza", "is_town": false, "hub": true, "level_range": Vector2i(55, 57),
-		"tribute": {"herald": true, "herald_at": [6.0, -52.0], "gain_unless": Q5_CHAMPION},
+		"tribute": {"herald": true, "herald_at": [0.0, -66.0], "gain_unless": Q5_CHAMPION},
 		"ground_color": Color(0.62, 0.61, 0.59), "ground_color_alt": Color(0.58, 0.57, 0.55), "ambient": Color(0.96, 0.92, 0.86), "sun_energy": 1.05,
 		"bot_population": 6}, true)
 	return _mk(z)

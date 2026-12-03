@@ -49,6 +49,11 @@ const WORLD_BOSS_LINES := {
 		"spawn": "O Coro Faminto se ergueu na Cratera da Queda! Os três lobos zumbem fora de ritmo.",
 		"farewell": "O Coro Faminto se recolhe para o fundo da cratera. O zumbido baixa, mas não para.",
 		"killed": "O Coro Faminto afundou na cratera! Por um tempo, o campo fica em silêncio."},
+	"herald": {"place": "no campo onde o Tributo transbordou",
+		"warn": "Uma corneta de chifre soa longe... o Tributo de Sangue chegou ao cem. O Arauto vem cobrar.",
+		"spawn": "O Arauto do Tributo chegou! Cada morte perto dele é colheita: ninguém cai.",
+		"farewell": "O Arauto do Tributo dá as costas e some na cinza. A corneta ainda ecoa.",
+		"killed": "O Arauto do Tributo caiu! A corneta rachou, e os altares do campo se apagam juntos."},
 }
 
 ## O que os bots gritam no chat ao saber do chefe (`{boss}` = nome) e depois da luta.

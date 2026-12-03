@@ -273,7 +273,12 @@ static func place_islands(sim: WorldSim, e: SimEntity, s: SkillDef, power: float
 			fx[k] = d[k]
 	var pending: Array = (m.get("hazards", []) as Array).filter(func(h): return not h.get("landed", false))
 	var spots: Array = []
-	for off in d.get("at", []):                       # ilhas FIXAS da arena (offsets da casa do chefe: Palco Seguro, Eco)
+	var at_list: Array = d.get("at", [])
+	if d.has("at_alt"):                                # Maré de Escória (Fundidora): as bigornas trocam a cada maré (offsets da casa)
+		if int(e.sig.get("tide", 0)) % 2 == 1:
+			at_list = d["at_alt"]
+		e.sig["tide"] = int(e.sig.get("tide", 0)) + 1
+	for off in at_list:                               # ilhas FIXAS da arena (offsets da casa do chefe: Palco Seguro, Eco)
 		spots.append(_ground(e.home_position + Vector3(float(off[0]), 0, float(off[1]))))
 	var pick: Array = d.get("spots", [])
 	if d.has("spots_alt"):                             # Maré Ácida (Válvula-Mor): as ilhas trocam de lugar a cada maré
@@ -376,6 +381,8 @@ static func place_marks(sim: WorldSim, e: SimEntity, s: SkillDef, power: float, 
 		if float(d.get("linger", 0.0)) > 0.0:
 			h["linger"] = float(d["linger"])
 			h["tick_power"] = float(d.get("tick_power", 0.2))
+		if d.get("chains", false):                    # Correntes do Arauto: a apresentação pinta de roxo (controle)
+			h["chains"] = true
 		if int(d.get("need", 0)) > 0:                 # Ovo Pesado: com >= need dividindo quebra limpo; senão choca e bate inteiro
 			h["need"] = int(d["need"])
 			h["fail_summon"] = d.get("fail_summon", {})
@@ -530,6 +537,12 @@ static func _land(sim: WorldSim, m: Dictionary, owner: SimEntity, h: Dictionary)
 			var to := _ground(pos - o.position)          # Pulso do Coração: arrasta para o centro
 			if to.length() > 0.5:
 				sim._charge(o, to.normalized() * minf(float(h["drag"]), to.length() - 0.5), m)
+	if h.get("land_summon") is Dictionary:             # Caçada (Matilheira): os Cães Ungidos caem no fim do salto
+		var ls: Dictionary = (h["land_summon"] as Dictionary).duplicate()
+		var end: Vector3 = pos + (h["dir"] as Vector3) * float(h.get("length", 0.0)) if str(h.get("shape", "")) == "line" else pos
+		ls["abs"] = true
+		ls["at"] = [[end.x, end.z]]
+		MobSystem.spawn_adds(sim, owner, ls)
 	Events.post(&"skill_effect", h["skill"], pos, pos, float(h["radius"]) if str(h.get("shape", "circle")) != "line" else float(h["width"]))
 
 ## Cânone (Ressoa, R-B `touch`): na queda da 1ª marca da leva, cada marca cujo centro está a <= `touch` m de outra da
@@ -554,7 +567,7 @@ static func _tick_pool(sim: WorldSim, m: Dictionary, owner: SimEntity, h: Dictio
 	var tp := float(h.get("tick_power", 0.0))
 	if tp > 0.0:
 		for o: SimEntity in m["entities"]:
-			if o.is_alive() and owner.is_hostile_to(o) and inside(h, o.position, o.radius) and not ChoirSystem.shelters(sim, owner, o):
+			if o.is_alive() and owner.is_hostile_to(o) and o.id != int(h.get("exempt", -1)) and inside(h, o.position, o.radius) and not ChoirSystem.shelters(sim, owner, o):
 				var r := Combat.calc_damage(owner, o, tp, int(h["kind"]), sim.rng, h["pos"])
 				sim._deal_damage(owner, o, r["amount"], false, false, "dot_pool", h["pos"])
 				if o.is_character():
@@ -1024,6 +1037,8 @@ static func update(sim: WorldSim, e: SimEntity, dt: float) -> void:
 		_update_eggs(sim, e)
 	if e.sig.has("lobes"):
 		_update_lobes(sim, e)
+	if e.sig.has("duel"):
+		_update_duel(sim, e)
 	if not (e.sig.has("channel") or e.sig.has("seq") or e.sig.has("wall") or e.sig.has("counter") or e.sig.has("twins") or e.sig.has("decoys")) and e.buff_stacks(TEMPER_BUFF) <= 0:
 		return
 	if e.sig.has("twins") and (sim.time >= float(e.sig["twins"]["at"]) or e.stealth_left <= 0.0):
@@ -1245,3 +1260,76 @@ static func reset(sim: WorldSim, e: SimEntity) -> void:
 	if sim.maps.has(e.map_id) and sim.maps[e.map_id].has("covers"):
 		var m: Dictionary = sim.maps[e.map_id]
 		m["covers"] = (m["covers"] as Array).filter(func(c): return int(c["owner"]) != e.id)
+
+# ---------------------------------------------------------------------------
+# Ato V (GDD ato5-tributo-55-60 §4.1, WP8): Caçada (Matilheira), Desafio (Lanista)
+# ---------------------------------------------------------------------------
+
+## Caçada: quem está a mais de `gap` m do aliado (personagem) mais perto leva o salto de `count` Cães Ungidos: faixa avisada
+## do chefe até a vítima por `warn` s; na queda golpeia a faixa e os cães caem no fim dela. Sozinho = sempre leva (é de trio).
+static func hunt_start(sim: WorldSim, e: SimEntity, s: SkillDef, power: float, d: Dictionary) -> void:
+	var m: Dictionary = sim.maps[e.map_id]
+	var pool: Array = MobSystem.victims(sim, e).filter(func(o): return o.is_character())
+	var gap2 := float(d.get("gap", Balance.ACT5_HUNT_GAP))
+	gap2 *= gap2
+	var n := 0
+	for v: SimEntity in pool:
+		var alone := true
+		for o: SimEntity in pool:
+			if o != v and o.position.distance_squared_to(v.position) <= gap2:
+				alone = false
+				break
+		if not alone:
+			continue
+		var to := _ground(v.position - e.position)
+		var ln := clampf(to.length(), 3.0, 14.0)
+		var dir := to.normalized() if to.length() > 0.05 else e.forward()
+		var start := _ground(v.position) - dir * ln
+		add_hazard(m, {"owner": e.id, "pos": start, "dir": dir, "length": ln, "width": float(d.get("width", 2.4)), "shape": "line", "radius": ln,
+			"at": sim.time + float(d.get("warn", Balance.ACT5_HUNT_WARN)), "power": power, "kind": s.kind, "effects": {}, "skill": s.id, "sig_line": true, "hunt": true,
+			"land_summon": {"id": str(d.get("id", "hunt_hound")), "count": int(d.get("count", 2)), "max": int(d.get("max", 6))}}, sim.time)
+		n += 1
+		stat(sim, "hunt_isolated")
+	if n > 0 and d.has("say"):
+		MobSystem.boss_say(sim, e, str(d["say"]))
+	stat(sim, "hunts")
+
+## Desafio: prende uma vítima sorteada (o tanque só se for o único) com o chefe num anel de `radius` m por `time` s: a vítima é
+## puxada para junto dele e não sai (volta para a borda); quem ENTRA no anel leva o tique (`exempt` = o desafiado); o chefe
+## fica nela (provocação). Queda do desafiado = medidor de arena (`death_need: "duel"`). Recarga rápida com o medidor alto.
+static func duel_start(sim: WorldSim, e: SimEntity, s: SkillDef, power: float, d: Dictionary) -> void:
+	var m: Dictionary = sim.maps[e.map_id]
+	var pool: Array = MobSystem.victims(sim, e).filter(func(o): return o.is_character())
+	if pool.is_empty():
+		return
+	if pool.size() > 1:
+		pool = pool.filter(func(o): return o.id != e.aggro_target)
+	var v: SimEntity = pool[sim.rng.randi() % pool.size()]
+	var t := float(d.get("time", Balance.ACT5_DUEL_TIME))
+	var r := float(d.get("radius", Balance.ACT5_DUEL_R))
+	var c := _ground(e.position)
+	sim._apply_effects(e, v, {"pull": {"gap": 0.8}}, 0.0)
+	var h := add_hazard(m, {"owner": e.id, "pos": c, "radius": r, "at": sim.time, "power": 0.0, "kind": s.kind, "effects": {}, "skill": s.id,
+		"duel": true, "exempt": v.id, "victim": v.id, "landed": true, "until": sim.time + t, "next_tick": sim.time + Balance.BOSS_LINGER_TICK,
+		"tick_power": power, "linger": t}, sim.time)
+	e.sig["duel"] = {"victim": v.id, "until": sim.time + t, "pos": c, "radius": r, "hz": int(h["id"])}
+	MobSystem.taunt(sim, e, v, t)
+	e.cooldowns[s.id] = TributeSystem.fast_gap(e, s.cooldown)     # medidor >= fast_at: Desafio a cada fast_gap s
+	if d.has("say"):
+		MobSystem.boss_say(sim, e, str(d["say"]))
+	stat(sim, "duels")
+
+static func _update_duel(sim: WorldSim, e: SimEntity) -> void:
+	var du: Dictionary = e.sig["duel"]
+	var v: SimEntity = sim.entities.get(int(du["victim"]))
+	if sim.time >= float(du["until"]) or v == null or not v.is_alive() or v.map_id != e.map_id:
+		if v != null and not v.is_alive():
+			stat(sim, "duel_deaths")
+		e.sig.erase("duel")
+		return
+	var c: Vector3 = du["pos"]
+	var off := _ground(v.position - c)
+	var lim := float(du["radius"]) - 0.6
+	if off.length() > lim and not v.is_perched():
+		v.position = c + off.normalized() * lim      # o anel prende: o desafiado volta para a borda
+		stat(sim, "duel_held")

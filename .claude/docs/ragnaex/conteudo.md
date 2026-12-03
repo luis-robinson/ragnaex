@@ -167,6 +167,12 @@
   escudo), `ward_each` (escudo × vivos) e `drop` (skill que sai); `boss_summon`/`summon` com `own`; efeitos `lay_eggs` (ovos com tempo),
   `lobe_channel` (canal R-C nos lacaios), `tide_half` (meia arena de biomassa); barrage `creep_targets`/`creep_all` + `drag`; marca `need`/`fail_summon`;
   ilhas `spots_alt`. Chefe com `creep_node` (raio 0 = só liga a grade da biomassa do mapa).
+  Ato V (WP8, `docs/DESIGN.md` "Ato V — chefes votivos", check `_check_act5_bosses`): fase com `feed_r`/`feed_mult` (raio/força do
+  `Balance.TRIBUTE_FEED` do chefe, em `e.sig`); `tribute_arena` aceita `death_need: "duel"`, `death_below` (vida), `death_atk` (+% ATK por
+  queda, buff `arena_fury`), `fast_at`/`fast_gap` e `braziers` com `rel` (offsets da casa; `TributeSystem.brazier_points`); efeitos `hunt`
+  (Caçada: faixa até quem está a > `gap` m de todo aliado, cães no fim) e `duel` (anel que prende o desafiado; quem entra sangra);
+  ilhas `at_alt`; marca `chains` (roxo); `boss_summon`/`summon` com `far`. Trono Rubro: `idle_throne` -> `rise` (EntityView._sig_base).
+  Arenas sem mapa no catálogo: `boss_probe.PROVISIONAL` (chão plano com o chefe no ponto do boss_hint).
 - **Preparo das skills (C8, decisão do usuário 2026-11-23)**: skill de classe **pesada** = poder >= `Balance.HEAVY_SKILL_POWER_MULT` (2x) o do
   básico da classe (já com `BUILD_POWER`) começa em >= `HEAVY_SKILL_STARTUP_MIN` (0,2 s): `GameData._heavy_startup` sobe sozinho ao carregar
   (o clipe acompanha, `EntityView.windup_timing`); investida (`dash`) e Suprema ficam fora. Teto `SKILL_STARTUP_MAX` (0,3 s), com **exceção escrita**

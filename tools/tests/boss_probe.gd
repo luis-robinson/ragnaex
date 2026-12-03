@@ -99,7 +99,28 @@ const BOSSES := {"bandit_chief": "field_forest", "crab_king": "field_crab_beach"
 	"war_rhino": "field_steppe", "iron_wolf_king": "field_kharzun", "porcelain_stag": "field_parade", "boss_choir": "field_spore",
 	# Ato IV (WP8): chefes de campo (trio), masmorras e chefe principal (grupo de 4), raide (5)
 	"boss_thresher": "field_living", "boss_cocoon_grandmother": "field_spore", "boss_brood_queen": "dg_brood", "boss_grand_valve": "dg_digest",
-	"boss_nest_mother": "hive_core", "boss_choir_heart": "hive_heart"}
+	"boss_nest_mother": "hive_core", "boss_choir_heart": "hive_heart",
+	# Ato V (WP8): campo (trio), masmorras e chefe principal (grupo de 4), Arauto (mundo), raide (5)
+	"boss_hargo": "field_ash", "boss_houndmistress": "field_forge", "boss_lanista": "dg_arena", "boss_founder": "dg_foundry",
+	"boss_eternal_champion": "throne_citadel", "herald": "field_ash", "boss_red_throne": "throne_heart"}
+## Arena provisória (WP8 do Ato V): mapa que ainda não está no catálogo (WP6) vira um chão plano 200 × 200 com o chefe no
+## ponto do boss_hint do JSON (as posições relativas de Braseiros/bigornas/portões batem com as do mapa de verdade).
+const PROVISIONAL := {"dg_arena": ["boss_lanista", 7.5, -45.0], "dg_foundry": ["boss_founder", 7.5, -45.0],
+	"throne_citadel": ["boss_eternal_champion", 0.0, -64.0], "throne_heart": ["boss_red_throne", 0.0, -17.5]}
+
+static func provisional_arenas() -> void:
+	for mid in PROVISIONAL:
+		if GameData.maps.has(mid):
+			continue
+		var a: Array = PROVISIONAL[mid]
+		var d := MapDef.new()
+		d.id = mid
+		d.name = "%s (arena provisória)" % mid
+		d.size = Vector2(200, 200)
+		d.level_range = Vector2i(57, 60)
+		d.spawn_point = Vector3(float(a[1]), 0, float(a[2]) + 30.0)
+		d.spawners.append({"monster_id": str(a[0]), "pos": Vector3(float(a[1]), 0, float(a[2])), "radius": 2.0, "count": 1, "respawn": 600.0})
+		GameData.maps[mid] = d
 ## Chefe sem spawner no mapa da sonda luta no lugar deste (arena provisória). Vazio: todos têm a sala deles.
 const ARENA_AT := {}
 ## field = chefe de campo (dá para solar); elite = monstro forte de missão (sem fases); group = conteúdo de grupo.
@@ -299,6 +320,7 @@ func _ready() -> void:
 	HuntPotionSystem.bots_drink = false        # calibragem sem Poção de Caça (design/gdd/pocoes-de-caca.md §3.5)
 	WorldSim.bot_gear_legacy = DevArgs.has("--old_gear")
 	Sim.load_map(GameData.maps[GameData.town_map_id()])      # bot que morre renasce na cidade
+	provisional_arenas()
 	var parties := [1, 3]
 	var trials := 12
 	var only: Array = []

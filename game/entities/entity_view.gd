@@ -1915,10 +1915,10 @@ const IMPACT_FRAME := {"hatch": 13, "cast_heal_nature": 8, "cast_curse": 8, "cas
 	"cast_ground": 10, "cast_channel": 14, "cast_target": 8, "atk_leap": 12, "atk_charge": 5, "atk_throw": 7,
 	"atk_shoot_multi": 8, "summon": 11, "atk_pistol": 6, "atk_slash_shot": 9, "atk_sweep": 8, "atk_finisher": 10, "atk_flurry": 5, "atk_claw": 6, "shout": 7,
 	"cast_fire": 8, "cast_ice": 8, "cast_bolt": 7, "cast_holy": 8, "cast_shadow": 8, "cast_nature": 9,
-	"buff_power": 7, "buff_guard": 6, "buff_focus": 8, "wall_counter": 10, "block": 8,     # block: skill de monstro com `clip: "block"` (Concha do Caranguejo-Eremita: recolhido aos 0,3 s)
+	"buff_power": 7, "buff_guard": 6, "buff_focus": 8, "wall_counter": 10, "block": 8, "rise": 40, "idle_throne": 1,     # block: skill de monstro com `clip: "block"` (Concha do Caranguejo-Eremita: recolhido aos 0,3 s)
 	"atk_2h_chain_a": 5, "atk_2h_chain_b": 6, "atk_2h_chain_c": 7}     # sequência de duas mãos do Golpe do Cruzado (só no kit do Paladino)
 ## clipes só de modelo de monstro (não existem nos kits): wall_counter = contragolpe da Muralha (mob_ghar)
-const MOB_ONLY_CLIPS := {"wall_counter": "mob_ghar", "hatch": "mob_hive_egg"}     # hatch: o Ovo da Avó-Casulo abre (Eclosão, Ato IV)
+const MOB_ONLY_CLIPS := {"wall_counter": "mob_ghar", "hatch": "mob_hive_egg", "rise": "mob_red_throne", "idle_throne": "mob_red_throne"}     # Trono Rubro: dorme e se levanta     # hatch: o Ovo da Avó-Casulo abre (Eclosão, Ato IV)
 ## clipes que só o kit de uma classe tem (chibi_kit.CHAIN_CLASSES): os kits genéricos e os das outras classes não levam
 const CLASS_ONLY_CLIPS := {"atk_2h_chain_a": "paladin", "atk_2h_chain_b": "paladin", "atk_2h_chain_c": "paladin"}
 const RUN_REF_SPEED := 5.2            # m/s em que o ciclo "run" do kit casa com o chão
@@ -1945,12 +1945,21 @@ var _form_land := ""                  # bote/investida de bicho: clipe cujas gar
 func form_land_marks(clip: String) -> void:
 	_form_land = clip
 var _sig_hold := 0.0                  # s que o clipe de assinatura (contragolpe da Muralha) ainda segura antes de voltar ao idle
+var _risen := false                   # Trono Rubro: já se levantou nesta luta (rise toca uma vez; sem alvo e vida cheia, volta a dormir)
 
 ## Muralha de Escudos do Ghar (mob_ghar): enquanto ela dura, guard_wall no lugar de idle/corrida/guarda; no fim, o
 ## wall_counter uma vez, alinhado ao início do contragolpe da sim (o golpe cai no quadro IMPACT_FRAME, Balance.GHAR_COUNTER_DELAY).
 func _sig_base(base: String) -> String:
 	_sig_hold = maxf(0.0, _sig_hold - _dt)
-	if not base in ["idle", "run", "block"] or entity.kind != SimEntity.Kind.MONSTER:
+	if entity.kind == SimEntity.Kind.MONSTER and base in ["idle", "run", "block"] and _clip("idle_throne") != "":
+		if entity.aggro_target < 0 and entity.hp >= entity.stats.max_hp - 0.5:
+			_risen = false
+			return "idle_throne"
+		if not _risen:
+			_risen = true
+			return "rise"
+		if anim.current_animation == "rise" and anim.is_playing():
+			return "rise"
 		_sig_hold = 0.0
 		return base
 	if not entity.sig.is_empty() and entity.sig.has("counter") and _clip("wall_counter") != "":

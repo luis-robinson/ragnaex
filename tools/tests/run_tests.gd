@@ -3224,7 +3224,7 @@ func _check_loading_steps() -> void:
 ## save no TEST_SLOT, bots nunca encaixam e os ganchos (família, ouro, dash, cura no abate). `--only=cards`
 func _check_cards(gd, sim, save) -> void:
 	# 1) elegíveis dos Atos I-IV (cartas-ato3.md/cartas-ato4.md): XP > 0, nível <= 55, não é forma de metamorfose nem Eco, nasce só
-	#    em mapa até o 55 (ou investida/chefe de mundo, sem spawner)
+	#    em mapa até o 55 (ou investida/chefe de mundo, sem spawner). Ato V (GDD ato5 §6.6): os votivos 56-60, chefes inclusos (WP8: 7 núcleos)
 	var forms := {}
 	for mid in gd.monsters:
 		for f in gd.monsters[mid].shift_forms:
@@ -3232,7 +3232,7 @@ func _check_cards(gd, sim, save) -> void:
 	var want: Array = []
 	for mid in gd.monsters:
 		var md: MonsterDef = gd.monsters[mid]
-		if md.xp <= 0 or md.level > Balance.MAX_LEVEL or md.dummy or forms.has(mid) or CardsCatalog.ECHOES.has(mid) or md.elite_of != "" or md.is_boss and md.level > 55:
+		if md.xp <= 0 or md.level > Balance.MAX_LEVEL or md.dummy or forms.has(mid) or CardsCatalog.ECHOES.has(mid) or md.elite_of != "" or md.is_boss and md.level > 55 and md.faction != Balance.TRIBUTE_FACTION:
 			continue
 		var ok := true
 		for m in CardSystem.maps_of(mid):
@@ -3246,7 +3246,7 @@ func _check_cards(gd, sim, save) -> void:
 		by_mob[cd.monster_id] = int(by_mob.get(cd.monster_id, 0)) + 1
 	var missing: Array = want.filter(func(m): return int(by_mob.get(m, 0)) != 1)
 	var extra: Array = by_mob.keys().filter(func(m): return not (m in want))
-	check(missing.is_empty() and extra.is_empty(), "cards: uma carta por monstro elegível dos Atos I-IV (faltam/repetidas %s, sobram %s)" % [missing, extra])
+	check(missing.is_empty() and extra.is_empty(), "cards: uma carta por monstro elegível dos Atos I-V (faltam/repetidas %s, sobram %s)" % [missing, extra])
 	check(gd.cards.size() == want.size(), "cards: %d cartas = %d elegíveis" % [gd.cards.size(), want.size()])
 	for e in CardsCatalog.ECHOES:
 		check(gd.card_of.get(e, "") == "card_" + CardsCatalog.ECHOES[e], "cards: Eco %s dá a carta do chefe" % e)
@@ -3287,7 +3287,7 @@ func _check_cards(gd, sim, save) -> void:
 		if not groups.has(g):
 			bad_g.append(g)
 	check(bad_g.is_empty(), "cards: todo grupo tem 3 comuns em encaixes diferentes e bônus de 2/3 (%s)" % [bad_g])
-	check(n_common == 132 and n_core == 82 and groups.size() == 44, "cards: Ato I (75 comuns, 37 núcleos, 25 grupos) + Ato II (18, 19, 6) + Ato III (12, 12, 4) + Ato IV (18, 10, 6) + Ato V (9, 4, 3) = 132/82/44 (%d/%d/%d)" % [n_common, n_core, groups.size()])
+	check(n_common == 132 and n_core == 89 and groups.size() == 44, "cards: Ato I (75 comuns, 37 núcleos, 25 grupos) + Ato II (18, 19, 6) + Ato III (12, 12, 4) + Ato IV (18, 10, 6) + Ato V (9, 11 = 4 + 7 chefes, 3) = 132/89/44 (%d/%d/%d)" % [n_common, n_core, groups.size()])
 	# Ato II (cartas-ato2.md, critérios 1-3): 24 comuns + 13 chefes de 31-45 com carta, lacaios/estandartes/iscas/wb_* sem
 	var act2: Array = ["goblin_lancer", "goblin_impaler", "goblin_agitator", "wolf_rider", "wolf_raider", "dire_wolf_rider", "naga_tide",
 		"naga_warrior", "orc_recruit", "troll_whelp", "troll", "troll_thrower", "orc_archer", "orc_crossbow", "orc_fire_archer", "dire_wolf",
@@ -3611,7 +3611,7 @@ func _check_cards(gd, sim, save) -> void:
 ## assinatura com aviso de som; voz; carta + arte só os do Ato I; na boss_probe no mapa da faixa.
 func _check_world_boss_data(gd) -> void:
 	var probe = load("res://tools/tests/boss_probe.gd")
-	check(MonstersCatalog.WORLD_BOSSES.size() == 7, "chefes de mundo: 7 (um por faixa; Ato IV = Coro Faminto)")
+	check(MonstersCatalog.WORLD_BOSSES.size() == 8, "chefes de mundo: 8 (um por faixa; Ato IV = Coro Faminto, Ato V = Arauto do Tributo)")
 	for bid in MonstersCatalog.WORLD_BOSSES:
 		var wb: Dictionary = MonstersCatalog.WORLD_BOSSES[bid]
 		var md: MonsterDef = gd.monsters.get(bid)
@@ -3622,7 +3622,9 @@ func _check_world_boss_data(gd) -> void:
 		check(md.is_boss and md.elite_of == "" and md.level == int(band[1]), "%s: chefe de verdade no topo da faixa (%d)" % [bid, md.level])
 		var own_model: String = MonstersCatalog.ACT4_BOSS_MODELS.get(bid, "mob_" + bid)     # Coro: mob_hungry_choir, já grande no modelo (escala do Blender 1,5)
 		check(md.model == own_model and ResourceLoader.exists("res://assets/models/%s.glb" % md.model) and md.scale >= (1.5 if bid == "boss_choir" else 2.5), "%s: modelo próprio %s, escala %.1f" % [bid, md.model, md.scale])
-		check(md.phases.size() >= 3 and md.berserk_after >= 240.0 and md.intro != "" and md.last_words != "", "%s: 3 fases, fúria só depois de 4 min, falas" % bid)
+		# Ato V (GDD ato5 §4.1, Arauto: F1, F2 66%, F3 33%): "3 fases" contando a F1 = 2 limiares, como os chefes de grupo dos Atos III-V
+		var min_ph := 2 if bid in MonstersCatalog.ACT5_BOSSES else 3
+		check(md.phases.size() >= min_ph and md.berserk_after >= 240.0 and md.intro != "" and md.last_words != "", "%s: 3 fases, fúria só depois de 4 min, falas" % bid)
 		var lt: LootTable = gd.loot_tables.get(md.loot_table)
 		check(lt != null and lt.entries.all(func(e): return gd.items.has(e["item"])) and lt.entries.any(func(e): return float(e["chance"]) >= 1.0), "%s: saque próprio com material garantido" % bid)
 		var mdef: MapDef = gd.maps.get(str(wb["map"]))
@@ -5855,6 +5857,8 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_act4_quests(gd, sim)
 	_reseed(sim, "_check_act4_bosses")
 	_check_act4_bosses(gd, sim)
+	_reseed(sim, "_check_act5_bosses")
+	_check_act5_bosses(gd, sim)
 	_reseed(sim, "_check_bot_act4")
 	_check_bot_act4(gd, sim)
 	_reseed(sim, "_check_creep_mother_growth")
@@ -13405,7 +13409,9 @@ func _check_act4_rewards(gd, sim) -> void:
 	p.quests_completed.append("hx4_heart")
 	check(p.honor_title() == "Mais Forte que a Fome", "act4_rewards: a raide dá o título (%s)" % p.honor_title())
 	# 4) MVP faixa 5 paga o Coro
-	check(MvpSystem.band_of("boss_choir") == 5 and Balance.MVP_COINS.size() == 6 and int(Balance.MVP_COINS[5]) >= int(Balance.MVP_COINS[4]), "act4_rewards: Coro na faixa MVP 5")
+	check(MvpSystem.band_of("boss_choir") == 5 and Balance.MVP_COINS.size() == Balance.MVP_BAND_STARTS.size() and int(Balance.MVP_COINS[5]) >= int(Balance.MVP_COINS[4]), "act4_rewards: Coro na faixa MVP 5")
+	# Ato V (GDD ato5 §8.4): faixa 6 (55-60) é a do Arauto, com mais Insígnias que a 5
+	check(MvpSystem.band_of("herald") == 6 and int(Balance.MVP_COINS[6]) > int(Balance.MVP_COINS[5]), "act5_rewards: Arauto na faixa MVP 6")
 	var res: Dictionary = MvpSystem.award(sim, "boss_choir", [p.id], {"scroll": false, "super": false, "cosmetic": false, "card": false})
 	var sm: Dictionary = res.get(p.id, {})
 	check(int(sm.get("band", -1)) == 5 and int(sm.get("coins", 0)) >= int(Balance.MVP_COINS[5]), "act4_rewards: MVP do Coro paga a faixa 5 (%s)" % [sm])
@@ -19945,6 +19951,11 @@ const ACT3_NO_WARD := ["boss_varo", "boss_countess"]
 const ACT4_NO_WARD := ["boss_cocoon_grandmother", "boss_grand_valve"]
 ## ... e sem lacaio por desenho (a Válvula-Mor é o buraco: o perigo é o chão, GDD §4.1)
 const ACT4_NO_ADDS := ["boss_grand_valve"]
+## Ato V (GDD ato5-tributo-55-60 §4.1): nenhum dos 7 chefes tem ward; o papel dos lacaios é o Tributo (ONDE matar: Bandeira
+## Faminta, ecos nos Braseiros, Colheita), não o corte de dano. O Piso de Glória do Campeão é o hp_floor, não ward (§7.1.6).
+const ACT5_NO_WARD := MonstersCatalog.ACT5_BOSSES
+## ... e o Trono Rubro não tem lacaio (§4.1: cada fase traz a regra de um ato: Muralha, marca dupla, Maré Viva, Tributo)
+const ACT5_NO_ADDS := ["boss_red_throne"]
 const SIG_BOSSES := {"boss_tide_mother": "mob_tide_flood", "boss_agitator_lord": "mob_drum_frenzy", "boss_troll_king": "mob_troll_avalanche",
 	"boss_crossbow_master": "mob_marksman_brand", "boss_ghar": "mob_ghar_wall", "boss_dire_mother": "mob_dire_pounce",
 	"boss_shazka": "mob_shazka_twins", "boss_ulgra": "mob_ulgra_stampede", "boss_gorbash": "mob_gorbash_waves", "boss_kragmar": "mob_kragmar_temper",
@@ -19965,6 +19976,8 @@ static func _sig_warn(s: SkillDef) -> float:
 		return float(fx["lay_eggs"].get("hatch_s", 0.0))
 	if fx.has("lobe_channel"):                        # Uníssono: o canal dos lobos (interrompa antes do fim)
 		return float(fx["lobe_channel"].get("time", 0.0))
+	if fx.has("hunt"):                                # Caçada (Ato V): a faixa do salto acende hunt.warn s antes da queda
+		return float(fx["hunt"].get("warn", Balance.ACT5_HUNT_WARN))
 	if fx.has("tide_half"):                           # Maré Viva: a metade acende antes de ligar
 		return float(fx["tide_half"].get("warn", 0.0))
 	if fx.has("avalanche"):
@@ -21120,7 +21133,8 @@ func _check_boss_mechanics(gd) -> void:
 				ranged_answer = true
 			# assinaturas que miram quem não é o tanque a até BOSS_PICK_RANGE (MobSystem.victims), como o mob_pick:
 			# marca R-B (place_marks; Brinde Dividido do Eco) e o Cortejo (place_cortege; faixas de 10 m+ rumo às vítimas, Vessaline)
-			if sk.effects.has("mark") or (sk.effects.has("barrage") and str(sk.effects["barrage"].get("shape", "")) == "cortege"
+			# Caçada (Ato V, Matilheira): o salto cai em quem está a > hunt.gap m do aliado mais perto, a qualquer distância dela
+			if sk.effects.has("mark") or sk.effects.has("hunt") or (sk.effects.has("barrage") and str(sk.effects["barrage"].get("shape", "")) == "cortege"
 					and float(sk.effects["barrage"].get("length", 0.0)) >= 10.0):
 				ranged_answer = true
 			for key in ["boss_summon", "decoys"]:     # cópias R-F relançadas na recarga também são lacaios no ritmo (Condessa, Eco)
@@ -21131,16 +21145,19 @@ func _check_boss_mechanics(gd) -> void:
 		check(ranged_answer, "%s: tem resposta para quem luta de longe (alcance 10 m+ com mira, chuva ou gancho)" % bid)
 		if grp == "group":
 			# Ato III (GDD ato3-excesso-45-50 §4: "3–4 fases" contando a F1 a 100%): 2 limiares bastam
-			var act3: bool = bid in MonstersCatalog.ACT3_FIELD_BOSSES or bid in MonstersCatalog.ACT3_WP6_BOSSES or bid in MonstersCatalog.ACT4_BOSSES     # Ato IV: mesma regra (§4 "3–4 fases" com a F1)
+			var act3: bool = bid in MonstersCatalog.ACT3_FIELD_BOSSES or bid in MonstersCatalog.ACT3_WP6_BOSSES or bid in MonstersCatalog.ACT4_BOSSES 					or bid in MonstersCatalog.ACT5_BOSSES     # Ato IV e V: mesma regra (§4 "3–4 fases" com a F1)
 			var min_phases := 2 if act3 else 3
 			if bid in MonstersCatalog.ACT4_BOSSES:         # lacaios na fase (pontos fixos) ou ovos da Eclosão, o Ato IV também conta
 				summons = summons or bid in ACT4_NO_ADDS or md.phases.any(func(ph): return ph.has("summon")) or kit.any(func(id): return gd.skills.has(id) and gd.skills[id].effects.has("lay_eggs"))
+			# Ato V (GDD ato5 §4.1): lacaios na fase (Carrascos do Lanista nos portões) ou do canal (Bruto que sai do molde da Fundidora)
+			if bid in MonstersCatalog.ACT5_BOSSES:
+				summons = summons or bid in ACT5_NO_ADDS or md.phases.any(func(ph): return ph.has("summon")) 						or kit.any(func(id): return gd.skills.has(id) and gd.skills[id].effects.has("boss_channel") and gd.skills[id].effects["boss_channel"].get("on_done", {}).has("summon"))
 			# GDD ato3 §4.1: lacaios uma vez só, na fase, em pontos fixos (Foliões do Varo, Tubos da Ressoa, Bailarinos da Vessaline)
 			if bid in ACT3_PHASE_ADDS:
 				summons = summons or md.phases.any(func(ph): return ph.has("summon"))
 			check(md.phases.size() >= min_phases and summons and md.berserk_after > 0.0, "%s: chefe de grupo com 3 fases, lacaios no ritmo e fúria por tempo" % bid)
-			if bid in ACT3_NO_WARD or bid in ACT4_NO_WARD:
-				check(not md.phases.any(func(ph): return ph.has("ward")), "%s: sem ward por desenho (GDD ato3 §4.1)" % bid)
+			if bid in ACT3_NO_WARD or bid in ACT4_NO_WARD or bid in ACT5_NO_WARD:
+				check(not md.phases.any(func(ph): return ph.has("ward")), "%s: sem ward por desenho (GDD ato3/4/5 §4.1)" % bid)
 			else:
 				check(md.phases.any(func(ph): return ph.has("ward")), "%s: alguma fase protegida pelos lacaios (ward)" % bid)
 		elif grp == "elite":
@@ -25354,6 +25371,10 @@ func _check_horde_stats(gd) -> void:
 				top = 6.5
 			if id in MonstersCatalog.ACT4_BOSSES and k == "atk":
 				top = 2.5
+			# chefes do Ato V (WP8, GDD ato5 §4.2): mesmos tetos do Ato IV; o Trono Rubro (raide de 5, parado, 60) foi calibrado
+			# em hp 9,8 no boss_probe (5 completos 40/40 em ~130 s, alvo 120-180 s; agent-act5-wp8): teto nomeado 10
+			if id in MonstersCatalog.ACT5_BOSSES:
+				top = (10.0 if id == "boss_red_throne" else 6.5) if k == "hp" else 2.5
 			# chefe de mundo (momentos-do-mundo §10): luta aberta de 8-15 pessoas, vida calibrada no boss_probe --party=8
 			if k == "hp" and MonstersCatalog.WORLD_BOSSES.has(id):
 				top = Balance.WORLD_BOSS_HP_MOD_MAX
@@ -38616,8 +38637,8 @@ func _check_world_boss_event(gd) -> void:
 		var road_need := 0.0 if bid == "boss_choir" else 6.0     # Coro: a Cratera da Queda é a arena desenhada no Blender (D15), a trilha acaba nela
 		check(r["reach"] and float(r["clear"]) >= clear_need and float(r["road"]) >= road_need and float(r["portal"]) >= 40.0 and float(r["spawner"]) >= 4.0 and not def.in_town(WorldBossSystem.spot(bid)),
 			"chefe de mundo %s: lugar alcançável, %.0f m livres, %.0f m da estrada, %.0f m do portal, fora dos spawners (%.0f)" % [bid, r["clear"], r["road"], r["portal"], r["spawner"]])
-	check(acts.size() == 4 and WorldBossSystem.act_of_map("field_spore") == 4 and WorldBossSystem.act_of_map("field_parade") == 3 and WorldBossSystem.act_of_map("city_aldara") == 1 and WorldBossSystem.act_of_map("dg_gruta") == 1 and WorldBossSystem.act_of_map("field_kharzun") == 2,
-		"chefe de mundo: 4 atos (masmorra conta como a zona de fora; Ato IV = 51+)")
+	check(acts.size() == 5 and WorldBossSystem.act_of_map("field_ash") == 5 and WorldBossSystem.act_of_map("field_spore") == 4 and WorldBossSystem.act_of_map("field_parade") == 3 and WorldBossSystem.act_of_map("city_aldara") == 1 and WorldBossSystem.act_of_map("dg_gruta") == 1 and WorldBossSystem.act_of_map("field_kharzun") == 2,
+		"chefe de mundo: 5 atos (masmorra conta como a zona de fora; Ato IV = 51+, Ato V = 56+)")
 	# participação (§4): mínimo = SHARE_MIN × vida / participantes
 	var hp := 4000.0
 	var need := Balance.WORLD_BOSS_SHARE_MIN * hp / 3.0
@@ -42625,7 +42646,7 @@ func _check_act5_maps(gd, sim) -> void:
 				bad.append("%s/%s unless em lista" % [md.id, mid])
 			if mid.begins_with("ember_hound") and int(sp["count"]) != MapsCatalog.VOTIVE_HOUND_PACK:
 				bad.append("%s/%s matilha de %d" % [md.id, mid, int(sp["count"])])
-			if not mdef.tribute_altar.is_empty() and not is_equal_approx(float(sp["respawn"]), Balance.TRIBUTE_ALTAR_RESPAWN_S):
+			if not mdef.tribute_altar.is_empty() and not mdef.is_boss and not is_equal_approx(float(sp["respawn"]), Balance.TRIBUTE_ALTAR_RESPAWN_S):
 				bad.append("%s altar renasce em %.0f" % [md.id, float(sp["respawn"])])
 			if sp.has("tribute_min") and not is_equal_approx(float(sp["respawn"]), Balance.TRIBUTE_SPAWN_RESPAWN_S):
 				bad.append("%s/%s onda renasce em %.0f" % [md.id, mid, float(sp["respawn"])])
@@ -42656,7 +42677,7 @@ func _check_act5_maps(gd, sim) -> void:
 				keep.append(pl["pos"])
 		for sp in md.spawners:
 			var mdef: MonsterDef = gd.monsters.get(str(sp["monster_id"]))
-			if mdef == null or mdef.tribute_altar.is_empty():
+			if mdef == null or mdef.tribute_altar.is_empty() or mdef.is_boss:     # altar-mãe = chefe de campo (WP8), fica no lugar dele
 				continue
 			for q in keep:
 				var d: float = Vector2(sp["pos"].x - q.x, sp["pos"].z - q.z).length()
@@ -42680,7 +42701,7 @@ func _check_act5_maps(gd, sim) -> void:
 					continue
 				var mid: String = sp["monster_id"]
 				var mdef: MonsterDef = gd.monsters.get(mid)
-				if mdef != null and not mdef.tribute_altar.is_empty():
+				if mdef != null and not mdef.tribute_altar.is_empty() and not mdef.is_boss:
 					altars += 1
 				elif mid.ends_with("_g1") or mid.ends_with("_g2"):
 					grades[mid.right(2)] = true
@@ -42856,3 +42877,178 @@ func _act5_wp6_maps(gd, sim) -> void:
 	pl.quests_completed.clear()
 	sim.despawn(pl)
 	sim.player = old_player
+
+## Ato V, chefes votivos (WP8; GDD ato5-tributo-55-60 §4, AC5-06/07/12-15/24/26): dados, assinaturas e as regras novas
+## (Bandeira Faminta, Caçada, Desafio, Braseiros relativos, quedas que contam, Trono que acorda).
+func _check_act5_bosses(gd, sim) -> void:
+	var still := ["boss_red_throne"]
+	for bid in MonstersCatalog.ACT5_BOSSES:
+		var md: MonsterDef = gd.monsters.get(bid)
+		check(md != null and md.is_boss and md.faction == Balance.TRIBUTE_FACTION and md.level == int(Balance.ACT5_BOSS_LEVELS[bid]), "Ato V chefe %s: existe, votivo, nível do GDD" % bid)
+		if md == null:
+			continue
+		check(md.model == MonstersCatalog.ACT5_BOSS_MODELS[bid] and ResourceLoader.exists("res://assets/models/%s.glb" % md.model), "Ato V chefe %s: modelo %s" % [bid, md.model])
+		check((md.move_speed == 0.0) == (bid in still), "Ato V chefe %s: parado = %s" % [bid, bid in still])
+		check(md.intro != "" and md.last_words != "" and md.phases.size() >= 2, "Ato V chefe %s: falas e fases" % bid)
+		var bok: bool = (md.berserk_after >= 150.0 and md.berserk_after <= 240.0) or (bid == "herald" and md.berserk_after >= 240.0)
+		check(bok and (bid != "boss_red_throne" or (md.berserk_after == 225.0 and md.berserk_mult <= 0.0)), "Ato V chefe %s: berserk 150-240 s (Arauto de mundo; Trono 225 × BOSS_BERSERK_MULT) (%.0f)" % [bid, md.berserk_after])
+		var inst: Node = (load("res://assets/models/%s.glb" % md.model) as PackedScene).instantiate()
+		var aps: Array = inst.find_children("*", "AnimationPlayer", true, false)
+		var clips: Array = Array((aps[0] as AnimationPlayer).get_animation_list()) if not aps.is_empty() else []
+		inst.free()
+		var kit: Array = md.skill_ids.duplicate()
+		for ph in md.phases:
+			kit.append_array(ph.get("skills", []))
+			if ph.has("summon"):
+				var ad: MonsterDef = gd.monsters.get(str(ph["summon"]["id"]))
+				check(ad != null and ad.xp == 0 and ad.loot_table == "" and not ad.is_boss and ResourceLoader.exists("res://assets/models/%s.glb" % ad.model), "Ato V chefe %s: lacaio %s 0 XP, sem saque, com modelo" % [bid, ph["summon"]["id"]])
+			for sid in ph.get("drop", []):
+				check(kit.has(sid), "Ato V chefe %s: fase tira %s, que ele tem" % [bid, sid])
+		var sigs := {}
+		for sid in kit:
+			var s: SkillDef = gd.skills.get(sid)
+			check(s != null and s.clip in clips, "Ato V chefe %s: %s pede um clipe que o modelo tem (%s)" % [bid, sid, s.clip if s else "?"])
+			if s and s.effects.has("boss_summon"):
+				var ad2: MonsterDef = gd.monsters.get(str(s.effects["boss_summon"]["id"]))
+				check(ad2 != null and ad2.xp == 0 and ad2.loot_table == "", "Ato V chefe %s: %s chama lacaio 0 XP" % [bid, sid])
+			if s and s.boss_signature:
+				sigs[s.name] = true
+				check(Sfx.SIG_WARN.has(sid) and Sfx.SIG_EFFECT.has(sid), "Ato V chefe %s: assinatura %s com som de aviso e de impacto" % [bid, sid])
+		var n_sig: int = {"boss_founder": 2, "boss_red_throne": 3}.get(bid, 1)     # Fundidora: Maré + Molde; Trono: uma regra por ato
+		check(sigs.size() == n_sig, "Ato V chefe %s: %d assinatura(s) %s" % [bid, n_sig, sigs.keys()])
+		check(Sfx.MOB_VOICE.has(bid), "Ato V chefe %s: voz em Sfx.MOB_VOICE" % bid)
+		check(gd.cards.has("card_" + bid) and gd.cards["card_" + bid].core and gd.cards["card_" + bid].tier == CardsCatalog.tier_of(md.level)
+			and ResourceLoader.exists("res://assets/icons/card_%s.png" % bid), "Ato V chefe %s: carta de núcleo do topo com arte" % bid)
+		var lt: LootTable = gd.loot_tables.get(md.loot_table)
+		var mats := 0
+		if lt:
+			for en in lt.entries:
+				if str(en["item"]) in ["votive_ember", "votive_bronze"] and float(en["chance"]) >= 1.0:
+					mats += 1
+		check(mats == 2, "Ato V chefe %s: saque garante Brasa de Juramento e Bronze Jurado" % bid)
+		check(not bid.begins_with("oath_"), "Ato V chefe %s: sem prefixo oath_ (AC5-26)" % bid)
+	for aid in MonstersCatalog.ACT5_BOSS_ADDS:
+		var ad: MonsterDef = gd.monsters.get(aid)
+		check(ad != null and ad.xp == 0 and ad.loot_table == "" and ad.faction == Balance.TRIBUTE_FACTION and ResourceLoader.exists("res://assets/models/%s.glb" % ad.model), "Ato V lacaio %s: 0 XP, votivo, com modelo" % aid)
+	# ecos-lacaio do Campeão (§3.2, AC5-07): vida e ATK em % dos dele; parados no Braseiro
+	var ch: MonsterDef = gd.monsters["boss_eternal_champion"]
+	var ce: MonsterDef = gd.monsters["champion_echo"]
+	check(absf(ce.hp - roundf(ch.hp * Balance.CHAMPION_ECHO_HP_PCT)) <= 1.0 and absf(ce.atk - ch.atk * Balance.CHAMPION_ECHO_ATK_PCT) <= 0.2 and ce.move_speed == 0.0,
+		"Ato V: eco-lacaio = %.2f da vida e %.2f do ATK do Campeão, parado (%.0f/%.0f, %.1f/%.1f)" % [Balance.CHAMPION_ECHO_HP_PCT, Balance.CHAMPION_ECHO_ATK_PCT, ce.hp, ch.hp, ce.atk, ch.atk])
+	var ta: Dictionary = ch.tribute_arena
+	check(float(ta.get("start", 0)) == 40.0 and float(ta.get("feed", 0)) == 15.0 and float(ta.get("brazier", 0)) == -25.0 and float(ta.get("death", 0)) == 10.0
+		and float(ta.get("hp_floor", 0)) == 0.01 and (ta.get("braziers", []) as Array).size() == 4 and bool(ta.get("rel", false)), "Ato V: arena do Campeão 40/+15/−25/+10, piso 1%%, 4 Braseiros")
+	var raw: Dictionary = MapsCatalog.act3_zone_data("throne_citadel")
+	var hint: Dictionary = (raw.get("boss_hint", [{}]) as Array)[0] if raw.get("boss_hint") is Array else {}
+	if not hint.is_empty():
+		var bad := 0
+		for i in range(4):
+			var a: Array = hint["braziers"][i]
+			var b: Array = MonstersCatalog.ACT5_BRAZIERS[i]
+			if absf(float(a[0]) - float(hint["pos"][0]) - float(b[0])) > 0.05 or absf(float(a[1]) - float(hint["pos"][1]) - float(b[1])) > 0.05:
+				bad += 1
+		check(bad == 0, "Ato V: Braseiros do catálogo = boss_hint de throne_citadel menos a casa do Campeão")
+	var ln: MonsterDef = gd.monsters["boss_lanista"]
+	check(float(ln.tribute_arena.get("death", 0)) == 20.0 and float(ln.tribute_arena.get("hp_floor", 1)) == 0.0 and float(ln.tribute_arena.get("fast_at", 0)) == 40.0
+		and float(ln.tribute_arena.get("fast_gap", 0)) == 12.0, "Ato V: arena do Lanista 0/+20, sem piso, Desafio rápido em 40 (12 s)")
+	# campo: altar-mãe + Bandeira Faminta; os dois nascem nos campos (alias do boss_hint de field_forge)
+	for pair in [["boss_hargo", "field_ash"], ["boss_houndmistress", "field_forge"]]:
+		var fm: MonsterDef = gd.monsters[pair[0]]
+		check(bool(fm.tribute_altar.get("mother", false)), "Ato V: %s é altar-mãe (D11)" % pair[0])
+		var md2: MapDef = gd.maps.get(pair[1])
+		check(md2 != null and md2.spawners.any(func(sp): return sp["monster_id"] == pair[0] and is_equal_approx(float(sp["respawn"]), Balance.WORLD_BOSS_RESPAWN_S)),
+			"Ato V: %s nasce em %s (renasce em WORLD_BOSS_RESPAWN_S)" % pair)
+	check((Balance.TRIBUTE_FEED.get("boss_hargo", {}) as Dictionary).get("heal_pct", 0) == 3.0 and Balance.TRIBUTE_FEED["boss_hargo"]["atk_pct"] == 5.0
+		and Balance.TRIBUTE_FEED["boss_hargo"]["atk_max"] == 6, "Ato V: Bandeira Faminta cura 3%%, +5%% de ATK até 6")
+	# Arauto: Chefe de Mundo, MVP faixa 6
+	check(MonstersCatalog.WORLD_BOSSES.has("herald") and WorldBossSystem.act_of_boss("herald") == 5 and Balance.WORLD_BOSS_ACT_TOPS == [30, 45, 50, 55],
+		"Ato V: Arauto é Chefe de Mundo do ato 5")
+	check(Balance.MVP_BAND_STARTS.size() == 7 and int(Balance.MVP_BAND_STARTS[6]) == 55 and int(Balance.MVP_COINS[6]) == 7 and Balance.MVP_CHEST.size() == 7
+		and MvpSystem.band_of("herald") == 6 and gd.items.has("mvp_chest_6") and ResourceLoader.exists("res://assets/icons/art_mvp_chest_6.png"), "Ato V: MVP faixa 6 (55, 7 insígnias, baú 6)")
+	check(MomentsCatalog.WORLD_BOSS_LINES.has("herald"), "Ato V: falas do Arauto no chat")
+	check(EntityView.MOB_ONLY_CLIPS.get("rise", "") == "mob_red_throne" and EntityView.MOB_ONLY_CLIPS.get("idle_throne", "") == "mob_red_throne", "Ato V: o Trono dorme e se levanta (rise)")
+	for sid in ["mob_lanista_duel", "mob_herald_chains"]:
+		check(BossBar.mech_of(gd.skills[sid]) == AccessSettings.Mech.CONTROL, "Ato V: %s avisa em roxo (controle, §4.3)" % sid)
+	# --- regras na sim (laboratório) ---
+	var L := TributeFixtures.lab("act5_boss_lab", [], [{"monster_id": "boss_red_throne", "pos": Vector3(60, 0, 60), "radius": 0.0, "count": 1, "respawn": 9999.0}], {"herald": false})
+	_trib_begin(gd, sim, [L])
+	var m: Dictionary = sim.maps["act5_boss_lab"]
+	m["spawners"].clear()
+	check(m.has("creep"), "Ato V: mapa com o Trono tem a grade da biomassa (Maré do Trono)")
+	var cls: ClassDef = gd.classes["berserker"]
+	# Caçada: só quem está a > 12 m de todo aliado
+	var hm := _trib_mob(gd, sim, "boss_houndmistress", "act5_boss_lab", Vector3(0, 0, 0))
+	var p1: SimEntity = sim.spawn_bot(cls, "A5B1", "act5_boss_lab", Vector3(3, 0, 0), 58)
+	var p2: SimEntity = sim.spawn_bot(cls, "A5B2", "act5_boss_lab", Vector3(5, 0, 0), 58)
+	var p3: SimEntity = sim.spawn_bot(cls, "A5B3", "act5_boss_lab", Vector3(-14, 0, 0), 58)
+	hm.aggro_target = p1.id
+	sim.tick(0.05)
+	m["hazards"] = []
+	for o in [p1, p2, p3]:
+		o.position = Vector3(3 if o == p1 else (5 if o == p2 else -14), 0, 0)
+		o.arrive_left = 0.0
+	BossSignatures.hunt_start(sim, hm, gd.skills["mob_hm_hunt"], 1.0, gd.skills["mob_hm_hunt"].effects["hunt"])
+	var hz: Array = (m.get("hazards", []) as Array).filter(func(h): return h.get("hunt", false))
+	check(hz.size() == 1 and int(hz[0].get("land_summon", {}).get("count", 0)) == Balance.ACT5_HUNT_HOUNDS, "Ato V Caçada: só o isolado (1 de 3) leva o salto com %d Cães (%d faixas)" % [Balance.ACT5_HUNT_HOUNDS, hz.size()])
+	sim.despawn(hm)
+	m["hazards"] = []
+	# Desafio: prende, quem entra sangra, a queda do desafiado conta +20 e +10% de ATK; medidor >= 40 = recarga 12 s
+	var ln_e := _trib_mob(gd, sim, "boss_lanista", "act5_boss_lab", Vector3(0, 0, 0))
+	ln_e.aggro_target = p1.id
+	check(ln_e.tribute_arena == 0.0, "Ato V Desafio: medidor do Lanista começa em 0")
+	sim.rng.seed = 7
+	var ds: SkillDef = gd.skills["mob_lanista_duel"]
+	BossSignatures.duel_start(sim, ln_e, ds, 1.0, ds.effects["duel"])
+	var du: Dictionary = ln_e.sig.get("duel", {})
+	var vic: SimEntity = sim.entities.get(int(du.get("victim", -1)))
+	check(vic != null and vic.id != p1.id and ln_e.aggro_target == vic.id, "Ato V Desafio: desafiado sorteado (não o tanque) e o Lanista fica nele")
+	check(is_equal_approx(float(ln_e.cooldowns.get(ds.id, 0.0)), Balance.ACT5_DUEL_EVERY), "Ato V Desafio: recarga normal com o medidor baixo")
+	if vic != null:
+		vic.position = (du["pos"] as Vector3) + Vector3(15, 0, 0)
+		BossSignatures.update(sim, ln_e, 0.05)
+		check(vic.position.distance_to(du["pos"]) <= Balance.ACT5_DUEL_R, "Ato V Desafio: o anel prende o desafiado")
+		var other: SimEntity = p2 if vic != p2 else p3
+		other.position = (du["pos"] as Vector3) + Vector3(1, 0, 0)
+		var hp0 := other.hp
+		var vhp := vic.hp
+		var dh: Dictionary = (m["hazards"] as Array).filter(func(h): return h.get("duel", false))[0]
+		BossSignatures._tick_pool(sim, m, ln_e, dh)
+		check(other.hp < hp0 and vic.hp == vhp, "Ato V Desafio: quem entra no anel sangra, o desafiado não")
+		sim._kill(vic, null)
+		check(ln_e.tribute_arena == 20.0 and ln_e.buff_stacks(TributeSystem.ARENA_FURY) == 1, "Ato V Desafio: desafiado caído = +20 no medidor e +1 fúria (%.0f)" % ln_e.tribute_arena)
+		var not_duel: SimEntity = sim.spawn_bot(cls, "A5B4", "act5_boss_lab", Vector3(2, 0, 0), 58)
+		sim._kill(not_duel, null)
+		check(ln_e.tribute_arena == 20.0, "Ato V Desafio: outra queda (fora do duelo) não conta")
+		ln_e.tribute_arena = 40.0
+		check(TributeSystem.fast_gap(ln_e, Balance.ACT5_DUEL_EVERY) == Balance.TRIBUTE_LANISTA_FAST_GAP, "Ato V Desafio: medidor >= 40 = Desafio a cada 12 s")
+		sim.reset_boss(ln_e)
+		check(ln_e.tribute_arena == 0.0 and ln_e.buff_stacks(TributeSystem.ARENA_FURY) == 0 and not ln_e.sig.has("duel"), "Ato V Desafio: reset zera medidor, fúria e duelo")
+	sim.despawn(ln_e)
+	# Campeão: Braseiros relativos à casa
+	var ch_e := _trib_mob(gd, sim, "boss_eternal_champion", "act5_boss_lab", Vector3(-40, 0, -40))
+	var pts := TributeSystem.brazier_points(ch_e)
+	check(pts.size() == 4 and TributeSystem.in_brazier(ch_e.monster_def.tribute_arena, pts[0], ch_e.home_position)
+		and not TributeSystem.in_brazier(ch_e.monster_def.tribute_arena, ch_e.home_position, ch_e.home_position), "Ato V Campeão: Braseiros a partir da casa dele")
+	var echo := _trib_mob(gd, sim, "champion_echo", "act5_boss_lab", pts[1])
+	echo.boss_id = ch_e.id
+	sim._kill(echo, null)
+	check(ch_e.tribute_arena == 15.0, "Ato V Campeão: eco morto no Braseiro com ele longe = −25 (40 → %.0f)" % ch_e.tribute_arena)
+	sim.despawn(ch_e)
+	# Trono: queda só conta na F4 (vida <= 15%)
+	var tr := _trib_mob(gd, sim, "boss_red_throne", "act5_boss_lab", Vector3(40, 0, -40))
+	tr.aggro_target = p1.id
+	p2.position = tr.position + Vector3(3, 0, 0)
+	sim._kill(p2, null)
+	check(tr.tribute_arena == 0.0, "Ato V Trono: antes da F4 a queda não alimenta")
+	tr.hp = tr.stats.max_hp * 0.1
+	p3.position = tr.position + Vector3(3, 0, 0)
+	sim._kill(p3, null)
+	check(tr.tribute_arena == Balance.TRIBUTE_ARENA_DEATH and tr.buff_stacks(TributeSystem.ARENA_FURY) == 1, "Ato V Trono: na F4 cada queda = medidor + fúria")
+	sim.despawn(tr)
+	# Hargo: F3 alarga a Bandeira Faminta
+	var hg := _trib_mob(gd, sim, "boss_hargo", "act5_boss_lab", Vector3(-40, 0, 40))
+	hg.hp = hg.stats.max_hp * 0.25
+	MobSystem.update_boss(sim, hg, 0.0)
+	check(float(hg.sig.get("feed_r", 0.0)) == Balance.ACT5_HARGO_FEED_R_F3, "Ato V Hargo: na F3 a Bandeira Faminta chega a %.0f m" % Balance.ACT5_HARGO_FEED_R_F3)
+	sim.despawn(hg)
+	_trib_end(gd, sim)

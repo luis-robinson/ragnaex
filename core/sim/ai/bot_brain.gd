@@ -2441,7 +2441,10 @@ func _ward_add(e: SimEntity, sim, m: Dictionary, mob: SimEntity) -> SimEntity:
 	if e.party_id < 0 or mob.monster_def == null:
 		return null
 	var boss: SimEntity = mob if mob.monster_def.is_boss else sim.entities.get(mob.boss_id)
-	if boss == null or not boss.is_alive() or boss.ward <= 0.0 or _role(e, sim) in ["tank", "healer"]:
+	if boss == null or not boss.is_alive() or _role(e, sim) in ["tank", "healer"]:
+		return null
+	var glory: bool = boss.tribute_arena > 0.0 and boss.monster_def.tribute_arena.has("braziers")     # Ato V (WP8): ecos do Campeão parados nos Braseiros
+	if boss.ward <= 0.0 and not glory:
 		return null
 	var best: SimEntity = null
 	var best_v := INF

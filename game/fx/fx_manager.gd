@@ -729,7 +729,7 @@ const MOB_HIT_THEME := "blood"                       # tema do impacto de golpe 
 
 ## Aviso de golpe de monstro: a área de verdade (círculo no chão, cone na frente, faixa da investida) na gramática de perigo.
 const DANGER_CONTROL := Color(0.5, 0.26, 0.72)      # roxo: controle sem muito dano (raiz do Arquidruida); a borda creme continua
-const CONTROL_TELEGRAPH := {"mob_entangle": true}   # skills de monstro que avisam em roxo (gramática: sombra/controle)
+const CONTROL_TELEGRAPH := {"mob_entangle": true, "mob_lanista_duel": true, "mob_herald_chains": true}     # Ato V: Desafio e Correntes = controle   # skills de monstro que avisam em roxo (gramática: sombra/controle)
 
 func _telegraph(e: SimEntity, s: SkillDef) -> void:
 	var dur := maxf(0.2, s.startup)

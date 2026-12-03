@@ -29,6 +29,10 @@ const DUST_HOT := Color(1.0, 0.62, 0.25, 0.75)
 const VENOM := Color(0.5, 0.26, 0.72, 0.34)       # nuvem das cópias do Shazka: roxo de sombra (a borda quente diz que machuca)
 const SHARD_GLOW := Color(1.0, 0.45, 0.15)         # runas das lascas do Gorbash (o .glb traz verde)
 const SEG := 40
+const BRONZE := Color(0.78, 0.55, 0.26, 0.85)        # Bandeira Faminta (Hargo): aro de bronze tracejado, lido pela forma (§4.3)
+const BRONZE_DIM := Color(0.55, 0.38, 0.18, 0.5)
+const CONTROL := Color(0.5, 0.26, 0.72, 0.30)        # anel do Desafio / correntes do Arauto (FxManager.DANGER_CONTROL)
+const CONTROL_RIM := Color(0.62, 0.4, 0.86, 0.95)
 const MIRROR_SCALE := 1.3                 # Espelho de Pé (~1,9 m no GLB): legível de cima; a área segura de verdade é o setor SAFE no chão
 
 var fx                                   # FxManager (main e mapa atual)
@@ -177,6 +181,13 @@ func _hazard(h: Dictionary, now: float, m: Dictionary) -> void:
 		var r := float(h["radius"]) if str(h.get("shape", "circle")) != "line" else float(h["width"]) * 0.5
 		if str(h.get("shape", "circle")) == "circle" and h.get("empower") is Dictionary and _lava_pool(h, now):
 			return                                     # Têmpera na Lava: modelo da poça (some aos poucos no fim)
+		if h.get("duel", false):                     # Desafio (Lanista): anel roxo de controle; dentro só o desafiado
+			var cm := AccessSettings.Mech.CONTROL
+			_disc(p, r, _k(Color(CONTROL, 0.14), cm), 0.06)
+			_ring(p, r - 0.3, r, _k(CONTROL_RIM, cm), 0.068)
+			_ring(p, r - 0.55, r - 0.4, _rim, 0.066)
+			_pat.circle(cm, p, r, _rim, _k(CONTROL_RIM, cm), PAT_Y)
+			return
 		if str(h.get("shape", "circle")) == "circle":
 			var mech := AccessSettings.Mech.CONTROL if h.get("decoy_cloud", false) else AccessSettings.Mech.DAMAGE
 			var pc := _k(VENOM if h.get("decoy_cloud", false) else POOL, mech)
@@ -232,9 +243,10 @@ func _hazard(h: Dictionary, now: float, m: Dictionary) -> void:
 					ax.rotation.y = now * 1.2
 		else:                                         # espalhar: retícula vermelha + anel que encolhe até a explosão
 			var spread := AccessSettings.Mech.SPREAD
+			var sc := Color(CONTROL_RIM, RED_SOLID.a) if h.get("chains", false) else RED_SOLID     # Correntes do Arauto: roxo
 			_ring(p, r - 0.18, r, _rim, 0.07)
-			_ring(p, maxf(0.0, r * (1.0 - t) - 0.15), maxf(0.15, r * (1.0 - t)), _k(RED_SOLID, spread), 0.075)
-			_disc(p, r, _k(Color(RED, 0.16), spread), 0.065)
+			_ring(p, maxf(0.0, r * (1.0 - t) - 0.15), maxf(0.15, r * (1.0 - t)), _k(sc, spread), 0.075)
+			_disc(p, r, _k(Color(sc, 0.16), spread), 0.065)
 			_pat.circle(spread, p, r + 0.2, _rim, _rim, PAT_Y)
 			for k in range(4):
 				var a := TAU * k / 4.0
@@ -269,7 +281,8 @@ func _hazard(h: Dictionary, now: float, m: Dictionary) -> void:
 			var hot: bool = is_equal_approx(float(_next.get(int(h["owner"]), -1.0)), float(h["at"]))
 			var w := float(h["width"])
 			var ln := float(h["length"])
-			_stampede(h, p, dir, ln, w, hot)
+			if not h.get("hunt", false):                # Caçada (Matilheira): só a faixa de dano, sem a poeira do Estouro
+				_stampede(h, p, dir, ln, w, hot)
 			_strip(p, dir, ln, w, DUST if not hot else Color(0.8, 0.5, 0.22, 0.55), 0.06)
 			_strip(p, dir, ln, w, _k(Color(RED, 0.5 if hot else 0.3), AccessSettings.Mech.DAMAGE), 0.065, t)
 			_pat.strip(AccessSettings.Mech.DAMAGE, p, dir, ln, w, _rim if hot else Color(RED_EDGE, 0.6),
@@ -457,6 +470,7 @@ func _lava_pool(h: Dictionary, now: float) -> bool:
 
 func _boss(e: SimEntity, m: Dictionary, now: float) -> void:
 	var p := e.position
+	_votive(e, now)
 	if e.sig.has("decoys"):                          # Sombras Gêmeas: só o verdadeiro tem sombra (reforço para chão escuro de masmorra)
 		_disc(p, e.radius * 1.5, Color(0.0, 0.0, 0.0, 0.6), 0.04)
 		_disc(p, e.radius * 1.05, Color(0.0, 0.0, 0.0, 0.35), 0.045)
@@ -513,6 +527,39 @@ func _boss(e: SimEntity, m: Dictionary, now: float) -> void:
 			var half := asin(clampf(float(c["radius"]) / dl, 0.0, 1.0))
 			_ring(p, dl, rr, _k(SAFE, AccessSettings.Mech.SAFE), 0.065, mid - half, mid + half)
 			_pat.circle(AccessSettings.Mech.SAFE, p, rr, FOAM, FOAM, PAT_Y + 0.004, dl, mid - half, mid + half)
+
+## Ato V: Bandeira Faminta (raio de alimentar do Hargo: aro de bronze TRACEJADO + o símbolo da bandeira em volta, nem dano
+## nem seguro, §4.3/§15 #13) e os Braseiros da Aliança do Campeão (frio = chão seguro), só com o chefe em luta.
+func _votive(e: SimEntity, now: float) -> void:
+	if e.aggro_target < 0:
+		return
+	var cfg: Dictionary = Balance.TRIBUTE_FEED.get(e.monster_def.id, {})
+	if not cfg.is_empty() and not cfg.get("reap", false):
+		var r := float(e.sig.get("feed_r", Balance.TRIBUTE_FEED_RADIUS))
+		var n := 28
+		for i in range(n):
+			if i % 2 == 1:
+				continue
+			var a0 := TAU * i / n + now * 0.15
+			_ring(e.position, r - 0.22, r, BRONZE, 0.064, a0, a0 + TAU / n)
+		for k in range(6):                         # bandeirinha: mastro + pano triangular
+			var a := TAU * k / 6.0 + now * 0.15
+			var c := e.position + Vector3(sin(a), 0, cos(a)) * (r + 0.6)
+			var out := Vector3(sin(a), 0, cos(a))
+			var side := Vector3(-out.z, 0, out.x)
+			_strip(c - out * 0.35, out, 0.7, 0.08, BRONZE, 0.066)
+			_tri(Vector3(c.x, 0.066, c.z) + out * 0.35, Vector3(c.x, 0.066, c.z) + out * 0.1, Vector3(c.x, 0.066, c.z) + out * 0.22 + side * 0.4, BRONZE_DIM)
+	if not e.monster_def.tribute_arena.has("braziers"):
+		return
+	var safe := AccessSettings.Mech.SAFE
+	for b in TributeSystem.brazier_points(e):
+		var bp: Vector3 = b
+		_disc(bp, Balance.TRIBUTE_BRAZIER_R, _k(Color(SAFE, 0.22), safe), 0.06)
+		_ring(bp, Balance.TRIBUTE_BRAZIER_R - 0.25, Balance.TRIBUTE_BRAZIER_R, FOAM, 0.065)
+		_pat.circle(safe, bp, Balance.TRIBUTE_BRAZIER_R - 0.4, FOAM, FOAM, PAT_Y + 0.004)
+	for k in range(int(ceilf(e.tribute_arena / 10.0))):     # medidor de arena: brasas sobre a cabeça (10 por brasa)
+		var off := (float(k) - (ceilf(e.tribute_arena / 10.0) - 1.0) * 0.5) * 0.4
+		_disc(e.position + Vector3(off, 0, 0), 0.15, Color(1.0, 0.55, 0.2, 1.0), 2.3 * e.monster_def.scale + 0.3)
 
 # --- modelos das assinaturas (dressing: o aviso colorido continua sendo a leitura do perigo) ---
 

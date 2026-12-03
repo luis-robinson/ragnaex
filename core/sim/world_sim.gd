@@ -1472,6 +1472,12 @@ func _apply_skill_body(e: SimEntity, s: SkillDef, m: Dictionary) -> void:
 	if effects.has("tide_half"):                   # Maré Viva (Coração do Coro): meia arena liga, a outra limpa
 		BossSignatures.place_tide_half(self, e, s, power, effects["tide_half"])
 		return
+	if effects.has("hunt"):                        # Caçada (Matilheira): salto dos Cães em quem ficou sozinho
+		BossSignatures.hunt_start(self, e, s, power, effects["hunt"])
+		return
+	if effects.has("duel"):                        # Desafio (Lanista): anel do duelo
+		BossSignatures.duel_start(self, e, s, power, effects["duel"])
+		return
 	if effects.has("avalanche"):
 		BossSignatures.avalanche(self, e, s, power, effects)
 		return

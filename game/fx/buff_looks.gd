@@ -93,6 +93,7 @@ const LOOKS := {
 	"festim": ["power", "blood"], "festim_dismay": ["dark", "shadow"], "sede": ["speed", "blood"], "unison": ["power", "lunar"],
 	"banquet": ["power", "blood"], "banquet_vuln": ["dark", "blood"], "sweet_smoke": ["smoke", "poison"],
 	# Ato IV, chefes (WP8; visual do WP12 em SWARM): fúria do Uníssono, casca do pedestal, ácido que sobe, digestão quebrada
+	"arena_fury": ["power", "fire"], "mold_vuln": ["dark", "fire"],     # Ato V (WP8): quedas que alimentam o chefe, molde quebrado
 	"unison_fury": ["power", "nature"], "coro_casca": ["armor", "nature"], "acid_rise": ["power", "poison"], "digest_vuln": ["dark", "poison"],
 }
 ## Ato III (Lumeria): id -> [partículas (BuffAura.PRESETS, com cor própria), cor da borda, destaque]. Sem casca de chama:
@@ -125,7 +126,7 @@ const SWARM := {
 ## Poções de Caça (design/gdd/pocoes-de-caca.md): id -> [cor, destaque] das motas (Saber azul-lunar, Fortuna dourada).
 const HUNT := {"hunt_xp": [Color(0.55, 0.7, 1.0), Color(0.85, 0.92, 1.0)], "hunt_drop": [Color(1.0, 0.82, 0.3), Color(1.0, 0.95, 0.65)]}
 ## Debuffs (SimEntity.debuffs) que também aparecem no boneco pela BuffAura (o resto dos debuffs é do CcLook/estado).
-const DEBUFF_LOOKS := {"banquet_vuln": true, "sweet_smoke": true, "digest_vuln": true, "devorar": true}
+const DEBUFF_LOOKS := {"banquet_vuln": true, "sweet_smoke": true, "digest_vuln": true, "devorar": true, "mold_vuln": true}
 const FAMILIES := ["armor", "shield", "power", "holy", "speed", "smoke", "poison", "dark", "aura", "wings", "form"]
 
 ## Controle no corpo (debuff `kind` -> [forma, cor]); não são buffs (sem fonte em sources()), por isso fora de LOOKS.
@@ -210,6 +211,8 @@ const SYSTEM_BUFFS := {
 	"coro_casca": "AuraSystem.mob_aura (aura pedestal_shell do Pedestal da Casca, raide do Coração do Coro)",
 	"acid_rise": "BossSignatures._channel_done (Digerir da Válvula-Mor: on_done.buff, ácido fica mais tempo)",
 	"digest_vuln": "BossSignatures._channel_break (Digerir quebrado: on_break.vuln_id, debuff)",
+	"arena_fury": "TributeSystem._death_atk (queda que conta no medidor de arena: Lanista, Trono Rubro F4)",
+	"mold_vuln": "BossSignatures._channel_break (Moldar o Ungido quebrado: on_break.vuln_id, debuff)",
 }
 
 ## Padrão na pele (uniform buff_style do toon) por tema.
