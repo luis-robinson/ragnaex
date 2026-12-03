@@ -5,7 +5,8 @@ extends Node
 ##   godot --headless --path . tools/tests/sim_probe.tscn -- [--ticks=1200] [--warm=300] [--phases] [--at=x,z] [--map=<id>] [--suite] [--census] [--hops]
 ## --hops: registra cada troca de mapa dos bots (HOP) e conta idas e voltas A->B->A em menos de HOP_BOUNCE_S (vai-e-volta de portal).
 ## --tribute_test: soma o mapa tribute_probe (2 altares + ondas, TributeFixtures) com o medidor em --tribute=60 (fase `tribute`).
-## --census também imprime KILLS <mapa> (monstros mortos por minuto; ato5 §15 #10) e TRIBUTE <mapa> (média, máximo, min >= 50).
+## --census também imprime KILLS <mapa> (monstros mortos por minuto; ato5 §15 #10) e TRIBUTE <mapa> (média, máximo, min >= 50,
+##   altares quebrados por hora) + TRIBUTE arautos (chamadas por hora). --no_tribute_ai = bots sem as regras do Ato V (A/B).
 ## --creep_test: soma o mapa creep_probe (2 nós de teste, CreepFixtures) para medir a fase `creep`.
 ## --phases liga o Sim.profile (ms/tick por fase; o próprio perfil custa um pouco).
 
@@ -60,6 +61,7 @@ func _ready() -> void:
 		Sim.tribute_set(trib_map, float(DevArgs.value("--tribute")))
 		print("TRIBUTE_SET %s %.0f" % [trib_map, float(Sim.tribute_of(trib_map).get("level", 0.0))])
 	BotSwarm.enabled = not DevArgs.has("--no_swarm")      # A/B do WP9 (bots do Ato IV)
+	BotTribute.enabled = not DevArgs.has("--no_tribute_ai")     # A/B do WP9 do Ato V (bots do Tributo)
 	if DevArgs.has("--tiers"):              # mapas longe congelados (TierSystem), já de cara: mede o tick como no jogo
 		Sim.tiers_on = true
 		TierSystem.refresh(Sim, true)
@@ -296,6 +298,7 @@ var _kills := {}
 var _counting := false
 var _trib_acc := {}             # mapa -> [amostras, soma do nível, máximo, amostras >= 50]
 var _herald_calls := 0
+var _altars := {}               # mapa -> altares quebrados durante a medida
 
 func _on_died(id: int, _killer: int) -> void:
 	if not _counting:
@@ -303,6 +306,8 @@ func _on_died(id: int, _killer: int) -> void:
 	var e: SimEntity = Sim.entities.get(id)
 	if e != null and e.kind == SimEntity.Kind.MONSTER and not e.is_dummy():
 		_kills[e.map_id] = int(_kills.get(e.map_id, 0)) + 1
+		if BotTribute.is_altar(e):
+			_altars[e.map_id] = int(_altars.get(e.map_id, 0)) + 1
 
 func _kills_report(ticks: int) -> void:
 	var mins: float = maxf(ticks * DT / 60.0, 0.0001)
@@ -313,7 +318,7 @@ func _kills_report(ticks: int) -> void:
 			"sim" if Sim.player != null and Sim.player.map_id == mid else "não"])
 	for mid in _trib_acc:
 		var a: Array = _trib_acc[mid]
-		print("TRIBUTE %-18s media=%.1f max=%.1f min_50=%.1f amostras=%d (alvo sem jogador: media < 35)" % [mid, a[1] / maxi(1, a[0]), a[2],
-			a[3] * CENSUS_EVERY * DT / 60.0, a[0]])
+		print("TRIBUTE %-18s media=%.1f max=%.1f min_50=%.1f altares=%d por_hora=%.1f amostras=%d (alvo sem jogador: media < 35)" % [mid, a[1] / maxi(1, a[0]), a[2],
+			a[3] * CENSUS_EVERY * DT / 60.0, int(_altars.get(mid, 0)), int(_altars.get(mid, 0)) / maxf(ticks * DT / 3600.0, 0.0001), a[0]])
 	if not _trib_acc.is_empty():
 		print("TRIBUTE arautos=%d por_hora=%.1f (alvo sem jogador: 0)" % [_herald_calls, _herald_calls / maxf(ticks * DT / 3600.0, 0.0001)])

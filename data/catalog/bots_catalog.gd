@@ -380,6 +380,20 @@ const MEMORY_LABELS := {"salvou": "Você o salvou", "grupo": "Venceram um chefe 
 ## Falas do elenco: evento -> personalidade -> frases ("*" = qualquer personalidade, usado quando a dela falta).
 ## Marcas: {p} jogador, {me} o bot, {map}, {boss}, {lv}, {item}, {guild}.
 const ROSTER_LINES := {
+	# Tributo (Ato V, GDD ato5 §7.3): RosterSystem.tribute_say
+	"tribute_altar": {
+		"*": ["um altar a menos, o Tributo baixa", "quebrei o altar! menos sangue pro deus", "altar no chão, respira"],
+		"heroico": ["mais um altar caído! a Aliança não paga Tributo", "altar quebrado, sigam comigo"],
+		"brincalhao": ["altar? que altar? kkk", "pronto, o deus vai ter que fazer dieta"],
+		"timido": ["...quebrei o altar"]},
+	"tribute_75": {
+		"*": ["o Tributo tá alto, cuidado pra ninguém cair", "75 no medidor, bora quebrar um altar", "tá vindo campeão forte, segura a vida"],
+		"calmo": ["calma, gente. medidor alto: ninguém morre agora"],
+		"competitivo": ["se alguém cair agora o Arauto vem, foco!"]},
+	"tribute_herald": {
+		"*": ["o Arauto tá vindo!", "ouviram a corneta? o Arauto chegou", "Arauto chamado, juntem todo mundo"],
+		"heroico": ["o Arauto vem aí. a gente segura!"],
+		"timido": ["a-a corneta... é o Arauto"]},
 	"greet_hi": {
 		"*": ["{p}! bom te ver", "olha quem chegou, {p}!", "{p}, meu parceiro!"],
 		"brincalhao": ["{p}!!! achei que tinha largado o jogo kkk", "chegou o herói, {p}"],

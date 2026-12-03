@@ -268,6 +268,7 @@ func save_player(p: SimEntity) -> void:
 		"knows_game": p.knows_game, "unlocked": p.unlocked.keys(),     # introdução dos sistemas (UnlockSystem)
 		"hunt_buffs": HuntPotionSystem.to_save(p),     # Poções de Caça: o tempo que sobra (campo opcional)
 		"cards": p.cards.duplicate(), "bestiary": p.bestiary.duplicate(),     # Cartas de Monstro (campos opcionais)
+		"game_end_seen": p.game_end_seen,     # tela "Fim do Jogo" vista até o fim (Ato V §8.5; save antigo sem o campo = false)
 	}
 	data.merge(MvpSystem.to_save(p))                  # Prêmios de MVP: insígnias, lutas, coleção, correio e mount_look (opcionais)
 	if p == Sim.player and Sim.roster_on:            # Bots com Memória (campos opcionais; save antigo sorteia o elenco)
@@ -425,6 +426,7 @@ func apply_to(p: SimEntity, d: Dictionary) -> void:
 	ElementalSystem.from_save(p, d)            # save antigo (< 5): experiência 0, forma = a do último elemental
 	HuntPotionSystem.from_save(p, d)           # Poções de Caça: save sem o campo = sem poção
 	CardSystem.from_save(p, d)                 # Cartas de Monstro: save sem os campos = vazio
+	p.game_end_seen = bool(d.get("game_end_seen", false))     # Fim do Jogo (Ato V): save antigo = ainda não viu
 	if p == Sim.player:
 		RosterSystem.from_save(Sim, d)         # Bots com Memória: guarda o elenco para o Sim.roster_start (sem o campo = sorteia)
 		ArenaSystem.from_save(Sim, d)          # Campo de Caça: save sem o campo = ARENA_CHARGES_START entradas

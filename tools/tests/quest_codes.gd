@@ -1,6 +1,6 @@
 extends Node
 ## Dá código às missões que ainda não têm (QuestCodes.CODES) e reescreve data/catalog/quest_codes.gd.
-## Só acrescenta: código existente nunca muda. Ato = seção do catálogo (Ato II/III, resto = Ato I); introdução e caçadas geradas pela faixa de nível.
+## Só acrescenta: código existente nunca muda. Ato = seção do catálogo (Ato II/III/V, resto = Ato I); introdução e caçadas geradas pela faixa de nível.
 ## Ordem = ordem do catálogo (GameData.quests). Uso: --headless --path . tools/tests/quest_codes.tscn [-- --dry]
 const PATH := "res://data/catalog/quest_codes.gd"
 
@@ -10,6 +10,8 @@ func _ready() -> void:
 		act_of[q.id] = 2
 	for q in QuestsCatalog.act3_lumeria():
 		act_of[q.id] = 3
+	for q in QuestsCatalog.act5_tribute():      # Ato V (GDD ato5 §5): Q5-01.. na ordem do catálogo, principais primeiro
+		act_of[q.id] = 5
 	var codes: Dictionary = QuestCodes.CODES.duplicate()
 	var next := {}                       # "1" / "1R" -> maior número já usado
 	for qid in codes:

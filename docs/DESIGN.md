@@ -1688,6 +1688,41 @@ Arenas que ainda não estão no catálogo (WP6): `boss_probe.PROVISIONAL` (chão
 | O Arauto do Tributo (`herald`, Chefe de Mundo, MVP faixa 6) | campo que chegou a 100 (reserva: `field_ash`) | Talho, Correntes (marca roxa em 3), Corneta (anéis + atordoar); 66%: 2 ecos; 33%: Colheita ×2 + fúria | **Colheita**: toda morte a ≤ 30 m cura 5% e soma ao Tributo do mapa |
 | O Trono Rubro (`boss_red_throne`, raide de 5, parado, dorme e se levanta) | `throne_heart`, 60 | Mão do Trono, Braço Longo; F1 Muralha (ir às costas); 70% Gota Dividida (dividir/espalhar); 40% Maré do Trono (meia arena); 15% tudo + cada queda = +10% ATK; berserk 225 | **O Preço da Guerra** |
 
+### Ato V — missões e Fim do Jogo (WP10, 2026-12-03; GDD `ato5-tributo-55-60` §5, §8.5-8.7)
+**Missões** (`QuestsCatalog.act5_tribute`, `docs/roteiro_55_60.md`, aba Roteiro "55-60"; checks `_check_act5_quests`, `_check_act5_quest_order`):
+linha principal Q5-01..Q5-17 (`ACT5_MAIN`) da chegada pela porta norte do Forte Semeadura (Brena → Marechala) até a raide do Trono Rubro;
+estágios S1 `hx5_line` (Q5-04), S2 `hx5_arena` (Q5-07 Lanista), S3 `hx5_foundry` (Q5-11 Fundidora), S4 `hx5_champion` (Q5-15) e o
+epílogo `hx5_epilogue` (Q5-16 = `MapsCatalog.ACT5_END_QUEST`). O Coliseu (`hx5_colosseum`) pede só a Q5-03; a raide (Q5-17, nível 60) dá título,
+sem XP de missão (a faixa de XP é 55-60: as missões com XP vão até o 59). Paralelas Q5-18..38: toda cabana/acampamento/santuário abre
+uma cadeia (`ACT5_CHAINS`), cada emissário dos povos dá uma cena (`ACT5_PEOPLES`) e a Pedra das Cinco Bandeiras fecha as cinco (Q5-37).
+Repetíveis Q5-R01..R03 no Quadro da Concórdia (altares, Rubros, Arauto). Regra de ordem da faixa 20-30 estendida ao 55-60 (helper
+`_quest_order_late`, conta família e `unless` "a|b"). Textos provisórios (passe do narrative-director).
+**Fim do Jogo**: entregar o epílogo abre `GameEndScreen` (game/ui/game_end_screen.gd: epílogo + créditos rolando, lidos de
+`assets/audio/CREDITS.md` e `assets/audio/music/CREDITS.md`, que vão no pacote pelo `export_presets.cfg`) uma vez por personagem
+(`SimEntity.game_end_seen`, salvo; save antigo = false; marcado por `Sim.mark_game_end_seen` só quando a tela fecha). Fechou o jogo no meio:
+reabre no carregamento (`hud.maybe_resume_game_end`). Depois, Esc → "Rever o fim". Nunca em autostart/testes. Foto: `-- --autostart=<c>
+--game_end_shot=<png>` (grava `<png>` e `<png>_creditos.png`). Check `_check_game_end`.
+
+### Ato V — bots no Tributo (WP9, 2026-12-03; GDD `ato5-tributo-55-60` §7.3, §4.1)
+Regras em `BotTribute` (core/sim/ai/bot_tribute.gd, funções puras) chamadas pelo `BotBrain`; números `Balance.BOT_TRIBUTE_*`; check
+`_check_bot_act5`; A/B nas sondas: `boss_probe`/`sim_probe -- --no_tribute_ai`. O medidor é lido de `m["tribute"]` (sem alocar).
+- **Altar primeiro**: altar vivo a até `BOT_TRIBUTE_ALTAR_R` m (45 m com o medidor >= 50) entra na escolha com a nota ÷ `BOT_TRIBUTE_ALTAR_WEIGHT`;
+  no bando, com um tanque segurando, pesa no foco dos DPS; seguidor DPS quebra o altar perto do grupo (`_altar_target`). O altar-mãe (chefe
+  de campo) não conta: nunca troca chefe por altar.
+- **Não alimentar**: medidor >= 50 = não escolhe monstro calmo estando em luta (sem 2º bando) e o ponto de caça a até `BOT_TRIBUTE_AREA_R` m
+  de altar vivo vira o altar; medidor >= 75 (ou Arauto vivo no mapa) = poção e recuo `BOT_TRIBUTE_SAFE_PCT` pontos mais cedo.
+- **Bandeira Faminta**: lacaio dentro do círculo do alimentador (+ `BOT_TRIBUTE_FEED_PAD`): quem ele persegue (e não é o alvo do Hargo) o leva
+  para fora; os outros batem no chefe em vez de terminá-lo ali; no foco do bando ele pesa × `BOT_TRIBUTE_FEED_WEIGHT`.
+- **Caçada**: com a Matilheira, quem está a mais de `ACT5_HUNT_GAP − BOT_TRIBUTE_HUNT_MARGIN` m do aliado mais perto chega junto.
+- **Desafio**: o desafiado não foge do anel (o aviso `exempt` dele) e duela; os outros não entram (`ring_guard`: o passo que entraria vira
+  contorno ou parada; quem está dentro sai).
+- **Glória Sem Fim**: eco a até 8 m (+ folga) do Campeão espera (o DPS vai no outro eco ou no Campeão); o alvo do Campeão o arrasta para longe
+  dos ecos vivos (`BOT_TRIBUTE_BRAZIER_CLEAR`, `BOT_TRIBUTE_DRAG_STEP`).
+- Fundidora (ilhas/canal) e Trono (Muralha, marcas, Maré) usam as regras genéricas de assinatura que já existiam (testado: pré-posicionar nas ilhas não
+  ganhou nada e piorou a poça; ficou de fora).
+- Medido (s1337, 40 lutas, um chefe por processo, sem IA x com): Fundidora sorteio de 4 29/40 = 29/40, Campeão 24/40 -> 30/40,
+  Lanista 28/40 = 28/40 (duelo preso no anel 8495 -> 1204 ticks); grupos montados de 4 40/40 nos três.
+
 ### Ato IV — bots no enxame (WP9, 2026-12-01; GDD `ato4-enxame-50-55` §4.2, §7.3)
 Regras em `BotSwarm` (core/sim/ai/bot_swarm.gd, funções puras) chamadas pelo `BotBrain`; números `Balance.BOT_CREEP_*`/`BOT_SYNAPSE_WEIGHT`/
 `BOT_FERAL_CHASE_M`/`BOT_HOME_AT`; check `_check_bot_act4`; A/B na sonda: `boss_probe -- --no_swarm`.

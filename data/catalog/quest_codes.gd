@@ -5,7 +5,7 @@ class_name QuestCodes
 ## O save guarda o id, não o código. Check `_check_quest_codes` (`--only=quest_codes`).
 
 ## Ato de uma missão que ainda não tem código: seção do catálogo primeiro, senão a faixa de nível.
-const ACT_BY_LEVEL := [[30, 1], [45, 2], [50, 3], [999, 4]]
+const ACT_BY_LEVEL := [[30, 1], [45, 2], [50, 3], [55, 4], [999, 5]]
 
 static func assign(quests: Dictionary) -> void:
 	for qid in quests:
@@ -16,7 +16,7 @@ static func act_of_level(level: int) -> int:
 	for row in ACT_BY_LEVEL:
 		if level < int(row[0]):
 			return int(row[1])
-	return 4
+	return 5
 
 const CODES := {
 	"q01_welcome": "Q1-01",
@@ -498,4 +498,45 @@ const CODES := {
 	"hx4_outpost_1": "Q4-38",
 	"hx4_outpost_2": "Q4-39",
 	"hx4_scout_2": "Q4-40",
+	"hx5_arrival": "Q5-01",
+	"hx5_stakes": "Q5-02",
+	"hx5_altars": "Q5-03",
+	"hx5_line": "Q5-04",
+	"hx5_banners": "Q5-05",
+	"hx5_colosseum": "Q5-06",
+	"hx5_arena": "Q5-07",
+	"hx5_anointed": "Q5-08",
+	"hx5_clans": "Q5-09",
+	"hx5_bronze": "Q5-10",
+	"hx5_foundry": "Q5-11",
+	"hx5_gate": "Q5-12",
+	"hx5_extinguish": "Q5-13",
+	"hx5_gallery": "Q5-14",
+	"hx5_champion": "Q5-15",
+	"hx5_epilogue": "Q5-16",
+	"hx5_throne": "Q5-17",
+	"hx5_hargo": "Q5-18",
+	"hx5_grave": "Q5-19",
+	"hx5_tombs": "Q5-20",
+	"hx5_trench_1": "Q5-21",
+	"hx5_trench_2": "Q5-22",
+	"hx5_bivouac": "Q5-23",
+	"hx5_smelter_1": "Q5-24",
+	"hx5_smelter_2": "Q5-25",
+	"hx5_charcoal_1": "Q5-26",
+	"hx5_charcoal_2": "Q5-27",
+	"hx5_vow": "Q5-28",
+	"hx5_chron_1": "Q5-29",
+	"hx5_chron_2": "Q5-30",
+	"hx5_healer": "Q5-31",
+	"hx5_people_aurora": "Q5-32",
+	"hx5_people_elves": "Q5-33",
+	"hx5_people_clans": "Q5-34",
+	"hx5_people_lumeria": "Q5-35",
+	"hx5_people_semeadura": "Q5-36",
+	"hx5_together": "Q5-37",
+	"hx5_houndmistress": "Q5-38",
+	"hx5_board_altars": "Q5-R01",
+	"hx5_board_demons": "Q5-R02",
+	"hx5_board_herald": "Q5-R03",
 }

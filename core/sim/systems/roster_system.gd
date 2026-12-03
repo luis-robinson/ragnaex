@@ -430,6 +430,23 @@ static func line(sim: WorldSim, r: Dictionary, key: String, extra: Dictionary = 
 	v.merge(extra, true)
 	return str(lines[sim.rng.randi() % lines.size()]).format(v)
 
+## Tributo (GDD ato5 §7.3, WP9): bot do elenco no grupo do jogador comenta no canal do grupo (`key` = tribute_altar,
+## tribute_75, tribute_herald), no ritmo de ROSTER_CHAT_GAP. `who` = quem fala (null = o 1º do grupo no mapa `map_id`).
+static func tribute_say(sim: WorldSim, map_id: String, key: String, who: SimEntity = null) -> void:
+	var pl := sim.player
+	if pl == null or not sim.roster_on or pl.map_id != map_id or pl.party_id < 0:
+		return
+	if who == null:
+		for o: SimEntity in PartySystem.party_members(sim, pl):
+			if o != pl and o.roster_id >= 0 and o.map_id == map_id and o.is_alive():
+				who = o
+				break
+	if who == null or who.roster_id < 0 or who.party_id != pl.party_id:
+		return
+	var r := entry_of(sim, who)
+	if not r.is_empty():
+		say(sim, r, key, "party")
+
 ## Diz a fala `key` no `channel` se o ritmo deixa. Devolve se falou.
 static func say(sim: WorldSim, r: Dictionary, key: String, channel: String, extra: Dictionary = {}, important: bool = false) -> bool:
 	var e := entity_of(sim, r)

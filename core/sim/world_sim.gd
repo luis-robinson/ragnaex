@@ -3473,3 +3473,8 @@ func tribute_of(map_id: String) -> Dictionary:
 	return TributeSystem.tribute_of(self, map_id)
 func tribute_set(map_id: String, level: float) -> void:
 	TributeSystem.set_level(self, map_id, level)
+
+## Fim do Jogo (Ato V §8.5): o jogador viu a tela até o fim (créditos ou "Continuar"). Vai no save (`game_end_seen`).
+func mark_game_end_seen(e: SimEntity) -> void:
+	if e:
+		e.game_end_seen = true

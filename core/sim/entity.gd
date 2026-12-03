@@ -233,6 +233,7 @@ var gvg_side: String = ""            # Guerra de Guildas (GvgSystem): lado "N"/"
 var gvg_obj: String = ""             # objeto de cerco: "gate" | "ram" | "cannon" | "crystal" ("" = combatente)
 var gvg_inv := false                 # objeto intocável (canhão, portão/cristal do castelo de quem ataca)
 var war_insignias: int = 0           # Insígnias de Guerra (moeda da loja de guerra, fora da bolsa)
+var game_end_seen := false           # viu a tela "Fim do Jogo" até o fim (Ato V, hx5_epilogue; campo de save `game_end_seen`)
 var creep_off := 0.0                # s fora da biomassa (monstro de spawner creep_only; CreepSystem)
 var dormant := false                 # monstro sem ninguém por perto: não pensa nem anda (WorldSim._dormant)
 var dorm_seen := false               # _dormant já fez a 1ª conferência (era um meta: has_meta por monstro acordado por tick)

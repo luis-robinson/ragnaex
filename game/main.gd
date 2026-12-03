@@ -368,6 +368,7 @@ func _go_live(p: SimEntity, char_name: String, load_save: bool, preset: int) -> 
 	else:
 		Events.notification.emit("Bem-vindo a Aldara, %s! Fale com o Ancião Ravi (F) para começar." % char_name)
 	Events.chat_message.emit("Sistema", "%s entrou no jogo." % char_name, "system")
+	hud.maybe_resume_game_end(review)     # Fim do Jogo fechado no meio: volta no próximo carregamento (Ato V §8.6)
 
 ## Salva o personagem em jogo e tira o retrato do card (pontos de salvar: autosave, Esc → Salvar/Sair, fechar).
 ## O hud chama isto no lugar de `SaveSystem.save_player(Sim.player)`. O retrato leva 2 quadros e não é esperado aqui:

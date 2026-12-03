@@ -1798,7 +1798,7 @@ var _roteiro_band := ""             # "1_10" | "10_20" | "20_30" | "30_35" | "35
 ## [faixa, rótulo, nível em que a faixa começa]
 const ROTEIROS := [["1_10", "1-10 Aldara", 1], ["10_20", "10-20 Floresta", 10], ["20_30", "20-30 Bastião", 20],
 	["30_35", "30-35 Costa", 30], ["35_40", "35-40 Estepes", 35], ["40_45", "40-45 Kharzun", 40], ["45_50", "45-50 Lumeria", 45],
-	["50_55", "50-55 Semeadura", 50]]
+	["50_55", "50-55 Semeadura", 50], ["55_60", "55-60 Concórdia", 55]]
 
 func _set_quests_tab(t: String) -> void:
 	_quests_tab = t

@@ -3718,11 +3718,12 @@ const ACT5_STAGE_QUESTS := [Q5_LINE, Q5_ARENA, Q5_FOUNDRY, Q5_CHAMPION, Q5_EPILO
 const ACT5_MAPS := ["city_concordia", "field_ash", "field_forge"]
 const ACT5_FIELDS := ["field_ash", "field_forge"]
 const ACT5_WP6_MAPS := ["dg_arena", "dg_foundry", "throne_citadel", "throne_heart"]
-## Missões que os portões e o cerco já pedem e que chegam no WP10 (os checks aceitam enquanto não existem; esvazie quando chegarem).
-const PENDING_GATE_QUESTS_ACT5 := [Q5_LINE, Q5_ARENA, Q5_FOUNDRY, Q5_CHAMPION, "hx5_colosseum"]
-## Cabanas/acampamentos com NPC de missão: as cadeias são do WP10 (GDD §5.2).
-const PENDING_GIVERS_ACT5 := ["concordia_chronicler", "concordia_healer", "ash_gravedigger", "ash_trench_veteran", "lost_bivouac_scout",
-	"deserter_smelter", "forge_charcoaler", "forge_lookout", "citadel_post_captain"]
+## Missões que os portões e o cerco pedem: chegaram no WP10 (QuestsCatalog.act5_tribute); as listas ficam vazias (o check acusa id pendente).
+const PENDING_GATE_QUESTS_ACT5 := []
+## Cabanas/acampamentos com NPC de missão: as cadeias chegaram no WP10 (QuestsCatalog.ACT5_CHAINS).
+const PENDING_GIVERS_ACT5 := []
+## Entregar o epílogo à Marechala = tela "Fim do Jogo" + créditos (GameEndScreen, uma vez por personagem: SimEntity.game_end_seen).
+const ACT5_END_QUEST := Q5_EPILOGUE
 ## Portões das passagens do WP6 (aplicados pelo load_zone quando o portal sair de future_portals). `hx5_colosseum` = Q5-06 (REACH ao
 ## Coliseu, WP10: o id é desta tabela).
 const ACT5_WP6_GATES := {

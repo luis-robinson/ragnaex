@@ -133,6 +133,8 @@ static func on_death(sim: WorldSim, e: SimEntity, killer: SimEntity) -> void:
 		if not md.tribute_altar.is_empty():                 # altar (mãe também): drena, a região fica ×0,5
 			if _altar_down(sim, st, e, true):
 				_set_level(sim, m, st, float(st["level"]) - Balance.TRIBUTE_ALTAR_DRAIN)
+				if killer != null and killer.roster_id >= 0:
+					RosterSystem.tribute_say(sim, e.map_id, "tribute_altar", killer)     # bot do grupo comenta (WP9)
 			return
 		if md.id == Balance.TRIBUTE_HERALD_ID:
 			_herald_died(sim, m, st)
@@ -148,6 +150,7 @@ static func on_death(sim: WorldSim, e: SimEntity, killer: SimEntity) -> void:
 		var reap := bool(cfg.get("reap", false))
 		if role == "lacaio":
 			w = Balance.TRIBUTE_FEED_GAIN
+			BossSignatures.stat(sim, "tribute_fed")          # sondas: lacaio que alimentou o chefe (bots do WP9 tentam zerar)
 		_feed(fd, cfg)
 		if not reap and not fd.monster_def.tribute_arena.is_empty():
 			_arena_add(fd, w)                                # alimentador com medidor de arena: vai para o dele
@@ -274,6 +277,7 @@ static func _at_max(sim: WorldSim, m: Dictionary, st: Dictionary) -> void:
 	st["locked"] = false
 	st["level"] = 0.0
 	Events.post(&"tribute_herald", def.id)
+	RosterSystem.tribute_say(sim, def.id, "tribute_herald")
 
 static func world_boss_busy(sim: WorldSim) -> bool:
 	var wb: Dictionary = sim.world_boss
@@ -314,6 +318,8 @@ static func _update_band(sim: WorldSim, m: Dictionary, st: Dictionary) -> void:
 		var line := str(MomentsCatalog.TRIBUTE_LINES.get(limiar, ""))
 		if line != "":
 			Events.post(&"chat_message", "Sistema", line, "system")
+		if limiar == int(th[2]):
+			RosterSystem.tribute_say(sim, mid, "tribute_75")     # bot do grupo avisa no 75 (WP9)
 	_post_changed(m, st)
 
 static func _post_changed(m: Dictionary, st: Dictionary) -> void:

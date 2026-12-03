@@ -60,6 +60,7 @@ var windows_script
 var npc_ui
 var death_panel: Control = null
 var act_end_panel: Control = null
+var game_end_screen: GameEndScreen = null     # "Fim do Jogo" (Ato V §8.5)
 var tips: Tips = null
 var unlock_notice: UnlockNotice
 var _chat_focus := false
@@ -1095,7 +1096,7 @@ func toggle_world_map() -> void:
 
 func _update_blocking() -> void:
 	if main and main.controller:
-		main.controller.ui_blocking = _chat_focus or npc_ui.is_open() or (death_panel != null) or (game_menu != null) or (act_end_panel != null) 			or (gvg_hud != null and gvg_hud.wheel_open())
+		main.controller.ui_blocking = _chat_focus or npc_ui.is_open() or (death_panel != null) or (game_menu != null) or (act_end_panel != null) or (game_end_screen != null) 			or (gvg_hud != null and gvg_hud.wheel_open())
 
 # ---------------------------------------------------------------------------
 func _notify(text: String) -> void:
@@ -1519,6 +1520,8 @@ func _on_act_quest(id: int, qid: String) -> void:
 		show_act_end(3)
 	elif Sim.player and id == Sim.player.id and qid == MapsCatalog.ACT4_END_QUEST:
 		show_act_end(4)
+	elif Sim.player and id == Sim.player.id and qid == MapsCatalog.ACT5_END_QUEST and not Sim.player.game_end_seen:
+		show_game_end()
 
 ## Faixa do próximo ato no topo da tela de fim de ato (menu_logo.py SUBS): o Fim do Ato III anuncia o Ato IV (GDD ato4 §10.4).
 const ACT_END_LOGO := {3: "res://assets/ui/logo_subtitle_ato4.png"}
@@ -1594,6 +1597,34 @@ func show_act_end(act: int = 1) -> void:
 	Sfx.ui("level_up")
 	_update_blocking()
 
+## Tela "Fim do Jogo" + créditos (GameEndScreen). `game_end_seen` só vira true no fim dos créditos ou no "Continuar" (§8.6);
+## "Rever o fim" (menu Esc) reabre sem mudar nada.
+func show_game_end() -> void:
+	if game_end_screen or Sim.player == null:
+		return
+	if npc_ui.is_open():
+		npc_ui.close()
+	close_game_menu()
+	game_end_screen = GameEndScreen.create(Sim.player.name)
+	game_end_screen.finished.connect(_on_game_end_finished)
+	root.add_child(game_end_screen)
+	Sfx.ui("level_up")
+	_update_blocking()
+
+func _on_game_end_finished(_completed: bool) -> void:
+	if Sim.player:
+		Sim.sync()
+		Sim.mark_game_end_seen(Sim.player)
+	if game_end_screen:
+		game_end_screen.queue_free()
+		game_end_screen = null
+	_update_blocking()
+
+## Save carregado com o epílogo entregue e a tela fechada no meio: abre de novo (nunca em autostart/testes).
+func maybe_resume_game_end(review: bool) -> void:
+	if Sim.player and GameEndScreen.should_open(Sim.player.quests_completed, Sim.player.game_end_seen, review):
+		show_game_end()
+
 func close_act_end() -> void:
 	if act_end_panel:
 		act_end_panel.queue_free()
@@ -1630,7 +1661,10 @@ func open_game_menu() -> void:
 	var who := UiKit.label("%s — %s Lv.%d" % [Sim.player.name, Sim.player.class_def.name, Sim.player.level], 12, UiKit.MUTED)
 	who.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(who)
-	for b in [["Continuar", close_game_menu], ["Salvar", _menu_save], ["Salvar e voltar ao menu", _menu_to_title], ["Salvar e sair do jogo", _menu_quit]]:
+	var rows: Array = [["Continuar", close_game_menu], ["Salvar", _menu_save], ["Salvar e voltar ao menu", _menu_to_title], ["Salvar e sair do jogo", _menu_quit]]
+	if Sim.player.game_end_seen:
+		rows.insert(1, ["Rever o fim", show_game_end])     # Fim do Jogo visto (Ato V §8.5)
+	for b in rows:
 		var btn := UiKit.button(b[0], b[1], 240)
 		btn.add_theme_font_size_override("font_size", 15)
 		v.add_child(btn)

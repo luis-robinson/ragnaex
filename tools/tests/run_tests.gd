@@ -5857,10 +5857,15 @@ func _check_combat_feel(gd, sim) -> void:
 	_reseed(sim, "_check_act5_maps")
 	_check_act5_maps(gd, sim)
 	_check_act4_quests(gd, sim)
+	_check_act5_quests(gd, sim)
+	_check_act5_quest_order(gd)
+	_check_game_end(gd, sim, save_ref)
 	_reseed(sim, "_check_act4_bosses")
 	_check_act4_bosses(gd, sim)
 	_reseed(sim, "_check_act5_bosses")
 	_check_act5_bosses(gd, sim)
+	_reseed(sim, "_check_bot_act5")
+	_check_bot_act5(gd, sim)
 	_reseed(sim, "_check_bot_act4")
 	_check_bot_act4(gd, sim)
 	_reseed(sim, "_check_creep_mother_growth")
@@ -41092,6 +41097,236 @@ func _check_act4_quests(gd, sim) -> void:
 	check(lt.has("taken_id_badge"), "act4_quests: Tomados largam a Placa de Identificação (Pedra dos Nomes)")
 
 ## Quests já feitas quando `qid` abre (prereq e prereq_all, em cadeia).
+## Ato V, missões (GDD ato5-tributo-55-60 §5, WP10): códigos Q5-01..Q5-17 da tabela, estágios na linha principal, cadeia, NPCs/lugares/
+## itens/receitas, toda KILL com spawner valendo quando abre e depois de S4, cabanas dando cadeia, XP pela faixa 55-60 e roteiro.
+func _check_act5_quests(gd, sim) -> void:
+	var main: Array = QuestsCatalog.ACT5_MAIN
+	var bad_code: Array = []
+	for i in main.size():
+		var q: QuestDef = gd.quests.get(main[i])
+		if q == null or q.code != "Q5-%02d" % (i + 1):
+			bad_code.append(main[i])
+	check(main.size() == 17 and bad_code.is_empty(), "act5_quests: códigos Q5-01..Q5-17 = a linha principal do GDD §5.1, em ordem (%s)" % [bad_code])
+	for sq in MapsCatalog.ACT5_STAGE_QUESTS + ["hx5_colosseum"]:
+		check(main.has(sq) and gd.quests.has(sq), "act5_quests: missão de estágio/portão %s existe na linha principal" % sq)
+	check(MapsCatalog.PENDING_GATE_QUESTS_ACT5.is_empty() and MapsCatalog.PENDING_GIVERS_ACT5.is_empty(), "act5_quests: nada pendente do WP10 nos mapas")
+	var hx5: Array = gd.quests.keys().filter(func(k): return str(k).begins_with("hx5_"))
+	var reps: Array = hx5.filter(func(k): return gd.quests[k].repeatable)
+	var rep_codes: Array = reps.map(func(k): return gd.quests[k].code)
+	rep_codes.sort()
+	check(rep_codes == ["Q5-R01", "Q5-R02", "Q5-R03"], "act5_quests: repetíveis Q5-R01..R03 no quadro (%s)" % [rep_codes])
+	check(reps.all(func(k): return gd.quests[k].giver_npc == "concordia_board"), "act5_quests: repetíveis dadas pelo Quadro da Concórdia")
+	# cadeia principal (prereq esperado por missão; GDD §5.1 + mudanças do roteiro 55-60)
+	var want := {"hx5_arrival": MapsCatalog.ACT4_END_QUEST, "hx5_stakes": "hx5_arrival", "hx5_altars": "hx5_stakes", "hx5_line": "hx5_altars",
+		"hx5_banners": "hx5_line", "hx5_colosseum": "hx5_altars", "hx5_arena": "hx5_colosseum", "hx5_anointed": "hx5_arena", "hx5_clans": "hx5_banners",
+		"hx5_bronze": "hx5_clans", "hx5_foundry": "hx5_anointed", "hx5_gate": "hx5_foundry", "hx5_extinguish": "hx5_gate", "hx5_gallery": "hx5_extinguish",
+		"hx5_champion": "hx5_gallery", "hx5_epilogue": "hx5_champion", "hx5_throne": "hx5_epilogue"}
+	var chain_bad: Array = []
+	for qid in want:
+		if gd.quests[qid].prereq_quest != want[qid]:
+			chain_bad.append(qid)
+	check(chain_bad.is_empty() and gd.quests["hx5_anointed"].prereq_all.has("hx5_clans") and gd.quests["hx5_foundry"].prereq_all.has("hx5_bronze"),
+		"act5_quests: linha principal em cadeia (Coliseu só com a Q5-03; Ungidos pedem os Clãs; Fundidora pede o Bronze) %s" % [chain_bad])
+	# estágio vem na ordem dos portões: quem abre cada mapa do Ato V é feita antes de precisar dele
+	check(_act4_prereqs(gd, "hx5_clans").has(MapsCatalog.Q5_LINE) and _act4_prereqs(gd, "hx5_foundry").has(MapsCatalog.Q5_ARENA)
+		and _act4_prereqs(gd, "hx5_extinguish").has(MapsCatalog.Q5_FOUNDRY) and _act4_prereqs(gd, "hx5_throne").has(MapsCatalog.Q5_CHAMPION),
+		"act5_quests: Forjas pedem S1, Fundição S2, Cidadela S3 e a raide S4 (pela cadeia de prereq)")
+	var gate_bad: Array = []
+	for pid in MapsCatalog.ACT5_WP6_GATES:
+		var g: Dictionary = MapsCatalog.ACT5_WP6_GATES[pid]
+		var q: QuestDef = gd.quests.get(str(g["quest"]))
+		if q == null or q.level_req > int(g["level"]):
+			gate_bad.append(pid)
+	check(gate_bad.is_empty(), "act5_quests: portão das masmorras/Cidadela pede missão que existe e abre até o nível dele %s" % [gate_bad])
+	# NPCs, alvos, lugares, itens, receitas
+	var npcs := {}
+	var places := {}
+	for mid in gd.maps:
+		for n in gd.maps[mid].npcs:
+			npcs[str(n.get("id", ""))] = true
+		for pl in gd.maps[mid].places:
+			places[str(pl["id"])] = true
+	var probs: Array = []
+	for qid in hx5:
+		var q: QuestDef = gd.quests[qid]
+		if not npcs.has(q.giver_npc) or (q.turnin_npc != "" and not npcs.has(q.turnin_npc)):
+			probs.append("%s npc" % qid)
+		for iid in q.give_items:
+			if not gd.items.has(iid) or not ResourceLoader.exists("res://assets/icons/art_%s.png" % iid):
+				probs.append("%s pacote" % qid)
+		match q.type:
+			QuestDef.Type.REACH:
+				if not gd.maps.has(q.target_id) and not places.has(q.target_id):
+					probs.append("%s reach" % qid)
+			QuestDef.Type.TALK:
+				if not npcs.has(q.target_id):
+					probs.append("%s talk" % qid)
+			QuestDef.Type.CRAFT:
+				var rec: Array = gd.recipes.values().filter(func(r): return r.result_item == q.target_id)
+				if rec.is_empty() or rec.any(func(r): return r.level_req > q.level_req):
+					probs.append("%s craft" % qid)
+			QuestDef.Type.COLLECT:
+				if not gd.items.has(q.target_id):
+					probs.append("%s collect" % qid)
+			QuestDef.Type.DEFEND:
+				if not gd.maps.has(q.target_id) or (gd.maps[q.target_id] as MapDef).siege.is_empty():
+					probs.append("%s defend" % qid)
+	check(probs.is_empty(), "act5_quests: quem dá/recebe, lugar do REACH, receita, item, pacote com arte e mapa sitiado existem (%s)" % [probs])
+	# toda KILL tem spawner valendo quando abre e depois de todos os estágios (Votivo -> Ungido, altares que secam)
+	var pl: SimEntity = sim.player
+	var keep_done: Array = pl.quests_completed.duplicate()
+	var dead: Array = []
+	for qid in hx5:
+		var q: QuestDef = gd.quests[qid]
+		if q.type != QuestDef.Type.KILL or MonstersCatalog.WORLD_BOSSES.has(q.target_id):
+			continue                    # o Arauto nasce pelo Tributo/WorldBossSystem e credita quem participou
+		var pre := _act4_prereqs(gd, qid)
+		var late := pre.duplicate()
+		for sq in MapsCatalog.ACT5_STAGE_QUESTS:
+			if not late.has(sq):
+				late.append(sq)
+		for when in [pre, late]:
+			pl.quests_completed.assign(when)
+			var found := false
+			for mid in gd.maps:
+				for sp in gd.maps[mid].spawners:
+					var md: MonsterDef = gd.monsters.get(str(sp["monster_id"]))
+					if md == null or md.dummy:
+						continue
+					if (md.id == q.target_id or q.target_id == "family:" + md.family_id() or md.id in q.also_counts) and WorldState.active(sim, sp):
+						found = true
+						break
+				if found:
+					break
+			if not found and not (q.repeatable and when == late and q.target_id == "tribute_altar"):
+				dead.append("%s(%s)" % [qid, "abre" if when == pre else "fim"])
+	pl.quests_completed.assign(keep_done)
+	check(dead.is_empty(), "act5_quests: toda KILL tem spawner valendo quando abre e depois de S4 (%s)" % [dead])
+	# KILL de altar (§5.4): altares que existem no estágio em que a missão abre, no mapa dela
+	for row in [["hx5_altars", "field_ash", 2], ["hx5_extinguish", "field_forge", 3]]:
+		pl.quests_completed.assign(_act4_prereqs(gd, row[0]))
+		var n := 0
+		for sp in gd.maps[row[1]].spawners:
+			if sp["monster_id"] == "tribute_altar" and WorldState.active(sim, sp):
+				n += 1
+		pl.quests_completed.assign(keep_done)
+		check(n >= int(row[2]) and gd.quests[row[0]].count <= n, "act5_quests: %s pede %d altares e o %s tem %d no estágio em que ela abre" % [row[0], gd.quests[row[0]].count, row[1], n])
+	# Ungidos (Q5-08): os 6 do grau 2
+	var an: QuestDef = gd.quests["hx5_anointed"]
+	var an_ids: Array = [an.target_id] + Array(an.also_counts)
+	an_ids.sort()
+	var want_an: Array = QuestsCatalog.ACT5_ANOINTED.duplicate()
+	want_an.sort()
+	check(an_ids == want_an and want_an.all(func(m): return gd.monsters.has(m) and int(MonstersCatalog.ACT5_GRADE[m][0]) == 2), "act5_quests: Q5-08 conta os 6 Ungidos (grau 2)")
+	# cabanas/acampamentos/santuários e emissários dão cadeia; todo NPC de missão do Ato V dá missão
+	var chains_ok := true
+	for npc in QuestsCatalog.ACT5_CHAINS:
+		chains_ok = chains_ok and gd.quests.has(QuestsCatalog.ACT5_CHAINS[npc]) and hx5.any(func(k): return gd.quests[k].giver_npc == npc)
+	for npc in QuestsCatalog.ACT5_PEOPLES:
+		chains_ok = chains_ok and gd.quests.has(QuestsCatalog.ACT5_PEOPLES[npc]) and gd.quests[QuestsCatalog.ACT5_PEOPLES[npc]].giver_npc == npc \
+			and gd.quests["hx5_together"].prereq_all.has(QuestsCatalog.ACT5_PEOPLES[npc])
+	check(chains_ok, "act5_quests: cada cabana/acampamento/santuário abre uma cadeia; cada emissário dá a cena do povo e a Pedra fecha as cinco")
+	var quest_npcs: Array = []
+	for mid in MapsCatalog.ACT5_MAPS + ["throne_citadel"]:
+		for n in gd.maps[mid].npcs:
+			if str(n.get("role", "")) == "quest" and not hx5.any(func(k): return gd.quests[k].giver_npc == str(n["id"])):
+				quest_npcs.append(n["id"])
+	check(quest_npcs.is_empty(), "act5_quests: todo NPC de missão dos mapas do Ato V dá missão (%s)" % [quest_npcs])
+	# XP: a faixa 55-60 dá quest_share(55) da XP da faixa, com missões em todo nível 55-59; a raide do 60 sem XP
+	var per_lv := {}
+	var sum := 0
+	for qid in gd.quests:
+		var q: QuestDef = gd.quests[qid]
+		if not q.repeatable and q.level_req >= 55 and q.level_req < 60:
+			per_lv[q.level_req] = int(per_lv.get(q.level_req, 0)) + 1
+			sum += q.reward_xp
+	var want_xp := Balance.quest_share(55) * Balance.band_xp_base(55, 60)
+	check(absf(sum - want_xp) / want_xp < 0.02 and range(55, 60).all(func(lv): return int(per_lv.get(lv, 0)) >= 4),
+		"act5_quests: XP de missão 55-60 = %d (alvo %d) e 4+ missões por nível %s" % [sum, int(want_xp), per_lv])
+	check(gd.quests["hx5_throne"].reward_xp == 0 and gd.quests["hx5_throne"].level_req == 60 and gd.quests["hx5_throne"].reward_title == "Quem Encerrou a Guerra"
+		and gd.quests["hx5_champion"].reward_title == "Campeão dos Campeões", "act5_quests: títulos do Campeão e da raide (GDD §8.4); a raide sem XP de missão")
+	check(MapsCatalog.ACT5_END_QUEST == "hx5_epilogue" and gd.quests["hx5_epilogue"].turnin() == "concordia_leader", "act5_quests: entregar o epílogo à Marechala abre o Fim do Jogo")
+	check(gd.quests["hx5_arrival"].prereq_quest == "hx4_epilogue" and gd.quests["hx5_arrival"].giver_npc == "semeadura_commander", "act5_quests: o Ato V começa no epílogo do Ato IV, com a Brena")
+	var doc := FileAccess.get_file_as_string("res://docs/roteiro_55_60.md")
+	var missing: Array = []
+	for qid in hx5:
+		var c: String = gd.quests[qid].code
+		if not doc.contains(c + " "):
+			missing.append(c)
+	check(doc != "" and missing.is_empty() and load("res://game/ui/windows.gd").roteiro_band_for(57) == "55_60", "act5_quests: roteiro 55-60 cita toda missão e abre no nível 55+ (%s)" % [missing])
+	# texto: dica prática em toda missão; nada da lista proibida (AC5-18)
+	var banned := ["khorne", "bloodletter", "bloodthirster", "juggernaut", "flesh hound", "berzerker", "blood god", "skull throne", "world eaters"]
+	var bad_txt: Array = []
+	for qid in hx5:
+		var q: QuestDef = gd.quests[qid]
+		var all := (q.title + q.description + q.dialog_offer + q.dialog_progress + q.dialog_complete + q.map_hint).to_lower()
+		if q.dialog_progress == "" or q.map_hint == "" or banned.any(func(w): return all.contains(w)) or all.contains("{"):
+			bad_txt.append(qid)
+	check(bad_txt.is_empty(), "act5_quests: toda missão tem dica (andamento + onde), sem nome proibido e sem {placeholder} (%s)" % [bad_txt])
+
+## Faixa 55-60 (pedido 2026-12-03, a regra do _check_band20_quest_order estendida): missão de abate no mundo aberto não abre num nível
+## acima da missão que cala o spawner do alvo (a não ser que dependa dela). Conta id, also_counts e família.
+func _check_act5_quest_order(gd) -> void:
+	var r := _quest_order_late(gd, 55, 61, true)
+	check(r["late"].is_empty(), "faixa 55-60: missão de abate abre antes do chefe/estágio que esvazia a área (%d julgadas) %s" % [r["judged"], r["late"]])
+
+## Fim do Jogo (Ato V §8.5-§8.7, AC5-17): `game_end_seen` no save (save antigo = false), a tela abre uma vez, só marca no fim,
+## nunca em autostart/testes, "Rever o fim" no Esc, créditos lidos dos CREDITS.md.
+func _check_game_end(gd, sim, save) -> void:
+	var p: SimEntity = sim.player
+	var keep_seen: bool = p.game_end_seen
+	var keep_done: Array = p.quests_completed.duplicate()
+	var keep_slot: int = save.slot
+	save.slot = TEST_SLOT
+	p.game_end_seen = true
+	save.save_player(p)
+	var d: Dictionary = save.load_data()
+	p.game_end_seen = false
+	save.apply_to(p, d)
+	check(d.get("game_end_seen", null) == true and p.game_end_seen, "game_end: save grava e lê game_end_seen")
+	var old := d.duplicate(true)
+	old.erase("game_end_seen")
+	save.apply_to(p, old)
+	check(not p.game_end_seen, "game_end: save antigo sem o campo carrega false")
+	save.delete_slot(TEST_SLOT)
+	save.slot = keep_slot
+	# quando abre
+	var done: Array = [MapsCatalog.ACT5_END_QUEST]
+	check(GameEndScreen.should_open(done, false, false) and not GameEndScreen.should_open(done, true, false) and not GameEndScreen.should_open(done, false, true)
+		and not GameEndScreen.should_open([], false, false), "game_end: abre só com o epílogo entregue, ainda não visto, fora de autostart/teste")
+	# a tela: "Continuar" no meio do epílogo emite finished(false); os créditos até o fim emitem finished(true)
+	var got: Array = []
+	var scr := GameEndScreen.create("Tester")
+	scr.finished.connect(func(c): got.append(c))
+	add_child(scr)
+	scr.seek(1.0)
+	scr._on_continue()
+	scr._on_continue()                 # segunda vez não emite de novo
+	scr.queue_free()
+	var scr2 := GameEndScreen.create("Tester")
+	scr2.finished.connect(func(c): got.append(c))
+	add_child(scr2)
+	scr2.size = Vector2(1600, 900)
+	scr2._clip.size = Vector2(1600, 690)
+	scr2._roll.size = Vector2(GameEndScreen.COLUMN_W, 3000)
+	scr2.seek(GameEndScreen.STORY_S + (690 + 3000 + 10) / GameEndScreen.SCROLL_PX_S)
+	scr2.queue_free()
+	check(got == [false, true], "game_end: Continuar fecha uma vez; créditos no fim fecham completos (%s)" % [got])
+	# o HUD marca pela sim e só no fim; o Esc ganha "Rever o fim"
+	p.game_end_seen = false
+	sim.mark_game_end_seen(p)
+	check(p.game_end_seen, "game_end: Sim.mark_game_end_seen marca o personagem")
+	var hud_src := FileAccess.get_file_as_string("res://game/ui/hud.gd")
+	check(hud_src.contains("func show_game_end") and hud_src.contains("\"Rever o fim\"") and hud_src.contains("Sim.mark_game_end_seen(Sim.player)")
+		and hud_src.contains("MapsCatalog.ACT5_END_QUEST and not Sim.player.game_end_seen") and FileAccess.get_file_as_string("res://game/main.gd").contains("hud.maybe_resume_game_end(review)"),
+		"game_end: HUD abre no epílogo (uma vez), marca só no fim, reabre no carregamento e tem Rever o fim no Esc")
+	var lines := GameEndScreen.credit_lines()
+	var flat := " ".join(lines.map(func(l): return str(l[1])))
+	check(lines.size() >= 40 and flat.contains("cynicmusic") and flat.contains("Kenney") and not flat.contains("http"), "game_end: créditos lidos dos CREDITS.md, sem links (%d linhas)" % lines.size())
+	check(FileAccess.get_file_as_string("res://export_presets.cfg").contains("assets/audio/music/CREDITS.md"), "game_end: os CREDITS.md vão no pacote exportado")
+	p.game_end_seen = keep_seen
+	p.quests_completed.assign(keep_done)
+
 func _act4_prereqs(gd, qid: String) -> Array:
 	var out: Array = []
 	var todo: Array = [qid]
@@ -43149,12 +43384,164 @@ func _check_act5_bosses(gd, sim) -> void:
 	sim.despawn(hg)
 	_trib_end(gd, sim)
 
+## Bots do Ato V (GDD ato5-tributo-55-60 §7.3, WP9; BotTribute): altar na escolha (25 m; 45 m com o medidor >= 50), sem 2º
+## bando com o medidor alto, área de caça com altar perto vira o altar, vida de recuo +15 no 75, Bandeira Faminta (lacaio
+## dentro do círculo: quem ele persegue o leva para fora, os outros batem no chefe), Caçada (o isolado chega junto),
+## Desafio (o desafiado não foge do anel; os outros não entram), Glória Sem Fim (eco perto do Campeão espera; o alvo dele o
+## arrasta para longe dos ecos) e o A/B (--no_tribute_ai).
+func _check_bot_act5(gd, sim) -> void:
+	for k in ["tribute_altar", "tribute_75", "tribute_herald"]:
+		check(not (BotsCatalog.ROSTER_LINES.get(k, {}) as Dictionary).get("*", []).is_empty(), "bots Ato V: falas do elenco %s (RosterSystem.tribute_say)" % k)
+	var L := TributeFixtures.lab("bot_a5_lab", [], [], {"herald": false})
+	_trib_begin(gd, sim, [L])
+	var m: Dictionary = sim.maps["bot_a5_lab"]
+	m["spawners"].clear()
+	var cls: ClassDef = gd.classes["berserker"]
+	var bot := func(nm: String, pos: Vector3) -> SimEntity:
+		var b: SimEntity = sim.spawn_bot(cls, nm, "bot_a5_lab", pos, 58)
+		b.brain = null
+		b.stats.max_hp = 200000.0
+		b.hp = b.stats.max_hp
+		return b
+	var brain := func(b: SimEntity) -> BotBrain:
+		var bb := BotBrain.new()
+		var r := RandomNumberGenerator.new()
+		r.seed = 7
+		bb.setup(b, r)
+		bb.cur_sim = sim
+		bb.cur_def = m["def"]
+		return bb
+	var mob := func(id: String, pos: Vector3) -> SimEntity:
+		var o: SimEntity = sim.spawn_monster(gd.monsters[id], "bot_a5_lab", pos)
+		o.brain = null
+		o.dormant = false
+		return o
+	# altar na escolha de alvo
+	var me: SimEntity = bot.call("A5Alt", Vector3(0, 0, 0))
+	var bb: BotBrain = brain.call(me)
+	var altar: SimEntity = mob.call("test_votive_altar", Vector3(20, 0, 0))
+	var calm: SimEntity = mob.call("test_votive_mob", Vector3(-10, 0, 0))
+	check(BotTribute.band(m) == 0 and bb._pick_monster(me, m) == altar, "bots Ato V: altar a 20 m vence o comum a 10 m (peso × %.0f)" % Balance.BOT_TRIBUTE_ALTAR_WEIGHT)
+	altar.position = Vector3(32, 0, 0)
+	check(bb._pick_monster(me, m) == calm, "bots Ato V: altar a 32 m fica de fora com o medidor baixo (%.0f m)" % Balance.BOT_TRIBUTE_ALTAR_R)
+	(m["tribute"]["altars"] as Dictionary).values()[0]["pos"] = altar.position
+	sim.tribute_set("bot_a5_lab", 60.0)
+	check(BotTribute.band(m) == 2 and bb._pick_monster(me, m) == altar, "bots Ato V: medidor >= 50, o altar a 32 m entra (%.0f m)" % Balance.BOT_TRIBUTE_ALTAR_R_HIGH)
+	check(BotTribute.hunt_spot(m, Vector3(32, 0, 30)).distance_to(altar.position) < 0.1 and BotTribute.hunt_spot(m, Vector3(-60, 0, -60)) == Vector3(-60, 0, -60),
+		"bots Ato V: medidor >= 50, ponto de caça a <= %.0f m de altar vivo vira o altar" % Balance.BOT_TRIBUTE_AREA_R)
+	sim.despawn(altar)
+	me.combat_timer = 5.0
+	check(bb._pick_monster(me, m) == null, "bots Ato V: medidor >= 50 e em luta, não puxa bando calmo")
+	BotTribute.enabled = false
+	check(bb._pick_monster(me, m) == calm and BotTribute.band(m) == -1, "bots Ato V: --no_tribute_ai desliga as regras (A/B)")
+	BotTribute.enabled = true
+	me.combat_timer = 0.0
+	check(BotTribute.safe_bonus(sim, m) == 0.0, "bots Ato V: medidor 60 não muda a vida de recuo")
+	sim.tribute_set("bot_a5_lab", 80.0)
+	check(is_equal_approx(BotTribute.safe_bonus(sim, m), Balance.BOT_TRIBUTE_SAFE_PCT / 100.0), "bots Ato V: medidor >= 75, recuo/poção +%.0f pontos" % Balance.BOT_TRIBUTE_SAFE_PCT)
+	sim.tribute_set("bot_a5_lab", 0.0)
+	sim.despawn(calm)
+	# Bandeira Faminta (Hargo): lacaio dentro do círculo
+	var hg: SimEntity = mob.call("boss_hargo", Vector3(-40, 0, 40))
+	var tank: SimEntity = bot.call("A5Tank", Vector3(-38, 0, 40))
+	var runner: SimEntity = bot.call("A5Run", Vector3(-34, 0, 40))
+	var dps: SimEntity = bot.call("A5Dps", Vector3(-44, 0, 40))
+	hg.aggro_target = tank.id
+	var add: SimEntity = mob.call("test_votive_hound", Vector3(-35, 0, 40))
+	add.boss_id = hg.id
+	add.aggro_target = runner.id
+	var far_add: SimEntity = mob.call("test_votive_hound", Vector3(-40, 0, 60))
+	far_add.boss_id = hg.id
+	check(BotTribute.feeder_of(sim, m, add) == hg and BotTribute.feeder_of(sim, m, far_add) == null and is_equal_approx(BotTribute.feed_mult(sim, m, add), Balance.BOT_TRIBUTE_FEED_WEIGHT),
+		"bots Ato V: lacaio a 5 m do Hargo alimenta (peso × %.1f), o de 20 m não" % Balance.BOT_TRIBUTE_FEED_WEIGHT)
+	var k := BotTribute.feed_kite(sim, m, runner)
+	check(k != Vector3.INF and k.distance_to(hg.position) > Balance.TRIBUTE_FEED_RADIUS + Balance.BOT_TRIBUTE_FEED_PAD and BotTribute.feed_kite(sim, m, tank) == Vector3.INF,
+		"bots Ato V: quem o lacaio persegue o leva para fora do círculo (%.1f m); o tanque do Hargo não" % (k.distance_to(hg.position) if k != Vector3.INF else -1.0))
+	var rb: BotBrain = brain.call(runner)
+	var rc: InputCommand = rb._fight_core(runner, sim, m, add, InputCommand.new())
+	var away := Vector2(runner.position.x - hg.position.x, runner.position.z - hg.position.z).normalized()
+	check(rc.move.length() > 0.1 and rc.move.normalized().dot(away) > 0.5 and not rc.attack, "bots Ato V: na luta, o perseguido anda para longe do Hargo sem bater")
+	var db: BotBrain = brain.call(dps)
+	db._fight_core(dps, sim, m, add, InputCommand.new())
+	check(db.hunt_target_id == hg.id, "bots Ato V: o DPS não termina o lacaio dentro do círculo (bate no Hargo)")
+	sim.despawn(add)
+	sim.despawn(far_add)
+	sim.despawn(hg)
+	# Caçada (Matilheira): o isolado chega junto
+	var hm: SimEntity = mob.call("boss_houndmistress", Vector3(40, 0, -40))
+	var c1: SimEntity = bot.call("A5H1", Vector3(42, 0, -40))
+	var c2: SimEntity = bot.call("A5H2", Vector3(44, 0, -40))
+	var c3: SimEntity = bot.call("A5H3", Vector3(60, 0, -40))
+	sim.tick(0.05)
+	var rg := BotTribute.hunt_regroup(sim, m, c3, hm)
+	check(BotTribute.has_hunt(hm) and rg != Vector3.INF and rg.distance_to(c2.position) < Balance.ACT5_HUNT_GAP - Balance.BOT_TRIBUTE_HUNT_MARGIN and BotTribute.hunt_regroup(sim, m, c1, hm) == Vector3.INF,
+		"bots Ato V: Caçada, o de 16 m chega a < %.0f m do aliado; os juntos ficam" % (Balance.ACT5_HUNT_GAP - Balance.BOT_TRIBUTE_HUNT_MARGIN))
+	for o in [hm, c1, c2, c3]:
+		sim.despawn(o)
+	# Desafio (Lanista): o desafiado duela, os outros não entram
+	var ln: SimEntity = mob.call("boss_lanista", Vector3(0, 0, -60))
+	var v1: SimEntity = bot.call("A5D1", Vector3(2, 0, -60))
+	var v2: SimEntity = bot.call("A5D2", Vector3(3, 0, -60))
+	ln.aggro_target = v1.id
+	sim.tick(0.05)                                 # a lista de personagens do mapa (m["chars"]) se refaz no tick
+	for o in [v1, v2]:
+		o.arrive_left = 0.0
+		o.position = ln.position + Vector3(2.0 if o == v1 else 3.0, 0, 0)
+	var ds: SkillDef = gd.skills["mob_lanista_duel"]
+	BossSignatures.duel_start(sim, ln, ds, 1.0, ds.effects["duel"])
+	var vic: SimEntity = sim.entities.get(int(ln.sig.get("duel", {}).get("victim", -1)))
+	var out: SimEntity = v1 if vic == v2 else v2
+	check(vic != null, "bots Ato V: Desafio lançado")
+	if vic != null:
+		vic.position = ln.position + Vector3(2, 0, 0)
+		out.position = ln.position + Vector3(0, 0, 3)
+		var vb: BotBrain = brain.call(vic)
+		var ob: BotBrain = brain.call(out)
+		check(vb._danger_escape(vic, m) == Vector2.ZERO and ob._danger_escape(out, m) != Vector2.ZERO, "bots Ato V: o desafiado não foge do anel; quem está dentro sai")
+		check(BotTribute.duel_ring(m, vic).is_empty() and not BotTribute.duel_ring(m, out).is_empty(), "bots Ato V: o anel vale para quem não é o desafiado")
+		out.position = ln.position + Vector3(0, 0, Balance.ACT5_DUEL_R + out.radius + Balance.BOT_TRIBUTE_RING_PAD + 0.2)
+		var gc := InputCommand.new()
+		gc.move = Vector2(0, -1)
+		BotTribute.ring_guard(m, out, gc)
+		var nxt := Vector2(out.position.x - ln.position.x, out.position.z - ln.position.z) + gc.move * Balance.BOT_TRIBUTE_RING_STEP
+		check(nxt.length() >= Balance.ACT5_DUEL_R, "bots Ato V: fora do anel, o passo que entraria vira contorno/parada")
+		var ic := InputCommand.new()
+		ic.move = Vector2(0, -1)
+		check(not BotTribute.ring_guard(m, vic, ic) and ic.move == Vector2(0, -1), "bots Ato V: o desafiado anda livre dentro do anel")
+	sim.reset_boss(ln)
+	for o in [ln, v1, v2]:
+		sim.despawn(o)
+	m["hazards"] = []
+	# Glória Sem Fim (Campeão): eco perto dele espera; o alvo dele o arrasta para longe dos ecos
+	var ch: SimEntity = mob.call("boss_eternal_champion", Vector3(-60, 0, -60))
+	var g1: SimEntity = bot.call("A5G1", Vector3(-58, 0, -60))
+	var g2: SimEntity = bot.call("A5G2", Vector3(-62, 0, -60))
+	sim.party_invite(g1, g2)
+	sim.party_accept(g2)
+	ch.aggro_target = g1.id
+	var pts := TributeSystem.brazier_points(ch)
+	var e_near: SimEntity = mob.call("champion_echo", ch.position + Vector3(4, 0, 0))
+	e_near.boss_id = ch.id
+	var e_far: SimEntity = mob.call("champion_echo", pts[2])
+	e_far.boss_id = ch.id
+	var gb: BotBrain = brain.call(g2)
+	var wa: SimEntity = gb._ward_add(g2, sim, m, ch) if g2.party_id >= 0 else null
+	check(g2.party_id >= 0 and wa == e_far, "bots Ato V: Glória, o DPS vai no eco longe do Campeão, não no de 4 m (alimentaria)")
+	var dg := BotTribute.glory_drag(sim, g1, ch)
+	check(dg != Vector3.INF and dg.distance_to(e_near.position) > g1.position.distance_to(e_near.position) and BotTribute.glory_drag(sim, g2, ch) == Vector3.INF,
+		"bots Ato V: Glória, o alvo do Campeão o arrasta para longe do eco; os outros não")
+	for o in [ch, g1, g2, e_near, e_far]:
+		sim.despawn(o)
+	_trib_end(gd, sim)
+
 ## Faixa 20-30, ordem das missões (playtest 2026-12-03: "missões que aparecem depois do chefe da região"):
 ## (a) missão de abate 20-29 cujo alvo, no mundo aberto (fora de masmorra), só nasce em spawners que somem com a missão
 ##     de um chefe (`unless`) abre no nível dessa missão ou antes, a não ser que dependa dela (rescaldo declarado);
 ## (b) Campo dos Juramentos e Arquivo de Vel'Thar (o caminho até Azhar) abrem antes do Lich, e o portão da Cidadela pede o
 ##     mesmo nível da missão do Lich; (c) os rótulos de nível dos monstros de cada forte cabem na faixa do forte (FORT_DEFS).
-func _check_band20_quest_order(gd) -> void:
+## Regra de ordem das missões de abate (faixa [lo, hi)): KILL do mundo aberto não abre num nível acima da missão que cala
+## os spawners do alvo, a não ser que dependa dela. `families` = conta família ("family:x") e "unless" com "a|b" (Ato V).
+func _quest_order_late(gd, lo: int, hi: int, families: bool) -> Dictionary:
 	var gate := {}          # monstro -> missões que calam os spawners dele no mundo aberto ("" = algum fica sempre)
 	for mid in gd.maps:
 		var md: MapDef = gd.maps[mid]
@@ -43184,12 +43571,16 @@ func _check_band20_quest_order(gd) -> void:
 	var judged := 0
 	for qid in gd.quests:
 		var q: QuestDef = gd.quests[qid]
-		if q.type != QuestDef.Type.KILL or q.level_req < 20 or q.level_req >= 30:
+		if q.type != QuestDef.Type.KILL or q.level_req < lo or q.level_req >= hi:
 			continue
 		var ends := {}
 		var open := false
 		var any_world := false
-		for mon in [q.target_id] + Array(q.also_counts):
+		var mons: Array = [q.target_id] + Array(q.also_counts)
+		if families and q.target_id.begins_with("family:"):
+			var fam := q.target_id.trim_prefix("family:")
+			mons = gd.monsters.keys().filter(func(m): return (gd.monsters[m] as MonsterDef).family_id() == fam) + Array(q.also_counts)
+		for mon in mons:
 			if not gate.has(mon):
 				continue
 			any_world = true
@@ -43201,13 +43592,20 @@ func _check_band20_quest_order(gd) -> void:
 		if not any_world or open:
 			continue
 		judged += 1
-		var aftermath: bool = ends.keys().any(func(u): return needs.call(q, u))
+		var aftermath: bool = ends.keys().any(func(u): return Array(str(u).split("|") if families else [u]).any(func(x): return needs.call(q, x)))
 		var first := 99
 		for u in ends:
-			if gd.quests.has(u):
-				first = mini(first, (gd.quests[u] as QuestDef).level_req)
+			for x in (str(u).split("|") if families else [u]):
+				if gd.quests.has(x):
+					first = mini(first, (gd.quests[x] as QuestDef).level_req)
 		if not aftermath and q.level_req > first:
 			late.append("%s nv%d > %d (%s)" % [qid, q.level_req, first, ",".join(ends.keys())])
+	return {"late": late, "judged": judged}
+
+func _check_band20_quest_order(gd) -> void:
+	var r := _quest_order_late(gd, 20, 30, false)
+	var late: Array = r["late"]
+	var judged: int = r["judged"]
 	check(judged >= 8 and late.is_empty(), "faixa 20-30: missão de abate do front abre antes do chefe que cala o front (%d julgadas) %s" % [judged, late])
 	var lich: QuestDef = gd.quests["dw_lich"]
 	var after_lich: Array = (QuestsCatalog.OATHS_QUESTS + QuestsCatalog.ARCHIVE_QUESTS).filter(func(id): return (gd.quests[id] as QuestDef).level_req >= lich.level_req)

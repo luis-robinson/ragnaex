@@ -159,11 +159,20 @@ func _audit() -> void:
 			_flag("%s: sem map_hint" % qid)
 		match q.type:
 			QuestDef.Type.KILL:
-				var md: MonsterDef = GameData.monsters.get(q.target_id)
+				var ids: Array = [q.target_id]
+				if q.target_id.begins_with("family:"):      # "mate N" da família conta todos os graus/ninhadas dela
+					var fam := q.target_id.trim_prefix("family:")
+					ids = GameData.monsters.keys().filter(func(m): return (GameData.monsters[m] as MonsterDef).family_id() == fam)
+				ids.append_array(q.also_counts)
+				var md: MonsterDef = GameData.monsters.get(ids[0]) if not ids.is_empty() else null
 				if md == null:
 					_flag("%s: monstro %s não existe" % [qid, q.target_id])
 					continue
-				var maps: Array = src["spawns"].get(q.target_id, [])
+				var maps: Array = []
+				for mid in ids:
+					maps.append_array(src["spawns"].get(mid, []))
+				if MonstersCatalog.WORLD_BOSSES.has(q.target_id):
+					maps = ["(Chefe de Mundo)"]       # nasce pelo WorldBossSystem, não por spawner
 				if maps.is_empty():
 					_flag("%s: %s não nasce em mapa nenhum" % [qid, q.target_id])
 				var uniq: Array = []

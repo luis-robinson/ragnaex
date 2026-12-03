@@ -670,6 +670,20 @@ const BOT_CREEP_DETOUR := 1.3
 const BOT_CREEP_PAD := 0.4               # m de folga na borda da biomassa / da metade (golpe de chão vivo)
 const BOT_CREEP_ESCAPE_R := 14.0         # m: até onde procura casa limpa para fugir do Pulso/Maré Viva (sala cheia: fica e luta)
 const BOT_CREEP_ANCHOR_W := 0.35         # peso da distância ao alvo na escolha da casa limpa (corpo a corpo não atravessa a sala)
+## Bots do Ato V (GDD ato5-tributo-55-60 §7.3/§7.7; regras em BotTribute, chamadas pelo BotBrain; WP9)
+const BOT_TRIBUTE_ALTAR_R := 25.0        # m: altar vivo entra na escolha de alvo (15–40)
+const BOT_TRIBUTE_ALTAR_R_HIGH := 45.0   # m com o medidor >= 50: e o bot à toa vai até ele (30–60)
+const BOT_TRIBUTE_ALTAR_WEIGHT := 3.0    # nota do altar na escolha ÷ isto; no foco do bando × BOT_FOCUS_RALLY (1,5–5)
+const BOT_TRIBUTE_AREA_R := 40.0         # m: com o medidor >= 50 o ponto de caça com altar vivo tão perto vira o altar
+const BOT_TRIBUTE_SAFE_PCT := 15.0       # pontos de vida a mais para poção/recuar com o medidor >= 75 (0–25)
+const BOT_TRIBUTE_FEED_WEIGHT := 0.5     # peso do lacaio dentro da Bandeira Faminta no foco (0,2–1)
+const BOT_TRIBUTE_FEED_PAD := 1.5        # m de folga no círculo do alimentador / do Campeão (o lacaio anda até cair)
+const BOT_TRIBUTE_FEED_KITE := 3.0       # m além do círculo para onde quem é perseguido leva o lacaio
+const BOT_TRIBUTE_HUNT_MARGIN := 3.0     # Caçada: fica a ACT5_HUNT_GAP − isto do aliado mais perto (e chega até − 2×)
+const BOT_TRIBUTE_RING_PAD := 0.8        # m de folga fora do anel do Desafio
+const BOT_TRIBUTE_RING_STEP := 0.8       # m: passo à frente conferido contra o anel
+const BOT_TRIBUTE_BRAZIER_CLEAR := 2.0   # m além do raio do eco (8): o alvo do Campeão o tira de perto dos ecos vivos
+const BOT_TRIBUTE_DRAG_STEP := 4.0       # m do passo de arrasto para longe dos ecos
 const BOT_HOME_AT := {"city_semeadura": 0, "city_concordia": 0}     # povoado-casa com degrau próprio (no lugar de BOT_HOME_STEP_UP): Forte Semeadura aos 50 (§7.3)
 
 ## F3: regeneração do troll (MonsterDef.regen × isto × vida máxima por segundo; MobSystem.update_regen). Zero enquanto queima

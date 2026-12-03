@@ -173,6 +173,8 @@
   (Caçada: faixa até quem está a > `gap` m de todo aliado, cães no fim) e `duel` (anel que prende o desafiado; quem entra sangra);
   ilhas `at_alt`; marca `chains` (roxo); `boss_summon`/`summon` com `far`. Trono Rubro: `idle_throne` -> `rise` (EntityView._sig_base).
   Arenas sem mapa no catálogo: `boss_probe.PROVISIONAL` (chão plano com o chefe no ponto do boss_hint).
+  Bots do Ato V (WP9): `BotTribute` (core/sim/ai/bot_tribute.gd; números `Balance.BOT_TRIBUTE_*`; `docs/DESIGN.md` "Ato V — bots no Tributo"):
+  altar na escolha/foco, sem 2º bando com o medidor alto, Bandeira Faminta, Caçada, Desafio, Glória Sem Fim. Check `_check_bot_act5`; A/B `--no_tribute_ai`.
 - **Preparo das skills (C8, decisão do usuário 2026-11-23)**: skill de classe **pesada** = poder >= `Balance.HEAVY_SKILL_POWER_MULT` (2x) o do
   básico da classe (já com `BUILD_POWER`) começa em >= `HEAVY_SKILL_STARTUP_MIN` (0,2 s): `GameData._heavy_startup` sobe sozinho ao carregar
   (o clipe acompanha, `EntityView.windup_timing`); investida (`dash`) e Suprema ficam fora. Teto `SKILL_STARTUP_MAX` (0,3 s), com **exceção escrita**

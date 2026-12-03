@@ -112,6 +112,8 @@ func think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 	if e.state == SimEntity.State.CASTING and e.current_skill and e.current_skill.effects.has("channel"):
 		return cmd                 # canalizando: o bot segura até o fim (o jogador pode cortar com outra skill)
 	cmd = _think(e, sim, m, dt)
+	if not m.get("hazards", BotTribute.EMPTY_A).is_empty():
+		BotTribute.ring_guard(m, e, cmd)       # Ato V: Desafio do Lanista, quem não é o desafiado não entra no anel
 	if portal_via == "" and (state == S.TRAVEL or state == S.RETURN) and lead.is_empty():
 		portal_via = _route_via(e, sim, m["def"])     # luta reativa no caminho: a rota continua valendo (takes_portal)
 	if cmd.dash and ult_committed(e):
@@ -147,6 +149,7 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 
 	# --- sobrevivência: poção ---
 	var potion_at: float = 0.35 if e.class_def == null or e.class_def.basic_attack_is_ranged else Balance.BOT_POTION_HP_MELEE
+	potion_at += BotTribute.safe_bonus(sim, m)           # Ato V: medidor >= 75, morrer alimenta o Tributo
 	if e.hp < e.stats.max_hp * potion_at and e.potion_cds[0] <= 0.0 and _has_potion(e, 0):
 		cmd.potion_slot = 0
 		return cmd
@@ -269,6 +272,7 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 					if def.spawners.size() > 0:
 						var sp = def.spawners[rng.randi() % def.spawners.size()]
 						target_pos = sim.random_walkable(def, sp["pos"], float(sp.get("radius", 6.0)))
+						target_pos = BotTribute.hunt_spot(m, target_pos)     # Ato V: medidor >= 50, quebra o altar perto do ponto antes de caçar
 						if BotSwarm.enabled and m.has("creep") and CreepSystem.creep_on(m, target_pos):
 							target_pos = _clean_near(e, sim, m, target_pos)     # Ato IV: ponto de caça nunca na biomassa
 					else:
@@ -431,6 +435,9 @@ func _fight_core(e: SimEntity, sim, m: Dictionary, mob: SimEntity, cmd: InputCom
 		var bn := BotSwarm.boss_node(m, e, _sig_boss(sim, mob))     # Ato IV: nó da fase do chefe (DPS quebra; tanque segura, cura cura)
 		if bn:
 			mob = bn
+	var fd := BotTribute.feeder_of(sim, m, mob)      # Ato V, Bandeira Faminta: lacaio de outro dentro do círculo não morre ali
+	if fd != null and mob.aggro_target != e.id and fd.is_hostile_to(e) and fd.position.distance_to(e.position) <= Balance.BOT_WARD_RANGE:
+		mob = fd
 	# Sombras Gêmeas (R-F): bot sempre acha o Shazka verdadeiro (a sombra no chão); cópia só morre de área
 	mob = _decoy_real(sim, mob)
 	# assinatura de chefe (GDD act2-boss-signatures; bots sempre perfeitos): canal = todo mundo no chefe
@@ -454,6 +461,16 @@ func _fight_core(e: SimEntity, sim, m: Dictionary, mob: SimEntity, cmd: InputCom
 	var melee: bool = cls == null or not cls.basic_attack_is_ranged or (e.basic_skill != null and e.basic_skill.target == SkillDef.Target.CONE)     # lança do Ranger: básico em cone = corpo a corpo
 	sig_guard = false
 	var sig := _sig_spot(e, sim, m, sboss, melee)
+	if sig == Vector3.INF and BotTribute.enabled and sboss != null:
+		sig = BotTribute.hunt_regroup(sim, m, e, sboss)     # Ato V, Caçada: perto de um aliado (o isolado leva o salto)
+		var kite := BotTribute.feed_kite(sim, m, e)          # Bandeira Faminta: quem o lacaio persegue o leva para fora
+		if kite != Vector3.INF:
+			sig = kite
+		var drag := BotTribute.glory_drag(sim, e, sboss)     # Glória Sem Fim: o alvo do Campeão o tira dos Braseiros
+		if drag != Vector3.INF and e.can_act():
+			cmd.move = _steer(e, drag, 0.0)
+			engaged = false
+			return cmd
 	if sig_guard:
 		cmd.block = true
 		return cmd
@@ -490,7 +507,7 @@ func _fight_core(e: SimEntity, sim, m: Dictionary, mob: SimEntity, cmd: InputCom
 		engaged = false
 		return cmd
 	# pouca vida e sem poção: recua um pouco (para o líder, se houver grupo) e volta
-	if flee_timer <= 0.0 and e.hp < e.stats.max_hp * Balance.BOT_FLEE_HP and (e.potion_cd > 0.0 or not e.has_item("potion_hp_s")) and not (mob.monster_def != null and mob.monster_def.is_boss):
+	if flee_timer <= 0.0 and e.hp < e.stats.max_hp * (Balance.BOT_FLEE_HP + BotTribute.safe_bonus(sim, m)) and (e.potion_cd > 0.0 or not e.has_item("potion_hp_s")) and not (mob.monster_def != null and mob.monster_def.is_boss):
 		flee_timer = Balance.BOT_FLEE_TIME
 	if flee_timer > 0.0 and e.hp < e.stats.max_hp * 0.5:
 		var from := Vector2(e.position.x - mob.position.x, e.position.z - mob.position.z).normalized()
@@ -857,10 +874,16 @@ func _focus(e: SimEntity, sim, m: Dictionary, mob: SimEntity) -> SimEntity:
 		return null
 	var cut := _has_regen_cut(e)
 	var swarm: bool = m.has("creep")              # Ato IV: nó e sinapse pesam mais (BotSwarm.focus_bonus)
+	var trib: bool = BotTribute.band(m) >= 0       # Ato V: altar (com tanque no bando) e lacaio dentro da Bandeira Faminta
+	var held_pack: bool = trib and e.party_id >= 0 and _tank_of(e, sim) != null and _tank_of(e, sim) != e
 	var best: SimEntity = null
 	var best_v := focus_value(mob.monster_def, cut)
 	if swarm:
 		best_v = maxf(best_v, BotSwarm.focus_bonus(m, e, mob))
+	if trib:
+		if held_pack:
+			best_v = maxf(best_v, BotTribute.altar_focus(m, e, mob))
+		best_v = (1.0 + best_v) * BotTribute.feed_mult(sim, m, mob) - 1.0
 	var best_d := INF
 	var r2 := Balance.BOT_FOCUS_RANGE * Balance.BOT_FOCUS_RANGE
 	var p2 := Balance.BOT_FOCUS_PACK * Balance.BOT_FOCUS_PACK
@@ -870,13 +893,14 @@ func _focus(e: SimEntity, sim, m: Dictionary, mob: SimEntity) -> SimEntity:
 	var s2 := Balance.BOT_SYNAPSE_FOCUS_R * Balance.BOT_SYNAPSE_FOCUS_R
 	if far_syn:
 		n2 = maxf(n2, s2)
+	var a2 := maxf(r2, Balance.BOT_TRIBUTE_ALTAR_R_HIGH * Balance.BOT_TRIBUTE_ALTAR_R_HIGH)
 	for o in m["entities"]:
 		if o.kind != SimEntity.Kind.MONSTER or o == mob:
 			continue
 		var d2: float = o.position.distance_squared_to(e.position)
-		if d2 > (n2 if swarm else r2) or not o.is_alive() or o.monster_def == null or o.monster_def.is_boss:
+		if d2 > (n2 if swarm else (a2 if trib else r2)) or not o.is_alive() or o.monster_def == null or o.monster_def.is_boss:
 			continue
-		var node: bool = swarm and not o.monster_def.creep_node.is_empty()
+		var node: bool = (swarm and not o.monster_def.creep_node.is_empty()) or (held_pack and BotTribute.altar_focus(m, e, o) > 0.0)
 		if d2 > r2 and not node and not (far_syn and d2 <= s2 and BotSwarm.is_synapse(o) and MapGeometry.line_walkable(sim, m, e.position, o.position, o.radius + 0.6)):
 			continue                       # nó da colmeia conta até BOT_CREEP_NODE_R m; sinapse (DPS de longe) até BOT_SYNAPSE_FOCUS_R; o resto até BOT_FOCUS_RANGE
 		if o.aggro_target < 0 and o.position.distance_squared_to(mob.position) > p2 and not node:
@@ -886,6 +910,10 @@ func _focus(e: SimEntity, sim, m: Dictionary, mob: SimEntity) -> SimEntity:
 		var v := focus_value(o.monster_def, cut)
 		if swarm:
 			v = maxf(v, BotSwarm.focus_bonus(m, e, o))
+		if trib:
+			if held_pack:
+				v = maxf(v, BotTribute.altar_focus(m, e, o))
+			v = (1.0 + v) * BotTribute.feed_mult(sim, m, o) - 1.0
 		if v > best_v or (best != null and v == best_v and d2 < best_d):
 			best_v = v
 			best_d = d2
@@ -928,7 +956,7 @@ func _danger_escape(e: SimEntity, m: Dictionary, tank: bool = false, now: float 
 	var first: Dictionary = {}
 	var linger: Dictionary = {}
 	for h in m.get("hazards", []):           # círculos de chefe (barrage) já marcados no chão; faixas e anéis (BossSignatures)
-		if h.get("invert", false) or (h.get("mark", false) and not h.get("landed", false) and (int(h.get("victim", -1)) == e.id or str(h.get("mode", "")) == "soak")):
+		if h.get("invert", false) or (BotTribute.enabled and int(h.get("exempt", -1)) == e.id) or (h.get("mark", false) and not h.get("landed", false) and (int(h.get("victim", -1)) == e.id or str(h.get("mode", "")) == "soak")):
 			continue                             # ilha é o lugar seguro; marca minha/de dividir: _sig_spot decide (a que já caiu e ficou é poça: sai)
 		if str(h.get("shape", "circle")) != "circle":
 			if h.get("landed", false):           # faixa que caiu e ficou (Cortejo, Fumo em Fileiras): perigo vivo enquanto dura
@@ -1390,15 +1418,21 @@ static func _save_stun(sim, mob: SimEntity) -> bool:
 func _pick_monster(e: SimEntity, m: Dictionary) -> SimEntity:
 	var best: SimEntity = null
 	var best_score := INF
+	var tb := BotTribute.band(m)                    # Ato V: altar na escolha; medidor >= 50 sem 2º bando (-1 = sem Tributo)
 	for o: SimEntity in m["entities"]:
 		if o.kind != SimEntity.Kind.MONSTER or not o.is_alive() or o.monster_def.dummy:     # boneco de treino é do jogador
 			continue
 		if o.monster_def.is_boss and e.level < o.level + 2 and personality < 0.7:
 			continue
 		var d: float = o.position.distance_to(e.position)
-		if d > 18.0 or BotSwarm.feral_far(e, o):
+		var altar := -1.0
+		if tb >= 0:
+			if BotTribute.skip_calm(tb, e, o):
+				continue
+			altar = BotTribute.altar_score(tb, o, d, d + absf(o.level - e.level) * 1.5)
+		if (d > 18.0 and altar < 0.0) or BotSwarm.feral_far(e, o):
 			continue
-		var score: float = d + absf(o.level - e.level) * 1.5
+		var score: float = d + absf(o.level - e.level) * 1.5 if altar < 0.0 else altar
 		if o.aggro_target >= 0 and o.aggro_target != e.id:
 			score += 6.0   # evita roubar monstro de outro
 		if score >= best_score or _ignored(o):
@@ -1918,6 +1952,13 @@ func _follow(e: SimEntity, sim, m: Dictionary, leader: SimEntity, cmd: InputComm
 		return cmd
 	if _evade_boss(e, sim, m, cmd):              # quem cura sai do alcance do Matador (Golpe de Misericórdia)
 		return cmd
+	if not in_town and e.can_act():
+		var kite := BotTribute.feed_kite(sim, m, e)  # Ato V, Bandeira Faminta: lacaio atrás de mim sai do círculo antes de morrer
+		if kite != Vector3.INF:
+			cmd.move = _steer(e, kite, 0.0)
+			cmd.aim = kite
+			engaged = false
+			return cmd
 	if _heal_party(e, sim, members, cmd, dt):
 		return cmd
 	var foe := _loose_big(e, sim, m, members) if not in_town else null      # tanque: chefe que largou dele
@@ -1933,6 +1974,8 @@ func _follow(e: SimEntity, sim, m: Dictionary, leader: SimEntity, cmd: InputComm
 		foe = _party_threat(e, m, members, leader)
 	if foe == null and not in_town:
 		foe = _tank_pull(e, sim, m, members, leader)                          # tanque: abre no chefe/elite à frente do grupo
+	if foe == null and not in_town:
+		foe = _altar_target(e, sim, m, leader)                                # Ato V: DPS quebra o altar perto do grupo
 	if foe and _ignored(foe):
 		foe = null                       # largado por inalcançável: acompanha o líder
 	if foe and not in_town:
@@ -1956,6 +1999,20 @@ func _follow(e: SimEntity, sim, m: Dictionary, leader: SimEntity, cmd: InputComm
 	else:
 		cmd.aim = e.position + leader.forward() * 3.0
 	return cmd
+
+## Ato V (§7.3): seguidor DPS quebra o altar vivo a até BOT_TRIBUTE_ALTAR_R m (ALTAR_R_HIGH com o medidor >= 50) de mim
+## e a até PARTY_ASSIST_RANGE m do líder (o tanque segura o bando, quem cura cura). null = nenhum.
+func _altar_target(e: SimEntity, sim, m: Dictionary, leader: SimEntity) -> SimEntity:
+	var b := BotTribute.band(m)
+	if b < 0 or leader.combat_timer > 0.0 or _role(e, sim) in ["tank", "healer"]:
+		return null                          # luta do grupo (chefe, Arauto) vem antes do altar
+	var p := BotTribute.nearest_altar(m, e.position, BotTribute.altar_r(b))
+	if p == Vector3.INF or Vector2(p.x - leader.position.x, p.z - leader.position.z).length() > Balance.PARTY_ASSIST_RANGE:
+		return null
+	for o: SimEntity in m["entities"]:
+		if o.kind == SimEntity.Kind.MONSTER and absf(o.position.x - p.x) < 1.0 and absf(o.position.z - p.z) < 1.0 and o.is_alive() and BotTribute.is_altar(o) and not _ignored(o):
+			return o
+	return null
 
 ## Porta só do jogador deste mapa que leva a `map_id` ({} = nenhuma).
 static func _door_to(def: MapDef, map_id: String) -> Dictionary:
@@ -2457,6 +2514,8 @@ func _ward_add(e: SimEntity, sim, m: Dictionary, mob: SimEntity) -> SimEntity:
 		var d2: float = o.position.distance_squared_to(e.position)
 		if d2 > r2 or not BotSwarm.holds_ward(boss, o):     # Ato IV: ovo e lacaio fora do `ward_of` não seguram o escudo
 			continue
+		if glory and boss.ward <= 0.0 and BotTribute.echo_feeds(boss, o):
+			continue                         # Ato V: eco perto do Campeão alimentaria (+15); espera ele sair dali
 		if each:
 			pool.append(o)
 			continue
@@ -2468,6 +2527,8 @@ func _ward_add(e: SimEntity, sim, m: Dictionary, mob: SimEntity) -> SimEntity:
 		pool.sort_custom(func(a, b): return a.id < b.id)
 		best = BotSwarm.split_pick(sim, m, e, boss, pool)     # escudo por lacaio (Coro): o grupo se divide nos lobos
 		return null if best == mob else best
+	if glory and mob != boss and mob.boss_id == boss.id and BotTribute.echo_feeds(boss, mob):
+		return best if best != null else boss     # Ato V: o eco em que estava ficou perto do Campeão: troca (ou volta nele)
 	if best == null or best == mob or (mob != boss and is_banner(mob) == is_banner(best)):
 		return null                          # já num lacaio do mesmo tipo: não fica trocando
 	return best

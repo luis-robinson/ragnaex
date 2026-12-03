@@ -460,6 +460,9 @@ func after_start() -> void:
 	if DevArgs.flag("--lock_shot"):     # --lock_shot=<pasta> [--boss=<id>]: Tab trava no chefe, D gira em volta e W chega perto (fotos + raio no log)
 		_smoke_test = false
 		_lock_shot.call_deferred(DevArgs.value("--lock_shot"))
+	if DevArgs.flag("--game_end_shot"):  # --game_end_shot=<png>: tela "Fim do Jogo" (Ato V §8.5): <png> = epílogo, <png>_creditos = créditos rolando
+		_smoke_test = false
+		_game_end_shot.call_deferred(DevArgs.value("--game_end_shot"))
 	if DevArgs.flag("--boss_bar_shot"):  # --boss_bar_shot=<pasta> [--boss=<id>]: barra do chefe no topo do HUD (C4 2026-11-23)
 		_smoke_test = false
 		_boss_bar_shot.call_deferred(DevArgs.value("--boss_bar_shot"))
@@ -4878,4 +4881,26 @@ func _env_film(dir: String) -> void:
 		sheet.blit_rect(shots[i], crop, Vector2i((i % 3) * crop.size.x, (i / 3) * crop.size.y))
 	sheet.save_png(dir.path_join("env_sheet.png"))
 	print("ENV_FILM_END")
+	get_tree().quit()
+
+## Foto da tela "Fim do Jogo" (Ato V, §8.5/AC5-17): o epílogo e os créditos no meio da rolagem; imprime GAME_END_SHOT e sai.
+func _game_end_shot(path: String) -> void:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var hud = main.hud
+	hud.show_game_end()
+	var scr: GameEndScreen = hud.game_end_screen
+	await get_tree().create_timer(GameEndScreen.FADE_IN + 0.4).timeout     # fade de entrada + layout
+	scr.seek(2.0)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(path)
+	scr.seek(GameEndScreen.STORY_S + 9.0)
+	for i in 3:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var path2 := path.replace(".png", "_creditos.png")
+	get_viewport().get_texture().get_image().save_png(path2)
+	print("GAME_END_SHOT %s %s lines=%d seen_before=%s" % [path, path2, GameEndScreen.credit_lines().size(), Sim.player.game_end_seen])
+	scr._on_continue()
+	await get_tree().process_frame
+	print("GAME_END_SHOT continuar seen_after=%s screen=%s" % [Sim.player.game_end_seen, hud.game_end_screen != null])
 	get_tree().quit()

@@ -241,6 +241,9 @@ static func build() -> Array:
 		# Ato V (GDD ato5 §3.3/§8.2): materiais do tier comum 58 (joias, capas e ranks da faixa 55-60); caem dos Votivos no WP3
 		_mat("votive_bronze", "Bronze Jurado", 90, "Placa de bronze escurecido com um voto riscado a ponta de faca. Ainda está morna.", Color(0.62, 0.46, 0.28)),
 		_mat("votive_ember", "Brasa de Juramento", 180, "Brasa que não apaga dentro de um coto de latão. Quem a segura ouve um juramento que não fez.", Color(0.72, 0.36, 0.2)),
+		# Ato V, entregas (WP10, GDD ato5 §5.2): o feixe do Coveiro (hx5_grave) e o cesto da Curandeira (hx5_healer). Palavra da arte: standard/goods.
+		_mat("votive_standard_bundle", "Feixe de Estandartes", 0, "Dez estandartes votivos amarrados com corda de forca. Pesam mais do que deviam.", Color(0.56, 0.44, 0.34)),
+		_mat("alliance_potion_goods", "Cesto de Poções da Aliança", 0, "Frascos de três povos no mesmo cesto, embrulhados em pano de tenda. Para o Curandeiro Abel.", Color(0.74, 0.6, 0.42)),
 		# Ato IV, missões (WP10, GDD ato4 §5): Semente Limpa (Tomé, CRAFT), Placa de Identificação (Tomados, Pedra dos Nomes),
 		# Pétala de Quitina (troféu da raide, hx4_heart). Nomes com palavra da arte (herb/badge/scale).
 		_mat("clean_seed_herb", "Semente Limpa", 120, "Punhado de trigo lavado em água de cal e seco ao fogo. O enxame não pega nisto.", Color(0.86, 0.78, 0.46)),
