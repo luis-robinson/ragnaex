@@ -2892,10 +2892,16 @@ const GUILD_JOIN_AFFINITY := 40          # bot do elenco fora de guilda com isso
 # (bot novo do elenco, nível do jogador ±GUILD_RECRUIT_SPREAD); 15 → 60 = 15 recrutas, teto GUILD_MEMBERS_MAX.
 const GUILD_RECRUIT_EVERY := 3
 const GUILD_RECRUIT_SPREAD := 2
-# Membro que fica mais de GUILD_PACE_GAP níveis atrás do jogador sobe para nível do jogador - GUILD_PACE_BEHIND
-# (dá para convidar sempre: o grupo aceita até PARTY_LEVEL_GAP de diferença).
-const GUILD_PACE_GAP := 15
-const GUILD_PACE_BEHIND := 2
+# Passo da guilda (playtest 2026-12-03): membro da guilda do jogador (fora o rival) nunca fica mais de GUILD_FLOOR_BEHIND
+# níveis atrás (piso: sobe para nível do jogador - GUILD_FLOOR_BEHIND, como quem nasceu ali); a partir de GUILD_CATCHUP_FROM
+# atrás ganha XP de abate × (1 + (atraso - GUILD_CATCHUP_FROM + 1) × GUILD_CATCHUP_PER_LV), teto GUILD_CATCHUP_MAX, e anda
+# sozinho GUILD_CATCHUP_TRICKLE nível/min por nível de atraso (teto GUILD_CATCHUP_TRICKLE_MAX), em grupo ou não, com ou sem corpo.
+const GUILD_FLOOR_BEHIND := 8
+const GUILD_CATCHUP_FROM := 5
+const GUILD_CATCHUP_PER_LV := 0.5
+const GUILD_CATCHUP_MAX := 3.0
+const GUILD_CATCHUP_TRICKLE := 0.04          # nível/min por nível de atraso a partir do GUILD_CATCHUP_FROM (5 atrás: 25 min/nível)
+const GUILD_CATCHUP_TRICKLE_MAX := 0.2       # nível/min no máximo (8 atrás: 1 nível a cada 5 min)
 const GUILD_NPC_ROLES := ["guild", "board"]     # fundar a guilda: perto de um NPC desses (o quadro serve até haver o registrador)
 const GUILD_NPC_RANGE := 6.0
 const GUILD_NAME_LEN := Vector2i(3, 24)

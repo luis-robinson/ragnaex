@@ -542,6 +542,8 @@ static func on_kill(sim: WorldSim, mob: SimEntity, killer: SimEntity) -> bool:
 	var each := md.xp * (Balance.FIELD_MOB_XP_MULT if mob.field_mob else 1.0) * (1.0 + Balance.PARTY_XP_BONUS * (sharers.size() - 1)) / sharers.size()
 	for c: SimEntity in sharers:
 		var mult := clampf(1.0 + (mob.level - c.level) * 0.08, 0.3, 1.6)
+		if sim.roster_on:
+			mult *= GuildSystem.catchup_mult(sim, c)          # membro da guilda muito atrás do jogador
 		ProgressionSystem.gain_xp(sim, c, int(each * mult * LootSystem.xp_mult(c, mob.map_id) * Balance.ARENA_XP_MULT))
 		QuestSystem.on_kill(c, md.elite_of if md.elite_of != "" else md.id)
 	var gold := arena_gold(sim, md)

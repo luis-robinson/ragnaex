@@ -8,6 +8,9 @@ extends RefCounted
 ## Guilda que cresce (2026-12-01): `recruits` = degraus de nível já pagos (um recruta novo do elenco a cada
 ## GUILD_RECRUIT_EVERY níveis do jogador depois do GUILD_LEVEL); membros ficam no passo do jogador; `invite_member` convida
 ## um membro para o grupo de qualquer lugar do mundo (o party_catchup o traz).
+## Passo (playtest 2026-12-03): piso de GUILD_FLOOR_BEHIND níveis atrás do jogador (`keep_pace`), XP de abate a mais
+## (`catchup_mult`) e avanço sozinho com o tempo (`_trickle`) para quem está GUILD_CATCHUP_FROM+ atrás; o Convidar não olha
+## nível nem afinidade e chama de volta quem está numa encomenda do banco.
 
 const SAVE_KEYS := ["id", "name", "tag", "personality", "crest", "bot_guild", "player_member", "founded_by_player", "leader",
 	"members", "player_rank", "contribution", "created_at", "recruits"]
@@ -156,6 +159,7 @@ static func update(sim: WorldSim, _step: float) -> void:
 		form(sim)
 	grow(sim)
 	keep_pace(sim)
+	_trickle(sim, _step)
 	_flush(sim)
 
 # ---------------------------------------------------------------------------
@@ -217,15 +221,40 @@ static func _class_name(cid: String) -> String:
 	var c: ClassDef = GameData.classes.get(cid)
 	return c.name if c else cid
 
-## Membro da guilda do jogador que ficou mais de GUILD_PACE_GAP níveis atrás sobe para o nível do jogador - GUILD_PACE_BEHIND
-## (como quem nasceu ali). Fora o rival (tem o passo próprio) e quem está na Guerra de Guildas. Devolve quantos subiram.
-static func keep_pace(sim: WorldSim) -> int:
+## O bot `e` é membro da guilda do jogador (fora o rival)?
+static func is_mate(sim: WorldSim, e: SimEntity) -> bool:
+	if e == null or e.roster_id < 0 or not sim.roster_on:
+		return false
 	var gid: String = sim.social.get("player_guild", "")
-	if gid == "" or not sim.guilds.has(gid) or sim.player == null:
+	var r := RosterSystem.entry(sim, e.roster_id)
+	return gid != "" and not r.is_empty() and r["guild"] == gid and not r["rival"]
+
+## Níveis que o membro está atrás do jogador (0 = em dia, à frente, fora da guilda ou rival).
+static func behind(sim: WorldSim, e: SimEntity) -> int:
+	if sim.player == null or e == sim.player or not is_mate(sim, e):
 		return 0
-	var floor_lv := sim.player.level - Balance.GUILD_PACE_GAP
-	var to := clampi(sim.player.level - Balance.GUILD_PACE_BEHIND, 1, Balance.MAX_LEVEL)
-	var n := 0
+	return maxi(0, sim.player.level - e.level)
+
+## Multiplicador da XP de abate do membro que ficou GUILD_CATCHUP_FROM+ níveis atrás (1.0 para o resto, jogador incluso).
+static func catchup_mult(sim: WorldSim, e: SimEntity) -> float:
+	var gap := behind(sim, e)
+	if gap < Balance.GUILD_CATCHUP_FROM:
+		return 1.0
+	return minf(Balance.GUILD_CATCHUP_MAX, 1.0 + float(gap - Balance.GUILD_CATCHUP_FROM + 1) * Balance.GUILD_CATCHUP_PER_LV)
+
+## Níveis por minuto que o membro `gap` níveis atrás anda sozinho (0 abaixo de GUILD_CATCHUP_FROM).
+static func trickle_rate(gap: int) -> float:
+	if gap < Balance.GUILD_CATCHUP_FROM:
+		return 0.0
+	return minf(Balance.GUILD_CATCHUP_TRICKLE_MAX, float(gap - Balance.GUILD_CATCHUP_FROM + 1) * Balance.GUILD_CATCHUP_TRICKLE)
+
+## Membros GUILD_CATCHUP_FROM+ atrás avançam com o relógio social (no grupo ou não, com corpo ou numa encomenda).
+## Com corpo vira XP (sobe como qualquer bot); sem corpo sobe o nível da entrada (o corpo nasce nele no `bind`).
+## Fração guardada em `r["catchup"]` (só em tempo de jogo).
+static func _trickle(sim: WorldSim, step: float) -> void:
+	var gid: String = sim.social.get("player_guild", "")
+	if gid == "" or not sim.guilds.has(gid) or sim.player == null or step <= 0.0:
+		return
 	for m: Dictionary in sim.guilds[gid]["members"]:
 		var r := RosterSystem.entry(sim, int(m["rid"])) if int(m["rid"]) >= 0 else {}
 		if r.is_empty() or r["rival"]:
@@ -234,10 +263,50 @@ static func keep_pace(sim: WorldSim) -> int:
 		if e != null and e.gvg_side != "":
 			continue
 		var lv: int = e.level if e else int(r["level"])
-		if lv >= floor_lv or lv >= to:
+		var rate := trickle_rate(sim.player.level - lv)
+		if rate <= 0.0:
+			r["catchup"] = 0.0
+			continue
+		var acc: float = float(r.get("catchup", 0.0)) + rate * step / 60.0
+		if e != null:
+			var xp := int(acc * Balance.xp_for_level(e.level))
+			if xp > 0:
+				acc -= float(xp) / float(Balance.xp_for_level(e.level))
+				ProgressionSystem.gain_xp(sim, e, xp)
+				r["level"] = e.level
+		else:
+			while acc >= 1.0 and int(r["level"]) < sim.player.level:
+				acc -= 1.0
+				r["level"] = int(r["level"]) + 1
+		m["level"] = int(r["level"])
+		r["catchup"] = acc
+
+## Piso: membro da guilda do jogador mais de GUILD_FLOOR_BEHIND níveis atrás sobe para nível do jogador - GUILD_FLOOR_BEHIND
+## (como quem nasceu ali: equipamento, teia, skills por `RosterSystem.set_level`). Fora o rival e quem está na Guerra de
+## Guildas. Roda a cada passada, ao subir de nível, ao carregar e ao entrar no grupo. `rid` >= 0 = só esse membro.
+## Devolve quantos subiram.
+static func keep_pace(sim: WorldSim, rid: int = -1) -> int:
+	var gid: String = sim.social.get("player_guild", "") if sim.roster_on else ""
+	if gid == "" or not sim.guilds.has(gid) or sim.player == null:
+		return 0
+	var to := clampi(sim.player.level - Balance.GUILD_FLOOR_BEHIND, 1, Balance.MAX_LEVEL)
+	var n := 0
+	for m: Dictionary in sim.guilds[gid]["members"]:
+		if rid >= 0 and int(m["rid"]) != rid:
+			continue
+		var r := RosterSystem.entry(sim, int(m["rid"])) if int(m["rid"]) >= 0 else {}
+		if r.is_empty() or r["rival"]:
+			continue
+		var e := RosterSystem.entity_of(sim, r)
+		if e != null and e.gvg_side != "":
+			continue
+		var lv: int = e.level if e else int(r["level"])
+		if lv >= to:
+			m["level"] = lv
 			continue
 		r["level"] = to
 		m["level"] = to
+		r["catchup"] = 0.0
 		if e:
 			RosterSystem.set_level(sim, e, to, r["build"])
 		n += 1
@@ -245,7 +314,8 @@ static func keep_pace(sim: WorldSim) -> int:
 		Events.post(&"guild_changed", gid)
 	return n
 
-## Por que o jogador não pode chamar o membro `rid` para o grupo agora ("" = pode). Vale de qualquer mapa.
+## Por que o jogador não pode chamar o membro `rid` para o grupo agora ("" = pode). Vale de qualquer mapa, sem limite de
+## nível nem de afinidade; quem está numa encomenda do banco pode (volta dela no convite).
 static func invite_member_error(sim: WorldSim, rid: int) -> String:
 	var pl := sim.player
 	var gid: String = sim.social.get("player_guild", "") if sim.roster_on else ""
@@ -254,35 +324,40 @@ static func invite_member_error(sim: WorldSim, rid: int) -> String:
 	var r := RosterSystem.entry(sim, rid)
 	if r.is_empty() or r["guild"] != gid:
 		return "Não é membro da sua guilda."
-	if GuildBankSystem.is_away(sim, rid):
-		return "%s está fora numa encomenda da guilda." % r["name"]
+	var blocked := PartySystem.invite_blocked(sim, pl)
+	if blocked != "":
+		return blocked
 	var e := RosterSystem.entity_of(sim, r)
 	if e == null:
-		return "%s não está no mundo agora." % r["name"]
+		return ""                                     # encomenda ou corpo sumido: o convite o traz de volta
 	if not e.is_alive():
 		return "%s está caído; tente daqui a pouco." % r["name"]
 	if e.gvg_side != "":
 		return "%s está na Guerra de Guildas." % r["name"]
 	if PartySystem.same_party(sim, pl, e):
 		return "%s já está no seu grupo." % r["name"]
-	var blocked := PartySystem.invite_blocked(sim, pl)
-	if blocked != "":
-		return blocked
 	if sim.invites.has(e.id):
 		return "%s já tem um convite pendente." % r["name"]
-	if absi(e.level - pl.level) > Balance.PARTY_LEVEL_GAP:
-		return "%s não entra em grupo com nível tão diferente (máx. %d)." % [r["name"], Balance.PARTY_LEVEL_GAP]
 	return ""
 
-## Convida o membro `rid` para o grupo do jogador, esteja onde estiver: sai do grupo de bots em que estava e aceita
-## (o elenco sempre aceita); de outro mapa, o party_catchup o traz para perto em PARTY_CATCHUP_TIME s.
-## Devolve o erro ("" = convite enviado).
+## Convida o membro `rid` para o grupo do jogador, esteja onde estiver: volta da encomenda do banco (se estava numa),
+## ganha corpo se não tinha, sobe ao piso de nível, sai do grupo de bots em que estava e aceita (o elenco sempre aceita);
+## de outro mapa, o party_catchup o traz para perto em PARTY_CATCHUP_TIME s. Devolve o erro ("" = convite enviado).
 static func invite_member(sim: WorldSim, rid: int) -> String:
 	var err := invite_member_error(sim, rid)
 	if err != "":
 		Events.post(&"notification", err)
 		return err
-	var e := RosterSystem.entity_of(sim, RosterSystem.entry(sim, rid))
+	var r := RosterSystem.entry(sim, rid)
+	if GuildBankSystem.is_away(sim, rid):
+		GuildBankSystem.recall(sim, rid)
+	if RosterSystem.entity_of(sim, r) == null:
+		RosterSystem.bind(sim)
+		Events.post(&"roster_changed")
+	keep_pace(sim, rid)
+	var e := RosterSystem.entity_of(sim, r)
+	if e == null or not e.is_alive():
+		return "Não deu para convidar."
 	if e.party_id >= 0:
 		PartySystem.party_leave(sim, e)                   # grupo só de bots: larga para vir com você
 	if not PartySystem.party_invite(sim, sim.player, e):
@@ -339,6 +414,7 @@ static func respond(sim: WorldSim, accept: bool) -> void:
 	if accept:
 		offer["state"] = "accepted"
 		_join_player(sim, g)
+		keep_pace(sim)
 		_cheer(sim, g, "guild_welcome", 2)
 	else:
 		offer["state"] = "refused"
@@ -410,6 +486,7 @@ static func found(sim: WorldSim, guild_name: String) -> String:
 	sim.guilds[g["id"]] = g
 	sim.social["offer"]["state"] = "founded"
 	sim.social["offer"]["guild_id"] = g["id"]
+	keep_pace(sim)
 	Events.post(&"guild_changed", g["id"])
 	Events.post(&"roster_changed")
 	Events.post(&"chat_message", "Sistema", "Guilda %s fundada." % nm, "guild")
@@ -444,6 +521,7 @@ static func on_affinity(sim: WorldSim, r: Dictionary) -> void:
 	elif r["guild"] == "" and not r["rival"] and int(r["affinity"]) >= Balance.GUILD_JOIN_AFFINITY \
 			and (g["members"] as Array).size() < Balance.GUILD_MEMBERS_MAX:
 		_add_member(g, r)
+		keep_pace(sim, int(r["rid"]))
 		RosterSystem.say(sim, r, "guild_join", "guild", {"guild": g["name"]}, true)
 		Events.post(&"guild_changed", gid)
 

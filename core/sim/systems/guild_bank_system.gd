@@ -682,6 +682,37 @@ static func _mission_map(sim: WorldSim, kind: String, target: String, level: int
 			return str(mid)
 	return GameData.town_map_id()
 
+## Chama o bot `rid` de volta da encomenda (Convidar da guilda): ele sai dela; se era o último, a encomenda termina
+## agora com o tempo que já passou (resultado reservado como no fim normal; a taxa não volta). O corpo nasce no `bind`
+## de quem chamou. Devolve se estava fora.
+static func recall(sim: WorldSim, rid: int) -> bool:
+	_defaults(sim)
+	for m: Dictionary in sim.gbank.get("missions", []):
+		if m["state"] != "out" or not (rid in (m["rids"] as Array)):
+			continue
+		var i: int = (m["rids"] as Array).find(rid)
+		var nm := str((m["names"] as Array)[i]) if i < (m["names"] as Array).size() else ""
+		if (m["rids"] as Array).size() > 1:
+			(m["rids"] as Array).remove_at(i)
+			if i < (m["names"] as Array).size():
+				(m["names"] as Array).remove_at(i)
+			var text := "%s deixou a encomenda para entrar no seu grupo." % nm
+			Events.post(&"chat_message", nm, text, "guild")
+			_log(sim, text)
+		else:
+			m["hours"] = maxf(0.0, _clock(sim) - float(m["start"])) / 3600.0
+			m["ends"] = _clock(sim)
+			_resolve(sim, m)
+			Events.post(&"chat_message", nm, "%s voltou antes da encomenda para entrar no seu grupo." % nm, "guild")
+		if int(m.get("fee", 0)) > 0:
+			Events.post(&"notification", "%s voltou da encomenda para o seu grupo (a taxa de %d de ouro não volta)." % [nm, int(m["fee"])])
+		else:
+			Events.post(&"notification", "%s voltou da encomenda para o seu grupo." % nm)
+		Events.post(&"roster_changed")
+		Events.post(&"guild_bank_changed")
+		return true
+	return false
+
 static func _missions_update(sim: WorldSim) -> void:
 	var ms: Array = sim.gbank.get("missions", [])
 	var back := false

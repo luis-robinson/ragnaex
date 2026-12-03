@@ -71,7 +71,7 @@ static func party_invite_error(sim: WorldSim, from: SimEntity, to: SimEntity) ->
 		return "%s já está em um grupo." % to.name
 	if sim.invites.has(to.id):
 		return "%s já tem um convite pendente." % to.name
-	if to.brain and absi(to.level - from.level) > Balance.PARTY_LEVEL_GAP:
+	if to.brain and absi(to.level - from.level) > Balance.PARTY_LEVEL_GAP and not (from == sim.player and GuildSystem.is_mate(sim, to)):
 		return "%s não entra em grupo com nível tão diferente (máx. %d)." % [to.name, Balance.PARTY_LEVEL_GAP]
 	var p := party_of(sim, from)
 	if not p.is_empty():

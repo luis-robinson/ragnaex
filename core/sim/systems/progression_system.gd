@@ -294,6 +294,7 @@ static func gain_xp(sim: WorldSim, e: SimEntity, amount: int) -> void:
 			BotChat.party_event(sim, e, "player_levelup", {"lv": str(e.level)})
 			if sim.roster_on:
 				RosterSystem.celebrate(sim, "level", {"lv": str(e.level)})     # elenco comemora (§3.6)
+				GuildSystem.keep_pace(sim)                                     # piso da guilda acompanha o jogador
 		elif BotChat.in_player_party(sim, e):
 			BotChat.party_event(sim, e, "self_levelup", {"lv": str(e.level)}, e, 0.6)
 		elif e.kind == SimEntity.Kind.BOT and sim.rng.randf() < 0.35 and RosterSystem.can_speak(sim, e):

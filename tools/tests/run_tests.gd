@@ -37821,8 +37821,9 @@ func _check_guild_growth(gd, sim, save) -> void:
 	var keep_slot: int = save.slot
 	save.slot = TEST_SLOT
 	_roster_reset(sim, true)
-	check(Balance.GUILD_PACE_GAP <= Balance.PARTY_LEVEL_GAP and Balance.GUILD_PACE_BEHIND < Balance.GUILD_PACE_GAP and Balance.ROSTER_MAX >= Balance.ROSTER_SIZE + 1 \
-		+ GuildSystem.recruits_due(Balance.MAX_LEVEL), "guild_growth: passo da guilda cabe no grupo e o elenco comporta todos os recrutas")
+	check(Balance.GUILD_FLOOR_BEHIND < Balance.PARTY_LEVEL_GAP and Balance.GUILD_CATCHUP_FROM <= Balance.GUILD_FLOOR_BEHIND and Balance.GUILD_CATCHUP_MAX > 1.0 \
+		and Balance.ROSTER_MAX >= Balance.ROSTER_SIZE + 1 + GuildSystem.recruits_due(Balance.MAX_LEVEL),
+		"guild_growth: piso da guilda cabe na divisão de XP do grupo e o elenco comporta todos os recrutas")
 	check(GuildSystem.recruits_due(Balance.GUILD_LEVEL) == 0 and GuildSystem.recruits_due(Balance.GUILD_LEVEL + Balance.GUILD_RECRUIT_EVERY - 1) == 0 \
 		and GuildSystem.recruits_due(Balance.GUILD_LEVEL + Balance.GUILD_RECRUIT_EVERY) == 1 and GuildSystem.recruits_due(1) == 0,
 		"guild_growth: degraus de recruta pelo nível")
@@ -37873,21 +37874,106 @@ func _check_guild_growth(gd, sim, save) -> void:
 		"guild_growth: no nível %d a guilda tem %d membros (teto %d, %d degraus)" % [pl.level, (g2["members"] as Array).size(), Balance.GUILD_MEMBERS_MAX, due])
 	check(GuildUi.next_recruit_text(0, Balance.GUILD_MEMBERS_MAX).contains("cheia") and GuildUi.next_recruit_text(0, 1).contains(str(Balance.GUILD_LEVEL + Balance.GUILD_RECRUIT_EVERY)),
 		"guild_growth: texto do próximo recruta na janela")
-	# --- passo: membro muito atrás sobe; perto fica
+	# --- piso: o caso do playtest (jogador 25, membro 9) e o limite
 	var mates: Array = sim.roster.filter(func(r): return r["guild"] == g2["id"] and not r["rival"] and RosterSystem.entity_of(sim, r) != null)
 	var slow: Dictionary = mates[0]
 	var near: Dictionary = mates[1]
 	var se: SimEntity = RosterSystem.entity_of(sim, slow)
 	var ne: SimEntity = RosterSystem.entity_of(sim, near)
-	RosterSystem.set_level(sim, se, pl.level - Balance.GUILD_PACE_GAP - 1, slow["build"])
-	RosterSystem.set_level(sim, ne, pl.level - Balance.GUILD_PACE_GAP, near["build"])
+	pl.level = 25
+	RosterSystem.set_level(sim, se, 9, slow["build"])
+	RosterSystem.set_level(sim, ne, pl.level - Balance.GUILD_FLOOR_BEHIND, near["build"])
 	RosterSystem.update(sim, 1.0)
-	check(se.level == pl.level - Balance.GUILD_PACE_BEHIND and ne.level == pl.level - Balance.GUILD_PACE_GAP,
-		"guild_growth: membro %d+ níveis atrás sobe para nível-%d; no limite fica (%d, %d)" % [Balance.GUILD_PACE_GAP + 1, Balance.GUILD_PACE_BEHIND, se.level, ne.level])
+	check(se.level >= 17 and se.level == pl.level - Balance.GUILD_FLOOR_BEHIND and int(slow["level"]) == se.level and ne.level == pl.level - Balance.GUILD_FLOOR_BEHIND,
+		"guild_growth: jogador 25 e membro 9 -> sobe para %d; no piso fica (%d, %d)" % [pl.level - Balance.GUILD_FLOOR_BEHIND, se.level, ne.level])
+	check(not se.equipment.is_empty() and se.build_id == slow["build"] and se.hp == se.stats.max_hp, "guild_growth: quem sobe ao piso vem equipado na build, vida cheia")
+	RosterSystem.set_level(sim, se, 9, slow["build"])
+	var keep_learned: Dictionary = pl.learned.duplicate()
+	var keep_mastery: Dictionary = pl.mastery.duplicate()
+	var keep_slots: Array = pl.skills.duplicate()
+	var keep_points: int = pl.mastery_points
+	var keep_xp: int = pl.xp
+	pl.level = 26
+	pl.xp = 0
+	ProgressionSystem.gain_xp(sim, pl, Balance.xp_for_level(pl.level))
+	check(se.level == pl.level - Balance.GUILD_FLOOR_BEHIND, "guild_growth: jogador sobe de nível -> piso na hora (%d, jogador %d)" % [se.level, pl.level])
+	pl.learned = keep_learned
+	pl.mastery = keep_mastery
+	pl.skills.assign(keep_slots)
+	pl.mastery_points = keep_points
+	pl.xp = keep_xp
+	pl.level = 25
+	# --- XP de abate a mais para quem está atrás (o jogador e quem está em dia não mudam)
+	check(GuildSystem.catchup_mult(sim, pl) == 1.0, "guild_growth: jogador nunca ganha o bônus de atraso")
+	RosterSystem.set_level(sim, se, pl.level - 6, slow["build"])
+	RosterSystem.set_level(sim, ne, pl.level - 1, near["build"])
+	var stranger: SimEntity = sim.spawn_bot(gd.classes[slow["class"]], "GuildaEstranho", se.map_id, se.position + Vector3(4, 0, 0), se.level)
+	check(GuildSystem.catchup_mult(sim, ne) == 1.0 and GuildSystem.catchup_mult(sim, se) > 1.0 and GuildSystem.catchup_mult(sim, stranger) == 1.0
+		and GuildSystem.catchup_mult(sim, RosterSystem.entity_of(sim, RosterSystem.rival_entry(sim))) == 1.0,
+		"guild_growth: bônus só para membro %d+ atrás (6 atrás x%.2f; 1 atrás, estranho e rival x1)" % [Balance.GUILD_CATCHUP_FROM, GuildSystem.catchup_mult(sim, se)])
+	var kill_xp := func(c: SimEntity) -> int:
+		var md: MonsterDef = gd.monsters["golem"]
+		var before: int = c.xp
+		var lv0: int = c.level
+		var mob: SimEntity = sim.spawn_monster(md, c.map_id, c.position + Vector3(2, 0, 0))
+		sim._kill(mob, c)
+		return c.xp - before if c.level == lv0 else -1
+	se.xp = 0
+	ne.xp = 0
+	stranger.xp = 0
+	var x_slow: int = kill_xp.call(se)
+	var x_near: int = kill_xp.call(ne)
+	var x_str: int = kill_xp.call(stranger)
+	check(x_slow > x_near and x_slow > x_str and x_str > 0, "guild_growth: membro 6 atrás ganha mais XP por abate (%d) que 1 atrás (%d) e que um estranho do mesmo nível (%d)" % [x_slow, x_near, x_str])
+	sim.despawn(stranger)
+	# --- avanço sozinho com o tempo (com corpo: XP; sem corpo: nível da entrada)
+	RosterSystem.set_level(sim, se, pl.level - Balance.GUILD_FLOOR_BEHIND, slow["build"])
+	var lv_a: int = se.level
+	GuildSystem._trickle(sim, 600.0)
+	check(se.level > lv_a and int(slow["level"]) == se.level, "guild_growth: 10 min de jogo e o membro %d atrás sobe sozinho (%d -> %d)" % [Balance.GUILD_FLOOR_BEHIND, lv_a, se.level])
+	RosterSystem.set_level(sim, ne, pl.level - 1, near["build"])
+	var lv_b: int = ne.level
+	GuildSystem._trickle(sim, 600.0)
+	check(ne.level == lv_b, "guild_growth: membro perto do jogador não anda sozinho")
+	# --- encomenda do banco: sem corpo também anda, e o Convidar o chama de volta
+	sim.gbank.clear()
+	var mat: String = str(GuildBankSystem.band_materials(GuildBankSystem.tier_of(pl.level))[0])
+	var away: Dictionary = mates[3]
+	var ae: SimEntity = RosterSystem.entity_of(sim, away)
+	var clock: float = float(sim.social["clock"])
+	sim.gbank["missions"] = [{"id": 900, "kind": "material", "target": mat, "rids": [int(away["rid"])], "names": [away["name"]], "hours": 1.0,
+		"fee": 0, "start": clock - 1200.0, "ends": clock + 2400.0, "map": pl.map_id, "level": float(ae.level), "state": "out", "result": {}}]
+	sim.despawn(ae)
+	away["entity_id"] = -1
+	away["level"] = pl.level - Balance.GUILD_FLOOR_BEHIND
+	GuildSystem._trickle(sim, 600.0)
+	check(GuildBankSystem.is_away(sim, int(away["rid"])) and int(away["level"]) == pl.level - Balance.GUILD_FLOOR_BEHIND + 1, "guild_growth: membro numa encomenda também sobe (%d)" % int(away["level"]))
+	away["level"] = 9
+	GuildSystem.keep_pace(sim)
+	check(int(away["level"]) == pl.level - Balance.GUILD_FLOOR_BEHIND, "guild_growth: piso vale para quem está sem corpo")
+	away["level"] = 9
+	check(sim.guild_invite_member_error(int(away["rid"])) == "", "guild_growth: Convidar aceita quem está numa encomenda")
+	check(sim.guild_invite_member(int(away["rid"])) == "", "guild_growth: Convidar chama de volta da encomenda")
+	var back: SimEntity = RosterSystem.entity_of(sim, away)
+	var ms: Array = sim.gbank["missions"]
+	check(back != null and not GuildBankSystem.is_away(sim, int(away["rid"])) and ms[0]["state"] == "back" and not (ms[0]["result"]["items"] as Array).is_empty()
+		and back.level == pl.level - Balance.GUILD_FLOOR_BEHIND and sim.invites.has(back.id),
+		"guild_growth: encomenda termina com o tempo que passou, o membro volta no piso e recebe o convite")
+	sim.invites.erase(back.id)
+	sim.gbank.clear()
+	# --- recusas que ficam: caído, Guerra de Guildas
+	ne.state = SimEntity.State.DEAD
+	check(sim.guild_invite_member_error(int(near["rid"])).contains("caído"), "guild_growth: membro caído = tente de novo")
+	ne.state = SimEntity.State.IDLE
+	ne.gvg_side = "A"
+	check(sim.guild_invite_member_error(int(near["rid"])).contains("Guerra"), "guild_growth: membro na Guerra de Guildas recusa")
+	ne.gvg_side = ""
+	pl.level = Balance.MAX_LEVEL
+	RosterSystem.update(sim, 1.0)
 	# --- convidar de longe: membro em outro mapa e num grupo de bots
 	var far: Dictionary = mates[2]
 	var fe: SimEntity = RosterSystem.entity_of(sim, far)
-	RosterSystem.set_level(sim, fe, pl.level, far["build"])
+	RosterSystem.set_level(sim, fe, pl.level - 16, far["build"])
 	var other_map := "city_aldara" if pl.map_id != "city_aldara" else "aldara_fields"
 	if not gd.maps.has(other_map):
 		other_map = gd.maps.keys().filter(func(k): return k != pl.map_id and not gd.maps[k].interior)[0]
@@ -37897,8 +37983,9 @@ func _check_guild_growth(gd, sim, save) -> void:
 	sim.party_invite(buddy, fe)
 	PartySystem.party_accept(sim, fe)
 	check(fe.party_id >= 0 and fe.map_id != pl.map_id, "guild_growth: membro preparado longe e num grupo de bots")
-	check(sim.guild_invite_member_error(-5) != "" and sim.guild_invite_member_error(int(far["rid"])) == "", "guild_growth: só membro da guilda; de outro mapa pode")
-	check(sim.guild_invite_member(int(far["rid"])) == "" and fe.party_id < 0 and sim.invites.has(fe.id), "guild_growth: Convidar larga o grupo de bots e manda o convite")
+	check(sim.guild_invite_member_error(-5) != "" and sim.guild_invite_member_error(int(far["rid"])) == "", "guild_growth: só membro da guilda; de outro mapa e 16 níveis abaixo pode")
+	check(sim.guild_invite_member(int(far["rid"])) == "" and fe.party_id < 0 and sim.invites.has(fe.id) and fe.level == pl.level - Balance.GUILD_FLOOR_BEHIND,
+		"guild_growth: Convidar larga o grupo de bots, sobe ao piso (%d) e manda o convite" % fe.level)
 	sim.invites[fe.id]["decide_at"] = sim.time
 	PartySystem.update_invites(sim)
 	check(PartySystem.same_party(sim, pl, fe) and sim.guild_invite_member_error(int(far["rid"])).contains("seu grupo"), "guild_growth: membro aceita e entra no seu grupo")

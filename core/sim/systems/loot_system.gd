@@ -24,6 +24,8 @@ static func on_monster_killed(sim: WorldSim, mob: SimEntity, killer: SimEntity) 
 		var each := mob.monster_def.xp * (Balance.FIELD_MOB_XP_MULT if mob.field_mob else 1.0) * (1.0 + Balance.PARTY_XP_BONUS * (sharers.size() - 1)) / sharers.size()
 		for c in sharers:
 			var mult := clampf(1.0 + (mob.level - c.level) * 0.08, 0.3, 1.6)
+			if sim.roster_on:
+				mult *= GuildSystem.catchup_mult(sim, c)      # membro da guilda muito atrás do jogador (o jogador não muda)
 			ProgressionSystem.gain_xp(sim, c, int(each * mult * xp_mult(c, mob.map_id)))
 			QuestSystem.on_kill(c, mob.monster_def.elite_of if mob.monster_def.elite_of != "" else mob.monster_def.id)
 			if mob.monster_def.is_boss:

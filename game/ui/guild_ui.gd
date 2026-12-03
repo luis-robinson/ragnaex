@@ -207,7 +207,7 @@ static func _invite_button(w: Control, rid: int) -> Control:
 	var b := UiKit.button("Convidar", func(): api("guild_invite_member", [rid]); _refresh(w), 84)
 	b.name = "invite_%d" % rid
 	b.disabled = err != ""
-	b.tooltip_text = err if err != "" else "Chamar para o grupo (vem de onde estiver)."
+	b.tooltip_text = err if err != "" else "Chamar para o grupo: vem de onde estiver, até de uma encomenda, e sobe ao passo da guilda."
 	return b
 
 static func _member_row(m: Dictionary, w: Control = null) -> Control:

@@ -2134,6 +2134,11 @@ reconstrói a janela enquanto um campo de texto tem o foco (`AuctionUi.defer_ref
 Venda/vencimento = `Events.auction_sold/auction_expired` (aviso no HUD). Save: `market` (opcional). Check `--only=auction,auction_ui`;
 sonda `tools/tests/auction_probe.tscn`; fotos `-- --auction_shot=<pasta>`.
 
+## Passo da guilda e Convidar (2026-12-03; GDD `bots-com-memoria.md` §3.4b) — `GuildSystem`, `Balance.GUILD_FLOOR_BEHIND`/`GUILD_CATCHUP_*`
+- Piso: membro da guilda do jogador (fora o rival) nunca fica mais de 8 níveis atrás; sobe para nível do jogador - 8 como quem nasceu ali.
+- Atraso de 5+: XP de abate × (1 + (atraso - 4) × 0,5), teto ×3, e avanço sozinho de 0,04 nível/min por nível de atraso (teto 0,2), em grupo ou não.
+- Convidar (janela O): de qualquer mapa, sem limite de nível nem afinidade; quem está numa encomenda do banco volta (taxa não devolvida).
+
 ## Campo de Caça da Guilda (2026-11-26; GDD `design/gdd/arena-da-guilda.md`) — `ArenaSystem`, `Balance.ARENA_*`
 - Janela da Guilda (O) → aba "Campo de Caça" (`Sim.guild_hunt_field`): você + até 4 bots da guilda (sugere quem já está no seu grupo,
   tanque, cura e dano; bot fora numa encomenda do banco não entra), entradas (1 por hora de jogo, guarda 3; save sem o campo começa com 1),

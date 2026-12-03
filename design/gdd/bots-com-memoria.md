@@ -41,10 +41,15 @@ depois do `GUILD_LEVEL` (18, 21, ... 60), até `GUILD_MEMBERS_MAX` (20) membros.
 personalidade, lembranças, afinidade 0), da classe que a guilda menos tem, no nível do jogador ±`GUILD_RECRUIT_SPREAD` (2),
 e nasce no povoado da faixa dele; chega com aviso no chat da guilda e uma fala de apresentação. Quem entra numa guilda já
 alto (convite aceito tarde, guilda fundada no NPC, save antigo) recebe de uma vez os recrutas dos degraus já passados.
-Membro que fica mais de `GUILD_PACE_GAP` (15) níveis atrás do jogador sobe para o nível do jogador - `GUILD_PACE_BEHIND` (2)
-(o rival tem o passo próprio). Na janela Guilda (O) cada membro tem **Convidar**: chama para o grupo de qualquer mapa
+Passo (playtest 2026-12-03): nenhum membro fica mais de `GUILD_FLOOR_BEHIND` (8) níveis atrás do jogador (piso: sobe para
+nível do jogador - 8 com equipamento/teia/skills de quem nasceu ali; vale a cada passada, ao subir de nível, ao carregar e no
+Convidar). A partir de `GUILD_CATCHUP_FROM` (5) atrás o membro ganha XP de abate × (1 + (atraso - 4) × `GUILD_CATCHUP_PER_LV`
+(0,5)), teto `GUILD_CATCHUP_MAX` (3), e anda sozinho `GUILD_CATCHUP_TRICKLE` (0,04) nível/min por nível de atraso, teto
+`GUILD_CATCHUP_TRICKLE_MAX` (0,2), no grupo ou não, mesmo fora do mundo; a XP do jogador não muda (o rival tem o passo próprio).
+Na janela Guilda (O) cada membro tem **Convidar**: chama para o grupo de qualquer mapa, sem limite de nível nem de afinidade
 (larga o grupo de bots em que estava, aceita sempre, e o `party_catchup` o traz para o lado do jogador em
-`PARTY_CATCHUP_TIME` s). Recusa com o motivo: fora numa encomenda do banco, caído, na Guerra de Guildas, grupo cheio, já no grupo.
+`PARTY_CATCHUP_TIME` s); quem está numa encomenda do banco volta dela (último bot = a encomenda termina com o tempo que passou,
+a taxa não volta). Recusa com o motivo: caído (tente de novo), na Guerra de Guildas, grupo cheio, já no grupo, convite pendente.
 Regras em `GuildSystem.grow/keep_pace/invite_member`; save: campo `recruits` da guilda (degraus pagos).
 
 **3.5 Pedido de socorro.** De vez em quando (`BOT_HELP_EVERY` min) um bot do elenco em apuros (vida baixa, cercado,
@@ -84,8 +89,8 @@ no chat. É o retorno social para as conquistas.
 
 `ROSTER_SIZE` (8-12), `BOT_MEMORY_WEIGHT`, `BOT_HELP_EVERY`, `BOT_HELP_WINDOW`, `RIVAL_STEP_MIN`, `GUILD_LEVEL` (15),
 `BOT_CAST_LINE_GAP` (falas por minuto do elenco), `GUILD_RECRUIT_EVERY` (2-5; menor = guilda enche antes),
-`GUILD_MEMBERS_MAX` (10-25; cada membro é um bot no mundo), `GUILD_RECRUIT_SPREAD` (0-3), `GUILD_PACE_GAP` (≤ `PARTY_LEVEL_GAP`),
-`GUILD_PACE_BEHIND` (1-5), `ROSTER_MAX` (≥ 11 + recrutas até o nível máximo; há check).
+`GUILD_MEMBERS_MAX` (10-25; cada membro é um bot no mundo), `GUILD_RECRUIT_SPREAD` (0-3), `GUILD_FLOOR_BEHIND` (< `PARTY_LEVEL_GAP`),
+`GUILD_CATCHUP_FROM` (≤ piso), `GUILD_CATCHUP_PER_LV`/`_MAX`, `GUILD_CATCHUP_TRICKLE`/`_MAX`, `ROSTER_MAX` (≥ 11 + recrutas até o nível máximo; há check).
 
 ## 8. Acceptance Criteria
 

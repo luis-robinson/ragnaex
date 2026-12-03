@@ -385,6 +385,9 @@ func after_start() -> void:
 	if DevArgs.flag("--guild_shot"):    # --guild_shot=<pasta>: convite, fundar, janela O (abas), chat Guilda, socorro no minimapa, plaquinhas; sai
 		_smoke_test = false
 		_guild_shot(DevArgs.value("--guild_shot"))
+	if DevArgs.flag("--guild_invite_shot"):   # --guild_invite_shot=<pasta>: janela O com membro muito abaixo (Convidar aceso) e depois do piso; sai
+		_smoke_test = false
+		_guild_invite_shot(DevArgs.value("--guild_invite_shot"))
 	if DevArgs.flag("--gvg_shot"):      # --gvg_shot=<pasta>: Guerra de Guildas (aba Guerra, preparação, faixa com portão caindo, roda, canhão, resumo); sai
 		_smoke_test = false
 		_gvg_shot(DevArgs.value("--gvg_shot"))
@@ -1576,6 +1579,52 @@ func _guild_shot(dir: String) -> void:
 	for e in near.slice(0, 4):
 		print("GUILD_SHOT placa %s" % GuildUi.plate_for(e))
 	GuildUi.src = null
+	get_tree().quit()
+
+## --guild_invite_shot=<pasta>: guilda de verdade (Sim.dev_social_demo(25) + convite aceito); um membro no nível 9 com as
+## passadas do elenco paradas (a_abaixo: Convidar aceso a 16 níveis), depois uma passada (b_piso: subiu ao piso). Imprime GUILD_INVITE_SHOT.
+func _guild_invite_shot(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var p := Sim.player
+	var hud = main.hud
+	await get_tree().create_timer(2.0).timeout
+	Sim.sync()
+	Sim.dev_social_demo(25)
+	Sim.guild_respond(true)
+	Sim.social["next_update"] = 1.0e12         # só a foto: segura as passadas para ver o membro antes do piso
+	var g: Dictionary = Sim.player_guild()
+	var slow: Dictionary = {}
+	for m in g.get("members", []):
+		var r := RosterSystem.entry(Sim, int(m["rid"]))
+		var be: SimEntity = RosterSystem.entity_of(Sim, r)
+		if be == null:
+			continue
+		var lv := 9 if slow.is_empty() else p.level - 2
+		if slow.is_empty():
+			slow = r
+		r["level"] = lv
+		RosterSystem.set_level(Sim, be, lv, str(r["build"]))
+	Events.flush(Sim)
+	await get_tree().process_frame
+	if hud.guild_hud and hud.guild_hud.has_method("close_invite"):
+		hud.guild_hud.close_invite()
+	var shot := func(n: String) -> void:
+		await get_tree().create_timer(0.6).timeout
+		get_viewport().get_texture().get_image().save_png(dir.path_join(n + ".png"))
+		print("GUILD_INVITE_SHOT %s" % n)
+	GuildUi.tab = "members"
+	hud.windows_script.toggle("guild")
+	Sim.sync()
+	print("GUILD_INVITE_SHOT antes %s Nv.%d jogador %d erro='%s'" % [slow.get("name", "?"), int(slow.get("level", 0)), p.level,
+		Sim.guild_invite_member_error(int(slow.get("rid", -1)))])
+	await shot.call("a_abaixo")
+	Sim.sync()
+	Sim.social["next_update"] = float(Sim.social["clock"])
+	await get_tree().create_timer(1.5).timeout
+	Sim.sync()
+	hud.windows_script.refresh_window("guild")
+	print("GUILD_INVITE_SHOT depois %s Nv.%d erro='%s'" % [slow.get("name", "?"), int(slow.get("level", 0)), Sim.guild_invite_member_error(int(slow.get("rid", -1)))])
+	await shot.call("b_piso")
 	get_tree().quit()
 
 ## --gvg_shot=<pasta>: UI da Guerra de Guildas com a fonte falsa GvgFake (formatos do wave6-contract §3; a sim de verdade

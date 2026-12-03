@@ -31,6 +31,7 @@ static func start(sim: WorldSim) -> void:
 		draft(sim)
 	bind(sim)
 	GuildSystem.ensure_world(sim)
+	GuildSystem.keep_pace(sim)                   # save com membro muito atrás: já entra no piso
 	Events.post(&"roster_changed")
 
 static func _social_defaults(sim: WorldSim) -> void:
