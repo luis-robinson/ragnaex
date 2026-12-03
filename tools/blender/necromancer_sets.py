@@ -1157,7 +1157,8 @@ def build_ash_keeper(ck, base, mats, style):
     ck.skirt(P + "body_skirt", b, body, rig, t2, 0.07, 1.74)
     bs._belt(ck, base, P + "body_belt", zw - 0.04, zw + 0.035, 1.21, brass)
     # ---------------- cabeça ----------------
-    k0, k1, k2 = c + V((0, r * 0.1, r * 0.55)), c + V((0, r * 0.55, r * 1.5)), c + V((0, r * 1.35, r * 1.75))
+    # passada de silhueta (§10): a ponta do capuz cai bem para trás (cauda comprida com as fitas na ponta)
+    k0, k1, k2 = c + V((0, r * 0.1, r * 0.55)), c + V((0, r * 0.75, r * 1.55)), c + V((0, r * 2.5, r * 1.25))
     head = [ck._shell(P + "head_hood", c, r * 1.12, 0.2, -0.95, -0.7, 0.04, t2),
             ck.tube(P + "head_peak0", k0, k1, r * 0.88, r * 0.5, t2, 12),
             ck.tube(P + "head_peak1", k1, k2, r * 0.5, r * 0.2, t2, 10),
@@ -1215,4 +1216,152 @@ def build_ash_keeper(ck, base, mats, style):
     cc.limbs(ck, base, mats, P, M, "cloth")
 
 
-ACT5_SETS = {"nec_i60": build_ash_keeper}
+#   nec_c60 Ceifador = Ceifeiro dos Clãs (povo: clãs livres de Kharzun, chifre e presa; onda 2): capuz cinza de bico caído
+#           com CALOTA de bronze no alto, testeira de bronze e duas presas emoldurando o rosto, DOIS CHIFRES de clã varrendo
+#           para trás por cima do capuz (o esquerdo com tampa de latão e as CINCO FITAS de luto amarradas na ponta, caindo
+#           para trás e para o lado); um chifre grande em pé num prato de bronze no ombro esquerdo, três lâminas no direito;
+#           gola alta de bronze, par de presas cruzadas no peito, farrapos de pano na gola. Sem caveira (AC5-18).
+def build_clan_reaper(ck, base, mats, style):
+    """nec_c60 — Ceifeiro dos Clãs (Ceifador)."""
+    import concordia_kit as cc
+    import berserker_sets as bs
+    V = Vector
+    rig, body, b, j = base["rig"], base["body"], base["b"], base["j"]
+    M = cc.con_mats(ck, mats)
+    t, t2, brass, iron, glow, horn = M["t"], M["t2"], M["brass"], M["iron"], M["glow"], M["horn"]
+    P = "arm_%s_" % style
+    c, r = V(base["head_c"]), b["head"]
+    d = b["depth"]
+    front = -b["chest"] * d - 0.03
+    back = b["chest"] * d + 0.03
+    zc, zn, zw = ck.Z["chest"], ck.Z["neck"], ck.Z["waist"]
+    # ---------------- túnica ----------------
+    ck.armor_piece(body, rig, P + "body_robe", "torso", t2, 0.014, 0.014, 0.03)
+    ck.armor_piece(body, rig, P + "body_legs", "legs", iron, 0.008, 0.012)
+    ck.skirt(P + "body_skirt", b, body, rig, t2, 0.07, 1.74)
+    bs._belt(ck, base, P + "body_belt", zw - 0.04, zw + 0.035, 1.21, brass)
+    # ---------------- cabeça ----------------
+    head = [ck._shell(P + "head_hood", c, r * 1.12, 0.2, -0.95, -0.7, 0.04, t2),
+            # bico do capuz em bronze: pala em ponta caindo sobre a testa (o "bico caído" do Ceifador)
+            ck.blade(P + "head_beak", c + V((0, -r * 0.78, r * 0.72)), c + V((0, -r * 1.62, r * 0.3)), r * 1.0, r * 0.16, t, (1, 0, 0), 0.3),
+            ck.tube(P + "head_beak_ridge", c + V((0, -r * 0.84, r * 0.78)), c + V((0, -r * 1.58, r * 0.36)), r * 0.06, r * 0.03, brass, 5),
+            ck.ball(P + "head_nape", 1.0, c + V((0, r * 1.0, r * 0.0)), t, (r * 0.66, r * 0.4, r * 0.4))]
+    head += cc.cap(ck, P + "head_cap", c, r, r * 1.12 + 0.04, M, studs=5)
+    for sx in (-1, 1):
+        # presas emoldurando o rosto: da têmpora para a frente e para baixo
+        p0 = c + V((sx * r * 0.88, -r * 0.72, r * 0.3))
+        head += cc.tusk(ck, P + "head_tusk%d" % sx, p0, p0 + V((-sx * r * 0.3, -r * 0.5, -r * 0.82)), (sx * r * 0.12, -r * 0.16, 0), r * 0.13, M)
+        head.append(ck.ball(P + "head_eye%d" % sx, r * 0.085, c + V((sx * r * 0.62, -r * 0.98, r * 0.5)), glow))
+        # chifres de clã varrendo para trás por cima do capuz
+        h0 = c + V((sx * r * 0.96, r * 0.0, r * 0.7))
+        h1 = c + V((sx * r * 1.62, r * 1.5, r * 0.5))
+        head += cc.tusk(ck, P + "head_horn%d" % sx, h0, h1, (sx * r * 0.4, 0, r * 0.62), r * 0.25, M, cap=(sx > 0), n=6)
+    # as cinco fitas de luto: amarradas na ponta do chifre esquerdo, caindo para trás e para o lado
+    hl = c + V((r * 1.62, r * 1.5, r * 0.5))
+    head += cc.five_arc(ck, P + "head_five", hl + V((-r * 0.08, -r * 0.1, r * 0.04)), r * 0.06, r * 1.1, -30, 100, r * 1.15, r * 0.3, r * 0.42, M, r * 0.2, 4, 0.0, r * 0.2)
+    ck._rigid(bs._outward(head), rig, "head")
+    # ---------------- corpo ----------------
+    chest = [ck.tube(P + "body_collar", V((0, 0, zn - 0.07)), V((0, 0, zn + 0.03)), b["chest"] * 0.84, b["chest"] * 0.56, t, 14),
+             ck.tube(P + "body_collar_rim", V((0, 0, zn - 0.085)), V((0, 0, zn - 0.065)), b["chest"] * 0.88, b["chest"] * 0.86, brass, 14),
+             ck.ball(P + "body_back_plate", 1.0, (0, back - 0.005, zc + 0.0), t, (b["chest"] * 0.55, 0.045, 0.12)),
+             ck.ball(P + "body_pendant", 0.034, (0, front - 0.03, zc + 0.06), brass, (1, 0.6, 1))]
+    for sx in (-1, 1):                   # par de presas cruzadas no peito, penduradas da gola
+        chest += cc.tusk(ck, P + "body_ptusk%d" % sx, (sx * 0.012, front - 0.035, zc + 0.05), (sx * 0.085, front - 0.045, zc - 0.07), (sx * 0.02, 0, 0), 0.022, M)
+        chest.append(ck.tube(P + "body_pendant_chain%d" % sx, (sx * b["chest"] * 0.6, front + 0.05, zn - 0.07), (sx * 0.01, front - 0.03, zc + 0.07), 0.009, 0.009, brass, 4))
+    for k in range(7):                   # farrapos de pano cinza caindo da gola pelos ombros e pelas costas
+        a = math.radians(-135 + k * 45)
+        dv = V((math.sin(a), math.cos(a) * d * 1.1, 0))
+        if abs(a) < 0.1:
+            continue
+        p0 = dv * b["chest"] * 0.84 + V((0, 0, zn - 0.08))
+        chest.append(cc.silk(ck, P + "body_rag%d" % k, p0, p0 + dv * 0.1 + V((0, 0, -0.2 - 0.05 * (k % 2))), (dv.y, -dv.x, 0), 0.16, 0.1, t2, dv * 0.02, 3))
+    ck._rigid(bs._outward(chest), rig, "chest")
+    wf = -b["waist"] * d * 1.22
+    hips = [ck.ball(P + "body_buckle", 0.04, (0, wf - 0.016, zw), iron, (1.1, 0.5, 1.1)),
+            ck.ball(P + "body_buckle_ember", 0.018, (0, wf - 0.038, zw), glow),
+            cc.silk(ck, P + "body_front", (0, wf - 0.02, zw - 0.03), (0, wf - 0.07, zw - 0.42), (1, 0, 0), 0.17, 0.12, t, (0, -0.01, 0), 3, 0.016)]
+    for sx in (-1, 1):                   # presas penduradas no cinto
+        hips += cc.tusk(ck, P + "body_hip_tusk%d" % sx, (sx * b["waist"] * 1.24, -0.03, zw - 0.03), (sx * (b["waist"] * 1.24 + 0.05), -0.05, zw - 0.2), (sx * 0.03, 0, 0), 0.026, M)
+    ck._rigid(bs._outward(hips), rig, "hips")
+    for s, sx in ((".R", -1), (".L", 1)):
+        tag = s.replace(".", "_")
+        sh = V(j["shoulder" + s])
+        pc = sh + V((sx * 0.08, 0, 0.03))
+        if s == ".L":                    # chifre grande de pé num prato de bronze, curvando para fora
+            pa = [ck.tube(P + "body_dish" + tag, pc + V((0, 0, -0.02)), pc + V((sx * 0.02, 0, 0.03)), b["arm"] * 1.8, b["arm"] * 2.7, t, 12),
+                  ck.tube(P + "body_dish_rim" + tag, pc + V((sx * 0.02, 0, 0.026)), pc + V((sx * 0.024, 0, 0.042)), b["arm"] * 2.78, b["arm"] * 2.78, brass, 12)]
+            p0 = pc + V((sx * 0.04, 0, 0.03))
+            pa += cc.tusk(ck, P + "body_horn", p0, p0 + V((sx * 0.3, 0.02, 0.3)), (-sx * 0.07, 0, 0.07), 0.07, M, n=5)
+            pa += cc.tusk(ck, P + "body_horn_b", p0 + V((sx * 0.02, 0.1, -0.01)), p0 + V((sx * 0.2, 0.17, 0.14)), (-sx * 0.03, 0, 0.03), 0.04, M)
+        else:
+            pa = cc.lames(ck, P + "body_pauldron" + tag, pc, b["arm"] * 1.9, 3, M, (sx, 0, 0), 0.045, 0.2, 0.55)
+        ck._rigid(bs._outward(pa), rig, "upper_arm" + s)
+    cc.limbs(ck, base, mats, P, M, "cloth")
+
+
+#   nec_s60 Sombras = Véu do Último Baile (povo: Lumeria, a placa de porcelana com laço; onda 3, silhueta primeiro): TOUCADO
+#           EM CONE alto de bronze (hennin) inclinado para trás, com aros de latão, e um véu cinza comprido que cai da ponta;
+#           as CINCO FITAS caem com o véu; a PLACA de porcelana com laço na testa; capuz de pano cinza; ombros de prato com
+#           urna pequena no esquerdo; túnica cinza com estola de bronze.
+def build_last_ball_veil(ck, base, mats, style):
+    """nec_s60 — Véu do Último Baile (Sombras)."""
+    import concordia_kit as cc
+    import paladin_sets as ps
+    import berserker_sets as bs
+    V = Vector
+    rig, body, b, j = base["rig"], base["body"], base["b"], base["j"]
+    M = cc.con_mats(ck, mats)
+    t, t2, brass, iron, glow = M["t"], M["t2"], M["brass"], M["iron"], M["glow"]
+    P = "arm_%s_" % style
+    c, r = V(base["head_c"]), b["head"]
+    d = b["depth"]
+    front = -b["chest"] * d - 0.03
+    back = b["chest"] * d + 0.03
+    zc, zn, zw = ck.Z["chest"], ck.Z["neck"], ck.Z["waist"]
+    ck.armor_piece(body, rig, P + "body_robe", "torso", t2, 0.014, 0.014, 0.03)
+    ck.armor_piece(body, rig, P + "body_legs", "legs", iron, 0.008, 0.012)
+    ck.skirt(P + "body_skirt", b, body, rig, t2, 0.075, 1.72)
+    bs._belt(ck, base, P + "body_belt", zw - 0.04, zw + 0.035, 1.21, brass)
+    # ---------------- cabeça ----------------
+    k0, k1 = c + V((0, r * 0.25, r * 0.6)), c + V((0, r * 2.3, r * 3.3))
+    ax = (k1 - k0).normalized()
+    head = [ck._shell(P + "head_hood", c, r * 1.09, 0.22, -0.75, -0.55, 0.035, t2),
+            ck.tube(P + "head_cone", k0, k1, r * 0.92, r * 0.07, t, 14),
+            ck.ball(P + "head_cone_seat", r * 0.93, k0, t, (1, 1, 0.8)),
+            ck.tube(P + "head_cone_base", k0 - ax * r * 0.06, k0 + ax * r * 0.14, r * 0.99, r * 0.93, brass, 14),
+            ck.ball(P + "head_cone_tip", r * 0.14, k1, brass)]
+    for q in (0.3, 0.55, 0.78):
+        p = k0.lerp(k1, q)
+        head.append(ck.tube(P + "head_cone_ring%d" % int(q * 100), p - ax * r * 0.05, p + ax * r * 0.05, r * (0.92 - 0.85 * q) + r * 0.05, r * (0.92 - 0.85 * q) + r * 0.03, brass, 10))
+    head += cc.plaque(ck, P + "head_plaque", c + V((0, -r * 0.95, r * 0.72)), r * 0.36, M, (0, -1, 0.45))
+    # o véu: pano cinza que cai da ponta do cone para trás; as cinco fitas caem por cima dele
+    head.append(cc.silk(ck, P + "head_veil", k1, k1 + V((0, r * 1.3, -r * 3.4)), (1, 0, 0), r * 0.3, r * 1.9, t2, (0, r * 0.3, 0), 5))
+    head += cc.five_arc(ck, P + "head_five", k1 + V((0, r * 0.05, 0)), r * 0.04, r * 1.5, -40, 40, r * 3.0, r * 0.2, r * 0.4, M, r * 0.4, 5, 0.0, r * 0.35)
+    ck._rigid(bs._outward(head), rig, "head")
+    # ---------------- corpo ----------------
+    chest = [ck.tube(P + "body_collar", V((0, 0, zn - 0.08)), V((0, 0, zn + 0.02)), b["chest"] * 0.92, b["chest"] * 0.52, t, 16),
+             ck.tube(P + "body_collar_rim", V((0, 0, zn - 0.095)), V((0, 0, zn - 0.075)), b["chest"] * 0.96, b["chest"] * 0.94, brass, 16),
+             ck.ball(P + "body_back_plate", 1.0, (0, back - 0.005, zc + 0.0), t, (b["chest"] * 0.55, 0.045, 0.11))]
+    chest += cc.plaque(ck, P + "body_plaque", (0, front - 0.035, zn - 0.14), 0.05, M, (0, -1, 0))
+    ck._rigid(bs._outward(chest), rig, "chest")
+    wf = -b["waist"] * d * 1.22
+    hips = [ps._banner(ck, P + "body_stole", wf - 0.03, zw - 0.03, 0.08, 0.38, 0.016, t),
+            ps._banner(ck, P + "body_stole_hem", wf - 0.024, zw - 0.03, 0.095, 0.41, 0.01, brass),
+            ck.ball(P + "body_buckle", 0.036, (0, wf - 0.02, zw), brass, (1.1, 0.5, 1.1)),
+            ck.ball(P + "body_buckle_ember", 0.016, (0, wf - 0.042, zw), glow)]
+    ck._rigid(bs._outward(hips), rig, "hips")
+    for s, sx in ((".R", -1), (".L", 1)):                 # ombros: prato de bronze; no esquerdo uma urna pequena de porcelana
+        tag = s.replace(".", "_")
+        sh = V(j["shoulder" + s])
+        pc = sh + V((sx * 0.09, 0, 0.02))
+        pa = [ck.tube(P + "body_dish" + tag, pc + V((0, 0, -0.02)), pc + V((sx * 0.02, 0, 0.03)), b["arm"] * 1.8, b["arm"] * 2.5, t, 12),
+              ck.tube(P + "body_dish_rim" + tag, pc + V((sx * 0.02, 0, 0.026)), pc + V((sx * 0.024, 0, 0.042)), b["arm"] * 2.58, b["arm"] * 2.58, brass, 12)]
+        if s == ".L":
+            pa += cc.urn(ck, P + "body_urn", pc + V((sx * 0.05, 0, 0.13)), 0.085, M)
+        else:
+            pa.append(ck.ball(P + "body_pember" + tag, 0.03, pc + V((sx * 0.04, 0, 0.05)), glow))
+        ck._rigid(bs._outward(pa), rig, "upper_arm" + s)
+    cc.limbs(ck, base, mats, P, M, "cloth")
+
+
+ACT5_SETS = {"nec_i60": build_ash_keeper, "nec_c60": build_clan_reaper, "nec_s60": build_last_ball_veil}

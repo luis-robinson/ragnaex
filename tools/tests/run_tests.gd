@@ -9769,7 +9769,7 @@ func _check_druid_builds(gd, sim) -> void:
 		for set_id in gd.sets:
 			var fsd: SetDef = gd.sets[set_id]
 			if fsd.class_id == "druid" and set_id.begins_with("set_druid_%s_" % pair[1]):
-				var style: String = GearCatalog.visual_of(set_id)["style"]          # nível 60 (Ato V): o lobo tem a armadura própria frm_dru_w60_* (druid_sets.form_armor5)
+				var style: String = GearCatalog.visual_of(set_id)["style"]          # nível 60 (Ato V): o lobo e o urso têm a armadura própria frm_dru_w60_* / frm_dru_b60_* (druid_sets.form_armor5)
 				check(fm.pieces_of(style).size() >= 4, "%s: armadura de animal (%d peças)" % [style, fm.pieces_of(style).size()])
 		var eq := {}
 		for iid in gd.legendary_pool(cls, 30, pair[1]):
@@ -14402,18 +14402,25 @@ func _check_leg60_visuals(gd) -> void:
 						break
 			check(fb3 == 4, "leg60 visual: sem kit extra nenhum o boneco veste outro estilo da build (%d peças, %s %s)" % [fb3, cid, body])
 			k3.free()
-	check(styles.size() >= 8 and per_class.size() == gd.classes.size(), "leg60 visual: onda 1 = uma build por classe (%d estilos, %d classes)" % [styles.size(), per_class.size()])
-	# Druida Lobo: o lobo e o Lobo Alfa têm a armadura de animal do 60 (frm_dru_w60_*, druid_sets.ACT5_FORM / form_armor5);
-	# forma sem ela (Ent, Pássaro, urso) cai na do 50 na cor do 60 (FormModel._style_here)
-	check(GearCatalog.act2_fallback_style("dru_w60") == "dru_w50", "leg60 visual: forma sem a armadura do 60 cai na do 50")
-	for fpath: String in ["res://assets/models/form_wolf.glb", "res://assets/models/form_alpha.glb"]:
+	# ondas 1 a 3 (GDD §4/§8.1): as 24 builds, três por classe
+	check(styles.size() == 24 and per_class.size() == gd.classes.size() and per_class.values().all(func(n): return int(n) == 3),
+		"leg60 visual: ondas 1 a 3 = três builds por classe (%d estilos, %d classes)" % [styles.size(), per_class.size()])
+	for w3: String in ["pal_t60", "ber_m60", "bis_b60", "dru_x60", "ran_l60", "ass_c60", "ele_r60", "nec_s60"]:
+		check(styles.has(w3), "leg60 visual: onda 3 tem o estilo %s" % w3)
+	for w2: String in ["pal_c60", "ber_g60", "bis_i60", "dru_b60", "ran_a60", "ass_d60", "ele_g60", "nec_c60"]:
+		check(styles.has(w2), "leg60 visual: onda 2 tem o estilo %s" % w2)
+	# Druida: o lobo e o Lobo Alfa têm a armadura de animal do 60 do Lobo (frm_dru_w60_*, druid_sets.ACT5_FORM / form_armor5)
+	# e o urso a do Urso (frm_dru_b60_*, _bear_armor5, onda 2); forma sem ela (Ent, Pássaro) cai na do 50 na cor do 60 (FormModel._style_here)
+	check(GearCatalog.act2_fallback_style("dru_w60") == "dru_w50" and GearCatalog.act2_fallback_style("dru_b60") == "dru_b50", "leg60 visual: forma sem a armadura do 60 cai na do 50")
+	for frow: Array in [["res://assets/models/form_wolf.glb", "dru_w60"], ["res://assets/models/form_alpha.glb", "dru_w60"], ["res://assets/models/form_bear.glb", "dru_b60"]]:
+		var fpath: String = frow[0]
 		var fps := load(fpath) as PackedScene
 		var finst: Node = fps.instantiate() if fps else null
 		var ffound := 0
 		if finst:
-			ffound = finst.find_children("frm_dru_w60_*", "MeshInstance3D", true, false).size()
+			ffound = finst.find_children("frm_%s_*" % frow[1], "MeshInstance3D", true, false).size()
 			finst.free()
-		check(ffound >= 4, "leg60 visual: %s tem a armadura frm_dru_w60_* (%d malhas)" % [fpath.get_file(), ffound])
+		check(ffound >= 4, "leg60 visual: %s tem a armadura frm_%s_* (%d malhas)" % [fpath.get_file(), frow[1], ffound])
 
 ## Lendários do 50 com visual próprio (GDD ato3-lendarios-50 AC-L50-06; GearCatalog.ACT3_VISUALS): cada estilo <pre>_<b>50 mora
 ## no kit extra kit_<classe>_<sexo>_a3.glb (4 malhas por build, addon <= 24), o kit principal não ganha malha, as peças de

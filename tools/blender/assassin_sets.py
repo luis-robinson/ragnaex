@@ -1471,10 +1471,28 @@ def build_concord_sting(ck, base, mats, style):
             ck.tube(P + "head_band", c + V((0, 0, r * 0.4)), c + V((0, 0, r * 0.5)), r * 1.13, r * 1.09, brass, 18),
             ck.ball(P + "head_mask", 1.0, c + V((0, -r * 0.74, -r * 0.46)), t, (r * 0.74, r * 0.5, r * 0.4)),
             ck.box(P + "head_mask_slit", (r * 0.5, 0.05, r * 0.06), c + V((0, -r * 1.2, -r * 0.42)), iron, 0.01),
-            ck.box(P + "head_mask_slit2", (r * 0.36, 0.05, r * 0.05), c + V((0, -r * 1.17, -r * 0.58)), iron, 0.01)]
-    for k in range(3):                   # crista: três placas sobrepostas, da testa para a nuca, a de trás mais alta
-        root = c + V((0, -r * 0.62 + k * r * 0.5, r * (0.98 - k * 0.05)))
-        head.append(ck.blade(P + "head_crest%d" % k, root, root + V((0, r * 0.9, r * (0.56 + k * 0.12))), r * 0.95, r * 0.15, t if k != 1 else M["chitin"], (1, 0, 0), 0.42))
+            ck.box(P + "head_mask_slit2", (r * 0.36, 0.05, r * 0.05), c + V((0, -r * 1.17, -r * 0.58)), iron, 0.01),
+            # onda 2 (GDD §8.1): calota de bronze no alto do capuz, sob a crista (de cima o conjunto lê "bronze"), e placa de nuca
+            ck.ball(P + "head_nape", 1.0, c + V((0, r * 0.96, r * 0.02)), t, (r * 0.6, r * 0.36, r * 0.36))]
+    head += cc.cap(ck, P + "head_cap", c, r, r * 1.08 + 0.035, M, wide=0.56)          # faixa de bronze da testa à nuca: o pano cinza aparece dos lados
+    for sx in (-1, 1):                   # placas de têmpora de bronze
+        head.append(ck.ball(P + "head_temple%d" % sx, 1.0, c + V((sx * r * 1.02, -r * 0.05, r * 0.2)), t, (r * 0.16, r * 0.44, r * 0.3)))
+    for k in range(3):                   # crista baixa: três placas sobrepostas, da testa para a nuca
+        root = c + V((0, -r * 0.7 + k * r * 0.42, r * (1.12 - k * 0.05)))
+        head.append(ck.blade(P + "head_crest%d" % k, root, root + V((0, r * 0.6, r * 0.3)), r * 0.7, r * 0.13, t if k != 1 else M["chitin"], (1, 0, 0), 0.42))
+    # passada de silhueta (§10): o FERRÃO. Cauda de escorpião em gomos (bronze e quitina) que sobe da nuca, arqueia por cima
+    # da cabeça e acaba num bulbo de âmbar com o ferrão apontando para a frente
+    tail = [(1.0, 0.3), (1.58, 0.8), (1.8, 1.6), (1.5, 2.42), (0.85, 2.98), (0.1, 3.1)]
+    for k, (ty, tz) in enumerate(tail):
+        p = c + V((0, r * ty, r * tz))
+        rk = r * (0.34 - k * 0.028)
+        head.append(ck.ball(P + "head_tail%d" % k, rk, p, t if k % 2 == 0 else M["chitin"], (1.1, 1.0, 1.0)))
+        if k:
+            q = c + V((0, r * tail[k - 1][0], r * tail[k - 1][1]))
+            head.append(ck.tube(P + "head_tail_link%d" % k, q, p, rk * 0.62, rk * 0.56, brass, 6))
+    tb = c + V((0, r * 0.1, r * 3.1))
+    head += [ck.ball(P + "head_sting_bulb", r * 0.3, tb + V((0, -r * 0.2, 0)), M["amber"], (1.0, 1.15, 1.0)),
+             ck.tube(P + "head_sting", tb + V((0, -r * 0.4, -r * 0.02)), tb + V((0, -r * 1.2, -r * 0.62)), r * 0.16, r * 0.01, M["chitin"], 6)]
     head += cc.amber(ck, P + "head_amber", c + V((0, -r * 1.1, r * 0.66)), r * 0.24, M, (0, -0.5, 1))
     ck._rigid(bs._outward(head), rig, "head")
     # ---------------- corpo ----------------
@@ -1512,4 +1530,149 @@ def build_concord_sting(ck, base, mats, style):
     cc.limbs(ck, base, mats, P, M, "leather", boots_m=iron, fist_m=iron)
 
 
-ACT5_SETS = {"ass_l60": build_concord_sting}
+#   ass_d60 Duelista = Laurel da Concórdia (povo: elfos, a folha; onda 2): touca justa cinza com calota de bronze e uma
+#           COROA DE LOUROS em volta (folhas de bronze e folhas verdes alternadas, apontando para a testa), dominó de bronze
+#           com olhos de brasa; MEIA-CAPA cinza no ombro esquerdo presa por um broche de folha, com as CINCO FITAS voando do
+#           broche por cima dela; duas folhas de bronze no ombro direito; colete abotoado de latão, gorjal de bronze.
+def build_concord_laurel(ck, base, mats, style):
+    """ass_d60 — Laurel da Concórdia (Duelista)."""
+    import concordia_kit as cc
+    import berserker_sets as bs
+    V = Vector
+    rig, body, b, j = base["rig"], base["body"], base["b"], base["j"]
+    M = cc.con_mats(ck, mats)
+    t, t2, brass, iron, glow, dark = M["t"], M["t2"], M["brass"], M["iron"], M["glow"], M["dark"]
+    P = "arm_%s_" % style
+    c, r = V(base["head_c"]), b["head"]
+    d = b["depth"]
+    front = -b["chest"] * d - 0.03
+    back = b["chest"] * d + 0.03
+    zc, zn, zw = ck.Z["chest"], ck.Z["neck"], ck.Z["waist"]
+    # ---------------- cabeça ----------------
+    head = [ck._shell(P + "head_hood", c, r * 1.08, 0.2, -0.85, -0.75, 0.035, t2),
+            ck.ball(P + "head_nape", 1.0, c + V((0, r * 0.96, r * 0.0)), t, (r * 0.6, r * 0.36, r * 0.36)),
+            ck.ball(P + "head_domino", 1.0, c + V((0, -r * 0.84, r * 0.1)), t, (r * 0.8, r * 0.36, r * 0.26)),
+            ck.ball(P + "head_domino_nose", 1.0, c + V((0, -r * 1.1, -r * 0.08)), t, (r * 0.16, r * 0.16, r * 0.24))]
+    for sx in (-1, 1):
+        head += [ck.ball(P + "head_eye%d" % sx, 1.0, c + V((sx * r * 0.36, -r * 1.13, r * 0.12)), glow, (r * 0.19, r * 0.08, r * 0.09)),
+                 ck.blade(P + "head_domino_wing%d" % sx, c + V((sx * r * 0.62, -r * 0.92, r * 0.16)), c + V((sx * r * 1.2, -r * 0.5, r * 0.5)), r * 0.34, r * 0.08, t, (0, 0, 1), 0.35)]
+        for k in range(5):               # coroa de louros: cinco folhas de cada lado, da nuca à testa, deitadas para fora e para cima
+            a = math.radians(152 - k * 30)
+            dv = V((sx * math.sin(a), -math.cos(a), 0))          # a = 180 nuca (+Y) ... 30 quase testa (-Y)
+            tg = V((sx * math.cos(a), math.sin(a), 0)) * -1.0      # sentido nuca -> testa
+            root = c + dv * r * 1.1 + V((0, 0, r * 0.5))
+            # passada de silhueta (§10): as folhas da nuca são grandes e abrem para fora e para cima (duas "asas" de louro), as da testa pequenas
+            L = (1.75, 1.3, 0.8, 0.55, 0.45)[k]
+            tip = root + tg * r * 0.5 * L + dv * r * (0.2 + 0.36 * L) + V((0, 0, r * (0.1 + 0.42 * L)))
+            head += cc.leaf(ck, P + "head_laurel%d_%d" % (sx, k), root, tip, r * (0.36 + 0.22 * L), M, dv + V((0, 0, 0.35)), material=t if k % 2 == 0 else None, thick=0.03)
+    head += cc.cap(ck, P + "head_cap", c, r, r * 1.08 + 0.035, M, z0=0.8, seam=(-40, 60, 4))          # calota pequena só no alto: o pano aparece entre ela e os louros
+    head.append(ck.ball(P + "head_laurel_gem", r * 0.11, c + V((0, -r * 1.13, r * 0.6)), glow, (1.0, 0.6, 1.3)))
+    head.append(ck.ball(P + "head_laurel_knot", r * 0.14, c + V((0, r * 1.14, r * 0.46)), brass, (1.4, 0.7, 0.9)))
+    ck._rigid(bs._outward(head), rig, "head")
+    # ---------------- corpo ----------------
+    ck.armor_piece(body, rig, P + "body_suit", "torso", t2, 0.012, 0.014, 0.02)
+    ck.armor_piece(body, rig, P + "body_legs", "legs", iron, 0.008, 0.012)
+    chest = [ck.tube(P + "body_gorget", V((0, 0, zn - 0.07)), V((0, 0, zn + 0.03)), b["chest"] * 0.78, b["chest"] * 0.52, t, 14),
+             ck.tube(P + "body_gorget_rim", V((0, 0, zn - 0.085)), V((0, 0, zn - 0.065)), b["chest"] * 0.82, b["chest"] * 0.8, brass, 14),
+             ck.ball(P + "body_vest", 1.0, (0, front + 0.02, zc - 0.02), t, (b["chest"] * 0.5, 0.045, 0.15)),
+             ck.ball(P + "body_back_plate", 1.0, (0, back - 0.005, zc - 0.0), t, (b["chest"] * 0.55, 0.045, 0.12))]
+    for k in range(4):                   # botões de latão do colete
+        chest.append(ck.ball(P + "body_button%d" % k, 0.016, (0, front - 0.03 + abs(k - 1.5) * 0.004, zc + 0.08 - k * 0.06), brass))
+    ck._rigid(bs._outward(chest), rig, "chest")
+    bs._belt(ck, base, P + "body_belt", zw - 0.04, zw + 0.03, 1.2, brass)
+    wf = -b["waist"] * d * 1.22
+    hips = [ck.ball(P + "body_buckle", 0.034, (0, wf - 0.012, zw - 0.005), iron, (1.1, 0.5, 1.1))]
+    hips += cc.leaf(ck, P + "body_buckle_leaf", (0, wf - 0.03, zw - 0.045), (0, wf - 0.035, zw + 0.05), 0.05, M, (1, 0, 0), thick=0.012)
+    for sx in (-1, 1):                   # abas da casaca no quadril com filete de bronze
+        hips.append(cc.silk(ck, P + "body_flap%d" % sx, (sx * b["waist"] * 1.18, 0.0, zw - 0.03), (sx * (b["waist"] * 1.18 + 0.07), 0.05, zw - 0.34), (0, 1, 0), 0.17, 0.13, t2, (sx * 0.02, 0, 0), 2))
+        hips.append(ck.blade(P + "body_hip_plate%d" % sx, (sx * (b["waist"] * 1.2 + 0.02), 0.0, zw - 0.02), (sx * (b["waist"] * 1.2 + 0.06), 0.02, zw - 0.2), 0.12, 0.02, t, (0, 1, 0), 0.35))
+    ck._rigid(bs._outward(hips), rig, "hips")
+    for s, sx in ((".R", -1), (".L", 1)):
+        tag = s.replace(".", "_")
+        sh = V(j["shoulder" + s])
+        pa = [ck.ball(P + "body_pad" + tag, b["arm"] * 2.0, sh + V((sx * 0.045, 0, 0.02)), t2, (1.15, 1.1, 0.55))]
+        if s == ".L":                    # meia-capa no ombro esquerdo, broche de folha e as cinco fitas por cima dela
+            pc = sh + V((sx * 0.07, 0, 0.06))
+            pa += [cc.silk(ck, P + "body_halfcape", sh + V((sx * 0.07, 0.02, 0.05)), sh + V((sx * 0.21, 0.1, -0.44)), (0.25, 1, 0), 0.3, 0.4, t2, (sx * 0.05, 0, 0), 4, 0.016),
+                   ck.ball(P + "body_cape_yoke", 1.0, pc, t, (b["arm"] * 2.2, b["arm"] * 2.3, b["arm"] * 1.1)),
+                   ck.tube(P + "body_cape_yoke_rim", pc + V((0, 0, -b["arm"] * 0.5)), pc + V((0, 0, -b["arm"] * 0.28)), b["arm"] * 2.3, b["arm"] * 2.28, brass, 12),
+                   ck.ball(P + "body_brooch", 0.034, pc + V((sx * 0.02, 0, b["arm"] * 1.12)), brass, (1, 1, 0.7))]
+            pa += cc.leaf(ck, P + "body_brooch_leaf", pc + V((sx * 0.0, -0.11, b["arm"] * 1.0)), pc + V((sx * 0.06, 0.12, b["arm"] * 1.2)), 0.11, M, (1, 0, 0), thick=0.02)
+            pa += cc.five_arc(ck, P + "body_five", pc + V((0, 0, b["arm"] * 0.6)), b["arm"] * 1.6, b["arm"] * 1.6 + 0.27, 25, 155, 0.2, 0.065, 0.09, M, 0.06, 3, 0.0, 0.04)
+        else:                            # ombro direito: duas folhas de bronze sobrepostas
+            for k in range(2):
+                root = sh + V((sx * (0.0 + k * 0.03), 0, 0.085 - k * 0.045))
+                pa.append(ck.blade(P + "body_leaf%d%s" % (k, tag), root, root + V((sx * (0.28 - k * 0.06), 0.03, 0.1 - k * 0.09)), 0.21 - k * 0.02, 0.028, t, (0, 1, 0), 0.42))
+            pa.append(ck.tube(P + "body_leaf_rib" + tag, sh + V((0, 0, 0.105)), sh + V((sx * 0.25, 0.03, 0.2)), 0.012, 0.005, brass, 4))
+        ck._rigid(bs._outward(pa), rig, "upper_arm" + s)
+    cc.limbs(ck, base, mats, P, M, "leather", boots_m=iron, fist_m=iron)
+
+
+#   ass_c60 Corsário = Almirante do Último Baile (povo: Lumeria, a placa de porcelana com laço; onda 3, silhueta primeiro):
+#           BICORNE de bronze enorme atravessado (de ombro a ombro, pontas caídas), filete de latão, a PLACA de porcelana com
+#           laço como tope na frente; as CINCO FITAS caindo da ponta esquerda do chapéu; lenço cinza na nuca; casaca cinza
+#           com dragonas de franja de latão e abas compridas.
+def build_last_ball_admiral(ck, base, mats, style):
+    """ass_c60 — Almirante do Último Baile (Corsário, couro)."""
+    import concordia_kit as cc
+    import berserker_sets as bs
+    V = Vector
+    rig, body, b, j = base["rig"], base["body"], base["b"], base["j"]
+    M = cc.con_mats(ck, mats)
+    t, t2, brass, iron, glow, leather = M["t"], M["t2"], M["brass"], M["iron"], M["glow"], M["leather"]
+    P = "arm_%s_" % style
+    c, r = V(base["head_c"]), b["head"]
+    d = b["depth"]
+    front = -b["chest"] * d - 0.03
+    back = b["chest"] * d + 0.03
+    zc, zn, zw = ck.Z["chest"], ck.Z["neck"], ck.Z["waist"]
+    # ---------------- cabeça ----------------
+    hz = c + V((0, 0, r * 0.95))
+    head = [ck._shell(P + "head_scarf", c, r * 1.08, 0.3, -0.7, -0.45, 0.035, t2),
+            ck.ball(P + "head_hat", 1.0, hz, t, (r * 1.75, r * 0.72, r * 0.6)),
+            ck.blade(P + "head_hat_front", hz + V((0, -r * 0.5, -r * 0.3)), hz + V((0, -r * 0.62, r * 0.7)), r * 3.3, r * 0.16, t, (1, 0, 0), 0.25),
+            ck.blade(P + "head_hat_back", hz + V((0, r * 0.5, -r * 0.3)), hz + V((0, r * 0.62, r * 0.55)), r * 3.3, r * 0.16, t, (1, 0, 0), 0.25)]
+    for sx in (-1, 1):                   # pontas caídas do bicorne e filete de latão na aba da frente
+        e0 = hz + V((sx * r * 1.6, 0, r * 0.0))
+        e1 = hz + V((sx * r * 2.45, 0, -r * 0.62))
+        head += [ck.tube(P + "head_hat_end%d" % sx, e0, e1, r * 0.34, r * 0.08, t, 8), ck.ball(P + "head_hat_tip%d" % sx, r * 0.13, e1, brass),
+                 ck.tube(P + "head_hat_trim%d" % sx, hz + V((0, -r * 0.72, r * 0.7)), hz + V((sx * r * 1.62, -r * 0.6, r * 0.02)), r * 0.07, r * 0.06, brass, 5)]
+    head += cc.plaque(ck, P + "head_cockade", hz + V((0, -r * 0.82, r * 0.22)), r * 0.42, M, (0, -1, 0.2))
+    # as cinco fitas: da ponta esquerda do chapéu, caindo ao lado do ombro
+    head += cc.five_arc(ck, P + "head_five", hz + V((r * 2.4, 0, -r * 0.58)), r * 0.05, r * 0.7, 40, 140, r * 1.9, r * 0.26, r * 0.38, M, r * 0.25, 4, 0.0, r * 0.12)
+    ck._rigid(bs._outward(head), rig, "head")
+    # ---------------- corpo ----------------
+    ck.armor_piece(body, rig, P + "body_coat", "torso", t2, 0.014, 0.014, 0.03)
+    ck.armor_piece(body, rig, P + "body_legs", "legs", leather, 0.008, 0.012)
+    chest = [ck.tube(P + "body_collar", V((0, 0, zn - 0.06)), V((0, 0, zn + 0.05)), b["chest"] * 0.82, b["chest"] * 0.6, t, 14),
+             ck.tube(P + "body_collar_rim", V((0, 0, zn + 0.04)), V((0, 0, zn + 0.06)), b["chest"] * 0.63, b["chest"] * 0.62, brass, 14),
+             ck.ball(P + "body_back_plate", 1.0, (0, back - 0.005, zc - 0.0), t, (b["chest"] * 0.55, 0.045, 0.11))]
+    for k in range(3):                   # alamares: três travessas de latão no peito
+        z = zc + 0.07 - k * 0.075
+        chest.append(ck.box(P + "body_frog%d" % k, (b["chest"] * (1.2 - k * 0.14), 0.03, 0.028), (0, front - 0.0, z), brass, 0.008))
+    chest += cc.plaque(ck, P + "body_plaque", (-0.08, front - 0.03, zc + 0.08), 0.045, M, (0, -1, 0), bow=False)
+    ck._rigid(bs._outward(chest), rig, "chest")
+    bs._belt(ck, base, P + "body_sash", zw - 0.05, zw + 0.04, 1.22, t)
+    wf = -b["waist"] * d * 1.22
+    hips = [ck.ball(P + "body_buckle", 0.038, (0, wf - 0.014, zw - 0.005), brass, (1.1, 0.5, 1.1)),
+            ck.ball(P + "body_buckle_ember", 0.016, (0, wf - 0.036, zw - 0.005), glow)]
+    for sx in (-1, 1):                   # abas compridas da casaca, barra de bronze
+        p0, p1 = V((sx * 0.08, -wf + 0.01, zw - 0.02)), V((sx * 0.14, -wf + 0.1, zw - 0.42))
+        hips += [cc.silk(ck, P + "body_tail%d" % sx, p0, p1, (1, 0, 0), 0.14, 0.18, t2, (0, 0.02, 0), 3),
+                 ck.box(P + "body_tail_hem%d" % sx, (0.19, 0.022, 0.035), p1 + V((0, 0, 0.01)), t, 0.006)]
+    ck._rigid(bs._outward(hips), rig, "hips")
+    for s, sx in ((".R", -1), (".L", 1)):                 # dragonas: prato de bronze com franja de latão
+        tag = s.replace(".", "_")
+        sh = V(j["shoulder" + s])
+        pc = sh + V((sx * 0.08, 0, 0.035))
+        pa = [ck.ball(P + "body_epaulet" + tag, b["arm"] * 2.2, pc, t, (1.2, 1.1, 0.4)),
+              ck.tube(P + "body_epaulet_rim" + tag, pc + V((0, 0, -0.012)), pc + V((0, 0, 0.004)), b["arm"] * 2.5, b["arm"] * 2.45, brass, 12)]
+        for k in range(5):
+            a = math.radians(-70 + k * 35)
+            p = pc + V((sx * (0.05 + math.cos(a) * b["arm"] * 2.2), math.sin(a) * b["arm"] * 2.5, -0.01))
+            pa.append(ck.tube(P + "body_fringe%d%s" % (k, tag), p, p + V((sx * 0.012, 0, -0.09)), 0.016, 0.012, brass, 5))
+        ck._rigid(bs._outward(pa), rig, "upper_arm" + s)
+    cc.limbs(ck, base, mats, P, M, "leather")
+
+
+ACT5_SETS = {"ass_l60": build_concord_sting, "ass_d60": build_concord_laurel, "ass_c60": build_last_ball_admiral}

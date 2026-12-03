@@ -339,6 +339,39 @@ const ACT5_VISUALS := {
 		"color": Color(0.62, 0.535, 0.27), "accent": Color(0.46, 0.42, 0.42), "glow": Color(1.0, 0.45, 0.14)},
 	"necromancer_invocador": {"style": "nec_i60", "icon": "nec_i60",     # Guardião das Cinzas (Lumeria, porcelana e seda): capuz alto cinza com arco de bronze e placa de porcelana, as cinco fitas de luto na ponta, urna de porcelana no ombro
 		"color": Color(0.51, 0.46, 0.28), "accent": Color(0.42, 0.4, 0.46), "glow": Color(0.95, 0.5, 0.26)},
+	# onda 2 (GDD ato5-conjuntos-60 §8.1): a segunda build de cada classe
+	"paladin_cruzado": {"style": "pal_c60", "icon": "pal_c60",           # Juramento da Folha de Bronze (elfos, folha): elmo aberto com asas em folha de bronze, folha em pé nos ombros, as cinco fitas num mastro de latão nas costas
+		"color": Color(0.56, 0.52, 0.27), "accent": Color(0.42, 0.44, 0.41), "glow": Color(1.0, 0.56, 0.22)},
+	"berserker_carniceiro": {"style": "ber_g60", "icon": "ber_g60",      # Casca-Dura da Aliança (Semeadura, âmbar e quitina): elmo em casca de besouro com mandíbulas de besouro-veado, ombreiras de três cascas com âmbar, as cinco fitas como penacho do elmo
+		"color": Color(0.5, 0.445, 0.22), "accent": Color(0.35, 0.34, 0.33), "glow": Color(1.0, 0.58, 0.16)},
+	"bishop_inquisidor": {"style": "bis_i60", "icon": "bis_i60",         # Mitra do Último Meio-Dia (Aurora, meio-sol): mitra alta de bronze com o meio-sol, as cinco fitas como ínfulas, meio-sol em pé nos ombros
+		"color": Color(0.65, 0.57, 0.3), "accent": Color(0.6, 0.58, 0.57), "glow": Color(1.0, 0.6, 0.26)},
+	"druid_guardiao_verde": {"style": "dru_b60", "icon": "dru_b60",      # Guarda do Âmbar (Semeadura, âmbar e quitina): meio-elmo de urso em bronze, três gotas de âmbar no alto, ombros largos de casca, as cinco fitas no ombro direito (urso: frm_dru_b60_*, druid_sets._bear_armor5)
+		"color": Color(0.52, 0.47, 0.25), "accent": Color(0.4, 0.4, 0.37), "glow": Color(1.0, 0.6, 0.18)},
+	"ranger_atirador": {"style": "ran_a60", "icon": "ran_a60",           # Vigia da Folha (elfos, folha): chapéu de ferro em bronze com uma folha élfica no lugar da pena, óculos de mira, as cinco fitas na faixa do chapéu
+		"color": Color(0.55, 0.51, 0.27), "accent": Color(0.4, 0.42, 0.39), "glow": Color(1.0, 0.55, 0.22)},
+	"assassin_duelista": {"style": "ass_d60", "icon": "ass_d60",         # Laurel da Concórdia (elfos, folha): calota de bronze com coroa de louros, dominó de bronze, meia-capa no ombro esquerdo com as cinco fitas no broche
+		"color": Color(0.5, 0.46, 0.25), "accent": Color(0.37, 0.39, 0.4), "glow": Color(1.0, 0.56, 0.2)},
+	"elementalist_gelo": {"style": "ele_g60", "icon": "ele_g60",         # Âmbar do Último Inverno (Semeadura, âmbar e quitina): coroa de bronze com leque de cinco cristais de âmbar, gotas de âmbar nos ombros, as cinco fitas na nuca
+		"color": Color(0.6, 0.53, 0.28), "accent": Color(0.47, 0.46, 0.47), "glow": Color(1.0, 0.62, 0.2)},
+	"necromancer_ceifador": {"style": "nec_c60", "icon": "nec_c60",      # Ceifeiro dos Clãs (Kharzun, chifre e presa): capuz com calota e bico de bronze, dois chifres de clã para trás, as cinco fitas de luto na ponta do chifre esquerdo
+		"color": Color(0.5, 0.44, 0.26), "accent": Color(0.4, 0.38, 0.43), "glow": Color(0.96, 0.48, 0.24)},
+	"paladin_templario": {"style": "pal_t60", "icon": "pal_t60",      # Alvorada do Juízo (Aurora, o meio-sol; onda 3): elmo-balde de topo chato com fresta em cruz, grande meio-sol de bronze em pé atrás da cabeça, as cinco fitas penduradas do horizonte dele
+		"color": Color(0.63, 0.55, 0.29), "accent": Color(0.45, 0.43, 0.43), "glow": Color(1.0, 0.54, 0.2)},
+	"berserker_punhos": {"style": "ber_m60", "icon": "ber_m60",      # Javali da Aliança (Kharzun, a presa): meio-elmo com duas presas de javali enormes, rabo de cavalo alto em argolas com as cinco fitas na ponta, manoplas redondas de bronze
+		"color": Color(0.5, 0.44, 0.24), "accent": Color(0.36, 0.34, 0.36), "glow": Color(1.0, 0.48, 0.2)},
+	"bishop_batalha": {"style": "bis_b60", "icon": "bis_b60",      # Canga dos Clãs (Kharzun, o chifre): celada aberta com dois chifres de touro deitados para os lados, as cinco fitas penduradas das argolas dos chifres
+		"color": Color(0.6, 0.52, 0.3), "accent": Color(0.58, 0.56, 0.57), "glow": Color(0.98, 0.52, 0.26)},
+	"druid_xama": {"style": "dru_x60", "icon": "dru_x60",      # Folha do Último Outono (elfos, a folha): chapéu-folha de bronze em amêndoa com a ponta para a frente, talo curvo atrás com as cinco fitas
+		"color": Color(0.54, 0.51, 0.27), "accent": Color(0.41, 0.43, 0.39), "glow": Color(1.0, 0.58, 0.22)},
+	"ranger_lanceiro": {"style": "ran_l60", "icon": "ran_l60",      # Besouro da Semeadura (Semeadura, âmbar e quitina): elmo de besouro-rinoceronte com chifre de quitina em forquilha, élitros de bronze abertos nas costas, as cinco fitas como as asas de dentro
+		"color": Color(0.53, 0.47, 0.24), "accent": Color(0.4, 0.4, 0.37), "glow": Color(1.0, 0.6, 0.17)},
+	"assassin_corsario": {"style": "ass_c60", "icon": "ass_c60",      # Almirante do Último Baile (Lumeria, a placa com laço): bicorne de bronze atravessado com tope de porcelana, as cinco fitas na ponta esquerda, dragonas de franja
+		"color": Color(0.52, 0.46, 0.26), "accent": Color(0.4, 0.39, 0.42), "glow": Color(1.0, 0.55, 0.24)},
+	"elementalist_raio": {"style": "ele_r60", "icon": "ele_r60",      # Meio-Dia Claro (Aurora, o meio-sol): aro de bronze deitado em volta da cabeça com cinco raios só na metade de trás (meio-sol visto de cima), uma fita por raio
+		"color": Color(0.64, 0.56, 0.29), "accent": Color(0.47, 0.45, 0.45), "glow": Color(1.0, 0.6, 0.22)},
+	"necromancer_pestilento": {"style": "nec_s60", "icon": "nec_s60",      # Véu do Último Baile (Lumeria, a placa com laço): toucado em cone alto de bronze inclinado para trás, véu cinza e as cinco fitas caindo da ponta, placa de porcelana na testa
+		"color": Color(0.5, 0.45, 0.27), "accent": Color(0.42, 0.4, 0.45), "glow": Color(0.96, 0.52, 0.28)},
 }
 
 const PIECE_NOUNS := {

@@ -9,6 +9,7 @@ Materiais: `tint` (cor do item: bronze escurecido, as placas), `tint2` (destaque
 Símbolos dos povos: sun (Aurora, meio-sol nascente de 5 raios) · leaf (elfos) · tusk (clãs livres de Kharzun) · plaque
 (Lumeria: placa de porcelana com laço de seda) · amber (Semeadura: gota de âmbar em garras de quitina).
 Originalidade (AC5-18): nada de caveira, estrela de 8 pontas nem o símbolo do deus (coroa de lâminas em volta de uma gota).
+cap = calota de bronze por cima de capuz de pano (onda 2: de cima todo conjunto lê "bronze").
 Tudo devolve LISTAS de malhas soltas: quem chama passa por ck._rigid(bs._outward(...), rig, osso).
 """
 import math
@@ -30,6 +31,7 @@ RIBBONS = (("aurora", (0.98, 0.93, 0.72)), ("elfos", (0.2, 0.64, 0.3)), ("kharzu
            ("lumeria", (0.3, 0.42, 0.92)), ("semeadura", (0.96, 0.76, 0.12)))
 
 place = lk.place
+cut = lk.cut
 silk = lk.silk
 skinned = lk.skinned
 locks = lk.locks
@@ -236,6 +238,32 @@ def limbs(ck, base, mats, P, M, kind, boots_m=None, fist_m=None, ember=True):
             if ember:
                 k.append(ck.ball(P + "boots_ember" + tag, 0.018, an + V((0, -0.09, 0.078)), glow, (0.8, 0.6, 1.2)))
         ck._rigid(bs._outward(k), rig, "shin" + s)
+
+
+def cap_pt(c, r, hood_r, ang, y=0.0, z0=0.55, k=1.0):
+    """Ponto na linha do meio da calota de `cap` (ang em graus a partir do alto; negativo = testa, positivo = nuca)."""
+    a = math.radians(ang)
+    return Vector(c) + Vector((0, y * r + math.sin(a) * hood_r * 0.95 * k, z0 * r + math.cos(a) * (hood_r + 0.07 * r - z0 * r) * k))
+
+
+def cap(ck, name, c, r, hood_r, M, y=0.0, z0=0.55, rim=True, seam=None, studs=0, wide=1.0):
+    """Calota de bronze por cima de um capuz de pano (onda 2, GDD §8.1: de cima o conjunto lê "bronze"). hood_r = raio de
+    FORA do capuz (raio da casca + espessura): a calota é um elipsoide um pouco mais estreito que o capuz e mais alto, que
+    sai dele do meio da cabeça para cima (sem borda serrilhada). rim = aba de latão; seam = (a0, a1, n) costura de latão na
+    linha do meio; studs = n rebites de latão no alto."""
+    c = Vector(c)
+    a_, h = hood_r * 0.95, hood_r + 0.07 * r - z0 * r
+    cc_ = c + Vector((0, y * r, z0 * r))
+    out = [ck.ball(name, 1.0, cc_, M["t"], (a_ * wide, a_ * 1.02, h))]          # wide < 1 = faixa de bronze só na linha do meio (o pano aparece dos lados)
+    if rim and wide >= 1.0:
+        out.append(ck.tube(name + "_rim", cc_ + Vector((0, 0, -r * 0.1)), cc_ + Vector((0, 0, r * 0.0)), a_ * 1.035, a_ * 1.02, M["brass"], 18))
+    if seam:
+        a0, a1, n = seam
+        for k in range(n):
+            out.append(ck.tube("%s_seam%d" % (name, k), cap_pt(c, r, hood_r, a0 + (a1 - a0) * k / n, y, z0, 1.02), cap_pt(c, r, hood_r, a0 + (a1 - a0) * (k + 1) / n, y, z0, 1.02), r * 0.06, r * 0.06, M["brass"], 5))
+    for k in range(studs):
+        out.append(ck.ball("%s_stud%d" % (name, k), r * 0.085, cap_pt(c, r, hood_r, -44 + 88 * k / max(1, studs - 1), y, z0, 1.02), M["brass"]))
+    return out
 
 
 def ring(ck, name, c, rad, thick, material, axis=(0, 1, 0), n=12, a0=0.0, a1=360.0):

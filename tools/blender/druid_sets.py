@@ -1748,8 +1748,8 @@ def build_concord_pack(ck, base, mats, style):
              ck.ball(P + "head_snout", 1.0, c + V((0, -r * 1.0, r * 0.52)), t, (r * 0.4, r * 0.5, r * 0.27)),
              ck.ball(P + "head_nose", r * 0.12, c + V((0, -r * 1.47, r * 0.52)), iron, (1.2, 0.8, 0.8))]
     for sx in (-1, 1):
-        head += [ck.blade(P + "head_ear%d" % sx, c + V((sx * r * 0.55, -r * 0.25, r * 0.85)), c + V((sx * r * 0.98, -r * 0.1, r * 1.72)), r * 0.62, r * 0.14, t, (1, 0, 0), 0.35),
-                 ck.blade(P + "head_ear_in%d" % sx, c + V((sx * r * 0.6, -r * 0.33, r * 0.95)), c + V((sx * r * 0.93, -r * 0.2, r * 1.5)), r * 0.3, r * 0.12, t2, (1, 0, 0), 0.35),
+        head += [ck.blade(P + "head_ear%d" % sx, c + V((sx * r * 0.55, -r * 0.25, r * 0.85)), c + V((sx * r * 1.3, -r * 0.1, r * 2.2)), r * 0.82, r * 0.16, t, (1, 0, 0), 0.35),          # passada de silhueta (§10): orelhas altas e abertas
+                 ck.blade(P + "head_ear_in%d" % sx, c + V((sx * r * 0.6, -r * 0.33, r * 0.95)), c + V((sx * r * 1.18, -r * 0.2, r * 1.86)), r * 0.4, r * 0.14, t2, (1, 0, 0), 0.35),
                  ck.ball(P + "head_eye%d" % sx, r * 0.1, c + V((sx * r * 0.42, -r * 1.02, r * 0.72)), glow, (1.3, 0.6, 0.6)),
                  ck.tube(P + "head_fang%d" % sx, c + V((sx * r * 0.24, -r * 1.3, r * 0.36)), c + V((sx * r * 0.24, -r * 1.32, r * 0.12)), r * 0.07, r * 0.01, M["horn"], 5)]
     for k in range(5):                   # crina: cinco folhas élficas em fila, da testa à nuca, a do meio mais alta
@@ -1812,6 +1812,10 @@ def form_armor5(ck, lp, arm, kind, style, tint, tint2):
     r = 0.2 * bulk
     back = V((0, 0.0, hip + 0.22 * bulk))
     neck = V((0, -0.5, hip + 0.18))
+    if kind == "bear":                   # onda 2: o urso do dru_b60 (Guarda do Âmbar)
+        _bear_armor5(ck, cc, M, put, P, bulk, hip, hc, tint, tint2)
+        _form_join(ck, lp, arm, groups, style)
+        return
     # cabeça: testeira de bronze (calota + placa do focinho com quilha de latão), olhos de brasa, protetores de orelha
     put("head", "head", [ck.ball(P + "head_cap", r * 1.06, hc + V((0, 0.03, 0.07)), tint, (1.0, 0.94, 0.64)),
                          ck.ball(P + "head_muzzle", r * 0.8, hc + V((0, -r * 0.62, r * 0.4)), tint, (0.9, 0.62, 0.32)),
@@ -1873,5 +1877,195 @@ def form_armor5(ck, lp, arm, kind, style, tint, tint2):
     _form_join(ck, lp, arm, groups, style)
 
 
-ACT5_FORM = {"dru_w60": "wolf"}          # armadura de animal do nível 60 (form_armor5): lobo e Lobo Alfa (druid_ancestral)
-ACT5_SETS = {"dru_w60": build_concord_pack}
+#   dru_b60 Urso = Guarda do Âmbar (povo: Semeadura, âmbar e quitina; onda 2): meio-elmo de bronze em cabeça de urso sobre
+#           a testa (focinho curto e largo, orelhas redondas, olhos de brasa), TRÊS gotas de âmbar em fila no alto (da testa à
+#           nuca), cabelo solto, gola de pelo cinza, ombros LARGOS de duas cascas (bronze e quitina) com uma gota grande de
+#           âmbar em cada, as CINCO FITAS voando da borda do ombro direito. No urso: frm_dru_b60_* (_bear_armor5).
+def build_amber_guard(ck, base, mats, style):
+    """dru_b60 — Guarda do Âmbar (Urso/Guardião Verde)."""
+    import concordia_kit as cc
+    import berserker_sets as bs
+    import elementalist_sets as es
+    V = Vector
+    rig, body, b, j = base["rig"], base["body"], base["b"], base["j"]
+    M = cc.con_mats(ck, mats)
+    t, t2, brass, iron, glow, leather, chitin = M["t"], M["t2"], M["brass"], M["iron"], M["glow"], M["leather"], M["chitin"]
+    P = "arm_%s_" % style
+    c, r = V(base["head_c"]), b["head"]
+    d = b["depth"]
+    front = -b["chest"] * d - 0.03
+    back = b["chest"] * d + 0.03
+    zc, zn, zw = ck.Z["chest"], ck.Z["neck"], ck.Z["waist"]
+    # ---------------- cabeça ----------------
+    head = es._act2_hair(ck, base, P)
+    head += [ck._shell(P + "head_cap", c, r * 1.13, 0.42, 0.1, 0.36, 0.04, t),
+             ck.tube(P + "head_cap_rim", c + V((0, 0, r * 0.34)), c + V((0, 0, r * 0.45)), r * 1.13, r * 1.08, brass, 20),
+             ck.ball(P + "head_snout", 1.0, c + V((0, -r * 0.98, r * 0.5)), t, (r * 0.5, r * 0.4, r * 0.3)),
+             ck.tube(P + "head_snout_rim", c + V((0, -r * 1.2, r * 0.5)), c + V((0, -r * 1.27, r * 0.5)), r * 0.4, r * 0.36, brass, 10),
+             ck.ball(P + "head_nose", r * 0.13, c + V((0, -r * 1.37, r * 0.56)), iron, (1.3, 0.8, 0.8))]
+    for sx in (-1, 1):
+        head += [ck.ball(P + "head_ear%d" % sx, r * 0.62, c + V((sx * r * 1.12, -r * 0.1, r * 1.22)), t, (1.0, 0.45, 1.0)),          # passada de silhueta (§10): orelhas redondas grandes
+                 ck.ball(P + "head_ear_in%d" % sx, r * 0.38, c + V((sx * r * 1.12, -r * 0.34, r * 1.22)), t2, (1.0, 0.35, 1.0)),
+                 ck.ball(P + "head_eye%d" % sx, r * 0.1, c + V((sx * r * 0.44, -r * 1.0, r * 0.74)), glow, (1.3, 0.6, 0.6)),
+                 ck.ball(P + "head_cheek%d" % sx, 1.0, c + V((sx * r * 1.06, -r * 0.1, r * 0.2)), t, (r * 0.16, r * 0.42, r * 0.3))]
+    for k in range(3):                   # três gotas de âmbar em fila no alto, em garras de quitina, da testa à nuca
+        a = math.radians(-22 + k * 30)
+        dv = V((0, math.sin(a), math.cos(a)))
+        head += cc.amber(ck, P + "head_amber%d" % k, c + dv * r * 1.2, r * (0.3 if k == 1 else 0.24), M, dv, 4)
+    for k in range(4):                   # placas de quitina na nuca, em escama (a corcova do urso)
+        a = math.radians(64 + k * 17)
+        dv = V((0, math.sin(a), math.cos(a)))
+        head.append(ck.ball(P + "head_nape%d" % k, 1.0, c + dv * r * 1.1, chitin if k % 2 == 0 else t, (r * (0.62 - k * 0.05), r * 0.2, r * 0.26)))
+    ck._rigid(bs._outward(head), rig, "head")
+    # ---------------- corpo ----------------
+    ck.armor_piece(body, rig, P + "body_vest", "torso", t2, 0.014, 0.014, 0.025)
+    ck.armor_piece(body, rig, P + "body_legs", "legs", leather, 0.008, 0.012)
+    chest = bs._fur_ring(ck, P, "body_fur", (0, 0, zn - 0.07), b["chest"] * 0.84, 12, 0.075, t2)
+    chest += [ck.ball(P + "body_breast", 1.0, (0, front + 0.01, zc + 0.0), t, (b["chest"] * 0.7, 0.05, 0.14)),
+              ck.ball(P + "body_breast_rim", 1.0, (0, front + 0.022, zc + 0.0), brass, (b["chest"] * 0.77, 0.04, 0.155)),
+              ck.ball(P + "body_back_plate", 1.0, (0, back - 0.005, zc - 0.0), chitin, (b["chest"] * 0.66, 0.05, 0.14))]
+    chest += cc.amber(ck, P + "body_breast_amber", (0, front - 0.045, zc + 0.0), 0.056, M, (0, 0, 1), 4)
+    ck._rigid(bs._outward(chest), rig, "chest")
+    bs._belt(ck, base, P + "body_belt", zw - 0.04, zw + 0.03, 1.2, brass)
+    wf = -b["waist"] * d * 1.22
+    hips = [ck.ball(P + "body_buckle", 0.04, (0, wf - 0.012, zw - 0.005), chitin, (1.1, 0.5, 1.1)),
+            ck.ball(P + "body_buckle_ember", 0.016, (0, wf - 0.034, zw - 0.005), glow)]
+    for side, y in (("f", wf - 0.02), ("b", -wf + 0.02)):
+        hips.append(ps_banner(ck, P + "body_loin_" + side, y, zw - 0.03, 0.1, 0.28, 0.016, t if side == "f" else t2))
+    for sx in (-1, 1):                   # pote de âmbar (mel de Semeadura) pendurado de cada lado do cinto
+        hips += cc.amber(ck, P + "body_hip_amber%d" % sx, (sx * (b["waist"] * 1.26 + 0.02), -0.02, zw - 0.1), 0.05, M, (0, 0, 1), 3)
+    ck._rigid(bs._outward(hips), rig, "hips")
+    for s, sx in ((".R", -1), (".L", 1)):                 # ombros largos: duas cascas (bronze por cima, quitina por baixo) e a gota grande de âmbar
+        tag = s.replace(".", "_")
+        sh = V(j["shoulder" + s])
+        pc = sh + V((sx * 0.12, 0, 0.05))
+        pa = cc.lames(ck, P + "body_pauldron" + tag, pc, b["arm"] * 2.55, 2, M, (sx, 0, 0), 0.06, 0.2, 0.55, mats=[t, chitin])
+        pa += cc.amber(ck, P + "body_pamber" + tag, pc + V((sx * 0.03, 0, b["arm"] * 1.7)), 0.07, M, (0, 0, 1), 4)
+        if s == ".R":                    # as cinco fitas: da borda de fora do ombro direito
+            pa += cc.five_arc(ck, P + "body_five", pc + V((0, 0, -0.04)), b["arm"] * 2.7, b["arm"] * 2.7 + 0.3, -165, -15, 0.2, 0.075, 0.1, M, 0.05, 3, 0.0, 0.05)
+        ck._rigid(bs._outward(pa), rig, "upper_arm" + s)
+    cc.limbs(ck, base, mats, P, M, "leather", boots_m=leather)
+
+
+def _bear_armor5(ck, cc, M, put, P, bulk, hip, hc, tint, tint2):
+    """Urso do nível 60 (dru_b60, Guarda do Âmbar): testeira de bronze com olhos de brasa, protetores redondos de orelha e
+    uma luva de bronze no focinho, gota de âmbar na testa; três CASCAS largas pelo lombo (bronze, quitina, bronze) com filete
+    de latão e uma gota de âmbar em cada; gorjal de bronze com gola de pelo cinza; ombreiras de casca com âmbar nas patas da
+    frente, grevas de bronze; as CINCO FITAS voando de um nó de latão atrás da barda."""
+    V = Vector
+    brass, iron, glow, chitin = M["brass"], M["iron"], M["glow"], M["chitin"]
+    r = 0.2 * bulk
+    back = V((0, 0.0, hip + 0.22 * bulk))
+    neck = V((0, -0.5, hip + 0.18))
+    put("head", "head", [ck.ball(P + "head_cap", r * 1.02, hc + V((0, 0.03, 0.07)), tint, (1.0, 0.94, 0.62)),
+                         ck.ball(P + "head_snout", 1.0, hc + V((0, -0.2, -0.04)), tint, (0.092 * bulk, 0.138 * bulk, 0.085 * bulk)),
+                         ck.tube(P + "head_snout_rim", hc + V((0, -0.285, -0.045)), hc + V((0, -0.255, -0.045)), 0.128, 0.134, brass, 10),
+                         ck.ball(P + "head_nose", 0.055 * bulk, hc + V((0, -0.32 * bulk, -0.008)), iron, (1.1, 1.0, 0.95)),
+                         ck.tube(P + "head_keel", hc + V((0, -r * 0.7, r * 0.56)), hc + V((0, r * 0.55, r * 0.9)), r * 0.09, r * 0.07, brass, 5),
+                         ck.tube(P + "head_band", hc + V((0, r * 0.3, -0.04)), hc + V((0, r * 0.44, -0.04)), r * 1.0, r * 1.03, brass, 12)])
+    put("head", "head", cc.amber(ck, P + "head_amber", hc + V((0, -r * 0.5, r * 0.78)), r * 0.24, M, (0, -0.45, 1), 4))
+    for sx in (-1, 1):
+        put("head", "head", [ck.ball(P + "head_eye%d" % sx, r * 0.12, hc + V((sx * r * 0.5, -r * 0.72, r * 0.42)), glow, (1.3, 0.7, 0.6)),
+                             ck.ball(P + "head_ear%d" % sx, r * 0.36, hc + V((sx * r * 0.72, r * 0.16, r * 0.8)), tint, (1.0, 0.5, 1.0)),
+                             ck.ball(P + "head_cheek%d" % sx, r * 0.5, hc + V((sx * r * 0.88, -r * 0.1, r * 0.1)), tint, (0.36, 1.0, 0.8)),
+                             ck.ball(P + "head_cheek_stud%d" % sx, r * 0.1, hc + V((sx * r * 1.06, -r * 0.1, r * 0.1)), brass)])
+    for k in range(3):                   # lombo: três cascas largas sobrepostas, da cernelha à anca
+        pc = back + V((0, -0.2 + k * 0.24, 0.035 - k * 0.012))
+        put("body", "body", [ck.ball(P + "body_shell%d" % k, 1.0, pc, chitin if k == 1 else tint, (0.27 * bulk * (1.0 - k * 0.07), 0.19, 0.075 * bulk)),
+                             ck.ball(P + "body_shell_rim%d" % k, 1.0, pc + V((0, 0, -0.022)), brass, (0.285 * bulk * (1.0 - k * 0.07), 0.2, 0.055 * bulk))])
+        put("body", "body", cc.amber(ck, P + "body_amber%d" % k, pc + V((0, 0, 0.075 * bulk + 0.02)), 0.05, M, (0, 0, 1), 4))
+        for sx in (-1, 1):
+            put("body", "body", ck.ball(P + "body_shell_ember%d_%d" % (k, sx), 0.024, pc + V((sx * 0.2 * bulk, -0.03, 0.05)), glow, (1, 1, 0.7)))
+    put("body", "body", [ck.tube(P + "body_gorget", neck + V((0, -0.07, 0.02)), neck + V((0, 0.05, 0.02)), 0.2 * bulk, 0.225 * bulk, tint, 12),
+                         ck.tube(P + "body_gorget_rim0", neck + V((0, -0.085, 0.02)), neck + V((0, -0.065, 0.02)), 0.205 * bulk, 0.205 * bulk, brass, 12),
+                         ck.tube(P + "body_gorget_rim1", neck + V((0, 0.04, 0.02)), neck + V((0, 0.06, 0.02)), 0.232 * bulk, 0.232 * bulk, brass, 12)])
+    for k in range(10):
+        a = math.tau * k / 10
+        put("body", "body", ck.ball(P + "body_fur%d" % k, 0.08, neck + V((math.cos(a) * 0.21 * bulk, 0.1, math.sin(a) * 0.185 * bulk + 0.02)), tint2, (1, 0.9, 1)))
+    knot = back + V((0, 0.4, 0.07))      # as cinco fitas: de um nó de latão atrás da barda, voando para trás por cima da anca
+    put("body", "body", ck.ball(P + "body_five_knot", 0.06, knot, brass, (1.3, 0.8, 0.8)))
+    put("body", "body", cc.five_arc(ck, P + "body_five", knot + V((0, -0.03, 0.0)), 0.05, 0.5, -48, 48, -0.05, 0.085, 0.12, M, 0.05, 3, 0.0, 0.035))
+    for slot, legs in (("gloves", ("leg_fr", "leg_fl")), ("boots", ("leg_br", "leg_bl"))):
+        for bone_name in legs:
+            sx = 1 if bone_name.endswith("r") else -1
+            sy = -1 if slot == "gloves" else 1
+            top = V((sx * 0.17 * bulk, sy * 0.36, hip))
+            foot = V((sx * 0.19 * bulk, sy * 0.38, 0.07))
+            leg_r = 0.09 * bulk
+            put(slot, bone_name, [ck.tube(P + "%s_band_%s" % (slot, bone_name), top.lerp(foot, 0.48), top.lerp(foot, 0.7), leg_r * 1.24, leg_r * 1.16, tint, 10),
+                                  ck.tube(P + "%s_rim_%s" % (slot, bone_name), top.lerp(foot, 0.7), top.lerp(foot, 0.75), leg_r * 1.3, leg_r * 1.3, brass, 10),
+                                  ck.ball(P + "%s_ember_%s" % (slot, bone_name), 0.024, top.lerp(foot, 0.58) + V((sx * leg_r * 1.25, 0, 0)), glow, (0.6, 1.0, 1.5))])
+            if slot == "gloves":
+                pad = top + V((sx * 0.03, 0, 0.05))
+                put(slot, bone_name, [ck.ball(P + "%s_pad_%s" % (slot, bone_name), 1.0, pad, chitin, (leg_r * 1.5, leg_r * 1.9, leg_r * 0.8)),
+                                      ck.ball(P + "%s_pad_rim_%s" % (slot, bone_name), 1.0, pad + V((0, 0, -0.02)), brass, (leg_r * 1.62, leg_r * 2.02, leg_r * 0.6))])
+                put(slot, bone_name, cc.amber(ck, P + "%s_pad_amber_%s" % (slot, bone_name), pad + V((sx * 0.02, 0, leg_r * 0.8 + 0.02)), 0.045, M, (0, 0, 1), 3))
+
+
+#   dru_x60 Xamã = Folha do Último Outono (povo: elfos, a folha; onda 3, silhueta primeiro): CHAPÉU-FOLHA, uma folha de
+#           bronze enorme deitada sobre a cabeça, em amêndoa, com a ponta comprida para a frente (pala) e o talo curvo
+#           subindo atrás; nervura de latão, uma folha verde menor por cima; as CINCO FITAS amarradas no talo; touca de pano
+#           cinza por baixo; ombros de folhas; túnica cinza com estola de bronze.
+def build_last_autumn_leaf(ck, base, mats, style):
+    """dru_x60 — Folha do Último Outono (Xamã)."""
+    import concordia_kit as cc
+    import paladin_sets as ps
+    import berserker_sets as bs
+    V = Vector
+    rig, body, b, j = base["rig"], base["body"], base["b"], base["j"]
+    M = cc.con_mats(ck, mats)
+    t, t2, brass, iron, glow = M["t"], M["t2"], M["brass"], M["iron"], M["glow"]
+    P = "arm_%s_" % style
+    c, r = V(base["head_c"]), b["head"]
+    d = b["depth"]
+    front = -b["chest"] * d - 0.03
+    back = b["chest"] * d + 0.03
+    zc, zn, zw = ck.Z["chest"], ck.Z["neck"], ck.Z["waist"]
+    ck.armor_piece(body, rig, P + "body_robe", "torso", t2, 0.014, 0.014, 0.03)
+    ck.armor_piece(body, rig, P + "body_legs", "legs", iron, 0.008, 0.012)
+    ck.skirt(P + "body_skirt", b, body, rig, t2, 0.09, 1.66)
+    bs._belt(ck, base, P + "body_belt", zw - 0.04, zw + 0.035, 1.21, brass)
+    # ---------------- cabeça ----------------
+    hz = c + V((0, 0, r * 0.82))
+    head = [ck._shell(P + "head_coif", c, r * 1.08, 0.2, -0.75, -0.55, 0.035, t2),
+            ck.ball(P + "head_leaf_body", 1.0, hz + V((0, r * 0.1, 0)), t, (r * 1.32, r * 1.75, r * 0.42)),
+            ck.blade(P + "head_leaf_tip", hz + V((0, -r * 1.2, r * 0.02)), hz + V((0, -r * 3.0, -r * 0.3)), r * 1.9, r * 0.2, t, (1, 0, 0), 0.04),
+            ck.blade(P + "head_leaf_heel", hz + V((0, r * 1.3, r * 0.02)), hz + V((0, r * 2.2, r * 0.25)), r * 1.9, r * 0.2, t, (1, 0, 0), 0.04),
+            ck.tube(P + "head_leaf_rib", hz + V((0, -r * 2.8, -r * 0.14)), hz + V((0, r * 2.0, r * 0.4)), r * 0.09, r * 0.13, brass, 6)]
+    for sx in (-1, 1):                   # nervuras laterais de latão
+        for k in range(3):
+            p0 = hz + V((0, -r * 0.9 + k * r * 0.8, r * 0.38))
+            head.append(ck.tube(P + "head_leaf_vein%d_%d" % (sx, k), p0, p0 + V((sx * r * 1.25, r * 0.5, -r * 0.3)), r * 0.06, r * 0.03, brass, 4))
+    # o talo: sobe curvo atrás do chapéu; as cinco fitas amarradas nele
+    s0, s1, s2 = hz + V((0, r * 2.0, r * 0.3)), hz + V((0, r * 2.7, r * 1.0)), hz + V((0, r * 2.5, r * 1.8))
+    head += [ck.tube(P + "head_stem0", s0, s1, r * 0.16, r * 0.12, brass, 6), ck.tube(P + "head_stem1", s1, s2, r * 0.12, r * 0.07, brass, 6),
+             ck.ball(P + "head_stem_bend", r * 0.13, s1, brass), ck.ball(P + "head_stem_ember", r * 0.14, s2, glow)]
+    head += cc.five_arc(ck, P + "head_five", s1, r * 0.08, r * 1.0, -66, 66, r * 1.5, r * 0.3, r * 0.42, M, r * 0.2, 4, r * 0.06, r * 0.14)
+    head += cc.leaf(ck, P + "head_leaf_green", hz + V((r * 0.3, -r * 0.5, r * 0.4)), hz + V((r * 1.5, r * 1.3, r * 1.0)), r * 0.8, M, (1, -0.5, 0), thick=0.03)
+    ck._rigid(bs._outward(head), rig, "head")
+    # ---------------- corpo ----------------
+    chest = [ck.tube(P + "body_collar", V((0, 0, zn - 0.08)), V((0, 0, zn + 0.02)), b["chest"] * 0.9, b["chest"] * 0.52, t, 16),
+             ck.tube(P + "body_collar_rim", V((0, 0, zn - 0.095)), V((0, 0, zn - 0.075)), b["chest"] * 0.94, b["chest"] * 0.92, brass, 16),
+             ck.ball(P + "body_back_plate", 1.0, (0, back - 0.005, zc + 0.0), t, (b["chest"] * 0.55, 0.045, 0.11))]
+    chest += cc.leaf(ck, P + "body_brooch", (0, front - 0.03, zn - 0.2), (0, front - 0.04, zn - 0.04), 0.1, M, (1, 0, 0), thick=0.016)
+    ck._rigid(bs._outward(chest), rig, "chest")
+    wf = -b["waist"] * d * 1.22
+    hips = [ps._banner(ck, P + "body_stole", wf - 0.03, zw - 0.03, 0.08, 0.38, 0.016, t),
+            ps._banner(ck, P + "body_stole_hem", wf - 0.024, zw - 0.03, 0.095, 0.41, 0.01, brass),
+            ck.ball(P + "body_buckle", 0.036, (0, wf - 0.02, zw), brass, (1.1, 0.5, 1.1)),
+            ck.ball(P + "body_buckle_ember", 0.016, (0, wf - 0.042, zw), glow)]
+    ck._rigid(bs._outward(hips), rig, "hips")
+    for s, sx in ((".R", -1), (".L", 1)):                 # ombros: duas folhas (bronze e verde) abrindo para fora
+        tag = s.replace(".", "_")
+        sh = V(j["shoulder" + s])
+        pc = sh + V((sx * 0.08, 0, 0.03))
+        pa = [ck.ball(P + "body_pad" + tag, b["arm"] * 1.9, pc, t, (1.15, 1.1, 0.55))]
+        for k in range(2):
+            root = pc + V((sx * 0.02, (k - 0.5) * 0.1, 0.04))
+            pa += cc.leaf(ck, P + "body_pleaf%d%s" % (k, tag), root, root + V((sx * 0.28, (k - 0.5) * 0.16, 0.1)), 0.16, M, (0, 1, 0), material=t if k == 0 else None, thick=0.024)
+        ck._rigid(bs._outward(pa), rig, "upper_arm" + s)
+    cc.limbs(ck, base, mats, P, M, "cloth")
+
+
+ACT5_FORM = {"dru_w60": "wolf", "dru_b60": "bear"}          # armadura de animal do nível 60 (form_armor5): lobo e Lobo Alfa (druid_ancestral), urso (_bear_armor5)
+ACT5_SETS = {"dru_w60": build_concord_pack, "dru_b60": build_amber_guard, "dru_x60": build_last_autumn_leaf}
