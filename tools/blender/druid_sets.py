@@ -557,6 +557,9 @@ def build_forms(out_dir, only=None):
         for style, form in ACT3_FORM.items():          # nível 50 (Ato III): posta DEPOIS da conta de chão, os clipes não mudam
             if form == kind:
                 form_armor3(ck, lp, arm, kind, style, tint, tint2)
+        for style, form in ACT5_FORM.items():          # nível 60 (Ato V): também DEPOIS da conta de chão
+            if form == kind:
+                form_armor5(ck, lp, arm, kind, style, tint, tint2)
         bpy.ops.object.mode_set(mode="OBJECT")
         for o in bpy.context.scene.objects:
             if "." in o.name:
@@ -1718,7 +1721,8 @@ ACT3_WEAPONS = {          # chave começa pelo estilo (chibi_kit.style_class dec
 # ---------------------------------------------------------------------------
 # Ato V (nível 60, GDD design/gdd/ato5-conjuntos-60.md): "a última armadura da aliança" (bronze escurecido, pano cinza de
 # brasa, brasa baixa, um símbolo de um povo e as cinco fitas). Malhas no kit extra kit_druid_<sexo>_a5.glb; motivos em
-# concordia_kit.py. A armadura das formas (lobo/Alfa) do 60 fica para a onda 2: o FormModel cai na do 50 na cor do 60.
+# concordia_kit.py. Formas: o lobo e o Lobo Alfa vestem a `form_armor5` (malhas frm_dru_w60_*, ACT5_FORM), posta DEPOIS
+# da conta de chão como a do 50 (os clipes não mudam).
 #   dru_w60 Lobo = Matilha da Concórdia (povo: elfos, a folha): meio-elmo de bronze em cabeça de lobo sobre a testa (focinho
 #           curto, orelhas em pé, olhos de brasa), cabelo solto, CRINA de cinco folhas élficas da testa à nuca, gola de pelo
 #           cinza, ombreiras em folha de bronze, as cinco fitas como CAUDA DE VENTO voando de trás do meio-elmo.
@@ -1787,4 +1791,87 @@ def build_concord_pack(ck, base, mats, style):
     cc.limbs(ck, base, mats, P, M, "leather", boots_m=leather)
 
 
+def form_armor5(ck, lp, arm, kind, style, tint, tint2):
+    """Armadura de animal do nível 60 (mesmos nomes/ossos de form_armor), só o lobo (e o Alfa, que veste a do lobo):
+    testeira de bronze com olhos de brasa e protetores de orelha, CRINA de cinco folhas élficas do pescoço ao meio do lombo,
+    gorjal de bronze com gola de pelo cinza (tint2), manta cinza com três lâminas de bronze pela espinha, folhas de bronze
+    nos ombros, grevas de bronze e as CINCO FITAS como cauda de vento, presas num nó de latão atrás da barda.
+    Posta DEPOIS da conta de chão (os clipes não mudam)."""
+    import concordia_kit as cc
+    V = Vector
+    bulk, hip, hc = _form_geom(kind)
+    M = cc.con_mats(ck, {"tint": tint, "tint2": tint2, "dark": ck.mat("m_set_dark", (0.2, 0.16, 0.3), 0.5),
+                         "metal": ck.mat("m_metal", ck.METAL, 0.35), "leather": ck.mat("m_leather", ck.LEATHER, 0.8)})
+    brass, iron, glow = M["brass"], M["iron"], M["glow"]
+    groups = {}
+
+    def put(slot, bone_name, objs):
+        groups.setdefault((slot, bone_name), []).extend(objs if isinstance(objs, list) else [objs])
+
+    P = "frm_%s_" % style
+    r = 0.2 * bulk
+    back = V((0, 0.0, hip + 0.22 * bulk))
+    neck = V((0, -0.5, hip + 0.18))
+    # cabeça: testeira de bronze (calota + placa do focinho com quilha de latão), olhos de brasa, protetores de orelha
+    put("head", "head", [ck.ball(P + "head_cap", r * 1.06, hc + V((0, 0.03, 0.07)), tint, (1.0, 0.94, 0.64)),
+                         ck.ball(P + "head_muzzle", r * 0.8, hc + V((0, -r * 0.62, r * 0.4)), tint, (0.9, 0.62, 0.32)),
+                         ck.tube(P + "head_keel", hc + V((0, -r * 1.02, r * 0.5)), hc + V((0, r * 0.5, r * 0.98)), r * 0.09, r * 0.07, brass, 5),
+                         ck.tube(P + "head_band", hc + V((0, -0.08, -0.04)), hc + V((0, -0.14, -0.04)), r * 0.87, r * 0.78, brass, 12)])
+    for sx in (-1, 1):
+        put("head", "head", [ck.ball(P + "head_eye%d" % sx, r * 0.13, hc + V((sx * r * 0.52, -r * 0.7, r * 0.5)), glow, (1.3, 0.7, 0.6)),
+                             ck.blade(P + "head_ear%d" % sx, hc + V((sx * r * 0.5, r * 0.1, r * 0.62)), hc + V((sx * r * 0.95, r * 0.3, r * 1.55)), r * 0.62, r * 0.16, tint, (1, 0.2, 0), 0.38),
+                             ck.ball(P + "head_cheek%d" % sx, r * 0.5, hc + V((sx * r * 0.88, -r * 0.1, r * 0.1)), tint, (0.36, 1.0, 0.8)),
+                             ck.ball(P + "head_cheek_stud%d" % sx, r * 0.1, hc + V((sx * r * 1.06, -r * 0.1, r * 0.1)), brass)])
+    # corpo: manta cinza, três lâminas de bronze pela espinha (rebite aceso em cada), folha élfica em cada flanco
+    put("body", "body", [ck.ball(P + "body_cloth", 0.26 * bulk, back + V((0, 0.04, 0.02)), tint2, (0.99, 1.5, 0.38)),
+                         ck.ball(P + "body_cloth_rim", 0.27 * bulk, back + V((0, 0.04, -0.02)), brass, (1.01, 1.53, 0.1))])
+    for k in range(3):
+        pc = back + V((0, -0.2 + k * 0.21, 0.075 - k * 0.008))
+        put("body", "body", [ck.ball(P + "body_lame%d" % k, 1.0, pc, tint, (0.215 - k * 0.012, 0.15, 0.072)),
+                             ck.ball(P + "body_lame_rim%d" % k, 1.0, pc + V((0, 0.02, -0.02)), brass, (0.228 - k * 0.012, 0.15, 0.05))])
+        for sx in (-1, 1):
+            put("body", "body", ck.ball(P + "body_lame_ember%d_%d" % (k, sx), 0.022, pc + V((sx * 0.13, -0.03, 0.058)), glow, (1, 1, 0.7)))
+    for sx in (-1, 1):
+        put("body", "body", cc.leaf(ck, P + "body_flank_leaf%d" % sx, back + V((sx * 0.255, 0.02, 0.0)), back + V((sx * 0.262, 0.12, -0.2)), 0.12, M, (0, 1, 0.3), thick=0.02))
+    # crina: cinco folhas élficas em pé, do pescoço ao meio do lombo, a do meio mais alta (por cima das lâminas)
+    for k in range(5):
+        y = -0.4 + k * 0.15
+        root = V((0, y, back.z + (0.02 if k < 2 else 0.1) + (0.06 if k == 0 else 0.0)))
+        tip = root + V((0, 0.17, 0.2 - abs(k - 2) * 0.03))
+        put("body", "body", cc.leaf(ck, P + "body_mane%d" % k, root, tip, 0.13, M, (1, 0, 0), thick=0.026))
+    # gorjal de bronze com filetes de latão e a gola de pelo cinza saindo por trás
+    put("body", "body", [ck.tube(P + "body_gorget", neck + V((0, -0.07, 0.02)), neck + V((0, 0.05, 0.02)), 0.205, 0.235, tint, 12),
+                         ck.tube(P + "body_gorget_rim0", neck + V((0, -0.085, 0.02)), neck + V((0, -0.065, 0.02)), 0.21, 0.21, brass, 12),
+                         ck.tube(P + "body_gorget_rim1", neck + V((0, 0.04, 0.02)), neck + V((0, 0.06, 0.02)), 0.243, 0.243, brass, 12)])
+    for k in range(10):
+        a = math.tau * k / 10
+        put("body", "body", ck.ball(P + "body_fur%d" % k, 0.07, neck + V((math.cos(a) * 0.215, 0.1, math.sin(a) * 0.19 + 0.02)), tint2, (1, 0.9, 1)))
+    # as cinco fitas: a cauda de vento, de um nó de latão atrás da barda, voando para trás por cima da anca
+    knot = back + V((0, 0.36, 0.07))
+    put("body", "body", ck.ball(P + "body_five_knot", 0.05, knot, brass, (1.3, 0.8, 0.8)))
+    put("body", "body", cc.five_arc(ck, P + "body_five", knot + V((0, -0.03, 0.0)), 0.05, 0.46, -44, 44, -0.05, 0.075, 0.105, M, 0.05, 3, 0.0, 0.035))
+    # patas: greva de bronze com filete de latão e rebite aceso; nas da frente, três folhas de bronze no ombro
+    for slot, legs in (("gloves", ("leg_fr", "leg_fl")), ("boots", ("leg_br", "leg_bl"))):
+        for bone_name in legs:
+            sx = 1 if bone_name.endswith("r") else -1
+            sy = -1 if slot == "gloves" else 1
+            top = V((sx * 0.17 * bulk, sy * 0.36, hip))
+            foot = V((sx * 0.19 * bulk, sy * 0.38, 0.07))
+            leg_r = 0.09 * bulk
+            put(slot, bone_name, [ck.tube(P + "%s_band_%s" % (slot, bone_name), top.lerp(foot, 0.42), top.lerp(foot, 0.7), leg_r * 1.27, leg_r * 1.15, tint, 10),
+                                  ck.tube(P + "%s_rim_%s" % (slot, bone_name), top.lerp(foot, 0.7), top.lerp(foot, 0.75), leg_r * 1.3, leg_r * 1.3, brass, 10),
+                                  ck.tube(P + "%s_rim_top_%s" % (slot, bone_name), top.lerp(foot, 0.38), top.lerp(foot, 0.43), leg_r * 1.33, leg_r * 1.33, brass, 10),
+                                  ck.ball(P + "%s_ember_%s" % (slot, bone_name), 0.02, top.lerp(foot, 0.56) + V((sx * leg_r * 1.24, 0, 0)), glow, (0.6, 1.0, 1.4))])
+            if slot == "gloves":
+                pad = top + V((sx * 0.02, 0, 0.04))
+                put(slot, bone_name, ck.ball(P + "%s_pad_%s" % (slot, bone_name), leg_r * 1.5, pad, tint2, (1.0, 1.0, 0.7)))
+                for k in range(3):
+                    root = pad + V((sx * 0.0, (k - 1) * 0.07, 0.05 - abs(k - 1) * 0.015))
+                    tip = root + V((sx * (0.2 - abs(k - 1) * 0.03), (k - 1) * 0.07 + 0.03, 0.06 - abs(k - 1) * 0.03))
+                    put(slot, bone_name, [ck.blade(P + "%s_leaf%d_%s" % (slot, k, bone_name), root, tip, 0.13, 0.026, tint, (0, 1, 0), 0.42),
+                                          ck.tube(P + "%s_leaf_rib%d_%s" % (slot, k, bone_name), root + V((0, 0, 0.016)), root.lerp(tip, 0.9) + V((0, 0, 0.016)), 0.01, 0.004, brass, 4)])
+    _form_join(ck, lp, arm, groups, style)
+
+
+ACT5_FORM = {"dru_w60": "wolf"}          # armadura de animal do nível 60 (form_armor5): lobo e Lobo Alfa (druid_ancestral)
 ACT5_SETS = {"dru_w60": build_concord_pack}

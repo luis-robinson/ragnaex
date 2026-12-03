@@ -1237,6 +1237,17 @@ def build_concord_veil(ck, base, mats, style):
             ck.tube(P + "head_diadem_rim", c + V((0, 0, r * 0.5)), c + V((0, 0, r * 0.55)), r * 1.15, r * 1.14, brass, 20),
             ck.blade(P + "head_peak", c + V((0, -r * 1.02, r * 0.5)), c + V((0, -r * 0.92, r * 1.25)), r * 0.62, r * 0.12, t, (1, 0, 0), 0.4)]
     head += cc.plaque(ck, P + "head_plaque", c + V((0, -r * 1.1, r * 0.72)), r * 0.2, M, (0, -1, 0.25))
+    # revisão da onda 1 (GDD §7): calota de bronze em gomos por cima do véu, do diadema para cima (de cima o conjunto lê "bronze")
+    head.append(ck.ball(P + "head_calotte", 1.0, c + V((0, 0, r * 0.66)), t, (r * 0.99, r * 0.99, r * 0.56)))
+    for k in range(6):                   # nervuras de latão entre os gomos e um botão de porcelana no alto
+        a = math.tau * (k + 0.5) / 6
+        dv = V((math.cos(a), math.sin(a), 0))
+        head.append(ck.tube(P + "head_calotte_rib%d" % k, c + dv * r * 0.98 + V((0, 0, r * 0.74)), c + dv * r * 0.2 + V((0, 0, r * 1.23)), r * 0.05, r * 0.04, brass, 5))
+    head += [ck.tube(P + "head_calotte_boss", c + V((0, 0, r * 1.18)), c + V((0, 0, r * 1.27)), r * 0.26, r * 0.2, brass, 10),
+             ck.ball(P + "head_calotte_knob", r * 0.15, c + V((0, 0, r * 1.33)), porc, (1, 1, 0.85))]
+    for sx in (-1, 1):                   # placas de têmpora de bronze descendo do diadema por cima do véu
+        head.append(ck.ball(P + "head_temple%d" % sx, 1.0, c + V((sx * r * 1.08, r * 0.05, r * 0.3)), t, (r * 0.16, r * 0.46, r * 0.34)))
+        head.append(ck.ball(P + "head_temple_stud%d" % sx, r * 0.07, c + V((sx * r * 1.24, r * 0.05, r * 0.3)), brass))
     hc_ = c + V((0, r * 0.82, r * 0.5))                           # auréola em pé atrás da cabeça
     head += cc.ring(ck, P + "head_halo", hc_, r * 1.42, r * 0.07, brass, (0, 1, 0), 14)
     for k in range(5):                   # cinco contas acesas no arco de cima da auréola

@@ -22,9 +22,12 @@ HORN = (0.84, 0.78, 0.64)
 LEAF = (0.33, 0.5, 0.29)
 AMBER = (0.92, 0.58, 0.12)
 CHITIN = (0.3, 0.33, 0.23)
-# as cinco fitas (cores apagadas, uma por povo; a ordem é fixa em todo conjunto): Aurora, elfos, Kharzun, Lumeria, Semeadura
-RIBBONS = (("aurora", (0.86, 0.83, 0.73)), ("elfos", (0.34, 0.52, 0.33)), ("kharzun", (0.63, 0.33, 0.22)),
-           ("lumeria", (0.4, 0.45, 0.7)), ("semeadura", (0.78, 0.55, 0.15)))
+# as cinco fitas (uma cor viva por povo; a ordem é fixa em todo conjunto): Aurora, elfos, Kharzun, Lumeria, Semeadura.
+# Revisão da onda 1 (GDD §7): mais saturadas, para se lerem de cima sobre o bronze e o pano cinza. Nunca vermelho/laranja de
+# aviso (FxManager.DANGER carmim 0,9/0,08/0,16 e a lava): a de Kharzun é vinho-ameixa escuro (matiz ~325°, valor baixo), longe
+# do carmim e do laranja; a de Semeadura é amarelo-mel, mais clara e mais amarela que o latão dos filetes.
+RIBBONS = (("aurora", (0.98, 0.93, 0.72)), ("elfos", (0.2, 0.64, 0.3)), ("kharzun", (0.52, 0.17, 0.4)),
+           ("lumeria", (0.3, 0.42, 0.92)), ("semeadura", (0.96, 0.76, 0.12)))
 
 place = lk.place
 silk = lk.silk

@@ -9763,9 +9763,7 @@ func _check_druid_builds(gd, sim) -> void:
 		for set_id in gd.sets:
 			var fsd: SetDef = gd.sets[set_id]
 			if fsd.class_id == "druid" and set_id.begins_with("set_druid_%s_" % pair[1]):
-				var style: String = GearCatalog.visual_of(set_id)["style"]
-				if KitModel.addon_suffix_of(style) == "_a5" and fm.pieces_of(style).is_empty():
-					style = GearCatalog.act2_fallback_style(style)          # nível 60 (Ato V): a armadura das formas vem na onda 2; até lá o FormModel veste a do 50 (_check_leg60_visuals)
+				var style: String = GearCatalog.visual_of(set_id)["style"]          # nível 60 (Ato V): o lobo tem a armadura própria frm_dru_w60_* (druid_sets.form_armor5)
 				check(fm.pieces_of(style).size() >= 4, "%s: armadura de animal (%d peças)" % [style, fm.pieces_of(style).size()])
 		var eq := {}
 		for iid in gd.legendary_pool(cls, 30, pair[1]):
@@ -9773,6 +9771,14 @@ func _check_druid_builds(gd, sim) -> void:
 		fm.apply_equipment(eq)
 		var shown: Array = fm._pieces.filter(func(mi): return mi.visible)
 		check(not shown.is_empty() and shown.all(func(mi): return String(mi.name).contains("_%s30_" % ("dru_w" if pair[0] == "wolf" else "dru_b").substr(4))), "%s: só a armadura do conjunto vestido aparece (%d)" % [pair[0], shown.size()])
+		var a5: Dictionary = GearCatalog.ACT5_VISUALS.get("druid_%s" % pair[1], {})          # Ato V: a build com malha do 60 veste a armadura de animal do 60
+		if not a5.is_empty():
+			var eq5 := {}
+			for iid in gd.legendary_pool(cls, Balance.ACT5_SET_LEVEL, pair[1]):
+				eq5[gd.items[iid].slot] = gd.items[iid]
+			fm.apply_equipment(eq5)
+			var on5: Array = fm._pieces.filter(func(mi): return mi.visible)
+			check(on5.size() >= 4 and on5.all(func(mi): return String(mi.name).begins_with("frm_%s_" % a5["style"])), "%s 60: armadura de animal do Ato V (%d peças)" % [pair[0], on5.size()])
 		# Ato II: a armadura de animal da build (uma malha para 35/40/45) veste a cor, o destaque e o brilho do nível
 		var a2: Dictionary = GearCatalog.ACT2_VISUALS.get("druid_%s" % pair[1], {})
 		check(not a2.is_empty(), "druid_%s: visual do Ato II" % pair[1])
@@ -14389,8 +14395,17 @@ func _check_leg60_visuals(gd) -> void:
 			check(fb3 == 4, "leg60 visual: sem kit extra nenhum o boneco veste outro estilo da build (%d peças, %s %s)" % [fb3, cid, body])
 			k3.free()
 	check(styles.size() >= 8 and per_class.size() == gd.classes.size(), "leg60 visual: onda 1 = uma build por classe (%d estilos, %d classes)" % [styles.size(), per_class.size()])
-	# Druida Lobo: a armadura das formas do 60 fica para a onda 2; até lá o FormModel cai na do 50 (frm_dru_w50_*) na cor do 60
-	check(GearCatalog.act2_fallback_style("dru_w60") == "dru_w50", "leg60 visual: formas do Lobo caem na armadura do 50")
+	# Druida Lobo: o lobo e o Lobo Alfa têm a armadura de animal do 60 (frm_dru_w60_*, druid_sets.ACT5_FORM / form_armor5);
+	# forma sem ela (Ent, Pássaro, urso) cai na do 50 na cor do 60 (FormModel._style_here)
+	check(GearCatalog.act2_fallback_style("dru_w60") == "dru_w50", "leg60 visual: forma sem a armadura do 60 cai na do 50")
+	for fpath: String in ["res://assets/models/form_wolf.glb", "res://assets/models/form_alpha.glb"]:
+		var fps := load(fpath) as PackedScene
+		var finst: Node = fps.instantiate() if fps else null
+		var ffound := 0
+		if finst:
+			ffound = finst.find_children("frm_dru_w60_*", "MeshInstance3D", true, false).size()
+			finst.free()
+		check(ffound >= 4, "leg60 visual: %s tem a armadura frm_dru_w60_* (%d malhas)" % [fpath.get_file(), ffound])
 
 ## Lendários do 50 com visual próprio (GDD ato3-lendarios-50 AC-L50-06; GearCatalog.ACT3_VISUALS): cada estilo <pre>_<b>50 mora
 ## no kit extra kit_<classe>_<sexo>_a3.glb (4 malhas por build, addon <= 24), o kit principal não ganha malha, as peças de

@@ -1164,6 +1164,15 @@ def build_ash_keeper(ck, base, mats, style):
             ck.tube(P + "head_peak_ring", k1.lerp(k2, 0.72), k1.lerp(k2, 0.9), r * 0.31, r * 0.26, brass, 10),
             ck.ball(P + "head_peak_end", r * 0.2, k2, t2)]
     head += cc.ring(ck, P + "head_arch", c + V((0, -r * 0.62, r * 0.0)), r * 0.98, r * 0.1, t, (0, 1, 0), 10, 180, 360)      # arco de bronze em volta do rosto
+    # revisão da onda 1 (GDD §7): mais bronze por cima do capuz (de cima lê "bronze"): manga de bronze no cone, testeira e têmporas
+    s0, s1 = k0.lerp(k1, 0.1), k0.lerp(k1, 0.74)
+    head += [ck.tube(P + "head_sleeve", s0, s1, r * 0.9, r * 0.63, t, 12),
+             ck.tube(P + "head_sleeve_rim0", s0, k0.lerp(k1, 0.17), r * 0.93, r * 0.9, brass, 12),
+             ck.tube(P + "head_sleeve_rim1", k0.lerp(k1, 0.68), k0.lerp(k1, 0.76), r * 0.67, r * 0.63, brass, 12),
+             ck.ball(P + "head_brow", 1.0, c + V((0, -r * 0.5, r * 0.84)), t, (r * 0.84, r * 0.6, r * 0.36))]
+    for sx in (-1, 1):
+        head += [ck.ball(P + "head_temple%d" % sx, 1.0, c + V((sx * r * 1.04, -r * 0.05, r * 0.42)), t, (r * 0.2, r * 0.56, r * 0.4)),
+                 ck.ball(P + "head_temple_stud%d" % sx, r * 0.075, c + V((sx * r * 1.23, -r * 0.05, r * 0.42)), brass)]
     head += cc.plaque(ck, P + "head_plaque", c + V((0, -r * 0.82, r * 1.0)), r * 0.2, M, (0, -1, 0.5), bow=False)
     for sx in (-1, 1):
         head.append(ck.ball(P + "head_arch_ember%d" % sx, r * 0.085, c + V((sx * r * 0.7, -r * 0.78, r * 0.7)), glow))

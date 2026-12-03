@@ -1297,13 +1297,16 @@ def build_alliance_headsman(ck, base, mats, style):
     c, r = V(base["head_c"]), b["head"]
     # ---------------- cabeça ----------------
     head = [ck._shell(P + "head_hood", c, r * 1.1, -0.2, -0.85, -0.8, 0.04, t2),
-            ck.ball(P + "head_brow", 1.0, c + V((0, -r * 0.62, r * 0.66)), t, (r * 0.8, r * 0.62, r * 0.42)),
+            ck.ball(P + "head_brow", 1.0, c + V((0, -r * 0.62, r * 0.66)), t, (r * 0.86, r * 0.64, r * 0.44)),
             ck.tube(P + "head_band", c + V((0, 0, r * 0.3)), c + V((0, 0, r * 0.44)), r * 1.18, r * 1.14, brass, 18),
             ck.ball(P + "head_jaw", 1.0, c + V((0, -r * 0.78, -r * 0.52)), t, (r * 0.72, r * 0.46, r * 0.34)),
             ck.box(P + "head_eyes", (r * 1.1, 0.07, r * 0.1), c + V((0, -r * 1.06, r * 0.26)), glow, 0.02),
-            ck.ball(P + "head_cap", 1.0, c + V((0, r * 0.1, r * 0.98)), t, (r * 0.5, r * 0.62, r * 0.2))]
-    for k in range(4):                   # crista de rebites de latão no alto do capuz
-        head.append(ck.ball(P + "head_cap_stud%d" % k, r * 0.085, c + V((0, r * (-0.3 + k * 0.27), r * (1.17 - abs(k - 1.5) * 0.03))), brass))
+            # revisão da onda 1 (GDD §7): a calota cobre o alto do capuz inteiro (de cima lê "bronze"), com aba de latão e nuca de bronze
+            ck.ball(P + "head_cap", 1.0, c + V((0, r * 0.06, r * 0.8)), t, (r * 0.9, r * 0.96, r * 0.42)),
+            ck.tube(P + "head_cap_rim", c + V((0, r * 0.06, r * 0.74)), c + V((0, r * 0.06, r * 0.8)), r * 0.93, r * 0.93, brass, 16),
+            ck.ball(P + "head_nape", 1.0, c + V((0, r * 0.84, r * 0.2)), t, (r * 0.66, r * 0.4, r * 0.46))]
+    for k in range(5):                   # crista de rebites de latão no alto da calota
+        head.append(ck.ball(P + "head_cap_stud%d" % k, r * 0.09, c + V((0, r * (-0.5 + k * 0.28), r * (1.22 - abs(k - 2) * 0.035))), brass))
     for sx in (-1, 1):                   # presas da queixeira
         p0 = c + V((sx * r * 0.42, -r * 1.12, -r * 0.5))
         head += cc.tusk(ck, P + "head_tusk%d" % sx, p0, p0 + V((sx * r * 0.12, -r * 0.1, r * 0.5)), (0, -r * 0.1, 0), r * 0.11, M)

@@ -798,6 +798,9 @@ def build(out_dir, only=None):
             for a3, form in ds.ACT3_FORM.items():          # nível 50 (Ato III): o Alfa veste a armadura do lobo, posta DEPOIS da conta de chão
                 if form == "wolf":
                     ds.form_armor3(ck, lp, arm, "wolf", a3, tint, tint2)
+            for a5, form in ds.ACT5_FORM.items():          # nível 60 (Ato V): idem, a armadura do lobo DEPOIS da conta de chão
+                if form == "wolf":
+                    ds.form_armor5(ck, lp, arm, "wolf", a5, tint, tint2)
         else:
             if kind == "bird":
                 bird_loops(lp, arm)

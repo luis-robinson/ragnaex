@@ -318,26 +318,27 @@ const ACT3_VISUALS := {
 ## "style" = malhas arm_<style>_* do kit extra kit_<classe>_<sexo>_a5.glb (tools/blender/<classe>_sets.py ACT5_SETS, motivos em
 ## concordia_kit.py; KitModel.load_addon("_a5")); sem o arquivo o boneco veste a malha do 50 (act2_fallback_style), na cor do 60.
 ## Um só nível: "color" (tint = bronze), "accent" (tint2 = pano cinza), "glow" (tint_glow = brasa baixa, nunca vermelho
-## saturado); todas perto de ACT5_COLORS (§8.3 "bronze e cinza"). Arma e escudo continuam os do 50 ("wpn" de ACT3_VISUALS).
+## saturado); todas perto de ACT5_COLORS (§8.3 "bronze e cinza"). Revisão da onda 1 (GDD ato5-conjuntos-60 §7): bronze
+## amarelo-oliva (matiz ~44-50°); o de antes (matiz ~36°, ex. 0,58/0,44/0,24) saía marrom-cobre/couro no toon. Arma e escudo continuam os do 50 ("wpn" de ACT3_VISUALS).
 ## "icon" = prefixo dos ícones (set_icons.tscn, foto no 60). Build sem entrada segue no visual do 55 (act4_of). Onda 1: uma build por classe.
-const ACT5_COLORS := [Color(0.58, 0.44, 0.24), Color(0.42, 0.41, 0.42), Color(1.0, 0.52, 0.2)]          # cor, destaque, brilho
+const ACT5_COLORS := [Color(0.58, 0.505, 0.27), Color(0.42, 0.41, 0.42), Color(1.0, 0.52, 0.2)]          # cor, destaque, brilho
 const ACT5_VISUALS := {
 	"paladin_guardiao": {"style": "pal_g60", "icon": "pal_g60",          # Muralha das Cinco Bandeiras (Aurora, meio-sol): elmo fechado com fresta em T, crista de meio-sol, as cinco fitas como cortina da nuca, ameias nos ombros
-		"color": Color(0.6, 0.46, 0.25), "accent": Color(0.44, 0.42, 0.43), "glow": Color(1.0, 0.52, 0.2)},
+		"color": Color(0.6, 0.525, 0.28), "accent": Color(0.44, 0.42, 0.43), "glow": Color(1.0, 0.52, 0.2)},
 	"berserker_executor": {"style": "ber_e60", "icon": "ber_e60",        # Carrasco da Aliança (Kharzun, chifre e presa): capuz cinza com chifres de clã (um serrado), queixeira com presas, ombreira esquerda com presas e as cinco fitas
-		"color": Color(0.54, 0.4, 0.22), "accent": Color(0.36, 0.34, 0.35), "glow": Color(1.0, 0.46, 0.18)},
+		"color": Color(0.52, 0.455, 0.24), "accent": Color(0.36, 0.34, 0.35), "glow": Color(1.0, 0.46, 0.18)},
 	"bishop_sacerdote": {"style": "bis_s60", "icon": "bis_s60",          # Véu da Concórdia (Lumeria, porcelana e seda): véu cinza claro, diadema com placa de porcelana, auréola de latão com as cinco fitas, braseiro de vigília no ombro
-		"color": Color(0.64, 0.5, 0.28), "accent": Color(0.62, 0.6, 0.6), "glow": Color(1.0, 0.62, 0.3)},
-	"druid_fera": {"style": "dru_w60", "icon": "dru_w60",                # Matilha da Concórdia (elfos, folha): meio-elmo de lobo em bronze, crina de folhas élficas, ombreiras em folha, as cinco fitas como cauda de vento atrás do elmo (formas: armadura do 50 até a onda 2)
-		"color": Color(0.56, 0.44, 0.24), "accent": Color(0.4, 0.42, 0.38), "glow": Color(1.0, 0.56, 0.22)},
+		"color": Color(0.64, 0.565, 0.32), "accent": Color(0.62, 0.6, 0.6), "glow": Color(1.0, 0.62, 0.3)},
+	"druid_fera": {"style": "dru_w60", "icon": "dru_w60",                # Matilha da Concórdia (elfos, folha): meio-elmo de lobo em bronze, crina de folhas élficas, ombreiras em folha, as cinco fitas como cauda de vento atrás do elmo (lobo e Alfa: frm_dru_w60_*, druid_sets.form_armor5)
+		"color": Color(0.53, 0.5, 0.27), "accent": Color(0.4, 0.42, 0.38), "glow": Color(1.0, 0.56, 0.22)},
 	"ranger_cacador": {"style": "ran_c60", "icon": "ran_c60",            # Batedora das Cinco Bandeiras (Kharzun, presa): capuz cinza com pala de bronze e uma presa no lugar da pena, aljava de bronze com cinco flechas nas cinco cores e as fitas
-		"color": Color(0.58, 0.45, 0.25), "accent": Color(0.42, 0.42, 0.4), "glow": Color(1.0, 0.55, 0.22)},
+		"color": Color(0.57, 0.5, 0.27), "accent": Color(0.42, 0.42, 0.4), "glow": Color(1.0, 0.55, 0.22)},
 	"assassin_laminas": {"style": "ass_l60", "icon": "ass_l60",          # Ferrão da Concórdia (Semeadura, âmbar e quitina): capuz justo, meia-máscara de bronze, crista de placas de besouro, gotas de âmbar, as cinco fitas voando da nuca
-		"color": Color(0.5, 0.38, 0.22), "accent": Color(0.38, 0.38, 0.41), "glow": Color(1.0, 0.6, 0.16)},
+		"color": Color(0.48, 0.43, 0.24), "accent": Color(0.38, 0.38, 0.41), "glow": Color(1.0, 0.6, 0.16)},
 	"elementalist_fogo": {"style": "ele_f60", "icon": "ele_f60",         # Braseiro da Última Manhã (Aurora, meio-sol): coroa de bronze com braseiro no alto, meio-sol na testa, as cinco fitas caindo do aro, braseiros nos ombros
-		"color": Color(0.62, 0.46, 0.24), "accent": Color(0.46, 0.42, 0.42), "glow": Color(1.0, 0.45, 0.14)},
+		"color": Color(0.62, 0.535, 0.27), "accent": Color(0.46, 0.42, 0.42), "glow": Color(1.0, 0.45, 0.14)},
 	"necromancer_invocador": {"style": "nec_i60", "icon": "nec_i60",     # Guardião das Cinzas (Lumeria, porcelana e seda): capuz alto cinza com arco de bronze e placa de porcelana, as cinco fitas de luto na ponta, urna de porcelana no ombro
-		"color": Color(0.52, 0.4, 0.26), "accent": Color(0.42, 0.4, 0.46), "glow": Color(0.95, 0.5, 0.26)},
+		"color": Color(0.51, 0.46, 0.28), "accent": Color(0.42, 0.4, 0.46), "glow": Color(0.95, 0.5, 0.26)},
 }
 
 const PIECE_NOUNS := {

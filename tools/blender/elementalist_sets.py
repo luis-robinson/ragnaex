@@ -1052,8 +1052,17 @@ def build_last_morning_brazier(ck, base, mats, style):
     bs._belt(ck, base, P + "body_belt", zw - 0.04, zw + 0.035, 1.21, brass)
     # ---------------- cabeça ----------------
     head = _act2_hair(ck, base, P)
-    head += [ck.tube(P + "head_crown", c + V((0, 0, r * 0.46)), c + V((0, 0, r * 0.7)), r * 1.11, r * 0.99, t, 20),
-             ck.tube(P + "head_crown_rim", c + V((0, 0, r * 0.44)), c + V((0, 0, r * 0.5)), r * 1.14, r * 1.13, brass, 20)]
+    # revisão da onda 1 (GDD §7): coroa mais alta, calota de bronze sob o braseiro e pontas em pé (de cima lê "bronze")
+    head += [ck.tube(P + "head_crown", c + V((0, 0, r * 0.38)), c + V((0, 0, r * 0.72)), r * 1.14, r * 1.0, t, 20),
+             ck.tube(P + "head_crown_rim", c + V((0, 0, r * 0.36)), c + V((0, 0, r * 0.42)), r * 1.17, r * 1.16, brass, 20),
+             ck.ball(P + "head_crown_cap", 1.0, c + V((0, 0, r * 0.68)), t, (r * 0.99, r * 0.99, r * 0.54)),
+             ck.tube(P + "head_crown_seat", c + V((0, 0, r * 1.14)), c + V((0, 0, r * 1.25)), r * 0.42, r * 0.3, brass, 10)]
+    for k in range(6):                   # pontas da coroa entre as hastes, abrindo para fora
+        a = math.tau * (k + 0.5) / 6 + math.pi / 2
+        dv = V((math.cos(a), math.sin(a), 0))
+        if dv.y < -0.8:
+            continue                     # a da testa é o meio-sol
+        head.append(ck.blade(P + "head_crown_point%d" % k, c + dv * r * 1.02 + V((0, 0, r * 0.66)), c + dv * r * 1.2 + V((0, 0, r * 1.12)), r * 0.4, r * 0.1, t, (-dv.y, dv.x, 0), 0.35))
     bc = c + V((0, 0, r * 1.5))
     head += cc.brazier(ck, P + "head_brazier", bc, r * 0.46, M)
     for k in range(3):                   # hastes de latão do aro até a tigela
