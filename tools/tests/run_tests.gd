@@ -4684,6 +4684,8 @@ func _check_zone(gd, sim) -> void:
 	_check_bastion_siege(gd)
 	_check_dawn_towers(gd)
 	_check_dawn_clean_fronts(gd)
+	_check_band20_quest_order(gd)
+	_check_conquest_off_water(gd)
 	_check_signature(gd, sim)
 	_check_raid_tactics(gd, sim)
 	_check_equipment_slots(gd, sim, save_ref)
@@ -43052,3 +43054,128 @@ func _check_act5_bosses(gd, sim) -> void:
 	check(float(hg.sig.get("feed_r", 0.0)) == Balance.ACT5_HARGO_FEED_R_F3, "Ato V Hargo: na F3 a Bandeira Faminta chega a %.0f m" % Balance.ACT5_HARGO_FEED_R_F3)
 	sim.despawn(hg)
 	_trib_end(gd, sim)
+
+## Faixa 20-30, ordem das missões (playtest 2026-12-03: "missões que aparecem depois do chefe da região"):
+## (a) missão de abate 20-29 cujo alvo, no mundo aberto (fora de masmorra), só nasce em spawners que somem com a missão
+##     de um chefe (`unless`) abre no nível dessa missão ou antes, a não ser que dependa dela (rescaldo declarado);
+## (b) Campo dos Juramentos e Arquivo de Vel'Thar (o caminho até Azhar) abrem antes do Lich, e o portão da Cidadela pede o
+##     mesmo nível da missão do Lich; (c) os rótulos de nível dos monstros de cada forte cabem na faixa do forte (FORT_DEFS).
+func _check_band20_quest_order(gd) -> void:
+	var gate := {}          # monstro -> missões que calam os spawners dele no mundo aberto ("" = algum fica sempre)
+	for mid in gd.maps:
+		var md: MapDef = gd.maps[mid]
+		if md.parent_map != "":
+			continue
+		for sp in md.spawners:
+			var mon: String = sp["monster_id"]
+			if not gate.has(mon):
+				gate[mon] = {}
+			gate[mon][str(sp.get("unless", "")) if sp.has("unless") and not sp.has("if") else ""] = true
+	var needs := func(q: QuestDef, target: String) -> bool:     # q depende (em cadeia) de target?
+		var seen := {}
+		var todo: Array = [q.id]
+		while not todo.is_empty():
+			var cur: String = todo.pop_back()
+			if seen.has(cur) or not gd.quests.has(cur):
+				continue
+			seen[cur] = true
+			var cq: QuestDef = gd.quests[cur]
+			if cur != q.id and cur == target:
+				return true
+			if cq.prereq_quest != "":
+				todo.append(cq.prereq_quest)
+			todo.append_array(cq.prereq_all)
+		return false
+	var late: Array = []
+	var judged := 0
+	for qid in gd.quests:
+		var q: QuestDef = gd.quests[qid]
+		if q.type != QuestDef.Type.KILL or q.level_req < 20 or q.level_req >= 30:
+			continue
+		var ends := {}
+		var open := false
+		var any_world := false
+		for mon in [q.target_id] + Array(q.also_counts):
+			if not gate.has(mon):
+				continue
+			any_world = true
+			for u in gate[mon]:
+				if u == "":
+					open = true
+				else:
+					ends[u] = true
+		if not any_world or open:
+			continue
+		judged += 1
+		var aftermath: bool = ends.keys().any(func(u): return needs.call(q, u))
+		var first := 99
+		for u in ends:
+			if gd.quests.has(u):
+				first = mini(first, (gd.quests[u] as QuestDef).level_req)
+		if not aftermath and q.level_req > first:
+			late.append("%s nv%d > %d (%s)" % [qid, q.level_req, first, ",".join(ends.keys())])
+	check(judged >= 8 and late.is_empty(), "faixa 20-30: missão de abate do front abre antes do chefe que cala o front (%d julgadas) %s" % [judged, late])
+	var lich: QuestDef = gd.quests["dw_lich"]
+	var after_lich: Array = (QuestsCatalog.OATHS_QUESTS + QuestsCatalog.ARCHIVE_QUESTS).filter(func(id): return (gd.quests[id] as QuestDef).level_req >= lich.level_req)
+	check(after_lich.is_empty(), "faixa 20-30: Juramentos e Arquivo (o caminho até Azhar) abrem antes do Lich nv%d %s" % [lich.level_req, after_lich])
+	check(int(MapsCatalog.PORTAL_GATES["to_lich_citadel"]["level"]) == lich.level_req, "faixa 20-30: portão da Cidadela no nível da missão do Lich")
+	# caçada de monstro que só nasce atrás do portão da Cidadela abre com o portão (decisão do usuário 2026-12-03)
+	var glv := QuestsCatalog.gate_levels(gd.maps)
+	var homes := {}
+	for mid in gd.maps:
+		for sp in (gd.maps[mid] as MapDef).spawners:
+			if not homes.has(sp["monster_id"]):
+				homes[sp["monster_id"]] = {}
+			homes[sp["monster_id"]][mid] = true
+	var early: Array = []
+	var gated := 0
+	for qid in gd.quests:
+		var q: QuestDef = gd.quests[qid]
+		if not q.repeatable or q.type != QuestDef.Type.KILL or not homes.has(q.target_id):
+			continue
+		var need := 999
+		for mid in homes[q.target_id]:
+			need = mini(need, int(glv.get(mid, 0)))
+		if need <= 0:
+			continue
+		gated += 1
+		if q.level_req < need:
+			early.append("%s nv%d < %d" % [qid, q.level_req, need])
+	check(gated >= 3 and early.is_empty() and int(glv.get("lich_citadel", 0)) == lich.level_req,
+		"faixa 20-30: caçadas da Cidadela abrem com o portão do nv %d (%d) %s" % [lich.level_req, gated, early])
+	for fid in ["fort_ghoul", "fort_bones", "fort_frost", "lich_citadel"]:
+		var fd: Dictionary = MapsCatalog.FORT_DEFS[fid]
+		var top: int = (fd["levels"] as Vector2i).y
+		var bad: Array = []
+		for sp in (gd.maps[fid] as MapDef).spawners:
+			if str(sp.get("unless", "")) == "" or sp.has("if"):
+				continue
+			var mdf: MonsterDef = gd.monsters[sp["monster_id"]]
+			if mdf.level > top + (1 if mdf.is_boss else 0):
+				bad.append("%s nv%d" % [mdf.id, mdf.level])
+		check(bad.is_empty(), "%s: monstros até o nv %d (chefe +1) %s" % [fid, top, bad])
+
+## Peça de conquista (obstáculo com `if`/`unless`: barraca, estátua, lampião...) nunca na água nem na margem livre (playtest
+## 2026-12-03: barracas da Aurora dentro do riacho do front oeste do Bastião). Folga = a de nature.clear_banks (2 m).
+func _check_conquest_off_water(gd) -> void:
+	var wet: Array = []
+	var n := 0
+	for mid in gd.maps:
+		var md: MapDef = gd.maps[mid]
+		if md.water.is_empty():
+			continue
+		for o in md.obstacles:
+			if not (o.has("if") or o.has("unless")) or str(o["kind"]) in ["flowers", "bush"]:
+				continue
+			n += 1
+			var p := Vector2((o["pos"] as Vector3).x, (o["pos"] as Vector3).z)
+			var half: float = maxf((o["size"] as Vector3).x, (o["size"] as Vector3).z) * 0.5
+			var gap := INF
+			for w in md.water:
+				if w["kind"] == "lake":
+					gap = minf(gap, p.distance_to(w["pos"]) - float(w["r"]))
+				else:
+					gap = minf(gap, _poly_dist2(p, Array(w["pts"])) - float(w["w"]) * 0.5)
+			if gap - half < 2.0:
+				wet.append("%s %s (%.1f, %.1f) folga %.1f" % [mid, o["kind"], p.x, p.y, gap - half])
+	check(n >= 20 and wet.is_empty(), "peças de conquista fora da água e da margem (%d conferidas) %s" % [n, wet])

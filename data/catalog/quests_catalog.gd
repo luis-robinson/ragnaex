@@ -59,11 +59,14 @@ static func hunts(monsters: Dictionary, maps: Dictionary, existing: Dictionary) 
 			covered[q.target_id] = true
 	var where := {}           # monstro -> nome do mapa onde aparece
 	var zone_of := {}         # monstro -> zona (mapa pai das dungeons)
+	var gate_lv := gate_levels(maps)
+	var open_lv := {}         # monstro -> menor nível de portão entre os mapas onde nasce (0 = algum sem portão)
 	for mid in maps:
 		var md: MapDef = maps[mid]
 		if mid in HUNT_PENDING_MAPS:
 			continue
 		for sp in md.spawners:
+			open_lv[sp["monster_id"]] = mini(int(open_lv.get(sp["monster_id"], 999)), int(gate_lv.get(mid, 0)))
 			if not where.has(sp["monster_id"]):
 				where[sp["monster_id"]] = md.name
 				var z: String = mid
@@ -78,11 +81,28 @@ static func hunts(monsters: Dictionary, maps: Dictionary, existing: Dictionary) 
 		var giver: String = HUNT_GIVERS.get(zone_of.get(id, ""), "board")
 		var n: int = Balance.HUNT_COUNT
 		out.append(_mk({"id": "h_" + id, "title": "Caçada: %s" % m.name, "giver_npc": giver, "type": KILL, "target_id": id, "count": n,
-			"level_req": maxi(1, m.level - 2), "repeatable": true,
+			"level_req": maxi(maxi(1, m.level - 2), int(open_lv.get(id, 0))), "repeatable": true,      # não abre antes do portão (2026-12-03)
 			"reward_xp": int(round(m.xp * n * Balance.HUNT_XP_MULT)), "reward_gold": int(round(m.level * n * Balance.HUNT_GOLD_PER_LEVEL / 4.0)),
 			"map_hint": where[id], "description": "Abata %d %s. Repetível." % [n, m.name],
 			"dialog_offer": "Precisamos de %d %s a menos. Volte quando quiser repetir." % [n, m.name],
 			"dialog_progress": "Procure em %s." % where[id], "dialog_complete": "Pago. O trabalho continua amanhã."}))
+	return out
+
+## Mapas cujas caçadas abrem no nível do portão (MapsCatalog.PORTAL_GATES) que leva a eles, não em nível do monstro - 2
+## (decisão do usuário 2026-12-03: caçadas da Cidadela com o portão do 29, não no 27). Só vale se o monstro não nasce
+## em mapa fora da lista. HUNT_AT_GATE_ALL (decisão do usuário 2026-12-03): vale para todo mapa com portão de nível.
+const HUNT_AT_GATE := ["lich_citadel"]
+const HUNT_AT_GATE_ALL := true
+
+## Nível do portão que leva a cada mapa de HUNT_AT_GATE.
+static func gate_levels(maps: Dictionary) -> Dictionary:
+	var out := {}
+	for mid in maps:
+		for pt in (maps[mid] as MapDef).portals:
+			var g: Dictionary = MapsCatalog.PORTAL_GATES.get(str(pt.get("id", "")), {})
+			var t: String = pt["target_map"]
+			if g.has("level") and (HUNT_AT_GATE_ALL or t in HUNT_AT_GATE):
+				out[t] = maxi(int(out.get(t, 0)), int(g["level"]))
 	return out
 
 ## Faixa da Aurora, conquista B (GDD dawn-band-refactor-proposal §5 B, D5/D7, 2026-11-25; texto provisório, writer revisa):
@@ -404,13 +424,13 @@ static func archive() -> Array:
 		 "dialog_offer": "Livros abertos em atris, com os nossos mortos escritos neles? Então rasgue. Nenhum cavaleiro meu vai ser lido em voz alta por coisa nenhuma. Cinco, para começar.",
 		 "dialog_progress": "Os livros não revidam: limpe os copistas da Sala de Leitura e bata nos livros com skills de área. Na Mesa, cada livro inteiro vira um eco quando o Escrivão chega a 70% e a 40%: rasgue os quatro antes de puxar.",
 		 "dialog_complete": "Cinco nomes que ninguém mais vai chamar. É pouco. É o que dá para hoje."},
-		{"id": "va3_scribe", "title": "O Escrivão de Azhar", "giver_npc": "oaths_malcom", "type": KILL, "target_id": "boss_azhar_scribe", "count": 1, "level_req": 29, "prereq_quest": "va1_zigurate", "prereq_all": ["va2_ledgers"] as Array[String],
+		{"id": "va3_scribe", "title": "O Escrivão de Azhar", "giver_npc": "oaths_malcom", "type": KILL, "target_id": "boss_azhar_scribe", "count": 1, "level_req": 28, "prereq_quest": "va1_zigurate", "prereq_all": ["va2_ledgers"] as Array[String],
 		 "reward_xp": 4200, "reward_gold": 600, "reward_gear_tier": 3, "reward_items": {"elixir_might": 1}, "map_hint": "Arquivo de Vel'Thar: A Mesa do Escrivão (fundo)",
 		 "description": "Derrube O Escrivão de Azhar na Mesa do Arquivo. Leve um grupo.",
 		 "dialog_offer": "Quem lê os nomes é um escrivão. Não é o Azhar: é quem trabalha para ele. Enquanto ele ler, os mortos respondem. Junte um grupo e tire a pena da mão dele.",
 		 "dialog_progress": "Grupo de 3 a 5. Tanque, segure-o no meio da sala: as estantes só cobrem se ele estiver no centro. Quando a barra dele disser 'interrompa!', todo mundo bate ou atordoa, senão um eco nasce atrás do curador. Com 40% vem a Chamada: esconda-se atrás de uma estante. Círculos de tinta no chão: saia deles.",
 		 "dialog_complete": "Ele parou de ler. O silêncio lá embaixo pesa mais que a voz. Fique com isto, e procure a Senna: ela quer ver o que você trouxe."},
-		{"id": "va4_promise", "title": "O Que Azhar Prometeu", "giver_npc": "ruins_scholar", "turnin_npc": "oaths_malcom", "type": COLLECT, "target_id": "vorhag_page", "count": 1, "level_req": 29, "prereq_quest": "va3_scribe",
+		{"id": "va4_promise", "title": "O Que Azhar Prometeu", "giver_npc": "ruins_scholar", "turnin_npc": "oaths_malcom", "type": COLLECT, "target_id": "vorhag_page", "count": 1, "level_req": 28, "prereq_quest": "va3_scribe",
 		 "reward_xp": 1300, "reward_gold": 200, "reward_items": {"dawn_shard": 1}, "map_hint": "Arquivo de Vel'Thar: Salão dos Registros (ala à direita da escada)",
 		 "description": "Ache no Salão dos Registros a página da família de Vorhag e leve-a ao Sir Malcom.",
 		 "dialog_offer": "O registro dos mortos da peste deve estar no Salão dos Registros. Se Vorhag desceu ao Arquivo antes de jurar, o nome da família dele está lá. Traga a página. O Malcom precisa ler com os próprios olhos.",
@@ -707,29 +727,29 @@ static func build() -> Array:
 		 "description": "Derrote Morvath, o Arquimago Gélido, e retome a Torre.",
 		 "dialog_offer": "Morvath congelou o próprio coração. Quebre o gelo dele e a Torre é nossa. Depois disso, só o Lich.",
 		 "dialog_progress": "A nevasca cobre o chão: saia do círculo azul. Os espectros somem quando ele cai.", "dialog_complete": "As três fortalezas são da Aurora. O selo da Cidadela cedeu."},
-		{"id": "dw_lich", "title": "A Ofensiva da Aurora", "giver_npc": "high_priest", "turnin_npc": "dawn_commander", "type": KILL, "target_id": "lich_king", "count": 1, "level_req": 27, "prereq_quest": "dw_frost_boss",
+		{"id": "dw_lich", "title": "A Ofensiva da Aurora", "giver_npc": "high_priest", "turnin_npc": "dawn_commander", "type": KILL, "target_id": "lich_king", "count": 1, "level_req": 29, "prereq_quest": "dw_frost_boss",
 		 "reward_xp": 21600, "reward_gold": 2500, "reward_gear_tier": 3, "reward_items": {"legend_coin": 3, "dawn_shard": 3}, "map_hint": "Cidadela do Lich (garganta nordeste): o trono, atrás dos três portões (leve um grupo)",
 		 "description": "Suba a rampa da Cidadela com a Ofensiva da Aurora e destrua Azhar, o Lich-Rei.",
 		 "dialog_offer": "A Aurora inteira marcha com você. Três portões, a guarda das três fortalezas e, no trono, Azhar. Acabe com a noite.",
 		 "dialog_progress": "Ele chama os ossos, depois a ninhada e os espectros. No fim, perde a calma: segure firme.", "dialog_complete": "A noite... recuou. O Bastião vai cantar o seu nome por cem anos."},
 		# Epílogo do Ato I: a volta para casa. Entregar = fim do ato (o HUD mostra a tela de encerramento).
-		{"id": "dw_epilogue", "title": "De Volta a Aldara", "giver_npc": "dawn_commander", "turnin_npc": "elder", "type": TALK, "target_id": "elder", "count": 1, "level_req": 27, "prereq_quest": "dw_lich",
+		{"id": "dw_epilogue", "title": "De Volta a Aldara", "giver_npc": "dawn_commander", "turnin_npc": "elder", "type": TALK, "target_id": "elder", "count": 1, "level_req": 29, "prereq_quest": "dw_lich",
 		 "reward_xp": 600, "reward_gold": 1500, "reward_items": {"legend_coin": 2}, "map_hint": "Vale de Aldara: o Ancião Ravi, na praça (G volta à cidade)",
 		 "description": "Azhar caiu. Volte para casa e conte ao Ancião Ravi que a noite acabou.",
 		 "dialog_offer": "Azhar virou pó e a Aurora deve isso a você. Agora vá para casa, herói: Aldara precisa ouvir da sua boca. Conte ao Ancião Ravi que a noite acabou.",
 		 "dialog_progress": "Aldara fica longe daqui. O cristal (G) te leva num instante.",
 		 "dialog_complete": "Eu sabia, desde o dia em que você passou pelo portão com uma arma de treino na mão. Ouça a praça: é o seu nome que estão cantando. Aldara resiste mais trezentos anos, graças a você."},
-		{"id": "dw_bile", "title": "Bile para o Caldeirão", "giver_npc": "dawn_alchemist", "type": COLLECT, "target_id": "rot_gel", "count": 8, "level_req": 21, "repeatable": true,
-		 "reward_xp": 1400, "reward_gold": 260, "reward_items": {"holy_silver": 1}, "map_hint": "Bastião: front oeste e Covil do Carniçal",
+		{"id": "dw_bile", "title": "Bile para o Caldeirão", "giver_npc": "dawn_alchemist", "type": COLLECT, "target_id": "rot_gel", "count": 8, "level_req": 20, "repeatable": true,
+		 "reward_xp": 1280, "reward_gold": 260, "reward_items": {"holy_silver": 1}, "map_hint": "Bastião: front oeste e Covil do Carniçal",
 		 "description": "Traga 8 Biles Pútridas para a Irmã Celes queimar. Repetível.", "dialog_offer": "Bile pútrida queima limpo num caldeirão consagrado. Traga oito e eu te pago em prata benzida.",
 		 "dialog_progress": "Os mortos do pântano deixam. As larvas, às vezes.", "dialog_complete": "Pronto, mais um caldeirão aceso."},
-		{"id": "b_rot", "title": "Catedral: Mortos do Pântano", "giver_npc": "dawn_board", "type": KILL, "target_id": "rot_zombie", "count": 15, "level_req": 21, "repeatable": true,
-		 "also_counts": ["larva", "rot_ghoul", "rot_wolf", "rot_bear"],
-		 "reward_xp": 1800, "reward_gold": 380, "reward_items": {"holy_silver": 1}, "map_hint": "Bastião: front oeste; Covil do Carniçal",
+		{"id": "b_rot", "title": "Catedral: Mortos do Pântano", "giver_npc": "dawn_board", "type": KILL, "target_id": "rot_zombie", "count": 15, "level_req": 20, "repeatable": true,
+		 "also_counts": ["larva", "rot_ghoul", "rot_wolf", "rot_bear", "rest_ghoul", "rest_bear"],
+		 "reward_xp": 1650, "reward_gold": 380, "reward_items": {"holy_silver": 1}, "map_hint": "Bastião: front oeste; Covil do Carniçal (depois do Carniçal, os do Brejo Seco)",
 		 "description": "Abata 15 mortos do pântano (qualquer tipo). Repetível.", "dialog_offer": "Pedido pregado com cera: 'Quinze a menos no pântano e o pão do quartel é seu.'", "dialog_progress": "Front oeste.", "dialog_complete": "A cera da vela pinga sobre o pedido cumprido."},
-		{"id": "b_cult", "title": "Catedral: Adeptos da Torre", "giver_npc": "dawn_board", "type": KILL, "target_id": "cultist", "count": 12, "level_req": 26, "repeatable": true,
-		 "also_counts": ["tower_bat", "ghost"],
-		 "reward_xp": 2300, "reward_gold": 460, "reward_items": {"holy_silver": 1}, "map_hint": "Bastião: front sul; Torre do Mago Gélido",
+		{"id": "b_cult", "title": "Catedral: Adeptos da Torre", "giver_npc": "dawn_board", "type": KILL, "target_id": "cultist", "count": 12, "level_req": 23, "repeatable": true,
+		 "also_counts": ["tower_bat", "ghost", "rest_lost_adept", "rest_thaw_wraith"],
+		 "reward_xp": 1840, "reward_gold": 460, "reward_items": {"holy_silver": 1}, "map_hint": "Bastião: front sul; Torre do Mago Gélido (depois de Morvath, os Adeptos Desgarrados)",
 		 "description": "Abata 12 adeptos, morcegos ou espectros. Repetível.", "dialog_offer": "Pedido pregado com cera: 'Os adeptos rondam o portão sul. Doze a menos.'", "dialog_progress": "Front sul.", "dialog_complete": "A cera da vela pinga sobre o pedido cumprido."},
 		# Cerco Vivo do Bastião (design/gdd/bastiao-cerco-vivo.md R13): repelir levas no portão atacado (SiegeSystem.on_wave_end -> DEFEND)
 		{"id": "b_walls", "title": "Capela: Muralhas da Aurora", "giver_npc": "dawn_board", "type": DEFEND, "target_id": "field_ruins", "count": 3, "level_req": 21, "prereq_quest": "dw_gates", "repeatable": true,
@@ -940,7 +960,7 @@ static func build() -> Array:
 		 "description": "Recolha 6 Relíquias Antigas nas Ruínas.", "dialog_offer": "Cada caco conta um pedaço da cidade que desceu. Recolha seis: a escavação a nordeste está cheia.",
 		 "dialog_progress": "Os cacos brilham na terra revirada. Chegue perto e aperte F.", "dialog_complete": "Runas de comando... alguém dava ordens aos mortos."},
 		{"id": "r2_espectros", "title": "Os Que Guardam", "giver_npc": "ruins_scholar", "type": KILL, "target_id": "ghost", "count": 10, "level_req": 22, "prereq_quest": "r1_reliquias",
-		 "reward_xp": 3400, "reward_gold": 450, "map_hint": "Ruínas: pântano e bairro norte",
+		 "reward_xp": 3400, "reward_gold": 450, "map_hint": "Bastião: front sul (estrada da Torre) e Cripta de Vel'Thar",
 		 "description": "Dissipe 10 Espectros que guardam as ruínas.", "dialog_offer": "Os espectros guardam o que sobrou. Dissipe dez e eu leio o resto.",
 		 "dialog_progress": "Eles atravessam paredes. Não fuja em linha reta.", "dialog_complete": "Agora consigo ler: 'a pedra das estrelas abre o selo'."},
 		{"id": "r3_estelar", "title": "A Pedra das Estrelas", "giver_npc": "ruins_scholar", "turnin_npc": "smith", "type": COLLECT, "target_id": "star_ore", "count": 5, "level_req": 23, "prereq_quest": "r2_espectros",
@@ -951,10 +971,10 @@ static func build() -> Array:
 		 "give_items": {"sealed_letter": 1}, "reward_xp": 2400, "reward_gold": 300, "reward_gear_tier": 3, "map_hint": "Erudita Senna (centro das Ruínas)",
 		 "description": "Leve à Erudita Senna o embrulho selado do Brom.", "dialog_offer": "Embrulhei a chave com o lacre da forja. Leve à Senna e nada de espiar.",
 		 "dialog_progress": "Senna fica no acampamento do centro das Ruínas.", "dialog_complete": "Com isto o selo da cripta abre. Tome, Brom mandou isto também."},
-		{"id": "r5_vigilia", "title": "Vigília dos Ossos", "giver_npc": "gravedigger_osric", "type": KILL, "target_id": "skeleton", "count": 15, "level_req": 24,
-		 "reward_xp": 3000, "reward_gold": 400, "map_hint": "Ruínas: cemitério e bairro sul",
-		 "description": "Derrube 15 Esqueletos no cemitério.", "dialog_offer": "Eu enterro, eles levantam. Quinze a menos e eu fecho o portão.",
-		 "dialog_progress": "Cemitério e bairro sul.", "dialog_complete": "Portão fechado. Por hoje."},
+		{"id": "r5_vigilia", "title": "Vigília dos Ossos", "giver_npc": "gravedigger_osric", "type": KILL, "target_id": "skeleton", "count": 15, "level_req": 21, "prereq_quest": "q12_ruins",
+		 "reward_xp": 3000, "reward_gold": 400, "map_hint": "Bastião: front norte (garganta dos ossos) e Cripta de Vel'Thar",
+		 "description": "Derrube 15 Esqueletos de Montante no front norte.", "dialog_offer": "Eu enterro, eles levantam. Quinze a menos e eu fecho o portão.",
+		 "dialog_progress": "Saia pelo portão norte. Eles batem forte e devagar: golpeie e dê um passo para trás (Shift) antes do montante descer.", "dialog_complete": "Portão fechado. Por hoje."},
 		# ---- laterais: NPCs das cabanas (places.py), sem pré-requisito ----
 		{"id": "s_wolf_den", "title": "Lobos no Quintal", "giver_npc": "woodcutter_nils", "type": KILL, "target_id": "wolf", "count": 6, "level_req": 6,
 		 "reward_xp": 300, "reward_gold": 70, "reward_items": {"potion_hp_s": 3}, "map_hint": "Aldara: covil ao norte da vila",
@@ -982,10 +1002,10 @@ static func build() -> Array:
 		 "dialog_offer": "Os ents estão descendo para a trilha. Faça eles voltarem.",
 		 "dialog_progress": "Bata e saia: eles são lentos.", "dialog_complete": "Agora a trilha é nossa de novo."},
 		{"id": "s_ghosts", "title": "Descanso Forçado", "giver_npc": "gravedigger_osric", "type": KILL, "target_id": "ghost", "count": 6, "level_req": 22,
-		 "reward_xp": 3200, "reward_gold": 420, "reward_items": {"potion_hp_s": 5}, "map_hint": "Ruínas: pântano ao norte",
+		 "reward_xp": 3200, "reward_gold": 420, "reward_items": {"potion_hp_s": 5}, "map_hint": "Bastião: front sul (estrada da Torre)",
 		 "description": "Dissipe 6 Espectros.",
 		 "dialog_offer": "Os espectros não deixam ninguém descansar. Nem eu.",
-		 "dialog_progress": "Eles vêm do pântano ao norte.", "dialog_complete": "Hoje eu durmo."},
+		 "dialog_progress": "Eles vêm do front sul, junto dos adeptos da Torre. Não fuja em linha reta.", "dialog_complete": "Hoje eu durmo."},
 		{"id": "s_crypt", "title": "Pedras que Andam", "giver_npc": "digger_vera", "type": KILL, "target_id": "golem", "count": 6, "level_req": 26,
 		 "reward_xp": 5000, "reward_gold": 700, "reward_gear_tier": 3, "map_hint": "Ruínas: pedreira dos golens (SO)",
 		 "description": "Quebre 6 Golens que pisoteiam a escavação.",
@@ -1076,11 +1096,13 @@ static func build() -> Array:
 		 "reward_xp": 2200, "reward_gold": 400, "map_hint": "Floresta: bosque dos ents (SE)",
 		 "description": "Acalme 5 Ents.", "dialog_offer": "Riscado na pedra: 'até a árvore precisa dormir'.", "dialog_progress": "Bosque a sudeste.", "dialog_complete": "O musgo parece mais verde."},
 		{"id": "b_skeletons", "title": "Catedral: Esqueletos", "giver_npc": "dawn_board", "type": KILL, "target_id": "skeleton", "count": 15, "level_req": 22, "repeatable": true,
-		 "reward_xp": 6000, "reward_gold": 700, "map_hint": "Ruínas: cemitério e bairro sul",
-		 "description": "Abata 15 Esqueletos.", "dialog_offer": "As runas brilham quando os mortos caem.", "dialog_progress": "Cemitério e bairro sul.", "dialog_complete": "As runas se apagam, por enquanto."},
-		{"id": "b_ghosts", "title": "Catedral: Espectros", "giver_npc": "dawn_board", "type": KILL, "target_id": "ghost", "count": 12, "level_req": 25, "repeatable": true,
-		 "reward_xp": 10000, "reward_gold": 950, "map_hint": "Ruínas: pântano ao norte",
-		 "description": "Dissipe 12 Espectros.", "dialog_offer": "As runas brilham quando os mortos caem.", "dialog_progress": "Pântano ao norte.", "dialog_complete": "As runas se apagam, por enquanto."},
+		 "also_counts": ["skel_archer", "skel_guard", "rest_bones", "rest_bone_archer"],
+		 "reward_xp": 6000, "reward_gold": 700, "map_hint": "Bastião: front norte e Fortaleza dos Ossos (depois de Vorhag, os Ossos Sem Senhor); Cripta de Vel'Thar",
+		 "description": "Abata 15 esqueletos (ou Ossos Sem Senhor, depois da retomada).", "dialog_offer": "As runas brilham quando os mortos caem.", "dialog_progress": "Front norte. O Guardião de Ossos para golpe de frente: dê a volta nele.", "dialog_complete": "As runas se apagam, por enquanto."},
+		{"id": "b_ghosts", "title": "Catedral: Espectros", "giver_npc": "dawn_board", "type": KILL, "target_id": "ghost", "count": 12, "level_req": 22, "repeatable": true,
+		 "also_counts": ["rest_thaw_wraith"],
+		 "reward_xp": 7900, "reward_gold": 950, "map_hint": "Bastião: front sul e Torre do Mago (depois de Morvath, os Espectros em Degelo); Cripta de Vel'Thar",
+		 "description": "Dissipe 12 Espectros (ou Espectros em Degelo, depois da retomada).", "dialog_offer": "As runas brilham quando os mortos caem.", "dialog_progress": "Front sul. Espectro ataca de longe: chegue perto e não corra em linha reta.", "dialog_complete": "As runas se apagam, por enquanto."},
 		{"id": "b_golems", "title": "Catedral: Golens", "giver_npc": "dawn_board", "type": KILL, "target_id": "golem", "count": 6, "level_req": 27, "repeatable": true,
 		 "reward_xp": 16000, "reward_gold": 1300, "map_hint": "Ruínas: pedreira (SO)",
 		 "description": "Quebre 6 Golens de Pedra.", "dialog_offer": "As runas brilham quando os mortos caem.", "dialog_progress": "Pedreira a sudoeste.", "dialog_complete": "As runas se apagam, por enquanto."},

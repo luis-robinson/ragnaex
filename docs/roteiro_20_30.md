@@ -48,8 +48,9 @@ Os níveis abaixo são os que um jogador normal tem ao fazer a cadeia principal 
 | Quest | Quem dá | O que é |
 |---|---|---|
 | Ossos na Estrada | Capitã Rena | 14 esqueletos, no front norte ou na estrada da Fortaleza. Uma leva pequena da Aurora (até 4) sobe junto pela estrada. |
+| Vigília dos Ossos (lateral, 21) | Coveiro Osric | 15 esqueletos no front norte, antes de Vorhag cair (depois deles só sobram os Ossos Sem Senhor). |
 | O Juramento de Vorhag | Capitã Rena → Marechal | Vorhag, o Cavaleiro da Morte, na torre negra. Rende 2 Moedas, Prata e Fragmento da Aurora. |
-| Espectros / Os Que Guardam (laterais) | Senna, Osric | Espectros no front sul. |
+| Espectros / Os Que Guardam (laterais, 22) | Senna, Osric | Espectros no front sul (somem com Morvath). |
 
 - **Tática:** o Guardião de Ossos para golpe de frente. Ataque pelas costas ou use magia.
 - **Ao retomar:** o norte limpa, chegam reforços dos Ossos e a Torre (o último lado) joga tudo: levas de ~80 com elites e um líder (Adepto da Cidadela elite).
@@ -60,21 +61,26 @@ Os níveis abaixo são os que um jogador normal tem ao fazer a cadeia principal 
 |---|---|---|
 | Os Adeptos da Torre | Comandante Viana (Ossos) | 14 adeptos, morcegos ou espectros. |
 | O Coração Congelado | Comandante Viana → Lyria | Morvath, o Arquimago Gélido (nevasca, prisão de gelo, espectros). Rende 2 Moedas, 2 Fragmentos e uma peça. |
-| Núcleos, Carta, Vigília (laterais) | Ferreiro, Osric | Golens da Cripta, carta do ferreiro, esqueletos. |
+| Núcleos, Carta (laterais) | Ferreiro, Senna | Golens da Cripta, carta do ferreiro. |
 
 **Ao retomar a Torre:** o sul limpa, o cerco acaba e o selo da Cidadela cede.
 
-## Nível 24-27: laterais e preparação
+## Nível 24-28: laterais, Campo dos Juramentos e Arquivo
 
 | Quest | Onde |
 |---|---|
 | Quem Dá as Ordens (25) | Senhor da Cripta, na Cripta de Vel'Thar (front norte). |
 | Pedras que Andam (26) | Golens da Cripta. |
 | O Dragonete Ancestral (30) | Rochedo a leste do Bastião. Chefe opcional mais difícil do jogo (grupo de 4+): sopro, cauda, mergulho, rugido que atordoa e chuva de meteoros; volta em 2 min. |
-| Repetíveis | Capela dos Pedidos (caçadas por tipo), Bile para o Caldeirão. |
+| Campo dos Juramentos (24-28) | Garganta sudeste, pela escavação da Vera: a cadeia de Sir Malcom (abre com Vorhag caído) até Sir Edran, o Porta-Estandarte. |
+| Arquivo de Vel'Thar (28) | Debaixo do Zigurate: o Escrivão de Azhar e "O Que Azhar Prometeu". Vem antes do Lich: conta quem ele foi. |
+| Restos da Noite (24-27) | Os fronts retomados: Brejo Seco, Ossos Sem Senhor, Degelo (e os ecos dos chefes na Capela). |
+| Repetíveis | Capela dos Pedidos (caçadas por tipo; contam os Restos depois da retomada), Bile para o Caldeirão. |
 | Aprimorar | Lendários 25+ com Prata (+1 a +5) e Fragmento (+6 a +9), no ferreiro Doran. |
 
-## Nível 27-30: a Ofensiva da Aurora
+## Nível 29-30: a Ofensiva da Aurora
+
+O portão da Cidadela abre no 29, junto das caçadas da Cidadela na Capela dos Pedidos.
 
 | Quest | Quem dá | O que é |
 |---|---|---|

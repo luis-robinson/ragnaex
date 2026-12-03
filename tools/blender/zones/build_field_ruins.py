@@ -160,6 +160,52 @@ def wall_towers(z, gate_deg):
         z.npc("dawn_g_tower_wall_%d" % k, p[0], p[1], round(math.degrees(math.atan2(math.cos(math.radians(a)), math.sin(math.radians(a)))), 1))
 
 
+CAMP_RIVER_GAP = 2.0 + 1.0         # margem livre (nature.clear_banks) + folga: barraca da conquista nunca na margem
+CAMP_ROAD_GAP = 0.8
+ROAD_HALF = zone_lib.ROAD_W * 0.5
+
+
+def camp_spot_ok(z, pts, obs, skip):
+    """Todas as peças do acampamento (`pts` = [(x, z, meia largura)]) fora do rio + margem, das estradas, da borda e
+    dos obstáculos sólidos (`skip` = as próprias peças)."""
+    for x, y, half in pts:
+        p = zone_lib.Vector((x, y))
+        if p.length > z.rim_r(math.atan2(y, x)) - 6.0:
+            return False
+        if any(zone_lib.poly_dist(p, rv) < z.river_w * 0.5 + half + CAMP_RIVER_GAP for rv in z.rivers):
+            return False
+        if any(zone_lib.poly_dist(p, rd) < ROAD_HALF + half + CAMP_ROAD_GAP for rd in z.road_polys.values()):
+            return False
+        for o in obs:
+            if any(o is q for q in skip) or not o.get("solid", True) or o["kind"] == "cliff":
+                continue
+            oh = max(o["size"][0], o["size"][2]) * 0.5
+            if (p - zone_lib.Vector(o["pos"])).length < oh + half + 0.4:
+                return False
+    return True
+
+
+def move_clean_camps(z, camps, obs):
+    """Acampamento da Aurora do front limpo (aparece com a fortaleza retomada): o ponto de desenho H(92, g-14) caía dentro
+    do riacho no front oeste (playtest 2026-12-03: barracas dentro do rio). Fica onde estava se está seco; senão desliza
+    pelo front (ângulo e raio) até o 1º ponto onde todas as peças ficam fora da água + margem. Só mexe na posição das
+    peças já gravadas (ordem do JSON e sorteios iguais)."""
+    for side, g, c, pieces in camps:
+        offs = [(o["pos"][0] - c[0], o["pos"][1] - c[1], max(o["size"][0], o["size"][2]) * 0.5) for o in pieces]
+        cands = [(0.0, 0.0)] + [(da, dr) for dr in (0.0, -4.0, 4.0, -8.0, 8.0, -12.0) for da in (-4.0, 4.0, -8.0, 8.0, -12.0, 12.0, -16.0, 16.0)]
+        for da, dr in cands:
+            nc = H(92.0 + dr, g - 14.0 + da)
+            if camp_spot_ok(z, [(nc[0] + dx, nc[1] + dy, h) for dx, dy, h in offs], obs, pieces):
+                break
+        else:
+            print("CAMP_CONFLICT %s: sem lugar seco para o acampamento da Aurora" % side)
+            continue
+        if (da, dr) != (0.0, 0.0):
+            for o, (dx, dy, _h) in zip(pieces, offs):
+                o["pos"] = [round(nc[0] + dx, 2), round(nc[1] + dy, 2)]
+            print("acampamento limpo %s: (%.1f, %.1f) -> (%.1f, %.1f) [ângulo %+.0f, raio %+.0f]" % (side, c[0], c[1], nc[0], nc[1], da, dr))
+
+
 def build(export=False):
     z = Zone(ZONE, seed=9, palette={
         "road": (0.7, 0.64, 0.52), "street": (0.82, 0.78, 0.7), "cliff_rock": (0.56, 0.53, 0.5), "cliff_rock_d": (0.45, 0.42, 0.39), "cliff_grass": (0.5, 0.52, 0.42),
@@ -251,6 +297,7 @@ def build(export=False):
     # ---------- fronts: estrada do portão à garganta, chão queimado, trincheira, barricadas e posto avançado ----------
     raids = []
     clean_flowers = []                                     # flores do front limpo: postas depois do rio (fora d'água e das estradas)
+    clean_camps = []                                       # acampamentos da Aurora do front limpo: saem do rio no fim (move_clean_camps)
     for side, f in FRONTS.items():
         g = f["deg"]
         gorge_out = polar(z, g, 9)
@@ -282,14 +329,16 @@ def build(export=False):
             fx, fy = H(70.0 + frnd.uniform(0, 30), g + frnd.uniform(-18, 18))
             clean_flowers.append((fx, fy, [(0.95, 0.9, 0.55), (0.9, 0.6, 0.7), (0.7, 0.8, 0.95)][k % 3], cw))
         camp_c = H(92.0, g - 14.0)
+        camp_obs = []                                      # acampamento: conferido contra o rio no fim (clean_camps)
         for k in range(3):
             a = math.radians(g - 14.0) + (k - 1) * 0.5
-            z.ob("tent", camp_c[0] + math.cos(a + 1.6) * 5.0, camp_c[1] + math.sin(a + 1.6) * 5.0, (3.4, 2.4, 3.0), face(g) + (k - 1) * 30, color=(0.36, 0.48, 0.78), when=cw)
+            camp_obs.append(z.ob("tent", camp_c[0] + math.cos(a + 1.6) * 5.0, camp_c[1] + math.sin(a + 1.6) * 5.0, (3.4, 2.4, 3.0), face(g) + (k - 1) * 30, color=(0.36, 0.48, 0.78), when=cw))
         for k in (-1, 1):
             bx, by = H(78.0, g + k * 6.0)
             z.ob("pillar", bx, by, (0.4, 4.0, 0.4), color=(0.85, 0.75, 0.4), when=cw)
             z.ob("lamp", bx + 1.0, by, (0.4, 3.0, 0.4), when=cw)
-        z.ob("statue", camp_c[0], camp_c[1], (1.6, 2.4, 1.6), color=(0.92, 0.88, 0.72), when=cw)
+        camp_obs.append(z.ob("statue", camp_c[0], camp_c[1], (1.6, 2.4, 1.6), color=(0.92, 0.88, 0.72), when=cw))
+        clean_camps.append((side, g, camp_c, camp_obs))
         post = H(72.0, g + 30.0)                           # posto avançado da Aurora: tenda e fogueira
         z.ob("tent", post[0], post[1], (3.6, 2.4, 3.2), face(g + 30.0), color=(0.36, 0.48, 0.78))
         z.npc("dawn_g_%s_post_spearman_0" % side, post[0] + 3.0, post[1], face(g))
@@ -382,6 +431,7 @@ def build(export=False):
     nature.woodland_floor(z.ob, fr, nrnd, [((0, 0), 100, 14)], bark=[(0.42, 0.38, 0.33), (0.36, 0.33, 0.3)], avoid=obs)
     nature.clear_banks(obs, z.rivers, [], z.river_w)
     nature.shore(z.ob, nrnd, z.rivers, [], list(z.road_polys.values()), z.river_w, colors=[(0.4, 0.48, 0.3), (0.46, 0.46, 0.32)], keep=0.75)
+    move_clean_camps(z, clean_camps, obs)              # depois de toda a dispersão: mover não muda nenhum sorteio
 
     # ---------- monstros dos fronts (calam quando a fortaleza do lado cai) ----------
     for side, mobs in (("ghoul", [("larva", 6, 14.0), ("rot_zombie", 4, 18.0), ("rot_ghoul", 3, 20.0), ("rot_wolf", 3, 20.0)]),
