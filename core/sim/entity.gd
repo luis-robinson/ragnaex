@@ -527,6 +527,9 @@ func honor_title() -> String:
 		var q = GameData.quests.get(quests_completed[i])
 		if q != null and q.reward_title != "":
 			return q.reward_title
+		var ct: Dictionary = Balance.QUEST_COUNT_TITLES.get(quests_completed[i], {})     # título por repetições (Quebra-Altares)
+		if not ct.is_empty() and quests_completed.count(quests_completed[i]) >= int(ct["count"]):
+			return str(ct["title"])
 	return ""
 
 func display_title() -> String:

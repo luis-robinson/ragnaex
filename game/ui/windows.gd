@@ -1937,7 +1937,10 @@ func _quests(body: VBoxContainer) -> void:
 		v.add_child(UiKit.button("Desistir", func(): QuestSystem.abandon(p, q), 90))
 	body.add_child(UiKit.hsep())
 	var once: Array = p.quests_completed.filter(func(id): return GameData.quests.has(id) and not GameData.quests[id].repeatable)
-	var again: Array = p.quests_completed.filter(func(id): return GameData.quests.has(id) and GameData.quests[id].repeatable)
+	var again: Array = []          # sem repetir: o repetível com título por contagem fica várias vezes na lista (QuestSystem.repeat_count)
+	for id in p.quests_completed:
+		if GameData.quests.has(id) and GameData.quests[id].repeatable and not again.has(id):
+			again.append(id)
 	body.add_child(UiKit.label("Concluídas: %d" % once.size(), 13, UiKit.MUTED))
 	for qid in once:
 		body.add_child(UiKit.label("✔ " + GameData.quests[qid].coded_title(), 11, UiKit.MUTED))
@@ -1945,7 +1948,11 @@ func _quests(body: VBoxContainer) -> void:
 		body.add_child(UiKit.label("Repetíveis já feitas (pegue de novo):", 13, UiKit.QUEST_REPEAT))
 		for qid in again:
 			var rq: QuestDef = GameData.quests[qid]
-			var l := UiKit.label("↻ %s  —  %s" % [rq.coded_title(), QuestSystem.npc_name(rq.giver_npc)], 11, UiKit.QUEST_REPEAT)
+			var txt := "↻ %s  —  %s" % [rq.coded_title(), QuestSystem.npc_name(rq.giver_npc)]
+			var ct: Dictionary = Balance.QUEST_COUNT_TITLES.get(qid, {})
+			if not ct.is_empty():
+				txt += "  ·  %d/%d para o título %s" % [mini(QuestSystem.repeat_count(p, qid), int(ct["count"])), int(ct["count"]), ct["title"]]
+			var l := UiKit.label(txt, 11, UiKit.QUEST_REPEAT)
 			l.add_theme_font_override("font", UiKit.mark_font())
 			body.add_child(l)
 

@@ -256,6 +256,15 @@ static func build() -> Array:
 		_mat("thresher_sickle", "Foice da Debulhadora", 240, "Um dente da mandíbula em pente da Debulhadora. Corta trigo melhor que foice de ferreiro.", Color(0.8, 0.82, 0.62)),
 		_mat("grandmother_silk", "Seda da Avó", 240, "Fio de casulo da Avó-Casulo, grosso como barbante e verde como broto.", Color(0.72, 0.82, 0.52)),
 		_mat("hungry_lobe", "Lobo do Coro", 420, "Um pedaço do cérebro de coral do Coro Faminto. Quando o vento passa, ele quase canta.", Color(0.9, 0.7, 0.4)),
+		# troféus dos chefes do Ato V (joias e capas 60 "da Concórdia", RecipesCatalog.VOTIVE_TROPHIES; GDD ato5 §8.4).
+		# Nomes com a palavra da arte (flag/chain/mask/mold/sword/horn/crown).
+		_mat("hargo_flag", "Bandeira de Hargo", 280, "O estandarte rasgado que Hargo carregava mesmo depois de morto. O mastro ainda está quente na mão.", Color(0.6, 0.44, 0.3)),
+		_mat("houndmistress_chain", "Corrente Partida", 280, "A corrente da Matilheira, partida no elo do meio. Os cães dela nunca mais vão voltar quando chamados.", Color(0.5, 0.48, 0.46)),
+		_mat("lanista_mask", "Máscara do Lanista", 320, "Máscara de bronze com um sorriso pintado. Quem a usava escolhia quem lutava e quem morria.", Color(0.7, 0.54, 0.32)),
+		_mat("founder_mold", "Molde da Fundidora", 320, "Meia fôrma de bronze com o contorno de um guerreiro. A Fundidora derramava votos nela.", Color(0.56, 0.42, 0.28)),
+		_mat("champion_sword", "Espada do Campeão", 380, "A lâmina do Campeão Eterno, lascada em mil torneios. Fica pesada nas mãos de quem não venceu nenhum.", Color(0.72, 0.62, 0.48)),
+		_mat("herald_horn", "Corneta do Arauto", 420, "A corneta de bronze que chamava o Tributo. Soprada agora, só sai cinza.", Color(0.66, 0.5, 0.3)),
+		_mat("broken_throne_crown", "Coroa Partida", 450, "A coroa do Trono Rubro, partida ao meio. Nenhum deus vai usá-la de novo.", Color(0.74, 0.5, 0.3)),
 		# troféu da raide (O Eco de Amarante, missão hx3_echo; D9): joias/capas 50 no WP11
 		_mat("empty_crown", "Coroa Vazia", 400, "A coroa que flutuava sobre o Eco de Amarante. Fria, leve, e ninguém consegue usá-la por muito tempo.", Color(0.9, 0.82, 0.6)),
 		# troféus dos chefes do Ato III (joias e capas 50, RecipesCatalog.LUMERIA_TROPHIES; caem dos chefes)

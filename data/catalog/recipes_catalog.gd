@@ -33,6 +33,7 @@ static func build() -> Array:
 	L.append_array(kharzun_recipes())
 	L.append_array(lumeria_recipes())
 	L.append_array(semeadura_recipes())
+	L.append_array(concordia_recipes())
 	L.append_array(hunt_recipes())
 	var out: Array = []
 	for d in L:
@@ -134,6 +135,35 @@ static func semeadura_recipes() -> Array:
 				ing[t] = 1
 			out.append(_r("%s_%s_s55" % [piece, theme], 1, "alchemy" if piece == "cape" else "smith", Balance.SEMEADURA_JEWEL_LEVEL,
 				Balance.SEMEADURA_JEWEL_GOLD, ing))
+	return out
+
+## Joias e capas 60 "da Concórdia" (GearCatalog.concordia_jewels; GDD ato5 §8.2/§8.4): Bronzes Jurados + Brasas de Juramento + o
+## troféu do tema (masmorras e o Campeão Eterno, 100%); a capa pede também a Bandeira de Hargo e o anel a Corrente Partida (chefes de
+## campo, por chance), o amuleto a Coroa Partida (raide) e o amuleto de sábio ainda a Corneta do Arauto (Chefe de Mundo, por chance).
+const VOTIVE_TROPHIES := {"lanista_mask": "boss_lanista", "founder_mold": "boss_founder", "champion_sword": "boss_eternal_champion",
+	"hargo_flag": "boss_hargo", "houndmistress_chain": "boss_houndmistress", "herald_horn": "herald", "broken_throne_crown": "boss_red_throne"}
+const VOTIVE_THEME_TROPHY := {"guerreiro": "lanista_mask", "cacador": "founder_mold", "sabio": "champion_sword"}
+const VOTIVE_PIECE_TROPHY := {"cape": "hargo_flag", "ring": "houndmistress_chain", "amulet": "broken_throne_crown"}
+const VOTIVE_PAIR_TROPHY := {"amulet_sabio": "herald_horn"}
+
+## Troféus que a receita `<peça>_<tema>_c60` pede (tema + peça + par).
+static func concordia_trophies(piece: String, theme: String) -> Array:
+	var out: Array = [VOTIVE_THEME_TROPHY[theme]]
+	if VOTIVE_PIECE_TROPHY.has(piece):
+		out.append(VOTIVE_PIECE_TROPHY[piece])
+	if VOTIVE_PAIR_TROPHY.has("%s_%s" % [piece, theme]):
+		out.append(VOTIVE_PAIR_TROPHY["%s_%s" % [piece, theme]])
+	return out
+
+static func concordia_recipes() -> Array:
+	var out: Array = []
+	for piece in GearCatalog.THEME_PIECES:
+		for theme in GearCatalog.THEMES:
+			var ing := {"votive_bronze": Balance.CONCORDIA_JEWEL_BRONZE, "votive_ember": Balance.CONCORDIA_JEWEL_EMBER}
+			for t in concordia_trophies(piece, theme):
+				ing[t] = 1
+			out.append(_r("%s_%s_c60" % [piece, theme], 1, "alchemy" if piece == "cape" else "smith", Balance.CONCORDIA_JEWEL_LEVEL,
+				Balance.CONCORDIA_JEWEL_GOLD, ing))
 	return out
 
 static func gear_recipes() -> Array:

@@ -7,7 +7,8 @@ extends RefCounted
 ## tipo -> modelo (assets/models/<modelo>.glb)
 const MODELS := {"horse": "mob_horse", "dire_wolf": "mob_dire_wolf_mount", "war_boar": "mob_mount_war_boar",
 	"forest_elk": "mob_mount_forest_elk", "ruins_lizard": "mob_mount_ruins_lizard", "armored_rhino": "mob_mount_armored_rhino",
-	"iron_wolf": "mob_mount_iron_wolf", "porcelain_stag": "mob_mount_porcelain_stag"}
+	"iron_wolf": "mob_mount_iron_wolf", "porcelain_stag": "mob_mount_porcelain_stag",
+	"bronze_steed": "mob_mount_bronze_steed"}     # Ato V: prêmio da 1ª vitória na raide (missão hx5_throne)
 
 static func path_of(model: String) -> String:
 	return "res://assets/models/%s.glb" % model

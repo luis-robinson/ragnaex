@@ -2198,13 +2198,13 @@ static func _act5_boss_adds() -> Array:
 ## Saque dos chefes do Ato V: material votivo garantido (Brasa de Juramento = tier 58); troféus (Balance.ACT5_TROPHIES) chegam no WP11.
 static func _act5_boss_loot() -> Array:
 	return [
-		_lt("lt_hargo", [{"item": "votive_ember", "chance": 1.0, "min": 2, "max": 4}, {"item": "votive_bronze", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 0.5}]),
-		_lt("lt_houndmistress", [{"item": "votive_ember", "chance": 1.0, "min": 2, "max": 4}, {"item": "votive_bronze", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 0.5}]),
-		_lt("lt_lanista", [{"item": "votive_ember", "chance": 1.0, "min": 3, "max": 5}, {"item": "votive_bronze", "chance": 1.0, "min": 4, "max": 6}, {"item": "elixir_might", "chance": 1.0}]),
-		_lt("lt_founder", [{"item": "votive_ember", "chance": 1.0, "min": 3, "max": 5}, {"item": "votive_bronze", "chance": 1.0, "min": 4, "max": 6}, {"item": "elixir_might", "chance": 1.0}]),
-		_lt("lt_eternal_champion", [{"item": "votive_ember", "chance": 1.0, "min": 4, "max": 6}, {"item": "votive_bronze", "chance": 1.0, "min": 5, "max": 8}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.5}]),
-		_lt("lt_herald", [{"item": "votive_ember", "chance": 1.0, "min": 4, "max": 6}, {"item": "votive_bronze", "chance": 1.0, "min": 6, "max": 9}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.5}]),
-		_lt("lt_red_throne", [{"item": "votive_ember", "chance": 1.0, "min": 5, "max": 8}, {"item": "votive_bronze", "chance": 1.0, "min": 6, "max": 10}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 1.0}]),
+		_lt("lt_hargo", [{"item": "hargo_flag", "chance": Balance.VOTIVE_FIELD_TROPHY_CHANCE}, {"item": "votive_ember", "chance": 1.0, "min": 2, "max": 4}, {"item": "votive_bronze", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 0.5}]),
+		_lt("lt_houndmistress", [{"item": "houndmistress_chain", "chance": Balance.VOTIVE_FIELD_TROPHY_CHANCE}, {"item": "votive_ember", "chance": 1.0, "min": 2, "max": 4}, {"item": "votive_bronze", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 0.5}]),
+		_lt("lt_lanista", [{"item": "lanista_mask", "chance": 1.0}, {"item": "votive_ember", "chance": 1.0, "min": 3, "max": 5}, {"item": "votive_bronze", "chance": 1.0, "min": 4, "max": 6}, {"item": "elixir_might", "chance": 1.0}]),
+		_lt("lt_founder", [{"item": "founder_mold", "chance": 1.0}, {"item": "votive_ember", "chance": 1.0, "min": 3, "max": 5}, {"item": "votive_bronze", "chance": 1.0, "min": 4, "max": 6}, {"item": "elixir_might", "chance": 1.0}]),
+		_lt("lt_eternal_champion", [{"item": "champion_sword", "chance": 1.0}, {"item": "votive_ember", "chance": 1.0, "min": 4, "max": 6}, {"item": "votive_bronze", "chance": 1.0, "min": 5, "max": 8}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.5}]),
+		_lt("lt_herald", [{"item": "herald_horn", "chance": Balance.VOTIVE_HERALD_TROPHY_CHANCE}, {"item": "votive_ember", "chance": 1.0, "min": 4, "max": 6}, {"item": "votive_bronze", "chance": 1.0, "min": 6, "max": 9}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.5}]),
+		_lt("lt_red_throne", [{"item": "broken_throne_crown", "chance": 1.0}, {"item": "votive_ember", "chance": 1.0, "min": 5, "max": 8}, {"item": "votive_bronze", "chance": 1.0, "min": 6, "max": 10}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 1.0}]),
 	]
 
 

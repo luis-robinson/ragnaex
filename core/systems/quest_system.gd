@@ -381,14 +381,23 @@ static func gear_reward(e: SimEntity, q: QuestDef, sim) -> String:
 	var pool: Array = GearCatalog.wearables(q.reward_gear_tier).filter(func(it): return sim.equip_error(e, it) == "")
 	return pool[sim.rng.randi() % pool.size()].id if pool.size() > 0 else ""
 
+## Quantas vezes o personagem entregou a missão (repetível de Balance.QUEST_COUNT_TITLES conta até o `count`; as outras, 0 ou 1).
+static func repeat_count(e: SimEntity, quest_id: String) -> int:
+	return e.quests_completed.count(quest_id)
+
 static func complete(e: SimEntity, q: QuestDef, sim) -> void:
 	if not is_complete(e, q):
 		return
 	if q.type == QuestDef.Type.COLLECT:
 		e.remove_item(q.target_id, q.count)
 	e.quests_active.erase(q.id)
+	var count_title: Dictionary = Balance.QUEST_COUNT_TITLES.get(q.id, {})
 	if not (q.id in e.quests_completed):
 		e.quests_completed.append(q.id)
+	elif q.repeatable and not count_title.is_empty() and repeat_count(e, q.id) < int(count_title["count"]):
+		e.quests_completed.append(q.id)          # repetível com título por contagem: guarda até `count` cópias (sem campo novo no save)
+		if repeat_count(e, q.id) == int(count_title["count"]) and e == sim.player:
+			Events.post(&"notification", "Título: %s" % str(count_title["title"]))
 	sim.gain_xp(e, q.reward_xp)
 	if q.id.begins_with("hx_asc_") and ProgressionSystem.has_ascension(e):
 		e.ensure_slots()                  # barra 7-0 e pontos da teia de ascensão

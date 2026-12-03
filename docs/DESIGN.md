@@ -1723,6 +1723,21 @@ Regras em `BotTribute` (core/sim/ai/bot_tribute.gd, funções puras) chamadas pe
 - Medido (s1337, 40 lutas, um chefe por processo, sem IA x com): Fundidora sorteio de 4 29/40 = 29/40, Campeão 24/40 -> 30/40,
   Lanista 28/40 = 28/40 (duelo preso no anel 8495 -> 1204 ticks); grupos montados de 4 40/40 nos três.
 
+### Ato V — recompensas do 60 (WP11, 2026-12-03; GDD `ato5-tributo-55-60` §8.2-§8.4)
+Já vinham do WP1/WP8: tier comum 58 "de Bronze Jurado" (cai de monstro 56+), receitas `_t8`, ranks da faixa (Bronze Jurado / Brasa de
+Juramento), lendário 60 com malha própria (`GearCatalog.ACT5_VISUALS`, kits `_a5`; o "6ª cor na malha do 50" do §8.3 ficou para trás),
+acessórios 60 e MVP faixa 6. O WP11 acrescenta:
+**Joias/capas 60 "da Concórdia"**: `<peça>_<tema>_c60`, épicas, F10 do 60 × `CONCORDIA_JEWEL_MULT`, papéis/mana do tier 58, só pela forja;
+receita = 10 Bronzes Jurados + 6 Brasas + troféus (`RecipesCatalog.VOTIVE_TROPHIES`): tema Máscara do Lanista (Guerreiro) / Molde da
+Fundidora (Caçador) / Espada do Campeão (Sábio), 100%; capa Bandeira de Hargo e anel Corrente Partida (chefes de campo,
+`VOTIVE_FIELD_TROPHY_CHANCE`); amuleto a Coroa Partida (raide, 100%); amuleto de sábio também a Corneta do Arauto (Chefe de Mundo,
+`VOTIVE_HERALD_TROPHY_CHANCE`). O "material de rank 5" do §8.4 ficou de fora: nenhuma skill de rank tem o rank 5 no 55+ (o mais alto
+é nível da skill + 12; ascensão sobe na teia). **Títulos**: "Campeão dos Campeões" (Q5-15), "Quem Encerrou a
+Guerra" (Q5-17) e "Quebra-Altares" (Q5-R01 × 10, `Balance.QUEST_COUNT_TITLES`: sem campo novo no save, a missão fica até 10 vezes em
+`quests_completed`; `QuestSystem.repeat_count`; a janela L mostra "n/10"). **Corcel de Bronze** (`MOUNT_KINDS.bronze_steed`, missão
+`hx5_throne` = 1ª vitória na raide; já sai montando nele; troca no tratador ou na aba Montaria): modelo `mob_mount_bronze_steed`, cores
+em `MOUNT_DYES`, ícone `action_mount_bronze_steed`. Check `_check_act5_rewards`.
+
 ### Ato IV — bots no enxame (WP9, 2026-12-01; GDD `ato4-enxame-50-55` §4.2, §7.3)
 Regras em `BotSwarm` (core/sim/ai/bot_swarm.gd, funções puras) chamadas pelo `BotBrain`; números `Balance.BOT_CREEP_*`/`BOT_SYNAPSE_WEIGHT`/
 `BOT_FERAL_CHASE_M`/`BOT_HOME_AT`; check `_check_bot_act4`; A/B na sonda: `boss_probe -- --no_swarm`.

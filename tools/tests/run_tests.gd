@@ -6034,6 +6034,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_reseed(sim, "_check_leg_acc_gain_55")
 	_check_leg_acc_gain_55(gd, sim)
 	_check_act4_rewards(gd, sim)
+	_check_act5_rewards(gd, sim)
 	_check_start_preset_50(gd, sim)
 	_check_act2_gear(gd, sim)
 	_check_hybrid_sets(gd, sim)
@@ -13506,6 +13507,150 @@ func _check_act4_rewards(gd, sim) -> void:
 		var k := ItemIcons.art_key(gd.items[iid])
 		check(k == shapes[iid] and icons.has_method("_a_" + k), "act4_rewards: arte de %s = %s (%s)" % [iid, shapes[iid], k])
 	icons.free()
+
+## Ato V, recompensas do 60 (design/gdd/ato5-tributo-55-60.md §8.2-§8.4, AC5-19, WP11): lendário 60 em toda build (malha própria
+## ACT5_VISUALS), acessórios 60 em toda LEG_ACC_BUILDS, troféus com fonte e uso (joia/capa 60 "da Concórdia"),
+## títulos (Campeão dos Campeões, Quem Encerrou a Guerra, Quebra-Altares por contagem), Corcel de Bronze (raide) e o save dele.
+## `--only=act5_rewards`
+func _check_act5_rewards(gd, sim) -> void:
+	var t8: int = Balance.COMMON_TIER_LEVELS.find(58)
+	# 1) lendário 60 em toda build, na malha/cor do 60
+	var miss60: Array = []
+	for cid in gd.classes:
+		for b in gd.classes[cid].builds:
+			var key := "%s_%s" % [cid, b["id"]]
+			var sd: SetDef = gd.sets.get("set_%s_60" % key)
+			var a5: Dictionary = GearCatalog.ACT5_VISUALS.get(key, {})
+			var head: ItemDef = gd.items.get("leg_%s_60_head" % key)
+			if sd == null or a5.is_empty() or head == null or head.armor_style != str(a5["style"]) or not head.icon_color.is_equal_approx(a5["color"]):
+				miss60.append(key)
+	check(miss60.is_empty() and GearCatalog.ACT5_VISUALS.size() == 24, "act5_rewards: toda build tem lendário 60 no visual do 60 (%s)" % [miss60])
+	# 2) acessórios lendários 60 em toda LEG_ACC_BUILDS, com arte e o stat da build
+	var acc_bad: Array = []
+	var seen_builds := {}
+	for cid in gd.classes:
+		for b in gd.classes[cid].builds:
+			var bid: String = b["id"]
+			if not Balance.LEG_ACC_BUILDS.has(bid):
+				continue
+			seen_builds[bid] = true
+			var pool: Array = gd.legendary_accessory_pool(gd.classes[cid], 60, bid)
+			var good := pool.size() == Balance.LEG_ACC_PIECES.size()
+			for x in pool:
+				good = good and gd.items[x].is_legendary() and gd.items[x].level_req == 60 and ResourceLoader.exists("res://assets/icons/art_%s.png" % x)
+			if not good:
+				acc_bad.append("%s/%s:%d" % [cid, bid, pool.size()])
+	check(acc_bad.is_empty() and seen_builds.size() == Balance.LEG_ACC_BUILDS.size(),
+		"act5_rewards: acessórios lendários 60 com arte em toda LEG_ACC_BUILDS (%d/%d; %s)" % [seen_builds.size(), Balance.LEG_ACC_BUILDS.size(), acc_bad])
+	# 3) troféus: material com arte e forma própria, chefe que solta (100% ou a chance do Balance), receita ou rank que usa
+	var used := {}
+	for piece in GearCatalog.THEME_PIECES:
+		for theme in GearCatalog.THEMES:
+			for t in RecipesCatalog.concordia_trophies(piece, theme):
+				used[t] = true
+	var chance_of := {"hargo_flag": Balance.VOTIVE_FIELD_TROPHY_CHANCE, "houndmistress_chain": Balance.VOTIVE_FIELD_TROPHY_CHANCE, "herald_horn": Balance.VOTIVE_HERALD_TROPHY_CHANCE}
+	var shapes := {"hargo_flag": "flag", "houndmistress_chain": "chain", "lanista_mask": "mask", "founder_mold": "mold", "champion_sword": "trophy_sword",
+		"herald_horn": "horn", "broken_throne_crown": "crown_split"}
+	var icons := ItemIcons.new()
+	check(RecipesCatalog.VOTIVE_TROPHIES.size() == 7, "act5_rewards: 7 troféus do Ato V (%d)" % RecipesCatalog.VOTIVE_TROPHIES.size())
+	for t in RecipesCatalog.VOTIVE_TROPHIES:
+		var boss: String = RecipesCatalog.VOTIVE_TROPHIES[t]
+		var m: MonsterDef = gd.monsters.get(boss)
+		var want: float = float(chance_of.get(t, 1.0))
+		check(gd.items.has(t) and gd.items[t].type == ItemDef.Type.MATERIAL and ResourceLoader.exists("res://assets/icons/art_%s.png" % t), "act5_rewards: troféu %s é material com arte" % t)
+		check(m != null and m.is_boss and gd.loot_tables.has(m.loot_table)
+			and gd.loot_tables[m.loot_table].entries.any(func(en): return en["item"] == t and is_equal_approx(float(en["chance"]), want)),
+			"act5_rewards: %s solta %s com chance %.2f" % [boss, t, want])
+		check(used.has(t), "act5_rewards: troféu %s tem receita 60 que o usa" % t)
+		if gd.items.has(t):
+			var k := ItemIcons.art_key(gd.items[t])
+			check(k == shapes.get(t, "") and icons.has_method("_a_" + k), "act5_rewards: arte de %s = %s (%s)" % [t, shapes.get(t, ""), k])
+	icons.free()
+	check(Balance.VOTIVE_FIELD_TROPHY_CHANCE >= 0.2 and Balance.VOTIVE_FIELD_TROPHY_CHANCE <= 0.5 and Balance.VOTIVE_HERALD_TROPHY_CHANCE >= 0.2
+		and Balance.VOTIVE_HERALD_TROPHY_CHANCE <= 0.5, "act5_rewards: chances de troféu na faixa segura 0,2-0,5")
+	check(RecipesCatalog.VOTIVE_THEME_TROPHY.values().all(func(t): return is_equal_approx(float(chance_of.get(t, 1.0)), 1.0)),
+		"act5_rewards: troféus de tema caem sempre (masmorras e o Campeão Eterno)")
+	# 4) joias/capas 60 "da Concórdia"
+	var n60 := 0
+	for piece in GearCatalog.THEME_PIECES:
+		for theme in GearCatalog.THEMES:
+			var rid := "rec_%s_%s_c60" % [piece, theme]
+			var rec: RecipeDef = gd.recipes.get(rid)
+			var it: ItemDef = gd.items.get("%s_%s_c60" % [piece, theme])
+			var c58: ItemDef = gd.items.get("%s_%s_t%d" % [piece, theme, t8])
+			var s55: ItemDef = gd.items.get("%s_%s_s55" % [piece, theme])
+			check(rec != null and it != null and c58 != null and s55 != null, "act5_rewards: receita e item %s" % rid)
+			if rec == null or it == null or c58 == null or s55 == null:
+				continue
+			n60 += 1
+			check(rec.level_req == 60 and it.level_req == 60 and rec.result_item == it.id and rec.station == ("alchemy" if piece == "cape" else "smith")
+				and rec.gold_cost == Balance.CONCORDIA_JEWEL_GOLD, "%s: nível 60, estação e ouro" % rid)
+			var want_ing := {"votive_bronze": Balance.CONCORDIA_JEWEL_BRONZE, "votive_ember": Balance.CONCORDIA_JEWEL_EMBER}
+			for t in RecipesCatalog.concordia_trophies(piece, theme):
+				want_ing[t] = 1
+			check(rec.ingredients == want_ing, "%s: Bronzes + Brasas + troféus (%s)" % [rid, rec.ingredients])
+			var sum := func(x: ItemDef) -> float: return x.attributes.values().reduce(func(a, b): return a + b, 0.0)
+			check(sum.call(it) > sum.call(c58) and sum.call(it) > sum.call(s55) and it.rarity == ItemDef.RARITY_LEGENDARY - 1 and not it.is_legendary(),
+				"%s: épica e acima da comum 58 e da Semeadura (%.0f > %.0f, %.0f)" % [rid, sum.call(it), sum.call(c58), sum.call(s55)])
+			check(it.bonus.keys() == c58.bonus.keys(), "%s: papéis e mana do tier 58" % rid)
+			check(GearCatalog.craft_only(it) and not sim.gear_pool(t8).has(it) and it.class_restriction.is_empty() and it.name.ends_with("da Concórdia")
+				and ResourceLoader.exists("res://assets/icons/art_%s.png" % it.id), "%s: só pela forja, sem classe, nome e arte" % rid)
+	check(n60 == 9, "act5_rewards: 9 joias/capas 60 (%d)" % n60)
+	var leg: ItemDef = gd.items.get("leg_acc_berserker_executor_60_ring")
+	var c60: ItemDef = gd.items.get("ring_guerreiro_c60")
+	if leg != null and c60 != null:
+		check(leg.attributes.values().reduce(func(a, b): return a + b, 0.0) > c60.attributes.values().reduce(func(a, b): return a + b, 0.0),
+			"act5_rewards: anel lendário 60 acima do da Concórdia")
+	# 6) títulos
+	check(gd.quests["hx5_champion"].reward_title == "Campeão dos Campeões" and gd.quests["hx5_throne"].reward_title == "Quem Encerrou a Guerra"
+		and gd.quests["hx5_board_altars"].repeatable and Balance.QUEST_COUNT_TITLES.get("hx5_board_altars", {}).get("title", "") == "Quebra-Altares"
+		and int(Balance.QUEST_COUNT_TITLES["hx5_board_altars"]["count"]) == 10, "act5_rewards: títulos do Ato V nas missões (Q5-15, Q5-17, Q5-R01 x10)")
+	var tp: SimEntity = sim.spawn_bot(gd.classes["ranger"], "Titulos5", "city_aldara", Vector3(0, 0, 6), 60)
+	tp.brain = null
+	tp.quests_completed.append("hx5_champion")
+	check(tp.honor_title() == "Campeão dos Campeões", "act5_rewards: o Campeão Eterno dá o título (%s)" % tp.honor_title())
+	tp.quests_completed.append("hx5_throne")
+	check(tp.honor_title() == "Quem Encerrou a Guerra", "act5_rewards: a raide dá o título (%s)" % tp.honor_title())
+	var qa: QuestDef = gd.quests["hx5_board_altars"]
+	for i in range(12):
+		tp.quests_active[qa.id] = qa.count
+		QuestSystem.complete(tp, qa, sim)
+		if i == 8:
+			check(QuestSystem.repeat_count(tp, qa.id) == 9 and tp.honor_title() == "Quem Encerrou a Guerra", "act5_rewards: 9 entregas da Q5-R01 ainda não dão o título (%s)" % tp.honor_title())
+	check(QuestSystem.repeat_count(tp, qa.id) == 10 and tp.honor_title() == "Quebra-Altares", "act5_rewards: a 10ª entrega dá Quebra-Altares e a lista para em 10 (%d, %s)" % [QuestSystem.repeat_count(tp, qa.id), tp.honor_title()])
+	var once: Array = tp.quests_completed.filter(func(q): return q != qa.id)
+	check(once.size() == 2 and tp.quests_completed.count("hx5_champion") == 1, "act5_rewards: só o repetível de título guarda cópias")
+	sim.despawn(tp)
+	# 7) Corcel de Bronze: tipo de missão (1ª vitória na raide), modelo, cor, ícone do H, tratador e save
+	var bs: Dictionary = Balance.MOUNT_KINDS.get("bronze_steed", {})
+	check(bs.get("quest", "") == "hx5_throne" and str(bs.get("mvp", "x")) == "" and bs.get("name", "") == "Corcel de Bronze" and not MountSystem.dyes_of("bronze_steed").is_empty(),
+		"act5_rewards: Corcel de Bronze liberado pela raide (hx5_throne), com cores")
+	check(MountLook.has_model("bronze_steed") and MountLook.model_of("bronze_steed") == "mob_mount_bronze_steed" and EntityView.MOUNT_LOOKS.has("bronze_steed"),
+		"act5_rewards: Corcel de Bronze com modelo próprio")
+	check(ResourceLoader.exists("res://assets/icons/%s.png" % ActionBar.mount_icon("bronze_steed")) and ActionBar.mount_icon("bronze_steed") == "action_mount_bronze_steed",
+		"act5_rewards: ícone do Corcel no H")
+	var ms: SimEntity = sim.spawn_bot(gd.classes["paladin"], "Corcel", "city_aldara", Vector3(0, 0, 6), 60)
+	ms.brain = null
+	var ui: GDScript = load("res://game/ui/npc_ui.gd")
+	var o0: Dictionary = _mount_opt(ui.mount_options(sim, ms), "bronze_steed")
+	check(o0.get("locked", false) and str(o0.get("tip", "")).contains(gd.quests["hx5_throne"].title) and not MountSystem.unlocked(ms, "bronze_steed"),
+		"act5_rewards: tratador mostra o Corcel travado com a missão da raide (%s)" % o0.get("tip", ""))
+	ms.quests_active["hx5_throne"] = 1
+	QuestSystem.complete(ms, gd.quests["hx5_throne"], sim)
+	check(MountSystem.unlocked(ms, "bronze_steed") and ms.mount_kind == "bronze_steed", "act5_rewards: vencer a raide libera e já escolhe o Corcel (%s)" % ms.mount_kind)
+	var o1: Dictionary = _mount_opt(ui.mount_options(sim, ms), "bronze_steed")
+	check(not o1.get("locked", true) and str(o1.get("text", "")).contains("Em uso"), "act5_rewards: tratador mostra o Corcel em uso (%s)" % o1.get("text", ""))
+	var sv := MountSystem.look_to_save(ms)
+	var back: SimEntity = sim.spawn_bot(gd.classes["paladin"], "Corcel2", "city_aldara", Vector3(0, 0, 8), 60)
+	back.brain = null
+	back.mount_kind = MountSystem.from_save(back, "bronze_steed")
+	check(back.mount_kind == Balance.MOUNT_DEFAULT, "act5_rewards: save sem a raide não carrega o Corcel (%s)" % back.mount_kind)
+	back.quests_completed.append("hx5_throne")
+	back.mount_kind = MountSystem.from_save(back, str(sv["kind"]))
+	MountSystem.look_from_save(back, {"mount_look": sv})
+	check(back.mount_kind == "bronze_steed" and back.mount_dye == 0, "act5_rewards: save com a raide volta no Corcel (%s)" % back.mount_kind)
+	sim.despawn(back)
+	sim.despawn(ms)
 
 ## Ato IV (design/gdd/ato4-enxame-50-55.md §6, §8, AC4-02/AC4-15 do WP1): teto 55, F1 50-54, 384 pontos na teia (Orla Funda
 ## 51-54), tier comum 54 (cai de monstro 52+ pela folga de sempre), lendário 55 (tier 10, 11 moedas, 4 peças 50%) na malha do 50

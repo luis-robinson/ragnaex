@@ -35,7 +35,7 @@ const SLOT_ART := {ItemDef.Slot.HEAD: "head", ItemDef.Slot.BODY: "body", ItemDef
 	ItemDef.Slot.BOOTS: "boots", ItemDef.Slot.CAPE: "cape", ItemDef.Slot.AMULET: "amulet", ItemDef.Slot.RING: "ring",
 	ItemDef.Slot.RING2: "ring", ItemDef.Slot.ACCESSORY: "ring"}
 ## material: palavra no id -> arte (o primeiro que bater)
-const MATERIAL_ART := [["mvp_chest", "chest"], ["petal", "petal"], ["chitin", "chitin"], ["gland", "gland"], ["valve", "valve"], ["_lobe", "gland"], ["sickle", "tusk"], ["nest_heart", "core"], ["refine_scroll", "scroll"], ["goblet", "goblet"], ["frame", "frame"], ["baton", "baton"], ["_fan", "fan"], ["grapes", "grapes"], ["legend_coin", "legend_coin"], ["honey", "sap"], ["stinger", "tusk"], ["shell", "shell"], ["mushroom", "mushroom"], ["relic", "relic"], ["basket", "basket"],
+const MATERIAL_ART := [["mvp_chest", "chest"], ["hargo_flag", "flag"], ["_chain", "chain"], ["lanista_mask", "mask"], ["founder_mold", "mold"], ["champion_sword", "trophy_sword"], ["herald_horn", "horn"], ["throne_crown", "crown_split"], ["petal", "petal"], ["chitin", "chitin"], ["gland", "gland"], ["valve", "valve"], ["_lobe", "gland"], ["sickle", "tusk"], ["nest_heart", "core"], ["refine_scroll", "scroll"], ["goblet", "goblet"], ["frame", "frame"], ["baton", "baton"], ["_fan", "fan"], ["grapes", "grapes"], ["legend_coin", "legend_coin"], ["honey", "sap"], ["stinger", "tusk"], ["shell", "shell"], ["mushroom", "mushroom"], ["relic", "relic"], ["basket", "basket"],
 	["letter", "letter"], ["report", "letter"], ["orders", "letter"], ["oath_seal", "badge"], ["standard", "silk"], ["banner_scrap", "silk"], ["star_ore", "star"], ["goods", "basket"], ["gel", "gel"], ["pelt", "pelt"], ["hide", "pelt"], ["tusk", "tusk"], ["fang", "tusk"], ["herb", "herb"],
 	["ore", "ore"], ["silk", "silk"], ["bark", "bark"], ["badge", "badge"], ["bone", "bone"], ["dust", "dust"],
 	["essence", "essence"], ["core", "core"], ["scale", "scale"], ["feather", "feather"], ["steel", "ingot"], ["sap", "sap"], ["heartwood", "bark"], ["_log", "bark"], ["ribbon", "silk"], ["porcelain", "shell"], ["crown", "crown"], ["skin", "pelt"], ["bog_heart", "core"], ["ledger", "ledger"], ["vel_ink", "gel"], ["_page", "letter"]]
@@ -1437,6 +1437,94 @@ func _a_gland() -> void:
 	for v in [[-0.1, -0.44, -0.36, 0.0, -0.3, 0.5], [0.08, -0.44, 0.3, -0.04, 0.42, 0.34], [0.0, -0.4, 0.04, 0.2, -0.06, 0.72]]:
 		_mark(v, _tint.darkened(0.4), 0.04)
 	_shine(-0.28, -0.12, 0.13, 0.2, 0.6)
+
+# --- troféus do Ato V (chefes do Tributo; GDD ato5 §8.4) ---
+func _a_flag() -> void:
+	# Bandeira de Hargo: mastro na diagonal com o pano rasgado em pontas, faixa de bronze e o voto riscado
+	_line([-0.7, 0.98, 0.5, -0.98], "darkwood", 0.1)
+	_poly([0.34, -0.72, -0.86, -0.5, -0.66, -0.26, -0.9, -0.04, -0.6, 0.08, -0.84, 0.32, 0.02, 0.06], "tint", 0.055, 0.16)
+	_poly([-0.1, -0.62, -0.26, -0.58, -0.14, 0.0, 0.0, -0.04], "gold", 0.03, 0.05)
+	_mark([-0.66, -0.3, -0.3, -0.36, -0.5, -0.12], _pal("tint")[2], 0.04)
+	_circ(0.52, -0.98, 0.08, "gold")
+	_shine(-0.44, -0.36, 0.1, 0.05, 0.45)
+
+func _a_chain() -> void:
+	# Corrente Partida: quatro elos ovais na diagonal, o do meio aberto (partido) com a ponta torta
+	var links := [[-0.66, 0.66, 0.6], [-0.28, 0.28, -0.6], [0.3, -0.3, 0.6], [0.66, -0.66, -0.6]]
+	for i in range(links.size()):
+		var q: Array = links[i]
+		var a: Array = _arc(q[0], q[1], 0.3, 0.0, TAU * (0.78 if i == 2 else 1.0), 18)
+		_line(a, "iron", 0.11)
+	_line([0.42, -0.06, 0.52, 0.06, 0.44, 0.16], "iron", 0.09)
+	_shine(-0.72, 0.56, 0.08, 0.04, 0.6)
+
+func _a_mask() -> void:
+	# Máscara do Lanista: oval de bronze com sorriso pintado, olhos vazados e fita atrás
+	_line([-0.82, -0.1, -1.0, 0.4], "tint_dark", 0.08)
+	_line([0.82, -0.1, 1.0, 0.4], "tint_dark", 0.08)
+	_ell(0, 0, 0.8, 0.96, "tint")
+	for sx in [-1.0, 1.0]:
+		_poly([sx * 0.18, -0.28, sx * 0.52, -0.36, sx * 0.48, -0.16, sx * 0.2, -0.12], INK, 0.0, 0.0)
+	_mark(_arc(0, 0.12, 0.42, PI * 0.18, PI * 0.82, 12), Color(0.5, 0.12, 0.1), 0.07)
+	_mark([0.0, -0.9, 0.0, -0.5], _pal("tint")[2], 0.04)
+	_shine(-0.4, -0.56, 0.14, 0.07, 0.55)
+
+func _a_mold() -> void:
+	# Molde da Fundidora: meia fôrma de bronze com o contorno de um guerreiro e respingo de brasa
+	_poly([-0.86, -0.9, 0.86, -0.9, 0.9, 0.9, -0.9, 0.9], "tint", 0.06, 0.2)
+	_poly([-0.12, -0.7, 0.12, -0.7, 0.16, -0.46, 0.46, -0.32, 0.4, 0.08, 0.18, 0.0, 0.22, 0.7, -0.22, 0.7, -0.18, 0.0, -0.4, 0.08, -0.46, -0.32, -0.16, -0.46],
+		Color(0.22, 0.16, 0.12), 0.0, 0.0)
+	_dot(0.0, -0.58, 0.07, Color(1.0, 0.6, 0.24))
+	_dot(0.06, 0.3, 0.05, Color(1.0, 0.6, 0.24))
+	for q in [[-0.7, -0.74], [0.7, -0.74], [-0.7, 0.74], [0.7, 0.74]]:
+		_dot(q[0], q[1], 0.06, _pal("gold")[1] as Color)
+	_shine(-0.56, -0.6, 0.12, 0.06, 0.5)
+
+func _a_trophy_sword() -> void:
+	# Espada do Campeão: a espada de sempre com a lâmina lascada (dentes no fio) e fita amarrada no cabo
+	_a_sword()
+	for y in [-0.6, -0.2, 0.1]:
+		_poly([0.14, y, 0.02, y + 0.06, 0.14, y + 0.12], INK, 0.0, 0.0)
+	_line([0.08, 0.6, 0.42, 0.78, 0.3, 0.98], Color(0.8, 0.3, 0.2), 0.06)
+
+func _a_horn() -> void:
+	# Corneta do Arauto: corneta de bronze curva (curva de Bézier com largura crescente), boca escura larga, anéis e cinza saindo
+	var p0 := Vector2(-0.88, 0.7)
+	var p1 := Vector2(-0.1, 0.66)
+	var p2 := Vector2(0.5, -0.36)
+	var top: Array = []
+	var bot: Array = []
+	for k in range(15):
+		var t := k / 14.0
+		var c := p0.lerp(p1, t).lerp(p1.lerp(p2, t), t)
+		var d := (p1 - p0).lerp(p2 - p1, t).normalized()
+		var n := Vector2(-d.y, d.x) * lerpf(0.06, 0.3, t * t)
+		top.append_array([c.x + n.x, c.y + n.y])
+		bot.push_front(c.y - n.y)
+		bot.push_front(c.x - n.x)
+	_poly(top + bot, "tint", 0.055, 0.14)
+	_ell(0.56, -0.44, 0.34, 0.16, Color(0.2, 0.16, 0.14), 0.05)
+	for t in [0.35, 0.6]:
+		var c := p0.lerp(p1, t).lerp(p1.lerp(p2, t), t)
+		var d := (p1 - p0).lerp(p2 - p1, t).normalized()
+		var n := Vector2(-d.y, d.x) * lerpf(0.06, 0.3, t * t)
+		_mark([c.x + n.x, c.y + n.y, c.x - n.x, c.y - n.y], _pal("gold")[2] as Color, 0.05)
+	for q in [[0.66, -0.74, 0.08], [0.86, -0.88, 0.06], [0.5, -0.9, 0.05]]:
+		_dot(q[0], q[1], q[2], Color(0.62, 0.6, 0.58, 0.8))
+	_shine(-0.4, 0.58, 0.14, 0.04, 0.5)
+
+func _a_crown_split() -> void:
+	# Coroa Partida: a coroa do Trono em duas metades afastadas, borda da quebra em zigue-zague, brasa nas pontas
+	var half := [0.06, 0.62, 0.06, 0.16, 0.14, 0.0, 0.05, -0.2, 0.12, -0.52, 0.42, -0.08, 0.86, -0.5, 0.84, 0.62]
+	for side in [-1.0, 1.0]:
+		var pts: Array = []
+		for k in range(0, half.size(), 2):
+			pts.append((float(half[k]) + 0.06) * side); pts.append(half[k + 1])
+		_poly(pts, "tint", 0.06, 0.18)
+		_poly([0.12 * side, 0.62, 0.12 * side, 0.32, 0.9 * side, 0.32, 0.9 * side, 0.62], "trim", 0.04, 0.1)
+		_dot(0.92 * side, -0.5, 0.08, Color(1.0, 0.56, 0.24))
+		_dot(0.18 * side, -0.52, 0.06, Color(1.0, 0.56, 0.24))
+	_shine(-0.6, 0.0, 0.12, 0.05, 0.5)
 
 func _a_valve() -> void:
 	# Válvula de Digestão: anel de músculo com quatro abas que fecham para o meio

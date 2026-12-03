@@ -260,6 +260,9 @@ const SKILL_RANK_MATS := [["iron_ore", "crab_shell"], ["spider_silk", "grave_dus
 	["living_chitin", "synapse_gland"],         # 54: Ato IV (Quitina Viva / Glândula de Sinapse, GDD ato4 §8.2)
 	["votive_bronze", "votive_ember"]]          # 58: Ato V (Bronze Jurado / Brasa de Juramento, GDD ato5 §3.3/§8.2)
 const SKILL_RANK_RARE_FROM := 4
+## Título por repetições de um repetível (Ato V §8.4: "Quebra-Altares" = Q5-R01 x10). Sem campo novo no save: a missão fica até
+## `count` vezes em quests_completed (QuestSystem.complete; repeat_count conta) e honor_title lê dali.
+const QUEST_COUNT_TITLES := {"hx5_board_altars": {"count": 10, "title": "Quebra-Altares"}}
 ## Bots não pagam rank: rank = nível / BOT_SKILL_RANK_PER_LEVELS (o antigo nível/6 da maestria), até o que o nível
 ## liberaria para um jogador (SKILL_RANK_LEVEL_STEP), nas skills da build. Começo rápido usa a mesma conta.
 const BOT_SKILL_RANK_PER_LEVELS := 6
@@ -974,7 +977,8 @@ const MOUNT_KINDS := {"horse": {"name": "Cavalo", "quest": "", "mvp": ""}, "dire
 	"ruins_lizard": {"name": "Lagarto das Ruínas", "quest": "", "mvp": "ruins_basilisk"},
 	"armored_rhino": {"name": "Rinoceronte Couraçado", "quest": "", "mvp": "war_rhino"},
 	"iron_wolf": {"name": "Lobo de Ferro Couraçado", "quest": "", "mvp": "iron_wolf_king"},
-	"porcelain_stag": {"name": "Gamo de Porcelana", "quest": "", "mvp": "porcelain_stag"}}
+	"porcelain_stag": {"name": "Gamo de Porcelana", "quest": "", "mvp": "porcelain_stag"},
+	"bronze_steed": {"name": "Corcel de Bronze", "quest": "hx5_throne", "mvp": ""}}     # Ato V (§15 #2, D13 b): 1ª vitória na raide do Trono Rubro
 ## Cores por tipo (índice 0 = pelagem padrão; cavalo/lobo: todas livres; tipo de MVP: a 0 vem com o tipo, as outras são prêmio)
 const MOUNT_DYES := {
 	"horse": [Color(0.55, 0.38, 0.24), Color(0.25, 0.18, 0.14), Color(0.9, 0.88, 0.84), Color(0.7, 0.45, 0.25), Color(0.5, 0.5, 0.52), Color(0.85, 0.7, 0.45)],
@@ -985,6 +989,7 @@ const MOUNT_DYES := {
 	"armored_rhino": [Color(0.5, 0.48, 0.46), Color(0.38, 0.34, 0.3), Color(0.62, 0.56, 0.46), Color(0.34, 0.36, 0.42)],
 	"iron_wolf": [Color(0.4, 0.4, 0.44), Color(0.28, 0.28, 0.32), Color(0.6, 0.6, 0.64), Color(0.5, 0.42, 0.34)],
 	"porcelain_stag": [Color(0.94, 0.92, 0.88), Color(0.86, 0.8, 0.86), Color(0.8, 0.86, 0.92), Color(0.9, 0.84, 0.72)],
+	"bronze_steed": [Color(0.62, 0.46, 0.28), Color(0.48, 0.36, 0.24), Color(0.74, 0.58, 0.36), Color(0.46, 0.44, 0.42)],     # bronze escurecido, velho, polido, cinza de brasa
 }
 ## Armaduras de montaria (só aparência; mvp-premios.md §9.1): estilo -> nome. Servem em todo tipo que tem os nós barding_<estilo>_*.
 const MOUNT_BARDINGS := {"barding_iron": "Barda de Ferro", "barding_war_boar": "Barda do Javali", "barding_forest_elk": "Barda do Alce",
@@ -1858,6 +1863,17 @@ const SEMEADURA_JEWEL_GLAND := 6              # Glândulas de Sinapse por receit
 ## Os troféus dos chefes de masmorra e do 55 caem sempre (100%). Faixa segura 0,2-0,5.
 const SWARM_FIELD_TROPHY_CHANCE := 0.35
 const SWARM_LOBE_TROPHY_CHANCE := 0.25
+## Joias e capas 60 "da Concórdia" (Ato V §8.2/§8.4, WP11): `<peça>_<tema>_c60`, só por receita com Bronze Jurado + Brasa de
+## Juramento + troféu dos chefes do Tributo (RecipesCatalog.concordia_recipes). Papéis/mana do tier comum 58. Mult. faixa 1,0-1,2.
+const CONCORDIA_JEWEL_LEVEL := 60
+const CONCORDIA_JEWEL_MULT := 1.1
+const CONCORDIA_JEWEL_GOLD := 3600            # ouro da receita (tier 58 cobra 1620, s55 3000)
+const CONCORDIA_JEWEL_BRONZE := 10            # Bronzes Jurados por receita
+const CONCORDIA_JEWEL_EMBER := 6              # Brasas de Juramento por receita
+## Troféus de chance do Ato V (§8.4, (H)): chefes de campo (Bandeira de Hargo / Corrente Partida) e a Corneta do Arauto (Chefe de
+## Mundo). Masmorras, o Campeão Eterno e a raide soltam o deles sempre (100%). Faixa segura 0,2-0,5.
+const VOTIVE_FIELD_TROPHY_CHANCE := 0.35
+const VOTIVE_HERALD_TROPHY_CHANCE := 0.25
 const LUMERIA_JEWEL_GOLD := 2400              # ouro da receita (tier 48 cobra 980, k45 1500)
 const LUMERIA_JEWEL_RIBBON := 10              # Fitas do Festim por receita
 const LUMERIA_JEWEL_PORCELAIN := 6            # Porcelanas Chorosas por receita

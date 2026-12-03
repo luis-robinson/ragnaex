@@ -1193,6 +1193,28 @@ static func semeadura_jewels() -> Array:
 			out.append(it)
 	return out
 
+## Joias e capas 60 "da Concórdia" (só por receita com troféu dos chefes do Tributo: RecipesCatalog.concordia_recipes; GDD ato5
+## §8.2). Um degrau acima das da Semeadura: tema/atributos das comuns no nível 60 com Balance.CONCORDIA_JEWEL_MULT, papéis e mana do
+## tier comum 58; raridade épica (abaixo dos acessórios lendários 60). Ids `<peça>_<tema>_c60`.
+static func concordia_jewels() -> Array:
+	var out: Array = []
+	var lv: int = Balance.CONCORDIA_JEWEL_LEVEL
+	var top := common_tier_at(lv)          # papéis/mana do tier comum do nível (58)
+	for piece in THEME_PIECES:
+		for theme in THEMES:
+			var t: Array = THEMES[theme]
+			var col: Color = (t[3] as Color).lerp(Color(0.66, 0.5, 0.32), 0.4)      # bronze escurecido na cor do tema
+			var it := armor_item("%s_%s_c60" % [piece, theme], "%s %s da Concórdia" % [THEME_PIECES[piece], t[0]], piece, "leather", t[1], t[2], lv,
+				ItemDef.RARITY_LEGENDARY - 1, Balance.CONCORDIA_JEWEL_MULT, col)
+			it.armor_style = "cape" if piece == "cape" else ""
+			it.bonus = mana_bonus(piece, theme, top)
+			if piece != "cape":
+				it.def = 0.0
+				it.mdef = 0.0
+			acc_roles(it, piece, top, theme in Balance.MANA_SAGE_THEMES)
+			out.append(it)
+	return out
+
 ## Maior tier comum (índice em Balance.COMMON_TIER_LEVELS) que o nível alcança. Ex.: common_tier_at(50) = 6 (48).
 static func common_tier_at(level: int) -> int:
 	var t := 0
@@ -1217,7 +1239,7 @@ static func mana_bonus(piece: String, theme: String, tier: int) -> Dictionary:
 
 ## Peça que só sai da forja (joias/capas 45 com troféu): bots não a recebem de graça ao nascer.
 static func craft_only(it: ItemDef) -> bool:
-	return it.id.ends_with("_k45") or it.id.ends_with("_l50") or it.id.ends_with("_s55")
+	return it.id.ends_with("_k45") or it.id.ends_with("_l50") or it.id.ends_with("_s55") or it.id.ends_with("_c60")
 
 ## Escudos nomeados como itens lendários (peso da mão secundária).
 ## Para quem é o escudo nomeado: "paladin", "bishop" ou "both" (SHIELD_AFFINITY; sem entrada = ambos).
@@ -2040,6 +2062,7 @@ static func build(classes: Dictionary, skills: Dictionary) -> Dictionary:
 	items.append_array(kharzun_jewels())
 	items.append_array(lumeria_jewels())
 	items.append_array(semeadura_jewels())
+	items.append_array(concordia_jewels())
 	items.append_array(named_shields())
 	# 2) conjuntos lendários: classe × build × nível
 	var mult: float = Balance.LEGENDARY_MULT

@@ -116,7 +116,8 @@ const SERVICE_ICONS := {"merchant": ["holy", "coin"], "smith": ["fire", "anvil"]
 const ACTION_ICONS := {"mount": ["earth", "horse"], "mount_dire_wolf": ["earth", "wolf"], "recall": ["lunar", "portal"], "dash": ["wind", "dash"],
 	# montarias dos Chefes de Mundo (mvp-premios.md §3.4; ActionBar.mount_icon)
 	"mount_war_boar": ["earth", "boar"], "mount_forest_elk": ["nature", "elk"], "mount_ruins_lizard": ["earth", "lizard"],
-	"mount_armored_rhino": ["earth", "rhino"], "mount_iron_wolf": ["earth", "iron_wolf"], "mount_porcelain_stag": ["lunar", "stag"]}
+	"mount_armored_rhino": ["earth", "rhino"], "mount_iron_wolf": ["earth", "iron_wolf"], "mount_porcelain_stag": ["lunar", "stag"],
+	"mount_bronze_steed": ["fire", "steed"]}     # Ato V: Corcel de Bronze (raide do Trono Rubro)
 ## classe: [tema, símbolo, símbolo de trás (ou "")]
 const CLASS_ICONS := {
 	"paladin": ["holy", "shield", "sword"], "berserker": ["blood", "axe", "axe"], "bishop": ["heal", "cross", ""], "druid": ["nature", "leaf", "paw"],
@@ -1109,6 +1110,24 @@ func _g_stag() -> void:
 	_c(0.9, 0.24, 0.045, INK, 0.0)
 	_p([0.0, -0.2, 0.2, -0.24, 0.1, -0.1], INK, 0.03)
 	_p([0.08, -0.06, 0.14, 0.12, 0.02, 0.12], Color(0.4, 0.7, 1.0), 0.0)            # lágrima
+
+## Corcel de Bronze (raide do Ato V): a cabeça do cavalo em chapa de bronze, crina de lâminas quebradas, olho e narina de brasa.
+func _g_steed() -> void:
+	var bronze := Color(0.7, 0.52, 0.3)
+	var dark := Color(0.36, 0.28, 0.22)
+	var iron := Color(0.72, 0.72, 0.74)
+	var ember := Color(1.0, 0.62, 0.26)
+	for k in range(5):                                                         # crina: lâminas curtas atrás da nuca (por trás)
+		var y := -0.62 + k * 0.34
+		_p([-0.42 - k * 0.04, y - 0.1, -0.9 - k * 0.02, y + 0.02, -0.46 - k * 0.04, y + 0.18], iron if k % 2 else Color(0.86, 0.7, 0.4), 0.04)
+	_p([-0.56, 0.96, -0.6, 0.5, -0.55, 0.05, -0.42, -0.36, -0.26, -0.6, -0.2, -0.98, -0.04, -0.62, 0.2, -0.5, 0.46, -0.24, 0.72, 0.02,
+		0.84, 0.2, 0.8, 0.36, 0.62, 0.44, 0.4, 0.38, 0.2, 0.3, 0.06, 0.24, 0.02, 0.5, 0.16, 0.96], bronze)
+	_p([0.46, -0.22, 0.72, 0.02, 0.84, 0.2, 0.8, 0.36, 0.62, 0.44, 0.44, 0.4], dark, 0.0)        # focinho de chapa escura
+	_p([-0.14, -0.5, 0.36, -0.28, 0.3, -0.12, -0.18, -0.3], Color(0.86, 0.68, 0.4), 0.03)     # testeira
+	_l([-0.5, 0.2, 0.1, 0.36], dark, 0.05)                                     # junta das chapas do pescoço
+	_l([-0.52, 0.56, 0.12, 0.7], dark, 0.05)
+	_c(0.68, 0.2, 0.055, ember, 0.0)                                           # narina acesa
+	_p([-0.02, -0.34, 0.2, -0.3, 0.02, -0.24], ember, 0.03)                    # olho em fenda de brasa
 
 ## Esquiva (Shift): bota inclinada para a frente com asinha no calcanhar e três rastros de vento atrás (desenho próprio).
 func _g_dash() -> void:

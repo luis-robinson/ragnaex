@@ -34,7 +34,7 @@ static func on_quest_done(sim: WorldSim, e: SimEntity, quest_id: String) -> void
 		if Balance.MOUNT_KINDS[kind]["quest"] == quest_id and quest_id != "":
 			set_kind(sim, e, kind, false)
 			if e == sim.player:
-				Events.post(&"notification", "Nova montaria: %s! Troque no tratador do acampamento de Kharzun." % Balance.MOUNT_KINDS[kind]["name"])
+				Events.post(&"notification", "Nova montaria: %s! Já é a sua (tecla H); troque na aba Montaria (C) ou no tratador de Kharzun." % Balance.MOUNT_KINDS[kind]["name"])
 
 ## Cores do tipo (Balance.MOUNT_DYES; tipo sem lista = nenhuma).
 static func dyes_of(kind: String) -> Array:
