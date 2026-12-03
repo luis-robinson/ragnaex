@@ -50,7 +50,8 @@ const LOOKS := {
 	"mob_frenzy": ["power", "blood"], "boss_channel": ["power", "blood"], "boss_temper": ["power", "fire"],     # assinaturas de chefe
 	"ghar_wall": ["armor", "earth"],
 	# Ato V (WP-T): Fervor Votivo = rachaduras de brasa mais acesas (fogo, não sangue: D15); chefe alimentado pelo Tributo
-	"tribute_fervor": ["power", "fire"], "tribute_feed": ["power", "fire"], "votive_frenzy": ["power", "fire"],
+	# (WP12: Fervor = brasas nos ombros, Enfurecido = vapor escuro curto com entrada quieta; partículas e cor em ACT5)
+	"tribute_fervor": ["power", "fire"], "tribute_feed": ["power", "fire"], "votive_frenzy": ["smoke", "earth"],
 	"troll_regen": ["holy", "nature"],
 	"glory": ["power", "fire"],
 	"elem_ember": ["power", "fire"], "elem_fusion": ["power", "lightning"],
@@ -108,7 +109,7 @@ const LUMERIA := {
 	"sweet_smoke": ["rose_mist", Color(0.86, 0.66, 0.92), Color(1.0, 0.84, 0.92)],   # Fumo Doce: névoa lilás-rosa nos pés
 }
 ## Entrada sem o estouro do tema: só um anel na cor própria (SWARM). Ferino = cinza de cinzas; roxo é só do controle (decisão 2026-12-02).
-const QUIET_ENTRY := {"ferino": true}
+const QUIET_ENTRY := {"ferino": true, "votive_frenzy": true}     # + Enfurecido (Ato V): vapor escuro, sem estouro de fogo
 ## Ato IV (O Enxame Vivo, GDD ato4 §7.4/§10.5): id -> [partículas (BuffAura.PRESETS com cor própria), cor da borda, destaque].
 ## Paleta "quitina e âmbar": musgo úmido, oliva, âmbar fosco, cinza de cinza; nada de vermelho/roxo (são da gramática de perigo).
 ## Sem casca de chama: o enxame não pega fogo.
@@ -122,6 +123,13 @@ const SWARM := {
 	"coro_casca": ["chitin_flakes", Color(0.76, 0.8, 0.6), Color(0.92, 0.9, 0.74)],     # Pedestal da Casca: lascas de quitina em volta
 	"acid_rise": ["acid_drip", Color(0.66, 0.74, 0.26), Color(0.82, 0.86, 0.42)],       # Digerir completo: ácido oliva pingando
 	"digest_vuln": ["chitin_flakes", Color(0.82, 0.78, 0.62), Color(0.95, 0.74, 0.38)],  # Digerir quebrado: a casca racha e cai
+}
+## Ato V (O Tributo, GDD ato5 §7.4/§10.5): id -> [partículas (BuffAura.PRESETS com cor própria), cor da borda, destaque].
+## "Bronze e brasa": Fervor = brasas subindo dos ombros; Enfurecido (Estandarte Ungido caído) = vapor escuro curto. Sem casca
+## de chama e nada de vermelho saturado (gramática de perigo, D15).
+const ACT5 := {
+	"tribute_fervor": ["shoulder_embers", Color(0.86, 0.6, 0.34), Color(1.0, 0.8, 0.5)],
+	"votive_frenzy": ["dark_steam", Color(0.42, 0.38, 0.35), Color(0.6, 0.55, 0.5)],
 }
 ## Poções de Caça (design/gdd/pocoes-de-caca.md): id -> [cor, destaque] das motas (Saber azul-lunar, Fortuna dourada).
 const HUNT := {"hunt_xp": [Color(0.55, 0.7, 1.0), Color(0.85, 0.92, 1.0)], "hunt_drop": [Color(1.0, 0.82, 0.3), Color(1.0, 0.95, 0.65)]}
@@ -281,6 +289,12 @@ static func look(id: String, e: SimEntity = null) -> Dictionary:
 		d["parts"] = lum[0]
 		d["color"] = lum[1]
 		d["accent"] = lum[2]
+		d["shell"] = 0
+	if ACT5.has(id):
+		var a5: Array = ACT5[id]
+		d["parts"] = a5[0]
+		d["color"] = a5[1]
+		d["accent"] = a5[2]
 		d["shell"] = 0
 	if SWARM.has(id):
 		var sw: Array = SWARM[id]

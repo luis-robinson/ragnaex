@@ -451,7 +451,7 @@ func after_start() -> void:
 	if DevArgs.flag("--buff_shot"):     # --buff_shot=<pasta> [--only=<id>,...] [--close]: cada buff num boneco (ao lado de um sem buff), câmera do jogo
 		_smoke_test = false
 		_buff_shot(DevArgs.value("--buff_shot"), DevArgs.value("--only"))
-	if DevArgs.flag("--spot_shot"):     # --spot_shot=<png> --spot=<mapa>:<x>,<z> [--dist=14] [--wait=3] [--hide] [--form=<forma>]: foto de um ponto do mapa (adereços, vida)
+	if DevArgs.flag("--spot_shot"):     # --spot_shot=<png> --spot=<mapa>:<x>,<z> [--dist=14] [--wait=3] [--hide] [--form=<forma>] [--tribute=<n>]: foto de um ponto do mapa (adereços, vida)
 		_smoke_test = false
 		_spot_shot.call_deferred(DevArgs.value("--spot_shot"))
 	if DevArgs.flag("--sig_shot"):      # --sig_shot=<pasta> [--boss=<id>,...]: aviso de cada assinatura de chefe (GDD act2-boss-signatures)
@@ -981,6 +981,8 @@ func _spot_shot(path: String) -> void:
 	p.position = at
 	p.stats.max_hp = 1.0e9
 	p.hp = 1.0e9
+	if DevArgs.flag("--tribute"):               # --tribute=<0..99>: medidor do Tributo do mapa (arte do medidor, Ato V WP12)
+		TributeSystem.set_level(Sim, map_id, float(DevArgs.value("--tribute")))
 	if DevArgs.has("--hide") and main.views.has(p.id):
 		main.views[p.id].visible = false
 	var wait_end := Time.get_ticks_msec() + int(float(DevArgs.value("--wait", "3")) * 1000.0)

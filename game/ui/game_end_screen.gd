@@ -18,6 +18,7 @@ const FADE_IN := 0.6                                  # = TitleScreen.FADE_IN
 const STORY_S := 9.0                                  # s do epílogo antes de os créditos começarem a subir
 const SCROLL_PX_S := 42.0                             # velocidade dos créditos (px/s na base 1600x900)
 const COLUMN_W := 760.0
+const BANNER_TOP := 44.0                              # px da borda de cima até a vara das bandeiras (antes colava na borda e cortava)
 ## Texto da tela: [título, subtítulo, epílogo (%s = nome), agradecimento, depois]. Placeholder até o passe do narrative-director.
 const TEXT := ["FIM DO JOGO", "A Última Manhã",
 	"Da praça de Aldara, com uma arma de treino, até a Arena do Campeão Eterno: a Noite de Azhar acabou, a Horda largou as armas, Lumeria acordou da festa, a Colheita voltou e, por fim, o Senhor do Tributo ficou sem quem marchasse por ele. Os mortos de todas as guerras pararam de jurar. Na Concórdia, cinco povos que passaram a vida se matando dividiram o pão e acordaram juntos. Não foi uma vitória: foi a primeira guerra do mundo que terminou de verdade. As cinco bandeiras repetem o nome de %s.",
@@ -86,15 +87,36 @@ func _ready() -> void:
 		_fade = create_tween()
 		_fade.tween_property(self, "modulate:a", 1.0, FADE_IN)
 
-## Cinco faixas de pano pendendo do alto (as bandeiras da aliança), finas para não brigar com o texto.
+## Cinco faixas de pano pendendo de uma vara (as bandeiras da aliança), finas para não brigar com o texto; a vara fica
+## BANNER_TOP abaixo da borda, com as pontas aparecendo dos dois lados (nada encosta na borda da tela).
 func _build_banners() -> void:
+	var rod := ColorRect.new()
+	rod.color = Color(0.42, 0.33, 0.22)
+	rod.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	rod.offset_left = -300
+	rod.offset_right = 300
+	rod.offset_top = BANNER_TOP - 4.0
+	rod.offset_bottom = BANNER_TOP
+	rod.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(rod)
+	for side in [-1.0, 1.0]:                # pontas da vara (castão)
+		var knob := ColorRect.new()
+		knob.color = Color(0.7, 0.56, 0.32)
+		knob.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		knob.offset_left = 300.0 * side - 6.0
+		knob.offset_right = 300.0 * side + 6.0
+		knob.offset_top = BANNER_TOP - 7.0
+		knob.offset_bottom = BANNER_TOP + 3.0
+		knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(knob)
 	var row := HBoxContainer.new()
 	row.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	row.add_theme_constant_override("separation", 28)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.offset_left = -260
 	row.offset_right = 260
-	row.offset_top = 0
+	row.offset_top = BANNER_TOP
+	row.offset_bottom = BANNER_TOP
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for c in BANNERS:
 		var flag := VBoxContainer.new()

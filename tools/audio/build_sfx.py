@@ -1457,6 +1457,81 @@ def s_alarm_bell(rng):
 	return out
 
 
+# ---- Ato V (O Tributo, WP12, GDD ato5 §10.2): altar, tambor e trompa do Tributo, cão de brasa, grito do Votivo
+def s_altar_break(rng):
+	"""Altar do Tributo quebrado: sino de bronze rachado (parciais desafinados que batem), estalo do metal e cascalho."""
+	out = zeros(2.2)
+	f = rng.uniform(210, 235)
+	# sino rachado: dois tons quase iguais batendo + parciais fora do lugar (o "rachado" é o batimento e a queda rápida)
+	add(out, tone(2.1, f, f * 0.985, decay=2.2, attack=0.002, harm=[(2.03, 0.3), (2.71, 0.25), (4.9, 0.1)]), 0.0, 0.5)
+	add(out, tone(2.1, f * 1.018, f * 1.0, decay=2.6, attack=0.002, harm=[(3.17, 0.18)]), 0.0, 0.4)
+	add(out, highpass(noise(0.05, rng, decay=60, attack=0.0003), 1800), 0.0, 0.9)     # estalo do bronze
+	for k in range(5):                                                                 # a rachadura correndo
+		add(out, bandpass(noise(0.012, rng, decay=220, attack=0.0002), 1200, 5000), 0.06 + k * rng.uniform(0.02, 0.05), 0.5)
+	for _ in range(14):                                                                # cascalho caindo
+		add(out, lowpass(noise(0.03, rng, decay=90), 1400), 0.25 + rng.random() * 0.9, rng.uniform(0.1, 0.3))
+	return lowpass(out, 6000)
+
+
+def s_tribute_drum(rng):
+	"""Limiar do Tributo (25/50/75): tambor de guerra LONGE, abafado e com eco (o jogo sobe o tom a cada limiar)."""
+	out = zeros(2.4)
+	f = rng.uniform(52, 60)
+	for at, g in ((0.0, 0.8), (0.34, 0.9), (0.68, 1.0)):
+		_drum_hit(out, rng, f, at, g, ring=1.0)
+	dry = list(out)
+	for d, g in ((0.29, 0.35), (0.61, 0.2), (0.97, 0.1)):                             # eco do vale
+		add(out, lowpass(dry, 500), d, g)
+	return lowpass(out, 900)
+
+
+def s_tribute_horn(rng):
+	"""O 100 do Tributo e a chegada do Arauto: trompa de guerra distante, grave, que sobe uma quinta e segura."""
+	out = zeros(3.0)
+	f = rng.uniform(98, 108)
+	add(out, lowpass(tone(0.9, f * 0.94, f, kind="saw", decay=0.6, attack=0.12), 900), 0.0, 0.55)
+	add(out, lowpass(tone(1.9, f * 1.5, f * 1.48, kind="saw", decay=0.9, attack=0.18), 1100), 0.75, 0.6)
+	add(out, lowpass(tone(1.9, f * 0.75, decay=0.9, attack=0.25), 400), 0.75, 0.35)     # bordão embaixo
+	dry = list(out)
+	add(out, lowpass(dry, 600), 0.42, 0.25)                                            # eco longe
+	return lowpass(out, 1400)
+
+
+def s_hound_howl(rng):
+	"""Cão de brasa dos Rubros: uivo curto e áspero com chiado de brasa por cima (diferente do lobo atroz)."""
+	dur = rng.uniform(1.0, 1.25)
+	n = n_of(dur)
+	lo = rng.uniform(300, 340)
+	hi = lo * rng.uniform(1.35, 1.5)
+	out, ph = [], 0.0
+	for i in range(n):
+		u = i / n
+		f = lo * (hi / lo) ** min(1.0, u / 0.3) * (0.8 ** max(0.0, (u - 0.55) / 0.45))
+		f *= 1 + 0.03 * math.sin(2 * math.pi * 9.0 * i / SR)
+		ph += 2 * math.pi * f / SR
+		v = math.sin(ph) + 0.6 * math.sin(2 * ph) + 0.35 * math.sin(3 * ph) + 0.2 * math.sin(4 * ph)
+		out.append(v * min(1.0, u / 0.08) * min(1.0, (1 - u) / 0.35))
+	rasp = bandpass(noise(dur, rng, decay=0.8), 900, 3500)
+	out = [a * 0.6 + 0.25 * r for a, r in zip(out, rasp)]
+	for _ in range(10):                                                                # brasa estalando
+		add(out, highpass(noise(0.01, rng, decay=300, attack=0.0002), 3000), rng.random() * dur, rng.uniform(0.1, 0.25))
+	return lowpass(out, 3200)
+
+
+def s_votive_cry(rng):
+	"""Votivo entrando em luta: brado de guerra rouco ("ha!") de garganta fechada, com o bronze da armadura batendo."""
+	out = zeros(0.75)
+	f = rng.uniform(120, 150)
+	dur = rng.uniform(0.4, 0.55)
+	v = tone(dur, f * 1.25, f * 0.85, kind="saw", decay=3.0, attack=0.03)
+	v = bandpass(v, 180, 1600)
+	grit = bandpass(noise(dur, rng, decay=3.0, attack=0.03), 500, 2200)
+	add(out, [a + 0.35 * b for a, b in zip(v, grit)], 0.0, 0.9)
+	add(out, bell(0.3, rng.uniform(1300, 1500), decay=14), 0.02, 0.15)                 # placa de bronze
+	add(out, highpass(noise(0.02, rng, decay=150), 2500), 0.02, 0.3)
+	return out
+
+
 SYNTH = {
 	"ice": (s_ice, 3), "lightning": (s_lightning, 3), "holy": (s_holy, 3), "shadow": (s_shadow, 2),
 	"poison": (s_poison, 3), "nature": (s_nature, 2), "wind": (s_wind, 2), "earth": (s_earth, 2),
@@ -1503,6 +1578,9 @@ SYNTH = {
 	"egg_slam": (s_egg_slam, 2), "acid_tide": (s_acid_tide, 2), "acid_splash": (s_acid_splash, 2), "digest": (s_digest, 2),
 	"heart_pulse": (s_heart_pulse, 2), "vein_burst": (s_vein_burst, 2), "unison_voice": (s_unison_voice, 1), "unison_snap": (s_unison_snap, 2),
 	"living_tide": (s_living_tide, 2), "stake_hammer": (s_stake_hammer, 2), "cart_creak": (s_cart_creak, 2), "alarm_bell": (s_alarm_bell, 2),
+	# Ato V (O Tributo, WP12): altar rachado, tambor e trompa do Tributo, cão de brasa, grito do Votivo (forge_hammer já existia)
+	"altar_break": (s_altar_break, 2), "tribute_drum": (s_tribute_drum, 2), "tribute_horn": (s_tribute_horn, 1),
+	"hound_howl": (s_hound_howl, 3), "votive_cry": (s_votive_cry, 4),
 }
 
 

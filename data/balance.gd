@@ -2885,6 +2885,7 @@ const BOT_CAST_LINE_GAP := 60.0          # s: no máximo 1 fala a cada N s por b
 const ROSTER_CHAT_GAP := 10.0            # s entre duas falas soltas de qualquer bot do elenco (o elenco todo; avisos importantes passam)
 const ROSTER_TALK := {"calmo": 0.6, "brincalhao": 1.0, "competitivo": 0.85, "timido": 0.4, "heroico": 0.8}     # chance de falar quando pode
 const ROSTER_AMBIENT_OWN := 0.35         # conversa solta do bot do elenco: chance de usar a fala da personalidade
+const ROSTER_TRIBUTE_HIGH_BAND := 3     # Ato V (WP12): bot do elenco no mapa comenta o Tributo ao subir para esta faixa (75) ou acima
 # Rival (§3.3, §9.2/9.5): outra classe por tabela fixa, nível do jogador ±1 o jogo todo
 const RIVAL_CLASS := {"paladin": "berserker", "berserker": "paladin", "bishop": "necromancer", "necromancer": "bishop",
 	"druid": "elementalist", "elementalist": "druid", "ranger": "assassin", "assassin": "ranger"}

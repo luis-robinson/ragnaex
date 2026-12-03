@@ -3,6 +3,9 @@ extends Control
 ## Medidor do Tributo de Sangue no HUD (ato5-tributo-55-60 §7.4; WP-T = versão mínima): faixa de bronze sob o minimapa,
 ## 0–100, marcas em 25/50/75/100, número ao lado. Só nos mapas com Sim.tribute_of não vazio; só lê a sim.
 ## Travado (Arauto em outra terra) = a marca do 100 acesa + dica. No limiar a marca pulsa (a linha do chat sai da sim).
+## Arte (WP12, §10.5): à esquerda o símbolo do deus (coroa de lâminas quebradas em volta de uma gota), calha de bronze com
+## rebites nas marcas, enchimento em dois tons e a ponta em brasa que acende com a faixa. Bronze, brasa e cinza: nunca vermelho
+## (gramática de perigo, D15). Tudo desenhado aqui (sem textura).
 
 const MARKS := [25.0, 50.0, 75.0, 100.0]
 const BAR_H := 10.0
@@ -10,6 +13,12 @@ const BRONZE := Color(0.62, 0.45, 0.24)
 const BRONZE_DARK := Color(0.2, 0.15, 0.1, 0.85)
 const ASH := Color(0.42, 0.4, 0.38)
 const POLL_S := 0.25
+const SYMBOL_W := 24.0            # px do símbolo do deus antes da calha
+const BRONZE_LIGHT := Color(0.86, 0.66, 0.38)
+const EMBER := Color(1.0, 0.72, 0.36)                 # ponta acesa (brasa clara, não vermelha)
+const EMBER_BAND := 2                                 # a ponta acende a partir desta faixa (50)
+## Lâminas da coroa: [ângulo em graus a partir do alto, comprimento (1 = inteira; menor = quebrada)]
+const CROWN := [[-64.0, 1.0], [-32.0, 0.55], [0.0, 1.0], [32.0, 1.0], [64.0, 0.5]]
 
 var map_id := ""
 var _st: Dictionary = {}
@@ -28,7 +37,7 @@ func _ready() -> void:
 	_label = Label.new()
 	_label.add_theme_font_size_override("font_size", 12)
 	_label.add_theme_color_override("font_color", Color(0.9, 0.82, 0.66))
-	_label.position = Vector2(0, BAR_H + 1)
+	_label.position = Vector2(SYMBOL_W, BAR_H + 1)
 	add_child(_label)
 	Events.tribute_threshold.connect(_on_threshold)
 	visible = false
@@ -55,16 +64,44 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not visible:
 		return
-	var w := size.x
-	draw_rect(Rect2(0, 0, w, BAR_H), BRONZE_DARK)
-	draw_rect(Rect2(0, 0, w * clampf(_shown / Balance.TRIBUTE_MAX, 0.0, 1.0), BAR_H), BRONZE)
 	var band := int(_st.get("band", 0))
 	var locked := bool(_st.get("locked", false))
+	_draw_symbol(Vector2(SYMBOL_W * 0.5 - 1.0, BAR_H * 0.5 + 1.0), band, locked)
+	var x0 := SYMBOL_W
+	var w := size.x - x0
+	var f := w * clampf(_shown / Balance.TRIBUTE_MAX, 0.0, 1.0)
+	draw_rect(Rect2(x0 - 1.0, -1.0, w + 2.0, BAR_H + 2.0), Color(0.08, 0.06, 0.05, 0.9))     # sombra da calha
+	draw_rect(Rect2(x0, 0, w, BAR_H), BRONZE_DARK)
+	if f > 0.0:
+		draw_rect(Rect2(x0, 0, f, BAR_H), BRONZE)
+		draw_rect(Rect2(x0, 1.0, f, BAR_H * 0.35), BRONZE_LIGHT)                      # brilho de cima do metal
+		if band >= EMBER_BAND:
+			var glow := 0.55 + 0.45 * absf(sin(Time.get_ticks_msec() * 0.004))
+			draw_rect(Rect2(x0 + f - 4.0, -1.0, 4.0, BAR_H + 2.0), Color(EMBER, glow))
 	for i in MARKS.size():
-		var x: float = w * float(MARKS[i]) / Balance.TRIBUTE_MAX - 1.0
+		var x: float = x0 + w * float(MARKS[i]) / Balance.TRIBUTE_MAX - 1.0
 		var lit := i < band or (i == MARKS.size() - 1 and locked)
 		var c := Color(1.0, 0.86, 0.55) if lit else ASH
 		if lit and i == band - 1 and _pulse > 0.0:
 			c = c.lightened(_pulse * 0.5)
 		draw_rect(Rect2(x, -2, 2, BAR_H + 4), c)
-	draw_rect(Rect2(0, 0, w, BAR_H), Color(0.85, 0.7, 0.45, 0.8), false, 1.0)
+		draw_circle(Vector2(x + 1.0, BAR_H + 3.0), 1.6, c.darkened(0.25))              # rebite
+	draw_rect(Rect2(x0, 0, w, BAR_H), Color(0.85, 0.7, 0.45, 0.8), false, 1.0)
+
+## Símbolo do Senhor do Tributo: gota de bronze com a coroa de lâminas (duas quebradas). Acende com a faixa; travado = cheio.
+func _draw_symbol(c: Vector2, band: int, locked: bool) -> void:
+	var heat := 1.0 if locked else clampf(float(band) / float(MARKS.size()), 0.0, 1.0)
+	var metal := ASH.lerp(BRONZE_LIGHT, 0.35 + 0.65 * heat)
+	var drop := BRONZE.lerp(EMBER, heat)
+	draw_circle(c + Vector2(0, 2.0), 7.6, Color(0.08, 0.06, 0.05, 0.85))                # fundo
+	for b in CROWN:
+		var a := deg_to_rad(float(b[0]))
+		var dir := Vector2(sin(a), -cos(a))
+		var from := c + dir * 5.0
+		draw_line(from, from + dir * 5.5 * float(b[1]), metal, 1.6)
+		if float(b[1]) < 1.0:                       # quebrada: a ponta solta, torta, um pouco adiante
+			var tip := from + dir * 7.4
+			draw_line(tip, tip + dir.rotated(0.5) * 2.2, metal.darkened(0.2), 1.2)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -4.0), c + Vector2(2.6, 0.6), c + Vector2(-2.6, 0.6)]), drop)
+	draw_circle(c + Vector2(0, 1.4), 2.9, drop)
+	draw_circle(c + Vector2(-0.9, 0.6), 0.8, drop.lightened(0.45))                    # reflexo

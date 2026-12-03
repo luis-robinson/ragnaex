@@ -1,5 +1,5 @@
 """Banco de música do RagnaEx: faixas CC0 do OpenGameArt (licença conferida na página de cada uma em 2026-11-10: só "CC0",
-nenhuma com licença dupla; as do Ato II — porto, costa, goblins — em 2026-11-11; horda, kharzun e kharzun_citadel em 2026-11-12; as do Ato III em 2026-11-23; as do Ato IV em 2026-12-02). Baixa para .godot/music_cache, copia para assets/audio/music/<tema>.<ext> e escreve
+nenhuma com licença dupla; as do Ato II — porto, costa, goblins — em 2026-11-11; horda, kharzun e kharzun_citadel em 2026-11-12; as do Ato III em 2026-11-23; as do Ato IV em 2026-12-02; as do Ato V em 2026-12-03). Baixa para .godot/music_cache, copia para assets/audio/music/<tema>.<ext> e escreve
 assets/audio/music/CREDITS.md. Os temas são os de game/audio/music.gd (Music.MAP_THEME, "chefe", "investida").
 
     python tools/audio/build_music.py        (depois: godot --headless --path . --import)
@@ -57,6 +57,17 @@ TRACKS = {
     "hive": ("evil_0.ogg", "", "A lurking evil (horror ambience)", "congusbongus", "a-lurking-evil-horror-ambience"),
     "hive_raid": ("JRPG%20Music%20Pack%20%233%20%5BEvil%5D%20by%20Juhani%20Junkala.zip", "Evil4 - Witch's Lair.ogg", "Witch's Lair (JRPG Pack 3 Evil)", "Juhani Junkala (SubspaceAudio)", "jrpg-pack-3-evil"),
     "choir_hunger": ("Juhani%20Junkala%20-%20Post%20Apocalyptic%20Wastelands%20%5BLoop%20Ready%5D.ogg", "", "Post Apocalyptic Wastelands (Horror Atmosphere)", "Juhani Junkala (SubspaceAudio)", "horror-atmosphere"),
+    # Ato V (O Tributo, WP12, GDD ato5 §10.1): CC0 conferida na página de cada faixa em 2026-12-03 (só "CC0", nenhuma dupla);
+    # escolha pela descrição da página (revisão de ouvido pendente). "votive_arena" = o tema "arena" do GDD (o nome "arena"
+    # já é o Campo de Caça da Guilda, que reusa a investida)
+    "concordia": ("march2_0.ogg", "", "Some militaristic tune", "Spring Spring", "some-militaristic-tune"),
+    "concordia_calm": ("Lament_for_a_Warriors_Soul_REUPLOAD.mp3", "", "Fantasy: Lament for a Warrior's Soul", "RandomMind", "fantasy-lament-for-a-warriors-soul"),
+    "ash": ("ruined_city_theme.zip", "Ruined City Theme.ogg", "Ruined City Theme", "CleytonKauffman", "ruined-city-theme"),
+    "forge": ("KOHLE%20UND%20STAHL%20KEMISCHER%20KRIEGSPRODUKTION_0.ogg", "", "Kohle und Stahl Kemischer Kriegsproduktion", "Spring Spring", "kohle-und-stahl-kemischer-kriegsproduktion"),
+    "citadel": ("dark_bishop.ogg", "", "Dark Bishop", "ARoachIFoundOnMyPillow", "dark-bishop"),
+    "votive_arena": ("gladiator_lament_0.mp3", "", "Gladiator's Lament - Epic Tragic Music", "Sorth", "gladiators-lament-epic-tragic-music"),
+    "throne": ("savior_of_humanity_cammy_remix.ogg", "", "Savior of Humanity (Cammy remix)", "northivanastan", "savior-of-humanity"),
+    "fim": ("End_Credits_Theme_ogg.ogg", "", "End Credits Theme (Farewell)", "CleytonKauffman", "end-credits-theme"),
 }
 
 

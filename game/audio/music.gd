@@ -12,7 +12,8 @@ const BOSS_RANGE := 32.0               # m: chefe em luta até aqui troca para o
 const THEMES := ["aldara", "taverna", "campo", "elfos", "bastiao", "masmorra", "caverna", "catacumbas", "trevas", "cidadela", "chefe", "investida",
 	"porto", "costa", "goblins", "horda", "kharzun", "kharzun_citadel",
 	"lumeria", "lumeria_morning", "perfume", "parade", "rift", "rift_raid", "espelhos", "adegas", "coro", "arena", "guerra",
-	"semeadura", "semeadura_harvest", "living_fields", "spore_wood", "hive", "hive_raid", "choir_hunger"]
+	"semeadura", "semeadura_harvest", "living_fields", "spore_wood", "hive", "hive_raid", "choir_hunger",
+	"concordia", "concordia_calm", "ash", "forge", "citadel", "votive_arena", "throne", "fim"]
 ## tema que reusa a faixa de outro (sem arquivo próprio): Campo de Caça da Guilda toca a da investida (levas)
 ## Guerra de Guildas toca os tambores de guerra do Kharzun (GDD pede tema "guerra": faixa própria ainda em aberto)
 const FILE_OF := {"arena": "investida", "guerra": "kharzun"}
@@ -35,13 +36,19 @@ const MAP_THEME := {"city_aldara": "aldara", "field_hollow": "campo", "field_cra
 	# batida de coração no Ninho e nas masmorras, a raide com batida que acelera
 	"city_semeadura": "semeadura", "field_living": "living_fields", "field_spore": "spore_wood",
 	"hive_core": "hive", "dg_brood": "hive", "dg_digest": "hive", "hive_heart": "hive_raid",
-	# Ato V (WP5, provisório: o WP12 troca pelos temas do ato, GDD ato5 §10.1)
-	"city_concordia": "semeadura", "field_ash": "trevas", "field_forge": "kharzun",
-	"dg_arena": "kharzun", "dg_foundry": "kharzun", "throne_citadel": "kharzun_citadel", "throne_heart": "hive_raid",      # WP6 (provisório)
+	# Ato V (WP12, GDD ato5 §10.1): marcha tensa na Concórdia sitiada (calma de S1 em diante, STAGE_THEME), ruína desolada nos
+	# Campos de Cinza, a indústria de guerra nas Forjas, órgão sombrio na Cidadela, o lamento do gladiador nas duas masmorras
+	# ("votive_arena" = o tema "arena" do GDD) e o fim épico na raide do Trono; "fim" toca na tela do Fim do Jogo (GameEndScreen)
+	"city_concordia": "concordia", "field_ash": "ash", "field_forge": "forge",
+	"dg_arena": "votive_arena", "dg_foundry": "votive_arena", "throne_citadel": "citadel", "throne_heart": "throne",
 	"guild_grounds": "arena", "gvg_field": "guerra"}
 ## Tema por estágio (só lê `quests_completed` do jogador): mapa -> [missão, tema depois dela]. Manhã em Lumeria (L4, GDD ato3 §2.3).
 ## Forte Semeadura em S4 (hx4_epilogue): a colheita volta, a mesma família calma (GDD ato4 §10.1).
-const STAGE_THEME := {"city_lumeria": ["hx3_veil", "lumeria_morning"], "city_semeadura": ["hx4_epilogue", "semeadura_harvest"]}
+## Concórdia: tensa em S0 (cerco), calma depois da Linha de Estacas (hx5_line, S1; GDD ato5 §10.1/§2.3).
+const STAGE_THEME := {"city_lumeria": ["hx3_veil", "lumeria_morning"], "city_semeadura": ["hx4_epilogue", "semeadura_harvest"],
+	"city_concordia": ["hx5_line", "concordia_calm"]}
+## Tema da tela do Fim do Jogo e dos créditos (GameEndScreen): vence o do lugar enquanto a tela está aberta.
+const END_THEME := "fim"
 ## Chefe com camada própria no lugar de "chefe" (id do MonsterDef -> tema): o Coro Faminto pressiona com drone e zumbido (ato4 §10.1).
 const BOSS_THEME := {"boss_choir": "choir_hunger"}
 
@@ -128,6 +135,8 @@ func _process(delta: float) -> void:
 			v.stop()
 
 func _wanted() -> String:
+	if end_screen_open(main):
+		return END_THEME
 	var p: SimEntity = Sim.player
 	if p == null:
 		return ""
@@ -138,6 +147,10 @@ func _wanted() -> String:
 	if bool(rs.get("active", false)) and str(rs.get("phase", "")) != "retreat":
 		return "investida"
 	return theme_for_stage(p.map_id, p.quests_completed)
+
+## A tela do Fim do Jogo está aberta no HUD do `m` (Main)? Ela vence chefe, investida e lugar.
+static func end_screen_open(m) -> bool:
+	return m != null and m.hud != null and m.hud.get("game_end_screen") != null
 
 ## Tema por cima de um chefe em luta: BOSS_THEME ou "chefe".
 static func boss_theme(boss_id: String) -> String:

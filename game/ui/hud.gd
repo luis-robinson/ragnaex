@@ -815,7 +815,12 @@ const STATUS_NAMES := {"burn": ["Queimando", "Fogo: perde HP com o tempo."], "po
 	"colonia_de_pe": ["Colônia de Pé", "Você ajudou a repelir uma investida: +10% de XP de abate neste mapa."],
 	"muralha_de_pe": ["Muralha de Pé", "Você ajudou a segurar um portão do Bastião: +10% de XP de abate neste mapa."],
 	"posto_de_pe": ["Posto de Pé", "Você ajudou a segurar um portão do Posto: +10% de XP de abate neste mapa."],
-	"devorar": ["Devorado", "A biomassa come você: anda mais devagar e perde vida (para antes de te matar). Saia do chão escuro ou use Fumo de Fungo."]}
+	"devorar": ["Devorado", "A biomassa come você: anda mais devagar e perde vida (para antes de te matar). Saia do chão escuro ou use Fumo de Fungo."],
+	# Ato V (O Tributo, WP12, §10.5)
+	"tribute_fervor": ["Fervor do Tributo", "O Tributo passou da metade: os Votivos acordados batem mais forte. Quebre um altar para baixar o medidor."],
+	"votive_frenzy": ["Enfurecido", "O Estandarte Ungido caiu: os Votivos perto batem mais e se defendem menos por alguns segundos."],
+	"hunt_mark": ["Caçado", "A Matilheira farejou você longe do grupo: os cães saltam na faixa marcada. Volte para perto de um aliado."],
+	"herald_chain": ["Acorrentado", "Correntes do Arauto: a marca explode e prende. Afaste-se dos aliados até ela cair."]}
 
 func _update_status_bar(p: SimEntity) -> void:
 	var want: Array = []                  # [chave, buff?, tempo, cargas, ícone, nome, descrição]
@@ -840,6 +845,8 @@ func _update_status_bar(p: SimEntity) -> void:
 		deb[k] = [maxf(cur[0], float(d.get("remaining", 0))), int(cur[1]) + 1]
 	if p.state == SimEntity.State.STUNNED and p.is_alive():
 		deb["stun"] = [maxf(0.0, p.state_duration - p.state_time), 1]
+	for h in _boss_marks_on(p):           # Ato V: marca da Caçada e Correntes do Arauto (perigos do chefe que te seguem)
+		deb[h[0]] = [maxf(float(deb.get(h[0], [0.0])[0]), float(h[1])), 1]
 	for k in deb:
 		var info: Array = STATUS_NAMES.get(k, [k, ""])
 		want.append(["d_" + k, false, float(deb[k][0]), int(deb[k][1]) if int(deb[k][1]) > 1 else 0, UiKit.icon_texture("status_" + k), info[0], info[1]])
@@ -858,6 +865,23 @@ func _update_status_bar(p: SimEntity) -> void:
 		if not keep.has(key):
 			(_status_chips[key]["root"] as Node).queue_free()
 			_status_chips.erase(key)
+
+## Perigos de chefe no mapa que miram o jogador e viram ícone (só lê m["hazards"]): [[chave de STATUS_NAMES, s até cair], ...].
+static func boss_marks_of(hazards: Array, pid: int, now: float) -> Array:
+	var out: Array = []
+	for h: Dictionary in hazards:
+		if h.get("landed", false):
+			continue
+		if bool(h.get("chains", false)) and int(h.get("follow", -1)) == pid:
+			out.append(["herald_chain", maxf(0.0, float(h.get("at", now)) - now)])
+		elif bool(h.get("hunt", false)) and int(h.get("prey", -1)) == pid:
+			out.append(["hunt_mark", maxf(0.0, float(h.get("at", now)) - now)])
+	return out
+
+func _boss_marks_on(p: SimEntity) -> Array:
+	var m: Dictionary = Sim.maps.get(p.map_id, {})
+	var hz: Array = m.get("hazards", [])
+	return [] if hz.is_empty() else boss_marks_of(hz, p.id, Sim.time)
 
 func _make_status_chip(w: Array) -> Dictionary:
 	var buff: bool = w[1]

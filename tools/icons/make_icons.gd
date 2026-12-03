@@ -103,7 +103,9 @@ const STATUS_ICONS := {"burn": ["fire", "flame"], "poison": ["poison", "drop"], 
 	"stun": ["lightning", "star"], "curse": ["shadow", "skull"], "wither": ["bone", "bone"], "shield": ["holy", "shield"],
 	"juramento": ["holy", "cross"], "buff": ["heal", "sun"],
 	"muralha_de_pe": ["holy", "armor"], "posto_de_pe": ["nature", "bow"],
-	"devorar": ["poison", "bug"]}      # Ato IV: a biomassa come você (CreepSystem, debuff kind "devorar")      # moral do cerco por lugar (SiegeSystem.morale_buff)
+	"devorar": ["poison", "bug"],
+	# Ato V (O Tributo, WP12, §10.5): Fervor do Tributo (a gota do deus em brasa), Enfurecido, marca da Caçada, Correntes do Arauto
+	"tribute_fervor": ["fire", "drop"], "votive_frenzy": ["shadow", "shout"], "hunt_mark": ["blood", "paw"], "herald_chain": ["shadow", "chain"]}      # Ato IV: a biomassa come você (CreepSystem, debuff kind "devorar")      # moral do cerco por lugar (SiegeSystem.morale_buff)
 ## ações fixas da barra (action_<chave>.png): montaria (H) e volta à cidade (G). [tema, símbolo]
 ## montaria que não é o cavalo: action_mount_<Balance.MOUNT_KINDS> (ActionBar.mount_icon)
 ## Serviço de NPC (ícone sobre a cabeça e no minimapa, NpcServices): papel -> [tema, símbolo]; arquivo service_<papel>.png

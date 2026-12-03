@@ -93,6 +93,9 @@ const PRESETS := {
 	"amber_buzz": {"at": Vector3(0, 0.9, 0), "r": 0.45, "dir": Vector3.UP, "v": [0.8, 1.8], "spread": 180.0, "g": 0.0, "life": 0.3, "size": [0.6, 1.0], "mesh": "soft", "add": true, "ratio": 0.9, "ramp": "accent", "colors": [Color(1.0, 0.74, 0.32), Color(1.0, 0.9, 0.6)]},
 	"chitin_flakes": {"at": Vector3(0, 1.3, 0), "r": 0.4, "dir": Vector3.UP, "v": [0.3, 0.7], "spread": 70.0, "g": -3.0, "life": 0.8, "size": [0.3, 0.55], "mesh": "box", "add": false, "ratio": 0.6, "ramp": "color", "spin": true, "colors": [Color(0.78, 0.8, 0.62), Color(0.95, 0.74, 0.38)]},
 	"acid_drip": {"at": Vector3(0, 1.0, 0.1), "r": 0.3, "dir": Vector3.DOWN, "v": [0.0, 0.2], "spread": 30.0, "g": -5.0, "life": 0.5, "size": [0.5, 0.8], "mesh": "sphere", "add": false, "ratio": 0.8, "ramp": "color", "colors": [Color(0.6, 0.68, 0.2), Color(0.8, 0.85, 0.4)]},
+	# Ato V (O Tributo, WP12, BuffLooks.ACT5): "bronze e brasa"; nada de vermelho (gramática de perigo)
+	"shoulder_embers": {"at": Vector3(0, 1.32, -0.04), "box": Vector3(0.36, 0.05, 0.1), "dir": Vector3.UP, "v": [0.3, 0.8], "spread": 30.0, "g": 0.6, "life": 0.7, "size": [0.5, 0.9], "mesh": "soft", "add": true, "ratio": 0.8, "ramp": "accent", "colors": [Color(1.0, 0.64, 0.3), Color(1.0, 0.84, 0.52)]},
+	"dark_steam": {"at": Vector3(0, 1.4, 0), "r": 0.3, "dir": Vector3.UP, "v": [0.5, 1.0], "spread": 25.0, "g": 0.4, "life": 0.55, "size": [2.4, 4.0], "mesh": "soft", "add": false, "ratio": 0.75, "ramp": "smoke", "colors": [Color(0.3, 0.28, 0.27), Color(0.46, 0.43, 0.4)]},
 	"shards": {"at": Vector3(0, 1.75, 0), "r": 0.35, "dir": Vector3.UP, "v": [0.3, 0.8], "spread": 65.0, "g": -4.0, "life": 0.8, "size": [0.3, 0.55], "mesh": "box", "add": false, "ratio": 0.7, "ramp": "color", "spin": true, "lum": true, "colors": [Color(0.97, 0.94, 0.9), Color(0.95, 0.8, 0.45)]},
 }
 

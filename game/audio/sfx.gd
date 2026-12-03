@@ -51,6 +51,8 @@ const VOL := {
 	"root_rise": -5.0, "root_burst": -4.0, "egg_hatch": -6.0, "heavy_egg": -5.0, "egg_slam": -3.0, "acid_tide": -5.0,
 	"acid_splash": -6.0, "digest": -5.0, "heart_pulse": -4.0, "vein_burst": -4.0, "unison_voice": -10.0, "unison_snap": -5.0,
 	"living_tide": -4.0, "stake_hammer": -10.0, "cart_creak": -12.0, "alarm_bell": -6.0,
+	# Ato V (O Tributo, WP12, GDD ato5 §10.2): altar rachado, tambor/trompa do Tributo (longe: altos), cão de brasa, grito do Votivo
+	"altar_break": -3.0, "tribute_drum": -2.0, "tribute_horn": -3.0, "hound_howl": -7.0, "votive_cry": -8.0,
 }
 ## Tema visual (FxManager.theme_of) -> som da skill. Físico não tem: quem soa é o golpe (swing/hit).
 const THEME_SOUND := {
@@ -122,16 +124,16 @@ const MOB_VOICE := {
 	"boss_brood_queen": ["chitin_click", "swarm_hiss", "wet_squash"], "boss_grand_valve": ["digest", "swarm_hiss", "die_boss"],
 	"boss_nest_mother": ["node_heartbeat", "swarm_hiss", "die_boss"], "boss_choir": ["synapse_hum", "swarm_hiss", "die_boss"],
 	"boss_choir_heart": ["node_heartbeat", "swarm_hiss", "die_boss"], "choir_lobe": ["", "", "synapse_silence"], "hive_egg": ["", "", "egg_hatch"],
-	# Ato V, os Votivos (WP3; banco próprio no WP12, GDD ato5 §10.2): bancos que já existem. "votive_" cobre Lâminas, Estandartes,
-	# Fundidos, Carrascos e os Ecos; Rubros = ferro e brasa (troll/lobo); o altar só range e desaba
-	"votive_": ["orc", "swing", "die_monster"], "ember_hound": ["wolf_snarl", "dire_howl", "die_monster"],
-	"rubro_brute": ["troll_grunt", "troll_grunt", "troll_die"], "tribute_altar": ["", "drum_beat", "golem_crumble"],
+	# Ato V, os Votivos (WP3; banco próprio no WP12, GDD ato5 §10.2): "votive_" cobre Lâminas, Estandartes, Fundidos, Carrascos e
+	# os Ecos (brado votive_cry ao entrar em luta); cães de brasa uivam (hound_howl); o altar bate o tambor e racha como sino (altar_break)
+	"votive_": ["votive_cry", "swing", "die_monster"], "ember_hound": ["hound_howl", "wolf_snarl", "die_monster"],
+	"rubro_brute": ["troll_grunt", "troll_grunt", "troll_die"], "tribute_altar": ["", "drum_beat", "altar_break"],
 	# Ato V, chefes votivos (WP8; banco próprio no WP12): bancos que já existem
-	"boss_hargo": ["war_drum", "orc", "die_boss"], "boss_houndmistress": ["dire_howl", "wolf_snarl", "dire_howl"],
+	"boss_hargo": ["war_drum", "votive_cry", "die_boss"], "boss_houndmistress": ["hound_howl", "wolf_snarl", "dire_howl"],
 	"boss_lanista": ["war_drum", "orc", "die_boss"], "boss_founder": ["golem_rumble", "troll_slam", "golem_crumble"],
-	"boss_eternal_champion": ["war_drum", "orc", "die_boss"], "herald": ["war_drum", "dire_howl", "die_boss"],
-	"boss_red_throne": ["golem_rumble", "troll_slam", "golem_crumble"], "hargo_blade": ["orc", "swing", "die_monster"],
-	"hunt_hound": ["wolf_snarl", "dire_howl", "die_monster"], "champion_echo": ["orc", "swing", "die_monster"], "herald_echo": ["orc", "swing", "die_monster"],
+	"boss_eternal_champion": ["war_drum", "votive_cry", "die_boss"], "herald": ["tribute_horn", "dire_howl", "die_boss"],
+	"boss_red_throne": ["golem_rumble", "troll_slam", "golem_crumble"], "hargo_blade": ["votive_cry", "swing", "die_monster"],
+	"hunt_hound": ["hound_howl", "wolf_snarl", "die_monster"], "champion_echo": ["votive_cry", "swing", "die_monster"], "herald_echo": ["votive_cry", "swing", "die_monster"],
 }
 ## Skill com som próprio na fase ativa (no lugar do vento da arma) e no impacto (no lugar do som do tema).
 const CAST_SOUND := {"mob_drum_beat": "war_drum", "mob_war_drum": "war_drum", "mob_net_throw": "net",
@@ -233,7 +235,13 @@ const UNISON_BEAT := 0.9
 const CREEP_STEP_M := 1.9
 ## Vida do Forte (ato4 §10.2): martelo na Trincheira até a obra fechar, carroça de sementes rangendo e o sino no alarme.
 ## mapa -> {pos, missão que cala, s entre toques, m até onde o som "chega perto"}
-const PLACE_HAMMERS := {"city_semeadura": {"pos": Vector2(0.0, 51.0), "until": "hx4_wall", "every": 2.4, "near": 30.0}}
+## `sound` = outro som no lugar da estaca (padrão stake_hammer). Forjas de Bronze (ato5 §10.2): a Forja-Mãe martela o tempo todo.
+const PLACE_HAMMERS := {"city_semeadura": {"pos": Vector2(0.0, 51.0), "until": "hx4_wall", "every": 2.4, "near": 30.0},
+	"field_forge": {"pos": Vector2(4.0, -65.0), "every": 1.9, "near": 36.0, "sound": "forge_hammer"}}
+## Tributo (ato5 §7.4/§10.2): tambor distante em cada limiar que sobe (25/50/75), o tom sobe TRIBUTE_DRUM_PITCH por limiar;
+## trompa no 100 e quando o Arauto é chamado (os dois saem juntos: uma trompa só em TRIBUTE_HORN_GAP s).
+const TRIBUTE_DRUM_PITCH := 0.12
+const TRIBUTE_HORN_GAP := 4.0
 const CART_SOUND_MAPS := {"city_semeadura": "cart_creak"}     # carroça (carry cart/cart_draft) andando rangendo
 const CART_RANGE := 16.0
 const CART_BEAT := 2.2
@@ -341,6 +349,8 @@ func _ready() -> void:
 	Events.monster_emerged.connect(_on_emerged)
 	Events.road_event_started.connect(_on_road_event)
 	Events.creep_changed.connect(_on_creep_changed)
+	Events.tribute_threshold.connect(_on_tribute_threshold)
+	Events.tribute_herald.connect(_on_tribute_herald)
 
 func _exit_tree() -> void:
 	if _inst == self:
@@ -637,6 +647,32 @@ func _on_recall(id: int, phase: String) -> void:
 	elif phase == "done":
 		_player_sound(id, "recall_done", true)
 
+## Limiar do Tributo no mapa do jogador: tambor que sobe de tom (25/50/75) ou a trompa (100). Só quando sobe.
+func _on_tribute_threshold(map_id: String, threshold: int, up: bool) -> void:
+	if not up or main == null or map_id != main.current_map_id or Sim.player == null:
+		return
+	var p: SimEntity = Sim.player
+	if threshold >= int(Balance.TRIBUTE_MAX):
+		_tribute_horn(p)
+	else:
+		play_at("tribute_drum", p.position, true, 0.0, tribute_drum_pitch(threshold))
+
+## O 100 chamou o Arauto para o mapa do jogador: a trompa (uma só com a do limiar 100).
+func _on_tribute_herald(map_id: String) -> void:
+	if main != null and map_id == main.current_map_id and Sim.player != null:
+		_tribute_horn(Sim.player)
+
+func _tribute_horn(p: SimEntity) -> void:
+	var t := _now()
+	if t - float(_voice_at.get("tribute_horn", -100.0)) < TRIBUTE_HORN_GAP:
+		return
+	_voice_at["tribute_horn"] = t
+	play_at("tribute_horn", p.position)
+
+## Tom do tambor do Tributo no limiar (25 = 1,0; cada limiar acima sobe TRIBUTE_DRUM_PITCH).
+static func tribute_drum_pitch(threshold: int) -> float:
+	return 1.0 + TRIBUTE_DRUM_PITCH * maxf(0.0, float(threshold) / 25.0 - 1.0)
+
 ## Entrar/sair de casa: porta.
 func _on_changed_map(id: int, map_id: String) -> void:
 	var p: SimEntity = Sim.player
@@ -917,7 +953,7 @@ func _fort_life(delta: float, p: SimEntity) -> void:
 			var h: Dictionary = PLACE_HAMMERS[mid]
 			_place_hammer_beat = float(h["every"])
 			if at.distance_to(p.position) < FAR + float(h["near"]):
-				play_at("stake_hammer", p.position + (at - p.position).limit_length(float(h["near"])))
+				play_at(str(h.get("sound", "stake_hammer")), p.position + (at - p.position).limit_length(float(h["near"])))
 	if _cart_beat <= 0.0 and CART_SOUND_MAPS.has(mid) and Sim.maps.has(mid):
 		_cart_beat = CART_BEAT
 		for e: SimEntity in Sim.maps[mid]["entities"]:

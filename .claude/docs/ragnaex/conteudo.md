@@ -290,6 +290,8 @@
   fortalezas, interiores por família), por cima "chefe" (chefe de verdade em luta a 32 m) e "investida" (leva no mapa). Faixas CC0 do OpenGameArt
   em `assets/audio/music/<tema>.<ogg|mp3>`, geradas por `python tools/audio/build_music.py` (licença conferida na página de cada faixa; créditos
   em `CREDITS.md`). Mapa ou tema novo = entrada aqui e lá (check `_check_music`). O smoke imprime `SMOKE MUSICA:`.
+  Ato V (2026-12-03): `concordia` (S0) / `concordia_calm` (de S1, `hx5_line`), `ash`, `forge`, `citadel`, `votive_arena` (masmorras; `arena` já é o campo da guilda), `throne`, e `fim` na tela Fim do Jogo (`Music.END_THEME`).
+  Sons do Tributo: `altar_break`, `tribute_drum` (25/50/75, tom sobe), `tribute_horn` (100 e Arauto), `hound_howl`, `votive_cry`; martelo de forja por `PLACE_HAMMERS` com `sound`. Marca da Caçada/Correntes do Arauto viram ícone de status (`Hud.boss_marks_of`, chave `prey` no perigo); `--spot_shot ... --tribute=<n>` fotografa o medidor.
 - Sempre adicione um `check(...)` em `tools/tests/run_tests.gd` para conteúdo/regra nova.
 - **Chaves dos catálogos** (check `_check_catalog_keys`): os `_mk` passam por `CatalogUtil.fill` (chave que o Resource não tem
   = falha no teste, não some mais em silêncio). Stat de passivo/`set_extra`/bônus/buff só de `Stats.STAT_KEYS` (stat novo = ler

@@ -4636,6 +4636,7 @@ func _check_zone(gd, sim) -> void:
 	_check_dungeons(gd, sim)
 	_check_fort_lairs(gd, sim)
 	_check_sfx_bank(gd)
+	_check_act5_wp12(gd, sim)
 	_check_epilogue(gd)
 	_check_tips()
 	_check_catacombs(gd, sim)
@@ -12664,6 +12665,37 @@ func _check_epilogue(gd) -> void:
 
 ## Áudio: todo som citado pelo Sfx existe no banco (tools/audio/build_sfx.py), todo tema de skill soa,
 ## o banco carrega e os barramentos de volume existem.
+## Ato V WP12 (GDD ato5 §10.3/§10.5): corpo dos buffs do Tributo (brasa nos ombros, vapor escuro, nunca vermelho), ícones de
+## estado (Fervor, Enfurecido, Caçado, Acorrentado), as marcas de chefe que viram ícone no HUD e as falas do elenco sobre o Tributo.
+## `--only=act5_wp12`
+func _check_act5_wp12(gd, sim) -> void:
+	for id in BuffLooks.ACT5:
+		var row: Array = BuffLooks.ACT5[id]
+		check(BuffLooks.LOOKS.has(id) and BuffAura.PRESETS.has(str(row[0])), "Ato V: buff %s tem corpo (LOOKS + partícula %s)" % [id, row[0]])
+		for c: Color in [row[1], row[2]] + (BuffAura.PRESETS[str(row[0])].get("colors", []) as Array):
+			var red := (c.h < 15.0 / 360.0 or c.h > 345.0 / 360.0) and c.s > 0.6
+			check(not red, "Ato V: cor do buff %s não é vermelho saturado (D15): %s" % [id, c])
+	check(BuffLooks.ACT5.has("tribute_fervor") and BuffLooks.ACT5.has("votive_frenzy") and str(BuffLooks.ACT5["tribute_fervor"][0]) == "shoulder_embers",
+		"Ato V: Fervor = brasa nos ombros, Enfurecido com corpo próprio")
+	check(BuffLooks.QUIET_ENTRY.has("votive_frenzy") and str(BuffLooks.LOOKS["votive_frenzy"][1]) != "fire", "Ato V: Enfurecido entra quieto, sem estouro de fogo")
+	for k in ["tribute_fervor", "votive_frenzy", "hunt_mark", "herald_chain"]:
+		check(Hud.STATUS_NAMES.has(k) and ResourceLoader.exists("res://assets/icons/status_%s.png" % k),
+			"Ato V: estado %s com nome no HUD e ícone (make_icons.tscn -- --only=status_%s)" % [k, k])
+	var hz := [{"chains": true, "follow": 7, "at": 12.0}, {"hunt": true, "prey": 7, "at": 11.0}, {"hunt": true, "prey": 8, "at": 11.0},
+		{"chains": true, "follow": 7, "at": 9.0, "landed": true}, {"mark": true, "victim": 7, "at": 11.0}]
+	var mk := Hud.boss_marks_of(hz, 7, 10.0)
+	check(mk.size() == 2 and mk[0] == ["herald_chain", 2.0] and mk[1] == ["hunt_mark", 1.0], "Ato V: Correntes e Caçada no jogador viram ícone com o tempo até cair (%s)" % [mk])
+	for key in ["tribute_map_altar", "tribute_high", "tribute_map_herald"]:
+		var pools: Dictionary = BotsCatalog.ROSTER_LINES.get(key, {})
+		check((pools.get("*", []) as Array).size() >= 3 and pools.size() >= 4, "Ato V: elenco tem falas %s (%d personalidades)" % [key, pools.size()])
+	check(Balance.ROSTER_TRIBUTE_HIGH_BAND >= 1 and Balance.ROSTER_TRIBUTE_HIGH_BAND <= Balance.TRIBUTE_THRESHOLDS.size(), "Ato V: faixa do Tributo alto do elenco dentro dos limiares")
+	if sim.player != null:
+		RosterSystem._tribute_talk(sim)
+		check(not sim.social.has("trib") or TributeSystem.tribute_of(sim, sim.player.map_id).size() > 0, "Ato V: fora de mapa com Tributo o elenco não guarda o medidor")
+	check(TributeMeter.SYMBOL_W > 0.0 and TributeMeter.CROWN.size() == 5 and TributeMeter.CROWN.filter(func(b): return float(b[1]) < 1.0).size() == 2,
+		"Ato V: medidor do Tributo com o símbolo do deus (coroa de 5 lâminas, 2 quebradas)")
+	check(GameEndScreen.BANNER_TOP >= 16.0, "Ato V: bandeiras do Fim do Jogo penduradas longe da borda de cima (não cortam)")
+
 func _check_sfx_bank(gd) -> void:
 	var sfx := Sfx.new()
 	sfx._load_bank()
@@ -12741,6 +12773,7 @@ func _check_sfx_bank(gd) -> void:
 	for mid in Sfx.PLACE_BELLS:
 		check(gd.maps.has(mid) and gd.quests.has(str(Sfx.PLACE_BELLS[mid].get("until", Sfx.PLACE_BELLS[mid].get("since", "")))), "Sfx.PLACE_BELLS %s: mapa e missão existem (until/since)" % mid)
 	_check_sfx_act4(gd, sfx)
+	_check_sfx_act5(gd, sfx)
 	# soltura do arco (playtest 2026-11-16): ruído que morre rápido, nunca uma nota sustentada de "teclado"
 	check(sfx.bank.has("bow") and (sfx.bank["bow"] as Array).size() >= 3, "arco tem 3+ variações de som")
 	for i in range(1, 9):
@@ -12786,6 +12819,38 @@ func _check_act4_presentation(gd) -> void:
 
 ## Ato IV (WP12, GDD ato4 §10.2/§10.6): o enxame tem voz própria por família (a ninhada não muda), sinapse morre em
 ## "silêncio", nó bate em laço e estoura, as 8 assinaturas com som próprio, o Uníssono vira acorde, passo úmido e a vida do Forte.
+## Ato V (WP12, GDD ato5 §10.2/AC5-20): sons novos no banco com volume, vozes dos Votivos/cães/altar/Arauto, tambor do
+## Tributo que sobe de tom, Forja-Mãe martelando e toda assinatura de chefe do ato com aviso e impacto.
+func _check_sfx_act5(gd, sfx: Sfx) -> void:
+	for n in ["altar_break", "tribute_drum", "tribute_horn", "hound_howl", "forge_hammer", "votive_cry"]:
+		check(sfx.bank.has(n) and Sfx.VOL.has(n), "Ato V: som %s no banco com volume (build_sfx --only=%s)" % [n, n])
+	check(gd.monsters.has("votive_blade_g1") and str(Sfx.voice_of(gd.monsters["votive_blade_g1"])[0]) == "votive_cry", "Ato V: Votivo brada (votive_cry) ao entrar em luta, pelo prefixo")
+	check(gd.monsters.has("tribute_altar") and str(Sfx.voice_of(gd.monsters["tribute_altar"])[2]) == "altar_break", "Ato V: altar do Tributo racha como sino ao quebrar")
+	for mid in ["ember_hound_g1", "ember_hound_g2", "hunt_hound"]:
+		check(gd.monsters.has(mid) and "hound_howl" in Sfx.voice_of(gd.monsters[mid]), "Ato V: cão %s uiva com hound_howl" % mid)
+	check(gd.monsters.has("herald") and str(Sfx.voice_of(gd.monsters["herald"])[0]) == "tribute_horn", "Ato V: o Arauto chega com a trompa do Tributo")
+	check(Sfx.tribute_drum_pitch(25) == 1.0 and Sfx.tribute_drum_pitch(50) > Sfx.tribute_drum_pitch(25) and Sfx.tribute_drum_pitch(75) > Sfx.tribute_drum_pitch(50),
+		"Ato V: tambor do Tributo sobe de tom a cada limiar (25 < 50 < 75)")
+	check(Sfx.place_hammer_at("field_forge", []) != Vector3.INF and Sfx.place_hammer_at("field_forge", ["hx5_champion"]) != Vector3.INF
+		and str(Sfx.PLACE_HAMMERS["field_forge"].get("sound", "")) == "forge_hammer", "Ato V: a Forja-Mãe martela nas Forjas de Bronze (forge_hammer, sempre)")
+	for mid in Sfx.PLACE_HAMMERS:
+		check(sfx.bank.has(str(Sfx.PLACE_HAMMERS[mid].get("sound", "stake_hammer"))), "Sfx.PLACE_HAMMERS %s: som no banco" % mid)
+	var n_sig := 0
+	for bid in MonstersCatalog.ACT5_BOSSES:
+		var md: MonsterDef = gd.monsters.get(bid)
+		check(md != null, "Ato V: chefe %s existe" % bid)
+		if md == null:
+			continue
+		var ids: Array = md.skill_ids.duplicate()
+		for ph in md.phases:
+			ids += ph.get("skills", [])
+		for sid in ids:
+			var sk: SkillDef = gd.skills.get(sid)
+			if sk != null and sk.boss_signature:
+				n_sig += 1
+				check(Sfx.SIG_WARN.has(sid) and Sfx.SIG_EFFECT.has(sid), "Ato V: assinatura %s (%s) com aviso e impacto no som" % [sid, bid])
+	check(n_sig >= 7, "Ato V: assinaturas dos chefes lidas (%d)" % n_sig)
+
 func _check_sfx_act4(gd, sfx: Sfx) -> void:
 	var voice := {}
 	for mid in gd.monsters:
@@ -23689,6 +23754,23 @@ func _check_music(gd) -> void:
 		"música Ato IV: o Forte troca para a colheita só depois de hx4_epilogue (S4)")
 	check(Music.boss_theme("boss_choir") == "choir_hunger" and Music.boss_theme("boss_thresher") == "chefe" and "choir_hunger" in Music.THEMES
 		and gd.monsters.has("boss_choir"), "música Ato IV: o Coro Faminto tem camada própria, os outros chefes seguem 'chefe'")
+	# Ato V (WP12, GDD ato5 §10.1/AC5-20): 7 mapas com tema próprio do ato (faixa própria, nada de FILE_OF), Concórdia tensa em S0 e
+	# calma de S1 (hx5_line), "fim" na tela do Fim do Jogo; "votive_arena" = o "arena" do GDD (o nome "arena" é do Campo da Guilda)
+	var act5_music := {"city_concordia": "concordia", "field_ash": "ash", "field_forge": "forge", "throne_citadel": "citadel",
+		"dg_arena": "votive_arena", "dg_foundry": "votive_arena", "throne_heart": "throne"}
+	for mid in act5_music:
+		check(gd.maps.has(mid) and Music.theme_for(mid) == act5_music[mid] and not Music.FILE_OF.has(act5_music[mid]),
+			"música Ato V: %s toca '%s' com faixa própria (%s)" % [mid, act5_music[mid], Music.theme_for(mid)])
+	check(Music.theme_for_stage("city_concordia", []) == "concordia" and Music.theme_for_stage("city_concordia", ["hx5_line"]) == "concordia_calm",
+		"música Ato V: a Concórdia acalma depois da Linha de Estacas (hx5_line, S1)")
+	check(Music.END_THEME == "fim" and "fim" in Music.THEMES and not Music.FILE_OF.has("fim") and not Music.end_screen_open(null),
+		"música Ato V: tema 'fim' próprio para a tela do Fim do Jogo")
+	var themes5 := ["concordia", "concordia_calm", "ash", "forge", "citadel", "votive_arena", "throne", "fim"]
+	var seen5 := {}
+	for th in themes5:
+		var f := Music.file_for(th)
+		check(not seen5.has(f), "música Ato V: '%s' não repete a faixa de outro tema do ato" % th)
+		seen5[f] = true
 	for bid in Music.BOSS_THEME:
 		check(gd.monsters.has(bid) and str(Music.BOSS_THEME[bid]) in Music.THEMES, "música: BOSS_THEME %s cita chefe e tema que existem" % bid)
 	for mid in Music.STAGE_THEME:

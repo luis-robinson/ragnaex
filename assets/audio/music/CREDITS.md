@@ -36,5 +36,13 @@
 | hive | A lurking evil (horror ambience) | congusbongus | https://opengameart.org/content/a-lurking-evil-horror-ambience |
 | hive_raid | Witch's Lair (JRPG Pack 3 Evil) | Juhani Junkala (SubspaceAudio) | https://opengameart.org/content/jrpg-pack-3-evil |
 | choir_hunger | Post Apocalyptic Wastelands (Horror Atmosphere) | Juhani Junkala (SubspaceAudio) | https://opengameart.org/content/horror-atmosphere |
+| concordia | Some militaristic tune | Spring Spring | https://opengameart.org/content/some-militaristic-tune |
+| concordia_calm | Fantasy: Lament for a Warrior's Soul | RandomMind | https://opengameart.org/content/fantasy-lament-for-a-warriors-soul |
+| ash | Ruined City Theme | CleytonKauffman | https://opengameart.org/content/ruined-city-theme |
+| forge | Kohle und Stahl Kemischer Kriegsproduktion | Spring Spring | https://opengameart.org/content/kohle-und-stahl-kemischer-kriegsproduktion |
+| citadel | Dark Bishop | ARoachIFoundOnMyPillow | https://opengameart.org/content/dark-bishop |
+| votive_arena | Gladiator's Lament - Epic Tragic Music | Sorth | https://opengameart.org/content/gladiators-lament-epic-tragic-music |
+| throne | Savior of Humanity (Cammy remix) | northivanastan | https://opengameart.org/content/savior-of-humanity |
+| fim | End Credits Theme (Farewell) | CleytonKauffman | https://opengameart.org/content/end-credits-theme |
 | arena | Battle Theme A (reusa a faixa de investida) | cynicmusic | https://opengameart.org/content/battle-theme-a |
 | guerra | War Theme (reusa a faixa de kharzun) | Spring Spring | https://opengameart.org/content/war-theme |

@@ -374,8 +374,50 @@ static func update(sim: WorldSim, step: float) -> void:
 	_rival_update(sim, step)
 	_help_update(sim)
 	_greet(sim)
+	_tribute_talk(sim)
 	GuildSystem.update(sim, step)
 	GuildBankSystem.update(sim, step)      # banco da guilda: retiradas, pulso, encomendas, pedidos
+
+## Tributo do mapa do jogador (Ato V, GDD ato5 §10.3): um bot do elenco no mesmo mapa comenta o altar quebrado, o medidor
+## que sobe para ROSTER_TRIBUTE_HIGH_BAND+ e o Arauto avisado/vivo ali. Visto em `social["trib"]` (só da partida, fora do save);
+## chegar ao mapa só anota, não fala. Ritmo normal do elenco (can_speak).
+static func _tribute_talk(sim: WorldSim) -> void:
+	var pl := sim.player
+	var st: Dictionary = TributeSystem.tribute_of(sim, pl.map_id) if pl != null else TributeSystem.EMPTY
+	if st.is_empty():
+		sim.social.erase("trib")
+		return
+	var herald := WorldBossSystem.event_map(sim) == pl.map_id and str((sim.world_boss.get("active", {}) as Dictionary).get("boss",
+		(sim.world_boss.get("warn", {}) as Dictionary).get("boss", ""))) == Balance.TRIBUTE_HERALD_ID
+	var band := int(st["band"])
+	var altars := int(st["alive_altars"])
+	var seen: Dictionary = sim.social.get("trib", {})
+	sim.social["trib"] = {"map": pl.map_id, "band": band, "altars": altars, "herald": herald}
+	if str(seen.get("map", "")) != pl.map_id:
+		return
+	var key := ""
+	if herald and not bool(seen["herald"]):
+		key = "tribute_map_herald"
+	elif altars < int(seen["altars"]):
+		key = "tribute_map_altar"
+	elif band > int(seen["band"]) and band >= Balance.ROSTER_TRIBUTE_HIGH_BAND:
+		key = "tribute_high"
+	if key == "" or _party_roster_on(sim, pl):     # no grupo quem comenta é o tribute_say (WP9): não falar duas vezes
+		return
+	for r: Dictionary in sim.roster:
+		var e := entity_of(sim, r)
+		if e != null and e.is_alive() and e.map_id == pl.map_id:
+			say(sim, r, key, _personal_channel(sim, e), {}, key == "tribute_map_herald")
+			return
+
+## Há bot do elenco vivo no grupo do jogador, no mesmo mapa (o tribute_say do WP9 cuida da fala).
+static func _party_roster_on(sim: WorldSim, pl: SimEntity) -> bool:
+	if pl.party_id < 0:
+		return false
+	for o: SimEntity in PartySystem.party_members(sim, pl):
+		if o != pl and o.roster_id >= 0 and o.map_id == pl.map_id and o.is_alive():
+			return true
+	return false
 
 ## Nível/build vêm do bot no mundo; bot que sumiu (despawn) nasce de novo.
 static func _sync(sim: WorldSim) -> void:

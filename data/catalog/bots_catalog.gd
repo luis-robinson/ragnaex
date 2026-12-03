@@ -478,6 +478,28 @@ const ROSTER_LINES := {
 		"calmo": ["cheguei no {lv}. com calma, {p}"],
 		"timido": ["peguei o {lv}... sua vez, {p}?"],
 		"heroico": ["{lv}! vamos ver quem chega primeiro, {p}"]},
+	# Ato V (WP12, GDD ato5 §10.3): o Tributo nos campos, fora do grupo (RosterSystem._tribute_talk; no grupo fala o tribute_say do WP9): altar quebrado perto, medidor alto, o Arauto chegando
+	"tribute_map_altar": {
+		"*": ["um altar a menos! o Tributo vai baixar", "quebrou o altar, {p}! agora o medidor desce", "altar no chão. menos Votivo pra gente"],
+		"heroico": ["mais um altar do Senhor do Tributo no chão! próximo!"],
+		"brincalhao": ["sino rachado kkk alguém avisa o deus"],
+		"calmo": ["um altar a menos. assim, com calma, o Tributo cai"],
+		"timido": ["...o altar caiu. ufa"],
+		"competitivo": ["esse altar eu contava como meu, {p}"]},
+	"tribute_high": {
+		"*": ["o Tributo tá alto em {map}, cuidado com os ungidos", "tambor de novo... o medidor subiu, {p}", "quebra um altar, {p}, senão vem coisa pior"],
+		"calmo": ["menos mortes, {p}. cada queda enche o Tributo"],
+		"timido": ["o medidor tá subindo... eu não quero ver o Arauto"],
+		"heroico": ["que suba! a gente derruba o que vier"],
+		"brincalhao": ["quem morreu aí? o medidor agradece kkk"],
+		"competitivo": ["se o Arauto vier, o MVP é meu"]},
+	"tribute_map_herald": {
+		"*": ["a trompa! o Arauto tá vindo pra {map}!", "Arauto do Tributo em {map}! junta todo mundo", "ouviu a trompa, {p}? é o Arauto"],
+		"heroico": ["o Arauto veio buscar o Tributo dele. vamos mandar ele de volta!"],
+		"timido": ["a-a trompa... é ele, né?"],
+		"competitivo": ["Arauto! quem bater mais leva a insígnia, {p}"],
+		"calmo": ["respira. o Arauto cai como os outros"],
+		"brincalhao": ["o Arauto chegou e eu sem poção kkk"]},
 	"rival_boss": {
 		"*": ["{me} matou {boss}. Sua vez.", "{boss} já era. Sua vez, {p}."],
 		"competitivo": ["{boss} caiu pra mim primeiro. de novo, {p}"],

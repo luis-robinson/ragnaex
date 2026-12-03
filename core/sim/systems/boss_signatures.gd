@@ -1267,6 +1267,7 @@ static func reset(sim: WorldSim, e: SimEntity) -> void:
 
 ## Caçada: quem está a mais de `gap` m do aliado (personagem) mais perto leva o salto de `count` Cães Ungidos: faixa avisada
 ## do chefe até a vítima por `warn` s; na queda golpeia a faixa e os cães caem no fim dela. Sozinho = sempre leva (é de trio).
+## `prey` = id da vítima (só a apresentação lê: ícone "Caçado" no HUD; não é `victim`, que muda a IA das marcas).
 static func hunt_start(sim: WorldSim, e: SimEntity, s: SkillDef, power: float, d: Dictionary) -> void:
 	var m: Dictionary = sim.maps[e.map_id]
 	var pool: Array = MobSystem.victims(sim, e).filter(func(o): return o.is_character())
@@ -1286,7 +1287,7 @@ static func hunt_start(sim: WorldSim, e: SimEntity, s: SkillDef, power: float, d
 		var dir := to.normalized() if to.length() > 0.05 else e.forward()
 		var start := _ground(v.position) - dir * ln
 		add_hazard(m, {"owner": e.id, "pos": start, "dir": dir, "length": ln, "width": float(d.get("width", 2.4)), "shape": "line", "radius": ln,
-			"at": sim.time + float(d.get("warn", Balance.ACT5_HUNT_WARN)), "power": power, "kind": s.kind, "effects": {}, "skill": s.id, "sig_line": true, "hunt": true,
+			"at": sim.time + float(d.get("warn", Balance.ACT5_HUNT_WARN)), "power": power, "kind": s.kind, "effects": {}, "skill": s.id, "sig_line": true, "hunt": true, "prey": v.id,
 			"land_summon": {"id": str(d.get("id", "hunt_hound")), "count": int(d.get("count", 2)), "max": int(d.get("max", 6))}}, sim.time)
 		n += 1
 		stat(sim, "hunt_isolated")
