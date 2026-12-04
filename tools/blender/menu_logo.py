@@ -3,7 +3,8 @@
 Letras 3D (texto do Blender, chanfro reto) vistas de frente por uma câmera ortográfica, fundo transparente:
   assets/ui/logo_ragnaex.png        "RagnaEx" + emblema (espada e cajado cruzados atrás da estrela de 8 pontas de Aldara)
   assets/ui/logo_subtitle_ato2.png  "Ato II — A Horda" (PNG à parte: o jogo liga/desliga)
-  assets/ui/logo_subtitle_ato4.png  "Ato IV — O Enxame Vivo" (título e tela "Fim do Ato III"; GDD ato4 §10.4)
+  assets/ui/logo_subtitle_ato4.png  "Ato IV — O Enxame Vivo" (tela "Fim do Ato III"; GDD ato4 §10.4)
+  assets/ui/logo_subtitle_ato5.png  "Ato V — O Tributo" (título; letras de latão, travessão e losangos de brasa: GDD ato5 D15)
   production/qa/evidence/start-flow/logo_preview.png   os dois sobre a foto do cenário do menu
 
 Fonte: "Bfont" embutida no Blender (derivada da Bitstream Vera/DejaVu, licença livre), engrossada com `offset`.
@@ -12,7 +13,7 @@ Não depende de luz nem de motor de render e não toca na cena aberta (monta num
 
 Sem janela:
   blender -b --factory-startup --python tools/blender/menu_logo.py
-  blender -b --factory-startup --python tools/blender/menu_logo.py -- --sub=ato4     (só esse subtítulo; SUBS)
+  blender -b --factory-startup --python tools/blender/menu_logo.py -- --sub=ato5     (só esse subtítulo; SUBS)
 No Blender aberto:
   import menu_logo; menu_logo.run()
 """
@@ -39,6 +40,9 @@ PAL = {
 	"wood": {"face": ["94572f", "b06f3f", "c48a55"], "bevel": ["d9a56e", "a8683c", "70401f"]},
 	"blue": {"face": ["3f4f92", "4d5fa8", "5d70b8"], "bevel": ["7f92d6", "4d5fa8", "303c74"]},
 	"gem": {"face": ["5fc3d6", "8fe0ea", "d2f7f8"], "bevel": ["ffffff", "8fe0ea", "3f9cb4"]},
+	# Ato V (GDD ato5 D15): latão fosco nas letras, brasa/ferrugem no travessão e nos losangos (nunca vermelho de aviso)
+	"brass": {"face": ["c98f45", "e4b765", "f6dc9c"], "bevel": ["fff1c8", "d39a48", "86502a"]},
+	"ember": {"face": ["a8401f", "d2622a", "f08c3e"], "bevel": ["ffc487", "c8552a", "6e2816"]},
 }
 LIGHT = (-0.45, 0.89)   # de onde vem a "luz" do chanfro (cima-esquerda), no plano da imagem
 
@@ -48,9 +52,11 @@ TITLE = {"text": "RagnaEx", "size": 1.0, "bold": 0.034, "spacing": 1.06, "pal": 
 SUB = {"left": "Ato II", "right": "A Horda", "size": 1.0, "bold": 0.018, "spacing": 1.08, "pal": "cream",
 	"outline": 0.075, "drop": 0.06, "extrude": 0.04, "bevel": 0.022, "bands": (0.16, 0.5), "gap": 0.42}
 EMBLEM = {"at": (-0.2, 0.9), "scale": 0.8, "cross": 55.0}
-## Subtítulos por ato: id -> (esquerda, direita, resolução). A largura cresce com o texto (a câmera enquadra pela largura:
-## mesma altura de letra = PNG proporcionalmente mais largo; title_screen.SUBTITLE_W acompanha).
-SUBS = {"ato2": ("Ato II", "A Horda", (900, 150)), "ato4": ("Ato IV", "O Enxame Vivo", (1260, 150))}
+## Subtítulos por ato: id -> (esquerda, direita, resolução[, visual]). A largura cresce com o texto (a câmera enquadra pela
+## largura: mesma altura de letra = PNG proporcionalmente mais largo; title_screen.SUBTITLE_W acompanha).
+## visual (opcional) = chaves de SUB trocadas só nesse ato: "pal" (letras) e "accent" (travessão e losangos; padrão "gold").
+SUBS = {"ato2": ("Ato II", "A Horda", (900, 150)), "ato4": ("Ato IV", "O Enxame Vivo", (1260, 150)),
+	"ato5": ("Ato V", "O Tributo", (1000, 150), {"pal": "brass", "accent": "ember"})}
 
 _made = []   # datablocks criados (apagados no fim)
 
@@ -367,10 +373,12 @@ def build_title(path, res=(1600, 600)):
 	return b.render(path, res)
 
 
-def build_subtitle(path, res=(900, 150), left=None, right=None):
+def build_subtitle(path, res=(900, 150), left=None, right=None, look=None):
 	"""Duas palavras e um travessão desenhado (não depende do glifo da fonte), com um losango de cada lado."""
 	b = Board("LOGO_sub")
 	t = dict(SUB)
+	t.update(look or {})
+	accent = t.get("accent", "gold")
 	if left is not None:
 		t["left"] = left
 	if right is not None:
@@ -389,11 +397,11 @@ def build_subtitle(path, res=(900, 150), left=None, right=None):
 		x += (x1 - x0)
 		if i == 0:
 			dash = poly_curve("sub_dash", [rect(0.0, cap * 0.38, 0.5, cap * 0.38 + 0.1)])
-			b.piece("sub_dash", dash, "gold", loc=(x + t["gap"], 0.0), **kw)
+			b.piece("sub_dash", dash, accent, loc=(x + t["gap"], 0.0), **kw)
 			x += 0.5 + 2.0 * t["gap"]
 	for i, cx in enumerate((ends[0][0] - 0.55, ends[1][1] + 0.55)):
 		gem = poly_curve("sub_gem%d" % i, [ngon(4, 0.2, 0.0, cap * 0.5, 0.0)])
-		b.piece("sub_gem%d" % i, gem, "gold", loc=(cx, 0.0), **kw)
+		b.piece("sub_gem%d" % i, gem, accent, loc=(cx, 0.0), **kw)
 	return b.render(path, res)
 
 
@@ -477,10 +485,11 @@ def run(ui_dir=UI_DIR, evid_dir=EVID_DIR, bg=None):
 
 def run_sub(key, ui_dir=UI_DIR):
 	"""Só um subtítulo de SUBS (logo_subtitle_<key>.png), sem refazer o título nem a prévia."""
-	left, right, res = SUBS[key]
+	left, right, res = SUBS[key][:3]
+	look = SUBS[key][3] if len(SUBS[key]) > 3 else None
 	path = os.path.join(ui_dir, "logo_subtitle_%s.png" % key)
 	try:
-		build_subtitle(path, res, left, right)
+		build_subtitle(path, res, left, right, look)
 	finally:
 		_cleanup()
 	return path

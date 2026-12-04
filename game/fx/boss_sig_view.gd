@@ -29,6 +29,56 @@ const DUST_HOT := Color(1.0, 0.62, 0.25, 0.75)
 const VENOM := Color(0.5, 0.26, 0.72, 0.34)       # nuvem das cópias do Shazka: roxo de sombra (a borda quente diz que machuca)
 const SHARD_GLOW := Color(1.0, 0.45, 0.15)         # runas das lascas do Gorbash (o .glb traz verde)
 const SEG := 40
+## Visual das ilhas por skill (efeito `islands`; toda skill de ilhas tem entrada, há check). "sea" = Maré Cheia (Mãe das
+## Marés: água, areia, prop_tide_island) e só ela; os outros dizem o chefe pela FORMA, sempre com a moldura de dano
+## (_tide_frame: carmim fraco em toda a arena + borda creme na frente que fecha) e ilha fria/areia/pedra.
+const ISLAND_LOOKS := {
+	"mob_tide_flood": "sea",                                  # Mãe das Marés (Ato II): o mar original
+	"mob_founder_tide": "slag", "mob_founder_tide_f3": "slag",   # Fundidora (Ato V): escória e bigornas
+	"mob_valve_tide": "acid", "mob_valve_tide_f3": "acid",       # Válvula-Mor (Ato IV): ácido na biomassa, placas de quitina
+	"mob_vess_stage": "stage",                                # Vessaline (Ato III): veludo da plateia, tablado sob o holofote
+	"mob_echo_stage": "perfume",                              # Eco de Amarante (Ato III): névoa de perfume, ilhas de mármore
+	"mob_wb_stag_flare": "lantern",                           # Gamo de Porcelana (chefe de mundo): escuro, poças de luz
+}
+const ISLAND_STYLES := ["sea", "slag", "acid", "stage", "perfume", "lantern"]
+const SLAG := Color(0.4, 0.24, 0.12, 0.72)          # Maré de Escória: brasa/ferrugem escura (matiz ~22°, longe do carmim)
+const SLAG_CRUST := Color(0.5, 0.38, 0.22, 0.9)      # crosta de bronze escurecido boiando na escória
+const SLAG_GLOW := Color(1.0, 0.56, 0.16, 0.85)      # fenda acesa em volta da crosta (laranja de brasa, não o carmim)
+const ANVIL_STONE := Color(0.5, 0.53, 0.56, 0.95)    # bigorna fria: pedra cinza-fria (seguro = frio)
+const SAFE_RIM := Color(0.8, 1.0, 0.92, 0.95)        # borda fria das bigornas
+const ANVIL_SCALE := 1.6                            # prop_anvil (~1 m) legível de cima no meio da ilha
+const SLAG_CRUST_N := 40                             # lascas de crosta no anel de escória (barato: quads do mesmo quadro)
+# Maré Ácida (Válvula-Mor): ácido oliva fosco da biomassa (CreepView), bolhas que estouram; ilha = placa de quitina
+const ACID := Color(0.3, 0.36, 0.12, 0.74)            # oliva escuro (longe do dourado de dividir)
+const ACID_BUBBLE := Color(0.56, 0.62, 0.3, 0.85)
+const ACID_BUBBLE_N := 26
+const CHITIN := Color(0.6, 0.64, 0.58, 0.95)          # quitina osso-esverdeada (fria, pouco saturada)
+const CHITIN_SEAM := Color(0.34, 0.38, 0.33, 0.95)    # junta escura entre as placas
+const CHITIN_PLATES := 6
+# Palco Seguro (Vessaline): plateia de veludo vinho com pregas de cortina; ilha = tablado sob holofote frio
+const VELVET := Color(0.34, 0.07, 0.15, 0.82)
+const VELVET_FOLD := Color(0.2, 0.04, 0.1, 0.8)
+const VELVET_FOLDS := 36
+const STAGE_BOARD := Color(0.74, 0.63, 0.48, 0.95)    # tábuas de madeira clara do tablado (areia: seguro)
+const STAGE_SEAM := Color(0.45, 0.36, 0.27, 0.95)
+const SPOT_RIM := Color(0.82, 0.9, 1.0, 0.95)         # luz fria do holofote (borda e halo)
+# Maré de Perfume (Eco): névoa rosa-poeira com volutas que giram; ilha = mármore veado com aro de espelho
+const PERFUME := Color(0.58, 0.3, 0.4, 0.74)          # rosa-vinho fosco: lê sobre o chão malva do Coração
+const PERFUME_WISP := Color(0.96, 0.86, 0.84, 0.85)
+const PERFUME_WISPS := 20
+const MARBLE := Color(0.88, 0.9, 0.92, 0.95)
+const MARBLE_VEIN := Color(0.6, 0.63, 0.68, 0.95)
+const MIRROR_RIM := Color(0.72, 0.8, 0.9, 0.95)
+# Clarão das Lanternas (Gamo): o escuro fecha (tinta noturna); ilha = poça de luz da lanterna caída (creme pálido)
+const NIGHT := Color(0.07, 0.08, 0.1, 0.78)            # tinta de breu neutra (sem roxo: roxo é controle)
+const LANTERN_LIGHT := Color(0.98, 0.94, 0.8, 0.62)
+const LANTERN_RAY := Color(1.0, 0.97, 0.88, 0.7)
+const LANTERN_RIM := Color(0.96, 0.95, 0.9, 0.95)
+const LANTERN_PAPER := Color(1.0, 0.97, 0.9, 0.95)    # papel aceso (quase branco: não é o dourado de dividir)
+const LANTERN_FRAME := Color(0.36, 0.34, 0.38, 0.95)  # varetas escuras do papel
+const LANTERN_SIZE := 1.6                            # m por unidade do desenho: lanterna de ~2 m legível a 36 m
+## Cores das ilhas (o lugar seguro de cada visual): frio/areia/pedra neutra (há check).
+const ISLAND_SAFE_COLORS := [SAND, ANVIL_STONE, SAFE_RIM, CHITIN, STAGE_BOARD, SPOT_RIM, MARBLE, MIRROR_RIM, LANTERN_LIGHT, LANTERN_RIM]
 const BRONZE := Color(0.78, 0.55, 0.26, 0.85)        # Bandeira Faminta (Hargo): aro de bronze tracejado, lido pela forma (§4.3)
 const BRONZE_DIM := Color(0.55, 0.38, 0.18, 0.5)
 const CONTROL := Color(0.5, 0.26, 0.72, 0.30)        # anel do Desafio / correntes do Arauto (FxManager.DANGER_CONTROL)
@@ -202,6 +252,22 @@ func _hazard(h: Dictionary, now: float, m: Dictionary) -> void:
 	if h.get("invert", false):                     # Maré Cheia: a água fecha da borda, as ilhas ficam secas
 		var c: Vector3 = h.get("center", p)
 		var rr := float(h.get("range", Balance.BOSS_INVERT_RANGE))
+		match str(ISLAND_LOOKS.get(str(h.get("skill", "")), "sea")):
+			"slag":
+				_slag_tide(h, p, c, rr, t, now)
+				return
+			"acid":
+				_acid_tide(h, p, c, rr, t, now)
+				return
+			"stage":
+				_stage_tide(h, p, c, rr, t, now)
+				return
+			"perfume":
+				_perfume_tide(h, p, c, rr, t, now)
+				return
+			"lantern":
+				_lantern_tide(h, p, c, rr, t, now)
+				return
 		if int(h["group"]) == int(h["id"]):
 			var wc := _k(WATER, AccessSettings.Mech.DAMAGE)          # a água que fecha é o perigo
 			_ring(c, rr * (1.0 - t * 0.98), rr, wc, 0.05)
@@ -560,6 +626,150 @@ func _votive(e: SimEntity, now: float) -> void:
 	for k in range(int(ceilf(e.tribute_arena / 10.0))):     # medidor de arena: brasas sobre a cabeça (10 por brasa)
 		var off := (float(k) - (ceilf(e.tribute_arena / 10.0) - 1.0) * 0.5) * 0.4
 		_disc(e.position + Vector3(off, 0, 0), 0.15, Color(1.0, 0.55, 0.2, 1.0), 2.3 * e.monster_def.scale + 0.3)
+
+## Maré de Escória (Fundidora): a escória fecha da borda (brasa/ferrugem com crosta de latão por cima, área fraca
+## em carmim desde o começo + borda creme na frente da maré = gramática de dano); as bigornas são pedra fria com
+## borda fria e o prop_anvil no meio. Só quads do quadro (ImmediateMesh) + 1 prop por bigorna.
+func _slag_tide(h: Dictionary, p: Vector3, c: Vector3, rr: float, t: float, now: float) -> void:
+	var dmg := AccessSettings.Mech.DAMAGE
+	var r := float(h["radius"])
+	if int(h["group"]) == int(h["id"]):              # o anel de escória sai uma vez por maré (a 1ª ilha do grupo)
+		var front := rr * (1.0 - t * 0.98)
+		_ring(c, 0.0, rr, _k(Color(RED, FxManager.DANGER_BASE_A * 0.7), dmg), 0.048)     # área fraca: toda a arena vai ser pega
+		_ring(c, front, rr, _k(SLAG, dmg), 0.05)
+		for i in range(SLAG_CRUST_N):                  # lascas de crosta boiando devagar na escória
+			var a := TAU * i / SLAG_CRUST_N + now * 0.08 + float(i % 3) * 0.2
+			var rad := lerpf(front, rr, 0.12 + 0.8 * fposmod(i * 0.618, 1.0))
+			if rad - front < 0.6:
+				continue
+			var arc := 1.4 / maxf(rad, 1.0)              # placa de ~1,4 m em qualquer raio
+			var w := 0.12 / maxf(rad, 1.0)               # fenda acesa de ~0,12 m em volta
+			_ring(c, rad - 0.36, rad + 0.36, SLAG_GLOW, 0.053, a - w, a + arc + w)
+			_ring(c, rad - 0.24, rad + 0.24, SLAG_CRUST, 0.054, a, a + arc)
+		_ring(c, maxf(0.0, front - 0.22), front, _rim, 0.056)                       # frente da maré: borda creme que pulsa
+		_ring(c, rr - 0.25, rr, _rim, 0.056)
+		_pat.circle(dmg, c, rr, _rim, Color(_k(RED, dmg), 0.6), PAT_Y, front)
+	_disc(p, r, _k(ANVIL_STONE, AccessSettings.Mech.SAFE), 0.08)
+	_ring(p, r - 0.3, r, _k(SAFE_RIM, AccessSettings.Mech.SAFE), 0.085)
+	_pat.circle(AccessSettings.Mech.SAFE, p, r - 0.5, FOAM, FOAM, PAT_Y + 0.004)
+	var anv := _prop("anv_%d" % int(h["id"]), "anvil", true)
+	if anv:
+		anv.position = Vector3(p.x, 0.0, p.z)
+		anv.rotation.y = float(int(h["id"]) % 4) * 0.8
+		anv.scale = Vector3.ONE * ANVIL_SCALE
+
+## Moldura de dano das marés com visual próprio: carmim fraco em toda a arena desde o começo, a faixa `band` que fecha
+## da borda até `front`, borda creme que pulsa na frente e na borda de fora, padrão do contraste. Devolve a frente.
+func _tide_frame(c: Vector3, rr: float, t: float, band: Color) -> float:
+	var dmg := AccessSettings.Mech.DAMAGE
+	var front := rr * (1.0 - t * 0.98)
+	_ring(c, 0.0, rr, _k(Color(RED, FxManager.DANGER_BASE_A * 0.7), dmg), 0.048)
+	_ring(c, front, rr, _k(band, dmg), 0.05)
+	_ring(c, maxf(0.0, front - 0.22), front, _rim, 0.056)
+	_ring(c, rr - 0.25, rr, _rim, 0.056)
+	_pat.circle(dmg, c, rr, _rim, Color(_k(RED, dmg), 0.6), PAT_Y, front)
+	return front
+
+## Ilha segura comum: disco + aro + padrão SAFE do contraste.
+func _island_base(p: Vector3, r: float, fill: Color, rim: Color) -> void:
+	_disc(p, r, _k(fill, AccessSettings.Mech.SAFE), 0.08)
+	_ring(p, r - 0.3, r, _k(rim, AccessSettings.Mech.SAFE), 0.085)
+	_pat.circle(AccessSettings.Mech.SAFE, p, r - 0.5, FOAM, FOAM, PAT_Y + 0.004)
+
+## Maré Ácida (Válvula-Mor, Ato IV): ácido oliva da cisterna com bolhas que incham e estouram (anel); as ilhas são
+## placas de quitina em gomos (juntas escuras), sem prop. Só quads do quadro.
+func _acid_tide(h: Dictionary, p: Vector3, c: Vector3, rr: float, t: float, now: float) -> void:
+	var r := float(h["radius"])
+	if int(h["group"]) == int(h["id"]):
+		var front := _tide_frame(c, rr, t, ACID)
+		for i in range(ACID_BUBBLE_N):
+			var ph := fposmod(now * 0.7 + i * 0.37, 1.0)     # vida da bolha: incha e estoura
+			var a := TAU * fposmod(i * 0.618 + floorf(now * 0.7 + i * 0.37) * 0.29, 1.0)
+			var rad := lerpf(front, rr, 0.1 + 0.85 * fposmod(i * 0.414 + floorf(now * 0.7 + i * 0.37) * 0.17, 1.0))
+			if rad - front < 0.5:
+				continue
+			var q := c + Vector3(sin(a), 0, cos(a)) * rad
+			var br := 0.12 + 0.3 * ph
+			if ph < 0.85:
+				_disc(q, br, ACID_BUBBLE, 0.053)
+			else:
+				_ring(q, br, br + 0.08, ACID_BUBBLE, 0.053)
+	_island_base(p, r, CHITIN, CHITIN)
+	var rot := float(int(h["id"]) % 5) * 0.4
+	for i in range(CHITIN_PLATES):                       # juntas das placas: raios + aro de dentro
+		var a := rot + TAU * i / CHITIN_PLATES
+		_strip(Vector3(p.x, 0, p.z) + Vector3(sin(a), 0, cos(a)) * (r * 0.38), Vector3(sin(a), 0, cos(a)), r * 0.62 - 0.3, 0.1, CHITIN_SEAM, 0.082)
+	_ring(p, r * 0.34, r * 0.38 + 0.05, CHITIN_SEAM, 0.082)
+
+## Palco Seguro (Vessaline, Ato III): a plateia de veludo vinho fecha, com pregas de cortina; as ilhas são tablados de
+## madeira clara (tábuas) sob um holofote frio (halo e aro frios). Sem prop.
+func _stage_tide(h: Dictionary, p: Vector3, c: Vector3, rr: float, t: float, _now: float) -> void:
+	var r := float(h["radius"])
+	if int(h["group"]) == int(h["id"]):
+		var front := _tide_frame(c, rr, t, VELVET)
+		for i in range(VELVET_FOLDS):                    # pregas: cunhas escuras alternadas, do pé da cortina à borda
+			var a := TAU * i / VELVET_FOLDS
+			_ring(c, front + 0.3, rr - 0.3, VELVET_FOLD, 0.052, a, a + TAU / VELVET_FOLDS * 0.4)
+	_ring(p, r, r + 0.6, _k(Color(SPOT_RIM, 0.28), AccessSettings.Mech.SAFE), 0.078)     # halo do holofote
+	_island_base(p, r, STAGE_BOARD, SPOT_RIM)
+	var dir := Vector3(sin(0.6), 0, cos(0.6))            # tábuas paralelas (todas as ilhas no mesmo sentido: um palco só)
+	var side := Vector3(-dir.z, 0, dir.x)
+	var x := -r + 0.9
+	while x < r - 0.6:
+		var half := sqrt(maxf(0.0, (r - 0.35) * (r - 0.35) - x * x))
+		_strip(Vector3(p.x, 0, p.z) + side * x - dir * half, dir, half * 2.0, 0.06, STAGE_SEAM, 0.082)
+		x += 0.75
+
+## Maré de Perfume (Eco de Amarante, Ato III): névoa rosa-poeira com volutas que giram devagar; as ilhas são mármore
+## claro com veios e aro de espelho frio. Sem prop.
+func _perfume_tide(h: Dictionary, p: Vector3, c: Vector3, rr: float, t: float, now: float) -> void:
+	var r := float(h["radius"])
+	if int(h["group"]) == int(h["id"]):
+		var front := _tide_frame(c, rr, t, PERFUME)
+		for i in range(PERFUME_WISPS):                   # voluta: três arcos que se afinam e se afastam (espiral)
+			var a := TAU * i / PERFUME_WISPS + now * (0.12 if i % 2 == 0 else -0.08)
+			var rad := lerpf(front, rr, 0.25 + 0.6 * fposmod(i * 0.618, 1.0))
+			if rad - front < 1.0:
+				continue
+			for k in range(3):
+				var rk := rad + 0.35 * k
+				var w := 0.2 - 0.05 * k
+				var a0 := a + 0.8 * k / maxf(rk, 1.0)
+				_ring(c, rk - w, rk + w, PERFUME_WISP, 0.053, a0, a0 + 3.4 / maxf(rk, 1.0))
+	_island_base(p, r, MARBLE, MIRROR_RIM)
+	var vs := float(int(h["id"]) % 7)
+	for i in range(3):                                   # veios: cordas tortas em dois trechos
+		var a := vs * 0.9 + i * 1.1
+		var d := Vector3(sin(a), 0, cos(a))
+		var off := Vector3(-d.z, 0, d.x) * (r * (0.45 * (i - 1)))
+		var start := Vector3(p.x, 0, p.z) + off - d * (r * 0.7)
+		var bend := Vector3(sin(a + 0.35), 0, cos(a + 0.35))
+		_strip(start, d, r * 0.7, 0.05, MARBLE_VEIN, 0.082)
+		_strip(start + d * (r * 0.7), bend, r * 0.55, 0.04, MARBLE_VEIN, 0.082)
+
+## Clarão das Lanternas (Gamo de Porcelana): o escuro (tinta noturna) fecha da borda; as ilhas são poças de luz creme
+## com raios suaves em volta da lanterna de papel caída (desenhada em quads, sem prop).
+func _lantern_tide(h: Dictionary, p: Vector3, c: Vector3, rr: float, t: float, now: float) -> void:
+	var r := float(h["radius"])
+	if int(h["group"]) == int(h["id"]):
+		_tide_frame(c, rr, t, NIGHT)
+	_island_base(p, r, LANTERN_LIGHT, LANTERN_RIM)
+	var flick := 0.85 + 0.15 * sin(now * 9.0 + float(h["id"]))
+	for i in range(8):                                   # raios de luz saindo da lanterna (cunhas claras)
+		var a := TAU * i / 8.0 + float(int(h["id"]) % 3) * 0.3
+		_ring(p, 0.5, (r - 0.4) * flick, Color(LANTERN_RAY, LANTERN_RAY.a * flick), 0.082, a, a + 0.18)
+	# a lanterna de papel tombada (de lado, vista de cima): corpo em gomos com aros escuros e tampas nas pontas
+	var la := float(int(h["id"]) % 4) * 0.8
+	var ld := Vector3(sin(la), 0, cos(la))
+	var lc := Vector3(p.x, 0, p.z)
+	var k := LANTERN_SIZE
+	for i in range(5):                                   # gomos: mais largos no meio (barril)
+		var u := (float(i) - 2.0) * 0.26 * k
+		var w := (0.86 - 0.1 * absf(float(i) - 2.0) * absf(float(i) - 2.0)) * k
+		_strip(lc + ld * (u - 0.13 * k), ld, 0.26 * k, w, LANTERN_PAPER, 0.086)
+		_strip(lc + ld * (u + 0.11 * k), ld, 0.04 * k, w, LANTERN_FRAME, 0.087)
+	for sgn in [-1.0, 1.0]:                              # tampas escuras
+		_strip(lc + ld * ((sgn * 0.65 - 0.06) * k), ld, 0.12 * k, 0.5 * k, LANTERN_FRAME, 0.087)
 
 # --- modelos das assinaturas (dressing: o aviso colorido continua sendo a leitura do perigo) ---
 

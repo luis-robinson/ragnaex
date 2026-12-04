@@ -779,7 +779,7 @@ static func build(classes: Dictionary) -> Array:
 		{"id": "mob_throne_reach", "name": "Braço Longo", "clip": "atk_throw", "target": T_TARGET, "kind": K_PHYS, "power": 1.1, "cooldown": 10.0, "range": 20.0, "radius": 0.0, "max_targets": 1, "startup": 0.55, "active": 0.1, "recovery": 0.45, "hit_stop_frames": 3, "icon_color": Color(0.55, 0.4, 0.26), "mob_pick": "far", "vfx": "blood",
 		 "effects": {"pull": {"gap": 0.8}}},
 		{"id": "mob_throne_wall", "name": "Muralha do Trono", "clip": "shout", "target": T_SELF, "kind": K_PHYS, "power": 1.0, "cooldown": 25.0, "radius": 0.0, "startup": 0.6, "active": 0.1, "recovery": 0.3, "icon_color": Color(0.9, 0.65, 0.2), "vfx": "earth", "boss_signature": true,
-		 "effects": {"wall": {"time": 6.0, "say": "(a Horda: os braços do Trono fecham a frente. Vão para as costas!)", "counter": {"base": 1.0, "step": 0.15, "cap": 2.5, "cone": 150.0, "range": 7.0}}}},
+		 "effects": {"wall": {"time": 6.0, "say": "(a Horda: os braços do Trono fecham a frente. Vão para as costas!)", "counter": {"base": 1.0, "step": 0.15, "cap": Balance.ACT5_THRONE_COUNTER_CAP, "cone": 150.0, "range": 7.0}}}},
 		{"id": "mob_throne_marks", "name": "Gota Dividida", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT5_THRONE_MARK_SOAK, "cooldown": 20.0, "radius": 0.0, "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 4, "icon_color": Color(0.95, 0.8, 0.45), "vfx": "lunar", "boss_signature": true,
 		 "effects": {"mark": {"mode": "alternate", "spread_count": 2, "solo_count": 1, "radius": Balance.ACT3_THIRST_RADIUS, "time": Balance.ACT3_THIRST_TIME, "no_tank": true,
 			"soak_power": Balance.ACT5_THRONE_MARK_SOAK, "spread_power": Balance.ACT5_THRONE_MARK_SPREAD, "both_hp": [0.0, Balance.ACT5_THRONE_F4]}}},

@@ -308,6 +308,7 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 				cmd.move = _steer(e, target_pos, dt) * 0.8
 				cmd.aim = target_pos
 			elif timer <= 0.0:
+				GuildBankSystem.bot_stash(sim, e)       # membro da guilda do jogador: põe no banco parte do que achou (antes de vender)
 				_sell_materials(e)
 				_restock(e)
 				e.hp = e.stats.max_hp
@@ -1993,6 +1994,7 @@ func _follow(e: SimEntity, sim, m: Dictionary, leader: SimEntity, cmd: InputComm
 	shop_timer -= dt
 	if in_town and shop_timer <= 0.0:
 		shop_timer = 20.0
+		GuildBankSystem.bot_stash(sim, e)
 		_sell_materials(e)
 		_restock(e)
 	# formação: leque atrás do líder

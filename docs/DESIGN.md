@@ -317,7 +317,7 @@ Save com nó de árvore que não existe mais (build removida): a árvore volta a
 
 ## Teia e barra de ascensão (Ato II, GDD `ato2-horda` R6)
 Uma só regra para todas as classes: `ProgressionSystem.has_ascension` (nível `Balance.ASC_LEVEL` 35 + missão `hx_asc_<classe>`).
-- **Skills**: `SkillDef.ascension = true`, `unlock_level` de `ASC_LEVEL` a `ASC_MAX_LEVEL` (45). Ficam fora da teia comum.
+- **Skills**: `SkillDef.ascension = true`, `unlock_level` de `ASC_LEVEL` a `ASC_ACT2_MAX_LEVEL` (45; os pontos da teia de ascensão seguem até `ASC_MAX_LEVEL` 60, ver "Ascensão 46-60"). Ficam fora da teia comum.
 - **Teia** (`data/catalog/ascension_catalog.gd` → `GameData.asc_trees[<classe>]`, mesma forma da teia comum: `start`, `nodes`, `panes`,
   `clusters`): um ramo por build com conteúdo (+ Geral), em espinhas a partir do início; cada skill ganha entrada de atributo
   (`<classe>_a_in_<skill>`, `ASC_WEB_ENTRY_ATTR`), nó de skill (`_a_s_`) e maestria 0-5 (`_a_m_`); passivos e portões da classe em
@@ -723,7 +723,7 @@ malha do 50 (kit extra `_a3`, `ACT3_VISUALS`) na cor "quitina e âmbar" de `Bala
 visual do 50/Ato II), epíteto "da Colheita Guardada", efeitos de peça do 50 (`LEG50`) também no 55; híbridos voltam no 55
 (`Balance.HYBRID_LATE_LEVELS`, numeral IV, malha do 50 da 1ª build na cor da 2ª), Ápice não; acessórios lendários em `Balance.LEG_ACC_LEVELS`
 (35..55, passo constante). Tier comum 54 "de Quitina-Ferro" (cai de monstro 52+, folga `LEGENDARY_LEVEL_SLACK`); materiais Quitina Viva e
-Glândula de Sinapse (joias/capas 54 e ranks da faixa); cartas T7 acima do 49. Teto `MAX_LEVEL` 55 (F1: 50→51 = 182 080 ... 54→55 = 204 400
+Glândula de Sinapse (joias/capas 54 e ranks da faixa); cartas T7 acima do 49. Teto `MAX_LEVEL` 55 no Ato IV (hoje 60, "Ato V — O Tributo"; F1: 50→51 = 182 080 ... 54→55 = 204 400
 exigidos). Começo rápido 50 (`StartCatalog.PRESETS[50]`): no Forte Semeadura, Ato III feito, teias gastas, grupo cheio do 50, 30 000 de ouro e
 moedas para o conjunto 50 (check `_check_start_preset_50`).
 Ícones do 55: foto da malha do 50 na cor do 55 (`GearCatalog.act4_icon`: `<pre>_<b>55_<peça>`, `set_icons.tscn -- --only=<pre>_<b>55`;
@@ -881,7 +881,7 @@ Nível 30 só cai do Dragonete. Raridades: comum, incomum, raro, épico, **lend�
   "trivial" < 3 s em 30 dos 70); subir a vida do lixo é decisão de mundo (world-builder/usuário), não destas metas.
 
 ## Progressão (lenta)
-Lv 1-55 (Ato I até o 30, Ato II 30-45, Ato III parte 1 45-50, Ato IV 50-55; fórmula no parágrafo "Ritmo" abaixo e em `design/gdd/progression.md`).
+Lv 1-60 (Ato I até o 30, Ato II 30-45, Ato III parte 1 45-50, Ato IV 50-55, Ato V 55-60; fórmula no parágrafo "Ritmo" abaixo e em `design/gdd/progression.md`).
 Spawners enchem de uma vez ao carregar o mapa (`primed`); depois cada abate volta no tempo de respawn. Monstro sem alvo e sem personagem
 a `Balance.DORMANT_RANGE` (40 m) dorme (não pensa/anda/atualiza). Separação usa grade de 3 m por tick (`WorldSim._index_map`) e monstros
 procuram alvo só na lista de personagens do tick. Dungeons do mapa (`build_dungeons.py`): bando no meio de cada corredor (menos o da
@@ -1192,6 +1192,52 @@ Para a Mata → O Elo + A Válvula-Mor (qualquer ordem) → O Pilar → Dentro �
 cabana/acampamento/santuário (`ACT4_CHAINS`), raide Q4-33 (`hx4_heart`, título "Mais Forte que a Fome"), Q4-34..37 das cabanas do WP5 e repetíveis
 Q4-R01..R06 (caçadas por família no quadro do Forte, nós, Quitina). Recompensas do 55: "Equipamento lendário e conjuntos" (Ato IV, 55).
 Cartas do Ato IV: "Cartas de Monstro" (T7, 28 cartas). Som e música: "Som". Começo rápido 50 no Forte.
+
+## Ato V — O Tributo (55-60, o último ato; GDD `design/gdd/ato5-tributo-55-60.md`, WP0-WP13 até 2026-12-04)
+**Mapas** (`MapsCatalog.ACT5_MAPS` + `ACT5_WP6_MAPS`; portões em `PORTAL_GATES`/`ACT5_WP6_GATES`; checks `_check_act5_maps`, `_check_act5_open`):
+| Mapa | Nome | Faixa | Entrada |
+|---|---|---|---|
+| `city_concordia` | Acampamento da Concórdia (hub sitiado, Linha de Estacas ao norte) | 55-60 | porta norte do Forte Semeadura: nível 55 + `hx4_epilogue`; a volta é livre |
+| `field_ash` | Campos de Cinza | 55-57 | portão oeste da Concórdia, nível 55 |
+| `field_forge` | Forjas de Bronze | 57-59 | portão norte, nível 57 + `hx5_line` |
+| `dg_arena` | Arena dos Mil Juramentos (masmorra dos Campos de Cinza) | 56-57 | nível 56 + `hx5_colosseum` |
+| `dg_foundry` | Fundição de Almas (masmorra das Forjas) | 58-59 | nível 58 + `hx5_arena` |
+| `throne_citadel` | Cidadela do Trono (pelo Portão do Trono das Forjas) | 59-60 | nível 59 + `hx5_foundry` |
+| `throne_heart` | O Trono Rubro (raide de 5) | 60 | nível 60 + `hx5_champion` |
+
+**Estágios** (WorldState por `quests_completed`, `MapsCatalog.ACT5_STAGE_QUESTS`): S0 cerco (`SIEGE["city_concordia"]`: Votivos descem até a
+Linha de Estacas) → S1 `hx5_line` (o cerco para, tendas dos povos, cristal no Posto dos Batedores, abre as Forjas; música `concordia_calm`) →
+S2 `hx5_arena` (Ungidos `_g2` nos dois campos, abre a Fundição, cristal nos Clãs Livres) → S3 `hx5_foundry` (2 dos 5 altares dos Campos de
+Cinza somem, abre a Cidadela) → S4 `hx5_champion` (o Tributo dos mapas não sobe mais, `tribute.gain_unless`; abre a raide) → `hx5_epilogue`
+(tela "Fim do Jogo"). O hub nunca tem Tributo, monstro hostil nem altar.
+
+**Tributo de Sangue** (`TributeSystem`, core/sim/systems/tribute_system.gd; números SÓ em `Balance.TRIBUTE_*`; checks `_check_tribute`,
+`_check_tribute_spawns`, `_check_tribute_herald`, `_check_tribute_arena`): medidor 0-100 por mapa em `m["tribute"]`, só nos mapas com
+`MapDef.tribute` (os dois campos e a Cidadela; não vai para o save). Todo custo é por morte (`WorldSim._kill` → `on_death`). Cada morte soma
+Δ = W(vítima) × k_matador × k_região × k_mãe (F-T1: W comum 0,5, bruto 0,75, elite 1, lacaio 0,25, eco 2, personagem 5; altar-mãe vivo ×2,
+bot de fora do grupo do jogador ×0,3, região de 40 m de um altar quebrado ×0,5 até ele renascer em 120 s). Quebrar um altar tira 25; sem
+altar vivo o medidor cai 0,5/s. Faixas 25/50/75/100 com histerese de 10: spawners com `tribute_min` (ondas e Ecos, `monster_ids`) nascem
+acima do limiar e são recolhidos abaixo; do 50 em diante a facção `votive` ganha `tribute_fervor` (+15% ATK, +10% vel. de ataque). No 100
+(campo) há aviso de 20 s, o **Arauto do Tributo** (`herald`, Chefe de Mundo, `WorldBossSystem.summon_to`) nasce e o medidor zera; trava
+enquanto outro Arauto vive; masmorra e raide travam no 100. O Campeão Eterno tem medidor de arena próprio (`MonsterDef.tribute_arena`; ver
+"Ato V — chefes votivos"). Ritmo medido (`tribute_probe`, 20 corridas × 2 sementes): cuidadoso chega a 50 em ~6 min e nunca a 100 em
+15 min; descuidado chega a 100 em ~10,5 min. Medidor no HUD (com placa legível), corpo pelo `BuffLooks`, sons `tribute_drum`/`tribute_horn`.
+
+**Monstros** (`MonstersCatalog.ACT5_GRADE`; check `_check_act5_mobs`): seis famílias Votivas em dois graus (`<família>_g1` Votivo,
+`_g2` Ungido a partir do S2; missão "mate N" e carta contam os dois): Votivo (`votive_blade`), Porta-Estandarte (`votive_bearer`, elite leve
+com aura), Cão de Brasa (`ember_hound`, matilha de 3), Rubro Bruto (`rubro_brute`), Fundido (`votive_molten`, atirador) e Carrasco
+(`votive_headsman`, elite); Altar do Tributo (`tribute_altar`, quebrável, chama Cães de Brasa 0 XP); Ecos Votivos de seis chefes antigos
+(`ACT5_ECHOES`: Vorhag, Aelthar, Ghar, Kragmar, Prima-Donna, Debulhadora; nível 57, o eco forte `_elite` do limiar 75 no 58). Atributos pela
+F2 × `VOTIVE_UNIT_MOD` (vida 1,3, ATK 1,1) × `VOTIVE_GRADE_MODS`; todo elite com o piso `VOTIVE_ELITE_HP_FLOOR`; spawners × `VOTIVE_SPAWN_MULT`
+0,8; facção e família de carta `votive` (o prefixo `oath_` continua só dos monstros do Ato I). O lixo começa no 56 (todas as cartas do Ato V
+na faixa de cima). Modelos: manual `modelos.md`.
+
+**Teto 60** (WP1; check `_check_act5_progression`): `MAX_LEVEL` 60 (F1 estendida 55-59, × `XP_LEVEL_MULT`), tier comum 58 "de Bronze Jurado",
+lendários e acessórios 60 (`LEGENDARY_LEVELS`), Relicária 60, teia até o 60 com a **Orla de Bronze** (3º anel, nós 56-60, dentro de
+`WEB_GAIN_LATE[60]`), ascensão com pontos até `ASC_MAX_LEVEL` 60 ("Ascensão 46-60") e começo rápido 55 (`StartCatalog.PRESETS[55]`, na
+Concórdia, Ato IV feito, grupo completo). Chefes: "Ato V — chefes votivos"; bots: "Ato V — bots no Tributo"; missões e tela final: "Ato V —
+missões e Fim do Jogo"; recompensas (joias "da Concórdia", títulos, Corcel de Bronze): "Ato V — recompensas do 60"; música e som: "Som".
+Fechamento e números de desempenho: `production/qa/act5-wp13-report.md`.
 
 ## Chefes (mecânicas e calibragem, 2026-11-09)
 Todo chefe de grupo tem resposta de longe, invocação e três fases; quem kita não fica de graça.
@@ -1692,6 +1738,15 @@ Calibração da Matilheira (2026-12-04, `boss_probe --bands`, 40 lutas × sement
 bimodal (brutos quase nunca morrem; as derrotas são tempo esgotado), então só a vida separou solo de trio: solo 11/40 (27,5%) nas duas
 sementes, 165-175 s, 0,3 morte; trio 35-38/40, 77-84 s. Tentado sem efeito: atk 1,7, `ACT5_HUNT_HOUNDS` 3, `berserk_after` 150.
 Arauto: `ACT5_HERALD_FEED_MULT_F3` 1,5 não mudou o grupo de 6 (33-39/40 contra 33-34/40 com 2,0): fica 2,0.
+Calibração do Trono Rubro (2026-12-04, `boss_probe --party=5`, 40 lutas × sementes 1337 e 7): mod hp 9,8 → **12,4**, atk 1,0 → **0,8**;
+contragolpe da Muralha com teto próprio `ACT5_THRONE_COUNTER_CAP` **1,6** (era 2,5 no catálogo: a fúria média ~10 batia sempre no teto); fúria
+da F4 por queda em `ACT5_THRONE_DEATH_ATK` **20%** (separada do Lanista, que fica em `ACT5_ARENA_DEATH_ATK` 10). Completo de 5
+(Guardião, Sacerdote, Caçador, Fogo, Invocador) 40/40 nas duas sementes, 162 s, 1,8 e 2,0 mortes (antes 2,4); sorteados 24/40 e 21/40
+em 128 e 139 s, 2,6-3,1 mortes (antes 50% em 110 s). Sem
+assinaturas o completo não morre: as mortes vêm da Muralha/Mão do Trono no começo (o conjurador vai para as costas, dentro dos 6,5 m da
+Mão, e o Invocador tem ~910 de vida) e da Gota/Maré. Campeão Eterno: o completo de 4 segue com 0-0,1 morte; nenhum botão de número
+mudou isso (ATK ×1,2, Investida 2,8 ou mirando o conjurador, ecos 0,04/0,40/a cada 20 s: os bots fogem de toda investida e o
+Sacerdote cura os ecos) e o sorteado está no piso (27/40): fica como estava, pendente de decisão de desenho.
 
 ### Ato V — missões e Fim do Jogo (WP10, 2026-12-03; GDD `ato5-tributo-55-60` §5, §8.5-8.7)
 **Missões** (`QuestsCatalog.act5_tribute`, `docs/roteiro_55_60.md`, aba Roteiro "55-60"; checks `_check_act5_quests`, `_check_act5_quest_order`):
@@ -2013,6 +2068,10 @@ Ato IV (WP12, GDD `ato4-enxame-50-55` §10): temas `semeadura` (vira `semeadura_
 quitina, chia e esmaga úmido (`Sfx.MOB_VOICE` por família, a ninhada não muda a voz); sinapse zumbe em laço e morre em silêncio, nó bate no mesmo
 relógio (`NODE_BEAT`) e estoura; passo úmido na biomassa (`creep_step`, só do jogador), estacas na Muralha até `hx4_wall`, sino de alarme no Forte.
 Check `_check_sfx_act4`.
+Ato V (WP12, GDD `ato5-tributo-55-60` §10): temas `concordia` (vira `concordia_calm` depois de `hx5_line`, `Music.STAGE_THEME`), `ash`, `forge`,
+`citadel`, `votive_arena` (as duas masmorras; `arena` já é o Campo de Caça da Guilda), `throne` (raide) e `fim` na tela "Fim do Jogo"
+(`Music.END_THEME`). Sons do Tributo: `altar_break`, `tribute_drum` (25/50/75, o tom sobe), `tribute_horn` (100 e Arauto), `hound_howl`,
+`votive_cry`; martelos de forja nos lugares (`Sfx.PLACE_HAMMERS`). Checks `_check_music`, `_check_sfx_act5`, `_check_act5_wp12`.
 Efeitos sonoros lidos dos `Events`. Banco em `assets/audio/sfx/<nome>_<n>` gerado por `tools/audio/build_sfx.py`:
 golpes, impactos, bloqueio, monstros, itens e cliques vêm de pacotes CC0 (créditos em `assets/audio/CREDITS.md`); magias por tema,
 preparação de magia, esquiva, crítico, arco/tiro, nível, quest e volta à cidade são sintetizados pelo script (semente fixa).
@@ -2197,6 +2256,16 @@ sonda `tools/tests/auction_probe.tscn`; fotos `-- --auction_shot=<pasta>`.
 - Piso: membro da guilda do jogador (fora o rival) nunca fica mais de 8 níveis atrás; sobe para nível do jogador - 8 como quem nasceu ali.
 - Atraso de 5+: XP de abate × (1 + (atraso - 4) × 0,5), teto ×3, e avanço sozinho de 0,04 nível/min por nível de atraso (teto 0,2), em grupo ou não.
 - Convidar (janela O): de qualquer mapa, sem limite de nível nem afinidade; quem está numa encomenda do banco volta (taxa não devolvida).
+
+## Rival no grupo e banco que os bots enchem (2026-12-04; GDD `bots-com-memoria.md` §5, `banco-da-guilda.md` §3.2b/§3.9)
+- Rival: aba Rival da janela O tem Convidar (`Sim.rival_invite`): de qualquer mapa, larga o grupo de bots, sem limite de nível, aceita
+  sempre e entra com a fala `rival_party_join`. `/convidar <rival>` e Convidar da guilda também tiram o bot de um grupo só de bots
+  (`PartySystem.joins_player_anyway`). Corrida de chefe: suspensa e não começa com o rival no grupo.
+- Banco: o pulso não cria item/ouro (`GUILD_BANK_ROLL_DEPOSITS`); na loja da vila o membro da guilda põe da bolsa dele cartas, metade do
+  material, consumível acima de 6, 1 peça que não veste e 10% do ouro acima de 100 × nível, até 5 × nível (`GuildBankSystem.bot_stash`, recarga 4 min,
+  tetos de pilha 60 e de cofre 1500 × nível do jogador). Membro em mapa congelado "caça longe" 2 abates/min por pulso para a bolsa dele
+  e faz a mesma volta (`_away_trip`). Bot tira só com crédito (3 depósitos por tirada) e veste o que tira.
+  Medir: `tools/tests/gbank_probe.tscn -- --minutes=60 --tiers [--map=<id> --party=N] [--rival]` (linhas `GBANK` por janela).
 
 ## Campo de Caça da Guilda (2026-11-26; GDD `design/gdd/arena-da-guilda.md`) — `ArenaSystem`, `Balance.ARENA_*`
 - Janela da Guilda (O) → aba "Campo de Caça" (`Sim.guild_hunt_field`): você + até 4 bots da guilda (sugere quem já está no seu grupo,

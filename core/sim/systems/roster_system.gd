@@ -602,6 +602,58 @@ static func on_player_legendary(sim: WorldSim, it: ItemDef) -> void:
 				remember(sim, r, "perdeu_saque", {"item": it.name})
 	celebrate(sim, "legend", {"item": it.name})
 
+## O bot `e` é o rival do jogador?
+static func is_rival(sim: WorldSim, e: SimEntity) -> bool:
+	if e == null or e.roster_id < 0 or not sim.roster_on:
+		return false
+	var r := entry_of(sim, e)
+	return not r.is_empty() and bool(r["rival"])
+
+## O rival entrou no grupo do jogador: fala de rivalidade no canal do grupo (no lugar do cumprimento comum).
+static func rival_joined(sim: WorldSim, e: SimEntity) -> void:
+	var r := entry_of(sim, e)
+	if not r.is_empty():
+		say(sim, r, "rival_party_join", "party", {}, true)
+
+## Por que o jogador não pode chamar o rival para o grupo agora ("" = pode). Igual ao Convidar da guilda (§3.4b):
+## de qualquer mapa, larga o grupo de bots, sem limite de nível; sem corpo no mundo, o convite o faz nascer.
+static func rival_invite_error(sim: WorldSim) -> String:
+	var pl := sim.player
+	var r := rival_entry(sim)
+	if pl == null or r.is_empty():
+		return "Você ainda não tem um rival."
+	var blocked := PartySystem.invite_blocked(sim, pl)
+	if blocked != "":
+		return blocked
+	var e := entity_of(sim, r)
+	if e == null:
+		return ""
+	if not e.is_alive():
+		return "%s está caído; tente daqui a pouco." % r["name"]
+	if e.gvg_side != "":
+		return "%s está na Guerra de Guildas." % r["name"]
+	if PartySystem.same_party(sim, pl, e):
+		return "%s já está no seu grupo." % r["name"]
+	if sim.invites.has(e.id):
+		return "%s já tem um convite pendente." % r["name"]
+	return ""
+
+## Chama o rival para o grupo (botão Convidar da aba Rival): ganha corpo se não tinha, larga o grupo de bots e aceita
+## (o elenco sempre aceita); de outro mapa o party_catchup o traz. A corrida de chefe fica suspensa enquanto estão juntos (§5).
+static func rival_invite(sim: WorldSim) -> String:
+	var err := rival_invite_error(sim)
+	if err != "":
+		Events.post(&"notification", err)
+		return err
+	var r := rival_entry(sim)
+	if entity_of(sim, r) == null:
+		bind(sim)
+		Events.post(&"roster_changed")
+	var e := entity_of(sim, r)
+	if e == null or not e.is_alive() or not PartySystem.party_invite(sim, sim.player, e):
+		return "Não deu para convidar."
+	return ""
+
 ## Convite do jogador a um bot do elenco: sempre aceita (§9.4); afinidade negativa = fala seca.
 static func accepts_player(sim: WorldSim, e: SimEntity) -> bool:
 	var r := entry_of(sim, e)

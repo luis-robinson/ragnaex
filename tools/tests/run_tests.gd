@@ -3972,7 +3972,9 @@ const TEST_SLOT := 90       # espaço só dos testes (fora dos SLOTS da tela ini
 # 2026-11-27 (decisão do usuário, WP0 do Ato IV): o mundo cresceu (+13% de entidades: Brejo das Teias, Campo dos Juramentos,
 # Arquivo, Viveiro, praia e Hollow mais cheios) e cada entidade custa ~15% a mais; sem ponto quente único. Medidas normalizadas
 # (ms / lentidão): 43,5 s (master 2faccd2), 41,7 e 41,2 s → limite 48 s (pior + ~10%).
-const PERF_SIM_LIMIT_MS := 48000.0
+# 2026-12-04 (decisão do usuário, WP13 do Ato V): os 7 mapas do Ato V somam ~+31% no tick com todos os mapas rodando (WP0 16,2 ms,
+# hoje 21,2 ms); no jogo (TierSystem) o tick segue 3,2-3,5 ms. Medidas normalizadas: 49,2 / 50,1 / 49,8 / 51,4 s → limite 57 s (pior + ~10%).
+const PERF_SIM_LIMIT_MS := 57000.0
 const PERF_CAL_QUIET_MS := 36.0      # mediana do laço de calibração com a máquina quieta (medida nesta máquina, 2026-11-12)
 const PERF_MAX_SLOWDOWN := 3.0       # teto: máquina mais de 3x mais lenta já não é um teste justo
 
@@ -4639,6 +4641,8 @@ func _check_zone(gd, sim) -> void:
 	_check_fort_lairs(gd, sim)
 	_check_sfx_bank(gd)
 	_check_act5_wp12(gd, sim)
+	_check_act5_colours(gd)
+	_check_island_looks(gd)
 	_check_act5_open(gd, sim)
 	_check_epilogue(gd)
 	_check_tips()
@@ -5813,6 +5817,8 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_roster(gd, sim, save_ref)
 	_check_guild_growth(gd, sim, save_ref)
 	_check_guild_bank(gd, sim, save_ref)
+	_check_roster_rival_invite(gd, sim, save_ref)
+	_check_guild_bank_bot_stash(gd, sim, save_ref)
 	_check_mvp(gd, sim, save_ref)
 	_check_auction(gd, sim, save_ref)
 	_check_auction_ui(gd, sim, save_ref)
@@ -12755,6 +12761,104 @@ func _check_act5_wp12(gd, sim) -> void:
 		"Ato V: medidor do Tributo com o símbolo do deus (coroa de 5 lâminas, 2 quebradas)")
 	check(GameEndScreen.BANNER_TOP >= 16.0, "Ato V: bandeiras do Fim do Jogo penduradas longe da borda de cima (não cortam)")
 
+## Vermelho saturado (D15/AC5-24): matiz 345°-15° com saturação HSV > 0,6.
+static func _act5_red(c: Color) -> bool:
+	return (c.h < 15.0 / 360.0 or c.h > 345.0 / 360.0) and c.s > 0.6
+
+## AC5-24 (GDD ato5 §13): gramática de cor do Ato V. Nenhum glow_*/chão dos 7 mapas em vermelho saturado (fora dos avisos
+## `FxManager.DANGER*`), avisos das assinaturas do Ato V nas cores da gramática e a Maré de Escória sem o mar da Maré Cheia.
+## `--only=act5_colours`
+func _check_act5_colours(gd) -> void:
+	const MAPS := ["city_concordia", "field_ash", "field_forge", "throne_citadel", "dg_arena", "dg_foundry", "throne_heart"]
+	const GROUND_MATS := ["terreno", "chao", "patch_", "road", "estrada", "piso", "det_vcol_chao"]
+	for mid in MAPS:
+		if not gd.maps.has(mid):
+			check(false, "Ato V: mapa %s no catálogo" % mid)
+			continue
+		var md: MapDef = gd.maps[mid]
+		check(not _act5_red(md.ground_color) and not _act5_red(md.ground_color_alt), "Ato V: chão de %s não é vermelho saturado (%s)" % [mid, md.ground_color])
+		for k in md.water_tints:
+			var wc: Color = md.water_tints[k]
+			check(not _act5_red(wc), "Ato V: %s água/lava %s não é vermelho saturado (%s)" % [mid, k, wc])
+		var path := "res://assets/models/map_%s.glb" % mid
+		if not ResourceLoader.exists(path):
+			check(false, "Ato V: %s tem cenário (%s)" % [mid, path])
+			continue
+		var root: Node = (load(path) as PackedScene).instantiate()
+		var seen := {}
+		var reds: Array = []
+		for mi in root.find_children("*", "MeshInstance3D", true, false):
+			var mesh := (mi as MeshInstance3D).mesh
+			if mesh == null:
+				continue
+			for i in mesh.get_surface_count():
+				var src := mesh.surface_get_material(i) as BaseMaterial3D
+				if src == null or seen.has(src.resource_name):
+					continue
+				seen[src.resource_name] = true
+				var nm := src.resource_name
+				if not (nm.begins_with("glow_") or GROUND_MATS.any(func(g): return nm.begins_with(g) or nm.contains("_" + g))):
+					continue
+				var cols: Array = [src.albedo_color]
+				if src.emission_enabled:
+					cols.append(src.emission)
+				for c: Color in cols:
+					if _act5_red(c):
+						reds.append("%s %s" % [nm, c])
+		root.free()
+		check(seen.size() > 0 and reds.is_empty(), "Ato V: glow_*/chão de %s sem vermelho saturado (D15; %d materiais) %s" % [mid, seen.size(), reds])
+	# avisos das assinaturas: dano = carmim do FxManager.DANGER, o resto sem vermelho saturado
+	var danger := FxManager.DANGER
+	for c: Color in [BossSigView.RED, BossSigView.RED_SOLID]:
+		check(Color(c.r, c.g, c.b).is_equal_approx(Color(danger.r, danger.g, danger.b)) or absf(c.h - danger.h) < 0.02,
+			"Ato V: dano do aviso é o carmim do FxManager.DANGER (%s)" % c)
+	for c: Color in [BossSigView.BRONZE, BossSigView.BRONZE_DIM, BossSigView.CONTROL, BossSigView.CONTROL_RIM, BossSigView.SLAG,
+			BossSigView.SLAG_CRUST, BossSigView.SLAG_GLOW, BossSigView.ANVIL_STONE, BossSigView.SAFE_RIM, BossSigView.SAFE, BossSigView.GOLD_RIM]:
+		check(not _act5_red(c), "Ato V: cor de aviso fora do DANGER não é vermelho saturado (%s)" % c)
+	check(BossSigView.ANVIL_STONE.s < 0.25 and BossSigView.SAFE_RIM.b > BossSigView.SAFE_RIM.r, "Ato V: bigornas da Maré de Escória = pedra fria (seguro = frio)")
+	var sigs := 0
+	for mid2 in gd.monsters:
+		var mon: MonsterDef = gd.monsters[mid2]
+		if not mon.is_boss or mon.faction != Balance.TRIBUTE_FACTION:
+			continue
+		var ids: Array = Array(mon.skill_ids)
+		for ph in mon.phases:
+			ids += (ph as Dictionary).get("skills", [])
+		for sid in ids:
+			var s: SkillDef = gd.skills.get(sid)
+			if s == null or not s.boss_signature:
+				continue
+			sigs += 1
+			check(Sfx.SIG_WARN.has(sid), "Ato V: assinatura %s tem aviso (Sfx.SIG_WARN)" % sid)
+			check(not _act5_red(s.icon_color), "Ato V: assinatura %s não pinta o ícone de vermelho saturado (%s)" % [sid, s.icon_color])
+			if s.effects.has("islands"):
+				check(str(BossSigView.ISLAND_LOOKS.get(sid, "sea")) != "sea", "Ato V: ilhas de %s não usam o mar da Maré Cheia (ISLAND_LOOKS)" % sid)
+	check(sigs >= 6, "Ato V: assinaturas dos chefes do Tributo conferidas (%d)" % sigs)
+
+## Toda skill com `islands` tem visual próprio em BossSigView.ISLAND_LOOKS (o mar da Maré Cheia é só da Mãe das Marés);
+## cada visual existe no desenho e as cores seguem a gramática (dano = carmim fraco + borda creme; seguro = frio/areia).
+## `--only=island_looks`
+func _check_island_looks(gd) -> void:
+	const SEA_SKILLS := ["mob_tide_flood"]
+	var n := 0
+	for sid in gd.skills:
+		var s: SkillDef = gd.skills[sid]
+		if not s.effects.has("islands"):
+			continue
+		n += 1
+		check(BossSigView.ISLAND_LOOKS.has(sid), "ilhas de %s têm visual explícito em BossSigView.ISLAND_LOOKS" % sid)
+		var look := str(BossSigView.ISLAND_LOOKS.get(sid, ""))
+		check(look in BossSigView.ISLAND_STYLES, "ilhas de %s: visual '%s' é desenhado (BossSigView.ISLAND_STYLES)" % [sid, look])
+		check((look == "sea") == (sid in SEA_SKILLS), "ilhas de %s: só a Maré Cheia usa o mar (visual '%s')" % [sid, look])
+	check(n >= 8, "skills de ilhas conferidas (%d)" % n)
+	for sid in BossSigView.ISLAND_LOOKS:
+		check(gd.skills.has(sid) and (gd.skills[sid] as SkillDef).effects.has("islands"), "ISLAND_LOOKS: %s é skill de ilhas" % sid)
+	# seguro = frio/areia/pedra neutra: nada de carmim nem de dourado saturado (dourado = dividir), nada de roxo (controle)
+	for c: Color in BossSigView.ISLAND_SAFE_COLORS:
+		var warm_sat := c.s > 0.45 and (c.h < 0.17 or c.h > 0.9)
+		var purple := c.s > 0.3 and c.h > 0.7 and c.h < 0.9
+		check(not warm_sat and not purple and not _act5_red(c), "ilhas: cor segura %s é fria/areia/neutra" % c)
+
 func _check_sfx_bank(gd) -> void:
 	var sfx := Sfx.new()
 	sfx._load_bank()
@@ -12861,7 +12965,8 @@ func _check_act4_presentation(gd) -> void:
 	check(BuffLooks.DEBUFF_LOOKS.has(Balance.CREEP_DEBUFF), "Ato IV: devorar aparece no corpo (debuff com visual)")
 	check(ResourceLoader.exists("res://assets/icons/status_%s.png" % Balance.CREEP_DEBUFF) and Hud.STATUS_NAMES.has(Balance.CREEP_DEBUFF),
 		"Ato IV: devorar tem ícone e nome na barra de estados")
-	check(ResourceLoader.exists(TitleScreen.SUBTITLE) and TitleScreen.SUBTITLE.ends_with("ato4.png"), "Ato IV: o título mostra a faixa do Ato IV")
+	check(ResourceLoader.exists(TitleScreen.SUBTITLE) and TitleScreen.SUBTITLE.ends_with("ato5.png"), "título: mostra a faixa do ato mais novo (Ato V)")
+	check(Hud.ACT_END_LOGO.get(4, "") == TitleScreen.SUBTITLE, "fim do Ato IV: anuncia o Ato V (mesma faixa do título)")
 	for a in Hud.ACT_END_LOGO:
 		check(ResourceLoader.exists(Hud.ACT_END_LOGO[a]) and Hud.ACT_END_TEXT.has(a), "fim do ato %d: faixa do próximo ato existe" % a)
 	for mid in ["city_semeadura", "field_living", "field_spore", "hive_core"]:
@@ -17666,6 +17771,16 @@ func _check_bot_chat(gd, sim) -> void:
 		"falas de viagem: artigo do lugar (no/na/nas/pro)")
 	check(BotsCatalog.place_words("Monte Kharzun")["em"] == "no Monte Kharzun" and BotsCatalog.place_words("Salão dos Matadores")["pra"] == "pro Salão dos Matadores",
 		"falas de viagem: Monte e Salão são masculinos (no Monte Kharzun, pro Salão dos Matadores)")
+	check(BotsCatalog.place_words("O Roseiral Sem Fim")["em"] == "no Roseiral Sem Fim" and BotsCatalog.place_words("O Trono Rubro")["pra"] == "pro Trono Rubro"
+		and BotsCatalog.place_words("A Ponte Velha")["em"] == "na Ponte Velha" and BotsCatalog.place_words("As Vinhas")["pra"] == "pras Vinhas"
+		and BotsCatalog.place_words("Os Campos")["em"] == "nos Campos" and BotsCatalog.place_words("O Roseiral Sem Fim")["nome"] == "O Roseiral Sem Fim",
+		"falas de viagem: nome com artigo contrai (no Roseiral Sem Fim, nunca 'na O Roseiral')")
+	for mid in gd.maps:
+		var pw: Dictionary = BotsCatalog.place_words(gd.maps[mid].name)
+		var doubled := false
+		for k in ["em", "pra"]:
+			doubled = doubled or (str(pw[k]).get_slice(" ", 1) in BotsCatalog.PLACE_ARTICLES)
+		check(not doubled, "falas de viagem: %s sem artigo dobrado (%s / %s)" % [mid, pw["em"], pw["pra"]])
 	for mid in gd.maps:
 		for line in gd.bot_lines["leaving"]:
 			var s := str(line).format(BotsCatalog.place_words(gd.maps[mid].name))
@@ -25707,9 +25822,10 @@ func _check_horde_stats(gd) -> void:
 			if id in MonstersCatalog.ACT4_BOSSES and k == "atk":
 				top = 2.5
 			# chefes do Ato V (WP8, GDD ato5 §4.2): mesmos tetos do Ato IV; o Trono Rubro (raide de 5, parado, 60) foi calibrado
-			# em hp 9,8 no boss_probe (5 completos 40/40 em ~130 s, alvo 120-180 s; agent-act5-wp8): teto nomeado 10
+			# em hp 9,8 no boss_probe (5 completos 40/40 em ~130 s, alvo 120-180 s; agent-act5-wp8); 2026-12-04 (WP13, AC5-15):
+			# hp 12,4 com atk 0,8 (mortes do grupo completo <= 2, aleatórios >= 120 s): teto nomeado 13
 			if id in MonstersCatalog.ACT5_BOSSES:
-				top = (10.0 if id == "boss_red_throne" else 6.5) if k == "hp" else 2.5
+				top = (13.0 if id == "boss_red_throne" else 6.5) if k == "hp" else 2.5
 			# chefe de mundo (momentos-do-mundo §10): luta aberta de 8-15 pessoas, vida calibrada no boss_probe --party=8
 			if k == "hp" and MonstersCatalog.WORLD_BOSSES.has(id):
 				top = Balance.WORLD_BOSS_HP_MOD_MAX
@@ -38641,6 +38757,249 @@ func _check_mvp(gd, sim, save) -> void:
 	for b2 in ps + [back]:
 		sim.despawn(b2)
 
+## Banco da Guilda, bots põem o que acharam (2026-12-04; banco-da-guilda.md §3.2b; GuildBankSystem.bot_stash): na loja,
+## o membro da guilda tira da PRÓPRIA bolsa cartas, metade do material, consumível acima da reserva, peças que não veste e
+## parte do ouro acima da reserva (nada nasce: bolsa + banco somam igual); recarga por bot; teto por pilha e do cofre; o
+## pulso não sorteia mais itens/ouro; bot só tira com crédito (GUILD_BANK_TAKE_CREDIT depósitos) e veste o que tirou.
+## `--only=guild_bank`
+func _check_guild_bank_bot_stash(gd, sim, save) -> void:
+	var pl: SimEntity = sim.player
+	if pl.party_id >= 0:
+		sim.party_leave(pl)
+	var keep_lv: int = pl.level
+	var keep_slot: int = save.slot
+	save.slot = TEST_SLOT
+	_roster_reset(sim, true)
+	sim.gbank.clear()
+	pl.level = 30
+	sim.roster_start()
+	RosterSystem.update(sim, 1.0)
+	sim.guild_respond(true)
+	var ms: Array = GuildBankSystem.members(sim).filter(func(r): return RosterSystem.entity_of(sim, r) != null)
+	check(ms.size() >= 2, "bank_stash: guilda com 2+ membros no mundo")
+	if ms.size() < 2:
+		_roster_reset(sim, true)
+		pl.level = keep_lv
+		save.slot = keep_slot
+		return
+	var b: Dictionary = GuildBankSystem._defaults(sim)
+	b["welcomed"] = true
+	(b["items"] as Array).clear()
+	b["gold"] = 0
+	var r0: Dictionary = ms[0]
+	var e0: SimEntity = RosterSystem.entity_of(sim, r0)
+	var tier := GuildBankSystem.tier_of(e0.level)
+	var card_ids: Array = gd.cards.keys().filter(func(c): return gd.items.has(c))
+	card_ids.sort()
+	var mat: String = GuildBankSystem.band_materials(tier)[0]
+	var gears: Array = LootSystem.gear_pool(sim, tier).filter(func(it): return not it.is_legendary())
+	e0.inventory.clear()
+	e0.add_item(card_ids[0], 2)
+	e0.add_item(mat, 10)
+	e0.add_item("potion_hp_s", Balance.GUILD_BANK_STASH_CONS_KEEP + 3)
+	e0.add_item(gears[0].id, 1)
+	e0.add_item(gears[1].id, 1)
+	e0.add_item(gears[2].id, 1)
+	e0.gold = Balance.GUILD_BANK_STASH_GOLD_KEEP_LV * e0.level + 5000
+	var gold0: int = e0.gold
+	var units := func() -> int:
+		var n := 0
+		for k in e0.inventory:
+			n += int(e0.inventory[k])
+		for bi in b["items"]:
+			n += int(bi["count"])
+		return n
+	var u0: int = units.call()
+	var put := GuildBankSystem.bot_stash(sim, e0)
+	var bank_n := func(id: String) -> int:
+		var n := 0
+		for bi in b["items"]:
+			if bi["id"] == id:
+				n += int(bi["count"])
+		return n
+	check(bank_n.call(card_ids[0]) == 2 and not e0.has_item(card_ids[0]), "bank_stash: as cartas da bolsa vão para o banco")
+	check(bank_n.call(mat) == 5 and int(e0.inventory.get(mat, 0)) == 5, "bank_stash: metade da pilha de material (%d no banco)" % bank_n.call(mat))
+	check(bank_n.call("potion_hp_s") == 3 and int(e0.inventory.get("potion_hp_s", 0)) == Balance.GUILD_BANK_STASH_CONS_KEEP, "bank_stash: consumível acima da reserva")
+	var gear_in: int = (b["items"] as Array).filter(func(bi): return gd.items[bi["id"]].is_equipment()).size()
+	check(gear_in == Balance.GUILD_BANK_STASH_GEAR, "bank_stash: até %d peças que ele não veste por ida (%d)" % [Balance.GUILD_BANK_STASH_GEAR, gear_in])
+	var want_gold: int = mini(500, Balance.GUILD_BANK_STASH_GOLD_MAX_LV * e0.level)
+	check(int(b["gold"]) == want_gold and e0.gold == gold0 - want_gold, "bank_stash: ouro acima da reserva, com teto por ida (%d)" % int(b["gold"]))
+	check(units.call() == u0, "bank_stash: nada nasce do nada (bolsa + banco = %d, antes %d)" % [units.call(), u0])
+	check(put == 3 + Balance.GUILD_BANK_STASH_GEAR and int(b["credit"].get(str(int(r0["rid"])), 0)) == put, "bank_stash: cada depósito vira crédito do bot (%d)" % put)
+	e0.add_item(mat, 10)
+	check(GuildBankSystem.bot_stash(sim, e0) == 0 and bank_n.call(mat) == 5, "bank_stash: uma ida a cada GUILD_BANK_STASH_CD s")
+	# teto da pilha e do cofre
+	b["stash_at"].clear()
+	for bi in b["items"]:
+		if bi["id"] == mat:
+			bi["count"] = Balance.GUILD_BANK_STACK_CAP - 1
+	b["gold"] = Balance.GUILD_BANK_GOLD_CAP_LV * pl.level
+	var g1: int = e0.gold
+	GuildBankSystem.bot_stash(sim, e0)
+	check(bank_n.call(mat) == Balance.GUILD_BANK_STACK_CAP and int(e0.inventory.get(mat, 0)) >= 7, "bank_stash: pilha do banco para no teto (o resto fica para vender)")
+	check(e0.gold == g1 and int(b["gold"]) == Balance.GUILD_BANK_GOLD_CAP_LV * pl.level, "bank_stash: cofre no teto não recebe ouro dos bots")
+	# quem não é da guilda não põe
+	var outsider: SimEntity = sim.spawn_bot(gd.classes["ranger"], "BancoFora", e0.map_id, e0.position, e0.level)
+	outsider.brain = null
+	outsider.add_item(mat, 10)
+	check(GuildBankSystem.bot_stash(sim, outsider) == 0 and int(outsider.inventory.get(mat, 0)) == 10, "bank_stash: bot de fora da guilda não deposita")
+	sim.despawn(outsider)
+	# pulso: não sorteia item nem ouro do nada
+	var n_items: int = (b["items"] as Array).size()
+	var gb: int = int(b["gold"])
+	b["gold"] = 0
+	GuildBankSystem.pulse(sim)
+	check((b["items"] as Array).size() <= n_items and int(b["gold"]) == 0, "bank_stash: o pulso não cria item nem ouro (itens %d -> %d, ouro %d)" % [n_items, (b["items"] as Array).size(), int(b["gold"])])
+	b["gold"] = gb
+	# membro num mapa congelado: "caça longe" (saque rolado para a BOLSA dele) e põe parte no banco; mapa rodando = nada
+	var r2: Dictionary = ms[ms.size() - 1]
+	var e2: SimEntity = RosterSystem.entity_of(sim, r2)
+	var keep_tiers: bool = sim.tiers_on
+	var m2: Dictionary = sim.maps[e2.map_id]
+	var keep_frozen: bool = bool(m2.get("frozen", false))
+	(b["items"] as Array).clear()
+	b["gold"] = 0
+	e2.inventory.clear()
+	e2.gold = 0
+	sim.tiers_on = true
+	m2["frozen"] = false
+	GuildBankSystem._away_trip(sim, r2, 10.0)
+	check((b["items"] as Array).is_empty() and e2.gold == 0, "bank_stash: membro num mapa que roda não caça longe (caça de verdade)")
+	m2["frozen"] = true
+	GuildBankSystem._away_trip(sim, r2, 60.0)
+	var mine: Array = (b["items"] as Array).filter(func(bi): return bi["by"] == r2["name"])
+	var left_mats: int = 0
+	for k in e2.inventory:
+		if gd.items[k].type in [ItemDef.Type.MATERIAL, ItemDef.Type.CARD] or gd.items[k].is_equipment():
+			left_mats += int(e2.inventory[k])
+		elif gd.items[k].type == ItemDef.Type.CONSUMABLE and int(e2.inventory[k]) > Balance.GUILD_BANK_STASH_CONS_KEEP:
+			left_mats += int(e2.inventory[k])
+	check(not mine.is_empty() and mine.size() == (b["items"] as Array).size() and left_mats == 0 and e2.gold > 0,
+		"bank_stash: membro num mapa congelado caça longe, põe parte no banco e vende o resto (bolsa não enche; %d pilhas, ouro do bot %d)" % [mine.size(), e2.gold])
+	m2["frozen"] = keep_frozen
+	sim.tiers_on = keep_tiers
+	# tirada: só com crédito, e a peça vai para o corpo do bot
+	var r1: Dictionary = ms[1]
+	var e1: SimEntity = RosterSystem.entity_of(sim, r1)
+	var pick: ItemDef = null
+	for it in LootSystem.gear_pool(sim, GuildBankSystem.tier_of(int(r1["level"]))):
+		if GuildBankSystem.class_fits(e1.class_def, it) and it.level_req <= int(r1["level"]) and it.level_req >= int(r1["level"]) - Balance.GBANK_BOT_TAKE_SPAN 				and not (it.slot in [ItemDef.Slot.RING, ItemDef.Slot.RING2, ItemDef.Slot.OFFHAND]) and not it.is_two_handed() and ItemSystem.equip_error(sim, e1, it) == "":
+			pick = it
+			break
+	check(pick != null, "bank_stash: há peça da faixa que o 2º membro veste")
+	if pick:
+		ItemSystem.unequip(sim, e1, pick.slot)
+		(b["items"] as Array).clear()
+		GuildBankSystem._add(sim, pick.id, 1, "Outro", false, 0, 0)
+		b["credit"][str(int(r1["rid"]))] = 0
+		GuildBankSystem._bot_take(sim, r1)
+		check((b["items"] as Array).size() == 1, "bank_stash: sem crédito o bot não tira do banco")
+		b["credit"][str(int(r1["rid"]))] = Balance.GUILD_BANK_TAKE_CREDIT
+		GuildBankSystem._bot_take(sim, r1)
+		check((b["items"] as Array).is_empty() and e1.equipment.get(pick.slot) == pick and int(b["credit"][str(int(r1["rid"]))]) == 0,
+			"bank_stash: com crédito tira e veste a peça (%s), gastando %d de crédito" % [pick.id, Balance.GUILD_BANK_TAKE_CREDIT])
+	sim.gbank.clear()
+	_roster_reset(sim, true)
+	pl.level = keep_lv
+	save.slot = keep_slot
+
+## Rival no grupo (bots-com-memoria §5 "Rival no seu grupo: pode"; pedido do jogador 2026-12-04): o jogador chama o rival
+## de qualquer mapa, mesmo com ele num grupo só de bots (larga) e sem limite de nível; ele aceita com a fala
+## `rival_party_join`; a corrida de chefe fica suspensa e não começa enquanto estão juntos; botão Convidar na aba Rival.
+## `--only=roster`
+func _check_roster_rival_invite(gd, sim, save) -> void:
+	var pl: SimEntity = sim.player
+	if pl.party_id >= 0:
+		sim.party_leave(pl)
+	var keep_lv: int = pl.level
+	var keep_slot: int = save.slot
+	save.slot = TEST_SLOT
+	_roster_reset(sim, true)
+	pl.level = 30
+	sim.roster_start()
+	var rr: Dictionary = RosterSystem.rival_entry(sim)
+	var rv: SimEntity = RosterSystem.entity_of(sim, rr) if not rr.is_empty() else null
+	check(rv != null, "rival_invite: o rival tem corpo no mundo")
+	if rv == null:
+		_roster_reset(sim, true)
+		pl.level = keep_lv
+		save.slot = keep_slot
+		return
+	# rival num grupo só de bots, em outro mapa
+	var far_map := "field_forest" if pl.map_id != "field_forest" else "city_aldara"
+	if rv.map_id != far_map:
+		sim._change_map(rv, far_map, gd.maps[far_map].spawn_point)
+		sim._process_map_changes()
+	var pal: SimEntity = sim.spawn_bot(gd.classes["paladin"], "RivalPal", rv.map_id, rv.position + Vector3(1, 0, 0), rv.level)
+	pal.brain = null
+	PartySystem.party_invite(sim, rv, pal)
+	PartySystem.party_accept(sim, pal)
+	var bot_party: int = rv.party_id
+	check(bot_party >= 0 and PartySystem.same_party(sim, rv, pal), "rival_invite: o rival está num grupo só de bots")
+	check(PartySystem.party_invite_error(sim, pl, rv) == "", "rival_invite: jogador pode convidar o rival que está num grupo de bots (era \"já está em um grupo\": %s)" % PartySystem.party_invite_error(sim, pl, rv))
+	check(PartySystem.party_invite_error(sim, pal, rv) != "", "rival_invite: só o jogador tira o rival do grupo de bots (outro bot recusa)")
+	rr["level"] = pl.level + Balance.PARTY_LEVEL_GAP + 3
+	rv.level = int(rr["level"])
+	check(PartySystem.party_invite_error(sim, pl, rv) == "", "rival_invite: o rival vem mesmo com nível diferente (como o Convidar da guilda)")
+	rr["level"] = pl.level + 1
+	rv.level = pl.level + 1
+	check(sim.has_method("rival_invite") and sim.rival_invite_error() == "", "rival_invite: Sim.rival_invite_error libera de outro mapa (%s)" % (sim.rival_invite_error() if sim.has_method("rival_invite_error") else "sem API"))
+	var chat: Array = []
+	var chat_l := func(who: String, text: String, ch: String): chat.append([who, text, ch])
+	Events.chat_message.connect(chat_l)
+	var sent: String = sim.rival_invite() if sim.has_method("rival_invite") else "sem API"
+	check(sent == "" and rv.party_id != bot_party and sim.invites.has(rv.id), "rival_invite: Convidar tira o rival do grupo de bots e manda o convite (%s)" % sent)
+	if sim.invites.has(rv.id):
+		sim.invites[rv.id]["decide_at"] = 0.0
+		rr["line_at"] = -1000.0
+		PartySystem.update_invites(sim)
+	check(PartySystem.same_party(sim, pl, rv), "rival_invite: o rival aceita e entra no seu grupo")
+	var lines: Array = []
+	for k in BotsCatalog.ROSTER_LINES.get("rival_party_join", {}):
+		for t in BotsCatalog.ROSTER_LINES["rival_party_join"][k]:
+			lines.append(str(t).format({"p": pl.name, "me": rv.name}))
+	check(not lines.is_empty() and chat.any(func(c): return c[0] == rv.name and c[2] == "party" and lines.has(c[1])),
+		"rival_invite: o rival entra com uma fala de rivalidade (rival_party_join) no canal do grupo")
+	Events.chat_message.disconnect(chat_l)
+	check(sim.rival_invite_error().contains("seu grupo"), "rival_invite: já no grupo = botão apagado com o motivo")
+	# corrida: não começa com o rival no grupo; a que já corria fica suspensa (o prazo anda junto)
+	var boss_id := ""
+	for mid in gd.monsters:
+		var md: MonsterDef = gd.monsters[mid]
+		if md.is_boss and not md.dummy and not md.decoy and md.elite_of == "":
+			boss_id = mid
+			break
+	check(sim.rival_challenge(boss_id).contains("grupo"), "rival_invite: corrida de chefe não começa com o rival no seu grupo")
+	sim.social["rival"]["race"] = {"boss": boss_id, "boss_name": "X", "until": float(sim.social["clock"]) + 100.0, "suspended": false, "rival_at": float(sim.social["clock"]) + 5.0}
+	RosterSystem._race_update(sim, rr, rv, 50.0)
+	var race: Dictionary = sim.social["rival"]["race"]
+	check(not race.is_empty() and bool(race["suspended"]) and float(race["rival_at"]) > float(sim.social["clock"]) + 50.0,
+		"rival_invite: corrida suspensa com o rival no grupo (o rival não ganha enquanto estão juntos)")
+	sim.social["rival"]["race"] = {}
+	# janela: botão Convidar no cartão do rival (apagado no grupo, ligado fora)
+	var keep_src = GuildUi.src
+	GuildUi.src = null
+	var host := Control.new()
+	var body := VBoxContainer.new()
+	host.add_child(body)
+	GuildUi._rival(host, body)
+	var ib := body.find_child("RivalInvite", true, false) as Button
+	check(ib != null and ib.disabled and ib.tooltip_text.contains("grupo"), "rival_invite: aba Rival tem Convidar, apagado com o rival no grupo")
+	sim.party_leave(pl)
+	for c in body.get_children():
+		c.free()
+	GuildUi._rival(host, body)
+	ib = body.find_child("RivalInvite", true, false) as Button
+	check(ib != null and not ib.disabled, "rival_invite: fora do grupo o Convidar fica ligado")
+	host.free()
+	GuildUi.src = keep_src
+	if pal.party_id >= 0:
+		sim.party_leave(pal)
+	sim.despawn(pal)
+	_roster_reset(sim, true)
+	pl.level = keep_lv
+	save.slot = keep_slot
+
 func _check_guild_bank(gd, sim, save) -> void:
 	var pl: SimEntity = sim.player
 	if pl.party_id >= 0:
@@ -38679,8 +39038,8 @@ func _check_guild_bank(gd, sim, save) -> void:
 			gear_n += 1
 			gear_ok = gear_ok and not it.is_legendary() and GuildBankSystem.tier_of(it.level_req) == tier
 	var dep_log: int = (sim.gbank["log"] as Array).filter(func(x): return str(x["text"]).contains("depositou")).size()
-	check(items.size() >= Balance.GBANK_WELCOME.x and dep_log >= Balance.GBANK_WELCOME.x and int(sim.gbank["gold"]) > 0,
-		"guild_bank: 1 h de jogo enche o banco (%d itens, %d de ouro)" % [items.size(), int(sim.gbank["gold"])])
+	check(items.size() >= Balance.GBANK_WELCOME.x and dep_log >= Balance.GBANK_WELCOME.x and (int(sim.gbank["gold"]) > 0) == Balance.GUILD_BANK_ROLL_DEPOSITS,
+		"guild_bank: 1 h de jogo: boas-vindas no banco; ouro do nada só na regra antiga (2026-12-04: bots põem o que acham, _check_guild_bank_bot_stash) (%d itens, %d de ouro)" % [items.size(), int(sim.gbank["gold"])])
 	check(gear_ok, "guild_bank: equipamento depositado é do tier de R=%d (tier %d; %d peças) e nada lendário na Recruta" % [R, tier, gear_n])
 	check(GuildBankSystem.rarity_weights(15.0) == [70.0, 28.0, 2.0] and is_equal_approx(float(GuildBankSystem.rarity_weights(27.5)[1]), 39.0),
 		"guild_bank: raridade pela força F (15: 70/28/2; interpola até 40)")
@@ -43741,6 +44100,13 @@ func _check_act5_bosses(gd, sim) -> void:
 	p3.position = tr.position + Vector3(3, 0, 0)
 	sim._kill(p3, null)
 	check(tr.tribute_arena == Balance.TRIBUTE_ARENA_DEATH and tr.buff_stacks(TributeSystem.ARENA_FURY) == 1, "Ato V Trono: na F4 cada queda = medidor + fúria")
+	# afinação da raide (2026-12-04): fúria por queda própria do Trono (o Lanista segue em ACT5_ARENA_DEATH_ATK) e teto do contragolpe da Muralha
+	check(float(gd.monsters["boss_red_throne"].tribute_arena.get("death_atk", 0.0)) == Balance.ACT5_THRONE_DEATH_ATK
+		and float(gd.monsters["boss_lanista"].tribute_arena.get("death_atk", 0.0)) == Balance.ACT5_ARENA_DEATH_ATK,
+		"Ato V Trono: fúria por queda = ACT5_THRONE_DEATH_ATK (%.0f%%), Lanista = ACT5_ARENA_DEATH_ATK" % Balance.ACT5_THRONE_DEATH_ATK)
+	var tr_wall: Dictionary = gd.skills["mob_throne_wall"].effects["wall"]["counter"]
+	check(float(tr_wall["cap"]) == Balance.ACT5_THRONE_COUNTER_CAP and BossSignatures.counter_power(tr_wall, 99) == Balance.ACT5_THRONE_COUNTER_CAP,
+		"Ato V Trono: contragolpe da Muralha para em ACT5_THRONE_COUNTER_CAP (%.1f) com qualquer fúria" % Balance.ACT5_THRONE_COUNTER_CAP)
 	sim.despawn(tr)
 	# Hargo: F3 alarga a Bandeira Faminta
 	var hg := _trib_mob(gd, sim, "boss_hargo", "act5_boss_lab", Vector3(-40, 0, 40))

@@ -1,7 +1,8 @@
 # Ato V — O Tributo (55–60) — PLANO (ato final)
 
 > **Status**: **Aprovado pelo usuário em 2026-11-30** (§0–§15, seção a seção); **revisado 2026-12-02** (revisão
-> `reviews/ato5-tributo-55-60-review-2026-12-02.md`, B1–B4 + R1–R9, decisões do usuário de 2026-12-02). Nada implementado.
+> `reviews/ato5-tributo-55-60-review-2026-12-02.md`, B1–B4 + R1–R9, decisões do usuário de 2026-12-02). **Construído** (WP0–WP12, 2026-12-02..04); WP13 (integração e QA) fechado em
+> 2026-12-04 (AC5-15 calibrada no limite): `production/qa/act5-wp13-report.md`.
 > A construção só começa **depois do WP13 do Ato IV** (decisão do usuário 2026-11-30).
 > **Author**: game-designer (Claude) · **Data**: 2026-11-30 · **Base**: master `76c6ea4`
 > **Decisões do usuário (2026-11-30, vinculantes)**:
@@ -894,6 +895,9 @@ cada medida 2 vezes em sequência (valor = média das duas). Detalhes e logs: `p
 
 **Aprovada pelo usuário em 2026-11-30.** Regras do Ato IV: **no máximo 2 agentes ao mesmo tempo, 2 processos Godot cada**; Fable só
 para Blender; worktree semeado do master, merge 3-way por arquivo, um de cada vez; nada de commit ou push sem o autor mandar.
+> **Estado (2026-12-04)**: WP0–WP12 construídos; WP13 feito (suíte, smokes `--preset=55`, sondas, desempenho, export, `DESIGN.md`/README;
+> relatório `production/qa/act5-wp13-report.md`); a calibração da raide (AC5-15) segue em andamento.
+
 P ≤ ½ dia, M ~1 dia, G 2+ dias. Todo WP de zona: `/layout-zone` com nota **≥ 8** em ≤ 6 iterações + tour. As mudanças de esquema da
 §7 (`MapDef.tribute`, `MonsterDef.tribute_altar`/`tribute_arena`, chaves `tribute_min`/`monster_ids`) e da §8 (`game_end_seen`) já
 estão aprovadas; outra mudança de esquema volta para o autor. **A 1ª onda só começa depois do WP13 do Ato IV.**
@@ -925,6 +929,9 @@ suíte 0 falhas + smoke sem `SCRIPT ERROR` + evidência em `production/qa/eviden
 
 **Aprovada pelo usuário em 2026-11-30.** Check = `check(...)` em `tools/tests/run_tests.gd` (nomes **propostos**). Evidência =
 PNG/registro em `production/qa/evidence/ato5/<wp>/`.
+
+> **Estado (2026-12-04, WP13)**: 26 PASS, 0 FAIL (AC5-15 no limite: mortes do grupo completo 1,8/2,0); AC5-24 coberto por
+> `_check_act5_colours`/`_check_island_looks`; limite do check de tempo da sim subido para 57 s (decisão do usuário). Tabela com evidências: `production/qa/act5-wp13-report.md`.
 
 | AC | Critério | Como verificar |
 |---|---|---|

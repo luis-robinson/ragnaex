@@ -54,16 +54,24 @@ const LINES := {
 const MASC_PLACE_WORDS := ["Vale", "Bastião", "Porto", "Arraial", "Covil", "Ninho", "Coração", "Trono", "Armazém", "Posto",
 	"Acampamento", "Santuário", "Farol", "Passo", "Forte", "Templo", "Pântano", "Mangue", "Monte", "Salão"]
 
-## Artigo do nome de um lugar: "o", "a", "os" ou "as".
+## Artigos que podem abrir o nome de um lugar ("O Roseiral Sem Fim"): contraem com a preposição.
+const PLACE_ARTICLES := ["O", "A", "Os", "As"]
+
+## Artigo do nome de um lugar: "o", "a", "os" ou "as" (o do próprio nome, se ele começa com um).
 static func place_article(place: String) -> String:
 	var first := place.get_slice(" ", 0)
+	if first in PLACE_ARTICLES and place.contains(" "):
+		return first.to_lower()
 	var art := "o" if first in MASC_PLACE_WORDS else "a"
 	return art + "s" if first.ends_with("s") else art
 
 ## Marcas de lugar para as falas de viagem: {nome}, {pra} ("pro Vale de Aldara") e {em} ("no Vale de Aldara").
 static func place_words(place: String) -> Dictionary:
 	var art := place_article(place)
-	return {"nome": place, "pra": "pr%s %s" % [art, place], "em": "n%s %s" % [art, place]}
+	var rest := place                                  # "O Roseiral Sem Fim" -> "no Roseiral Sem Fim", nunca "na O Roseiral"
+	if place.get_slice(" ", 0) in PLACE_ARTICLES and place.contains(" "):
+		rest = place.substr(place.find(" ") + 1)
+	return {"nome": place, "pra": "pr%s %s" % [art, rest], "em": "n%s %s" % [art, rest]}
 
 # ---------------------------------------------------------------------------
 # CONVERSA POR CONTEXTO (BotChat): onde o bot está, classe/build e se está no grupo do jogador.
@@ -513,6 +521,14 @@ const ROSTER_LINES := {
 	"rival_race_lost": {
 		"*": ["{boss} caiu! ganhei a corrida, {p}", "cheguei antes no {boss}. sua vez de treinar"],
 		"competitivo": ["{boss}: EU. corrida: MINHA. kkk"]},
+	# rival entrou no seu grupo (RosterSystem.rival_joined; bots-com-memoria §5): rivalidade, mas do mesmo lado
+	"rival_party_join": {
+		"*": ["juntos dessa vez, {p}. mas eu conto quem bate mais", "tá, eu vou. só não me atrasa, {p}", "trégua, {p}. por enquanto"],
+		"competitivo": ["entro. e no fim a gente compara o dano, {p}", "beleza, mas o último golpe é meu"],
+		"brincalhao": ["rival no grupo? isso vai dar briga kkk bora", "vou te carregar, {p}, relaxa kkk"],
+		"calmo": ["juntos é mais rápido. depois a gente volta a competir"],
+		"timido": ["e-eu vou... mas ainda sou seu rival, tá?"],
+		"heroico": ["rivais de dia, aliados na luta! vamos, {p}!"]},
 	"rival_race_expired": {
 		"*": ["{boss} venceu nós dois. empate, {p}", "tempo esgotado no {boss}. fica pra próxima"]},
 	"guild_invite": {

@@ -18,7 +18,7 @@ O card mostra o retrato do personagem (`user://portrait_<n>.png`, tirado ao salv
 ### Testes (sem janela)
 
 ```
-godot --headless --path . tools/tests/tests.tscn          # 8000+ checks de catálogo, fórmulas, quests, craft e 3000 ticks de simulação
+godot --headless --path . tools/tests/tests.tscn          # 170 000+ checks de catálogo, fórmulas, quests, craft e 3000 ticks de simulação
 godot --headless --path . -- --autostart=berserker        # smoke test: joga sozinho por alguns segundos e sai
 ```
 
@@ -57,7 +57,7 @@ cursor (limitado ao alcance), `CONE` à frente, `TARGET` no inimigo sob o cursor
 * **Equipamento**: espada/montante, maça/martelo, machadinha/machado de guerra, adaga, arco, cajado, varinha, foice,
   escudo, orbe e pistola (mão secundária do Corsário: os tiros saem das skills); duas armas de 1 mão (Shift+clique na bolsa). **Lendários a cada 5 níveis** com bônus de conjunto
   (3 peças: INT +2; 4 peças: Bola de Fogo +20%…).
-* **Nível máximo 55** (Ato I até o 30, Ato II 30-45 com ascensões aos 35/40/45, Ato III 45-50 em Lumeria, Ato IV 50-55), **progressão lenta**. Morrer custa 3 % do XP e você renasce em Aldara.
+* **Nível máximo 60** (Ato I até o 30, Ato II 30-45 com ascensões aos 35/40/45, Ato III 45-50 em Lumeria, Ato IV 50-55, Ato V 55-60; a teia de ascensão ganha pontos até o 60), **progressão lenta**. Morrer custa 3 % do XP e você renasce em Aldara.
 * **Monte Kharzun (40-45)**: o Ferreiro Anão Thrain aprimora lendários 40+ (Aço Anão até +5, Brasa de Kharzun do +6 ao +9); joias e capas 45 com troféus dos chefes; o filhote de lobo atroz (`hx_ov_hatch`) vira montaria (mesma velocidade do cavalo; a Tratadora troca); a Prova 45 dá o título "Mestre <classe>" (só fama).
 * **Vale de Aldara** (zona estilo Erenshor feita no Blender): vila murada no centro (NPCs: Ancião, Capitã, Ferreiro,
   Alquimista, Mercador, Quadro) cercada pela **Campina** (1–10: lago, bosque, colinas, clareira, fazenda), rio com pontes,
@@ -65,7 +65,9 @@ cursor (limitado ao alcance), `CONE` à frente, `TARGET` no inimigo sob o cursor
   **Ruínas de Vel'Thar** (20–30: cemitério, pântano, pedreira, altar do dragonete, zigurate). Cada área tem um mini-boss; as **Catacumbas do Conde** (8–13) são uma dungeon ramificada com 3 chefes, para grupo. 39 quests (história, laterais e 9 recompensas repetíveis), com portões de progressão entre as zonas, 47 receitas.
 * **Ato IV, O Enxame Vivo (50-55)**: do portão sul de Lumeria (nível 50 + epílogo do Ato III) ao **Forte Semeadura** sitiado, aos **Campos Vivos**, à **Mata de Esporos**, a duas masmorras e ao **Ninho**, com a raide **Coração do Coro** para 5.
   A **biomassa** cresce em volta dos nós da colmeia (enxame mais rápido em cima, você mais lento e drenado até 10% da vida); quebrar o nó limpa o chão. **Sinapses** ligam o bando ao alvo delas (elo) e, mortas, deixam o bando **ferino** (foge sem atacar). Cinco famílias do enxame em três ninhadas que mudam com a história (estágios S0-S4), 7 chefes (o Coro Faminto é Chefe de Mundo), missões Q4-*, conjuntos 55 "quitina e âmbar" e 28 cartas. Detalhes em `docs/DESIGN.md` ("Ato IV — O Enxame Vivo") e `docs/roteiro_50_55.md`.
-* **Ato V, O Tributo (55-60)**: missões Q5-* da Concórdia às Forjas e à Cidadela do Trono (roteiro em `docs/roteiro_55_60.md`); entregar o epílogo à Marechala abre a tela **"Fim do Jogo"** com os créditos (uma vez; depois Esc → "Rever o fim") e o jogo continua.
+* **Ato V, O Tributo (55-60, o último ato)**: da porta norte do Forte Semeadura (nível 55 + epílogo do Ato IV) ao **Acampamento da Concórdia** sitiado, aos **Campos de Cinza**, às **Forjas de Bronze**, à Arena dos Mil Juramentos, à Fundição de Almas e à **Cidadela do Trono**, com a raide **O Trono Rubro** para 5.
+  O **Tributo de Sangue** enche com cada morte nos campos (quebrar altares esvazia): passou de 25/50/75 vêm ondas, ecos de chefes antigos e o Fervor dos Votivos; no 100 nasce o **Arauto do Tributo** (Chefe de Mundo). Seis famílias Votivas em dois graus (Votivo e Ungido), 7 chefes, estágios S0-S4, conjuntos 60 próprios por build. Detalhes em `docs/DESIGN.md` ("Ato V — O Tributo").
+  Missões Q5-* da Concórdia às Forjas e à Cidadela do Trono (roteiro em `docs/roteiro_55_60.md`); entregar o epílogo à Marechala abre a tela **"Fim do Jogo"** com os créditos (uma vez; depois Esc → "Rever o fim") e o jogo continua.
   Recompensas do 60: joias/capas **"da Concórdia"** (forja, com troféus dos chefes do Tributo), títulos "Campeão dos Campeões", "Quem Encerrou a Guerra" e "Quebra-Altares" (Q5-R01 × 10) e o **Corcel de Bronze** (montaria da 1ª vitória na raide).
 * **Chefes com mecânica**: fases com lacaios e escudo de lacaio, chuvas avisadas no chão, ganchos, golpes que miram quem está longe e fúria em luta longa; os de grupo pedem trio (sozinho ~20-40%, `tools/tests/boss_probe.tscn -- --bands`).
 * **Casa de Leilões**: Leiloeiro em Aldara, Porto Esperança e Lumeria (um mercado só). Compra direta a preço fixo; anúncio com prazo de 2/8/24 h,
@@ -139,7 +141,6 @@ Nomes esperados: `kit_male.glb`, `kit_female.glb` (personagens/NPCs com todas as
 * Modelos finais no Blender (os scripts são um ponto de partida; vale esculpir à mão por cima).
 * Mapas em GLB (`MapDef.model`) com navmesh, em vez do blockout.
 * Rede: `ENetMultiplayerPeer` + `WorldSim` headless (ver `core/sim`).
-* Áudio e música.
 
 ## Trabalhando com o Claude Code
 

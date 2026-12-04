@@ -626,7 +626,7 @@ const ACT5_BOSS_LEVELS := {"boss_hargo": 56, "boss_houndmistress": 58, "boss_lan
 ## mod_unidade de cada chefe (H; os lacaios em % da vida saem daqui)
 const ACT5_BOSS_MODS := {"boss_hargo": {"hp": 2.4, "atk": 1.4}, "boss_houndmistress": {"hp": 4.8, "atk": 1.45},
 	"boss_lanista": {"hp": 5.5, "atk": 1.7}, "boss_founder": {"hp": 4.8, "atk": 1.7}, "boss_eternal_champion": {"hp": 6.0, "atk": 1.55},
-	"herald": {"hp": 6.0, "atk": 0.6}, "boss_red_throne": {"hp": 9.8, "atk": 1.0}}
+	"herald": {"hp": 6.0, "atk": 0.6}, "boss_red_throne": {"hp": 12.4, "atk": 0.8}}
 const ACT5_HARGO_FEED_R_F3 := 11.0      # m da Bandeira Faminta na F3 ("mais larga"; o normal é TRIBUTE_FEED_RADIUS)
 const ACT5_HARGO_CALL_EVERY := 20.0     # s entre as Lâminas da F2 (Bandeira Faminta)
 const ACT5_HUNT_EVERY := 24.0           # Caçada da Matilheira (s; F3 = ACT5_HUNT_EVERY_F3)
@@ -640,7 +640,7 @@ const ACT5_DUEL_R := 6.0                # m do anel
 const ACT5_DUEL_TIME := 8.0
 const ACT5_DUEL_TICK_POWER := 0.6       # quem ENTRA no anel (fora o desafiado), por tique de BOSS_LINGER_TICK
 const ACT5_DUEL_DEATH := 20.0           # medidor de arena do Lanista quando o desafiado cai
-const ACT5_ARENA_DEATH_ATK := 10.0      # % de ATK do chefe por queda que conta (Lanista: desafiado; Trono: F4)
+const ACT5_ARENA_DEATH_ATK := 10.0      # % de ATK do Lanista por desafiado que cai (o Trono usa ACT5_THRONE_DEATH_ATK)
 const ACT5_MOLD_EVERY := 26.0           # Moldar o Ungido (canal R-C)
 const ACT5_MOLD_TIME := 4.0
 const ACT5_MOLD_VULN := 15.0
@@ -653,11 +653,13 @@ const ACT5_ECHO_EVERY := 30.0           # ecos-lacaio do Campeão (2 por onda, n
 const ACT5_HERALD_CHAINS_EVERY := 18.0  # correntes (R-B spread em 3)
 const ACT5_HERALD_CHAINS_POWER := 1.6
 const ACT5_HERALD_FEED_MULT_F3 := 2.0   # Colheita da F3: cura × isto
+const ACT5_THRONE_COUNTER_CAP := 1.6    # teto do contragolpe da Muralha do Trono (fúria média ~10 batia sempre no teto 2,5 e matava o conjurador de vida cheia na frente)
 const ACT5_THRONE_MARK_SOAK := 2.4      # Brinde Dividido do Trono (F2+)
 const ACT5_THRONE_MARK_SPREAD := 1.2
 const ACT5_THRONE_TIDE_EVERY := 22.0    # meia arena de biomassa (F3+)
 const ACT5_THRONE_TIDE_WARN := 2.0
 const ACT5_THRONE_TIDE_POWER := 2.0
+const ACT5_THRONE_DEATH_ATK := 20.0     # % de ATK do Trono por queda na F4 (o Lanista segue em ACT5_ARENA_DEATH_ATK)
 const ACT5_THRONE_F4 := 0.15            # vida em que a F4 começa: queda conta no medidor (+ATK do deus)
 ## Troféus dos chefes (WP11 cria os itens; até lá o saque não os cita)
 const ACT5_TROPHIES := {"boss_hargo": "hargo_banner", "boss_houndmistress": "broken_chain", "boss_lanista": "lanista_mask",
@@ -3069,6 +3071,21 @@ const GBANK_REQUEST_BOSS_BAND := 4       # chefe do pedido de abate: nível do j
 const GBANK_REQUEST_GOLD_PER_LV := 15
 const GBANK_REQUEST_CONTRIB := {"material": 60, "card": 90, "kill": 120}
 const GBANK_REQUEST_ITEM_N := 3          # consumível de presente do bot
+# Bots põem o que acharam de verdade (2026-12-04, pedido do jogador: "tiram muito e põem quase nada"; GuildBankSystem.bot_stash):
+# na loja da vila, antes de vender, o membro da guilda tira da PRÓPRIA bolsa/ouro (nada nasce do nada).
+const GUILD_BANK_ROLL_DEPOSITS := false  # false = o pulso não sorteia mais itens/ouro do nada (só as boas-vindas); true = regra antiga (A/B)
+const GUILD_BANK_STASH_CD := 240.0       # s de relógio social entre duas idas ao banco do mesmo bot
+const GUILD_BANK_STASH_CARDS := 3        # cartas por ida (ele venderia as cartas: não encaixa)
+const GUILD_BANK_STASH_MAT_SHARE := 0.5  # parte de cada pilha de material que vai para o banco (o resto ele vende)
+const GUILD_BANK_STASH_CONS_KEEP := 6    # consumível: fica com isto de cada um; o que passa vai para o banco
+const GUILD_BANK_STASH_GEAR := 1         # peças por ida (as que ele não veste: bot só veste o equipamento do nível)
+const GUILD_BANK_STACK_CAP := 60         # teto por pilha de material/consumível dos bots no banco (passou: ele vende)
+const GUILD_BANK_STASH_GOLD_PCT := 0.10  # ouro: parte do que passa da reserva
+const GUILD_BANK_STASH_GOLD_KEEP_LV := 100     # reserva do bot = isto × nível
+const GUILD_BANK_STASH_GOLD_MAX_LV := 5        # no máximo isto × nível por ida (sonda 2026-12-04: 15 dava ~30 mil/h com 6 membros)
+const GUILD_BANK_GOLD_CAP_LV := 1500     # cofre: bots param de pôr ouro acima disto × nível do jogador (o jogador pode pôr sempre)
+const GUILD_BANK_TAKE_CREDIT := 3        # bot tira 1 peça a cada 3 depósitos dele (crédito); tirada = peça que ele veste na hora
+const GUILD_BANK_AWAY_KILLS_PER_MIN := 2.0     # membro num mapa congelado (TierSystem) "caça longe" a cada pulso: abates/min rolados nas tabelas de saque da zona da faixa dele (para a BOLSA dele; ~120/h, o jogador mede ~700/h)
 const WORLD_BOSS_HP_MOD_MAX := 30.0      # teto do mod_unidade de vida dos chefes de mundo do Ato II/III (luta aberta de 8-15; momentos-do-mundo §10)
 
 ## Prêmios de MVP (design/gdd/mvp-premios.md; MvpSystem). Faixa = índice pelo começo da faixa do chefe (MonstersCatalog.WORLD_BOSSES):

@@ -2139,7 +2139,7 @@ static func _act5_bosses() -> Array:
 		{"id": "boss_red_throne", "name": "O Trono Rubro", "move_speed": 0.0, "attack_range": 6.0, "attack_cooldown": 1.4, "attack_startup": 0.45, "xp": 14000,
 		 "aggro_range": 18.0, "leash_range": 40.0, "radius": 2.4, "scale": 2.0, "color": Color(0.6, 0.42, 0.26), "berserk_after": 225, "loot_table": "lt_red_throne",
 		 "gold_min": 1400, "gold_max": 2000, "coin_min": 5, "coin_max": 8, "creep_node": {"radius": 0.0, "mother": false},
-		 "tribute_arena": {"start": 0.0, "feed": 0.0, "brazier": 0.0, "death": Balance.TRIBUTE_ARENA_DEATH, "hp_floor": 0.0, "death_atk": Balance.ACT5_ARENA_DEATH_ATK, "death_below": Balance.ACT5_THRONE_F4},
+		 "tribute_arena": {"start": 0.0, "feed": 0.0, "brazier": 0.0, "death": Balance.TRIBUTE_ARENA_DEATH, "hp_floor": 0.0, "death_atk": Balance.ACT5_THRONE_DEATH_ATK, "death_below": Balance.ACT5_THRONE_F4},
 		 "skill_ids": ["mob_throne_slam", "mob_throne_reach", "mob_throne_wall"] as Array[String],
 		 "intro": "(o trono de bronze range; o espaldar desencosta, braços longos saem dos apoios, e a coroa de lâminas sobe sem rosto nenhum embaixo)",
 		 "last_words": "(o Trono afunda de volta no próprio assento; a coroa de lâminas cai, partida, e a gota se apaga)",

@@ -72,6 +72,11 @@ no chat. É o retorno social para as conquistas.
 - Bot do elenco morre: renasce como hoje; a memória fica.
 - Save antigo: na 1ª carga sorteia o elenco a partir dos bots de agora (nomes mantidos).
 - Rival no seu grupo: pode (ele fala diferente); a corrida de chefe fica suspensa enquanto estão juntos.
+  (2026-12-04, pedido do jogador "por que não consigo convidar o rival?": não havia caminho. O rival não é da guilda, então não
+  tinha Convidar; a janela P só lista quem está perto no mesmo mapa; e o `/convidar` recusava "já está em um grupo" quando ele
+  caçava num grupo de bots. Agora a aba Rival tem **Convidar** como o da guilda: de qualquer mapa, larga o grupo de bots, sem
+  limite de nível, aceita sempre (§9.4) e entra com uma fala de rivalidade `rival_party_join`. A corrida continua suspensa e não
+  começa com ele no grupo. Regras em `RosterSystem.rival_invite`/`PartySystem.joins_player_anyway`.)
 - Guilda com bot de afinidade que caiu abaixo de 0: ele sai da guilda com uma fala.
 - Elenco nunca mais de `ROSTER_MAX` (12): bots com afinidade 0 e sem lembrança há muito tempo podem ser trocados.
 

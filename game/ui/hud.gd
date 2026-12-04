@@ -1547,8 +1547,9 @@ func _on_act_quest(id: int, qid: String) -> void:
 	elif Sim.player and id == Sim.player.id and qid == MapsCatalog.ACT5_END_QUEST and not Sim.player.game_end_seen:
 		show_game_end()
 
-## Faixa do próximo ato no topo da tela de fim de ato (menu_logo.py SUBS): o Fim do Ato III anuncia o Ato IV (GDD ato4 §10.4).
-const ACT_END_LOGO := {3: "res://assets/ui/logo_subtitle_ato4.png"}
+## Faixa do próximo ato no topo da tela de fim de ato (menu_logo.py SUBS): o Fim do Ato III anuncia o Ato IV (GDD ato4 §10.4),
+## o Fim do Ato IV anuncia o Ato V (pedido do usuário 2026-12-04).
+const ACT_END_LOGO := {3: "res://assets/ui/logo_subtitle_ato4.png", 4: "res://assets/ui/logo_subtitle_ato5.png"}
 const ACT_END_LOGO_W := 460.0
 ## Texto da tela de fim de ato: [título, subtítulo, história (%s = nome), agradecimento, depois].
 const ACT_END_TEXT := {
@@ -1563,7 +1564,7 @@ const ACT_END_TEXT := {
 		"Você completou a Parte 1 do Ato III do RagnaEx. Obrigado por jogar!", "O mundo continua: a raide do Eco de Amarante, lendários de 50, os chefes do Excesso e o Conservatório esperam por você."],
 	4: ["FIM DO ATO IV", "A Colheita Volta",
 		"Das estrelas verdes que caíram sobre Verdália à Câmara da Mãe, no fundo do Ninho: a Trincheira voltou a arder, a Rainha-Ninhada e a Válvula-Mor caíram, o Pilar calou e a Mãe-Ninho parou de bater. Nos Campos Vivos brotou a primeira fileira de trigo verde. Mas o corpo caiu e o zumbido, não: na Cratera da Queda, alguma coisa ainda chama. O Forte Semeadura repete o nome de %s.",
-		"Você completou o Ato IV do RagnaEx. Obrigado por jogar!", "O mundo continua: o Coro Faminto na Cratera, a raide do Coração do Coro, lendários de 55 e as caçadas do Forte esperam por você."],
+		"Você completou o Ato IV do RagnaEx. Obrigado por jogar!", "O mundo continua: o Coro Faminto na Cratera, a raide do Coração do Coro, lendários de 55 e as caçadas do Forte esperam por você. E ao norte, pela porta do Forte Semeadura, o Acampamento da Concórdia pede socorro: o Ato V começa no 55."],
 }
 
 func show_act_end(act: int = 1) -> void:

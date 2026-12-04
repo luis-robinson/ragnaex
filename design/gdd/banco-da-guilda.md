@@ -85,7 +85,23 @@ carta pode não achar a carta, e aí o bot traz **metade da taxa de volta** + al
 Aceitar → cumprir (entregar no banco / matar) → prêmio: Contribuição, afinidade com o bot e um item/ouro do próprio bot.
 Pedidos cumpridos alimentam `bots-com-memoria` (lembrança `ajudou_pedido`).
 
-**3.9 Bots tiram também.** Os bots da guilda às vezes tiram do banco o que serve para a build deles (pouco, `GBANK_BOT_TAKE_CHANCE` por pulso; nunca o
+**3.2b Bots põem o que acharam (2026-12-04, pedido do jogador: "os bots tiram muito e põem quase nada").** O pulso não
+sorteia mais itens nem ouro do nada (`GUILD_BANK_ROLL_DEPOSITS = false`; as boas-vindas do 1º pulso ficam). Quem enche o banco
+é o próprio saque: quando um membro da guilda passa na loja da vila (fim da volta para casa, ou na vila seguindo o jogador),
+antes de vender ele põe no banco, **tirado da bolsa e do ouro dele** (`GuildBankSystem.bot_stash`), no máximo uma vez a cada
+`GUILD_BANK_STASH_CD` (4 min): todas as cartas até `GUILD_BANK_STASH_CARDS` (3; ele as venderia), metade de cada pilha de
+material (`GUILD_BANK_STASH_MAT_SHARE`), consumível acima de `GUILD_BANK_STASH_CONS_KEEP` (6), até `GUILD_BANK_STASH_GEAR` (1)
+peças que ele não veste (bot só veste o equipamento do nível; as mais caras primeiro; lendário não) e 10% do ouro acima da
+reserva de 100 × nível (teto 5 × nível por ida). Tetos para o banco não explodir: pilha de bot até `GUILD_BANK_STACK_CAP` (60;
+o resto ele vende), cofre sem ouro de bot acima de `GUILD_BANK_GOLD_CAP_LV` × nível do jogador, e o teto de 60 itens de sempre.
+Membro num mapa **congelado** (`TierSystem`: só o mapa do jogador roda) não caça nem volta à loja de verdade; a cada pulso ele
+"caça longe" `GBANK_TICK` min (`GUILD_BANK_AWAY_KILLS_PER_MIN` = 2 abates/min na zona de caça da faixa dele, tabela de saque,
+ouro, carta e equipamento com as chances de sempre, **para a bolsa dele**) e faz a volta à vila: a mesma regra acima, e vende o
+resto (`GuildBankSystem._away_trip`). Sem isso, com o jogador parado na cidade o banco não andava (sonda: só as boas-vindas em 60 min).
+
+**3.9 Bots tiram também.** (2026-12-04) Só com **crédito**: cada coisa que o bot pôs vale 1, e tirar custa
+`GUILD_BANK_TAKE_CREDIT` (3), então nenhum bot tira mais que um terço do que pôs. E só tira a peça que **veste na hora** (melhor
+que a do slot); ela vai para o corpo dele e a velha volta à bolsa (e pode voltar ao banco). Texto antigo: Os bots da guilda às vezes tiram do banco o que serve para a build deles (pouco, `GBANK_BOT_TAKE_CHANCE` por pulso; nunca o
 reservado de encomenda). O registro mostra ("Rook pegou: Botas do Caçador"): o banco anda.
 
 ## 4. Formulas (propostas)

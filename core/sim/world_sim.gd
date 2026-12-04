@@ -3252,6 +3252,11 @@ func rival_challenge(boss_id: String) -> String:
 	return RosterSystem.race_start(self, boss_id) if roster_on else "Indisponível agora."
 func rival_challenge_cancel() -> void:
 	RosterSystem.race_cancel(self)
+## Chama o rival para o grupo de qualquer mapa (aba Rival da janela Guilda; RosterSystem.rival_invite). "" = convite enviado.
+func rival_invite() -> String:
+	return RosterSystem.rival_invite(self)
+func rival_invite_error() -> String:
+	return RosterSystem.rival_invite_error(self)
 ## Só revisão/fotos: elenco ligado, convite da guilda pendente e um pedido de socorro perto do jogador (nível `level` se > 0).
 func dev_social_demo(level: int) -> void:
 	RosterSystem.dev_demo(self, level)

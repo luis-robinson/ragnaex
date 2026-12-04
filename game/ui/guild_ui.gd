@@ -365,6 +365,8 @@ static func _rival(w: Control, body: VBoxContainer) -> void:
 	var titles := _arr("player_titles")
 	if not titles.is_empty():
 		v.add_child(UiKit.label("Títulos: " + ", ".join(PackedStringArray(titles)), 11, Color(1.0, 0.85, 0.45)))
+	if has("rival_invite"):
+		row.add_child(_rival_invite_button(w))
 	body.add_child(UiKit.hsep(4))
 	var race: Dictionary = ri.get("race", {})
 	if not race.is_empty():
@@ -399,6 +401,15 @@ static func _rival(w: Control, body: VBoxContainer) -> void:
 	b.name = "Challenge"
 	h.add_child(b)
 	body.add_child(UiKit.para("Quem matar o chefe primeiro vence. Ganhar dá título e afinidade.", 11, UiKit.MUTED))
+
+## Botão Convidar do cartão do rival (como o da guilda: de qualquer mapa; erro da sim vira dica e botão apagado).
+static func _rival_invite_button(w: Control) -> Control:
+	var err := str(api("rival_invite_error", [], ""))
+	var b := UiKit.button("Convidar", func(): api("rival_invite"); _refresh(w), 84)
+	b.name = "RivalInvite"
+	b.disabled = err != ""
+	b.tooltip_text = err if err != "" else "Chamar o rival para o grupo: vem de onde estiver. A corrida de chefe fica suspensa enquanto estão juntos."
+	return b
 
 ## Chefes de verdade perto do nível (escolha do desafio; a sim recusa o que não valer).
 static func race_bosses(level: int) -> Array:

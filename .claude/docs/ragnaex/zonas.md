@@ -96,6 +96,10 @@ Referência: `C:\Users\luisf\Desktop\projects\erenpg` (`blender/scripts/build_va
   ligação `None` = sem bando) e o acabamento de `zones/act3_dress.py` (`DRESS[<id>]`; pontos da mecânica do chefe em `data["boss_hint"]`).
   Passagem para mapa ainda fora do catálogo fica em `future_portals`; quando o mapa entra: id em `act3_ready.READY` e
   `python tools/blender/zones/act3_ready.py --apply` (reescreve só o JSON, igual ao que o build gravaria; os builds chamam `promote`).
+- **Ato V** (WP2/WP4/WP6): `build_concordia.py` (hub sitiado, Linha de Estacas, tendas por estágio), `build_ash_fields.py`, `build_bronze_forges.py`
+  (altares, escória, Portão do Trono) e `build_throne_citadel.py`; masmorras `dg_arena`/`dg_foundry` e a raide `throne_heart` saem do `build_dungeons`.
+  Acabamento em `zones/act5_dress.py`, campos em `zones/act5_fields.py`; passagens futuras e chegadas em `zones/act5_ready.py` (`ARRIVE`,
+  `CONCORDIA_GATE_ARRIVE`), conferidas por `python tools/blender/zones/check_zone_json.py <zona>`.
 - A dispersão de uma zona muda quando lugares/trilhas mudam: chegadas de portal precisam estar reservadas (`block`/`spots`).
 - Água e morros colidem na sim (`MapGeometry.build_collider_grid`): o rio só tem vão nas pontes, que nascem onde uma estrada
   (`kind: "road"`) cruza o rio. Bots usam `water_path`; mudou rio/ponte, rode os testes de travessia (`_cross_river`).

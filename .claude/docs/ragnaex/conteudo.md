@@ -135,6 +135,15 @@
   **Sinapse**: aura com `elo: true` e desânimo `feral: true` em `Balance.MOB_AURAS` (`AuraSystem.mob_aura`/`is_feral`). Estágio do mapa = spawners/NPCs
   com `if`/`unless` nas missões de `MapsCatalog.ACT4_STAGE_QUESTS` (S1 `hx4_wall` .. S4 `hx4_mother`). Checks `--only=creep,creep_hazards,synapse,act4_mobs,act4_maps,act4_wp6,act4_quests`;
   bots `_check_bot_act4` (`BotSwarm`); sondas `sim_probe -- --creep_test --phases --map=creep_probe` (fase `creep`) e `--census` (linha `CREEP` por mapa).
+- **Tributo do Ato V** (GDD `ato5-tributo-55-60` §7; resumo em `docs/DESIGN.md` "Ato V — O Tributo"): regra em `TributeSystem`
+  (core/sim/systems/tribute_system.gd, contrato no topo; estado só em `m["tribute"]`, criado no `load_map` quando `MapDef.tribute` não é vazio;
+  nunca no hub, fora do save); números SÓ em `Balance.TRIBUTE_*`. Custo só por morte (`WorldSim._kill` → `on_death`); altar = `MonsterDef.tribute_altar`;
+  ondas/Ecos = spawner com `tribute_min` (+ `monster_ids`); o 100 chama o `herald` por `WorldBossSystem.summon_to`; arena do Campeão = `MonsterDef.tribute_arena`.
+  Monstro votivo = linha em `MonstersCatalog.ACT5_GRADE` (`<família>_g1/_g2`, atributos por `_act5_mods`: F2 × `VOTIVE_UNIT_MOD` × `VOTIVE_GRADE_MODS`), Ecos em
+  `ACT5_ECHOES`; estágio do mapa = `MapsCatalog.ACT5_STAGE_QUESTS`. Checks `--only=tribute,tribute_spawns,tribute_herald,tribute_arena,act5_mobs,act5_maps,act5_open,act5_quests,game_end,act5_rewards,act5_colours`;
+  sondas `tools/tests/tribute_probe.tscn` (ritmo, AC5-08), `sim_probe -- --tribute_test --phases --map=tribute_probe`, `--census` (linha `TRIBUTE`); foto do medidor `--spot_shot ... --tribute=<n>`.
+  Fim do Jogo: `GameEndScreen` (game/ui/game_end_screen.gd), `SimEntity.game_end_seen`, `MapsCatalog.ACT5_END_QUEST`; foto `-- --autostart=<c> --game_end_shot=<png>`.
+  Corcel de Bronze: `MOUNT_KINDS.bronze_steed`, modelo `mob_mount_bronze_steed` (`tools/blender/votive_bosses.py`). Relatório de fechamento: `production/qa/act5-wp13-report.md`.
 - **Lugar** (cabana com NPC, acampamento, santuário, entrada de dungeon): uma linha em `PLACES` no `build_<zona>.py`; a forma
   vem de `tools/blender/zones/places.py`. NPC novo vai em `MapsCatalog.PLACE_NPCS` e toda cabana dá quest (lateral, em `quests_catalog.gd`).
   `_check_places` exige os 4 tipos por zona e prova que tudo é alcançável a pé. `PLACE_CONFLICT` no build = lugar colado em estrada/rio.
@@ -159,6 +168,7 @@
   Aviso de skill nova de chefe segue a gramática de cor (`FxManager.DANGER*`, cabeçalho do `BossSigView`): dano = vermelho-laranja (área fraca
   + borda + miolo que cresce), seguro = frio/areia, dividir = dourado, sombra/controle = roxo; identidade do chefe pela FORMA, nunca por cor
   contrária (`glow_*` verde/ciano de prop de aviso vira quente, ex. `SHARD_GLOW`). Golpe físico de monstro = tema `blood`, não `physical`.
+  Skill com `islands` = entrada em `BossSigView.ISLAND_LOOKS` (estilo em `ISLAND_STYLES`; o mar `sea` é só da Maré Cheia, `mob_tide_flood`); check `_check_island_looks`.
   Dano de zona avisada no chão (assinatura/perigo de chefe) NÃO é esquivado pela AGI (decisão 2026-11-13): passa por `BossSignatures._hit` →
   `_deal_damage(..., dodgeable=false)`; só sair da zona salva. Mecânica nova de chão de chefe usa o mesmo caminho (check em `_check_boss_sig_rules`).
   Aviso de golpe no chão vivo (Pulso do Coração, Maré Viva): com o plano da biomassa na tela são as VEIAS que acendem na cor de dano (shader
@@ -251,6 +261,11 @@
   (`BOT_HELP_*`, `Sim.help_requests`), comemoração e ritmo de fala (`BOT_CAST_LINE_GAP`, `ROSTER_CHAT_GAP`; `RosterSystem.can_speak`). Guildas em `GuildSystem` (`Sim.guilds`): a do elenco no
   `GUILD_LEVEL` (nome de `BotsCatalog.GUILD_NAMES`), fundar no NPC `GUILD_NPC_ROLES`, guildas de bots `BotsCatalog.BOT_GUILDS` (GvG); chat = canal `"guild"`. Falas `BotsCatalog.ROSTER_LINES`.
   Save: campos `roster`/`guild`. Check `_check_roster` (`--only=roster`); foto: `Sim.dev_social_demo(level)`.
+  Rival no grupo (2026-12-04): Convidar na aba Rival (`Sim.rival_invite[_error]`, `RosterSystem.rival_invite`): de qualquer mapa, larga o grupo de bots
+  (`PartySystem.joins_player_anyway`: rival e membros da guilda, só quando o jogador convida), sem limite de nível; fala `rival_party_join`; corrida suspensa. Check `_check_roster_rival_invite`.
+  Banco (2026-12-04): bots põem o que acharam, da bolsa/ouro deles, na loja da vila (`GuildBankSystem.bot_stash`, chamado no `BotBrain` antes de `_sell_materials`;
+  `Balance.GUILD_BANK_*`); o pulso não cria item (`GUILD_BANK_ROLL_DEPOSITS`), membro em mapa congelado "caça longe" para a própria bolsa e faz a volta (`_away_trip`, `GUILD_BANK_AWAY_KILLS_PER_MIN`); tirar pede crédito (`GUILD_BANK_TAKE_CREDIT`) e a peça vai para o corpo do bot.
+  Check `_check_guild_bank_bot_stash` (`--only=guild_bank`); sonda `tools/tests/gbank_probe.tscn -- --minutes=60 --tiers [--map=<id> --party=N] [--rival]`.
   Guilda que cresce (2026-12-01, GDD §3.4b): 1 recruta (bot novo do elenco) a cada `GUILD_RECRUIT_EVERY` níveis, teto `GUILD_MEMBERS_MAX`
   (`GuildSystem.grow`, campo `recruits`), passo de nível (2026-12-03: piso `GUILD_FLOOR_BEHIND` em `keep_pace`, a cada passada/subida de nível/carga/Convidar; XP de abate
   × `GuildSystem.catchup_mult` e avanço sozinho `_trickle` para quem está `GUILD_CATCHUP_FROM`+ atrás, com ou sem corpo; `GUILD_CATCHUP_*`)
@@ -302,6 +317,6 @@
 
 - **Arte do início** (tela inicial; spec `design/ux/start-flow.md`): cenário 3D `tools/blender/menu_set.py` → `assets/models/menu_set.glb` (acampamento de Aldara ao entardecer; vazios `SPOT_pedestal`, `CAM_title/list/create`, `LIGHT_fire`, `LIGHT_lantern`,
   `MS_flames`, `MS_sparks`; cores em `menu_set.DUSK`; revisar com `tools/menu_set_view.tscn -- --menu_set_shot=<png>`); `tools/blender/menu_silhouette.py` → `assets/models/menu_silhouette.glb` (manequim do pedestal do espaço vazio, clipe `idle`);
-  `tools/blender/menu_logo.py` → `assets/ui/logo_ragnaex.png` + `logo_subtitle_<ato>.png` (`menu_logo.SUBS`, `-- --sub=ato4`; o título mostra o ato mais novo, `TitleScreen.SUBTITLE` = Ato IV). Carregamento: `tools/blender/loading_art.py` (`blender -b --factory-startup --python tools/blender/loading_art.py -- [--only=a,b] [--scale=0.5] [--top] [--sheet]`)
-  tira uma foto por zona do modelo real (`map_<zona>.glb` + `data/zones/<zona>.json`) e grava `assets/ui/loading/<mapa>.jpg` (1600x900; 51 hoje, os 7 do Ato IV inclusos); `LoadingScreen` lê `res://assets/ui/loading/<mapa>.jpg` e sem arquivo usa o degradê de entardecer.
+  `tools/blender/menu_logo.py` → `assets/ui/logo_ragnaex.png` + `logo_subtitle_<ato>.png` (`menu_logo.SUBS`, `-- --sub=ato5`, 4º campo opcional = `pal`/`accent` do ato; o título mostra o ato mais novo, `TitleScreen.SUBTITLE` = Ato V, e `SUBTITLE_W` segue a largura do PNG; o `ato4` fica para a tela "Fim do Ato III" e o `ato5` para a do "Fim do Ato IV", `Hud.ACT_END_LOGO`). Carregamento: `tools/blender/loading_art.py` (`blender -b --factory-startup --python tools/blender/loading_art.py -- [--only=a,b] [--scale=0.5] [--top] [--sheet]`)
+  tira uma foto por zona do modelo real (`map_<zona>.glb` + `data/zones/<zona>.json`) e grava `assets/ui/loading/<mapa>.jpg` (1600x900; 58 hoje, os 7 do Ato V inclusos); `LoadingScreen` lê `res://assets/ui/loading/<mapa>.jpg` e sem arquivo usa o degradê de entardecer.
   **`ZONES` (nome, chão, clima, câmera) e `BOSSES` (modelo do chefe por masmorra) em `loading_art.py` espelham o catálogo À MÃO**: mapa novo, mudança de `ground_color` ou chefe novo de masmorra = atualizar lá e refazer o `.jpg` (check `_check_loading_art`: `.jpg` de todo mapa com cenário fora os interiores, nome/chão de `ZONES`, modelo/escala de `BOSSES`, chefe com spawner no mapa).

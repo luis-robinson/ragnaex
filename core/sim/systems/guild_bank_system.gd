@@ -33,7 +33,14 @@ static func _defaults(sim: WorldSim) -> Dictionary:
 	b.get_or_add("welcomed", false)
 	b.get_or_add("rank", 0)
 	b.get_or_add("gift_at", {})            # rid -> relógio do último presente (lembrança "presente")
+	b.get_or_add("stash_at", {})           # rid -> relógio da última ida do bot ao banco (bot_stash)
+	b.get_or_add("credit", {})             # rid -> depósitos do bot ainda não "gastos" em tiradas (GUILD_BANK_TAKE_CREDIT)
 	return b
+
+## Contadores para medir o banco (sonda gbank_probe; não vão para o save): `kind` dep|take|evict + aba, ou gold_in/gold_out.
+static func stat(sim: WorldSim, kind: String, n: int = 1) -> void:
+	var st: Dictionary = sim.gbank.get_or_add("stats", {})
+	st[kind] = int(st.get(kind, 0)) + n
 
 static func _clock(sim: WorldSim) -> float:
 	return float(sim.social.get("clock", 0.0))
@@ -176,7 +183,12 @@ static func pulse(sim: WorldSim) -> void:
 		var n := sim.rng.randi_range(Balance.GBANK_WELCOME.x, Balance.GBANK_WELCOME.y)
 		for i in n:
 			_bot_deposit(sim, ms[i % ms.size()], false)
+	if not Balance.GUILD_BANK_ROLL_DEPOSITS:
+		for r: Dictionary in ms:
+			_away_trip(sim, r, Balance.GBANK_TICK)
 	for r: Dictionary in ms:
+		if not Balance.GUILD_BANK_ROLL_DEPOSITS:
+			break                                # depósito de verdade: bot_stash na loja (nada nasce do nada)
 		var w: Array = Balance.GBANK_DEPOSIT_WEIGHTS
 		var roll := sim.rng.randf() * (float(w[0]) + float(w[1]) + float(w[2]))
 		var n := 0 if roll < float(w[0]) else (1 if roll < float(w[0]) + float(w[1]) else 2)
@@ -184,6 +196,7 @@ static func pulse(sim: WorldSim) -> void:
 			_bot_deposit(sim, r, true)
 		var gold := Balance.GBANK_GOLD_PER_BOT * int(r["level"])
 		b["gold"] = int(b["gold"]) + gold
+		stat(sim, "gold_in", gold)
 	for r: Dictionary in ms:
 		if sim.rng.randf() < Balance.GBANK_BOT_TAKE_CHANCE:
 			_bot_take(sim, r)
@@ -197,6 +210,7 @@ static func _bot_deposit(sim: WorldSim, r: Dictionary, chat: bool) -> void:
 		return
 	var it: ItemDef = GameData.items[pick["id"]]
 	_add(sim, pick["id"], int(pick["count"]), str(r["name"]), false, 0, 0)
+	stat(sim, "dep_" + tab_of(it), int(pick["count"]))
 	_log(sim, "%s depositou: %s%s" % [r["name"], it.name, (" x%d" % int(pick["count"])) if int(pick["count"]) > 1 else ""])
 	if chat and sim.rng.randf() < Balance.GBANK_CHAT_CHANCE:
 		_say(sim, r, "deposit", {"item": it.name})
@@ -320,9 +334,16 @@ static func _roll_card(sim: WorldSim, R: int) -> String:
 	ids.sort()
 	return str(ids[sim.rng.randi() % ids.size()]) if not ids.is_empty() else ""
 
-## Bot tira um item que serve à build dele (nunca o reservado; nunca o que ele mesmo pôs).
+## Bot tira uma peça que ele VESTE na hora (melhor que a do slot; nunca o reservado nem o que ele mesmo pôs), e só com
+## crédito: GUILD_BANK_TAKE_CREDIT depósitos dele por tirada (sem regra antiga, GUILD_BANK_ROLL_DEPOSITS). A peça vai
+## para o corpo dele (a velha volta à bolsa e pode voltar ao banco num bot_stash): nada some do nada.
 static func _bot_take(sim: WorldSim, r: Dictionary) -> void:
 	var cls: ClassDef = GameData.classes.get(r["class"])
+	var e := RosterSystem.entity_of(sim, r)
+	var rid := str(int(r["rid"]))
+	var credit: Dictionary = sim.gbank.get_or_add("credit", {})
+	if not Balance.GUILD_BANK_ROLL_DEPOSITS and (e == null or int(credit.get(rid, 0)) < Balance.GUILD_BANK_TAKE_CREDIT):
+		return
 	var items: Array = sim.gbank["items"]
 	for i in items.size():
 		var bi: Dictionary = items[i]
@@ -332,9 +353,156 @@ static func _bot_take(sim: WorldSim, r: Dictionary) -> void:
 		if it == null or not it.is_equipment() or it.level_req > int(r["level"]) or it.level_req < int(r["level"]) - Balance.GBANK_BOT_TAKE_SPAN \
 				or not class_fits(cls, it):
 			continue
+		if not Balance.GUILD_BANK_ROLL_DEPOSITS and not _bot_wears(sim, e, it):
+			continue
 		items.remove_at(i)
+		stat(sim, "take_" + tab_of(it), int(bi["count"]))
+		if not Balance.GUILD_BANK_ROLL_DEPOSITS:
+			credit[rid] = int(credit.get(rid, 0)) - Balance.GUILD_BANK_TAKE_CREDIT
+			e.add_item(it.id, 1)
+			ItemSystem.equip(sim, e, it.id)
 		_log(sim, "%s pegou: %s" % [r["name"], it.name])
 		return
+
+## O bot vestiria a peça agora: cabe nele (equip_error) e é de nível maior que a do slot (slot vazio também serve).
+static func _bot_wears(sim: WorldSim, e: SimEntity, it: ItemDef) -> bool:
+	if e == null or it.slot in [ItemDef.Slot.RING, ItemDef.Slot.RING2, ItemDef.Slot.OFFHAND] or it.is_two_handed():
+		return false
+	if ItemSystem.equip_error(sim, e, it, false) != "":
+		return false
+	var cur: ItemDef = e.equipment.get(it.slot)
+	return cur == null or it.level_req > cur.level_req
+
+# ---------------------------------------------------------------------------
+# BOT PÕE O QUE ACHOU (2026-12-04)
+
+## O bot `e` passa no banco (BotBrain, na loja da vila, antes de vender): membro da guilda do jogador, uma vez a cada
+## GUILD_BANK_STASH_CD s. Tira da PRÓPRIA bolsa: cartas (até GUILD_BANK_STASH_CARDS), metade de cada pilha de material,
+## consumível acima de GUILD_BANK_STASH_CONS_KEEP, até GUILD_BANK_STASH_GEAR peças que ele não veste (as mais caras) e
+## GUILD_BANK_STASH_GOLD_PCT do ouro acima da reserva (teto por ida e teto do cofre). Pilha de bot no banco até
+## GUILD_BANK_STACK_CAP; o resto ele vende como antes. Cada coisa posta = 1 de crédito para tirar (GUILD_BANK_TAKE_CREDIT).
+## Devolve quantas coisas pôs (pilha = 1).
+static func bot_stash(sim: WorldSim, e: SimEntity) -> int:
+	if e == null or e.kind != SimEntity.Kind.BOT or not GuildSystem.is_mate(sim, e):
+		return 0
+	var r := RosterSystem.entry_of(sim, e)
+	if r.is_empty():
+		return 0
+	var b := _defaults(sim)
+	var rid := str(int(r["rid"]))
+	var clock := _clock(sim)
+	var last: Dictionary = b["stash_at"]
+	if last.has(rid) and clock < float(last[rid]) + Balance.GUILD_BANK_STASH_CD:
+		return 0
+	last[rid] = clock
+	var put := 0
+	var cards := 0
+	var gear: Array = []
+	var ids: Array = e.inventory.keys()
+	ids.sort()
+	for iid in ids:
+		var it: ItemDef = GameData.items.get(iid)
+		var have := int(e.inventory.get(iid, 0))
+		if it == null or have <= 0 or it.type == ItemDef.Type.QUEST:
+			continue
+		var n := 0
+		match tab_of(it):
+			"card":
+				n = mini(have, Balance.GUILD_BANK_STASH_CARDS - cards)
+				cards += n
+			"material":
+				n = int(floor(have * Balance.GUILD_BANK_STASH_MAT_SHARE))
+			"consumable":
+				n = have - Balance.GUILD_BANK_STASH_CONS_KEEP
+			"gear":
+				if not it.is_legendary() and it.price > 0:
+					gear.append(it)
+				continue
+		if n <= 0:
+			continue
+		if tab_of(it) != "card":
+			n = mini(n, Balance.GUILD_BANK_STACK_CAP - _bot_stack(sim, iid))
+		if n <= 0:
+			continue
+		put += _stash(sim, e, r, it, n)
+	gear.sort_custom(func(a: ItemDef, c: ItemDef): return a.price > c.price or (a.price == c.price and a.id < c.id))
+	for it: ItemDef in gear.slice(0, Balance.GUILD_BANK_STASH_GEAR):
+		put += _stash(sim, e, r, it, 1)
+	var keep := Balance.GUILD_BANK_STASH_GOLD_KEEP_LV * e.level
+	var cap := Balance.GUILD_BANK_GOLD_CAP_LV * (sim.player.level if sim.player else e.level)
+	var g := mini(int((e.gold - keep) * Balance.GUILD_BANK_STASH_GOLD_PCT), Balance.GUILD_BANK_STASH_GOLD_MAX_LV * e.level)
+	g = mini(g, cap - int(b["gold"]))
+	if g > 0:
+		e.gold -= g
+		b["gold"] = int(b["gold"]) + g
+		stat(sim, "gold_in", g)
+	if put > 0:
+		(b["credit"] as Dictionary)[rid] = int((b["credit"] as Dictionary).get(rid, 0)) + put
+		_trim(sim)
+		Events.post(&"guild_bank_changed")
+	return put
+
+## Membro num mapa congelado (TierSystem: só o mapa do jogador roda) não caça nem passa na loja de verdade: a cada
+## pulso ele "caça longe" `minutes` min (GUILD_BANK_AWAY_KILLS_PER_MIN abates na zona de caça da faixa dele: tabela de
+## saque, ouro, carta e equipamento com as chances de sempre, para a BOLSA dele) e faz a volta à vila: bot_stash e vende
+## o resto. Fora do grupo do jogador e com corpo no mundo; mapa rodando = ele caça e passa na loja de verdade.
+static func _away_trip(sim: WorldSim, r: Dictionary, minutes: float) -> void:
+	var e := RosterSystem.entity_of(sim, r)
+	if e == null or not e.is_alive() or not sim.tiers_on or BotChat.in_player_party(sim, e) or not TierSystem.frozen(sim.maps.get(e.map_id, {})):
+		return
+	var def: MapDef = GameData.maps.get(_mission_map(sim, "material", "", e.level))
+	var mobs: Array = []
+	if def:
+		for sp in def.spawners:
+			var md: MonsterDef = GameData.monsters.get(str(sp.get("monster_id", "")))
+			if md and not md.is_boss and not md.dummy and md.xp > 0 and GameData.loot_tables.has(md.loot_table):
+				mobs.append(md)
+	if mobs.is_empty():
+		return
+	for k in int(round(minutes * Balance.GUILD_BANK_AWAY_KILLS_PER_MIN)):
+		var md: MonsterDef = mobs[sim.rng.randi() % mobs.size()]
+		var drops: Dictionary = (GameData.loot_tables[md.loot_table] as LootTable).roll(sim.rng)
+		for iid in drops:
+			if GameData.items.has(iid):
+				e.add_item(iid, int(drops[iid]))
+		e.gold += sim.rng.randi_range(md.gold_min, md.gold_max)
+		var cid := str(GameData.card_of.get(md.id, ""))
+		var cd: CardDef = GameData.cards.get(cid)
+		if cd and GameData.items.has(cid) and sim.rng.randf() < (Balance.CARD_CHANCE_CORE if cd.core else Balance.CARD_CHANCE_COMMON):
+			e.add_item(cid, 1)
+		if sim.rng.randf() < Balance.GEAR_DROP_CHANCE:
+			var pool: Array = LootSystem.gear_pool(sim, tier_of(md.level)).filter(func(it: ItemDef): return LootSystem.fits_class(sim, e, it))
+			if not pool.is_empty():
+				e.add_item((pool[sim.rng.randi() % pool.size()] as ItemDef).id, 1)
+	(sim.gbank["stash_at"] as Dictionary).erase(str(int(r["rid"])))
+	bot_stash(sim, e)
+	if e.brain and e.brain.has_method("_sell_materials"):
+		e.brain._sell_materials(e)
+	for iid in e.inventory.keys():               # volta virtual: o que sobrou da caça longe (consumível acima da reserva, peça) vira ouro, como na loja;
+		var it: ItemDef = GameData.items.get(iid)  # senão a bolsa enche e o bot passa a voltar para casa sem parar (inventory_weight)
+		if it == null or it.price <= 0 or it.is_legendary() or not (it.is_equipment() or it.type == ItemDef.Type.CONSUMABLE):
+			continue
+		var n := int(e.inventory[iid]) - (Balance.GUILD_BANK_STASH_CONS_KEEP if it.type == ItemDef.Type.CONSUMABLE else 0)
+		if n > 0 and e.remove_item(iid, n):
+			e.gold += it.price * n
+
+## Unidades da pilha de bots de `iid` no banco (livre, não do jogador).
+static func _bot_stack(sim: WorldSim, iid: String) -> int:
+	for bi: Dictionary in sim.gbank["items"]:
+		if bi["id"] == iid and not bool(bi["player"]) and int(bi["res"]) == 0:
+			return int(bi["count"])
+	return 0
+
+## Tira `n` de `it` da bolsa do bot e põe no banco (registro e, às vezes, no chat da guilda). 1 = pôs.
+static func _stash(sim: WorldSim, e: SimEntity, r: Dictionary, it: ItemDef, n: int) -> int:
+	if not e.remove_item(it.id, n):
+		return 0
+	_add(sim, it.id, n, str(r["name"]), false, 0, 0)
+	stat(sim, "dep_" + tab_of(it), n)
+	_log(sim, "%s depositou: %s%s" % [r["name"], it.name, (" x%d" % n) if n > 1 else ""])
+	if sim.rng.randf() < Balance.GBANK_CHAT_CHANCE * 0.5:
+		_say(sim, r, "deposit", {"item": it.name})
+	return 1
 
 # ---------------------------------------------------------------------------
 # ITENS DO BANCO
@@ -367,6 +535,7 @@ static func _trim(sim: WorldSim) -> void:
 			if _value(x) < _value(worst):
 				worst = x
 		items.erase(worst)
+		stat(sim, "evict_" + tab_of(GameData.items[worst["id"]]) if GameData.items.has(worst["id"]) else "evict_material", int(worst["count"]))
 
 static func _value(bi: Dictionary) -> int:
 	var it: ItemDef = GameData.items.get(bi["id"])

@@ -67,11 +67,12 @@ static func kill_sharers(sim: WorldSim, killer: SimEntity, mob: SimEntity) -> Ar
 static func party_invite_error(sim: WorldSim, from: SimEntity, to: SimEntity) -> String:
 	if from == null or to == null or from == to or not to.is_character() or not sim.entities.has(to.id):
 		return "Alvo inválido."
-	if to.party_id >= 0:
+	var anyway := from == sim.player and joins_player_anyway(sim, to)
+	if to.party_id >= 0 and not (anyway and not same_party(sim, from, to)):
 		return "%s já está em um grupo." % to.name
 	if sim.invites.has(to.id):
 		return "%s já tem um convite pendente." % to.name
-	if to.brain and absi(to.level - from.level) > Balance.PARTY_LEVEL_GAP and not (from == sim.player and GuildSystem.is_mate(sim, to)):
+	if to.brain and absi(to.level - from.level) > Balance.PARTY_LEVEL_GAP and not anyway:
 		return "%s não entra em grupo com nível tão diferente (máx. %d)." % [to.name, Balance.PARTY_LEVEL_GAP]
 	var p := party_of(sim, from)
 	if not p.is_empty():
@@ -80,6 +81,13 @@ static func party_invite_error(sim: WorldSim, from: SimEntity, to: SimEntity) ->
 		if p["members"].size() >= Balance.PARTY_MAX:
 			return "O grupo está cheio (%d)." % Balance.PARTY_MAX
 	return ""
+
+## Bot do elenco que larga um grupo só de bots e ignora a diferença de nível quando o JOGADOR convida: o rival
+## (bots-com-memoria §5, "Rival no seu grupo: pode") e os membros da guilda do jogador (§3.4b, Convidar).
+static func joins_player_anyway(sim: WorldSim, to: SimEntity) -> bool:
+	if to == null or to.kind != SimEntity.Kind.BOT or to.roster_id < 0 or not sim.roster_on or to.gvg_side != "":
+		return false
+	return GuildSystem.is_mate(sim, to) or RosterSystem.is_rival(sim, to)
 
 ## Por que `e` não pode convidar ninguém agora ("" = pode): está num grupo e não é o líder, ou o grupo está cheio.
 static func invite_blocked(sim: WorldSim, e: SimEntity) -> String:
@@ -111,6 +119,8 @@ static func party_invite(sim: WorldSim, from: SimEntity, to: SimEntity) -> bool:
 		if from == sim.player:
 			Events.post(&"notification", err)
 		return false
+	if to.party_id >= 0 and from == sim.player and joins_player_anyway(sim, to):
+		party_leave(sim, to)                     # rival/membro da guilda num grupo só de bots: larga para vir com você
 	sim.invites[to.id] = {"from": from.id, "expires": sim.time + Balance.PARTY_INVITE_TIME, "decide_at": sim.time + sim.rng.randf_range(1.0, 3.0)}
 	Events.post(&"party_invited", from.id, to.id)
 	if from == sim.player:
@@ -141,7 +151,9 @@ static func party_accept(sim: WorldSim, e: SimEntity) -> bool:
 		p["leader"] = e.id                       # grupo com o jogador: os bots seguem e ajudam o jogador
 		party_say(sim, p, "%s agora lidera o grupo." % e.name)
 	Events.post(&"party_changed", p["id"])
-	if e.kind == SimEntity.Kind.BOT:
+	if e.kind == SimEntity.Kind.BOT and RosterSystem.is_rival(sim, e) and sim.player and p["members"].has(sim.player.id):
+		RosterSystem.rival_joined(sim, e)                # o rival entra com uma fala de rivalidade (no lugar do cumprimento)
+	elif e.kind == SimEntity.Kind.BOT:
 		BotChat.party_event(sim, e, "join", {}, e)       # entrou no grupo do jogador: cumprimenta
 	elif e == sim.player:
 		BotChat.party_event(sim, e, "welcome")
