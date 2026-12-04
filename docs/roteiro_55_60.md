@@ -105,6 +105,11 @@ Q5-R01 Concórdia: Quebre os Altares (5, qualquer mapa do Ato V) · Q5-R02 Conc�
 Q5-R03 Concórdia: O Arauto (Chefe de Mundo; conta por participação). As caçadas por monstro dos mapas do Ato V são estas: o
 gerador de caçadas não cria outras ali.
 
+Entregas repetíveis (2026-12-04): Q5-R04 Bronze para a Linha (12 Bronzes Votivos, Ferreira Odete) · Q5-R05 Brasa de Juramento
+(3 Brasas Votivas, Alquimista Severino) · Q5-R06 Estacas de Bronze (10 Bronzes, Intendente Neusa, Campos de Cinza) ·
+Q5-R07 O Malho do Durgan (15 Bronzes, Ferreiro Durgan, Forjas; depois de "Bronze para a Aliança") · Q5-R08 Brasas para o Posto
+(5 Brasas, Intendente Rufino, Cidadela).
+
 ## Mudanças em relação ao GDD (WP10, 2026-12-03)
 
 - Uma missão tem um objetivo só: "Bandeiras de Cada Povo" (TALK ×5) virou a fala na Pedra das Cinco Bandeiras + uma cena curta

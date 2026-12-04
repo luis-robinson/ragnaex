@@ -6059,6 +6059,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_core_notables(gd, sim)
 	_check_gather(gd, sim)
 	_check_quest_variety(gd, sim)
+	_check_repeat_deliveries(gd, sim)
 	_check_monster_polish(gd, sim)
 	_check_dungeon_density(gd, sim)
 	_check_shop_rules(gd, sim)
@@ -16156,6 +16157,59 @@ func _check_gather(gd, sim) -> void:
 		kit.free()
 
 ## Entregas, cadeias, colheita nas quests; sem chefe repetido; caçada paga por quem está na zona do monstro.
+## Repetíveis de entrega da faixa 20+ (2026-12-04, pedido do usuário: "faltam repetíveis de entregar itens"): cada faixa tem
+## pelo menos REPEAT_DELIVERY_MIN missões COLLECT repetíveis, e o item de cada uma se obtém NA faixa (cai de monstro com spawner
+## ou é colhido em mapa da faixa); quem dá existe num mapa da faixa. `--only=repeat_deliver`
+const REPEAT_DELIVERY_BANDS := [[20, 30], [30, 45], [45, 50], [50, 55], [55, 61]]
+const REPEAT_DELIVERY_MIN := 4
+
+func _check_repeat_deliveries(gd, _sim) -> void:
+	var npc_maps := {}            # npc -> [mapas]
+	for mid in gd.maps:
+		for n in (gd.maps[mid] as MapDef).npcs:
+			if not npc_maps.has(n["id"]):
+				npc_maps[n["id"]] = []
+			npc_maps[n["id"]].append(mid)
+	for band in REPEAT_DELIVERY_BANDS:
+		var a: int = band[0]
+		var b: int = band[1]
+		var maps: Array = []      # mapas da faixa (o intervalo de nível encosta na faixa)
+		for mid in gd.maps:
+			var md: MapDef = gd.maps[mid]
+			if not md.interior and md.level_range.y >= a and md.level_range.x < b:
+				maps.append(mid)
+		var sources := {}         # item -> como se obtém na faixa
+		for mid in maps:
+			var md: MapDef = gd.maps[mid]
+			for g in md.gather:
+				sources[g["item"]] = "colheita em %s" % mid
+			for sp in md.spawners:
+				var ids: Array = [sp.get("monster_id", "")]
+				ids.append_array(sp.get("monster_ids", []))
+				for id in ids:
+					var m: MonsterDef = gd.monsters.get(id)
+					if m == null or not gd.loot_tables.has(m.loot_table):
+						continue
+					for e in (gd.loot_tables[m.loot_table] as LootTable).entries:
+						if float(e.get("chance", 1.0)) > 0.0:
+							sources[e["item"]] = "%s em %s" % [id, mid]
+		var n := 0
+		for qid in gd.quests:
+			var q: QuestDef = gd.quests[qid]
+			if not q.repeatable or q.type != QuestDef.Type.COLLECT or q.level_req < a or q.level_req >= b:
+				continue
+			n += 1
+			check(gd.items.has(q.target_id) and sources.has(q.target_id), "entrega %s (%d-%d): %s se obtém num mapa da faixa" % [qid, a, b, q.target_id])
+			var giver_ok := false
+			for mid in npc_maps.get(q.giver_npc, []):      # interior (Taverna da Âncora) conta pelo próprio nível
+				var gm: MapDef = gd.maps[mid]
+				giver_ok = giver_ok or (gm.level_range.y >= a and gm.level_range.x < b)
+			check(giver_ok, "entrega %s: quem dá (%s) está num mapa da faixa %d-%d" % [qid, q.giver_npc, a, b])
+			check(q.count > 0 and q.reward_xp > 0 and q.reward_gold > 0 and q.give_items.is_empty() and q.code.contains("-R"),
+				"entrega %s: conta, XP, ouro e código de repetível (%s)" % [qid, q.code])
+			check(q.prereq_quest == "" or gd.quests.has(q.prereq_quest), "entrega %s: pré-requisito %s existe" % [qid, q.prereq_quest])
+		check(n >= REPEAT_DELIVERY_MIN, "faixa %d-%d tem %d repetíveis de entrega (mínimo %d)" % [a, b, n, REPEAT_DELIVERY_MIN])
+
 func _check_quest_variety(gd, sim) -> void:
 	var kinds := {}
 	var boss_quests := {}
@@ -37356,7 +37410,7 @@ func _check_field_oaths(gd, sim) -> void:
 		check(int(per_lv.get(lv, 0)) >= 2, "Campo: 2+ quests no nível %d (%d)" % [lv, int(per_lv.get(lv, 0))])
 	# opcional: nada fora do Campo depende dele (a linha principal q12_ruins/dw_* nunca pede oj*)
 	for qid in gd.quests:
-		if qids.has(qid) or qid in QuestsCatalog.ARCHIVE_QUESTS:      # o Arquivo de Vel'Thar é o ramo do Campo (pede oj11_senna)
+		if qids.has(qid) or qid in QuestsCatalog.ARCHIVE_QUESTS or qid in QuestsCatalog.OATHS_REPEAT:      # o Arquivo de Vel'Thar é o ramo do Campo (pede oj11_senna); entregas do Campo também
 			continue
 		var q: QuestDef = gd.quests[qid]
 		check(not qids.has(q.prereq_quest) and not q.prereq_all.any(func(x): return qids.has(x)), "Campo é opcional: %s não pede quest do Campo" % qid)
@@ -41877,11 +41931,13 @@ func _check_act5_quests(gd, sim) -> void:
 		check(main.has(sq) and gd.quests.has(sq), "act5_quests: missão de estágio/portão %s existe na linha principal" % sq)
 	check(MapsCatalog.PENDING_GATE_QUESTS_ACT5.is_empty() and MapsCatalog.PENDING_GIVERS_ACT5.is_empty(), "act5_quests: nada pendente do WP10 nos mapas")
 	var hx5: Array = gd.quests.keys().filter(func(k): return str(k).begins_with("hx5_"))
-	var reps: Array = hx5.filter(func(k): return gd.quests[k].repeatable)
+	var reps: Array = hx5.filter(func(k): return gd.quests[k].repeatable and gd.quests[k].giver_npc == "concordia_board")
 	var rep_codes: Array = reps.map(func(k): return gd.quests[k].code)
 	rep_codes.sort()
 	check(rep_codes == ["Q5-R01", "Q5-R02", "Q5-R03"], "act5_quests: repetíveis Q5-R01..R03 no quadro (%s)" % [rep_codes])
-	check(reps.all(func(k): return gd.quests[k].giver_npc == "concordia_board"), "act5_quests: repetíveis dadas pelo Quadro da Concórdia")
+	# entregas repetíveis (2026-12-04, _check_repeat_deliveries): fora do quadro, só COLLECT
+	var others: Array = hx5.filter(func(k): return gd.quests[k].repeatable and gd.quests[k].giver_npc != "concordia_board")
+	check(others.all(func(k): return gd.quests[k].type == QuestDef.Type.COLLECT), "act5_quests: repetíveis fora do Quadro da Concórdia são entregas (%s)" % [others])
 	# cadeia principal (prereq esperado por missão; GDD §5.1 + mudanças do roteiro 55-60)
 	var want := {"hx5_arrival": MapsCatalog.ACT4_END_QUEST, "hx5_stakes": "hx5_arrival", "hx5_altars": "hx5_stakes", "hx5_line": "hx5_altars",
 		"hx5_banners": "hx5_line", "hx5_colosseum": "hx5_altars", "hx5_arena": "hx5_colosseum", "hx5_anointed": "hx5_arena", "hx5_clans": "hx5_banners",

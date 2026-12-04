@@ -56,6 +56,8 @@ Quem chega: o navio do Capitão Bren sai do cais leste do Bastião depois de "De
 | Coisa Brilhante / Um Tambor para a Feira (Nikki) | Nikki (aldeia, depois de C4) | 8 Insígnias; 1 Couro do Tambor de Guerra. **Tum-Tum, o tamborileiro, toca na aldeia.** |
 
 Repetíveis: o **Quadro de Caçadas** da Taverna da Âncora tem as caçadas geradas de todo monstro comum da Costa e das Grutas.
+Entregas (2026-12-04): Q2-R28 Porto: Prova de Abate (10 Dentes de Goblin, no mesmo quadro) · Q2-R29 Escamas da Maré (8 Escamas
+de Naga, Alquimista Odila).
 
 ## Nível 35: ascensão
 

@@ -115,5 +115,8 @@ rápido 45 já nasce no Bairro dos Lúcidos com a chegada ativa.
 
 Repetíveis: o **Quadro dos Lúcidos** (no Bairro) paga as caçadas da faixa (foliões, galgos, coristas, incensários,
 bailarinos, reflexos, convertidos) e as **Fitas do Festim** (10 fitas: ouro e uma Porcelana Chorosa).
+Entregas (2026-12-04): Q3-R12 O Alambique do Severino (12 Uvas Amargas) · Q3-R13 Porcelana para a Bigorna (5 cacos, Ferreira
+Brites) · Q3-R14 Retalhos para o Cortejo (12 Fitas, Costureira Benedita, Avenida) · Q3-R15 Cacos do Roseiral (6 cacos,
+Intendente Teobaldo, Roseiral).
 
 Conferir a faixa: `--headless --path . tools/tests/band_probe.tscn -- --from=45 --to=50 --trials=16`.

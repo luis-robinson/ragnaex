@@ -65,5 +65,7 @@ Os acampamentos valem em qualquer ordem: depois de "O Totem Partido", cada frent
 Os níveis acima são a ordem sugerida (Toca 35-38, Paliçada 36-39, Arraial 37-40).
 
 Repetíveis: o **Totem dos Ventos** também é o quadro de caçadas das Estepes e dos três acampamentos.
+Entregas (2026-12-04): Q2-R30 Couro que Fecha (8 Couros de Troll, Ferreiro Baltazar) · Q2-R31 Penas de Piche (10 Penas de
+Flecha de Fogo, Alquimista Jandira).
 
 Conferir a faixa: `--headless --path . tools/tests/band_probe.tscn -- --from=35 --to=40 --trials=16`.

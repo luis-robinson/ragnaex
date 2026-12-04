@@ -373,6 +373,25 @@ static func oaths() -> Array:
 		 "dialog_complete": "Edran. Eu cavei a cova dele duas vezes e nunca soube o nome. Agora sei. Obrigado. Pedra nova, amanhã cedo."},
 	]
 
+## Campo dos Juramentos: entregas repetíveis (2026-12-04). Fora de oaths() (OATHS_QUESTS = a cadeia de 13); só com o mapa na sim.
+const OATHS_REPEAT := ["oj_r_seals", "oj_r_feathers"]
+
+static func oaths_repeat() -> Array:
+	return [
+		{"id": "oj_r_seals", "title": "Selos para o Caixão", "giver_npc": "oaths_malcom", "type": COLLECT, "target_id": "oath_seal", "count": 8, "level_req": 26, "prereq_quest": "oj5_seals", "repeatable": true,
+		 "reward_xp": 3600, "reward_gold": 460, "reward_items": {"holy_silver": 1}, "map_hint": "Campo dos Juramentos: Juramentados e Besteiros Juramentados",
+		 "description": "Traga 8 Selos de Juramento para Sir Malcom. Repetível.",
+		 "dialog_offer": "Cada selo é um nome que jurou proteger esta terra e foi levado de volta à vala. Eu guardo todos. Oito por vez, e a Aurora paga.",
+		 "dialog_progress": "Os Juramentados carregam o selo no peito. O besteiro atira de longe: feche a distância com o avanço (Shift).",
+		 "dialog_complete": "Oito nomes. Vou ler cada um em voz alta hoje à noite. Volte quando tiver mais."},
+		{"id": "oj_r_feathers", "title": "Penas Pretas", "giver_npc": "oaths_crowkeeper", "type": COLLECT, "target_id": "carrion_feather", "count": 10, "level_req": 25, "prereq_quest": "oj3_feathers", "repeatable": true,
+		 "reward_xp": 3200, "reward_gold": 420, "reward_items": {"potion_hp_m": 1}, "map_hint": "Campo dos Juramentos: Corvos de Carniça",
+		 "description": "Traga 10 Penas de Carniça para a Corveira Matilde. Repetível.",
+		 "dialog_offer": "Pena de carniça vira flecha, vira travesseiro de morto, vira recado. Dez, e eu pago. Amanhã quero mais.",
+		 "dialog_progress": "O corvo voa em bando e bica pelas costas: encoste numa pedra e deixe eles virem.",
+		 "dialog_complete": "Dez penas pretas. Os corvos vão me odiar, mas eles já odiavam."},
+	]
+
 ## Viveiro de Seiva (17-19): mini-masmorra sob a raiz do Brejo (GDD design/gdd/viveiro-de-seiva.md §3.7). Laterais, giver no Brejo;
 ## nada fora do Brejo/Viveiro depende delas (check). Textos provisórios (passe do writer). v4 revela o lore oculto da seiva.
 const VIVEIRO_QUESTS := ["v1_root_door", "v2_tanks", "v3_sap_mother", "v4_what_grows"]
@@ -1085,6 +1104,25 @@ static func build() -> Array:
 		{"id": "r_bark", "title": "Encomenda: Casca", "giver_npc": "hunter_dario", "type": COLLECT, "target_id": "ent_bark", "count": 6, "level_req": 14, "repeatable": true,
 		 "reward_xp": 1100, "reward_gold": 230, "map_hint": "Floresta: ents e trents jovens",
 		 "description": "Entregue 6 Cascas de Ent ao Dario (repetível).", "dialog_offer": "Casca de ent faz o melhor arco da floresta. Seis por vez.", "dialog_progress": "Ents e trents jovens no sudeste.", "dialog_complete": "Mais arcos para o Posto."},
+		# repetíveis de entrega do Bastião (2026-12-04: entregas da faixa 20-30, como as Encomendas da Floresta)
+		{"id": "r_bones", "title": "Encomenda: Ossos", "giver_npc": "dawn_smith", "type": COLLECT, "target_id": "bone_shard", "count": 12, "level_req": 21, "prereq_quest": "dw_gates", "repeatable": true,
+		 "reward_xp": 3200, "reward_gold": 420, "reward_items": {"potion_hp_m": 1}, "map_hint": "Bastião: front norte e Fortaleza dos Ossos (esqueletos); mortos do pântano às vezes",
+		 "description": "Entregue 12 Fragmentos de Osso a Doran, o Ferreiro da Aurora. Repetível.",
+		 "dialog_offer": "Osso de morto-vivo, moído e misturado na têmpera, deixa a lâmina fria contra eles. Doze fragmentos e eu pago. Sempre que tiver.",
+		 "dialog_progress": "Esqueleto deixa osso mais que qualquer outro. O Guardião de Ossos para golpe de frente: dê a volta nele.",
+		 "dialog_complete": "Doze. Ainda sussurram, mas na forja eles calam. Volte quando tiver mais."},
+		{"id": "r_ghost", "title": "Encomenda: Essência", "giver_npc": "high_priest", "type": COLLECT, "target_id": "ghost_essence", "count": 8, "level_req": 23, "prereq_quest": "dw_gates", "repeatable": true,
+		 "reward_xp": 3400, "reward_gold": 440, "reward_items": {"potion_mp_m": 1}, "map_hint": "Bastião: front sul e Torre do Mago (espectros, adeptos, morcegos); Cripta de Vel'Thar",
+		 "description": "Entregue 8 Essências Espectrais à Alta Sacerdotisa Lyria. Repetível.",
+		 "dialog_offer": "Cada essência é uma alma presa no frio. Traga oito e eu as solto na chama do altar. A Capela paga por cada uma.",
+		 "dialog_progress": "Espectro ataca de longe: chegue perto e não corra em linha reta. Os adeptos da Torre também carregam.",
+		 "dialog_complete": "Oito chamas a mais no altar. Que a Luz as receba. Volte quando puder."},
+		{"id": "r_relic", "title": "Encomenda: Relíquias", "giver_npc": "ruins_scholar", "type": COLLECT, "target_id": "ancient_relic", "count": 6, "level_req": 22, "prereq_quest": "dw_gates", "repeatable": true,
+		 "reward_xp": 3000, "reward_gold": 400, "reward_items": {"holy_silver": 1}, "map_hint": "Bastião: cacos com runas no chão (F) e adeptos do front sul",
+		 "description": "Entregue 6 Relíquias Antigas à Erudita Senna. Repetível.",
+		 "dialog_offer": "Cada caco de Vel'Thar é uma linha de uma história que ninguém terminou de ler. Seis por vez, e eu pago em prata da Capela.",
+		 "dialog_progress": "Os cacos brilham no chão das ruínas: aperte F perto deles. Adeptos da Torre também guardam alguns.",
+		 "dialog_complete": "Mais seis linhas. Ainda não faz sentido, mas vai fazer. Volte quando achar mais."},
 		{"id": "b_spiders", "title": "Pedra: Aranhas", "giver_npc": "stone_druid", "type": KILL, "target_id": "spider", "count": 12, "level_req": 12, "repeatable": true,
 		 "reward_xp": 1000, "reward_gold": 220, "map_hint": "Floresta: ninhos de aranha",
 		 "description": "Abata 12 Aranhas Gigantes.", "dialog_offer": "Riscado na pedra: 'as teias sufocam a raiz'.", "dialog_progress": "Ninhos a noroeste e sudoeste.", "dialog_complete": "O musgo parece mais verde."},
@@ -1115,6 +1153,7 @@ static func build() -> Array:
 		L.append_array(viveiro())
 	if MapsCatalog.oaths_ready():          # Campo dos Juramentos: só com o mapa na sim (giver/turnin precisam existir)
 		L.append_array(oaths())
+		L.append_array(oaths_repeat())
 	if MapsCatalog.archive_ready():        # Arquivo de Vel'Thar: só com a masmorra na sim (REACH e KILL apontam para ela)
 		L.append_array(archive())
 	L.append_array(dawn_rests())
@@ -1437,6 +1476,25 @@ static func act4_swarm() -> Array:
 		 "description": "Traga 10 Quitinas Vivas ao Ferreiro Damião para as tochas e as joias do forte. Repetível.",
 		 "dialog_offer": "A Trincheira bebe óleo de casca todo dia. Dez placas, e eu pago em ouro e em glândula, que o Micólogo me deu de troco.",
 		 "dialog_progress": "Couraça larga mais quitina que os outros.", "dialog_complete": "Dez. A Trincheira agradece, e o meu nariz não."},
+		# ---- repetíveis de entrega do Forte (2026-12-04) ----
+		{"id": "hx4_rd_herbs", "title": "Erva para a Enfermaria", "giver_npc": "semeadura_alchemist", "type": COLLECT, "target_id": "herb_green", "count": 12, "level_req": 50, "prereq_quest": "hx4_arrival", "repeatable": true,
+		 "reward_xp": 28000, "reward_gold": 1800, "reward_items": {"potion_hp_m": 3}, "map_hint": "Campos Vivos: Tomados (lavradores e bois) e Bocas-de-Raiz",
+		 "description": "Traga 12 Ervas Verdes para a Alquimista Leocádia. Repetível.",
+		 "dialog_offer": "O musgo que eles carregam nas costas cura o enxame. A erva que ficou presa no musgo cura a gente. Doze, e eu pago.",
+		 "dialog_progress": "Os Tomados ainda carregam a erva da última colheita. A Boca-de-Raiz não anda: bata de fora da biomassa.",
+		 "dialog_complete": "Doze. A enfermaria respira mais um dia. Volte quando tiver mais."},
+		{"id": "hx4_rd_glands", "title": "Glândulas para o Micólogo", "giver_npc": "mycologist", "type": COLLECT, "target_id": "synapse_gland", "count": 3, "level_req": 52, "prereq_quest": "hx4_spore", "repeatable": true,
+		 "reward_xp": 34000, "reward_gold": 2400, "reward_items": {"living_chitin": 3}, "map_hint": "Mata de Esporos e Câmaras de Digestão: Sinapses e Elos (o resto do enxame, às vezes)",
+		 "description": "Traga 3 Glândulas de Sinapse para o Micólogo Severo. Repetível.",
+		 "dialog_offer": "Cada glândula é uma voz do enxame. Quanto mais eu ouço, mais eu entendo quem manda. Três, e eu pago em ouro e em casca.",
+		 "dialog_progress": "A Sinapse fica atrás do bando e liga os outros com o fio: derrube ela primeiro. Quase sempre deixa glândula.",
+		 "dialog_complete": "Três vozes. Uma delas repete o mesmo nome. Volte quando tiver mais."},
+		{"id": "hx4_rd_trench", "title": "Casca para a Trincheira", "giver_npc": "hive_trench_captain", "type": COLLECT, "target_id": "living_chitin", "count": 15, "level_req": 54, "prereq_quest": "hx4_nest", "repeatable": true,
+		 "reward_xp": 36000, "reward_gold": 2400, "reward_items": {"synapse_gland": 1}, "map_hint": "O Ninho: qualquer bicho do enxame e os nós (a quitina também brota no chão, F)",
+		 "description": "Traga 15 Quitinas Vivas para a Capitã Inês reforçar a Trincheira. Repetível.",
+		 "dialog_offer": "Aqui dentro o chão é carne e a parede também. Casca de quitina segura a trincheira de pé. Quinze, e eu pago.",
+		 "dialog_progress": "Couraça larga mais quitina. A quitina também brota no chão do Ninho: aperte F perto dela.",
+		 "dialog_complete": "Quinze placas. A Trincheira aguenta mais uma noite. Volte quando tiver mais."},
 	]
 	return L
 
@@ -1731,6 +1789,37 @@ static func act5_tribute() -> Array:
 		 "dialog_offer": "Riscado a faca: 'Quem matar demais perto do altar, chama o Arauto'. E embaixo, outra letra: 'Então que venha. Pagamos quem o derrubar'.",
 		 "dialog_progress": "Ele chega no mapa onde o Tributo bater 100 (seta no canto da tela). Na Colheita, toda morte perto dele o cura: não morra e tire os lacaios de perto dele.",
 		 "dialog_complete": "Pago. A corneta dele foi pendurada no quadro, ao lado do aviso."},
+		# ---- repetíveis de entrega do Ato V (2026-12-04) ----
+		{"id": "hx5_rd_bronze", "title": "Bronze para a Linha", "giver_npc": "concordia_smith", "type": COLLECT, "target_id": "votive_bronze", "count": 12, "level_req": 55, "prereq_quest": "hx5_altars", "repeatable": true,
+		 "reward_xp": 40000, "reward_gold": 2400, "reward_items": {"potion_hp_m": 3}, "map_hint": "Campos de Cinza: Votivos e Altares do Tributo; o bronze também fica no chão (F)",
+		 "description": "Traga 12 Bronzes Votivos para a Ferreira Odete. Repetível.",
+		 "dialog_offer": "Bronze dos Votivos é morno mesmo frio. Derretido, vira ponta de estaca para a Linha. Doze, e eu pago.",
+		 "dialog_progress": "Cada morte perto de um altar sobe o Tributo: quebre o altar antes de limpar a guarda dele.",
+		 "dialog_complete": "Doze. A Linha ganha mais um trecho de ponta de bronze. Volte quando tiver mais."},
+		{"id": "hx5_rd_embers", "title": "Brasa de Juramento", "giver_npc": "concordia_alchemist", "type": COLLECT, "target_id": "votive_ember", "count": 3, "level_req": 56, "prereq_quest": "hx5_altars", "repeatable": true,
+		 "reward_xp": 44000, "reward_gold": 2800, "reward_items": {"potion_mp_m": 3}, "map_hint": "Campos de Cinza e Arena: Carrascos, Porta-Estandartes e Ecos do Tributo",
+		 "description": "Traga 3 Brasas Votivas para o Alquimista Severino. Repetível.",
+		 "dialog_offer": "Brasa de Juramento não apaga nem na água. Na poção, segura o fôlego de quem está na Linha. Três, e eu pago.",
+		 "dialog_progress": "Os Votivos de elite quase sempre carregam brasa. Os comuns, quase nunca: procure o Carrasco e o Porta-Estandarte.",
+		 "dialog_complete": "Três brasas. Cada uma vale um fôlego a mais lá fora. Volte quando tiver mais."},
+		{"id": "hx5_rd_stakes", "title": "Estacas de Bronze", "giver_npc": "scout_quartermaster", "type": COLLECT, "target_id": "votive_bronze", "count": 10, "level_req": 56, "prereq_quest": "hx5_altars", "repeatable": true,
+		 "reward_xp": 40000, "reward_gold": 2400, "reward_items": {"potion_hp_m": 3}, "map_hint": "Campos de Cinza: Votivos, Altares e bronze no chão (F)",
+		 "description": "Traga 10 Bronzes Votivos para a Intendente Neusa. Repetível.",
+		 "dialog_offer": "Bronze e brasa, eu troco por qualquer coisa. Dez de bronze e o acampamento ganha estaca nova. Eu pago em ouro e em poção.",
+		 "dialog_progress": "O bronze brilha na cinza (F). Os Votivos carregam mais: quebre o altar primeiro.",
+		 "dialog_complete": "Dez. A cinza não come bronze. Volte quando tiver mais."},
+		{"id": "hx5_rd_forge", "title": "O Malho do Durgan", "giver_npc": "clan_smith", "type": COLLECT, "target_id": "votive_bronze", "count": 15, "level_req": 57, "prereq_quest": "hx5_bronze", "repeatable": true,
+		 "reward_xp": 48000, "reward_gold": 3000, "reward_items": {"votive_ember": 1}, "map_hint": "Forjas de Bronze: Votivos, Altares e bronze no chão (F); Fundição de Almas",
+		 "description": "Traga 15 Bronzes Votivos para o Ferreiro Durgan. Repetível.",
+		 "dialog_offer": "Eu malhava pro Senhor da Guerra. Agora malho contra quem ficou do lado dele. Quinze de bronze, e os clãs ganham escudo.",
+		 "dialog_progress": "Os Votivos de metal derretido deixam poça no chão: não fique em cima dela. O bronze também fica no chão (F).",
+		 "dialog_complete": "Quinze. O malho não para hoje. Volte quando tiver mais."},
+		{"id": "hx5_rd_citadel", "title": "Brasas para o Posto", "giver_npc": "citadel_post_quartermaster", "type": COLLECT, "target_id": "votive_ember", "count": 5, "level_req": 59, "prereq_quest": "hx5_extinguish", "repeatable": true,
+		 "reward_xp": 54000, "reward_gold": 3600, "reward_items": {"potion_hp_m": 3, "potion_mp_m": 2}, "map_hint": "Cidadela do Trono: Porta-Estandartes, Votivos e brasas no chão (F)",
+		 "description": "Traga 5 Brasas Votivas para o Intendente Rufino. Repetível.",
+		 "dialog_offer": "Lá em cima não tem mercador e não tem fogo que dure. Brasa de Juramento aquece o Posto a noite toda. Cinco, e eu pago.",
+		 "dialog_progress": "O Porta-Estandarte deixa brasa quase sempre. As brasas também ficam no chão da Cidadela (F).",
+		 "dialog_complete": "Cinco. O Posto dorme quente. Volte quando tiver mais."},
 	]
 	L[7]["also_counts"] = anointed       # hx5_anointed: os outros cinco Ungidos
 	return L
@@ -2003,11 +2092,36 @@ static func act3_lumeria() -> Array:
 		 "dialog_complete": "O altar inteiro fica liso, sem lágrima nenhuma. Alguém riscou o seu nome embaixo, e por cima: 'Sem Máscara'."},
 		# ---- Quadro dos Lúcidos: repetível ----
 		{"id": "hx3_ribbons", "title": "Fitas do Festim", "giver_npc": "lumeria_board", "type": COLLECT, "target_id": "festim_ribbon", "count": 10, "level_req": 45, "prereq_quest": "hx3_masks", "repeatable": true,
-		 "reward_xp": 12000, "reward_gold": 1600, "reward_items": {"weeping_porcelain": 1}, "map_hint": "Lumeria e campos: caixas da festa (F) e qualquer folião",
+		 "reward_xp": 28000, "reward_gold": 1600, "reward_items": {"weeping_porcelain": 1}, "map_hint": "Lumeria e campos: caixas da festa (F) e qualquer folião",
 		 "description": "Traga 10 Fitas do Festim para o quadro dos Lúcidos. Repetível.",
 		 "dialog_offer": "Papel em letra tremida: 'Quem trouxer fitas do Festim ganha pão e silêncio'. E, embaixo, um caco de porcelana preso no alfinete.",
 		 "dialog_progress": "Foliões, Bailarinos e Convertidos carregam fitas; as caixas da festa (F) também.",
 		 "dialog_complete": "Alguém pega as fitas pela fresta da porta e devolve ouro e um caco de porcelana."},
+		# ---- repetíveis de entrega de Lumeria (2026-12-04) ----
+		{"id": "hx3_rd_grapes", "title": "O Alambique do Severino", "giver_npc": "lumeria_alchemist", "type": COLLECT, "target_id": "bitter_grapes", "count": 12, "level_req": 46, "prereq_quest": "hx3_vines", "repeatable": true,
+		 "reward_xp": 26000, "reward_gold": 1100, "reward_items": {"potion_hp_m": 3}, "map_hint": "Vinhas do Perfume: cachos (F) nos terraços a oeste da Quinta e as Vinhas Sedentas",
+		 "description": "Traga 12 Uvas Amargas para o Boticário Severino destilar. Repetível.",
+		 "dialog_offer": "Uva amarga destilada vira o contrário do perfume: tira o sono doce da cabeça. Doze cachos, e eu pago. A cidade inteira precisa acordar.",
+		 "dialog_progress": "Os cachos crescem nos terraços (F). A Vinha Sedenta não anda, mas o chicote dela alcança longe: bata e saia.",
+		 "dialog_complete": "Doze. O alambique vai pingar a noite toda. Volte quando tiver mais."},
+		{"id": "hx3_rd_porcelain", "title": "Porcelana para a Bigorna", "giver_npc": "lumeria_smith", "type": COLLECT, "target_id": "weeping_porcelain", "count": 5, "level_req": 46, "prereq_quest": "hx3_bells", "repeatable": true,
+		 "reward_xp": 28000, "reward_gold": 1200, "reward_items": {"festim_ribbon": 2}, "map_hint": "Lumeria e campos: cacos de máscara (F); Mestres de Cerimônias, Incensários e Reflexos",
+		 "description": "Traga 5 cacos de Porcelana que Chora para a Ferreira Brites. Repetível.",
+		 "dialog_offer": "Porcelana que chora, moída na têmpera, deixa a lâmina limpa do perfume. Cinco cacos e eu pago. Lá fora eles só querem taça.",
+		 "dialog_progress": "Os cacos de máscara (F) ficam no chão das praças. Mestre de Cerimônias quase sempre carrega um.",
+		 "dialog_complete": "Cinco lágrimas de porcelana. A bigorna vai cantar diferente hoje. Volte quando tiver mais."},
+		{"id": "hx3_rd_ribbons", "title": "Retalhos para o Cortejo", "giver_npc": "parade_seamstress", "type": COLLECT, "target_id": "festim_ribbon", "count": 12, "level_req": 47, "prereq_quest": "hx3_cs_ribbons", "repeatable": true,
+		 "reward_xp": 28000, "reward_gold": 1200, "reward_items": {"potion_mp_m": 3}, "map_hint": "Avenida do Cortejo: caixas da festa (F), Convertidos, Galgos e Reflexos",
+		 "description": "Traga 12 Fitas do Festim para a Costureira Benedita. Repetível.",
+		 "dialog_offer": "Eu desmancho os figurinos do Cortejo e costuro bandagem para o Posto. Fita nunca sobra. Doze, e eu pago.",
+		 "dialog_progress": "Galgo de Seda caça em matilha: puxe um de cada vez. Convertido deixa fita quase sempre.",
+		 "dialog_complete": "Doze fitas. Viram vinte bandagens. Volte quando tiver mais."},
+		{"id": "hx3_rd_rift", "title": "Cacos do Roseiral", "giver_npc": "rift_aurora_quartermaster", "type": COLLECT, "target_id": "weeping_porcelain", "count": 6, "level_req": 49, "prereq_quest": "hx3_garden", "repeatable": true,
+		 "reward_xp": 34000, "reward_gold": 1400, "reward_items": {"potion_hp_m": 3}, "map_hint": "O Roseiral Sem Fim: Carpideiras, Sedutoras e Açoitadoras do Véu",
+		 "description": "Traga 6 cacos de Porcelana que Chora para o Intendente Teobaldo. Repetível.",
+		 "dialog_offer": "Porcelana daqui não chora à toa: guarda o perfume. A Aurora estuda cada caco. Seis, e eu pago em ouro e em poção.",
+		 "dialog_progress": "As Carpideiras deixam mais cacos. As Demônias andam em par: não puxe duas de uma vez.",
+		 "dialog_complete": "Seis cacos, seis perguntas a menos. Volte quando tiver mais."},
 	]
 	return L
 
@@ -2185,11 +2299,24 @@ static func act2_kharzun() -> Array:
 		 "dialog_complete": "Você viu. Uma noite que anda, a leste, sem lua. A Horda fugiu dela. Ushka não dá nome. Ninguém deve dar, ainda."},
 		# ---- Brasas da Forja (quadro, pós-K1c): repetível ----
 		{"id": "hx_bf_embers", "title": "Brasas da Forja", "giver_npc": "kharzun_board", "type": COLLECT, "target_id": "kharzun_ember_core", "count": 3, "level_req": 42, "prereq_quest": "hx_black_forge", "repeatable": true,
-		 "reward_xp": 9000, "reward_gold": 1400, "reward_items": {"dwarf_steel": 2}, "map_hint": "Monte Kharzun: Golens de Basalto e Salamandras (Forja e encosta)",
+		 "reward_xp": 24000, "reward_gold": 1400, "reward_items": {"dwarf_steel": 2}, "map_hint": "Monte Kharzun: Golens de Basalto e Salamandras (Forja e encosta)",
 		 "description": "Traga 3 Brasas de Kharzun para os braseiros do acampamento. Repetível.",
 		 "dialog_offer": "Bilhete torto na estaca: 'brasa da Forja para o braseiro. Três e tem cama perto do fogo, e aço do Thrain'.",
 		 "dialog_progress": "Golem de Basalto carrega brasa no peito; salamandra, às vezes. Golem é lento: não fique na área do chão.",
 		 "dialog_complete": "O braseiro arde três dias. Alguém deixou aço anão embaixo da estaca."},
+		# ---- repetíveis de entrega do acampamento (2026-12-04) ----
+		{"id": "hx_rd_salamander", "title": "Escamas Mornas", "giver_npc": "kharzun_alchemist", "type": COLLECT, "target_id": "salamander_scale", "count": 8, "level_req": 41, "prereq_quest": "hx_mines", "repeatable": true,
+		 "reward_xp": 22000, "reward_gold": 900, "reward_items": {"potion_hp_m": 3}, "map_hint": "Monte Kharzun: Salamandras de Lava na encosta da Forja",
+		 "description": "Traga 8 Escamas de Salamandra para o alquimista do acampamento. Repetível.",
+		 "dialog_offer": "Escama de salamandra no frasco e a poção não congela nem na garganta da montanha. Oito, e eu pago em ouro e em poção.",
+		 "dialog_progress": "A salamandra não queima: o fogo não pega nela. Use gelo, veneno ou bata de perto e saia da lava.",
+		 "dialog_complete": "Ainda mornas. O acampamento vai passar a noite sem frasco rachado. Volte quando tiver mais."},
+		{"id": "hx_rd_basalt", "title": "Basalto para a Muralha", "giver_npc": "kharzun_smith", "type": COLLECT, "target_id": "basalt_ore", "count": 8, "level_req": 41, "prereq_quest": "hx_mines", "repeatable": true,
+		 "reward_xp": 22000, "reward_gold": 920, "reward_items": {"dwarf_steel": 1}, "map_hint": "Monte Kharzun: Golens de Basalto e veios de basalto (F) na encosta",
+		 "description": "Traga 8 Basaltos Rúnicos para o ferreiro do acampamento. Repetível.",
+		 "dialog_offer": "Basalto rúnico na base da paliçada e nenhum aríete passa. Oito pedras, e o Thrain manda aço anão de troco.",
+		 "dialog_progress": "O Golem de Basalto é lento e bate no chão em área: saia do círculo e volte. Os veios (F) também dão pedra.",
+		 "dialog_complete": "Oito pedras. A muralha cresce um palmo. Volte quando tiver mais."},
 	]
 	for d in L:                      # ids do contrato -> o que existe hoje (MapsCatalog.STAND_INS)
 		if d["type"] != KILL:
@@ -2395,6 +2522,19 @@ static func act2() -> Array:
 		 "dialog_offer": "Tambor de guerra chama goblin para brigar. Tambor de feira chama goblin para comprar! Traz o couro do tambor do Agitador. Nikki estica e pinta.",
 		 "dialog_progress": "O Agitador-Mor voltou para o salão do fundo. Leve grupo, ele ainda bate forte.",
 		 "dialog_complete": "Bum, bum! Ouviu? Ninguém brigou. Todo mundo veio comprar. O Tum-Tum vai tocar na aldeia todo dia."},
+		# ---- repetíveis de entrega do Porto (2026-12-04) ----
+		{"id": "hx_rd_fangs", "title": "Porto: Prova de Abate", "giver_npc": "ptav_board", "type": COLLECT, "target_id": "goblin_fang", "count": 10, "level_req": 31, "prereq_quest": "hx_first_wave", "repeatable": true,
+		 "reward_xp": 8000, "reward_gold": 620, "reward_items": {"potion_hp_m": 2}, "map_hint": "Costa Partida e Grutas Goblin: lanceiros, empaladores e ginetes goblins",
+		 "description": "Traga 10 Dentes de Goblin ao Quadro de Caçadas do porto. Repetível.",
+		 "dialog_offer": "Pedido pregado com faca: 'Dez dentes de goblin, dez goblins a menos na falésia. O porto paga'.",
+		 "dialog_progress": "Goblin morre rápido e chega em bando: bata em área quando eles juntarem. O Agitador deixa dente quase sempre.",
+		 "dialog_complete": "Alguém arranca o pedido e prega outro igual no lugar. O ouro fica num saquinho preso na faca."},
+		{"id": "hx_rd_naga", "title": "Escamas da Maré", "giver_npc": "port_alchemist", "type": COLLECT, "target_id": "naga_scale", "count": 8, "level_req": 32, "prereq_quest": "hx_first_wave", "repeatable": true,
+		 "reward_xp": 8800, "reward_gold": 660, "reward_items": {"potion_mp_m": 2}, "map_hint": "Costa Partida: nagas da praia (sul)",
+		 "description": "Traga 8 Escamas de Naga para a Alquimista Odila. Repetível.",
+		 "dialog_offer": "Escama de naga moída segura a poção fresca no calor do porão. Oito, e eu pago em ouro e em frasco.",
+		 "dialog_progress": "As nagas da maré atacam de longe: chegue perto. A guerreira bate forte de frente, ande para o lado dela.",
+		 "dialog_complete": "Turquesa ainda molhada. O porão vai cheirar a mar por uma semana. Volte quando tiver mais."},
 	]
 
 # ======== Ato II, Estepes de Cinza (35-40): três acampamentos em qualquer ordem (E0-E5 do GDD) ========
@@ -2581,6 +2721,19 @@ static func act2_steppe() -> Array:
 		 "dialog_offer": "Ele ainda encolhe o rabo quando sente fumaça de saqueador. Corra até o acampamento dos batedores, a leste, e volte. Passe perto e não pare.",
 		 "dialog_progress": "O acampamento fica a leste do Posto. Não precisa brigar: chegue perto das tendas e volte. A rede prende: desvie com Shift.",
 		 "dialog_complete": "Passou pela fumaça de cabeça erguida! A Zuri viu de longe e veio pedir para correr também. Agora isto aqui é uma pista."},
+		# ---- repetíveis de entrega da caravana (2026-12-04) ----
+		{"id": "hx_rd_troll", "title": "Couro que Fecha", "giver_npc": "steppe_smith", "type": COLLECT, "target_id": "troll_hide", "count": 8, "level_req": 35, "prereq_quest": "hx_steppe_hold", "repeatable": true,
+		 "reward_xp": 11500, "reward_gold": 720, "reward_items": {"potion_hp_m": 2}, "map_hint": "Estepes de Cinza e Toca do Rei-da-Rocha: trolls e filhotes de troll",
+		 "description": "Traga 8 Couros de Troll para o Ferreiro Baltazar forrar os escudos da caravana. Repetível.",
+		 "dialog_offer": "Couro de troll num escudo fecha o corte sozinho por horas. Oito, e cada carroça ganha um escudo novo. Eu pago bem.",
+		 "dialog_progress": "Troll se fecha sozinho: fogo e veneno deixam a ferida aberta. Bata sem parar, não dê folga.",
+		 "dialog_complete": "Oito couros. A caravana vai rodar com escudo que se conserta. Volte quando tiver mais."},
+		{"id": "hx_rd_feathers", "title": "Penas de Piche", "giver_npc": "steppe_alchemist", "type": COLLECT, "target_id": "ember_feather", "count": 10, "level_req": 36, "prereq_quest": "hx_steppe_hold", "repeatable": true,
+		 "reward_xp": 12000, "reward_gold": 740, "reward_items": {"potion_mp_m": 2}, "map_hint": "Estepes de Cinza e Paliçada das Flechas de Fogo: arqueiros e besteiros orcs",
+		 "description": "Traga 10 Penas de Flecha de Fogo para a Alquimista Jandira. Repetível.",
+		 "dialog_offer": "O piche das flechas de fogo, raspado e destilado, vira unguento contra queimadura. Ironia boa. Dez penas, e eu pago.",
+		 "dialog_progress": "Arqueiro orc mantém distância e acende o chão: chegue perto pelo lado e não pare no fogo.",
+		 "dialog_complete": "Dez. Cheira a fumaça e vai curar fumaça. Volte quando tiver mais."},
 	]
 	for d in L:                      # ids do contrato -> o que existe hoje (MapsCatalog.STAND_INS)
 		if d["type"] != KILL:

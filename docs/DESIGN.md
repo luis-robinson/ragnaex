@@ -908,6 +908,10 @@ de moradores de Aldara (`v1_tico`..`v7_marco`: javalis, chá do Ancião, peles e
 O 11-15 ganhou a cadeia da Pedreira (`p1_pedreira`..`p7_ferro`: Gunnar → Mestre Tadeu, golens de musgo, núcleos para a Rosa, os três chefes, volta ao Gunnar),
 laterais do Posto e da mata (`t1_atadura`..`t5_teias`) e **repetíveis de material** (COLLECT `repeatable`: seda para a Maren, cogumelos para o Fen,
 núcleos para o Gunnar, casca para o Dario). Quests do 16 e do 19 pesam mais para nenhum nível ficar abaixo de 35%.
+**Repetíveis de entrega 20-60** (2026-12-04): toda faixa a partir do 20 tem 4+ COLLECT `repeatable` com o material que cai ou se colhe
+nela, dados por NPC de serviço/missão do hub da faixa (Bastião e Campo Q1-R90..94, Porto/Estepes/Kharzun Q2-R28..33, Lumeria Q3-R12..15,
+Semeadura/Mata/Ninho Q4-R07..09, Ato V Q5-R04..08 fora do quadro). Abrem com a missão de chegada da área; XP fixa (~1,2-1,5 caçada da faixa,
+fora do `scale_xp`), ouro e poções/material. Check `_check_repeat_deliveries` (`--only=repeat_deliver`). Bots não pegam missões.
 Quests: cadeias (o Lago 6 passos até o Caranguejo-Rei, os bandidos 6, a erudita 4+), entregas (`QuestDef.give_items`: o NPC entrega o
 pacote ao aceitar e outro recebe), colheita (pontos `MapsCatalog.GATHER` que a sim espalha em chão livre; F perto colhe em 1,1 s,
 andar/atacar/apanhar cancela, volta em 75 s) e chefes/elite (Presa-Rachada, Caranguejo-Rei). Nenhum chefe tem duas quests de história.

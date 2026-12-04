@@ -101,6 +101,8 @@ você por 30 s. Mate a **Sinapse** atrás do bando primeiro: sem ela o bando fic
 
 Forte: Roedores (15), Saltadores (12), Couraças (6) e, depois da Mata, Esporeiros (12): contam qualquer ninhada.
 Forte: Quebre os Nós (8, depois da Muralha). Quitina Viva (10, Ferreiro Damião): ouro e Glândulas de Sinapse.
+Entregas (2026-12-04): Q4-R07 Erva para a Enfermaria (12 Ervas Verdes, Alquimista Leocádia) · Q4-R08 Glândulas para o
+Micólogo (3 Glândulas de Sinapse, Mata de Esporos) · Q4-R09 Casca para a Trincheira (15 Quitinas Vivas, Capitã Inês, no Ninho).
 
 ## Mudanças em relação ao GDD (WP10, 2026-12-01)
 

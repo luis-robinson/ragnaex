@@ -74,5 +74,7 @@ Quem chega: pelo passo ao norte das Estepes, aberto por "O Caminho da Montanha" 
 Os clãs valem em qualquer ordem. O Canil e a Forja também: as duas só pedem Correntes Quebradas.
 
 Repetíveis: o **Quadro de Caçadas** do acampamento paga as caçadas de Kharzun (lobos atrozes, salamandras, golens) e as Brasas da Forja.
+Entregas (2026-12-04, depois de "Correntes Quebradas"): Q2-R32 Escamas Mornas (8 Escamas de Salamandra, alquimista) · Q2-R33 Basalto para a
+Muralha (8 Basaltos Rúnicos, ferreiro).
 
 Conferir a faixa: `--headless --path . tools/tests/band_probe.tscn -- --from=40 --to=45 --trials=16`.

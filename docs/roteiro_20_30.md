@@ -75,7 +75,7 @@ Os níveis abaixo são os que um jogador normal tem ao fazer a cadeia principal 
 | Campo dos Juramentos (24-28) | Garganta sudeste, pela escavação da Vera: a cadeia de Sir Malcom (abre com Vorhag caído) até Sir Edran, o Porta-Estandarte. |
 | Arquivo de Vel'Thar (28) | Debaixo do Zigurate: o Escrivão de Azhar e "O Que Azhar Prometeu". Vem antes do Lich: conta quem ele foi. |
 | Restos da Noite (24-27) | Os fronts retomados: Brejo Seco, Ossos Sem Senhor, Degelo (e os ecos dos chefes na Capela). |
-| Repetíveis | Capela dos Pedidos (caçadas por tipo; contam os Restos depois da retomada), Bile para o Caldeirão. |
+| Repetíveis | Capela dos Pedidos (caçadas por tipo; contam os Restos depois da retomada), Bile para o Caldeirão. Entregas (2026-12-04): Q1-R90 Ossos (12, Doran), Q1-R91 Essência (8, Lyria), Q1-R92 Relíquias (6, Senna); no Campo, Q1-R93 Selos para o Caixão (8, Sir Malcom) e Q1-R94 Penas Pretas (10, Corveira Matilde). |
 | Aprimorar | Lendários 25+ com Prata (+1 a +5) e Fragmento (+6 a +9), no ferreiro Doran. |
 
 ## Nível 29-30: a Ofensiva da Aurora
