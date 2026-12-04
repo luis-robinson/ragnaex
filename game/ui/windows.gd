@@ -2005,6 +2005,7 @@ func _party(body: VBoxContainer) -> void:
 		body.add_child(UiKit.label(blocked, 12, UiKit.MUTED))
 	elif near.is_empty():
 		body.add_child(UiKit.label("Ninguém por perto para formar grupo (até %dm, nível até %d de diferença)." % [int(Balance.PARTY_NEARBY_RANGE), Balance.PARTY_LEVEL_GAP], 12, UiKit.MUTED))
+	_rival_invite_row(body)
 	for e in near.slice(0, 10):
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
@@ -2014,6 +2015,31 @@ func _party(body: VBoxContainer) -> void:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(l)
 		row.add_child(UiKit.button("Convidar", _invite.bind(e.id), 96))
+
+## Rival na janela P (pedido do jogador 2026-12-04): o mesmo Convidar da aba Rival da janela O, de qualquer mapa e sem limite
+## de nível. Some se não há rival ou se ele já está no grupo.
+func _rival_invite_row(body: VBoxContainer) -> void:
+	var r: Dictionary = RosterSystem.rival_entry(Sim) if Sim.roster_on else {}
+	if r.is_empty():
+		return
+	var e: SimEntity = RosterSystem.entity_of(Sim, r)
+	if e != null and Sim.same_party(e, Sim.player):
+		return
+	var err: String = Sim.rival_invite_error()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	body.add_child(row)
+	var l := UiKit.label("⚔ %s (rival)  ·  Lv %d" % [r.get("name", "?"), int(r.get("level", 1))], 12, Color(1.0, 0.55, 0.45))
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
+	var b := UiKit.button("Convidar", _on_rival_invite, 96)
+	b.disabled = err != ""
+	b.tooltip_text = err if err != "" else "Chamar o rival para o grupo: vem de onde estiver."
+	row.add_child(b)
+
+func _on_rival_invite() -> void:
+	Sim.rival_invite()
+	_rebuild("party")
 
 func _party_row(p: SimEntity, m: SimEntity, is_leader: bool, i_lead: bool) -> Control:
 	var card := UiKit.panel(UiKit.BG_LIGHT, m.class_def.color.darkened(0.3))

@@ -614,6 +614,7 @@ static func rival_joined(sim: WorldSim, e: SimEntity) -> void:
 	var r := entry_of(sim, e)
 	if not r.is_empty():
 		say(sim, r, "rival_party_join", "party", {}, true)
+		sim.social["rival_talk_at"] = float(sim.social["clock"]) + Balance.RIVAL_PARTY_TALK_MIN
 
 ## Por que o jogador não pode chamar o rival para o grupo agora ("" = pode). Igual ao Convidar da guilda (§3.4b):
 ## de qualquer mapa, larga o grupo de bots, sem limite de nível; sem corpo no mundo, o convite o faz nascer.
@@ -752,6 +753,19 @@ static func _rival_update(sim: WorldSim, step: float) -> void:
 		if up:
 			_rival_level_news(sim, r)
 	_race_update(sim, r, e, step)
+	_rival_party_talk(sim, r, e)
+
+## Rival no grupo do jogador, no mesmo mapa: uma provocação no canal do grupo a cada RIVAL_PARTY_TALK_MIN..MAX s
+## (pedido do jogador 2026-12-04). Respeita o ritmo de fala do elenco (can_speak). Relógio só em memória (fora do save).
+static func _rival_party_talk(sim: WorldSim, r: Dictionary, e: SimEntity) -> void:
+	var clock: float = sim.social["clock"]
+	if not BotChat.in_player_party(sim, e) or e.map_id != sim.player.map_id or not e.is_alive():
+		sim.social["rival_talk_at"] = clock + Balance.RIVAL_PARTY_TALK_MIN      # entrou agora: a 1ª fala é a de chegada
+		return
+	if clock < float(sim.social.get("rival_talk_at", 0.0)):
+		return
+	sim.social["rival_talk_at"] = clock + sim.rng.randf_range(Balance.RIVAL_PARTY_TALK_MIN, Balance.RIVAL_PARTY_TALK_MAX)
+	say(sim, r, "rival_party_banter", "party", {})
 
 static func _rival_level_news(sim: WorldSim, r: Dictionary) -> void:
 	var text := line(sim, r, "rival_level", {"lv": str(r["level"])})

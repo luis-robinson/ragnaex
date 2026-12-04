@@ -488,9 +488,34 @@ func _dialog(body: VBoxContainer) -> void:
 				var here: String = GameData.maps[Sim.home_of(p)["map"]].name
 				body.add_child(UiKit.para("Ponto de retorno atual: %s. Vincular aqui muda o destino do G e onde você renasce." % here, 12, UiKit.MUTED))
 				actions.add_child(UiKit.button("Vincular aqui", func(): Sim.bind_crystal(p, npc_id); _rebuild(), 150))
+			_crystal_travel(body, actions, p)
 		"board" when npc_id == "board":           # só o quadro de Aldara fala das faixas do Ato I
 			body.add_child(UiKit.para("Campina (Lv 1-10): fora dos portões · Floresta (Lv 10-20): desfiladeiro leste · Ruínas (Lv 20-30): passagem oeste", 11, UiKit.MUTED))
 	actions.add_child(UiKit.button("Fechar", close, 100))
+
+## Viagem pelos cristais: um botão por cristal conhecido (PortalSystem.crystal_destinations), na ordem dos atos.
+func _crystal_travel(body: VBoxContainer, actions: Control, p: SimEntity) -> void:
+	var dests: Array = Sim.crystal_destinations(p)
+	var head := UiKit.para("Viajar (grátis): os cristais das cidades que você já visitou." if not dests.is_empty()
+		else "Viajar: visite outras cidades com cristal e elas aparecem aqui.", 12, UiKit.MUTED)
+	body.add_child(head)
+	body.move_child(head, actions.get_index())
+	if dests.is_empty():
+		return
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 6)
+	flow.add_theme_constant_override("v_separation", 6)
+	body.add_child(flow)
+	body.move_child(flow, actions.get_index())
+	for m in dests:
+		var mid: String = m
+		var b := UiKit.button(GameData.maps[mid].name, _on_crystal_travel.bind(p, mid), 170)
+		b.tooltip_text = "Viajar para o Cristal de Retorno de %s" % GameData.maps[mid].name
+		flow.add_child(b)
+
+func _on_crystal_travel(p: SimEntity, map_id: String) -> void:
+	if Sim.crystal_travel(p, map_id):
+		close()
 
 var shop_tab := "all"          # all | potions | gear (filtro da loja)
 const SHOP_COLS := 8

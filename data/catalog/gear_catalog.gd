@@ -64,7 +64,20 @@ const THEMES := {
 	"guerreiro": ["do Guerreiro", "FOR", "VIT", Color(0.75, 0.3, 0.25)],
 	"cacador": ["do Caçador", "AGI", "FOR", Color(0.3, 0.62, 0.4)],
 	"sabio": ["do Sábio", "INT", "WILL", Color(0.36, 0.42, 0.85)],
+	# 2026-12-04 (pedido do jogador): os 3 invertidos + 3 mistos com VIT. Materiais/troféus: THEME_PARENT.
+	"protetor": ["do Protetor", "VIT", "FOR", Color(0.62, 0.5, 0.3)],
+	"bravo": ["do Bravo", "FOR", "AGI", Color(0.82, 0.5, 0.2)],
+	"clerigo": ["do Clérigo", "WILL", "INT", Color(0.85, 0.8, 0.45)],
+	"batedor": ["do Batedor", "AGI", "VIT", Color(0.45, 0.6, 0.25)],
+	"arcano": ["do Arcano", "INT", "VIT", Color(0.6, 0.35, 0.8)],
+	"mistico": ["do Místico", "WILL", "VIT", Color(0.35, 0.7, 0.75)],
 }
+## Tema novo -> tema de origem cujos materiais (RecipesCatalog.THEME_MAT) e troféus as receitas dele pedem.
+const THEME_PARENT := {"protetor": "guerreiro", "bravo": "guerreiro", "clerigo": "sabio", "batedor": "cacador", "arcano": "sabio", "mistico": "sabio"}
+
+## Tema cujas receitas e troféus valem para `theme` (ele mesmo nos 3 originais).
+static func theme_base(theme: String) -> String:
+	return THEME_PARENT.get(theme, theme)
 const THEME_PIECES := {"cape": "Capa", "amulet": "Amuleto", "ring": "Anel"}
 const ARMOR := {"plate": [30, 10], "leather": [20, 14], "cloth": [10, 30]}
 const ARMOR_NAMES := {

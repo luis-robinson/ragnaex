@@ -88,6 +88,7 @@ var gather_hp: float = 0.0
 var recall_left: float = 0.0        # >0 = conjurando a volta à cidade (G): andar, agir ou levar dano interrompe
 var bind_map: String = ""          # cristal de retorno vinculado (G e renascer); "" = cidade inicial
 var bind_pos: Vector3 = Vector3.ZERO
+var known_crystals: Array = []     # mapas com Cristal de Retorno já visitados (viagem pelo cristal; save "crystals")
 var cooldowns: Dictionary = {}       # skill_id -> segundos restantes
 var cc_dr: Dictionary = {}           # categoria de controle -> [aplicações, sim.time do fim da janela] (CcDrSystem; só monstros, fora do save)
 var charges: Dictionary = {}         # skill_id -> [cargas usadas, s até a próxima voltar, s de uma carga] (ChargeSystem; fora do save)

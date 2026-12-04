@@ -385,6 +385,7 @@ func spawn_player(cls: ClassDef, char_name: String, map_id: String, look: Dictio
 	var def := map_def(map_id)
 	player = spawn_character(SimEntity.Kind.PLAYER, cls, char_name, map_id, def.spawn_point)
 	player.look = LooksCatalog.normalized(look, cls)
+	PortalSystem.learn_crystal(player, map_id)      # a cidade inicial já é conhecida na viagem pelos cristais
 	return player
 
 func spawn_bot(cls: ClassDef, bot_name: String, map_id: String, pos: Vector3, level: int) -> SimEntity:
@@ -475,7 +476,8 @@ func _gear_scan(b: SimEntity, build: Dictionary, tier: int, rarity: int, main_ty
 			var acc: ItemDef = b.equipment.get(it.slot)
 			if bot_gear_legacy and it.attr(at) > 0:
 				b.equipment[ItemDef.Slot.RING2 if it.slot == ItemDef.Slot.RING and b.equipment.has(ItemDef.Slot.RING) else it.slot] = it
-			elif it.attr(at) > 0 and (acc == null or it.attr(at) >= acc.attr(at)):
+			elif it.attr(at) > 0 and (acc == null or it.attr(at) > acc.attr(at) or (it.attr(at) == acc.attr(at)
+					and it.attr(build.get("attr2", "")) >= acc.attr(build.get("attr2", "")))):     # empate: o 2º atributo da build (9 temas, 2026-12-04)
 				b.equipment[it.slot] = it
 				if it.slot == ItemDef.Slot.RING:
 					b.equipment[ItemDef.Slot.RING2] = it     # os dois anéis: o melhor
@@ -3102,6 +3104,12 @@ func bind_crystal(e: SimEntity, npc_id: String) -> bool:
 	return PortalSystem.bind_crystal(self, e, npc_id)
 func home_of(e: SimEntity) -> Dictionary:
 	return PortalSystem.home_of(e, self)
+func crystal_destinations(e: SimEntity) -> Array:
+	return PortalSystem.crystal_destinations(self, e)
+func crystal_travel_error(e: SimEntity, map_id: String) -> String:
+	return PortalSystem.crystal_travel_error(self, e, map_id)
+func crystal_travel(e: SimEntity, map_id: String) -> bool:
+	return PortalSystem.crystal_travel(self, e, map_id)
 func recall_progress(e: SimEntity) -> float:
 	return PortalSystem.recall_progress(e)
 func recall_blocked(e: SimEntity) -> String:

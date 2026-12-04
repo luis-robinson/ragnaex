@@ -261,7 +261,7 @@ func save_player(p: SimEntity) -> void:
 		"learned": p.learned.keys(), "talents": p.talents.keys(),
 		"loadout": p.skills.map(func(s): return s.id if s else ""),
 		"quests_active": p.quests_active, "quests_completed": p.quests_completed,
-		"bind": [p.bind_map, p.bind_pos.x, p.bind_pos.z],
+		"bind": [p.bind_map, p.bind_pos.x, p.bind_pos.z], "crystals": p.known_crystals.duplicate(),
 		"save_version": VERSION, "bosses_killed": p.bosses_killed.keys(), "gates_open": p.gates_open.keys(), "bags": p.bags.duplicate(), "mount": p.mount_kind,
 		"elemental": ElementalSystem.to_save(p),
 		"auto_potion": ItemSystem.auto_potion_config(p),
@@ -470,6 +470,12 @@ func apply_to(p: SimEntity, d: Dictionary) -> void:
 		for qid in MapsCatalog.QUEST_BIND:
 			if qid in p.quests_completed:
 				PortalSystem.quest_bind(Sim, p, qid, false)
+	p.known_crystals = []                        # viagem pelos cristais (campo opcional; save antigo deduz pelas missões)
+	for m in d.get("crystals", []):
+		PortalSystem.learn_crystal(p, str(m))
+	if not d.has("crystals"):
+		PortalSystem.crystal_backfill(p)
+	PortalSystem.learn_crystal(p, p.map_id)
 	p.recompute_stats()
 	p.hp = clampf(float(d.get("hp", p.stats.max_hp)), 1.0, p.stats.max_hp)
 	p.mp = clampf(float(d.get("mp", p.stats.max_mp)), 0.0, p.stats.max_mp)

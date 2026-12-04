@@ -141,6 +141,11 @@ static func quest_bind(sim: WorldSim, e: SimEntity, quest_id: String, announce: 
 
 ## Frente do cristal (lado da praça) em chão livre; grava o retorno.
 static func _bind_at(sim: WorldSim, e: SimEntity, map_id: String, crystal: Vector3) -> void:
+	e.bind_map = map_id
+	e.bind_pos = crystal_front(sim, map_id, crystal)
+
+## Ponto livre na frente do cristal, virado para a praça (retorno e chegada da viagem).
+static func crystal_front(sim: WorldSim, map_id: String, crystal: Vector3) -> Vector3:
 	var def: MapDef = GameData.maps[map_id]
 	var to_center := def.town_center - crystal
 	to_center.y = 0.0
@@ -150,8 +155,92 @@ static func _bind_at(sim: WorldSim, e: SimEntity, map_id: String, crystal: Vecto
 		if sim.is_walkable(pos, def, 0.5):
 			break
 		pos = crystal + dir.rotated(Vector3.UP, PI * 0.25 * (i + 1)) * Balance.CRYSTAL_ARRIVE
-	e.bind_map = map_id
-	e.bind_pos = pos
+	return pos
+
+# --- Viagem pelos cristais (pedido do jogador 2026-12-04) ------------------------------------------------------------------
+## Todo mapa com Cristal de Retorno (MapsCatalog.CRYSTALS) que o personagem visita fica conhecido; em qualquer cristal dá
+## para viajar, de graça, para outro conhecido cujo cristal já existe (CRYSTAL_IF = estágio). O grupo por perto vai junto
+## (mesma regra do portal, process_map_changes). Estado: SimEntity.known_crystals (save "crystals").
+
+## Marca o mapa como conhecido (só mapas com cristal). true = novo.
+static func learn_crystal(e: SimEntity, map_id: String) -> bool:
+	if not MapsCatalog.CRYSTALS.has(map_id) or e.known_crystals.has(map_id):
+		return false
+	e.known_crystals.append(map_id)
+	return true
+
+## O cristal de `map_id` existe agora (catálogo + estágio do mundo)?
+static func crystal_active(sim: WorldSim, map_id: String) -> bool:
+	if not MapsCatalog.CRYSTALS.has(map_id) or not GameData.maps.has(map_id):
+		return false
+	return not MapsCatalog.CRYSTAL_IF.has(map_id) or WorldState.active(sim, {"if": MapsCatalog.CRYSTAL_IF[map_id]})
+
+## Cristal (NPC) a até CRYSTAL_TRAVEL_NEAR m de `e` no mapa dele; null = nenhum.
+static func crystal_near(sim: WorldSim, e: SimEntity) -> SimEntity:
+	if not sim.maps.has(e.map_id):
+		return null
+	for o: SimEntity in sim.maps[e.map_id]["entities"]:
+		if o.kind == SimEntity.Kind.NPC and o.npc_data.get("role", "") == "crystal" \
+				and o.position.distance_to(e.position) <= Balance.CRYSTAL_TRAVEL_NEAR:
+			return o
+	return null
+
+## Destinos da viagem, na ordem do catálogo (do Ato I ao V): conhecidos, com cristal ativo, fora o mapa atual.
+static func crystal_destinations(sim: WorldSim, e: SimEntity) -> Array:
+	var out: Array = []
+	for m in MapsCatalog.CRYSTALS:
+		if m != e.map_id and e.known_crystals.has(m) and crystal_active(sim, m):
+			out.append(m)
+	return out
+
+## Por que não dá para viajar para `map_id` agora ("" = dá).
+static func crystal_travel_error(sim: WorldSim, e: SimEntity, map_id: String) -> String:
+	if not e.is_alive():
+		return "Não dá agora"
+	if crystal_near(sim, e) == null:
+		return "Chegue perto de um Cristal de Retorno"
+	if map_id == e.map_id:
+		return "Você já está aqui"
+	if not e.known_crystals.has(map_id):
+		return "Você ainda não conhece esse cristal"
+	if not crystal_active(sim, map_id):
+		return "Esse cristal ainda não despertou"
+	return ""
+
+## Viaja para o cristal de `map_id` (chega na frente dele). true = a troca de mapa foi agendada.
+static func crystal_travel(sim: WorldSim, e: SimEntity, map_id: String) -> bool:
+	var why := crystal_travel_error(sim, e, map_id)
+	if why != "":
+		if e == sim.player:
+			Events.post(&"notification", why)
+		return false
+	if e.recall_left > 0.0:
+		stop_recall(sim, e, "cancel")
+	var c: Array = MapsCatalog.CRYSTALS[map_id]
+	var pos := crystal_front(sim, map_id, Vector3(float(c[0]), 0.0, float(c[1])))
+	sim._pending_map_changes.append({"e": e, "map": map_id, "pos": pos})
+	if e == sim.player:
+		Events.post(&"notification", "O cristal leva você para %s." % GameData.maps[map_id].name)
+	return true
+
+## Save antigo (sem "crystals"): conhece a cidade inicial, o cristal vinculado, o mapa atual e todo mapa com cristal onde já
+## entregou ou pegou missão de alguém de lá.
+static func crystal_backfill(e: SimEntity) -> void:
+	learn_crystal(e, GameData.town_map_id())
+	learn_crystal(e, e.bind_map)
+	learn_crystal(e, e.map_id)
+	var npc_map := {}
+	for m in MapsCatalog.CRYSTALS:
+		var def: MapDef = GameData.maps.get(m)
+		if def != null:
+			for n in def.npcs:
+				npc_map[str(n.get("id", ""))] = m
+	for qid in e.quests_completed + e.quests_active.keys():
+		var q: QuestDef = GameData.quests.get(qid)
+		if q != null:
+			for nid in [q.giver_npc, q.turnin_npc]:
+				if npc_map.has(nid):
+					learn_crystal(e, npc_map[nid])
 
 ## `map_id` é `area` ou fica dentro dela (dungeon da zona).
 static func map_within(sim: WorldSim, map_id: String, area: String) -> bool:
@@ -280,6 +369,8 @@ static func change_map(sim: WorldSim, e: SimEntity, map_id: String, pos: Vector3
 	e.map_id = map_id
 	e.position = pos
 	e.velocity = Vector3.ZERO
+	if e == sim.player and learn_crystal(e, map_id) and crystal_active(sim, map_id):
+		Events.post(&"notification", "Cristal de Retorno de %s conhecido: dá para viajar para cá de qualquer cristal." % GameData.maps[map_id].name)
 	e.aggro_target = -1
 	if e == sim.player and sim.arrival_guard:          # tela de carregamento na frente: ninguém mira, nada pega, não age
 		e.arrive_left = Balance.ARRIVAL_MAX_S

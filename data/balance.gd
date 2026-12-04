@@ -797,6 +797,7 @@ const RAID_MAP_HP := {"city_port": 1.4}
 const RAID_SMART := 1.5                 # invasores: alcance de aggro x isto e skills isto vezes mais seguidas
 const RAID_FLEE_HP := 0.25              # invasor sozinho abaixo disto recua para se juntar à leva
 const CRYSTAL_ARRIVE := 2.4             # m na frente do cristal onde o G/renascer deixa você
+const CRYSTAL_TRAVEL_NEAR := 8.0        # m do Cristal de Retorno para abrir a viagem (PortalSystem.crystal_travel)
 const RECALL_NEAR := 12.0               # já está a isto do ponto de retorno: G não faz nada
 const SUMMON_ASSIST_RANGE := 13.0       # invocação ajuda contra monstros a até isto do dono
 const SUMMON_LEASH := 18.0              # m do dono: mais longe larga a briga e volta
@@ -1627,13 +1628,13 @@ const REGEN_MP_FLAT := 1.0
 ## Joias de mana (pedido do jogador 2026-11-16: "o Berserker fica sem mana"; tools/tests/mana_probe.tscn). Por tier de
 ## COMMON_TIER_LEVELS [1, 8, 16, 24, 32, 40, 48, 54, 58]; nos temas corpo a corpo (GearCatalog.THEMES). Amuleto: % da mana máxima a cada
 ## abate (Stats.mp_on_kill). Capa: % da mana máxima por s a mais só em combate (Stats.mp_regen_combat). Anéis ficam sem.
-const MANA_ACC_THEMES := ["guerreiro", "cacador"]
+const MANA_ACC_THEMES := ["guerreiro", "cacador", "protetor", "bravo", "batedor"]
 const MANA_KILL_PCT := [4.0, 5.0, 6.0, 7.0, 8.0, 10.0, 12.0, 14.0, 16.0]     # 48 = k45; 54: Ato IV; 58: Ato V
 const MANA_KILL_PCT_K45 := 12.0
 const MANA_COMBAT_REGEN := [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0, 1.2, 1.4]
 const MANA_COMBAT_REGEN_K45 := 1.0
 ## Sábio: a mana do tema fica no amuleto, regen em combate (% da mana máxima por s; base REGEN_MP_PCT 1,5). Spec acessórios F5.
-const MANA_SAGE_THEMES := ["sabio"]
+const MANA_SAGE_THEMES := ["sabio", "clerigo", "arcano", "mistico"]
 const MANA_SAGE_REGEN := [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.6, 0.7]
 const MANA_SAGE_REGEN_K45 := 0.5
 ## Acessórios (capa, amuleto, anel; spec production/qa/accessory-rework-spec-2026-11-17.md). Atributo = linear de hoje no nível
@@ -2916,6 +2917,8 @@ const ROSTER_LOOT_CD := 300.0            # s entre duas "perdeu_saque" do mesmo 
 const ROSTER_GREET_RANGE := 8.0          # m: bot do elenco cumprimenta o jogador que chega perto
 const ROSTER_GREET_CD := 600.0           # s entre dois cumprimentos do mesmo bot
 const BOT_CAST_LINE_GAP := 60.0          # s: no máximo 1 fala a cada N s por bot do elenco (§3.1)
+const RIVAL_PARTY_TALK_MIN := 70.0       # s: rival no seu grupo provoca no canal do grupo a cada MIN..MAX s (RosterSystem._rival_party_talk)
+const RIVAL_PARTY_TALK_MAX := 140.0
 const ROSTER_CHAT_GAP := 10.0            # s entre duas falas soltas de qualquer bot do elenco (o elenco todo; avisos importantes passam)
 const ROSTER_TALK := {"calmo": 0.6, "brincalhao": 1.0, "competitivo": 0.85, "timido": 0.4, "heroico": 0.8}     # chance de falar quando pode
 const ROSTER_AMBIENT_OWN := 0.35         # conversa solta do bot do elenco: chance de usar a fala da personalidade

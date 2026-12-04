@@ -1900,6 +1900,10 @@ func _steer(e: SimEntity, p: Vector3, dt: float) -> Vector2:
 # GRUPO
 ## Bot decide um convite (chamado pela sim 1-3 s depois do convite).
 func wants_party(e: SimEntity, from: SimEntity, sim) -> bool:
+	if from == sim.player and e.is_alive() and PartySystem.joins_player_anyway(sim, e) and not sim.same_party(e, from):
+		if e.party_id >= 0:
+			sim.party_leave(e)          # montou um grupo de bots entre o convite e a resposta (1-3 s): larga e vem (2026-12-04)
+		return RosterSystem.accepts_player(sim, e)
 	if from == sim.player and e.roster_id >= 0 and sim.roster_on and e.party_id < 0 and e.is_alive():
 		return RosterSystem.accepts_player(sim, e)      # elenco sempre aceita; afinidade negativa só fala seco (§9.4)
 	if e.party_id >= 0 or not e.is_alive() or absi(e.level - from.level) > Balance.PARTY_LEVEL_GAP:

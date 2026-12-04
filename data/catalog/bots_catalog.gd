@@ -529,6 +529,15 @@ const ROSTER_LINES := {
 		"calmo": ["juntos é mais rápido. depois a gente volta a competir"],
 		"timido": ["e-eu vou... mas ainda sou seu rival, tá?"],
 		"heroico": ["rivais de dia, aliados na luta! vamos, {p}!"]},
+	# rival no seu grupo, de tempos em tempos (RosterSystem._rival_party_talk; pedido do jogador 2026-12-04)
+	"rival_party_banter": {
+		"*": ["esse último foi meu, {p}. tô contando", "não fica pra trás, {p}", "até que você não é tão ruim, {p}", "quantos você já derrubou? eu tô na frente",
+			"trégua ainda tá valendo, {p}. por enquanto", "quando isso acabar, corrida de chefe. valendo"],
+		"competitivo": ["meu dano tá maior que o seu, {p}. fato", "anota aí: mais um pra mim", "você bloqueia, eu acabo. justo"],
+		"brincalhao": ["kkk {p} quase caiu ali", "se eu morrer a culpa é sua, {p} kkk", "rival que cura rival... onde esse mundo vai parar"],
+		"calmo": ["bom ritmo, {p}. segue assim", "com calma a gente limpa isso aqui"],
+		"timido": ["e-eu peguei aquele... viu, {p}?", "tô indo bem, né? não conta pra ninguém"],
+		"heroico": ["juntos ninguém segura a gente, {p}!", "mais um! por Aldara!"]},
 	"rival_race_expired": {
 		"*": ["{boss} venceu nós dois. empate, {p}", "tempo esgotado no {boss}. fica pra próxima"]},
 	"guild_invite": {

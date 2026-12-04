@@ -5840,6 +5840,8 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_boss_crowd_cocoon(gd, sim)
 	_check_monster_shift(gd, sim)
 	_check_training_dummy(gd, sim)
+	_check_jewel_themes(gd)
+	_check_crystal_travel(gd, sim)
 	_reseed(sim, "_check_arrival")
 	_check_arrival(gd, sim)
 	_reseed(sim, "_check_creep")
@@ -10759,7 +10761,7 @@ func _check_equipment_slots(gd, sim, save) -> void:
 	var worn := [ItemDef.Slot.HEAD, ItemDef.Slot.BODY, ItemDef.Slot.LEGS, ItemDef.Slot.GLOVES, ItemDef.Slot.BOOTS, ItemDef.Slot.CAPE]
 	for tier in range(Balance.COMMON_TIER_LEVELS.size()):
 		var pieces: Array = GearCatalog.wearables(tier)
-		check(pieces.size() == 12, "tier %d: 3 calças, 3 capas, 3 amuletos, 3 anéis" % tier)
+		check(pieces.size() == 3 + 3 * GearCatalog.THEMES.size(), "tier %d: 3 calças + capa/amuleto/anel por foco (%d)" % [tier, pieces.size()])
 		for it in pieces:
 			check(gd.items.has(it.id), "item %s no catálogo" % it.id)
 			check(it.class_restriction.is_empty(), "%s serve para todas as classes" % it.id)
@@ -13618,7 +13620,7 @@ func _check_act4_rewards(gd, sim) -> void:
 			var want_ing := {"living_chitin": Balance.SEMEADURA_JEWEL_CHITIN, "synapse_gland": Balance.SEMEADURA_JEWEL_GLAND}
 			for t in RecipesCatalog.semeadura_trophies(piece, theme):
 				want_ing[t] = 1
-			check(rec.ingredients == want_ing and rec.ingredients.has(RecipesCatalog.SWARM_THEME_TROPHY[theme]), "%s: 10 Quitinas + 6 Glândulas + troféus (%s)" % [rid, rec.ingredients])
+			check(rec.ingredients == want_ing and rec.ingredients.has(RecipesCatalog.SWARM_THEME_TROPHY[GearCatalog.theme_base(theme)]), "%s: 10 Quitinas + 6 Glândulas + troféus (%s)" % [rid, rec.ingredients])
 			var sum := func(x: ItemDef) -> float: return x.attributes.values().reduce(func(a, b): return a + b, 0.0)
 			check(sum.call(it) > sum.call(c54) and sum.call(it) > sum.call(l50) and it.rarity == ItemDef.RARITY_LEGENDARY - 1 and not it.is_legendary(),
 				"%s: épica e acima da comum 54 e da de Lumeria (%.0f > %.0f, %.0f)" % [rid, sum.call(it), sum.call(c54), sum.call(l50)])
@@ -13626,7 +13628,7 @@ func _check_act4_rewards(gd, sim) -> void:
 				and it.bonus.keys() == c54.bonus.keys(), "%s: papéis e mana do tier 54" % rid)
 			check(GearCatalog.craft_only(it) and not sim.gear_pool(t7).has(it) and it.class_restriction.is_empty() and it.name.ends_with("da Semeadura")
 				and UiKit.item_texture(it) != null and ResourceLoader.exists("res://assets/icons/art_%s.png" % it.id), "%s: só pela forja, sem classe, nome e arte" % rid)
-	check(n55 == 9, "act4_rewards: 9 joias/capas 55 (%d)" % n55)
+	check(n55 == 3 * GearCatalog.THEMES.size(), "act4_rewards: joias/capas 55, 3 por foco (%d)" % n55)
 	for piece in ["ring", "amulet", "cape"]:
 		var leg: ItemDef = gd.items.get("leg_acc_berserker_executor_55_%s" % piece)
 		var s55: ItemDef = gd.items.get("%s_guerreiro_s55" % piece)
@@ -13762,7 +13764,7 @@ func _check_act5_rewards(gd, sim) -> void:
 			check(it.bonus.keys() == c58.bonus.keys(), "%s: papéis e mana do tier 58" % rid)
 			check(GearCatalog.craft_only(it) and not sim.gear_pool(t8).has(it) and it.class_restriction.is_empty() and it.name.ends_with("da Concórdia")
 				and ResourceLoader.exists("res://assets/icons/art_%s.png" % it.id), "%s: só pela forja, sem classe, nome e arte" % rid)
-	check(n60 == 9, "act5_rewards: 9 joias/capas 60 (%d)" % n60)
+	check(n60 == 3 * GearCatalog.THEMES.size(), "act5_rewards: joias/capas 60, 3 por foco (%d)" % n60)
 	var leg: ItemDef = gd.items.get("leg_acc_berserker_executor_60_ring")
 	var c60: ItemDef = gd.items.get("ring_guerreiro_c60")
 	if leg != null and c60 != null:
@@ -16400,7 +16402,7 @@ func _check_forge(gd, sim) -> void:
 						and gd.items[rec.result_item].level_req == rec.level_req, "%s: nível do tier e item existe" % rid)
 					for mat in rec.ingredients:
 						check(gd.items.has(mat) and (_dropped_somewhere(gd, mat) or _mat_pending(gd, mat)), "%s: material %s existe e cai/colhe-se" % [rid, mat])
-	check(n_jewel == 9 * n_tiers, "%d receitas de anel/amuleto/capa (%d)" % [9 * n_tiers, n_jewel])
+	check(n_jewel == 3 * GearCatalog.THEMES.size() * n_tiers, "%d receitas de anel/amuleto/capa (%d)" % [3 * GearCatalog.THEMES.size() * n_tiers, n_jewel])
 	for i in range(Balance.BAG_SIZES.size()):
 		check(gd.recipes.has("rec_bag_t%d" % i) and UiKit.item_texture(gd.items["bag_t%d" % i]) != null, "Bolsa Ampliada %d: receita e ícone" % (i + 1))
 	var e: SimEntity = sim.spawn_bot(gd.classes["paladin"], "Forja", "city_aldara", Vector3(0, 0, 6), 25)
@@ -30300,7 +30302,7 @@ func _check_kharzun_rewards(gd, sim) -> void:
 				if RecipesCatalog.KHARZUN_TROPHIES.has(mat):
 					trophies += 1
 			check(trophies == (2 if piece == "cape" else 1), "%s: troféu de chefe na receita" % rid)
-	check(n45 == 9, "Kharzun: 9 joias/capas 45 (%d)" % n45)
+	check(n45 == 3 * GearCatalog.THEMES.size(), "Kharzun: joias/capas 45, 3 por foco (%d)" % n45)
 	var b45: SimEntity = sim.spawn_bot(gd.classes["bishop"], "Joia45", "city_aldara", Vector3(0, 0, 6), 45)
 	check(not b45.equipment.values().any(func(x): return x != null and GearCatalog.craft_only(x)), "Kharzun: bot 45 não nasce com joia de troféu")
 	sim.despawn(b45)
@@ -30807,7 +30809,7 @@ func _check_act3_rewards(gd, sim) -> void:
 				continue
 			n50 += 1
 			check(rec.level_req == 50 and it.level_req == 50 and rec.station == ("alchemy" if piece == "cape" else "smith") and rec.result_item == it.id, "%s: nível 50 e estação" % rid)
-			check(rec.ingredients.has(RecipesCatalog.LUMERIA_THEME_TROPHY[theme]) and rec.ingredients.has("festim_ribbon") and rec.ingredients.has("weeping_porcelain"),
+			check(rec.ingredients.has(RecipesCatalog.LUMERIA_THEME_TROPHY[GearCatalog.theme_base(theme)]) and rec.ingredients.has("festim_ribbon") and rec.ingredients.has("weeping_porcelain"),
 				"%s: fita, porcelana e o troféu do tema" % rid)
 			check(rec.ingredients.has("hostess_fan") == (piece == "cape") and rec.ingredients.has("empty_crown") == (piece == "amulet"),
 				"%s: capa pede o Leque da Anfitriã, amuleto a Coroa Vazia" % rid)
@@ -30817,7 +30819,7 @@ func _check_act3_rewards(gd, sim) -> void:
 			check(it.def >= t6.def and it.atk >= t6.atk and it.matk >= t6.matk and float(it.bonus.get("hp_pct", 0)) >= float(t6.bonus.get("hp_pct", 0)), "%s: papel do slot >= o do 48" % rid)
 			check(GearCatalog.craft_only(it) and not sim.gear_pool(top).has(it) and UiKit.item_texture(it) != null, "%s: só pela forja, com ícone" % rid)
 			check(not it.id.begins_with("leg_acc_") and it.class_restriction.is_empty(), "%s: fora dos acessórios lendários (sem classe, id próprio)" % rid)
-	check(n50 == 9, "Lumeria: 9 joias/capas 50 (%d)" % n50)
+	check(n50 == 3 * GearCatalog.THEMES.size(), "Lumeria: joias/capas 50, 3 por foco (%d)" % n50)
 	# não dobra com os acessórios lendários 50: o lendário (x LEGENDARY_MULT) segue acima da joia de troféu
 	var leg_ring: ItemDef = gd.items.get("leg_acc_berserker_executor_50_ring")
 	var l50_ring: ItemDef = gd.items.get("ring_guerreiro_l50")
@@ -30879,8 +30881,8 @@ func _check_act3_rewards(gd, sim) -> void:
 			if n["id"] == "duke_jeweller":
 				jw = n
 		var shop: Array = jw.get("shop", [])
-		check(jw.get("role", "") == "merchant" and shop.size() == 9 and shop.all(func(i): return gd.items.has(i) and gd.items[i].level_req == 48),
-			"Salão do Duque: Joalheira vende as 9 joias/capas do 48 (%s)" % [shop])
+		check(jw.get("role", "") == "merchant" and shop.size() == 3 * GearCatalog.THEMES.size() and shop.all(func(i): return gd.items.has(i) and gd.items[i].level_req == 48),
+			"Salão do Duque: Joalheira vende as joias/capas do 48, 3 por foco (%s)" % [shop])
 
 func _check_act3_quests_wp10b(gd, sim) -> void:
 	for qid in ["hx3_cellars", "hx3_mirrors", "hx3_veil_open", "hx3_garden", "hx3_veil", "hx3_epilogue", "hx3_echo", "hx3_choir_boss", "hx3_duke_mirrors", "hx3_duke_hall"]:
@@ -39148,11 +39150,44 @@ func _check_roster_rival_invite(gd, sim, save) -> void:
 	Events.chat_message.connect(chat_l)
 	var sent: String = sim.rival_invite() if sim.has_method("rival_invite") else "sem API"
 	check(sent == "" and rv.party_id != bot_party and sim.invites.has(rv.id), "rival_invite: Convidar tira o rival do grupo de bots e manda o convite (%s)" % sent)
+	# entre o convite e a resposta (1-3 s) a IA do rival monta outro grupo de bots: ele larga e vem mesmo assim (era recusa, 2026-12-04)
+	var pal2: SimEntity = sim.spawn_bot(gd.classes["bishop"], "RivalPal2", rv.map_id, rv.position + Vector3(-1, 0, 0), rv.level)
+	pal2.brain = null
+	var inv_keep: Dictionary = sim.invites.get(rv.id, {})
+	sim.invites.erase(rv.id)
+	PartySystem.party_invite(sim, rv, pal2)
+	PartySystem.party_accept(sim, pal2)
+	check(rv.party_id >= 0 and PartySystem.same_party(sim, rv, pal2), "rival_invite: o rival montou um grupo de bots no meio do convite")
+	if not inv_keep.is_empty():
+		sim.invites[rv.id] = inv_keep
 	if sim.invites.has(rv.id):
 		sim.invites[rv.id]["decide_at"] = 0.0
 		rr["line_at"] = -1000.0
 		PartySystem.update_invites(sim)
-	check(PartySystem.same_party(sim, pl, rv), "rival_invite: o rival aceita e entra no seu grupo")
+	check(PartySystem.same_party(sim, pl, rv), "rival_invite: o rival aceita e entra no seu grupo (mesmo tendo montado outro no meio)")
+	# conversa no grupo: no mesmo mapa, uma provocação a cada RIVAL_PARTY_TALK_MIN..MAX s
+	var rv_map_keep: String = rv.map_id
+	var rv_pos_keep: Vector3 = rv.position
+	sim._change_map(rv, pl.map_id, pl.position + Vector3(1, 0, 0))
+	sim._process_map_changes()
+	var banter: Array = []
+	for k in BotsCatalog.ROSTER_LINES.get("rival_party_banter", {}):
+		for t in BotsCatalog.ROSTER_LINES["rival_party_banter"][k]:
+			banter.append(str(t).format({"p": pl.name, "me": rv.name}))
+	var talk_n := 0
+	for i in range(6):
+		sim.social["rival_talk_at"] = -1.0
+		rr["line_at"] = -1000.0
+		sim.social["line_at"] = -1000.0
+		var before := chat.size()
+		RosterSystem._rival_party_talk(sim, rr, rv)
+		if chat.size() > before and chat[-1][2] == "party" and banter.has(chat[-1][1]):
+			talk_n += 1
+		check(float(sim.social["rival_talk_at"]) - float(sim.social["clock"]) >= Balance.RIVAL_PARTY_TALK_MIN - 0.01, "rival_invite: próxima provocação só depois de %d s" % int(Balance.RIVAL_PARTY_TALK_MIN))
+	check(talk_n >= 1, "rival_invite: o rival provoca no canal do grupo (rival_party_banter, %d de 6)" % talk_n)
+	sim._change_map(rv, rv_map_keep, rv_pos_keep)
+	sim._process_map_changes()
+	sim.despawn(pal2)
 	var lines: Array = []
 	for k in BotsCatalog.ROSTER_LINES.get("rival_party_join", {}):
 		for t in BotsCatalog.ROSTER_LINES["rival_party_join"][k]:
@@ -44627,3 +44662,94 @@ func _check_conquest_off_water(gd) -> void:
 			if gap - half < 2.0:
 				wet.append("%s %s (%.1f, %.1f) folga %.1f" % [mid, o["kind"], p.x, p.y, gap - half])
 	check(n >= 20 and wet.is_empty(), "peças de conquista fora da água e da margem (%d conferidas) %s" % [n, wet])
+
+## Focos de joia/capa (pedido do jogador 2026-12-04): 9 temas (3 de sempre + 3 invertidos + 3 mistos com VIT) em todo tier comum e nas
+## versões k45/l50/s55/c60; receita na estação certa com os materiais/troféus do tema de origem; mana e ATK/MATK pelo tipo. `--only=jewel_themes`
+func _check_jewel_themes(gd) -> void:
+	var T: Dictionary = GearCatalog.THEMES
+	check(T.size() == 9 and T.has("protetor") and T.has("bravo") and T.has("clerigo") and T.has("batedor") and T.has("arcano") and T.has("mistico"), "joias: 9 focos")
+	var pairs := {}
+	for th in T:
+		var k := "%s+%s" % [T[th][1], T[th][2]]
+		check(not pairs.has(k), "joias: foco %s (%s) não repete outro" % [th, k])
+		pairs[k] = th
+		check(GearCatalog.theme_base(th) in ["guerreiro", "cacador", "sabio"], "joias: %s tem tema de origem" % th)
+		check((th in Balance.MANA_ACC_THEMES) != (th in Balance.MANA_SAGE_THEMES), "joias: %s tem um tipo de mana" % th)
+	check(pairs.has("VIT+FOR") and pairs.has("FOR+AGI") and pairs.has("WILL+INT") and pairs.has("AGI+VIT") and pairs.has("INT+VIT") and pairs.has("WILL+VIT"), "joias: invertidos e mistos pedidos")
+	for th in ["protetor", "bravo", "clerigo", "batedor", "arcano", "mistico"]:
+		var a1: String = T[th][1]
+		var a2: String = T[th][2]
+		var sage: bool = th in Balance.MANA_SAGE_THEMES
+		for piece in GearCatalog.THEME_PIECES:
+			var sufs: Array = []
+			for tier in range(Balance.COMMON_TIER_LEVELS.size()):
+				sufs.append("t%d" % tier)
+			sufs.append_array(["k45", "l50", "s55", "c60"])
+			for suf in sufs:
+				var iid := "%s_%s_%s" % [piece, th, suf]
+				var it: ItemDef = gd.items.get(iid)
+				var rec: RecipeDef = gd.recipes.get("rec_" + iid)
+				check(it != null and rec != null, "joias: %s existe com receita" % iid)
+				if it == null or rec == null:
+					continue
+				check(it.attr(a1) > it.attr(a2) and it.attr(a2) > 0, "joias: %s %s %d > %s %d" % [iid, a1, it.attr(a1), a2, it.attr(a2)])
+				check(rec.station == ("alchemy" if piece == "cape" else "smith"), "joias: %s na estação certa" % iid)
+				var twin: RecipeDef = gd.recipes.get("rec_%s_%s_%s" % [piece, GearCatalog.theme_base(th), suf])
+				check(twin != null and twin.ingredients == rec.ingredients and twin.level_req == rec.level_req, "joias: %s pede o mesmo que o tema de origem" % iid)
+				if piece == "ring":
+					check((it.matk > 0.0) == sage and (it.atk > 0.0) == (not sage) or suf == "t0", "joias: anel %s com %s" % [iid, "MATK" if sage else "ATK"])
+	var shop := MapsCatalog.interior_shop("jewels48")
+	check(shop.size() == 27 and shop.has("ring_arcano_t6"), "joias: a Joalheira do Duque vende os 9 focos")
+
+## Viagem pelos cristais (pedido do jogador 2026-12-04): cidade com cristal visitada fica conhecida; em qualquer cristal viaja de graça
+## para outra conhecida com cristal ativo; o grupo perto vai junto; save antigo deduz pelas missões. `--only=crystal_travel`
+func _check_crystal_travel(gd, sim) -> void:
+	var old_player: SimEntity = sim.player
+	var p := _unlock_player(gd, sim, "paladin", 28, true)
+	sim.player = p
+	var cry: SimEntity = null
+	for o: SimEntity in sim.maps["city_aldara"]["entities"]:
+		if o.kind == SimEntity.Kind.NPC and o.npc_data.get("role", "") == "crystal":
+			cry = o
+	check(cry != null, "cristal: Aldara tem o NPC do cristal")
+	if cry == null:
+		sim.despawn(p)
+		sim.player = old_player
+		return
+	p.known_crystals = []
+	check(PortalSystem.learn_crystal(p, "city_aldara") and not PortalSystem.learn_crystal(p, "city_aldara") and not PortalSystem.learn_crystal(p, "dg_catacombs"), "cristal: aprende uma vez, só mapa com cristal")
+	p.position = cry.position + Vector3(2, 0, 0)
+	check(sim.crystal_destinations(p).is_empty() and sim.crystal_travel_error(p, "field_forest") != "", "cristal: sem outro conhecido, nada para viajar")
+	PortalSystem.learn_crystal(p, "field_forest")
+	PortalSystem.learn_crystal(p, "field_parade")         # cristal que só nasce no estágio L2 (hx3_cellars)
+	var dests: Array = sim.crystal_destinations(p)
+	check(dests == ["field_forest"], "cristal: destinos = conhecidos com cristal ativo, fora o mapa atual (%s)" % [dests])
+	p.position = cry.position + Vector3(Balance.CRYSTAL_TRAVEL_NEAR + 3.0, 0, 0)
+	check(sim.crystal_travel_error(p, "field_forest") != "" and not sim.crystal_travel(p, "field_forest"), "cristal: longe do cristal não viaja")
+	p.position = cry.position + Vector3(2, 0, 0)
+	var mate: SimEntity = sim.spawn_bot(gd.classes["bishop"], "Companheira", "city_aldara", p.position + Vector3(1, 0, 1), 28)
+	mate.brain = null
+	sim.party_invite(p, mate)
+	sim.party_accept(mate)
+	check(sim.crystal_travel(p, "field_forest"), "cristal: viaja para a Floresta")
+	sim._process_map_changes()
+	var c: Array = MapsCatalog.CRYSTALS["field_forest"]
+	check(p.map_id == "field_forest" and p.position.distance_to(Vector3(float(c[0]), 0, float(c[1]))) <= Balance.CRYSTAL_ARRIVE + 0.5, "cristal: chega na frente do cristal da Floresta")
+	check(mate.map_id == "field_forest" or mate.party_id < 0, "cristal: o grupo perto vai junto")
+	PortalSystem.change_map(sim, p, "city_port", gd.maps["city_port"].spawn_point)
+	check(p.known_crystals.has("city_port"), "cristal: entrar no Porto o torna conhecido")
+	# save antigo: deduz pelas missões dadas por gente do mapa
+	var q_forest := ""
+	for qid in gd.quests:
+		var q: QuestDef = gd.quests[qid]
+		for n in gd.maps["field_forest"].npcs:
+			if str(n.get("id", "")) == q.giver_npc and q_forest == "":
+				q_forest = qid
+	p.known_crystals = []
+	p.bind_map = ""
+	p.quests_completed = [q_forest]
+	PortalSystem.crystal_backfill(p)
+	check(q_forest != "" and p.known_crystals.has("field_forest") and p.known_crystals.has("city_aldara") and not p.known_crystals.has("city_lumeria"), "cristal: save antigo conhece Aldara + onde fez missão (%s)" % [p.known_crystals])
+	sim.despawn(mate)
+	sim.despawn(p)
+	sim.player = old_player

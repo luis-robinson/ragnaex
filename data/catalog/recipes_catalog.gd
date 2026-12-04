@@ -84,7 +84,7 @@ static func kharzun_recipes() -> Array:
 	for piece in GearCatalog.THEME_PIECES:
 		for theme in GearCatalog.THEMES:
 			var ing: Dictionary = (KHARZUN_CAPE_MATS if piece == "cape" else KHARZUN_JEWEL_MATS).duplicate()
-			ing[KHARZUN_THEME_TROPHY[theme]] = 1
+			ing[KHARZUN_THEME_TROPHY[GearCatalog.theme_base(theme)]] = 1
 			out.append(_r("%s_%s_k45" % [piece, theme], 1, "alchemy" if piece == "cape" else "smith", Balance.KHARZUN_JEWEL_LEVEL,
 				Balance.KHARZUN_JEWEL_GOLD, ing))
 	return out
@@ -101,7 +101,7 @@ static func lumeria_recipes() -> Array:
 	for piece in GearCatalog.THEME_PIECES:
 		for theme in GearCatalog.THEMES:
 			var ing := {"festim_ribbon": Balance.LUMERIA_JEWEL_RIBBON, "weeping_porcelain": Balance.LUMERIA_JEWEL_PORCELAIN}
-			ing[LUMERIA_THEME_TROPHY[theme]] = 1
+			ing[LUMERIA_THEME_TROPHY[GearCatalog.theme_base(theme)]] = 1
 			if LUMERIA_PIECE_TROPHY.has(piece):
 				ing[LUMERIA_PIECE_TROPHY[piece]] = 1
 			out.append(_r("%s_%s_l50" % [piece, theme], 1, "alchemy" if piece == "cape" else "smith", Balance.LUMERIA_JEWEL_LEVEL,
@@ -119,11 +119,11 @@ const SWARM_PAIR_TROPHY := {"amulet_sabio": "hungry_lobe"}
 
 ## Troféus que a receita `<peça>_<tema>_s55` pede (tema + peça + par).
 static func semeadura_trophies(piece: String, theme: String) -> Array:
-	var out: Array = [SWARM_THEME_TROPHY[theme]]
+	var out: Array = [SWARM_THEME_TROPHY[GearCatalog.theme_base(theme)]]
 	if SWARM_PIECE_TROPHY.has(piece):
 		out.append(SWARM_PIECE_TROPHY[piece])
-	if SWARM_PAIR_TROPHY.has("%s_%s" % [piece, theme]):
-		out.append(SWARM_PAIR_TROPHY["%s_%s" % [piece, theme]])
+	if SWARM_PAIR_TROPHY.has("%s_%s" % [piece, GearCatalog.theme_base(theme)]):
+		out.append(SWARM_PAIR_TROPHY["%s_%s" % [piece, GearCatalog.theme_base(theme)]])
 	return out
 
 static func semeadura_recipes() -> Array:
@@ -148,11 +148,11 @@ const VOTIVE_PAIR_TROPHY := {"amulet_sabio": "herald_horn"}
 
 ## Troféus que a receita `<peça>_<tema>_c60` pede (tema + peça + par).
 static func concordia_trophies(piece: String, theme: String) -> Array:
-	var out: Array = [VOTIVE_THEME_TROPHY[theme]]
+	var out: Array = [VOTIVE_THEME_TROPHY[GearCatalog.theme_base(theme)]]
 	if VOTIVE_PIECE_TROPHY.has(piece):
 		out.append(VOTIVE_PIECE_TROPHY[piece])
-	if VOTIVE_PAIR_TROPHY.has("%s_%s" % [piece, theme]):
-		out.append(VOTIVE_PAIR_TROPHY["%s_%s" % [piece, theme]])
+	if VOTIVE_PAIR_TROPHY.has("%s_%s" % [piece, GearCatalog.theme_base(theme)]):
+		out.append(VOTIVE_PAIR_TROPHY["%s_%s" % [piece, GearCatalog.theme_base(theme)]])
 	return out
 
 static func concordia_recipes() -> Array:
@@ -173,7 +173,7 @@ static func gear_recipes() -> Array:
 			var mats: Array = CAPE_MATS[tier] if piece == "cape" else JEWEL_MATS[tier]
 			for theme in GearCatalog.THEMES:
 				var ing := {mats[0]: 3 + tier, mats[1]: 2 + tier}
-				var tm: String = THEME_MAT[theme][tier]
+				var tm: String = THEME_MAT[GearCatalog.theme_base(theme)][tier]
 				ing[tm] = int(ing.get(tm, 0)) + 2
 				out.append(_r("%s_%s_t%d" % [piece, theme, tier], 1, "alchemy" if piece == "cape" else "smith", int(Balance.COMMON_TIER_LEVELS[tier]),
 					20 * (tier + 1) * (tier + 1), ing))
