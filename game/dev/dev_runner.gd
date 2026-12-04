@@ -21,14 +21,16 @@ const TOURS := {
 		["micologo", Vector3(-53.0, 0, -18.0)], ["batedor", Vector3(50.0, 0, -30.0)], ["coro", Vector3(62.0, 0, 10.0)], ["bosque", Vector3(-63.0, 0, 16.0)],
 		["pilar", Vector3(-38.0, 0, 66.0)], ["pedra", Vector3(-31.0, 0, 72.0)], ["avo_casulo", Vector3(4.0, 0, 72.0)], ["patrulha", Vector3(66.0, 0, 53.0)]],
 	# Ato V (Tributo, 55-60): `poi`/`places`/`hangouts` dos JSON; chefe de campo: parada na borda da arena.
+	# A câmera (yaw 0) olha para o norte (-z): a tela vê ~10 m ao norte, ~8 m ao sul e ~20 m de lado:
+	# altar-mor 8 m ao norte (fora da arena, H(r+5,2, -52°)); colosso: a leste do morro, elmo e braço à esquerda.
 	"city_concordia": [["chegada", Vector3(-48.4, 0, 69.2)], ["praca", Vector3(-3.3, 0, 5.72)], ["mesa", Vector3(5.26, 0, -1.92)], ["tendas", Vector3(-11.74, 0, 10.57)],
 		["linha", Vector3(0.0, 0, -53.0)], ["cemiterio", Vector3(61.0, 0, -5.0)], ["cronista", Vector3(54.2, 0, -31.4)], ["pedra", Vector3(52.0, 0, 44.0)],
 		["poco", Vector3(1.5, 0, 40.0)], ["feridos", Vector3(-62.13, 0, 26.43)], ["portao_oeste", Vector3(-93.4, 0, 0.0)], ["portao_norte", Vector3(0.0, 0, -92.9)]],
 	"field_ash": [["chegada", Vector3(85.4, 0, 18.2)], ["posto", Vector3(-1.28, 0, 7.29)], ["trincheiras", Vector3(-56.0, 0, 0.0)], ["espadas", Vector3(6.0, 0, -52.0)],
-		["altar_partido", Vector3(60.0, 0, 15.0)], ["torre", Vector3(1.0, 0, 56.0)], ["coliseu", Vector3(-38.1, 0, -51.08)], ["colosso", Vector3(-44.0, 0, 42.0)],
+		["altar_partido", Vector3(64.0, 0, -51.0)], ["torre", Vector3(1.0, 0, 56.0)], ["coliseu", Vector3(-38.1, 0, -51.08)], ["colosso", Vector3(-38.0, 0, 63.0)],
 		["coveiro", Vector3(37.0, 0, 73.0)], ["tumbas", Vector3(61.0, 0, 51.0)], ["bivaque", Vector3(-23.67, 0, -70.92)]],
-	"field_forge": [["chegada", Vector3(-22.4, 0, 89.9)], ["acampamento", Vector3(-1.28, 0, 7.29)], ["ponte", Vector3(-0.07, 0, -37.99)], ["forja", Vector3(6.0, 0, -53.0)],
-		["patio", Vector3(-54.0, 0, 10.0)], ["canil", Vector3(58.0, 0, 15.0)], ["fundicao", Vector3(-40.0, 0, -65.6)], ["portao_trono", Vector3(65.4, 0, -65.4)],
+	"field_forge": [["chegada", Vector3(-22.4, 0, 89.9)], ["acampamento", Vector3(-1.28, 0, 7.29)], ["ponte", Vector3(-0.07, 0, -37.99)], ["forja", Vector3(4.0, 0, -67.0)],
+		["patio", Vector3(-75.0, 0, 13.0)], ["canil", Vector3(47.0, 0, 67.0)], ["fundicao", Vector3(-40.0, 0, -65.6)], ["portao_trono", Vector3(65.4, 0, -65.4)],
 		["desertor", Vector3(-64.0, 0, 46.0)], ["carvoeiro", Vector3(73.0, 0, -1.5)], ["juramento", Vector3(71.0, 0, 31.0)], ["olheiros", Vector3(25.62, 0, -71.17)]],
 	# Ato V WP6: `poi` da Cidadela; salões das masmorras (places.DUNGEONS × 1,25) e pousos da arena da raide
 	"throne_citadel": [["chegada", Vector3(-41.3, 0, 88.5)], ["posto", Vector3(-16.0, 0, 73.0)], ["rampa", Vector3(0.0, 0, 34.0)], ["patio", Vector3(0.0, 0, 17.5)],

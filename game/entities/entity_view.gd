@@ -66,7 +66,10 @@ var nameplate: Label3D
 var quest_mark: Label3D = null       # NPC: "!" quest nova, "?" entregar
 var service_icon: Sprite3D = null    # NPC de serviço (NpcServices): ícone sobre a cabeça; some quando há "!"/"?"
 var _mark_timer := 0.0
-var _mark_y := 0.0
+var plate_lift := 0.0                # m no plano da tela: NameplateCrowd.declutter sobe o nome que cobriria outro
+var _lift_now := 0.0
+var _plate_px := Vector2.ZERO        # tamanho do texto do nome em px da fonte (refeito em _refresh_nameplate)
+var _mark_px := Vector2.ZERO         # idem do "!"/"?"
 var hp_bar: Node3D
 var hp_fill: MeshInstance3D
 var shield_fill: MeshInstance3D
@@ -718,7 +721,6 @@ func _build_ui() -> void:
 	add_child(nameplate)
 	_refresh_nameplate()
 	if entity.kind == SimEntity.Kind.NPC:
-		_mark_y = top + 1.25
 		quest_mark = Label3D.new()
 		quest_mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		quest_mark.no_depth_test = true
@@ -727,7 +729,8 @@ func _build_ui() -> void:
 		quest_mark.pixel_size = 0.0065
 		quest_mark.outline_size = 34
 		quest_mark.outline_modulate = Color(0.16, 0.1, 0.04)
-		quest_mark.position.y = _mark_y
+		quest_mark.position.y = nameplate.position.y       # mesma âncora do nome: a pilha vai pelo offset (plano da tela)
+		quest_mark.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		quest_mark.visible = false
 		add_child(quest_mark)
 		var tex := NpcServices.icon(NpcServices.service_of(entity.npc_data))
@@ -738,8 +741,9 @@ func _build_ui() -> void:
 			service_icon.no_depth_test = true
 			service_icon.render_priority = 1
 			service_icon.pixel_size = NpcServices.HEAD_SIZE / float(tex.get_width())
-			service_icon.position.y = top + NpcServices.HEAD_LIFT
+			service_icon.position.y = nameplate.position.y
 			add_child(service_icon)
+		_update_plate_stack(1.0)
 
 	if entity.kind != SimEntity.Kind.NPC or entity.guard:       # sentinela que luta mostra a vida
 		hp_bar = Node3D.new()
@@ -851,6 +855,49 @@ func _refresh_nameplate() -> void:
 			col = Color(0.7, 0.95, 0.85)
 	nameplate.text = txt
 	nameplate.modulate = col
+	_plate_px = text_px(nameplate, txt)
+
+## Tamanho do texto de um Label3D em px da fonte (com o contorno); × pixel_size = m no plano da tela.
+static func text_px(l: Label3D, txt: String) -> Vector2:
+	var f: Font = l.font if l.font != null else ThemeDB.fallback_font
+	return f.get_multiline_string_size(txt, HORIZONTAL_ALIGNMENT_CENTER, -1, l.font_size) + Vector2(l.outline_size, l.outline_size)
+
+## Nome (largura, altura) em m no plano da tela.
+func name_size_m() -> Vector2:
+	return _plate_px * nameplate.pixel_size if nameplate else Vector2.ZERO
+
+## Pilha da cabeça com o nome no chão (lift 0): o NameplateCrowd.declutter mede a caixa por aqui.
+func head_stack_at(lift: float) -> Dictionary:
+	var mark_on := quest_mark != null and quest_mark.visible
+	var icon_on := service_icon != null and service_icon.visible
+	var mk := _mark_px * quest_mark.pixel_size if quest_mark else Vector2.ZERO
+	return NpcServices.head_stack(name_size_m().y, lift, mark_on, icon_on, mk.x, mk.y, _icon_h())
+
+func _icon_h() -> float:
+	if service_icon == null:
+		return 0.0
+	return service_icon.texture.get_height() * service_icon.pixel_size
+
+## Nome sobe até plate_lift (suave) e "!"/"?" + ícone ficam em cima dele, no plano da tela (offset em px de cada um).
+func _update_plate_stack(delta: float) -> void:
+	_lift_now = lerpf(_lift_now, plate_lift, minf(1.0, delta * 10.0))
+	if absf(_lift_now - plate_lift) < 0.002:
+		_lift_now = plate_lift
+	var oy := _lift_now / nameplate.pixel_size
+	if not is_equal_approx(nameplate.offset.y, oy):         # Label3D refaz a malha a cada escrita: só na troca
+		nameplate.offset.y = oy
+	if quest_mark == null or not (quest_mark.visible or (service_icon != null and service_icon.visible)):
+		return
+	var st := head_stack_at(_lift_now)
+	var my := float(st["base"]) / quest_mark.pixel_size
+	if not is_equal_approx(quest_mark.offset.y, my):
+		quest_mark.offset.y = my
+	# flutua só para cima (nunca desce no nome); pela posição: escrever o offset refaz a malha do Label3D
+	quest_mark.position.y = nameplate.position.y + (sin(Time.get_ticks_msec() * 0.004) + 1.0) * 0.1
+	if service_icon:
+		var io := Vector2(float(st["icon_x"]), float(st["base"]) + _icon_h() * 0.5) / service_icon.pixel_size
+		if not service_icon.offset.is_equal_approx(io):
+			service_icon.offset = io
 
 ## Cor do nome do monstro pelo nível comparado ao do jogador: cinza (fácil demais), verde, branco, amarelo, laranja, vermelho.
 static func level_color(mob_lv: int, player_lv: int) -> Color:
@@ -1189,12 +1236,11 @@ func _update_quest_mark(delta: float) -> void:
 		_mark_timer = 0.25
 		var mark: String = QuestSystem.npc_marker(Sim.player, entity.npc_data.get("id", "")) if Sim.player else ""
 		quest_mark.text = UiKit.quest_mark_text(mark)
+		_mark_px = text_px(quest_mark, quest_mark.text)
 		quest_mark.modulate = UiKit.quest_mark_color(mark)
 		quest_mark.visible = mark != ""
 		if service_icon:
 			service_icon.visible = nameplate.visible                     # nome escondido (HUD/matilha) leva o ícone junto
-			service_icon.offset.x = -service_icon.texture.get_width() * NpcServices.BESIDE_MARK if mark != "" else 0.0     # com "!"/"?": ao lado
-	quest_mark.position.y = _mark_y + sin(Time.get_ticks_msec() * 0.004) * 0.12
 
 static var prof_us := 0.0
 static var anim_lod := true
@@ -1342,6 +1388,8 @@ func _process_view(delta: float) -> void:
 		_apply_stance()
 	if quest_mark:
 		_update_quest_mark(delta)
+	if nameplate:
+		_update_plate_stack(delta)
 	# posição suavizada (a sim roda a 60Hz; interpola um pouco)
 	# salto de skill (a sim move de uma vez): arco de desenho; teleporte some na origem e reaparece no destino, sem arco
 	if entity.state == SimEntity.State.CASTING and _arc_t >= 1.0 and _smooth_pos.distance_to(entity.position) > ARC_MIN_JUMP:

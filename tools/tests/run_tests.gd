@@ -4273,6 +4273,8 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_summoner_legion(gd, sim)
 	_reseed(sim, "_check_npc_services")
 	_check_npc_services(gd, sim)
+	_reseed(sim, "_check_nameplate_stack")
+	_check_nameplate_stack()
 	_reseed(sim, "_check_field_mobs")
 	_check_field_mobs(gd, sim)
 	_reseed(sim, "_check_tree_spacing")
@@ -37489,6 +37491,51 @@ func _check_npc_services(gd, _sim) -> void:
 				n += 1
 				check(NpcServices.service_of(npc) != "", "%s/%s tem ícone de serviço" % [mid, npc.get("name", "")])
 	check(n > 20, "há NPCs de serviço nos mapas (%d)" % n)
+
+## Pilha sobre a cabeça (2026-12-04, Pedra das Cinco Bandeiras): o "!"/"?" e o ícone de serviço nascem NO TOPO do nome (plano
+## da tela), nunca por cima da linha "[Quadro]"; com os dois, o ícone fica ao lado do "!" sem encostar. Nomes que se cobrem
+## (chegada da Concórdia) sobem só o que precisa (NameplateCrowd.stack_lifts). `--only=nameplate_stack`
+func _check_nameplate_stack() -> void:
+	var name_l := Label3D.new()
+	name_l.font_size = EntityView.NAME_FONT
+	name_l.outline_size = 14
+	var one := EntityView.text_px(name_l, "Pedra das Cinco Bandeiras")
+	var two := EntityView.text_px(name_l, "[Quadro]
+Pedra das Cinco Bandeiras")
+	check(two.y > one.y * 1.6 and is_equal_approx(two.x, one.x), "pilha: 2 linhas medem ~2x a altura de 1 (%.0f / %.0f px)" % [two.y, one.y])
+	var mark_l := Label3D.new()
+	mark_l.font = UiKit.mark_font()
+	mark_l.font_size = 150
+	mark_l.outline_size = 34
+	var ok := true
+	for txt in ["!", "?", "↻"]:
+		var mk: Vector2 = EntityView.text_px(mark_l, txt) * 0.0065
+		for lines in [one, two]:
+			for k in [EntityView.NAME_SCALE_MIN, 1.0, EntityView.NAME_SCALE_MAX]:
+				var name_h: float = lines.y * EntityView.NAME_PX * k
+				for lift in [0.0, 0.4]:
+					var st := NpcServices.head_stack(name_h, lift, true, true, mk.x, mk.y)
+					var name_top: float = lift + name_h
+					var icon_right: float = float(st["icon_x"]) + NpcServices.HEAD_SIZE * 0.5
+					ok = ok and float(st["base"]) >= name_top + NpcServices.HEAD_GAP - 0.0001 and icon_right <= -mk.x * 0.5 - 0.0001 						and float(st["top"]) >= float(st["base"]) + maxf(mk.y, NpcServices.HEAD_SIZE) - 0.0001
+					var solo := NpcServices.head_stack(name_h, lift, false, true, mk.x, mk.y)
+					ok = ok and is_zero_approx(float(solo["icon_x"])) and float(solo["base"]) >= name_top
+	mark_l.free()
+	name_l.free()
+	check(ok, "pilha: \"!\"/\"?\" e ícone acima do nome (1-2 linhas, zoom %.2f-%.2f, nome erguido); ícone ao lado do \"!\" sem encostar" % [EntityView.NAME_SCALE_MIN, EntityView.NAME_SCALE_MAX])
+	var a := Rect2(100, 100, 120, 40)
+	var lifts := NameplateCrowd.stack_lifts([a, Rect2(130, 110, 120, 40), Rect2(400, 100, 80, 40)] as Array[Rect2])
+	check(is_zero_approx(lifts[0]) and is_zero_approx(lifts[2]) and lifts[1] > 0.0, "pilha: só o nome que cobre outro sobe (%s)" % str(lifts))
+	var lifted := Rect2(130, 110 - lifts[1], 120, 40)
+	check(not lifted.intersects(a) and lifted.end.y <= a.position.y, "pilha: o nome erguido fica todo acima do outro")
+	var three := NameplateCrowd.stack_lifts([a, a, a] as Array[Rect2])
+	var r1 := Rect2(a.position - Vector2(0, three[1]), a.size)
+	var r2 := Rect2(a.position - Vector2(0, three[2]), a.size)
+	check(not r1.intersects(a) and not r2.intersects(a) and not r2.intersects(r1), "pilha: três nomes no mesmo ponto viram uma coluna (%s)" % str(three))
+	var far := NameplateCrowd.stack_lifts([Rect2(0, 0, 100, 400), Rect2(0, 0, 100, 400)] as Array[Rect2])
+	check(is_zero_approx(far[1]), "pilha: subir mais que STACK_MAX_PX não vale (o nome fica no lugar)")
+	check(NameplateCrowd.stack_rank(SimEntity.Kind.PLAYER) < NameplateCrowd.stack_rank(SimEntity.Kind.NPC)
+		and NameplateCrowd.stack_rank(SimEntity.Kind.NPC) < NameplateCrowd.stack_rank(SimEntity.Kind.BOT), "pilha: jogador, depois NPC (parado), depois bot")
 
 ## Monstro comum do mapa (spawner/escolta): vida, dano e XP × Balance.FIELD_MOB_*; chefe, elite e monstro sem spawner ficam iguais.
 func _check_field_mobs(gd, sim) -> void:

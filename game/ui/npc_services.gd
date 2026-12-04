@@ -10,9 +10,21 @@ const LABELS := {"merchant": "Mercador", "storage": "Depósito", "smith": "Ferre
 	"relic": "Relicária", "crystal": "Cristal", "board": "Quadro", "mount": "Montarias", "hunt": "Caçadas", "auction": "Leiloeiro"}
 const NAME_COLOR := Color(1.0, 0.84, 0.42)       # nome de quem presta serviço (morador fica verde)
 const HEAD_SIZE := 0.5                           # m: largura do ícone sobre a cabeça
-const HEAD_LIFT := 1.35                          # m acima do topo do boneco: acima do nome (+0,32, duas linhas), altura do "!" de quest
-const BESIDE_MARK := 0.75                        # com marca de quest o ícone vai para a esquerda (× largura)
+const HEAD_GAP := 0.05                           # m no plano da tela: vão entre o topo do nome e o "!"/"?" ou o ícone (e entre os dois)
 const MAP_SIZE := 15.0                           # px: ícone no minimapa (o mapa grande usa x1,4)
+
+## Pilha sobre a cabeça, no plano da tela (billboard), em m a partir do pé do nome: o nome ocupa [lift, lift + name_h];
+## "!"/"?" (mark_w x mark_h, centrado) e ícone (HEAD_SIZE x icon_h) nascem NO TOPO do nome, nunca por cima dele.
+## Com marca e ícone, o ícone vai para a esquerda do "!" sem encostar. Devolve {"base", "icon_x", "top"} (m).
+static func head_stack(name_h: float, lift: float, mark_on: bool, icon_on: bool, mark_w: float, mark_h: float, icon_h: float = HEAD_SIZE) -> Dictionary:
+	var base := lift + name_h + HEAD_GAP
+	var top := lift + name_h
+	if mark_on:
+		top = maxf(top, base + mark_h)
+	if icon_on:
+		top = maxf(top, base + icon_h)
+	var icon_x := -(mark_w * 0.5 + HEAD_GAP + HEAD_SIZE * 0.5) if mark_on and icon_on else 0.0
+	return {"base": base, "icon_x": icon_x, "top": top}
 
 static var _tex := {}
 

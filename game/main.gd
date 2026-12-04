@@ -409,6 +409,7 @@ func _process(delta: float) -> void:
 		_cull_t = 0.2
 		_cull_views()
 		NameplateCrowd.update(views, Sim.player, controller.aim_point if controller else Vector3.INF)     # matilha densa: nomes dos comuns somem
+		NameplateCrowd.declutter(views, Sim.player, camera.cam if camera else null)     # nomes que se cobrem sobem
 		_hide_labels_under_hud()
 	_sync_name_size()
 	_follow_torch()

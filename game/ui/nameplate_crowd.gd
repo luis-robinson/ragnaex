@@ -77,3 +77,78 @@ static func update(views: Dictionary, player: SimEntity, aim: Vector3) -> void:
 	var hid := hidden_names(pts, keep)
 	for i in vs.size():
 		vs[i].set_crowd_hidden(hid[i])
+
+# ---------------------------------------------------------------------------
+## Nomes que se cobrem (chegada da Concórdia, grupo de bots na praça): jogador, NPC e bot têm a caixa do nome (+ "!"/ícone)
+## medida na tela; na ordem de prioridade, cada um sobe só o que precisa para sair de cima dos já postos (EntityView.plate_lift).
+const STACK_GAP_PX := 3.0        # px entre duas caixas empilhadas
+const STACK_MAX_PX := 150.0      # px: mais que isso volta ao lugar (melhor um encontro que um nome voando longe do boneco)
+const STACK_PASSES := 8
+
+## Quanto cada caixa sobe (px, para cima) para não cobrir as anteriores. `rects` na tela (y para baixo), na ordem de prioridade.
+static func stack_lifts(rects: Array[Rect2], gap: float = STACK_GAP_PX, max_lift: float = STACK_MAX_PX) -> Array[float]:
+	var out: Array[float] = []
+	var placed: Array[Rect2] = []
+	for r in rects:
+		var lift := 0.0
+		for _pass in STACK_PASSES:
+			var cur := Rect2(r.position - Vector2(0.0, lift), r.size)
+			var hit := false
+			for q in placed:
+				if cur.intersects(q):
+					lift = r.end.y - q.position.y + gap          # o pé desta caixa vai para cima do topo da outra
+					hit = true
+					break
+			if not hit:
+				break
+		if lift > max_lift:
+			lift = 0.0
+		out.append(lift)
+		placed.append(Rect2(r.position - Vector2(0.0, lift), r.size))
+	return out
+
+## Ordem: jogador, NPC (parado: fica no lugar), bot; empate = mais perto do jogador primeiro.
+static func stack_rank(kind: int) -> int:
+	match kind:
+		SimEntity.Kind.PLAYER:
+			return 0
+		SimEntity.Kind.NPC:
+			return 1
+	return 2
+
+## Passada do main (a cada 0,2 s): mede e escreve EntityView.plate_lift. Monstro e invocação não entram (a matilha cuida deles).
+static func declutter(views: Dictionary, player: SimEntity, cam: Camera3D) -> void:
+	if player == null or cam == null:
+		return
+	var items: Array = []           # [rank, dist2, view, rect, px_per_m]
+	var vp := cam.get_viewport().get_visible_rect()
+	for id in views:
+		var v: EntityView = views[id]
+		var e: SimEntity = v.entity
+		if e == null or v.nameplate == null:
+			continue
+		if not v.visible or not v.nameplate.visible or e.map_id != player.map_id \
+				or not (e.kind in [SimEntity.Kind.PLAYER, SimEntity.Kind.NPC, SimEntity.Kind.BOT]):
+			v.plate_lift = 0.0
+			continue
+		var at := v.nameplate.global_position
+		if cam.is_position_behind(at):
+			v.plate_lift = 0.0
+			continue
+		var a := cam.unproject_position(at)
+		var s := (cam.unproject_position(at + cam.global_basis.y) - a).length()      # px por m no plano da tela, nessa profundidade
+		var size := v.name_size_m()
+		var top: float = v.head_stack_at(0.0)["top"]
+		var rect := Rect2(a.x - size.x * s * 0.5, a.y - top * s, size.x * s, top * s)
+		if not rect.intersects(vp.grow(STACK_MAX_PX)):
+			v.plate_lift = 0.0
+			continue
+		items.append([stack_rank(e.kind), e.position.distance_squared_to(player.position), v, rect, s])
+	items.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
+	var rects: Array[Rect2] = []
+	for it in items:
+		rects.append(it[3])
+	var lifts := stack_lifts(rects)
+	for i in items.size():
+		var v: EntityView = items[i][2]
+		v.plate_lift = lifts[i] / maxf(float(items[i][4]), 0.001)
