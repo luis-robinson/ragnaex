@@ -4637,6 +4637,7 @@ func _check_zone(gd, sim) -> void:
 	_check_fort_lairs(gd, sim)
 	_check_sfx_bank(gd)
 	_check_act5_wp12(gd, sim)
+	_check_act5_open(gd, sim)
 	_check_epilogue(gd)
 	_check_tips()
 	_check_catacombs(gd, sim)
@@ -12666,6 +12667,61 @@ func _check_epilogue(gd) -> void:
 
 ## Áudio: todo som citado pelo Sfx existe no banco (tools/audio/build_sfx.py), todo tema de skill soa,
 ## o banco carrega e os barramentos de volume existem.
+## Pendências do Ato V (2026-12-04): medidor do Tributo legível no chão de cinza (placa + contorno), Corcel de Bronze em bronze
+## (não marrom), tratador de montarias na Concórdia e o Votivo Arrependido na Pedra do Juramento Quebrado (marcador no JSON).
+## `--only=act5_open`
+func _check_act5_open(gd, sim) -> void:
+	# 1) medidor: placa escura opaca o bastante, texto claro com contorno, nada de vermelho na placa
+	var lum := func(c: Color) -> float: return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+	check(TributeMeter.PLATE.a >= 0.7 and float(lum.call(TributeMeter.LABEL_COLOR)) - float(lum.call(TributeMeter.PLATE)) >= 0.6
+		and TributeMeter.LABEL_OUTLINE.a >= 0.99 and float(lum.call(TributeMeter.LABEL_OUTLINE)) < 0.1,
+		"act5_open: medidor do Tributo com placa escura e texto claro com contorno (lê no chão de cinza)")
+	check(absf(TributeMeter.PLATE.r - TributeMeter.PLATE.g) < 0.05 and TributeMeter.PLATE_PAD.x > 0.0, "act5_open: placa do medidor sem vermelho (gramática de perigo)")
+	# 2) Corcel de Bronze: as 3 primeiras pelagens são bronze/latão (matiz amarelo, verde perto do vermelho), não marrom
+	var dyes: Array = Balance.MOUNT_DYES["bronze_steed"]
+	for i in 3:
+		var c: Color = dyes[i]
+		check(c.h * 360.0 >= 36.0 and c.h * 360.0 <= 56.0 and c.g / c.r >= 0.8 and c.b < c.g,
+			"act5_open: pelagem %d do Corcel é bronze, não marrom (matiz %.0f°, G/R %.2f)" % [i, c.h * 360.0, c.g / c.r])
+	# 3) tratador de montarias no hub do Ato V: existe, troca montaria, dentro da paliçada, andável e alcançável pelo portão sul
+	var cdef: MapDef = gd.maps["city_concordia"]
+	var keeper: Dictionary = {}
+	for n in cdef.npcs:
+		if n["id"] == "concordia_mount_keeper":
+			keeper = n
+	check(not keeper.is_empty() and "concordia_mount_keeper" in Balance.MOUNT_KEEPER_NPCS and NpcServices.service_of(keeper) == "mount",
+		"act5_open: Concórdia tem tratador de montarias (serviço mount)")
+	var raw_c: Dictionary = MapsCatalog.act3_zone_data("city_concordia")
+	check((raw_c.get("npcs", {}) as Dictionary).has("concordia_mount_keeper") and not (MapsCatalog.CONCORDIA_NPCS["concordia_mount_keeper"][4] as Dictionary).has("pos"),
+		"act5_open: tratador da Concórdia vem do marcador SPAWN_npc do JSON (sem posição de reserva no catálogo)")
+	if not keeper.is_empty():
+		var kp: Vector3 = keeper["pos"]
+		var gate := Vector3(0.0, 0.0, 26.0)
+		check(cdef.in_hub(kp) and MapGeometry.is_walkable(sim, kp, cdef, 0.5) and MapGeometry.line_walkable(sim, sim.maps["city_concordia"], gate, kp, 0.9),
+			"act5_open: tratador da Concórdia andável, dentro da paliçada e a caminho reto do portão sul (%s: hub %s, andável %s, linha %s)" % [kp,
+			cdef.in_hub(kp), MapGeometry.is_walkable(sim, kp, cdef, 0.5), MapGeometry.line_walkable(sim, sim.maps["city_concordia"], gate, kp, 0.9)])
+	var quests_ok := true
+	for q: QuestDef in gd.quests.values():
+		if q.giver_npc == "concordia_mount_keeper" or q.turnin_npc == "concordia_mount_keeper":
+			quests_ok = false
+	check(quests_ok, "act5_open: o tratador não dá missão (o diálogo dele é a troca de montaria)")
+	# 4) Votivo Arrependido: marcador no JSON das Forjas, dentro da roda da Pedra, andável, não luta
+	var fdef: MapDef = gd.maps["field_forge"]
+	var pen: Dictionary = {}
+	var stone: Dictionary = {}
+	for n in fdef.npcs:
+		if n["id"] == "vow_penitent":
+			pen = n
+		elif n["id"] == "broken_vow_stone":
+			stone = n
+	var raw_f: Dictionary = MapsCatalog.act3_zone_data("field_forge")
+	check(not pen.is_empty() and (raw_f.get("npcs", {}) as Dictionary).has("vow_penitent") and not (MapsCatalog.FORGE_NPCS["vow_penitent"][4] as Dictionary).has("pos"),
+		"act5_open: Votivo Arrependido nas Forjas pelo marcador SPAWN_npc_vow_penitent (build_bronze_forges.vow_penitent)")
+	if not pen.is_empty() and not stone.is_empty():
+		var pp: Vector3 = pen["pos"]
+		check(pp.distance_to(stone["pos"]) <= 5.0 and MapGeometry.is_walkable(sim, pp, fdef, 0.45) and not pen.has("fighter") and str(pen["role"]) == "villager",
+			"act5_open: Votivo Arrependido ao lado da Pedra (%.1f m), andável e sem luta" % pp.distance_to(stone["pos"]))
+
 ## Ato V WP12 (GDD ato5 §10.3/§10.5): corpo dos buffs do Tributo (brasa nos ombros, vapor escuro, nunca vermelho), ícones de
 ## estado (Fervor, Enfurecido, Caçado, Acorrentado), as marcas de chefe que viram ícone no HUD e as falas do elenco sobre o Tributo.
 ## `--only=act5_wp12`

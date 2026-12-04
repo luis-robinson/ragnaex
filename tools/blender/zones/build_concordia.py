@@ -180,6 +180,10 @@ def build(export=False):
     for nid, r, a in services:
         x, zz = H(r, a)
         z.npc(nid, x, zz, fc(a))
+    # tratador de montarias (Corcel de Bronze, H): por dentro do portão sul, ao lado da rua (5 m livres), virado para a praça.
+    # Só o marcador: não sorteia nem põe obstáculo (o JSON ganha só esta linha, o GLB não muda).
+    x, zz = H(18.5, 76.0)
+    z.npc("concordia_mount_keeper", round(x, 2), round(zz, 2), fc(76.0))
     q = H(12.2, -38.0)
     z.ob("anvil", q[0], q[1], (1.0, 0.9, 0.6), 30.0)
     q = H(12.2, 24.0)

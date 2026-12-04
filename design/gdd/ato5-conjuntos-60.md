@@ -138,7 +138,7 @@ Evidência: `production/qa/evidence/ato5/sets60/` (`preview/` Blender, `lineup/`
 - Checks: `_check_leg60_visuals` exige 16 estilos (2 por classe), os 8 da onda 2 e a armadura `frm_dru_b60_*` no urso.
 - Evidência: `production/qa/evidence/ato5/sets60/wave2/` (`preview/` Blender; `lineup/` jogo 50 x 60: `sheet_game_50_60.png`,
   `sheet_close_50_60.png`, urso `druid_guardiao_verde_50_60_game_bear.png`).
-- Pendente (onda 2): parágrafo do `modelos.md`. A onda 3 e a passada de silhueta estão nos §10 e §11.
+- Feito (2026-12-04): parágrafo "Ato V, lendários do nível 60" no `modelos.md`. A onda 3 e a passada de silhueta estão nos §10 e §11.
 
 ## 10. Passada de silhueta (decisão do usuário, 2026-12-03; worktree `act5-sets60w2`)
 Problema: na câmera do jogo a maioria das cabeças do 60 lia como a mesma cúpula de bronze oliva. Regra nova, sem mudar as do §3/§5:

@@ -990,14 +990,14 @@ const MOUNT_DYES := {
 	"armored_rhino": [Color(0.5, 0.48, 0.46), Color(0.38, 0.34, 0.3), Color(0.62, 0.56, 0.46), Color(0.34, 0.36, 0.42)],
 	"iron_wolf": [Color(0.4, 0.4, 0.44), Color(0.28, 0.28, 0.32), Color(0.6, 0.6, 0.64), Color(0.5, 0.42, 0.34)],
 	"porcelain_stag": [Color(0.94, 0.92, 0.88), Color(0.86, 0.8, 0.86), Color(0.8, 0.86, 0.92), Color(0.9, 0.84, 0.72)],
-	"bronze_steed": [Color(0.62, 0.46, 0.28), Color(0.48, 0.36, 0.24), Color(0.74, 0.58, 0.36), Color(0.46, 0.44, 0.42)],     # bronze escurecido, velho, polido, cinza de brasa
+	"bronze_steed": [Color(0.64, 0.54, 0.31), Color(0.48, 0.45, 0.3), Color(0.78, 0.66, 0.38), Color(0.46, 0.44, 0.42)],     # bronze/latão (amarelo, não marrom), velho (verdete), latão polido, cinza de brasa
 }
 ## Armaduras de montaria (só aparência; mvp-premios.md §9.1): estilo -> nome. Servem em todo tipo que tem os nós barding_<estilo>_*.
 const MOUNT_BARDINGS := {"barding_iron": "Barda de Ferro", "barding_war_boar": "Barda do Javali", "barding_forest_elk": "Barda do Alce",
 	"barding_ruins_lizard": "Barda das Ruínas", "barding_armored_rhino": "Barda do Rinoceronte", "barding_iron_wolf": "Barda do Rei de Ferro",
 	"barding_porcelain_stag": "Barda de Porcelana"}
 const MOUNT_DEFAULT := "horse"
-const MOUNT_KEEPER_NPCS := ["kharzun_wolf_keeper"]     # quem troca a montaria (Tratadora de Lobos, acampamento de Kharzun)
+const MOUNT_KEEPER_NPCS := ["kharzun_wolf_keeper", "concordia_mount_keeper"]     # quem troca a montaria (Tratadora de Lobos, acampamento de Kharzun; Cavalariço da Concórdia, Ato V)
 ## Combate Montado (ascensão do Paladino, GDD ato2-horda F8): montado ele bate e usa skills `mountable`
 const MOUNT_FIGHT_CLASSES := ["paladin"]
 const ARCANE_SKILL := "pal_arcane_mode"

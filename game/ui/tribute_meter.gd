@@ -19,6 +19,12 @@ const EMBER := Color(1.0, 0.72, 0.36)                 # ponta acesa (brasa clara
 const EMBER_BAND := 2                                 # a ponta acende a partir desta faixa (50)
 ## Lâminas da coroa: [ângulo em graus a partir do alto, comprimento (1 = inteira; menor = quebrada)]
 const CROWN := [[-64.0, 1.0], [-32.0, 0.55], [0.0, 1.0], [32.0, 1.0], [64.0, 0.5]]
+## Leitura sobre chão claro (cinza do field_ash): placa escura atrás de tudo + texto com contorno e sombra.
+const PLATE := Color(0.07, 0.055, 0.045, 0.78)        # placa de ferro queimado (não é aviso: sem vermelho)
+const PLATE_EDGE := Color(0.62, 0.45, 0.24, 0.55)     # filete de bronze da placa
+const PLATE_PAD := Vector2(5.0, 4.0)                  # px de folga da placa em volta da calha e do texto
+const LABEL_COLOR := Color(1.0, 0.9, 0.7)
+const LABEL_OUTLINE := Color(0.05, 0.035, 0.025, 1.0)
 
 var map_id := ""
 var _st: Dictionary = {}
@@ -26,6 +32,7 @@ var _shown := 0.0                 # nível desenhado (segue o da sim com lerp)
 var _pulse := 0.0
 var _poll := 0.0
 var _label: Label
+var _plate: StyleBoxFlat
 
 ## Fração cheia (0–1) do estado do Tributo ({} = 0).
 static func fill_of(st: Dictionary) -> float:
@@ -36,7 +43,12 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label = Label.new()
 	_label.add_theme_font_size_override("font_size", 12)
-	_label.add_theme_color_override("font_color", Color(0.9, 0.82, 0.66))
+	_label.add_theme_color_override("font_color", LABEL_COLOR)
+	_label.add_theme_color_override("font_outline_color", LABEL_OUTLINE)
+	_label.add_theme_constant_override("outline_size", 4)
+	_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	_label.add_theme_constant_override("shadow_offset_x", 1)
+	_label.add_theme_constant_override("shadow_offset_y", 1)
 	_label.position = Vector2(SYMBOL_W, BAR_H + 1)
 	add_child(_label)
 	Events.tribute_threshold.connect(_on_threshold)
@@ -66,6 +78,7 @@ func _draw() -> void:
 		return
 	var band := int(_st.get("band", 0))
 	var locked := bool(_st.get("locked", false))
+	_draw_plate()
 	_draw_symbol(Vector2(SYMBOL_W * 0.5 - 1.0, BAR_H * 0.5 + 1.0), band, locked)
 	var x0 := SYMBOL_W
 	var w := size.x - x0
@@ -87,6 +100,18 @@ func _draw() -> void:
 		draw_rect(Rect2(x, -2, 2, BAR_H + 4), c)
 		draw_circle(Vector2(x + 1.0, BAR_H + 3.0), 1.6, c.darkened(0.25))              # rebite
 	draw_rect(Rect2(x0, 0, w, BAR_H), Color(0.85, 0.7, 0.45, 0.8), false, 1.0)
+
+## Placa escura atrás da calha e do texto (a largura do texto muda com o "travado").
+func _draw_plate() -> void:
+	var w := maxf(size.x, _label.position.x + _label.get_minimum_size().x)
+	var h := _label.position.y + _label.get_minimum_size().y
+	if _plate == null:
+		_plate = StyleBoxFlat.new()
+		_plate.bg_color = PLATE
+		_plate.border_color = PLATE_EDGE
+		_plate.set_border_width_all(1)
+		_plate.set_corner_radius_all(4)
+	draw_style_box(_plate, Rect2(-PLATE_PAD, Vector2(w, h) + PLATE_PAD * 2.0))
 
 ## Símbolo do Senhor do Tributo: gota de bronze com a coroa de lâminas (duas quebradas). Acende com a faixa; travado = cheio.
 func _draw_symbol(c: Vector2, band: int, locked: bool) -> void:

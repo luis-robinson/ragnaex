@@ -801,6 +801,9 @@ def hungry_banner(cid="mob_hungry_banner"):
 # ---------------------------------------------------------------------------
 # Corcel de Bronze (montaria; molde do mob_horse: mesmos ossos, clipes idle/walk/run, sela no mesmo lugar)
 # ---------------------------------------------------------------------------
+STEED_BODY = (0.3, 0.26, 0.15)          # Corcel: chapa escura de bronze envelhecido (o BRONZE_D dos Votivos, 0.29/0.2/0.11, lia marrom no toon)
+
+
 def bronze_steed(cid="mob_mount_bronze_steed"):
     import mvp_mounts as mm
     h = mk.HIP
@@ -809,6 +812,7 @@ def bronze_steed(cid="mob_mount_bronze_steed"):
     coat = mm._ma_mat("tint", vm.BRONZE, 0.55, force=True)          # as chapas (o jogo pinta: Balance.MOUNT_DYES)
     cloth = mm._ma_mat("tint2", vm.CLOTH, 0.9, force=True)          # a manta
     dark, iron, iron_l, brass, ember, ember_l = M["bronze_d"], M["iron_d"], M["iron_l"], M["brass"], M["ember"], M["ember_l"]
+    dark = ck.mat("m_%s_body" % cid, STEED_BODY, 0.6)             # tronco/pernas: bronze velho puxado para o verde (não marrom)
     blob = mk.blob
     parts = []
     add = lambda bone, *objs: parts.extend((o, bone) for o in objs)

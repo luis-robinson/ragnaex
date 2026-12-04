@@ -86,6 +86,19 @@ PLACES = [
 ]
 
 
+def vow_penitent(z):
+    """Votivo Arrependido (GDD §5.2, eco que não luta): ajoelhado dentro da roda da Pedra do Juramento Quebrado, entre a
+    trilha e o monólito rachado (act5_dress.broken_oath, a 3,8 m do centro do lado oposto à trilha), virado para a pedra.
+    Só o marcador SPAWN_npc_vow_penitent: não sorteia nada (o JSON ganha só a linha dele, o GLB não muda)."""
+    c = Vector(OATH)
+    poly = z.road_polys["trilha_juramento_quebrado"]
+    entry = min(poly, key=lambda q: abs((q - c).length - 7.5))      # a mesma entrada que places.shrine usa
+    d = (entry - c).normalized()
+    side = Vector((-d.y, d.x))
+    q = c + d * 2.6 + side * 1.8
+    z.npc("vow_penitent", round(q.x, 2), round(q.y, 2), facing(-d.x, -d.y))
+
+
 def concordia_arrive(pid):
     """Chegada na Concórdia de quem volta deste campo: o `arrive` da passagem futura do JSON do hub (WP2)."""
     with open("%s/data/zones/city_concordia.json" % zone_lib.ROOT, encoding="utf-8") as f:
@@ -171,6 +184,7 @@ def build(export=False):
     z.npc("forge_lookout_b", look_npc2[0], look_npc2[1], facing(look_face.x, look_face.y))
     places._trail(z, "vigia_olheiros", Vector(LOOKOUT), look_front)
     places.build(z, PLACES)
+    vow_penitent(z)
     z.data["places"] += [{"id": "vigia_olheiros", "type": "camp", "pos": list(LOOKOUT), "npc": "forge_lookout"},
                          {"id": "fundicao", "type": "dungeon", "pos": list(FOUNDRY)}]
     for p in z.data["places"]:

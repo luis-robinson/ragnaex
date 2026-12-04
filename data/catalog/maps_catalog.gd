@@ -3747,6 +3747,9 @@ const CONCORDIA_NPCS := {
 	"concordia_merchant": ["Mercadora Iracema", "merchant", Color(0.82, 0.68, 0.46), ["Chega carroça de Semeadura toda manhã. O que não é pão, eu vendo.", "Bronze Jurado eu compro. Ninguém sabe derreter, mas todo mundo quer."], {"shop": "merchant"}],
 	"concordia_storage": ["Guarda-volumes Firmino", "storage", Color(0.48, 0.58, 0.72), ["O baú é o mesmo de Aldara até aqui. Nunca perdi uma moeda; já perdi muito sono.", "Deixe o peso aqui. Na cinza, quem anda pesado afunda."], {}],
 	"concordia_relic": ["Irmã Rosália, a Relicária", "relic", Color(0.94, 0.72, 0.38), ["Moeda lendária vira peça de lenda, até no fim do mundo.", "Ouro compra moeda, se a pressa apertar."], {}],
+	# Tratador de montarias do hub do Ato V (Balance.MOUNT_KEEPER_NPCS): troca a montaria (H), inclusive o Corcel de Bronze da raide.
+	"concordia_mount_keeper": ["Cavalariço Jonas, da Concórdia", "villager", Color(0.6, 0.5, 0.38), ["Cavalo de Aldara, lobo de Kharzun, bicho de cada povo: aqui todo mundo come do mesmo cocho. Quer trocar de montaria, é comigo.",
+		"Dizem que no Trono Rubro tem um corcel de bronze que não cansa. Quem trouxer um, eu escovo. Com lixa, mas escovo."], {}],
 	"concordia_envoy_aurora": ["Emissária da Aurora", "quest", Color(0.3, 0.42, 0.72), ["A Aurora mandou escudos e quem sabe rezar. Os dois acabam rápido aqui.", "Já seguramos portão contra morto que andava. Morto que jura é pior."], {}],
 	"concordia_envoy_elfos": ["Emissário dos Elfos", "quest", Color(0.36, 0.62, 0.42), ["Os nossos arqueiros estão na Linha. Pedi que não errassem; eles riram.", "Vinte anos de guerra com vocês. Agora a gente divide a fogueira."], {}],
 	"concordia_envoy_kharzun": ["Emissário dos Clãs Livres", "quest", Color(0.82, 0.48, 0.2), ["Os clãs que largaram o Senhor da Guerra vieram. Os outros viraram Votivo.", "Orc jura uma vez. O Trono Rubro fez eles jurarem de novo. Isso eu não perdoo."], {}],
@@ -3776,6 +3779,11 @@ const FORGE_NPCS := {
 	"clan_provisioner": ["Provedora Urza", "merchant", Color(0.8, 0.66, 0.48), ["Carne seca, poção e pedra de amolar. O resto, os Ungidos levaram.", "Bronze Jurado? Compro. Meu clã sabe o que fazer com ele."], {"shop": "merchant"}],
 	"clan_smith": ["Ferreiro Durgan", "smith", Color(0.66, 0.46, 0.32), ["Eu malhava pro Senhor da Guerra. Agora malho contra quem ficou do lado dele.", "Aprimoro sua peça na bigorna do clã. Ela não tem juramento nenhum."], {}],
 	"forge_lookout_b": ["Olheiro Morv", "villager", Color(0.56, 0.5, 0.42), ["Daqui eu vejo a Forja-Mãe respirar. Quando ela clareia, sai mais Votivo.", "A Kesha anota. Eu só aponto."], {}],
+	# Votivo Arrependido (GDD §5.2): o eco que escreveu a carvão na Pedra do Juramento Quebrado; não luta. Marcador
+	# SPAWN_npc_vow_penitent em build_bronze_forges.vow_penitent (dentro da roda de pedras, virado para o monólito).
+	"vow_penitent": ["Votivo Arrependido", "villager", Color(0.5, 0.44, 0.36), ["Fui eu que escrevi na pedra. Jurei a ele na frente de três exércitos. Desjurei sozinho, aqui, com um toco de carvão.",
+		"O voto ainda puxa. Sinto a chama me chamando de volta pro Trono toda noite. Eu fico ajoelhado até passar.",
+		"Não me agradeça. Os que se derreteram na Forja eram meus irmãos de fileira. Soltar eles é o que falta."], {}],
 }
 
 ## Lugares (places do JSON) do Ato V. Formato de PLACE_NPCS: nome, papel, cor, falas (+ modelo da pedra que fala).
