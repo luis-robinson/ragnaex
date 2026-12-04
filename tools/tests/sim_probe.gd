@@ -3,6 +3,8 @@ extends Node
 ## cidade parado), semente fixa, N ticks de 1/60 s. Imprime ms/tick (média, p95) e uma soma de conferência do estado:
 ## otimização da sim que não muda comportamento tem de dar a MESMA soma antes e depois.
 ##   godot --headless --path . tools/tests/sim_probe.tscn -- [--ticks=1200] [--warm=300] [--phases] [--at=x,z] [--map=<id>] [--suite] [--census] [--hops]
+## --boot_tiers: o aquecimento com o começo do jogo (longe congelado no 1º tick; no fim, cada mapa descongela como numa visita);
+##   com --spread mostra se o mundo descongelado fica como o aquecido (bots espalhados, monstros vivos).
 ## --hops: registra cada troca de mapa dos bots (HOP, com `how=portal|death|recall` e o ponto de saída) e conta idas e voltas
 ## A->B->A em menos de HOP_BOUNCE_S (`bounces`); `portal_bounces` = só as com as duas trocas por portal (vai-e-volta de portal;
 ## morreu/voltou com G e saiu de novo é rotina, não conta).
@@ -57,8 +59,19 @@ func _ready() -> void:
 	var trib_map := map_id if not DevArgs.has("--tribute_test") and DevArgs.value("--tribute", "") != "" and not Sim.tribute_of(map_id).is_empty() else ""
 	if trib_map != "":
 		Sim.tribute_set(trib_map, float(DevArgs.value("--tribute")))
+	if DevArgs.has("--spread"):
+		_spread("antes")
+	if DevArgs.has("--boot_tiers"):          # começo como no jogo: o 1º tick congela o longe (TierSystem.boot); no fim do aquecimento descongela tudo
+		Sim.tiers_on = true
 	for i in warm:
 		Sim.tick(DT)
+	if DevArgs.has("--boot_tiers"):
+		for mid in Sim.maps:
+			if TierSystem.frozen(Sim.maps[mid]):
+				TierSystem.thaw(Sim, Sim.maps[mid])     # como se o jogador visitasse cada um (avanço = o aquecimento)
+		Sim.tiers_on = false
+	if DevArgs.has("--spread"):
+		_spread("depois")
 	if trib_map != "":
 		Sim.tribute_set(trib_map, float(DevArgs.value("--tribute")))
 		print("TRIBUTE_SET %s %.0f" % [trib_map, float(Sim.tribute_of(trib_map).get("level", 0.0))])
@@ -121,6 +134,25 @@ func _ready() -> void:
 	if hops:
 		_hop_report()
 	get_tree().quit()
+
+## --spread: bots fora de povoado ainda colados no ponto onde nasceram (a <= 12 m do spawn_point do mapa), antes e depois
+## do aquecimento (--warm); mostra o quanto o começo espalha os bots (mapas congelados de cara não espalham).
+func _spread(tag: String) -> void:
+	var near := 0
+	var total := 0
+	var mobs := 0
+	for mid in Sim.maps:
+		var m: Dictionary = Sim.maps[mid]
+		var def: MapDef = m["def"]
+		for e: SimEntity in m["entities"]:
+			if e.kind == SimEntity.Kind.MONSTER and e.is_alive():
+				mobs += 1
+			if def.is_town or e.kind != SimEntity.Kind.BOT or e == Sim.player:
+				continue
+			total += 1
+			if e.position.distance_to(def.spawn_point) <= 12.0:
+				near += 1
+	print("SPREAD %s bots_fora_de_povoado=%d colados=%d (%.0f%%) monstros_vivos=%d" % [tag, total, near, 100.0 * near / maxi(1, total), mobs])
 
 ## Como o trecho "simulação longa" do run_tests: classes em rodízio, nível da faixa do mapa, todos no ponto de entrada.
 func _populate_suite() -> void:

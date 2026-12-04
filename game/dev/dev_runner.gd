@@ -169,6 +169,11 @@ var _soak_gpu := 0.0
 var _soak_rcpu := 0.0
 var _soak_phys := 0.0
 var _soak_draws := 0.0
+var _boot_left := 0.0            # --boot_trace=<s>: linha BOOTFPS por segundo desde o mundo pronto (FPS, tick, mapas parados)
+var _boot_t := 0.0
+var _boot_frames := 0
+var _boot_worst := 0.0
+var _boot_total := 0.0
 
 ## Só a DECISÃO da partida automática, sem efeito nenhum (a tela inicial chama antes de montar o menu; design/ux/start-flow.md §8).
 ## Devolve a classe ("" = tela inicial). Decidem: --autostart, --tour, --water_tour, --showcase, --playtest, --soak, --perf;
@@ -272,6 +277,8 @@ func before_start(returning: bool) -> String:
 					_soak_map = mid
 	if DevArgs.flag("--playtest"):    # playtest: segue a cadeia principal como jogador e grava log/fotos (game/dev/playtest.gd)
 		_playtest_dir = DevArgs.value("--playtest")
+	if DevArgs.flag("--boot_trace"):  # medir o começo: FPS/tick por segundo (o jogador fica parado; sai no fim)
+		_boot_left = float(DevArgs.value("--boot_trace"))
 	if DevArgs.flag("--soak"):        # joga sozinho (cérebro de bot) por N s e imprime FPS/nós/memória a cada 5 s
 		_soak_left = float(DevArgs.value("--soak"))
 	if DevArgs.flag("--gather_shot"):   # colhendo minério e erva (fotos <png>_ore.png / <png>_herb.png)
@@ -518,6 +525,9 @@ func tick(delta: float) -> void:
 		return
 	if _soak_left > 0.0:
 		_soak(delta)
+	if _boot_left > 0.0:
+		_boot_trace(delta)
+		return
 	if _water_dir != "":
 		_water_tour(delta)
 	elif _tour_dir != "":
@@ -3648,6 +3658,29 @@ func _soak_fight(p: SimEntity) -> void:
 	Sim.set_player_command(cmd)
 
 ## Sessão longa automática: o jogador vira um bot (caça, viaja, entra em dungeon) e a cada 5 s sai uma linha de medição.
+## --boot_trace: uma linha por segundo de jogo com o mundo pronto (o começo é o que se mede: mapas ainda rodando).
+func _boot_trace(delta: float) -> void:
+	if Sim.player == null:
+		return
+	_smoke_test = false
+	_boot_t += delta
+	_boot_total += delta
+	_boot_frames += 1
+	_boot_worst = maxf(_boot_worst, delta)
+	if _boot_t >= 1.0:
+		var frozen := 0
+		for mid in Sim.maps:
+			if TierSystem.frozen(Sim.maps[mid]):
+				frozen += 1
+		print("BOOTFPS t=%.0f fps=%.1f worst_ms=%.0f tick_ms=%.2f sim_t=%.1f frozen=%d/%d ents=%d" % [_boot_total, _boot_frames / _boot_t,
+			_boot_worst * 1000.0, Sim.tick_usec / 1000.0, Sim.time, frozen, Sim.maps.size(), Sim.entities.size()])
+		_boot_t = 0.0
+		_boot_frames = 0
+		_boot_worst = 0.0
+	if _boot_total >= _boot_left:
+		_boot_left = 0.0
+		get_tree().quit()
+
 func _soak(delta: float) -> void:
 	var p := Sim.player
 	if p == null:

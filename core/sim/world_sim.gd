@@ -14,6 +14,8 @@ var arrival_guard := false           # a apresentação mostra a tela entre mapa
 var _idle_cmd := InputCommand.new()  # comando vazio do jogador chegando (não age)
 var tiers_on := false                # mapas longe do jogador congelam (TierSystem; o jogo liga, testes/servidor: desligado)
 var _tier_t := 0.0                   # relógio do recálculo das camadas (Balance.TIER_REFRESH_S)
+var tier_boot_freeze := true         # começo do mundo: o 1º tick com jogador congela já o longe (TierSystem.boot); false = folga de TIER_DEMOTE_S (A/B)
+var _tier_booted := false            # TierSystem.boot já rodou neste mundo (reset_world zera)
 var away_every: int = Balance.AWAY_MAP_EVERY     # mapas sem o jogador: 1 = ritmo cheio (--no_away, para medir)
 
 var running: bool = false
@@ -154,6 +156,8 @@ func reset_world() -> void:
 	choir_returned.clear()
 	tick_count = 0
 	time = 0.0
+	_tier_booted = false
+	_tier_t = 0.0
 	loot_shout_world = -1e9
 	roster_on = false
 	roster.clear()
@@ -563,6 +567,10 @@ func tick(dt: float) -> void:
 	# mapa sem o jogador roda a cada AWAY_MAP_EVERY ticks com o passo somado (bots e monstros seguem vivos, mais baratos);
 	# sem jogador (testes, servidor) todos rodam cheios
 	var focus: String = player.map_id if player != null else ""
+	if tiers_on and not _tier_booted and player != null:
+		_tier_booted = true
+		if tier_boot_freeze:
+			TierSystem.boot(self)           # mundo novo/carregado: o longe congela antes do 1º passo (sem 30 s de mundo inteiro rodando)
 	var mi := -1
 	for map_id in maps:
 		mi += 1

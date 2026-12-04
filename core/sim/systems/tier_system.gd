@@ -5,9 +5,11 @@ extends RefCounted
 ## Balance.TIER_DEMOTE_S fora; ao voltar, `thaw` avança no máximo Balance.TIER_THAW_MAX_S numa passada só
 ## (spawners, loot, efeitos, recargas, vida dos monstros), sem XP nem viagem de bot.
 ## Liga com `sim.tiers_on` (o jogo liga; testes e servidor: desligado = tudo roda como antes).
-## Estado no mapa (fora do save): m["frozen"], m["frozen_at"], m["active_at"].
+## Estado no mapa (fora do save): m["frozen"], m["frozen_at"], m["active_at"], m["fresh"] (congelado no começo, nunca rodou).
 ## Uso: `TierSystem.refresh(sim)` (troca de mapa do jogador e a cada TIER_REFRESH_S; também traz bots, `pump_bots`);
-## `TierSystem.frozen(m)` no tick.
+## `TierSystem.frozen(m)` no tick. Começo do mundo: `TierSystem.boot(sim)` (o WorldSim chama no 1º tick com jogador) congela já
+## o que não precisa rodar, marcado `m["fresh"]` (nunca rodou); o `thaw` desse mapa enche os spawners pelo tempo desde o começo
+## (como se tivesse rodado) e espalha os bots pelos pontos de caça (`_spread_fresh`), o que o aquecimento fazia.
 
 const THAW_STEP_S := 0.5          # passo do spawner no descongelar (o 1º enchimento põe um a cada 0,5 s)
 
@@ -52,6 +54,27 @@ static func refresh(sim: WorldSim, now := false) -> void:
 			if now or sim.time - float(m["active_at"]) >= Balance.TIER_DEMOTE_S:
 				m["frozen"] = true
 				m["frozen_at"] = sim.time
+
+## Começo do mundo (novo ou carregado): congela agora todo mapa fora de `active_maps`, sem a folga de TIER_DEMOTE_S.
+## Antes os ~66 mapas rodavam os primeiros 30 s (tick 15-21 ms, ~30 FPS); o que o aquecimento dava (spawners cheios,
+## bots espalhados) sai no `thaw` do mapa `fresh`. Devolve quantos congelaram.
+## Ex.: `sim.tiers_on = true; TierSystem.boot(sim)` (o tick faz isso sozinho com `sim.tier_boot_freeze`).
+static func boot(sim: WorldSim) -> int:
+	if not sim.tiers_on or sim.player == null:
+		return 0
+	var keep := active_maps(sim)
+	var n := 0
+	for map_id in sim.maps:
+		var m: Dictionary = sim.maps[map_id]
+		if keep.has(map_id):
+			m["active_at"] = sim.time
+		elif not frozen(m):
+			m["frozen"] = true
+			m["frozen_at"] = sim.time
+			m["active_at"] = sim.time
+			m["fresh"] = true
+			n += 1
+	return n
 
 ## Bots que saem do mapa do jogador para um congelado não voltariam (decisão do usuário 2026-11-30: trazer de volta).
 ## Se o mapa do jogador tem menos bots que o normal dele (`bot_population`, fora o grupo do jogador), um bot da faixa
@@ -99,6 +122,9 @@ static func thaw(sim: WorldSim, m: Dictionary) -> void:
 	var t := minf(sim.time - float(m.get("frozen_at", sim.time)), Balance.TIER_THAW_MAX_S)
 	m["frozen"] = false
 	m.erase("frozen_at")
+	if m.get("fresh", false):
+		m.erase("fresh")
+		_spread_fresh(sim, m)
 	if t <= 0.0:
 		return
 	# chão: o que vence some, o resto desconta; avisos de chefe e projéteis em voo não ficam para disparar todos juntos
@@ -129,6 +155,19 @@ static func thaw(sim: WorldSim, m: Dictionary) -> void:
 	var steps := int(ceil(t / THAW_STEP_S))
 	for i in steps:
 		MobSystem.update_spawners(sim, m, THAW_STEP_S)
+
+## Mapa congelado no começo (nunca rodou): os bots ainda estão onde nasceram (no campo, a até 10 m do spawn_point).
+## Cada um vai para um ponto de caça sorteado (spawner do mapa, como o BotBrain escolhe ao procurar), o que os 30 s de
+## aquecimento faziam (sim_probe --spread: 95% saíam do lugar). Povoado e mapa sem spawner: ficam (já nascem espalhados).
+static func _spread_fresh(sim: WorldSim, m: Dictionary) -> void:
+	var def: MapDef = m["def"]
+	if def.is_town or def.spawners.is_empty():
+		return
+	for e: SimEntity in m["entities"]:
+		if e.kind != SimEntity.Kind.BOT or not e.is_alive() or e.party_id >= 0:
+			continue
+		var sp: Dictionary = def.spawners[sim.rng.randi() % def.spawners.size()]
+		e.position = MapGeometry.random_walkable(sim, def, sp["pos"], float(sp.get("radius", 6.0)))
 
 ## Buffs/debuffs com "remaining": descontam t; o que acaba sai (sem gatilho de fim: o mapa estava parado).
 static func _age_effects(list: Array, t: float) -> void:

@@ -125,6 +125,7 @@ func _ready() -> void:
 		zone_screen_on = not dev._review_shots() or DevArgs.flag("--zone_shot")      # foto/filme/tour: o mapa aparece na hora, sem o overlay
 	Sim.arrival_guard = zone_screen_on            # o jogador que troca de mapa fica "chegando" até a tela sumir
 	Sim.tiers_on = not DevArgs.has("--no_tiers")  # mapas longe do jogador congelam (TierSystem); --no_tiers = como antes (medir A/B)
+	Sim.tier_boot_freeze = not DevArgs.has("--tier_grace")      # longe congela já no 1º tick; --tier_grace = os 30 s de antes com tudo rodando (A/B)
 	ModelCache.enabled = not DevArgs.has("--no_model_cache")     # kits/monstros guardados entre mapas + vizinhos pré-carregados
 	if start_req.dev:
 		_enter_sync()

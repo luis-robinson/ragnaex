@@ -4414,6 +4414,8 @@ func run_all(gd, sim, balance, save) -> void:
 		if sid.begins_with("ber_") and sk.build == "carniceiro":
 			check(sk.requires == ["dual"], "%s vale para qualquer par de armas de 1 mão" % sid)
 	# por último: congelar/descongelar mexe no mundo (monstros a mais na estepe, ids) e a força da teia no 55 está na borda
+	_reseed(sim, "_check_tier_boot")
+	_check_tier_boot(gd, sim)
 	_reseed(sim, "_check_sim_tiers")
 	_check_sim_tiers(gd, sim)
 
@@ -33123,10 +33125,112 @@ func _check_sim_tiers(gd, sim) -> void:
 		fm["loot"].erase(l)
 	for mid in sim.maps:
 		var mm: Dictionary = sim.maps[mid]
-		mm.erase("frozen"); mm.erase("frozen_at"); mm.erase("active_at")
+		mm.erase("frozen"); mm.erase("frozen_at"); mm.erase("active_at"); mm.erase("fresh")
 	sim.tiers_on = old_on
 	sim.player = old_player
 	for e in [p, bot, mate]:
+		sim.despawn(e)
+	sim._pending_map_changes = old_pending
+
+## Começo do mundo (TierSystem.boot): o 1º tick com jogador congela já os mapas longe (sem os 30 s de TIER_DEMOTE_S com
+## o mundo inteiro rodando, ~30 FPS); o mapa do jogador e o do grupo rodam; o mapa `fresh` descongela com os spawners cheios
+## pelo tempo desde o começo e os bots espalhados pelos pontos de caça; `tier_boot_freeze` desligado = folga de antes.
+func _check_tier_boot(gd, sim) -> void:
+	var old_player: SimEntity = sim.player
+	var old_on: bool = sim.tiers_on
+	var old_booted: bool = sim._tier_booted
+	var old_freeze: bool = sim.tier_boot_freeze
+	var old_pending: Array = sim._pending_map_changes.duplicate()
+	var home := "city_aldara"
+	var far := "field_steppe"
+	var mate_map := "field_hollow"
+	var p: SimEntity = sim.spawn_bot(gd.classes["paladin"], "Começo", home, gd.maps[home].spawn_point, 20)
+	p.brain = null
+	p.kind = SimEntity.Kind.PLAYER
+	sim.player = p
+	var mate: SimEntity = sim.spawn_bot(gd.classes["bishop"], "ComeçoGrupo", mate_map, gd.maps[mate_map].spawn_point, 20)
+	sim.party_invite(p, mate)
+	sim.party_accept(mate)
+	var fm: Dictionary = sim.maps[far]
+	var fdef: MapDef = fm["def"]
+	var walker: SimEntity = sim.spawn_bot(gd.classes["ranger"], "ComeçoBot", far, fdef.spawn_point, 32)
+	for sp: Dictionary in fm["spawners"]:          # mundo "recém-montado" no mapa longe: spawners vazios
+		for id in (sp["alive"] as Array).duplicate():
+			if sim.entities.has(id):
+				sim.despawn(sim.entities[id])
+	for mid in sim.maps:
+		var mm: Dictionary = sim.maps[mid]
+		mm.erase("frozen"); mm.erase("frozen_at"); mm.erase("active_at"); mm.erase("fresh")
+	# folga antiga (A/B): o 1º tick não congela nada
+	sim.tiers_on = true
+	sim._tier_booted = false
+	sim.tier_boot_freeze = false
+	sim._tier_t = 0.0
+	sim.tick(1.0 / WorldSim.TICK_RATE)
+	sim._pending_map_changes.clear()
+	check(sim._tier_booted and not TierSystem.frozen(fm), "começo: com tier_boot_freeze desligado o longe ainda roda no 1º tick (folga de TIER_DEMOTE_S)")
+	# começo de verdade: o 1º tick com jogador congela o longe na hora
+	for mid in sim.maps:
+		var mm: Dictionary = sim.maps[mid]
+		mm.erase("frozen"); mm.erase("frozen_at"); mm.erase("active_at"); mm.erase("fresh")
+	walker.position = fdef.spawn_point
+	for sp: Dictionary in fm["spawners"]:
+		for id in (sp["alive"] as Array).duplicate():
+			if sim.entities.has(id):
+				sim.despawn(sim.entities[id])
+	sim._tier_booted = false
+	sim.tier_boot_freeze = true
+	sim._tier_t = 0.0
+	sim.tick(1.0 / WorldSim.TICK_RATE)
+	sim._pending_map_changes.clear()
+	var running: Array = []
+	for mid in sim.maps:
+		if not TierSystem.frozen(sim.maps[mid]):
+			running.append(mid)
+	running.sort()
+	var want := [home, mate_map] if mate.party_id >= 0 else [home]
+	want.sort()
+	var wb := WorldBossSystem.event_map(sim)
+	if wb != "" and not want.has(wb):
+		want.append(wb)
+		want.sort()
+	check(running == want, "começo: no 1º tick só rodam o mapa do jogador e o do grupo (%s; esperado %s)" % [running, want])
+	check(TierSystem.frozen(fm) and fm.get("fresh", false) and walker.position == fdef.spawn_point,
+		"começo: o mapa longe congela já, marcado fresh, com o bot parado onde nasceu")
+	# descongelar o fresh 60 s depois: spawners enchem pelo tempo parado e o bot vai para um ponto de caça
+	fm["frozen_at"] = sim.time - 60.0
+	sim._change_map(p, far, fdef.spawn_point)
+	sim._pending_map_changes.clear()
+	var alive := 0
+	for sp: Dictionary in fm["spawners"]:
+		alive += (sp["alive"] as Array).filter(func(id): return sim.entities.has(id)).size()
+	var at_hunt := false
+	for sp in fdef.spawners:
+		if walker.position.distance_to(sp["pos"]) <= float(sp.get("radius", 6.0)) + 1.0:
+			at_hunt = true
+	check(not TierSystem.frozen(fm) and not fm.has("fresh"), "começo: o jogador chegando descongela o mapa fresh e tira a marca")
+	check(alive > 0, "começo: spawners do mapa fresh enchem no descongelar (%d monstros)" % alive)
+	check(at_hunt and walker.position != fdef.spawn_point, "começo: bot do mapa fresh vai para um ponto de caça (como no aquecimento)")
+	# povoado fresh: os bots ficam onde nasceram (já nascem espalhados pelos pontos de encontro)
+	var tm: Dictionary = sim.maps[home]
+	tm["fresh"] = true
+	tm["frozen"] = true
+	tm["frozen_at"] = sim.time
+	var townie: SimEntity = sim.spawn_bot(gd.classes["druid"], "ComeçoVila", home, gd.maps[home].town_center, 20)
+	var tpos: Vector3 = townie.position
+	TierSystem.thaw(sim, tm)
+	check(townie.position == tpos and not tm.has("fresh"), "começo: bots de povoado fresh não mudam de lugar no descongelar")
+	# limpa
+	if mate.party_id >= 0:
+		sim.party_leave(mate)
+	for mid in sim.maps:
+		var mm: Dictionary = sim.maps[mid]
+		mm.erase("frozen"); mm.erase("frozen_at"); mm.erase("active_at"); mm.erase("fresh")
+	sim.tiers_on = old_on
+	sim._tier_booted = old_booted
+	sim.tier_boot_freeze = old_freeze
+	sim.player = old_player
+	for e in [p, mate, walker, townie]:
 		sim.despawn(e)
 	sim._pending_map_changes = old_pending
 

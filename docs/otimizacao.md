@@ -189,3 +189,28 @@ vê a disputa de memória). Meta de 32 s não alcançada.
 - `upd_MONSTER` ~1,6, `think_bot` ~1,5, `index_map` ~1,4, `apply_MONSTER` ~1,0, `upd_NPC` ~0,8 ms/tick (NPC parado
   só soma `state_time`); Aldara sozinha ~2,2 ms/tick (comandos 1,2). Um índice só de monstros por mapa para
   `nearest_hostile`/`_pick_monster` dos bots continua sendo o maior ganho provável (ver "Considerado e não aplicado").
+
+## Primeiro minuto depois do Carregamento (2026-12-04)
+
+Causa: `TierSystem.refresh` dava a TODO mapa a folga de `TIER_DEMOTE_S` (30 s) na primeira vez que o via, então no começo
+do mundo (personagem novo ou save) os 66 mapas rodavam (1 a cada 4 ticks) por ~35 s de sim: tick 15-21 ms, ~30 FPS; o
+`TIER_REFRESH_S` só congelava em 35 s (com a máquina atrasando o passo, até ~85 s de relógio). A spec (`desempenho-fps.md`
+§5) já dizia "o 1º refresh congela".
+Correção: `TierSystem.boot` no 1º tick com jogador congela já tudo fora de `active_maps` (`m["fresh"]`). O que o aquecimento
+dava sai no `thaw` do mapa `fresh`: spawners enchem pelo tempo desde o começo (até `TIER_THAW_MAX_S`, a regra de sempre) e
+os bots de campo vão para um ponto de caça sorteado (`_spread_fresh`, como o `BotBrain` escolhe ao procurar). O
+Carregamento não ganha trabalho. `--tier_grace` = como antes.
+
+`--boot_trace=120` (média por faixa de segundos, janela fora da tela, máquina com outro Godot rodando; 2 pares alternados):
+
+| Cena | | FPS 1-10 s | FPS 11-35 s | FPS 36-120 s | tick 1-35 s (ms) |
+|---|---|---|---|---|---|
+| Aldara (paladino) | antes | 30,0-30,8 | 30,0 | 72-79 | 17,1-20,0 |
+| Aldara (paladino) | depois | 69-79 | 64-81 | 81-85 | 3,6-3,7 |
+| Concórdia (`--preset=55`) | antes | 33,5 | 30,5 | 106 | 14,8 |
+| Concórdia (`--preset=55`) | depois | 127 | 105 | 103 | 1,7 |
+
+Mundo igual? `sim_probe -- --spread --warm=2100 [--boot_tiers]` (35 s; com `--boot_tiers` tudo congela no 1º tick e
+descongela no fim como numa visita): bots de campo ainda colados onde nasceram 5% (aquecido) x 7% (descongelado);
+monstros vivos 4.168 x 4.545 (no aquecido os bots já tinham matado alguns); total de bots igual (135), mas sem a migração
+dos 35 s entre mapas (Porto 2 x 9, Praia dos Caranguejos 8 x 4...): o mundo longe não evolui parado, a mesma regra de depois.
