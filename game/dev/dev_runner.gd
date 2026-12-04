@@ -39,7 +39,7 @@ const TOURS := {
 		["arena_norte", Vector3(7.5, 0, -33.0)], ["arena", Vector3(7.5, 0, -45.0)], ["tribuna", Vector3(16.0, 0, -52.0)]],
 	"dg_foundry": [["chegada", Vector3(0.0, 0, 44.0)], ["fornalhas", Vector3(0.0, 0, 19.0)], ["moldes", Vector3(-34.5, 0, -5.5)], ["cadinho_entrada", Vector3(-1.1, 0, -37.83)],
 		["cadinho", Vector3(7.5, 0, -45.0)], ["bigorna_l", Vector3(16.1, 0, -52.17)], ["bigorna_n", Vector3(14.67, 0, -36.4)]],
-	"throne_heart": [["chegada", Vector3(0.0, 0, 44.0)], ["limiar", Vector3(0.0, 0, 30.0)], ["arena_entrada", Vector3(0.0, 0, 0.0)], ["quarto_ne", Vector3(8.49, 0, -25.99)],
+	"throne_heart": [["chegada", Vector3(0.0, 0, 44.0)], ["limiar", Vector3(0.0, 0, 30.0)], ["arena_entrada", Vector3(0.0, 0, -10.0)], ["quarto_ne", Vector3(8.49, 0, -25.99)],
 		["quarto_se", Vector3(8.49, 0, -9.01)], ["quarto_so", Vector3(-8.49, 0, -9.01)], ["quarto_no", Vector3(-8.49, 0, -25.99)]],
 	"hive_core": [["chegada", Vector3(0.0, 0, 96.5)], ["posto", Vector3(0.0, 0, 75.0)], ["galeria", Vector3(0.0, 0, 40.0)], ["lago", Vector3(0.0, 0, 32.0)],
 		["ninhada", Vector3(42.0, 0, 46.0)], ["oeste", Vector3(-64.0, 0, 8.0)], ["porta", Vector3(71.0, 0, -43.0)], ["camara_entrada", Vector3(0.0, 0, -52.0)],

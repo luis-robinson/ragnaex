@@ -18,6 +18,9 @@ const EXTRA_SCENES := [
 	{"id": "living", "map": "field_living", "creep": true},      # Ato IV: na beira da biomassa de um nó (CreepView; A/B com --no_creep_view)
 	{"id": "semeadura", "map": "city_semeadura"},                # Ato IV: hub sitiado (referência do GDD ato5 §11.4)
 	{"id": "concordia", "map": "city_concordia", "level": 60},   # Ato V: hub cheio, nível 60 (§11.4: FPS >= o da semeadura -10%)
+	# Ato V: luta de chefe de masmorra com grupo de 4 no nível do chefe (Maré de Escória a cada 30 s); `trace` = linha por segundo
+	{"id": "foundry", "map": "dg_foundry", "boss_id": "boss_founder", "level": 59, "party": true, "measure": 40.0, "trace": true},
+	{"id": "arena", "map": "dg_arena", "boss_id": "boss_lanista", "level": 57, "party": true, "measure": 40.0, "trace": true},
 ]
 const MEASURE_S := 10.0
 const SETTLE_MIN_S := 2.5
@@ -30,6 +33,7 @@ var main: Node = null
 var dev: Node = null              # DevRunner (perf_force_raid, _perf_primed)
 var _rows: Array = []             # linhas do CSV (sem data/commit/tag)
 var _fight := false
+var _keep_alive := false
 
 ## Roda as cenas pedidas (vazio = todas) e fecha o jogo.
 func run(only: PackedStringArray, tag: String) -> void:
@@ -54,6 +58,8 @@ func _process(_delta: float) -> void:
 		return
 	p.hp = p.stats.max_hp                 # a bancada mede o mundo, não a sobrevivência do jogador
 	p.mp = p.stats.max_mp
+	if _keep_alive:
+		p.iframe_left = 1.0                # luta de chefe com trace: o jogador fica na sala (sem morrer e voltar à cidade)
 	Sim.set_player_command(fight_command(p, Sim.map_entities(p.map_id)) if _fight else InputCommand.new())
 
 func _scene(sc: Dictionary) -> void:
@@ -83,11 +89,22 @@ func _scene(sc: Dictionary) -> void:
 		for e: SimEntity in Sim.map_entities(mid):
 			if e.kind == SimEntity.Kind.MONSTER and e.monster_def.is_boss and e.is_alive():
 				p.position = e.position + Vector3(4, 0, 4)
+	if sc.has("boss_id"):
+		for e: SimEntity in Sim.map_entities(mid):
+			if e.kind == SimEntity.Kind.MONSTER and e.monster_def.id == str(sc["boss_id"]) and e.is_alive():
+				p.position = e.position + Vector3(4, 0, 4)
+	if sc.get("party", false):                   # grupo de bots do nível da cena ao lado do jogador
+		var k := 0
+		for cid in ["paladin", "bishop", "elementalist"]:
+			var b := Sim.spawn_bot(GameData.classes[cid], "Bancada%d" % k, mid, p.position + Vector3(1.5 + k, 0, 1.5), p.level)
+			Sim.party_invite(p, b)
+			Sim.party_accept(b)
+			k += 1
 	if sc.get("raid", false):
 		dev.perf_force_raid(0)
 	if sc.get("creep", false):
 		p.position = creep_spot(mid, GameData.maps[mid].spawn_point)
-	_fight = sc.get("fight", false) or sc.get("boss", false) or sc.get("raid", false)
+	_fight = sc.get("fight", false) or sc.get("boss", false) or sc.get("raid", false) or sc.has("boss_id")
 	# assentar: spawners do mapa cheios e fila de bonecos de perto vazia por 1 s (como o --perf)
 	var st0 := Time.get_ticks_usec()
 	var calm := 0.0
@@ -108,14 +125,38 @@ func _scene(sc: Dictionary) -> void:
 	var draws := 0.0
 	var t0 := Time.get_ticks_usec()
 	var last := t0
-	while Time.get_ticks_usec() - t0 < int(MEASURE_S * 1_000_000.0):
+	var trace: bool = sc.get("trace", false)
+	_keep_alive = trace
+	var sec := [0, 0.0, 0.0, 0.0, 0.0, 0.0]     # trace: quadros, gpu, draws, tick, cpu de render, pior quadro (ms) no segundo
+	var sec_t0 := t0
+	while Time.get_ticks_usec() - t0 < int(float(sc.get("measure", MEASURE_S)) * 1_000_000.0):
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
 		frames.append((now - last) / 1000.0)
 		last = now
 		tick_sum += Sim.tick_usec
-		gpu += RenderingServer.viewport_get_measured_render_time_gpu(rid)
-		draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		var g := RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		var dc := Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		gpu += g
+		draws += dc
+		if trace:
+			sec[0] += 1
+			sec[1] += g
+			sec[2] += dc
+			sec[3] += Sim.tick_usec / 1000.0
+			sec[4] += RenderingServer.viewport_get_measured_render_time_cpu(rid)
+			sec[5] = maxf(sec[5], frames[frames.size() - 1])
+			if now - sec_t0 >= 1_000_000:
+				var hz := 0
+				var m: Dictionary = Sim.maps.get(mid, {})
+				for h: Dictionary in m.get("hazards", []):
+					if h.get("invert", false):
+						hz += 1
+				var fn: int = maxi(1, sec[0])
+				print("BENCHSEC %s t=%.0f fps=%.1f worst_ms=%.1f gpu_ms=%.2f rcpu_ms=%.2f draws=%.0f tick_ms=%.2f views=%d tide=%d fx=%d" % [sc["id"], (now - t0) / 1e6,
+					fn / ((now - sec_t0) / 1e6), sec[5], sec[1] / fn, sec[4] / fn, sec[2] / fn, sec[3] / fn, main.views.size(), hz, main.fx.get_child_count() if main.fx else 0])
+				sec = [0, 0.0, 0.0, 0.0, 0.0, 0.0]
+				sec_t0 = now
 	var n := maxi(1, frames.size())
 	var secs := (Time.get_ticks_usec() - t0) / 1_000_000.0
 	var m := {
@@ -129,6 +170,7 @@ func _scene(sc: Dictionary) -> void:
 		m["views_ms"], m["gpu_ms"], m["draws"], m["mem_mb"], m["maps"], m["entities"]])
 	_rows.append(_row(str(sc["id"]), m))
 	_fight = false
+	_keep_alive = false
 
 ## Ponto a 8 m do nó da colmeia vivo mais perto de `from` (dentro da biomassa dele, olhando a beira).
 static func creep_spot(mid: String, from: Vector3) -> Vector3:

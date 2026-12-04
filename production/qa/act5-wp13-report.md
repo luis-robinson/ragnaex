@@ -77,18 +77,19 @@ point to their log, before this report is filed with the commit.
 
 | # | Item | Owner | Blocks the Act V close? |
 |---|---|---|---|
-| O1 | AC5-15 closed (edge). Campeão Eterno full-group deaths 0.0 (target 0.3–1): no numeric knob works without breaking random groups; needs a design call (undodgeable hit on non-tanks or a Desafio-like single-target mechanic). Invocador HP ~910 at 60 looks low (class question). | user | No |
-| O2 | Suite perf-timing check (`PERF_SIM_LIMIT_MS` 48 s) fails since the Act V maps landed: no-tiers tick 16.2 → 21.2 ms. The user accepted it. Either raise the limit with a recorded decision, or start frozen maps cheaper. Do not leave a permanently red check. | user decision → performance-analyst | No (accepted) |
-| O3 | Commit the main-tree merges (`_check_act5_colours`, slag tide, bot-chat articles, Act V title subtitle) with the WP13 changeset | user (commit) | Yes, for AC5-24 to stand |
+| O1 | Closed 2026-12-04: user keeps the Campeão Eterno as is; caster late HP fixed (5996b7d: Invocador 912→1319 at 60, raid deaths 1.8→1.1). | — | Done |
+| O2 | Closed: `PERF_SIM_LIMIT_MS` raised to 57 s (user decision 2026-12-04, b52edf4). | — | Done |
+| O3 | Closed: committed and pushed in b52edf4. | — | Done |
 | O4 | User's listening pass on the `forge` music track | user | No |
-| O5 | Title "Ato V" subtitle: **done**, merged in the main tree (`logo_subtitle_ato5.png`). Only the manual line is still stale (Appendix A item 2). | user approval (manual) | No |
-| O6 | Act IV/III island tides still use the sea look. The Act V Fundidora now has its own slag tide (`BossSigView.ISLAND_LOOKS`, merged today). | technical-artist | No (not Act V) |
-| O7 | Trono Rubro not visible from the citadel tour stop (`DevRunner.TOURS`) | tools-programmer | No (review tooling) |
-| O8 | WP6s saw red discs under the citadel gallery niches (AC5-24 risk, Blender visual). Not confirmed fixed in the notes. Check a citadel tour shot. | world-builder | No, if the colour check and tour shot are clean |
-| O9 | AC5-12/13 fight times (Champion 100–160 s, Hargo trio 30–150 s) are not in today's recorded figures. Copy them from the probe logs. | qa-lead | No (win rates pass) |
+| O5 | Closed: title subtitle and manual line in b52edf4. | — | Done |
+| O6 | Closed: Acts III/IV islands have their own looks (`ISLAND_LOOKS`, `_check_island_looks`, b52edf4); only Maré Cheia keeps the sea. | — | Done |
+| O7 | Closed: the throne_heart tour stop `arena_entrada` moved to (0,0,-10) (the boss stands at z -17.5); shot `evidence/ato5/qa2/o7_throne_heart_arena_entrada.png`. | — | Done |
+| O8 | Closed: citadel tour shows no red/saturated discs (gallery floor grey, gold crystals on the niches); shots `evidence/ato5/qa2/o8_citadel_*.png`. | — | Done |
+| O9 | Closed (boss_probe, 24 trials, seed 1337): Campeão full 4 24/24, 107.6 s, 0.0 deaths; random 4 19/24, 114.2 s, 1.4; Hargo trio 23/24, 71.6 s, 0.3. All inside the AC5-12/13 time targets. | — | Done |
 | O10 | Bench rows for today's concordia/aldara runs missing from `bench.csv` (§3) | coordinator | No |
-| O11 | GDD §13 names that differ from the code: `_check_quests` → `_check_act5_quests`/`_check_act5_quest_order`; `--end_shot` → `--game_end_shot`; §11.4/AC5-22 compares with a Semeadura bench scene that does not exist. Left as written (design text); recorded here. | game-designer | No |
-| O12 | Manual (`.claude/docs/ragnaex/*.md`, imported by CLAUDE.md) is missing Act V lines. The text is proposed in Appendix A and **not applied**: it is CLAUDE.md content and needs the user's approval. | user approval | No |
+| O11 | Closed: GDD §13 now names `_check_act5_quests`/`_check_act5_quest_order` and `--game_end_shot`; AC5-22 notes there is no Semeadura bench scene. | — | Done |
+| O12 | Closed: manual Act V lines applied in b52edf4. | — | Done |
+| O13 | Closed: "Fundidora 17 FPS" was a tour-screenshot artefact (cold boot ticks every map until freezing starts, all views built at once, PNG save in the FPS window). Live fight bench (`--bench=foundry,arena`, 4 players, 40 s, 1600x900): foundry 139–145 FPS, GPU 2.9 ms, slag tide +0.2–0.3 ms; arena 104–126 FPS. No game change. | — | Done |
 
 ## 5. Docs consolidated in this pass (worktree `wt/act5-wp13`, uncommitted)
 

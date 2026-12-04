@@ -801,7 +801,7 @@ Números em `Balance.BOT_TRIBUTE_*` (§7.7). Tudo em `BotBrain`, sem estado novo
 - Personagem 60 com XP cheia: a barra fica cheia e a XP extra não acumula (regra de `MAX_LEVEL` de hoje).
 - Janela fechada no meio da tela: `game_end_seen` só vira `true` quando os créditos terminam ou o jogador aperta "Continuar"; se a
   janela fechar antes, a tela abre de novo no próximo carregamento.
-- `--autostart`/testes: a tela não abre sozinha (só com `--end_shot=<pasta>`).
+- `--autostart`/testes: a tela não abre sozinha (só com `--game_end_shot=<png>`).
 
 ### 8.7 Critérios desta seção (entram no §13)
 - `_check_act5_progression`: `MAX_LEVEL` 60; XP 55–59 = tabela F1 (±10); Relicária oferece o 60 por 12 moedas; preset 55 nasce na
@@ -951,13 +951,13 @@ PNG/registro em `production/qa/evidence/ato5/<wp>/`.
 | AC5-14 | Arauto: 5 bots + jogador ≥ 80% em 90–200 s | `boss_probe --boss=herald` |
 | AC5-15 | Raide: 5 completos ≥ 80% com ≤ 2 mortes; sorteados 40–65%; 120–180 s (`berserk_after` 225 s, fora da janela) | `boss_probe --party=5` |
 | AC5-26 | Nomes e ids: nenhum id novo do Ato V com o prefixo `oath_` nem buff `fervor`; facção/família de carta `votive`; os monstros do Ato I `oath_*` e o grupo de carta `oathsworn` sem mudança; `WORLD_BOSS_ACT_TOPS` = `[30, 45, 50, 55]` e `WorldBossSystem.act_of_boss("herald")` = 5 ≠ `act_of_boss("boss_choir")` = 4 | `_check_act5_mobs`, `_check_tribute_herald` |
-| AC5-16 | Missões: toda principal alcançável; KILL de altar com spawners válidos no estágio; códigos Q5 só acrescentados | `_check_quests`, `_check_quest_codes`, `band_probe` |
-| AC5-17 | "Fim do Jogo" abre uma vez, grava `game_end_seen` só no fim; "Rever o fim" no Esc | `_check_game_end` + foto `--end_shot` |
+| AC5-16 | Missões: toda principal alcançável; KILL de altar com spawners válidos no estágio; códigos Q5 só acrescentados | `_check_act5_quests`, `_check_act5_quest_order`, `_check_quest_codes`, `band_probe` |
+| AC5-17 | "Fim do Jogo" abre uma vez, grava `game_end_seen` só no fim; "Rever o fim" no Esc | `_check_game_end` + foto `--game_end_shot` |
 | **AC5-18** | **Originalidade**: 0 ocorrências da lista proibida (§0) em dados, textos, nomes de modelo e GDD | grep da lista + revisão de arte do WP7 |
 | AC5-19 | Lendários/acessórios 60 em toda build; troféus com fonte | `_check_act5_rewards` |
 | AC5-20 | Música e som: 7 temas + `fim`; cada sfx novo em `Sfx.VOL`; toda assinatura em `SIG_WARN` | `_check_music`, checks de som |
 | AC5-21 | Arte de carregamento dos 7 mapas | `_check_loading_art` |
-| AC5-22 | Desempenho: ≤ 10 ms/tick com medidor 60; fase `tribute` ≤ 0,1 ms; `--bench=concordia` ≥ hub do Ato IV −10% | `sim_probe --phases`, `--bench` |
+| AC5-22 | Desempenho: ≤ 10 ms/tick com medidor 60; fase `tribute` ≤ 0,1 ms; `--bench=concordia` ≥ hub do Ato IV −10% (a bancada não tem cena da Semeadura: comparação no relatório WP13) | `sim_probe --phases`, `--bench` |
 | AC5-23 | Bots: sem jogador, `TRIBUTE` médio < 35 por campo e 0 Arautos por hora | `sim_probe --census` |
 | AC5-24 | Gramática de cor: todo `SIG_WARN`/aviso novo do Ato V usa uma cor de `FxManager.DANGER*` (ou fria/dourada/roxa da §4.3); nenhum material `glow_*` ou de chão dos 7 mapas com saturação HSV > 0,6 no matiz 345°–15° (vermelho) | `_check_act5_colours` + fotos `--tour` de evidência |
 | AC5-25 | Definition of done: `--import` + suíte 0 falhas + smoke das 8 classes com `--preset=55` sem `SCRIPT ERROR` + export | `/test`, exe |
