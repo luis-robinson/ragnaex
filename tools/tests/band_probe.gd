@@ -5,6 +5,8 @@ extends Node
 ## DUEL <monstro> nv=N vitorias=V/T ttk=Ss vida_perdida=P% (bot do nível do monstro, classes se revezam; CHAIN monstros
 ##   seguidos sem descanso nem poção: ttk = média por monstro; vida perdida = o ponto mais baixo da caçada).
 ##   FLAG difícil: vitórias < 70% ou vida perdida > 75%; FLAG lento: ttk > 25 s; FLAG trivial: ttk < 3 s e vida perdida < 8%.
+##   FLAG travou: duelo sem morte em que o monstro perdeu < 10% da vida (o bot não alcança/acerta); sem morte com mais progresso = "limite"
+##   (cura/tanque contra elite de piso de campeão, ou fugiu e o monstro voltou), FLAG limite só em > 30% dos duelos.
 ## SOAK (--soak=<mapa> [--no_raid]): o mapa sozinho, sem jogador, 8 min; conta as entidades por tipo a cada minuto (vazamento).
 ## PACK (--pack [--no_focus] [--party=1..4] [--level=37] [--trials=N] [--why]): grupo de 4 bots nv 37 contra um bando da Horda nas Estepes (recrutas, Guerreiro,
 ##   Agitador, troll): tempo para limpar, mortes, em que ordem o Agitador/troll caíram (foco dos bots, GDD AC-20).
@@ -12,6 +14,7 @@ extends Node
 const DT := 1.0 / 20.0
 const LIMIT := 45.0
 const CHAIN := 4              # monstros seguidos por caçada
+const SLOW_PROGRESS := 0.1   # vida tirada até o LIMIT a partir da qual o duelo sem morte conta como "lento" (limite), não "travou"
 const ELITE_HP := 1500.0      # monstro com mais vida que isto é elite: luta sozinho (1 por caçada)
 const BAND_MAPS := ["field_forest", "dg_ninho", "elf_city", "dg_coracao", "dg_catacumbas", "dg_catacumbas_trono", "dg_pedreira", "dg_pedreira_coracao", "field_ruins", "fort_ghoul", "fort_bones", "fort_frost", "lich_citadel", "field_coast", "field_steppe", "fort_trolls", "fort_fire", "fort_war", "dg_goblin", "field_kharzun", "field_crab_beach",
 	"field_ash", "field_forge", "dg_arena", "dg_foundry", "throne_citadel"]      # Ato V (WP5/WP6): duelos nos spawners de verdade
@@ -274,6 +277,7 @@ func _duels(trials: int) -> void:
 			var chain := 1 if md.hp >= ELITE_HP else CHAIN
 			var died := 0
 			var stalls := 0
+			var slow_n := 0                           # chegou ao LIMIT batendo (o monstro perdeu >= SLOW_PROGRESS da vida): lento, não travado
 			var blows := 0                            # golpes que tiraram vida do bot (todos os monstros da caçada)
 			var first_sum := 0.0                      # s até o 1º golpe de cada monstro que acertou
 			var first_n := 0
@@ -326,8 +330,14 @@ func _duels(trials: int) -> void:
 						low = minf(low, bot.hp / bot.stats.max_hp)
 					t += tk
 					if mob.is_alive():
-						if bot.is_alive():
-							stalls += 1                   # ninguém morreu: o bot não alcança/acerta o monstro (IA, não dificuldade)
+						var progress: float = 1.0 - mob.hp / mob.stats.max_hp
+						if bot.is_alive() and progress >= SLOW_PROGRESS:
+							slow_n += 1                   # batia e não deu tempo (cura/tanque contra elite de piso de campeão; fugiu e o monstro voltou): lento
+							if OS.get_cmdline_user_args().has("--why"):
+								print("    limite: %s/%s dist=%.1f bot_estado=%s mob_hp=%.0f%% bot_hp=%.0f%% mob_alvo=%d" % [cid, bot.build_id, bot.position.distance_to(mob.position),
+									SimEntity.State.keys()[bot.state], 100.0 * mob.hp / mob.stats.max_hp, 100.0 * bot.hp / bot.stats.max_hp, mob.aggro_target])
+						elif bot.is_alive():
+							stalls += 1                   # ninguém morreu e o monstro quase não perdeu vida: o bot não alcança/acerta (IA, não dificuldade)
 							if OS.get_cmdline_user_args().has("--why"):
 								print("    travou: %s/%s dist=%.1f bot_estado=%s mob_estado=%s mob_alvo=%d mob_hp=%.0f%% bot_hp=%.0f%% mob_casa=%.1f" % [cid, bot.build_id,
 									bot.position.distance_to(mob.position), SimEntity.State.keys()[bot.state], SimEntity.State.keys()[mob.state], mob.aggro_target,
@@ -347,6 +357,8 @@ func _duels(trials: int) -> void:
 			var note := ""
 			if stalls > 0:
 				note = "  FLAG travou(%d)" % stalls
+			if slow_n > trials * 0.3:
+				note += "  FLAG limite(%d)" % slow_n     # muitos duelos sem tempo de matar: ritmo errado (com poucos, é a build lenta da vez)
 			if died > trials * 0.3 or avg_lost > 0.75:
 				note += "  FLAG difícil"
 			elif avg_ttk > (25.0 if chain == 1 else 12.0):
@@ -355,8 +367,8 @@ func _duels(trials: int) -> void:
 				note += "  FLAG trivial"
 			if note != "":
 				flags += 1
-			print("DUEL %-18s %-20s nv=%-2d vitorias=%d/%d mortes=%d ttk=%.1fs vida_perdida=%.0f%% golpes/monstro=%.2f 1o_golpe=%.1fs%s" % [mon_id, mid + (" (arena)" if sp.get("arena", false) else ""), md.level, wins, trials, died, avg_ttk, avg_lost * 100.0,
-				float(blows) / maxf(1.0, trials * chain), first_sum / maxf(1.0, first_n), note])
+			print("DUEL %-18s %-20s nv=%-2d vitorias=%d/%d mortes=%d ttk=%.1fs vida_perdida=%.0f%% golpes/monstro=%.2f 1o_golpe=%.1fs limite=%d%s" % [mon_id, mid + (" (arena)" if sp.get("arena", false) else ""), md.level, wins, trials, died, avg_ttk, avg_lost * 100.0,
+				float(blows) / maxf(1.0, trials * chain), first_sum / maxf(1.0, first_n), slow_n, note])
 
 var _pack_n := 4
 var _pack_lv := 37

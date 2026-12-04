@@ -527,7 +527,10 @@ func _fight_core(e: SimEntity, sim, m: Dictionary, mob: SimEntity, cmd: InputCom
 	# quem está na frente (nas costas o golpe não vem; ficar de guarda só tira o dano/a cura)
 	var held_by := _tank_of(e, sim)
 	var shielded_back: bool = held_by != null and held_by != e and mob.aggro_target == held_by.id and not _in_front(e, mob, held_by)
-	if mob.state == SimEntity.State.CASTING and dist < 2.5 and e.stats.has_shield and block_timer <= 0.0 and not shielded_back and rng.randf() < 0.6:
+	# contra monstro comum de golpe rápido (Votivos: um preparo a cada ~0,9 s) a guarda emendava uma na outra e o bot de escudo
+	# não batia mais (Sacerdote solo > 45 s num Votivo): fora de chefe, uma folga de BOT_BLOCK_REGAP s entre duas guardas
+	var regap: float = 0.0 if mob.monster_def != null and mob.monster_def.is_boss else Balance.BOT_BLOCK_REGAP
+	if mob.state == SimEntity.State.CASTING and dist < 2.5 and e.stats.has_shield and block_timer <= -regap and not shielded_back and rng.randf() < 0.6:
 		block_timer = 1.2
 	if block_timer > 0.0:
 		cmd.block = true

@@ -782,7 +782,7 @@ Números em `Balance.BOT_TRIBUTE_*` (§7.7). Tudo em `BotBrain`, sem estado novo
 - Acessórios lendários 60 (Manto/Medalhão/Anel/Sinete): um passo de `LEG_ACC_STEP` (F-LA §6.4); arte por `item_icons.tscn`.
 
 ### 8.4 Chefes, mundo e raide
-- **Troféus** (material de receita 60 e de rank 5): Bandeira de Hargo · Corrente Partida da Matilheira · Máscara do Lanista · Molde da
+- **Troféus** (material de receita 60; o uso como material de rank 5 saiu, decisão do usuário 2026-12-03: nenhuma skill de rank chega ao rank 5 no 55+): Bandeira de Hargo · Corrente Partida da Matilheira · Máscara do Lanista · Molde da
   Fundidora · Espada do Campeão · Corneta do Arauto · Coroa Partida (raide).
 - **Títulos**: "Campeão dos Campeões" (Campeão Eterno), "Quem Encerrou a Guerra" (1ª vitória na raide), "Quebra-Altares" (Q5-R01 ×10).
 - **MVP**: faixa nova para 55–60 (`MVP_BAND_STARTS += 55`, hoje `[1, 10, 20, 30, 40, 50]` → índice 6 = "faixa 6"), com

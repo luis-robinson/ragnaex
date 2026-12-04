@@ -43759,6 +43759,29 @@ func _check_bot_act5(gd, sim) -> void:
 		"bots Ato V: Glória, o alvo do Campeão o arrasta para longe do eco; os outros não")
 	for o in [ch, g1, g2, e_near, e_far]:
 		sim.despawn(o)
+	# guarda reativa (tune 2026-12-04): contra monstro comum, BOT_BLOCK_REGAP s de folga entre duas guardas; contra chefe, sem folga
+	m["hazards"] = []
+	var sh: SimEntity = bot.call("A5Shield", Vector3(60, 0, 60))
+	sh.stats.has_shield = true
+	var shb: BotBrain = brain.call(sh)
+	var vot: SimEntity = mob.call("test_votive_mob", Vector3(61.5, 0, 60))
+	vot.state = SimEntity.State.CASTING
+	var guards := func(o: SimEntity, since: float) -> bool:
+		for i in 12:
+			shb.block_timer = -since
+			if shb._fight_core(sh, sim, m, o, InputCommand.new()).block:
+				return true
+		return false
+	var soon: bool = guards.call(vot, Balance.BOT_BLOCK_REGAP * 0.5)
+	var later: bool = guards.call(vot, Balance.BOT_BLOCK_REGAP + 0.05)
+	sim.despawn(vot)
+	var bvo: SimEntity = mob.call("boss_houndmistress", Vector3(61.5, 0, 60))
+	bvo.state = SimEntity.State.CASTING
+	var boss_soon: bool = guards.call(bvo, Balance.BOT_BLOCK_REGAP * 0.5)
+	check(Balance.BOT_BLOCK_REGAP > 0.0 and not soon and later and boss_soon,
+		"bots: guarda reativa contra comum espera %.1f s entre guardas (cedo=%s depois=%s), contra chefe não (%s)" % [Balance.BOT_BLOCK_REGAP, soon, later, boss_soon])
+	for o in [sh, bvo]:
+		sim.despawn(o)
 	_trib_end(gd, sim)
 
 ## Faixa 20-30, ordem das missões (playtest 2026-12-03: "missões que aparecem depois do chefe da região"):

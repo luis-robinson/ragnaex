@@ -1688,6 +1688,11 @@ Arenas que ainda não estão no catálogo (WP6): `boss_probe.PROVISIONAL` (chão
 | O Arauto do Tributo (`herald`, Chefe de Mundo, MVP faixa 6) | campo que chegou a 100 (reserva: `field_ash`) | Talho, Correntes (marca roxa em 3), Corneta (anéis + atordoar); 66%: 2 ecos; 33%: Colheita ×2 + fúria | **Colheita**: toda morte a ≤ 30 m cura 5% e soma ao Tributo do mapa |
 | O Trono Rubro (`boss_red_throne`, raide de 5, parado, dorme e se levanta) | `throne_heart`, 60 | Mão do Trono, Braço Longo; F1 Muralha (ir às costas); 70% Gota Dividida (dividir/espalhar); 40% Maré do Trono (meia arena); 15% tudo + cada queda = +10% ATK; berserk 225 | **O Preço da Guerra** |
 
+Calibração da Matilheira (2026-12-04, `boss_probe --bands`, 40 lutas × sementes 1337 e 7): hp 2,8 → **4,8** (atk 1,45). Solo é
+bimodal (brutos quase nunca morrem; as derrotas são tempo esgotado), então só a vida separou solo de trio: solo 11/40 (27,5%) nas duas
+sementes, 165-175 s, 0,3 morte; trio 35-38/40, 77-84 s. Tentado sem efeito: atk 1,7, `ACT5_HUNT_HOUNDS` 3, `berserk_after` 150.
+Arauto: `ACT5_HERALD_FEED_MULT_F3` 1,5 não mudou o grupo de 6 (33-39/40 contra 33-34/40 com 2,0): fica 2,0.
+
 ### Ato V — missões e Fim do Jogo (WP10, 2026-12-03; GDD `ato5-tributo-55-60` §5, §8.5-8.7)
 **Missões** (`QuestsCatalog.act5_tribute`, `docs/roteiro_55_60.md`, aba Roteiro "55-60"; checks `_check_act5_quests`, `_check_act5_quest_order`):
 linha principal Q5-01..Q5-17 (`ACT5_MAIN`) da chegada pela porta norte do Forte Semeadura (Brena → Marechala) até a raide do Trono Rubro;
@@ -1714,6 +1719,10 @@ Regras em `BotTribute` (core/sim/ai/bot_tribute.gd, funções puras) chamadas pe
 - **Bandeira Faminta**: lacaio dentro do círculo do alimentador (+ `BOT_TRIBUTE_FEED_PAD`): quem ele persegue (e não é o alvo do Hargo) o leva
   para fora; os outros batem no chefe em vez de terminá-lo ali; no foco do bando ele pesa × `BOT_TRIBUTE_FEED_WEIGHT`.
 - **Caçada**: com a Matilheira, quem está a mais de `ACT5_HUNT_GAP − BOT_TRIBUTE_HUNT_MARGIN` m do aliado mais perto chega junto.
+- **Guarda reativa fora de chefe** (2026-12-04): contra monstro comum a guarda de escudo espera `BOT_BLOCK_REGAP` (1 s) depois da última
+  (o golpe Votivo prepara a cada ~0,9 s e a guarda emendava: Sacerdote solo passava de 45 s num comum); contra chefe, sem folga. Check em
+  `_check_bot_act5`. `band_probe` separa `travou` (o monstro perdeu < 10% da vida no limite de 45 s) de `limite` (vivo, mas apanhando: FLAG só
+  com mais de 30% dos duelos).
 - **Desafio**: o desafiado não foge do anel (o aviso `exempt` dele) e duela; os outros não entram (`ring_guard`: o passo que entraria vira
   contorno ou parada; quem está dentro sai).
 - **Glória Sem Fim**: eco a até 8 m (+ folga) do Campeão espera (o DPS vai no outro eco ou no Campeão); o alvo do Campeão o arrasta para longe

@@ -624,7 +624,7 @@ const CHAMPION_ECHO_ATK_PCT := 0.25     # ATK do eco-lacaio = × o do Campeão (
 const ACT5_BOSS_LEVELS := {"boss_hargo": 56, "boss_houndmistress": 58, "boss_lanista": 57, "boss_founder": 59,
 	"boss_eternal_champion": 60, "herald": 60, "boss_red_throne": 60}
 ## mod_unidade de cada chefe (H; os lacaios em % da vida saem daqui)
-const ACT5_BOSS_MODS := {"boss_hargo": {"hp": 2.4, "atk": 1.4}, "boss_houndmistress": {"hp": 2.8, "atk": 1.45},
+const ACT5_BOSS_MODS := {"boss_hargo": {"hp": 2.4, "atk": 1.4}, "boss_houndmistress": {"hp": 4.8, "atk": 1.45},
 	"boss_lanista": {"hp": 5.5, "atk": 1.7}, "boss_founder": {"hp": 4.8, "atk": 1.7}, "boss_eternal_champion": {"hp": 6.0, "atk": 1.55},
 	"herald": {"hp": 6.0, "atk": 0.6}, "boss_red_throne": {"hp": 9.8, "atk": 1.0}}
 const ACT5_HARGO_FEED_R_F3 := 11.0      # m da Bandeira Faminta na F3 ("mais larga"; o normal é TRIBUTE_FEED_RADIUS)
@@ -674,6 +674,7 @@ const BOT_CREEP_PAD := 0.4               # m de folga na borda da biomassa / da 
 const BOT_CREEP_ESCAPE_R := 14.0         # m: até onde procura casa limpa para fugir do Pulso/Maré Viva (sala cheia: fica e luta)
 const BOT_CREEP_ANCHOR_W := 0.35         # peso da distância ao alvo na escolha da casa limpa (corpo a corpo não atravessa a sala)
 ## Bots do Ato V (GDD ato5-tributo-55-60 §7.3/§7.7; regras em BotTribute, chamadas pelo BotBrain; WP9)
+const BOT_BLOCK_REGAP := 1.0            # s sem guarda depois de uma guarda reativa contra monstro que não é chefe (0 = como antes)
 const BOT_TRIBUTE_ALTAR_R := 25.0        # m: altar vivo entra na escolha de alvo (15–40)
 const BOT_TRIBUTE_ALTAR_R_HIGH := 45.0   # m com o medidor >= 50: e o bot à toa vai até ele (30–60)
 const BOT_TRIBUTE_ALTAR_WEIGHT := 3.0    # nota do altar na escolha ÷ isto; no foco do bando × BOT_FOCUS_RALLY (1,5–5)
