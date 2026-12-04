@@ -3,7 +3,9 @@ extends Node
 ## cidade parado), semente fixa, N ticks de 1/60 s. Imprime ms/tick (média, p95) e uma soma de conferência do estado:
 ## otimização da sim que não muda comportamento tem de dar a MESMA soma antes e depois.
 ##   godot --headless --path . tools/tests/sim_probe.tscn -- [--ticks=1200] [--warm=300] [--phases] [--at=x,z] [--map=<id>] [--suite] [--census] [--hops]
-## --hops: registra cada troca de mapa dos bots (HOP) e conta idas e voltas A->B->A em menos de HOP_BOUNCE_S (vai-e-volta de portal).
+## --hops: registra cada troca de mapa dos bots (HOP, com `how=portal|death|recall` e o ponto de saída) e conta idas e voltas
+## A->B->A em menos de HOP_BOUNCE_S (`bounces`); `portal_bounces` = só as com as duas trocas por portal (vai-e-volta de portal;
+## morreu/voltou com G e saiu de novo é rotina, não conta).
 ## --tribute_test: soma o mapa tribute_probe (2 altares + ondas, TributeFixtures) com o medidor em --tribute=60 (fase `tribute`).
 ## --census também imprime KILLS <mapa> (monstros mortos por minuto; ato5 §15 #10) e TRIBUTE <mapa> (média, máximo, min >= 50,
 ##   altares quebrados por hora) + TRIBUTE arautos (chamadas por hora). --no_tribute_ai = bots sem as regras do Ato V (A/B).
@@ -165,6 +167,8 @@ const HOP_BOUNCE_S := 60.0
 var _hop_last := {}      # id do bot -> [mapa, hora da chegada, mapa anterior]
 var _hop_count := {}
 var _hop_bounces := 0
+var _hop_portal_bounces := 0     # ida e volta com as duas trocas por portal (sem morte/volta G no meio): o vai-e-volta de verdade
+var _hop_prev := {}      # id -> [posição, morto, conjurando a volta] no passo anterior (como trocou de mapa)
 
 func _watch_hops() -> void:
 	for e: SimEntity in Sim.entities.values():
@@ -172,20 +176,28 @@ func _watch_hops() -> void:
 			continue
 		var last: Array = _hop_last.get(e.id, [])
 		if last.is_empty():
-			_hop_last[e.id] = [e.map_id, Sim.time, ""]
+			_hop_last[e.id] = [e.map_id, Sim.time, "", ""]
 			continue
 		if last[0] == e.map_id:
+			_hop_prev[e.id] = [e.position, e.state == SimEntity.State.DEAD, e.recall_left > 0.0]
 			continue
+		var pv: Array = _hop_prev.get(e.id, [Vector3.ZERO, false, false])
+		var how := "death" if pv[1] else ("recall" if pv[2] else "portal")
+		_hop_prev[e.id] = [e.position, e.state == SimEntity.State.DEAD, e.recall_left > 0.0]
 		var b: BotBrain = e.brain
 		var lead: SimEntity = Sim.party_leader(e) if e.party_id >= 0 else null
 		var bounce: bool = e.map_id == last[2] and Sim.time - float(last[1]) < HOP_BOUNCE_S
+		var pbounce: bool = bounce and how == "portal" and str(last[3]) == "portal"
 		if bounce:
 			_hop_bounces += 1
+		if pbounce:
+			_hop_portal_bounces += 1
 		_hop_count[e.id] = int(_hop_count.get(e.id, 0)) + 1
-		print("HOP t=%.1f id=%d lv=%d %s->%s stay=%.1f state=%s dest=%s party=%s%s" % [Sim.time, e.id, e.level, last[0], e.map_id,
-			Sim.time - float(last[1]), BotBrain.S.keys()[b.state] if b else "?", b.dest_map if b else "?",
-			("lead" if lead == e else "follow:%d@%s" % [lead.id, lead.map_id]) if lead else "-", " BOUNCE" if bounce else ""])
-		_hop_last[e.id] = [e.map_id, Sim.time, last[0]]
+		print("HOP t=%.1f id=%d lv=%d %s->%s stay=%.1f how=%s from=%.0f,%.0f state=%s dest=%s party=%s%s" % [Sim.time, e.id, e.level, last[0], e.map_id,
+			Sim.time - float(last[1]), how, (pv[0] as Vector3).x, (pv[0] as Vector3).z,
+			BotBrain.S.keys()[b.state] if b else "?", b.dest_map if b else "?",
+			("lead" if lead == e else "follow:%d@%s" % [lead.id, lead.map_id]) if lead else "-", (" BOUNCE_PORTAL" if pbounce else " BOUNCE") if bounce else ""])
+		_hop_last[e.id] = [e.map_id, Sim.time, last[0], how]
 
 func _hop_report() -> void:
 	var tot := 0
@@ -193,7 +205,7 @@ func _hop_report() -> void:
 	for id in _hop_count:
 		tot += int(_hop_count[id])
 		worst = maxi(worst, int(_hop_count[id]))
-	print("HOPS total=%d bots_moved=%d worst_bot=%d bounces=%d (A->B->A < %.0f s)" % [tot, _hop_count.size(), worst, _hop_bounces, HOP_BOUNCE_S])
+	print("HOPS total=%d bots_moved=%d worst_bot=%d bounces=%d portal_bounces=%d (A->B->A < %.0f s; portal = as duas trocas por portal)" % [tot, _hop_count.size(), worst, _hop_bounces, _hop_portal_bounces, HOP_BOUNCE_S])
 
 ## (--census também imprime CREEP <mapa>: % de amostras de bot na biomassa e nós mortos por hora; _creep_report.)
 ## Censo por faixa: bots do mapa por faixa de nível (1-10, 11-20, 21-30, 31-40, 41+), quantos acima da faixa do mapa

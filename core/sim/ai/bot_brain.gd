@@ -1567,11 +1567,14 @@ func _pick_hangout(e: SimEntity, m: Dictionary, def: MapDef) -> Vector3:
 func _find_portal(def: MapDef, target_map: String) -> Dictionary:
 	return PortalSystem.portal_towards(def, target_map, true)
 
-## O portal `pt` leva este bot? Viajando/voltando pela rota (portal_via), só o portal da rota: os outros no caminho
-## (boca de masmorra colada na linha reta, ex. Cripta de Vel'Thar a 20 m do portal da Fortaleza dos Ossos) são pisados
-## sem entrar, também lutando no caminho; antes o bot caía na masmorra e voltava pelo mesmo portal. Caça e grupo: vale como sempre.
+## O portal `pt` leva este bot? Só o portal da rota de agora (portal_via): viajando/voltando, indo ao Chefe de Mundo ou
+## seguindo o líder que está noutro mapa. Os outros no caminho (boca de masmorra colada na linha reta, ex. Cripta de
+## Vel'Thar a 20 m do portal da Fortaleza dos Ossos) são pisados sem entrar, também lutando no caminho. Sem rota
+## (caçando, à toa na vila, seguidor no mapa do líder) nenhum portal leva: antes o caçador pisava no portal da chegada ou
+## numa boca de masmorra e voltava logo, e o seguidor a caminho do líder caía na masmorra do meio (sim_probe --hops).
+## O grupo atravessa junto com o líder (PortalSystem.process_map_changes), sem pisar no portal.
 func takes_portal(pt: Dictionary) -> bool:
-	return portal_via == "" or str(pt["target_map"]) == portal_via
+	return portal_via != "" and str(pt["target_map"]) == portal_via
 
 ## Mapa do portal da rota de agora (TRAVEL: até dest_map; RETURN: até a casa); "" = já no mapa ou sem portal.
 func _route_via(e: SimEntity, sim, def: MapDef) -> String:
@@ -1943,6 +1946,7 @@ func _follow(e: SimEntity, sim, m: Dictionary, leader: SimEntity, cmd: InputComm
 			return _wait_at_door(e, sim, door, cmd, dt)     # líder numa casa (porta só do jogador): espera do lado de fora
 		var portal := PortalSystem.portal_towards(def, leader.map_id, true)
 		if not portal.is_empty():
+			portal_via = portal["target_map"]              # só o portal do caminho até o líder leva (takes_portal)
 			cmd.move = _steer(e, portal["pos"], dt)
 			cmd.aim = portal["pos"]
 		return cmd

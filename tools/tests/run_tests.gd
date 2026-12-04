@@ -24162,6 +24162,42 @@ func _check_bot_portal_route(gd, sim) -> void:
 			"bot viajando/voltando em cima da boca da Cripta não entra nela (fortaleza: %s, volta: %s)" % [got.get("travel_fort"), got.get("return_home")])
 		check(got.get("travel_crypt") == crypt, "bot que viaja à Cripta entra pelo portal dela (%s)" % got.get("travel_crypt"))
 		check(got.get("travel_fight") == ruins, "bot viajando que luta em cima da boca da Cripta não entra nela (%s; lutou: %s)" % [got.get("travel_fight"), got.get("fought")])
+		# sem rota nenhum portal leva (sim_probe --hops, 2026-12-04): o caçador que pisava no portal da chegada (Desfile ->
+		# Jardim da Fenda em 0,8 s) ou numa boca de masmorra entrava e voltava; o seguidor a caminho do líder caía na
+		# masmorra do meio (Aldara -> Gruta -> Aldara). Seguidor com o líder noutro mapa só entra no portal do caminho até ele.
+		var fol := {}
+		for case in ["hunt", "follow_same", "follow_town", "follow_crypt"]:
+			var b: SimEntity = sim.spawn_bot(gd.classes["paladin"], "Pisa", ruins, mouth, 26)
+			b.hp = b.stats.max_hp * 1000.0
+			var lead: SimEntity = null
+			if case == "hunt":
+				b.brain.state = BotBrain.S.HUNT
+				b.brain.timer = 999.0
+				b.brain.target_pos = mouth
+			else:
+				var lmap: String = {"follow_same": ruins, "follow_town": town, "follow_crypt": crypt}[case]
+				var lpos: Vector3 = gd.maps[lmap].spawn_point if lmap != ruins else mouth + Vector3(30.0, 0, 0)
+				lead = sim.spawn_bot(gd.classes["paladin"], "Guia", lmap, lpos, 26)
+				lead.hp = lead.stats.max_hp * 1000.0
+				lead.brain.state = BotBrain.S.TOWN_IDLE
+				lead.brain.timer = 999.0
+				sim.party_invite(lead, b)
+				sim.party_accept(b)
+			for o: SimEntity in sim.maps[ruins]["entities"]:
+				if o.kind == SimEntity.Kind.MONSTER:
+					b.brain.ignore[o.id] = sim.time + 999.0          # sem luta reativa: só a rota decide
+			b.position = mouth
+			for i in 6:
+				sim.tick(0.05)
+			fol[case] = b.map_id
+			if lead != null:
+				sim.party_leave(b)
+				sim.despawn(lead)
+			sim.despawn(b)
+		check(fol.get("hunt") == ruins, "bot caçando em cima da boca da Cripta não entra nela (%s)" % fol.get("hunt"))
+		check(fol.get("follow_same") == ruins and fol.get("follow_town") == ruins,
+			"seguidor em cima da boca da Cripta não entra nela (líder no mesmo mapa: %s; líder na vila: %s)" % [fol.get("follow_same"), fol.get("follow_town")])
+		check(fol.get("follow_crypt") == crypt, "seguidor com o líder na Cripta entra pelo portal dela (%s)" % fol.get("follow_crypt"))
 
 ## Bots presos (production/qa/bot-stuck-diagnosis-2026-11-17.md): portão da vila sem ida e volta, alvo atrás do muro
 ## largado, ponta do rio de Aldara colada no lago, seguidor do jogador na porta de casa.
