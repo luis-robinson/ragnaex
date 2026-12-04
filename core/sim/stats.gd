@@ -13,7 +13,7 @@ const STAT_KEYS := ["atk_pct", "matk_pct", "def_pct", "speed_pct", "heal_pct", "
 	"crit_dmg_pct", "dot_pct", "cc_resist_pct", "mp_cost_pct", "summon_time_pct",
 	"crit_leech", "low_leech", "mana_guard", "hit_slow", "heal_taken_pct", "def_atk_pct", "block_reflect", "guard_crit", "taunt_dmg_pct", "thorns", "phys_mend",
 	"mp_to_hp", "summon_guard", "summon_frenzy", "leech_shield", "ally_guard", "low_dr", "low_hp_atk", "overheal_share", "mana_guard_eff", "matk_to_hp",
-	"xp_pct", "drop_pct"]
+	"xp_pct", "drop_pct", "aoe_pct", "mp_regen_pct", "gold_find_pct"]
 ## Chaves de buff que não são stat: id (renova, não acumula), duração e aura de ligar/desligar.
 const BUFF_META := ["id", "duration", "toggle", "end_cast", "end_power", "oath_lock",
 	"scale", "wound_hold", "keep_hp", "form_bound",
@@ -89,6 +89,9 @@ var backstab: float = 0.0        # % a mais de dano (e +crítico) golpeando pela
 var cdr: float = 0.0             # % de recarga a menos em todas as skills (talentos de escolha)
 var xp_pct: float = 0.0          # +% XP de abate (Poções de Caça; buff com "map" fica de fora: SiegeSystem.xp_mult)
 var drop_pct: float = 0.0        # +% chance de saque: equipamento, Moeda Lendária, cartas (LootSystem.drop_mult)
+var aoe_pct: float = 0.0         # % a mais de dano das skills de área (Maestria; Combat.is_area_skill)
+var mp_regen_pct: float = 0.0    # % a mais na regeneração de mana (Maestria; WorldSim._update_entity)
+var gold_find_pct: float = 0.0   # % a mais de ouro de monstro (Maestria; CardSystem.gold_mult)
 var threat_pct: float = 0.0      # % a mais de ameaça gerada pelo dano (Aura do Bastião: o tanque segura o monstro)
 var dr_pct: float = 0.0          # % a menos de todo dano recebido (aura do tanque no grupo; teto Balance.DR_CAP)
 var echo_chance: float = 0.0     # arma lendária (dano): % de chance do golpe direto bater de novo...
@@ -337,6 +340,9 @@ static func compute(cls: ClassDef, level: int, equipment: Dictionary, buffs: Arr
 		if not b.has("map"):
 			s.xp_pct += float(b.get("xp_pct", 0))
 		s.drop_pct += float(b.get("drop_pct", 0))
+		s.aoe_pct += float(b.get("aoe_pct", 0))
+		s.mp_regen_pct += float(b.get("mp_regen_pct", 0))
+		s.gold_find_pct += float(b.get("gold_find_pct", 0))
 		s.dr_pct += float(b.get("dr_pct", 0))
 		if b.get("dr_int", false):         # Armadura de Gelo: corte de dano pela INT
 			s.dr_pct += frost_armor_dr(float(s.attrs["INT"]))

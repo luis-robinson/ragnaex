@@ -276,6 +276,15 @@ static func calc_heal(healer: SimEntity, power: float, rng: RandomNumberGenerato
 
 ## Seleciona alvos de uma skill no mapa do caster. `entities` = todas as entidades do mapa.
 ## `from`/`reach`: faixa DIRECTION que parte de outro ponto com outro comprimento (o caminho de uma investida).
+## Skill de área para o dano em área (Stats.aoe_pct, Maestria): dano (físico/mágico), não é o básico, e pega em volta
+## de um ponto (SELF/GROUND com raio > 0) ou num leque (CONE). Alvo único (TARGET), tiro/faixa (DIRECTION) não contam.
+static func is_area_skill(e: SimEntity, s: SkillDef) -> bool:
+	if s == null or s.radius <= 0.0 or s == e.basic_skill or s.id.begins_with("basic_"):
+		return false
+	if s.kind != SkillDef.Kind.PHYSICAL and s.kind != SkillDef.Kind.MAGICAL:
+		return false
+	return s.target == SkillDef.Target.SELF or s.target == SkillDef.Target.GROUND or s.target == SkillDef.Target.CONE
+
 static func select_targets(caster: SimEntity, skill: SkillDef, aim: Vector3, entities: Array, from: Variant = null, reach: float = -1.0) -> Array:
 	var out: Array = []
 	var friendly := skill.kind == SkillDef.Kind.HEAL or skill.kind == SkillDef.Kind.BUFF

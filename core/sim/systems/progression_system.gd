@@ -273,6 +273,7 @@ static func _asc_path_to(e: SimEntity, tr: Dictionary, target: String) -> Array:
 
 static func gain_xp(sim: WorldSim, e: SimEntity, amount: int) -> void:
 	if e.level >= Balance.MAX_LEVEL:
+		ParagonSystem.gain(sim, e, amount)          # no 60 o XP vira Maestria (GDD fim-de-jogo-60 §7)
 		return
 	e.xp += amount
 	Events.post(&"xp_gained", e.id, amount)
@@ -304,7 +305,12 @@ static func gain_xp(sim: WorldSim, e: SimEntity, amount: int) -> void:
 			bot_spend_asc(sim, e)              # e na de ascensão (pontos próprios)
 			sim._slot_bot(e)                   # barra na ordem da build (senão a skill nova nunca entrava: 6 vagas cheias)
 		if e.level == Balance.MAX_LEVEL:
+			var rest := e.xp
 			e.xp = 0
+			if e.kind == SimEntity.Kind.BOT:
+				ParagonSystem.bot_catchup_one(sim, e)   # chegou ao 60: acompanha a Maestria do jogador (D9)
+			elif rest > 0:
+				ParagonSystem.gain(sim, e, rest)         # o que passou do 60 já conta para a Maestria
 
 ## Começo rápido (StartCatalog.PRESETS): nível com os pontos de skill de cada nível, equipamento comum do tier,
 ## itens, ouro e a cadeia de história até `quest` (concluída, sem recompensas) com `quest` ativa. Portões abrem pelo nível.

@@ -273,6 +273,15 @@
   e Convidar de qualquer mapa sem limite de nível/afinidade (`Sim.guild_invite_member[_error]`; encomenda do banco = `GuildBankSystem.recall`,
   `PartySystem.party_invite_error` isenta `GuildSystem.is_mate`), botão no cartão do membro em `GuildUi._member_row`. Check `_check_guild_growth` (`--only=guild_growth`).
 - **Cartas de monstro** (GDD `design/gdd/cartas.md`, listas `cartas-ato1.md`/`cartas-ato2.md`): dados em `data/catalog/cards_catalog.gd` (`COMMONS`, `CORES`, `FAMILY`, `GROUP_NAMES`), números SÓ em `Balance.CARD_*` (uma lista por efeito com um valor por faixa de `CARD_TIER_LEVELS`), regras/ganchos em `CardSystem` (efeito novo = entra em `CardSystem.HOOKS` + texto em `CardsCatalog.describe`). Arte: `tools/icons/card_icons.tscn` (com janela) + `--import`. Monstro novo com XP > 0 e spawner precisa de carta (check `_check_cards`, `--only=cards`). Sonda: `card_probe.tscn -- [--level=N] [--per_mob]`; fotos `-- --autostart=<c> --cards_shot=<pasta> [--cards_act2]`.
+- **Maestria do 60** (Paragon, GDD `design/gdd/fim-de-jogo-60.md` §7, pacote E1): no 60 o XP vai para `SimEntity.paragon_xp` (`ProgressionSystem.gain_xp` → `ParagonSystem.gain`);
+  nível n → n+1 custa `ParagonSystem.xp_for(n)` = `xp_for_level(59)` × `PARAGON_XP_MULT` × (1 + `PARAGON_XP_GROWTH` × n), 1 ponto por nível, sem teto. 4 abas (`ParagonSystem.TABS`):
+  Atributos (`attr_*`, +`PARAGON_ATTR`, sem teto), Ataque, Defesa, Utilidade (`PARAGON_CAP` pontos por stat); valor por ponto em `Balance.PARAGON_STEP` (chaves de `Stats.STAT_KEYS`;
+  novas: `aoe_pct` = dano de skill de área, `Combat.is_area_skill` (SELF/GROUND/CONE com raio, fora o básico); `mp_regen_pct`; `gold_find_pct` em `CardSystem.gold_mult`). Soma em
+  `SimEntity.paragon_bonus` (formato de buff, entra no `recompute_stats`). Reset grátis. API `Sim.paragon_add/paragon_add_error/paragon_reset/paragon_info`; evento `Events.paragon_changed`.
+  Bots no 60 (D9) não juntam XP: `ParagonSystem.bot_catchup` os põe no nível do jogador e `bot_spend` gasta em rodízio por `Balance.PARAGON_BOT_ORDER[<papel>]` ("main" = atributo da build).
+  Save: campo opcional `paragon` = {xp, level, alloc} (save antigo = 0; ponto acima do teto/stat que saiu volta livre). Janela `ParagonUi` (game/ui/paragon_ui.gd, ação `ui_paragon`,
+  padrão N); no 60 a barra de XP mostra a Maestria (`ActionBar.set_paragon_xp`). Check `_check_paragon` (`--only=paragon`); revisar
+  `-- --autostart=<c> --level=60 --bag_shot=<png> --wins=paragon --paragon=160 [--paragon_tab=attributes|attack|defense|utility] [--paragon_spend]`.
 - **Casa de Leilões** (2026-11-27, GDD `design/gdd/casa-de-leiloes.md`): regra em `AuctionSystem` (`Sim.auction_*`; números `Balance.AUCTION_*`), Leiloeiro por `MapsCatalog.auction_npc(<mapa>)`,
   janela `AuctionUi` (game/ui/auction_ui.gd, modo `auction` do `npc_ui`; `static var src` = sim falsa nos testes). Campo de texto da janela: o pulso do mercado (`Events.auction_changed`) não
   reconstrói com foco num `LineEdit` (`AuctionUi.defer_refresh` + `npc_ui._process`); SpinBox novo liga o `text_changed` do `get_line_edit()` (`AuctionUi._typed`). Checks `--only=auction,auction_ui`;

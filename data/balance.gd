@@ -3452,3 +3452,28 @@ const ASC5_NEC_ENDLESS_GRIM := {"icd": 10.0}
 const ASC5_NEC_FLAY_ROT := {}                            # o dot é o do nec_rot
 const ASC5_NEC_SOUL_MEND := {"pct": 0.3}
 const ASC5_NEC_ENDLESS_PLAGUE := {"dots": 3, "power": 60.0, "icd": 4.0}
+
+# --- Maestria do 60 (Paragon; GDD design/gdd/fim-de-jogo-60.md §7, pacote E1) ---
+## No 60 o XP vai para a Maestria. Nível n -> n+1 custa xp_for_level(59) × PARAGON_XP_MULT × (1 + PARAGON_XP_GROWTH × n)
+## (ParagonSystem.xp_for). Ex.: n = 0 -> metade de um nível 59; n = 100 -> × 3 disso. Cada nível dá 1 ponto; sem teto.
+const PARAGON_XP_MULT := 0.5
+const PARAGON_XP_GROWTH := 0.02
+const PARAGON_ATTR := 5                  # atributo por ponto na aba Atributos (escala de hoje: 5 = meio ponto antigo; sem teto)
+const PARAGON_CAP := 50                  # pontos máximos por stat fora da aba Atributos
+const PARAGON_SHIFT_STEP := 10           # Shift + "+" na janela põe até 10 pontos de uma vez
+## Valor de UM ponto por stat (chaves de Stats.STAT_KEYS ou attr_*; formato de buff). %: em pontos percentuais.
+const PARAGON_STEP := {
+	"attr_FOR": PARAGON_ATTR, "attr_AGI": PARAGON_ATTR, "attr_INT": PARAGON_ATTR, "attr_VIT": PARAGON_ATTR, "attr_WILL": PARAGON_ATTR,
+	"atk_pct": 0.5, "matk_pct": 0.5, "crit": 0.1, "crit_dmg_pct": 1.0, "aspd_pct": 0.2, "aoe_pct": 0.5,
+	"def_pct": 0.5, "hp_pct": 0.5, "dr_pct": 0.1, "cc_resist_pct": 1.0, "block": 0.1,
+	"speed_pct": 0.2, "mp_regen_pct": 1.0, "mp_cost_pct": 0.2, "gold_find_pct": 1.0, "cdr": 0.1,
+}
+## Bots no 60 (D9): ordem de gasto por papel (ProgressionSystem.role_of), um ponto por vez em rodízio; stat no teto sai
+## da roda. "main" = o atributo da build (`attr` do _b), sem teto: recebe o que sobra.
+const PARAGON_BOT_ORDER := {
+	"tank": ["def_pct", "hp_pct", "dr_pct", "block", "cc_resist_pct", "main"],
+	"healer": ["attr_WILL", "mp_regen_pct", "mp_cost_pct", "cdr", "hp_pct", "main"],
+	"dps": ["atk_pct", "crit", "crit_dmg_pct", "aspd_pct", "aoe_pct", "main"],
+	"caster": ["matk_pct", "crit", "crit_dmg_pct", "cdr", "aoe_pct", "main"],
+	"ranged": ["atk_pct", "crit", "crit_dmg_pct", "aspd_pct", "main"],
+}

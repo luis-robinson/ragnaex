@@ -259,7 +259,10 @@ static func on_hit(sim: WorldSim, attacker: SimEntity, target: SimEntity) -> voi
 
 ## Ouro de monstro × isto (gold_pct).
 static func gold_mult(e: SimEntity) -> float:
-	return 1.0 + fx_of(e, "gold_pct") / 100.0
+	var g := fx_of(e, "gold_pct")
+	if e != null and e.stats != null:
+		g += e.stats.gold_find_pct             # Maestria do 60 (Utilidade)
+	return 1.0 + g / 100.0
 
 ## Distância do dash × isto (dash_pct).
 static func dash_mult(e: SimEntity) -> float:

@@ -14,11 +14,11 @@ var _preview_model: Node3D = null       # prévia 3D da janela de personagem
 var _preview_yaw := 0.0
 var _preview_drag := 0.0
 
-const TITLES := {"inventory": "Bolsa", "character": "Personagem", "skills": "Teia de Skills", "quests": "Quests", "party": "Grupo", "book": "Skills", "bestiary": "Bestiário", "guild": "Guilda"}
+const TITLES := {"inventory": "Bolsa", "character": "Personagem", "skills": "Teia de Skills", "quests": "Quests", "party": "Grupo", "book": "Skills", "bestiary": "Bestiário", "guild": "Guilda", "paragon": "Maestria"}
 ## Janela -> ação do InputMap que a abre (a tecla de agora sai de KeyBindings).
-const KEYS := {"inventory": "ui_inventory", "character": "ui_character", "skills": "ui_skills", "quests": "ui_quests", "party": "ui_party", "book": "ui_book", "guild": "ui_guild"}
+const KEYS := {"inventory": "ui_inventory", "character": "ui_character", "skills": "ui_skills", "quests": "ui_quests", "party": "ui_party", "book": "ui_book", "guild": "ui_guild", "paragon": "ui_paragon"}
 ## tamanho do conteúdo (a moldura soma título e bordas); base 1600×900
-const SIZES := {"inventory": Vector2(392, 470), "character": Vector2(566, 340), "skills": Vector2(1110, 720), "quests": Vector2(620, 600), "party": Vector2(430, 480), "book": Vector2(1010, 690), "bestiary": Vector2(520, 560), "guild": Vector2(580, 520)}
+const SIZES := {"inventory": Vector2(392, 470), "character": Vector2(566, 340), "skills": Vector2(1110, 720), "quests": Vector2(620, 600), "party": Vector2(430, 480), "book": Vector2(1010, 690), "bestiary": Vector2(520, 560), "guild": Vector2(580, 520), "paragon": Vector2(560, 450)}
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -40,7 +40,8 @@ func _ready() -> void:
 	Events.item_removed.connect(func(id, _i, _c): _maybe_refresh(id, ["inventory"]))
 	Events.equipment_changed.connect(func(id): _maybe_refresh(id, ["inventory", "character", "book"]))
 	Events.mastery_changed.connect(func(id, _s, _l): _maybe_refresh(id, ["skills", "character", "book"]))
-	Events.level_up.connect(func(id, _l): _maybe_refresh(id, ["skills", "character", "book"]))
+	Events.level_up.connect(func(id, _l): _maybe_refresh(id, ["skills", "character", "book", "paragon"]))
+	Events.paragon_changed.connect(func(id): _maybe_refresh(id, ["paragon", "character"]))     # Maestria do 60
 	Events.quest_accepted.connect(func(id, _q): _maybe_refresh(id, ["quests"]))
 	Events.quest_completed.connect(func(id, _q): _maybe_refresh(id, ["quests"]))
 	Events.quest_abandoned.connect(func(id, _q): _maybe_refresh(id, ["quests"]))
@@ -187,6 +188,7 @@ func _rebuild(name: String) -> void:
 		"book": _book(body)
 		"bestiary": CardUi.bestiary(self, body)
 		"guild": GuildUi.build(self, body)
+		"paragon": ParagonUi.build(self, body)
 	panel.reset_size()
 	if pos.x < 0:
 		pos = _pos.get(name, _default_pos(name, panel.size))

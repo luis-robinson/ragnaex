@@ -4346,6 +4346,8 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_hunt_potions(gd, sim, save)
 	_reseed(sim, "_check_cards")
 	_check_cards(gd, sim, save)
+	_reseed(sim, "_check_paragon")
+	_check_paragon(gd, sim, save)
 	_reseed(sim, "_check_vfx_v3v5")
 	_check_vfx_v3v5()
 	_reseed(sim, "_check_loading_steps")
@@ -44753,3 +44755,179 @@ func _check_crystal_travel(gd, sim) -> void:
 	sim.despawn(mate)
 	sim.despawn(p)
 	sim.player = old_player
+
+## Maestria do 60 (Paragon; GDD design/gdd/fim-de-jogo-60.md §7/§8/AC6, pacote E1): XP no 60 vira Maestria pela fórmula,
+## 1 ponto por nível, teto 50 fora de Atributos (o 51º é recusado), Atributos sem teto, reset grátis, stats mudam de
+## verdade, dano em área só nas skills de área, save ida e volta no TEST_SLOT e bots acompanham o jogador. `--only=paragon`
+func _check_paragon(gd, sim, save) -> void:
+	# 0) dados: toda stat da tabela existe (Stats.STAT_KEYS ou attr_*), abas = tabela, ordens dos bots válidas
+	var in_tabs := {}
+	for t in ParagonSystem.TABS:
+		for st in t[1]:
+			in_tabs[st] = true
+	var bad: Array = []
+	for st in Balance.PARAGON_STEP:
+		if not in_tabs.has(st) or not (str(st).begins_with("attr_") or st in Stats.STAT_KEYS) or not ParagonUi.NAMES.has(st):
+			bad.append(st)
+	check(bad.is_empty() and in_tabs.size() == Balance.PARAGON_STEP.size(), "paragon: stats das 4 abas existem, têm passo e nome (%s)" % [bad])
+	check(ParagonSystem.TABS.size() == 4 and ParagonSystem.TABS[0][1].size() == 5 and ParagonSystem.TABS[1][1].size() == 6, "paragon: 4 abas, 5 atributos e 6 de ataque")
+	for role in Balance.PARAGON_BOT_ORDER:
+		for st in Balance.PARAGON_BOT_ORDER[role]:
+			check(st == "main" or Balance.PARAGON_STEP.has(st), "paragon: ordem do bot %s usa stat da tabela (%s)" % [role, st])
+	for role in ["tank", "healer", "dps", "caster", "ranged"]:
+		check(Balance.PARAGON_BOT_ORDER.has(role), "paragon: ordem de gasto para o papel %s" % role)
+	check(InputMap.has_action("ui_paragon") and KeyBindings.actions().has("ui_paragon"), "paragon: ação ui_paragon no InputMap e trocável (KeyBindings)")
+	# 1) fórmula do XP por nível
+	var x59 := Balance.xp_for_level(Balance.MAX_LEVEL - 1)
+	check(ParagonSystem.xp_for(0) == int(round(x59 * 0.5)) and ParagonSystem.xp_for(100) == int(round(x59 * 0.5 * 3.0)),
+		"paragon: XP(n) = xp_for_level(59) × 0,5 × (1 + 0,02n) (%d, %d)" % [ParagonSystem.xp_for(0), ParagonSystem.xp_for(100)])
+	var at := ALDARA_FIELD + Vector3(0, 0, 30)
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Maestro", "city_aldara", at)
+	e.level = Balance.MAX_LEVEL
+	e.xp = 0
+	e.recompute_stats()
+	ProgressionSystem.gain_xp(sim, e, ParagonSystem.xp_for(0) + 7)
+	check(e.level == Balance.MAX_LEVEL and e.xp == 0 and e.paragon_level == 1 and e.paragon_xp == 7 and ParagonSystem.points_free(e) == 1,
+		"paragon: XP no 60 vai para a Maestria (nível %d, XP %d)" % [e.paragon_level, e.paragon_xp])
+	var big := 0
+	for n in range(1, 11):
+		big += ParagonSystem.xp_for(n)
+	ProgressionSystem.gain_xp(sim, e, big - 7 + 3)
+	check(e.paragon_level == 11 and e.paragon_xp == 3, "paragon: vários níveis de uma vez seguem a fórmula (nível %d, XP %d)" % [e.paragon_level, e.paragon_xp])
+	var e2: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Quase60", "city_aldara", at + Vector3(2, 0, 0))
+	e2.level = Balance.MAX_LEVEL - 1
+	e2.xp = 0
+	ProgressionSystem.gain_xp(sim, e2, Balance.xp_for_level(Balance.MAX_LEVEL - 1) + 5)
+	check(e2.level == Balance.MAX_LEVEL and e2.xp == 0 and e2.paragon_xp == 5, "paragon: o que passa do 60 já conta para a Maestria (%d)" % e2.paragon_xp)
+	e2.level = 30
+	check(Sim.paragon_add_error(e2, "atk_pct") != "" and Sim.paragon_add(e2, "atk_pct", 1) == 0, "paragon: abaixo do 60 a Maestria recusa")
+	sim.despawn(e2)
+	# 2) pontos, teto, atributos sem teto, reset
+	e.paragon_level = 200
+	check(sim.paragon_add(e, "atk_pct", 49) == 49 and sim.paragon_add(e, "atk_pct", 5) == 1, "paragon: teto de %d (o 50º entra, o que passa não)" % Balance.PARAGON_CAP)
+	check(sim.paragon_add(e, "atk_pct", 1) == 0 and sim.paragon_add_error(e, "atk_pct") != "", "paragon: o 51º ponto é recusado")
+	check(sim.paragon_add(e, "attr_FOR", 120) == 120, "paragon: Atributos sem teto (120 em FOR)")
+	check(ParagonSystem.points_free(e) == 30 and sim.paragon_add(e, "def_pct", 40) == 30 and ParagonSystem.points_free(e) == 0, "paragon: só os pontos livres entram")
+	check(sim.paragon_add_error(e, "hp_pct") != "", "paragon: sem pontos livres recusa")
+	check(sim.paragon_reset(e) == 200 and e.paragon_alloc.is_empty() and ParagonSystem.points_free(e) == 200 and e.paragon_bonus.is_empty(), "paragon: reset devolve todos os pontos")
+	# 3) stats mudam de verdade
+	e.recompute_stats()
+	var patk0: float = e.stats.patk
+	var for0: int = int(e.stats.attrs["FOR"])
+	var hp0: float = e.stats.max_hp
+	sim.paragon_add(e, "atk_pct", 10)
+	check(absf(e.stats.patk - patk0 * 1.05) < 0.01 * patk0, "paragon: 10 pontos de ATK% = +5%% ATK (%.1f -> %.1f)" % [patk0, e.stats.patk])
+	sim.paragon_add(e, "attr_FOR", 4)
+	check(int(e.stats.attrs["FOR"]) == for0 + 4 * Balance.PARAGON_ATTR, "paragon: 4 pontos em FOR = +%d FOR" % (4 * Balance.PARAGON_ATTR))
+	sim.paragon_add(e, "hp_pct", 20)
+	check(e.stats.max_hp > hp0 * 1.09, "paragon: 20 pontos de vida% = +10%% de vida (%.0f -> %.0f)" % [hp0, e.stats.max_hp])
+	sim.paragon_add(e, "dr_pct", 10)
+	sim.paragon_add(e, "cdr", 10)
+	sim.paragon_add(e, "mp_cost_pct", 10)
+	sim.paragon_add(e, "mp_regen_pct", 10)
+	sim.paragon_add(e, "gold_find_pct", 10)
+	sim.paragon_add(e, "aoe_pct", 10)
+	check(is_equal_approx(e.stats.cdr, 1.0) and is_equal_approx(e.stats.mp_cost_pct, 2.0) and is_equal_approx(e.stats.mp_regen_pct, 10.0)
+		and is_equal_approx(e.stats.aoe_pct, 5.0) and is_equal_approx(e.stats.gold_find_pct, 10.0) and e.stats.dr_pct >= 1.0,
+		"paragon: recarga −1%%, custo de MP −2%%, regen de MP +10%%, área +5%%, ouro +10%%, redução +1%%")
+	check(is_equal_approx(CardSystem.gold_mult(e), 1.1), "paragon: ouro de monstro × 1,1 com 10 pontos (%.2f)" % CardSystem.gold_mult(e))
+	check(ParagonUi.value_text("atk_pct", 12) == "+6%" and ParagonUi.value_text("cdr", 10) == "−1%" and ParagonUi.value_text("attr_FOR", 4) == "+20"
+		and ParagonUi.points_text("crit", 3) == "3 / 50" and ParagonUi.points_text("attr_VIT", 70) == "70", "paragon: textos da janela")
+	# 4) save ida e volta (TEST_SLOT) e save antigo
+	var keep_slot: int = save.slot
+	save.slot = TEST_SLOT
+	e.paragon_xp = 1234
+	save.save_player(e)
+	var d: Dictionary = save.load_data()
+	var back: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "MaestroVolta", "city_aldara", at + Vector3(4, 0, 0))
+	save.apply_to(back, d)
+	check(back.paragon_level == 200 and back.paragon_xp == 1234 and back.paragon_alloc == e.paragon_alloc and is_equal_approx(back.stats.aoe_pct, 5.0),
+		"paragon: save grava e lê nível, XP e pontos (%d, %d, %s)" % [back.paragon_level, back.paragon_xp, back.paragon_alloc])
+	var old := d.duplicate(true)
+	old.erase("paragon")
+	save.apply_to(back, old)
+	check(back.paragon_level == 0 and back.paragon_xp == 0 and back.paragon_alloc.is_empty() and back.paragon_bonus.is_empty(), "paragon: save antigo sem o campo = 0")
+	var over := d.duplicate(true)
+	over["paragon"] = {"xp": 0, "level": 60, "alloc": {"atk_pct": 80, "stat_que_saiu": 5, "attr_INT": 40}}
+	save.apply_to(back, over)
+	check(int(back.paragon_alloc.get("atk_pct", 0)) == 50 and int(back.paragon_alloc.get("attr_INT", 0)) == 10 and not back.paragon_alloc.has("stat_que_saiu"),
+		"paragon: save com ponto acima do teto/do nível ou stat que saiu volta como ponto livre (%s)" % [back.paragon_alloc])
+	save.delete_slot(TEST_SLOT)
+	save.slot = keep_slot
+	sim.despawn(back)
+	# 5) dano em área: só skill de área (GROUND/SELF/CONE com raio) ganha; alvo único não
+	var ele: SimEntity = sim.spawn_bot(gd.classes["elementalist"], "MaestroArea", "city_aldara", at + Vector3(0, 0, -6), Balance.MAX_LEVEL)
+	ele.brain = null
+	var area: SkillDef = null
+	var single: SkillDef = null
+	var sids: Array = gd.skills.keys()
+	sids.sort()
+	for sid in sids:
+		var s: SkillDef = gd.skills[sid]
+		if s.class_id != "elementalist" or s.kind != SkillDef.Kind.MAGICAL or not s.effects.is_empty() or s.ascension or s.ultimate or s.power <= 0.0:
+			continue
+		if area == null and s.target == SkillDef.Target.GROUND and s.radius > 0.0 and s.projectile_speed <= 0.0:
+			area = s
+		if single == null and s.target == SkillDef.Target.TARGET:
+			single = s
+	check(area != null and single != null and Combat.is_area_skill(ele, area) and not Combat.is_area_skill(ele, single) and not Combat.is_area_skill(ele, ele.basic_skill),
+		"paragon: há skill de área e de alvo único para medir (%s, %s); básico não é área" % [area.id if area else "-", single.id if single else "-"])
+	if area != null and single != null:
+		var mob: SimEntity = sim.spawn_monster(gd.monsters["golem"], "city_aldara", ele.position + Vector3(3, 0, 0))
+		mob.brain = null
+		var r_area := _paragon_hit_ratio(sim, ele, mob, area)
+		var r_single := _paragon_hit_ratio(sim, ele, mob, single)
+		check(absf(r_area - 1.25) < 0.02, "paragon: 50 pontos de dano em área = × 1,25 na skill de área (%.3f)" % r_area)
+		check(absf(r_single - 1.0) < 0.001, "paragon: alvo único não muda (%.3f)" % r_single)
+		sim.despawn(mob)
+	sim.despawn(ele)
+	# 6) bots acompanham o jogador e gastam pela ordem do papel
+	var tank: SimEntity = sim.spawn_bot(gd.classes["paladin"], "MaestroTanque", "city_aldara", at + Vector3(0, 0, 6), Balance.MAX_LEVEL)
+	tank.brain = null
+	tank.build_id = "guardiao"
+	var low: SimEntity = sim.spawn_bot(gd.classes["paladin"], "MaestroBaixo", "city_aldara", at + Vector3(2, 0, 6), 50)
+	low.brain = null
+	var pl: SimEntity = sim.player
+	var keep_pl: int = pl.paragon_level if pl else 0
+	if pl:
+		pl.paragon_level = 120
+		ParagonSystem.bot_catchup(sim)
+		check(tank.paragon_level == 120 and ParagonSystem.points_free(tank) == 0 and low.paragon_level == 0, "paragon: bot do 60 acompanha o jogador (%d); abaixo do 60 não" % tank.paragon_level)
+		check(int(tank.paragon_alloc.get("def_pct", 0)) == 20 and int(tank.paragon_alloc.get("hp_pct", 0)) == 20 and int(tank.paragon_alloc.get("attr_VIT", 0)) == 20,
+			"paragon: tanque gasta em rodízio Defesa + VIT (%s)" % [tank.paragon_alloc])
+		pl.paragon_level = 400
+		ProgressionSystem.gain_xp(sim, tank, 100)
+		check(tank.paragon_level == 400 and int(tank.paragon_alloc.get("def_pct", 0)) == 50 and int(tank.paragon_alloc.get("attr_VIT", 0)) == 150,
+			"paragon: XP do bot no 60 o traz ao ritmo do jogador; stat no teto sai da roda e o resto vai no atributo (%s)" % [tank.paragon_alloc])
+		var heal: SimEntity = sim.spawn_bot(gd.classes["bishop"], "MaestroCura", "city_aldara", at + Vector3(4, 0, 6), Balance.MAX_LEVEL)
+		heal.brain = null
+		heal.build_id = "sacerdote"
+		ParagonSystem.bot_catchup(sim)
+		check(ProgressionSystem.role_of(sim, heal) == "healer" and int(heal.paragon_alloc.get("attr_WILL", 0)) > 0 and int(heal.paragon_alloc.get("mp_regen_pct", 0)) == 50,
+			"paragon: curador gasta em WILL e Utilidade (%s)" % [heal.paragon_alloc])
+		sim.despawn(heal)
+		pl.paragon_level = keep_pl
+	sim.despawn(tank)
+	sim.despawn(low)
+	sim.despawn(e)
+
+## Dano direto de `s` no `mob` sem e com 50 pontos de dano em área (mesma semente): razão com/sem.
+func _paragon_hit_ratio(sim, ele: SimEntity, mob: SimEntity, s: SkillDef) -> float:
+	var out: Array = []
+	for pts in [0, 50]:
+		ele.paragon_alloc = {"aoe_pct": pts} if pts > 0 else {}
+		ParagonSystem.refresh(ele)
+		ele.recompute_stats()
+		ele.stats.crit_mag = 0.0
+		ele.stats.crit_phys = 0.0
+		mob.stats.max_hp = 1.0e9
+		mob.hp = 1.0e9
+		mob.debuffs.clear()
+		ele.skill_aim = mob.position
+		sim.rng.seed = 4242
+		sim._apply_skill(ele, s, sim.maps[ele.map_id])
+		out.append(1.0e9 - mob.hp)
+	ele.paragon_alloc = {}
+	ParagonSystem.refresh(ele)
+	ele.recompute_stats()
+	return float(out[1]) / maxf(1.0, float(out[0]))

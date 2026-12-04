@@ -637,7 +637,10 @@ func _hud_process(_delta: float) -> void:
 	mp_bar.max_value = p.stats.max_mp
 	mp_bar.value = p.mp
 	mp_text.text = "%d / %d" % [int(p.mp), int(p.stats.max_mp)]
-	action_bar.set_xp(p.level, p.xp, Balance.xp_for_level(p.level))
+	if ParagonSystem.unlocked(p):
+		action_bar.set_paragon_xp(p.level, p.paragon_level, p.paragon_xp, ParagonSystem.xp_for(p.paragon_level))     # no 60: barra da Maestria
+	else:
+		action_bar.set_xp(p.level, p.xp, Balance.xp_for_level(p.level))
 	gold_label.text = "%d ouro" % p.gold
 	# hotbar (7-0 aparecem com a ascensão)
 	action_bar.set_slot_count(p.skills.size())
@@ -1081,6 +1084,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_quests"): windows_script.toggle("quests")
 	elif event.is_action_pressed("ui_party"): windows_script.toggle("party")
 	elif event.is_action_pressed("ui_guild"): windows_script.toggle("guild")
+	elif event.is_action_pressed("ui_paragon"): windows_script.toggle("paragon")
 	_update_blocking()
 
 ## Mapa em tela cheia (M): o minimapa em modo grande, norte para cima, mapa inteiro, portais com nome. M ou Esc fecha.

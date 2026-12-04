@@ -392,6 +392,16 @@ func set_xp(level: int, cur: int, need: int) -> void:
 		level_cap.value = str(level)
 		level_cap.queue_redraw()
 
+## XP da Maestria (no 60): mesma barra, texto com o nível de Maestria.
+func set_paragon_xp(level: int, plv: int, cur: int, need: int) -> void:
+	xp.frac = clampf(float(cur) / float(need), 0.0, 1.0) if need > 0 else 0.0
+	xp.text = "Nível %d  ·  Maestria %d  ·  %d / %d XP  (%d%%)" % [level, plv, cur, need, int(xp.frac * 100.0)]
+	xp.tooltip_text = xp.text
+	xp.queue_redraw()
+	if level_cap.value != str(level):
+		level_cap.value = str(level)
+		level_cap.queue_redraw()
+
 ## Moldura redonda da Suprema: disco escuro, ícone recortado em círculo, anel de carga dourado (sentido do relógio a
 ## partir do topo), cheia = anel aceso + brilho pulsando, na trava pós-uso = anel cinza, travada = cadeado; "R" no canto.
 class UltFrame extends Control:

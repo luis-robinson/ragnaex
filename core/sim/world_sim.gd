@@ -1239,6 +1239,8 @@ func _apply_skill_body(e: SimEntity, s: SkillDef, m: Dictionary) -> void:
 	var lv := e.mastery_of(s.id) if s.id in e.mastery else 0
 	var power := s.power_at(lv) * e.stats.skill_power_mult(s.id) * e.stats.element_mult(s.elements) * ShieldSystem.shield_power(self, e, s) * power_scale
 	power *= TitanSystem.power_mult(e, s)          # Empunhadura/Garras de Titã: golpe duplo
+	if e.stats.aoe_pct > 0.0 and Combat.is_area_skill(e, s):
+		power *= 1.0 + e.stats.aoe_pct / 100.0       # dano em área (Maestria do 60)
 	if s.effects.has("elem_fusion"):
 		power *= ElementalSystem.fusion_power_mult(e, s)     # Fusão bate com o elemento da forma do elemental
 	if e.ambush:
@@ -2627,6 +2629,8 @@ func _update_entity(e: SimEntity, m: Dictionary, dt: float) -> void:
 		var mp_regen := (e.stats.max_mp * Balance.REGEN_MP_PCT + Balance.REGEN_MP_FLAT) * dt
 		if e.combat_timer > 0.0 and e.stats.mp_regen_combat > 0.0:     # capa de mana: só em combate
 			mp_regen += e.stats.max_mp * e.stats.mp_regen_combat / 100.0 * dt
+		if e.stats.mp_regen_pct > 0.0:
+			mp_regen *= 1.0 + e.stats.mp_regen_pct / 100.0     # Maestria (Utilidade)
 		if not e.buffs.is_empty() and MountedCombat.arcane_on(e):
 			mp_regen *= Balance.ARCANE_REGEN_MULT          # asas do Modo Arcano: regenera menos
 		e.mp = minf(e.stats.max_mp, e.mp + mp_regen)
@@ -3499,3 +3503,14 @@ func tribute_set(map_id: String, level: float) -> void:
 func mark_game_end_seen(e: SimEntity) -> void:
 	if e:
 		e.game_end_seen = true
+
+## Maestria do 60 (ParagonSystem; GDD fim-de-jogo-60 §7): põe `n` pontos em `stat` (devolve quantos entraram),
+## motivo de recusar ("" = pode), reset grátis (devolve os pontos) e resumo para a janela.
+func paragon_add(e: SimEntity, stat: String, n: int = 1) -> int:
+	return ParagonSystem.add(self, e, stat, n)
+func paragon_add_error(e: SimEntity, stat: String) -> String:
+	return ParagonSystem.add_error(e, stat)
+func paragon_reset(e: SimEntity) -> int:
+	return ParagonSystem.reset(self, e)
+func paragon_info(e: SimEntity) -> Dictionary:
+	return ParagonSystem.info(e)

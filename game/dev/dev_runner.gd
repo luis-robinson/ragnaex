@@ -3218,6 +3218,14 @@ func _bag_shot(path: String) -> void:
 		Sim.player.mastery_points += int(DevArgs.value("--spare", "4"))     # sobra para ver nós verdes
 		if DevArgs.has("--charge_demo"):    # barra com as skills da build e cargas gastas (1, 2 e 3 usadas): revisar o número e o leque
 			_charge_demo(Sim.player)
+	if DevArgs.flag("--paragon"):        # Maestria (com --level=60 --wins=paragon): --paragon=N níveis, --paragon_tab=attack|..., --paragon_spend
+		Sim.player.recompute_stats()
+		ParagonSystem.dev_grant(Sim, Sim.player, int(DevArgs.value("--paragon")))
+		if DevArgs.flag("--paragon_tab"):
+			ParagonUi.tab = DevArgs.value("--paragon_tab")
+		if DevArgs.has("--paragon_spend"):     # amostra: alguns pontos gastos (um stat no teto)
+			for st in ["atk_pct", "crit", "crit_dmg_pct", "aoe_pct", "attr_FOR", "def_pct", "hp_pct", "cdr"]:
+				Sim.paragon_add(Sim.player, st, 50 if st == "atk_pct" else 12)
 	if DevArgs.has("--asc") or DevArgs.has("--ascend"):             # ascensão feita (precisa de --level=35+): Elementalista chama o elemental (--elem_stage=N, --elem_xp=N)
 		var ap: SimEntity = Sim.player
 		_ascend_player()

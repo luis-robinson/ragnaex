@@ -182,6 +182,11 @@ var talents: Dictionary = {}         # talent_id -> true (evoluções compradas)
 var tree: Dictionary = {}            # node_id -> true (nós comprados na árvore de pontos)
 var asc_tree: Dictionary = {}        # node_id -> true (teia de ascensão; pontos próprios, ProgressionSystem.asc_points)
 var tree_bonus: Dictionary = {}      # soma dos passivos da árvore (formato de buff: atk_pct, hp_pct...)
+## Maestria do 60 (ParagonSystem; GDD fim-de-jogo-60 §7): XP depois do 60, nível (= pontos ganhos) e pontos por stat.
+var paragon_xp: int = 0
+var paragon_level: int = 0
+var paragon_alloc: Dictionary = {}   # stat (Balance.PARAGON_STEP) -> pontos
+var paragon_bonus: Dictionary = {}   # soma em formato de buff (ParagonSystem.refresh), entra no recompute_stats
 var ct: Dictionary = {}              # ganchos dos talentos de classe escolhidos (ClassTalentSystem.refresh)
 var ct_ready_at: float = 0.0         # Sim.time em que "recusa a morrer"/Intercessão volta
 var immortal_left: float = 0.0       # s em que nenhum golpe passa de 1 HP (talento de classe)
@@ -403,6 +408,8 @@ func recompute_stats() -> void:
 			stats.max_hp = summon_hp
 	else:
 		var extra: Array = [tree_bonus] if not tree_bonus.is_empty() else []
+		if not paragon_bonus.is_empty():
+			extra.append(paragon_bonus)             # Maestria do 60 (ParagonSystem)
 		if not card_fx.is_empty():
 			extra.append(card_fx["stats"])          # cartas encaixadas + combos (CardSystem)
 		if form != "":
@@ -413,7 +420,7 @@ func recompute_stats() -> void:
 		stats = Stats.compute(class_def, level, equipment, buffs + extra)
 		if form != "" and not stats.meets([Balance.FORM_REQUIRES[form]]):
 			form = ""                # trocou de arma: volta à forma humana
-			stats = Stats.compute(class_def, level, equipment, buffs + ([tree_bonus] if not tree_bonus.is_empty() else []) + ([card_fx["stats"]] if not card_fx.is_empty() else []))
+			stats = Stats.compute(class_def, level, equipment, buffs + ([tree_bonus] if not tree_bonus.is_empty() else []) + ([paragon_bonus] if not paragon_bonus.is_empty() else []) + ([card_fx["stats"]] if not card_fx.is_empty() else []))
 		TitanSystem.apply(self, stats)          # Garras de Titã (Punhos ascendido)
 		if ct.has("a5_fx"):
 			stats.piece_fx.append_array(ct["a5_fx"])     # Ato V: gatilhos dos passivos de ascensão (N2, motor do PieceEffects)
