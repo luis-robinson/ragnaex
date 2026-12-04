@@ -84,6 +84,8 @@ static func _drop_dangling_portals(maps: Array) -> void:
 ## Cristais de retorno (role "crystal", modelo prop_crystal): vincular = G e renascer ali. Posição (x, z) na praça.
 ## Quest que vincula o jogador ao cristal do mapa ao ser concluída (Ato II: morrer não manda de volta a Aldara).
 const QUEST_BIND := {"hx_crossing": "city_port"}
+## Quadro de Caçadas do Porto: na estátua do centro da praça (obstáculo "statue" do city_port.json em [0, 5]).
+const PORT_BOARD_AT := [0.0, 5.0]
 const CRYSTALS := {"city_aldara": [-6.4, 5.2], "field_forest": [-5.5, -5.5], "field_ruins": [25.6, 4.6], "city_port": [6.5, 13.0], "field_steppe": [-6.9, 4.0], "field_kharzun": [-12.79, 5.69],
 	"city_lumeria": [-71.43, -6.71], "field_parade": [5.3, 5.3], "rift_garden": [5.05, -6.46],
 	"city_semeadura": [2.19, 6.01], "field_spore": [5.23, 5.23], "hive_core": [-3.0, 77.65],       # Ato IV: crystal_hint dos JSON
@@ -552,8 +554,7 @@ const INTERIORS := {
 		"npcs": {"ptav_keeper": ["Taberneira Marisa", "villager", Color(0.7, 0.45, 0.35), ["Rum de Kharzun, ensopado de peixe e notícia fresca. Escolha.", "Os ginetes não entram aqui. Ainda."], 0.0, -5.7, 0.0, 0.0],
 			"ptav_sailor": ["Marujo Lino", "villager", Color(0.4, 0.55, 0.75), ["Trinta dias de mar e a primeira coisa que vejo em terra é um goblin com lança.", "O Capitão Bren jura que volta ao Bastião toda semana. Eu fico."], 5.0, -1.1, 0.0, 0.0],
 			"ptav_hunter": ["Caçadora Vesna", "villager", Color(0.45, 0.6, 0.4), ["O quadro de caçadas fica cheio de lobo e goblin. Pagam bem.", "Lobo de ginete morde mais que o goblin em cima dele."], -5.0, 1.2, 180.0, 0.0],
-			"ptav_bard": ["Bardo Tavio", "villager", Color(0.6, 0.5, 0.8), ["♪ Atravessamos o mar atrás de esperança... e achamos orcs! ♪", "Uma moeda e eu canto o naufrágio do Gaivota."], -6.0, -3.6, 30.0, 2.5],
-			"ptav_board": ["Quadro de Caçadas", "board", Color(0.6, 0.45, 0.3), ["Pedidos pregados com faca: lobo, goblin, naga, orc. O porto paga.", "Rabiscado embaixo: 'Quem trouxer o tambor do Agitador bebe de graça.'"], -8.2, -2.0, 90.0, 0.0, "prop_shelf"]}},
+			"ptav_bard": ["Bardo Tavio", "villager", Color(0.6, 0.5, 0.8), ["♪ Atravessamos o mar atrás de esperança... e achamos orcs! ♪", "Uma moeda e eu canto o naufrágio do Gaivota."], -6.0, -3.6, 30.0, 2.5]}},
 	# Armazém da Colônia: tudo que o navio traz passa por aqui antes de ir para o mercado ou para o muro
 	"in_port_warehouse": {"map": "city_port", "name": "Armazém da Colônia", "label": "Armazém", "house": [21.9, -13.9], "size": [16.0, 12.0], "floor": Color(0.5, 0.42, 0.34),
 		"light": Color(1.0, 0.86, 0.62),
@@ -2801,6 +2802,13 @@ static func _port() -> MapDef:
 	healer["look_seed"] = 977
 	npcs.append(healer)
 	npcs.append_array(crystal_npc("city_port"))
+	# Quadro de Caçadas na estátua do centro da praça (pedido do jogador 2026-12-04; antes era a estante da taverna). Sem modelo
+	# próprio (a estátua é do cenário): nome e ícone de quadro sobem acima dela.
+	var board := _npc("ptav_board", "Quadro de Caçadas", PORT_BOARD_AT[0], PORT_BOARD_AT[1], "board", Color(0.6, 0.45, 0.3),
+		["Pedidos pregados com faca no pé da estátua: lobo, goblin, naga, orc. O porto paga.", "Rabiscado na pedra: 'Quem trouxer o tambor do Agitador bebe de graça.'"])
+	board["model"] = "none"
+	board["top"] = 2.3
+	npcs.append(board)
 	z["portals"] = (z["portals"] as Array) + _door_portals(_interior_doors(z, "city_port"), "city_port")
 	z.erase("npc_pos")
 	z.merge({"id": "city_port", "name": "Porto Esperança", "is_town": false, "hub": true, "level_range": Vector2i(30, 35),

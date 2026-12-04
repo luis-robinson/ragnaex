@@ -169,6 +169,9 @@ func _build_model() -> void:
 		model_name = entity.monster_def.model
 	elif entity.kind == SimEntity.Kind.NPC:
 		model_name = entity.npc_data.get("model", "npc_villager")
+	if model_name == "none":             # NPC preso a algo do cenário (quadro na estátua do Porto): só nome e ícone, acima de `top`
+		_model_top = float(entity.npc_data.get("top", 2.0))
+		return
 	var path := "res://assets/models/%s.glb" % model_name
 	if model_name != "" and ResourceLoader.exists(path):
 		var scene: PackedScene = load(path)

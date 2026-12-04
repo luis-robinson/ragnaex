@@ -26638,7 +26638,15 @@ func _check_act2_quests(gd, sim) -> void:
 	check(QuestSystem.can_accept(e, gd.quests["hx_asc1_paladin"]), "Ascensão: paladino 35 aceita a do Sir Aldwin")
 	check(not QuestSystem.can_accept(e, gd.quests["hx_asc1_bishop"]), "Ascensão: paladino não aceita a da Madre Celene")
 	check(npc_def.has("master_paladin") and npc_def["master_paladin"]["name"] == "Sir Aldwin", "Ascensão: o mestre do Paladino é Sir Aldwin")
-	check(npc_map.get("ptav_board", "") == "in_port_tavern" and gd.maps["in_port_tavern"].parent_map == "city_port", "Ato II: quadro de caçadas dentro da taverna do porto")
+	check(npc_map.get("ptav_board", "") == "city_port", "Ato II: quadro de caçadas na estátua do centro do Porto (era a estante da taverna)")
+	var pboard: Dictionary = {}
+	for n in gd.maps["city_port"].npcs:
+		if n["id"] == "ptav_board":
+			pboard = n
+	var pat: Vector3 = pboard.get("pos", Vector3(99, 0, 99))
+	check(pboard.get("model", "") == "none" and Vector2(pat.x, pat.z).distance_to(Vector2(MapsCatalog.PORT_BOARD_AT[0], MapsCatalog.PORT_BOARD_AT[1])) < 0.01
+		and Vector2(pat.x, pat.z).distance_to(Vector2(gd.maps["city_port"].town_center.x, gd.maps["city_port"].town_center.z)) < 6.0,
+		"Ato II: o quadro do Porto é a estátua da praça (sem modelo próprio)")
 
 ## Ascensão do Ranger (Ato II, R6.1/F9b/AC-24/25/31d): Torreta de campo (Atirador), Salto Dracônico e Brados (Lanceiro).
 func _ranger_asc_bot(gd, sim, bid: String, pos: Vector3, ascend: bool) -> SimEntity:
