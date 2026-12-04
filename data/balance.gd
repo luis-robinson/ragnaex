@@ -344,6 +344,21 @@ const WEB_BRONZE_RIM_KEYSTONE_SCALE := 0.5 # pedra-angular "de Bronze" = KEYSTON
 const WEB_BRONZE_RIM_KEYSTONE_ATTR := 8
 const WEB_BRONZE_RIM_NOTABLE_ATTR := 22    # atributo principal nos notáveis da Orla de Bronze (passo de +6 por anel: 10 -> 16 -> 22)
 const WEB_BRONZE_RIM_PASSIVE_MULT := 1.0   # notável da build da Orla de Bronze = passivo da build x isto (2 passivos)
+## Sobrevivência dos conjuradores de pano sem VIT (2026-12-04, boss_probe do Trono Rubro no 60: o Invocador tinha ~910 de vida e
+## caía num golpe só da Mão do Trono, ~1370). O anel de base do Necromancer é todo de invocação (nenhum HP, o do Elementalista é
+## sobrevivência) e os passivos do Invocador/Sombras são MATK/invocação, então a Fronteira e as Orlas não davam vida nenhuma.
+## O Inquisidor (Bispo de INT, pano) tem a mesma causa e era o mais baixo de todos (~860 no 60).
+## {build: {stats}} somado a cada notável da PRÓPRIA build da Fronteira (2) e de cada Orla (1 por anel; TreeCatalog._late_extra):
+## 2 notáveis no 40-45, 3 no 50, 4 no 55, 5 no 60. Stats só de Stats.STAT_KEYS. A teia do 30 não muda.
+## Medido no 60 (hp_probe/web_probe): Invocador 911 -> ~1320 de vida e 4% -> 14% de redução; Mão do Trono derrubando-o num golpe
+## só: 61 -> 4 em 40 lutas (boss_probe --comp=...,necromancer:invocador --why, linha QUEDA).
+const WEB_LATE_BUILD_STATS := {
+	"invocador": {"hp_pct": 10, "dr_pct": 2},
+	"pestilento": {"hp_pct": 10, "dr_pct": 2},
+	"inquisidor": {"hp_pct": 10, "dr_pct": 2},
+	"fogo": {"hp_pct": 8, "dr_pct": 3},        # 2026-12-04 (usuário): Elementalista Fogo/Raio, vida base da classe baixa (1066/1039 no 60)
+	"raio": {"hp_pct": 10, "dr_pct": 2},
+}
 const BOT_WEB_SPEND_GUARD := 500           # compras de passivo por chamada do bot_spend (era 200: no 45 sobravam pontos)
 const SKILL_SLOTS := 6
 const LOADOUT_TOWN_ONLY := false            # true = trocar skills da barra só na cidade (2026-11-16: liberado em qualquer lugar)

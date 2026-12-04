@@ -760,6 +760,7 @@ static func _outer_circles(cls: ClassDef, nodes: Dictionary, branches: Array, hu
 			nname = names[slot]
 			nst = _build_stats(br, cls, [slot], Balance.WEB_OUTER_PASSIVE_MULT)
 			nst[main] = int(nst.get(main, 0)) + Balance.WEB_OUTER_NOTABLE_ATTR
+			_late_extra(nst, br)
 		elif other >= 0:
 			var ob: Dictionary = branches[other]
 			nname = "Elo: %s e %s" % [br["name"], ob["name"]]
@@ -782,6 +783,13 @@ static func _outer_circles(cls: ClassDef, nodes: Dictionary, branches: Array, hu
 		_link(nodes, nn, ring[2])
 		_link(nodes, nn, ring[3])
 		out_clusters.append({"center": c, "r": WHEEL_R, "kind": kind, "branch": br["id"]})
+
+## Sobrevivência a mais nos notáveis da PRÓPRIA build da Fronteira e das Orlas (Balance.WEB_LATE_BUILD_STATS): soma em `nst`.
+## Só nós do 31 em diante (a teia do 30 e as faixas dela não mudam); ids, posições e ligações iguais (saves valem).
+static func _late_extra(nst: Dictionary, br: Dictionary) -> void:
+	var add: Dictionary = Balance.WEB_LATE_BUILD_STATS.get(br["id"], {})
+	for k in add:
+		nst[k] = nst.get(k, 0) + add[k]
 
 ## Quantas casas da Fronteira o ramo `bi` ganha (0 = Geral).
 static func _outer_cells(bi: int) -> int:
@@ -939,6 +947,7 @@ static func _rim_web(cls: ClassDef, nodes: Dictionary, branches: Array, hubs: Di
 			nname = str((pr["names"] as Dictionary).get(br["id"], br["name"]))
 			nst = _build_stats(br, cls, [2, 3], float(pr["mult"]))
 			nst[main] = int(nst.get(main, 0)) + int(pr["attr"])
+			_late_extra(nst, br)
 		elif other >= 0:
 			elo_done[Vector2i(bi, other)] = true
 			var ob: Dictionary = branches[other]

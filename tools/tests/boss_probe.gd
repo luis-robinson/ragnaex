@@ -657,6 +657,9 @@ func _run(bid: String, mid: String, party: int, trials: int, kite: String) -> Di
 		if tid != b.aggro_target:
 			acc["off"] += amount
 		var t: SimEntity = Sim.entities.get(tid)
+		if _why and t != null and t.hp <= 0.0:     # golpe que derrubou o membro: um golpe só (vida cheia antes) ou o fim de uma série
+			var fk := ("golpe:%s" % b.current_skill.id if a == b and b.state == SimEntity.State.CASTING and b.current_skill else ("lacaio:%s" % a.monster_def.id if a != b else "chuva/outro"))
+			print("      QUEDA %s por %s golpe=%d vida_max=%d um_golpe=%s" % [acc["bots"][tid], fk, amount, int(t.stats.max_hp), "sim" if amount >= t.stats.max_hp * 0.95 else "nao"])
 	var on_heal := func(_src: int, tid: int, amount: int):
 		if acc["bots"].has(tid):
 			acc["heal"] += amount

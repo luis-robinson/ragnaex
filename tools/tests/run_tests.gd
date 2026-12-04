@@ -6052,6 +6052,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_apex_rules(gd, sim)
 	_check_apex_save(gd, sim)
 	_check_web_strength(gd, sim)
+	_check_web_late_caster_hp(gd, sim)
 	_check_web_frontier(gd, sim)
 	_check_lanceiro_evasion(gd, sim)
 	_check_role_notables(gd, sim)
@@ -16074,6 +16075,46 @@ func _web_strength_body(gd, sim) -> void:
 		check(left.is_empty(), "teia no %d: bots gastam todos os pontos (sobra: %s)" % [lv, left])
 		check(sa / m >= band["atk"][0] and sa / m <= band["atk"][1], "teia no %d, média: ATK x%.2f (alvo %s)" % [lv, sa / m, band["atk"]])
 		check(sh / m >= band["hp"][0] and sh / m <= band["hp"][1], "teia no %d, média: HP x%.2f (alvo %s)" % [lv, sh / m, band["hp"]])
+
+## Conjurador de pano sem VIT (Balance.WEB_LATE_BUILD_STATS, 2026-12-04: o Invocador caía num golpe da Mão do Trono no 60):
+## os notáveis da própria build na Fronteira (2) e em cada Orla (3) levam a vida a mais; a teia do 30 não muda; o bot da build
+## compra os 5 no 60 e a vida dele passa a do anel de base do Necromancer sozinho (x1,5 da teia), sem sair da faixa de ATK×HP.
+func _check_web_late_caster_hp(gd, sim) -> void:
+	if not sim.maps.has("city_aldara"):
+		sim.load_map(gd.maps["city_aldara"])
+	var core_was := ProgressionSystem.bot_core
+	var chg_was := ProgressionSystem.bot_charges
+	ProgressionSystem.bot_core = true
+	ProgressionSystem.bot_charges = true
+	for bid in Balance.WEB_LATE_BUILD_STATS:
+		var add: Dictionary = Balance.WEB_LATE_BUILD_STATS[bid]
+		var cls: ClassDef = null
+		for cid in gd.classes:
+			if (gd.classes[cid] as ClassDef).build_by_id(bid).size() > 0:
+				cls = gd.classes[cid]
+		check(cls != null, "vida tardia: build %s existe" % bid)
+		if cls == null:
+			continue
+		var nodes: Dictionary = gd.trees[cls.id]["nodes"]
+		var late := 0
+		var early := 0
+		for nid in nodes:
+			var n: Dictionary = nodes[nid]
+			if n["kind"] != "notable" or str(n.get("branch", "")) != bid or n.get("apex", false):
+				continue
+			var has_all := add.keys().all(func(k): return float(n["stats"].get(k, 0)) >= float(add[k]))
+			if int(n["level"]) <= Balance.WEB_GAIN_LEVEL and has_all and not n.has("role_note"):
+				early += 1
+			if int(n["level"]) > Balance.WEB_GAIN_LEVEL and has_all and not str(n["name"]).begins_with("Elo"):
+				late += 1
+		check(late >= 5, "vida tardia %s: notáveis da build na Fronteira + 3 Orlas com %s (%d, quero >= 5)" % [bid, add, late])
+		check(early == 0 or not add.has("hp_pct"), "vida tardia %s: a teia do 30 não ganha (%d notáveis)" % [bid, early])
+		var r := WebGain.measure(sim, cls, bid, 60)
+		var hp60: float = r["hp"]
+		var bb: Array = (Balance.WEB_GAIN_BUILD_CLASS.get(cls.id, {}) as Dictionary).get(60, Balance.WEB_GAIN_LATE[60]["build"])
+		check(hp60 >= 1.5 and r["atk"] * hp60 <= bb[1], "vida tardia %s no 60: teia dá HP x%.2f (>= x1,5; antes x1,26) e ATK×HP x%.2f <= %.1f" % [bid, hp60, r["atk"] * hp60, bb[1]])
+	ProgressionSystem.bot_core = core_was
+	ProgressionSystem.bot_charges = chg_was
 
 ## Colheita: pontos em chão livre, F colhe em ~1 s, andar cancela, volta depois; COLLECT conta.
 func _check_gather(gd, sim) -> void:

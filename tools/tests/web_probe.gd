@@ -48,6 +48,8 @@ func _ready() -> void:
 			sum_hp += r["hp"]
 			n += 1
 			print("WEB %s/%s nós=%d atk x%.2f hp x%.2f atk*hp x%.2f sobra=%d gasto=%s attrs=%s" % [cid, b["id"], r["nodes"], r["atk"], r["hp"], r["atk"] * r["hp"], r["left"], r["spent"], r["attrs"]])
+			var ab: Dictionary = r["abs"]
+			print("HP %s/%s nível=%d vida=%d pdef=%d mdef=%d" % [cid, b["id"], lv, int(ab["hp"]), int(ab["pdef"]), int(ab["mdef"])])
 	var band: Dictionary = Balance.WEB_GAIN_LATE.get(lv, {"atk": Balance.WEB_GAIN_ATK, "hp": Balance.WEB_GAIN_HP, "build": Balance.WEB_GAIN_BUILD})
 	print("WEB média atk x%.2f (alvo %s) hp x%.2f (alvo %s); por build atk*hp em %s" % [sum_atk / n, band["atk"], sum_hp / n, band["hp"], band["build"]])
 	print("WEB_END")

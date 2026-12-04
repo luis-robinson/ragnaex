@@ -1,6 +1,6 @@
 class_name WebGain
 ## Quanto a teia rende para um bot da build no nível `lv`: {atk, hp, nodes, attrs} (razões com/sem tree_bonus),
-## left (pontos sobrando) e spent (pontos por tipo de nó).
+## left (pontos sobrando), spent (pontos por tipo de nó) e abs (vida/DEF/MDEF/VIT absolutas com a teia).
 ## Usado por web_probe.tscn e por _check_web_strength (run_tests).
 
 static func measure(sim, cls: ClassDef, build_id: String, lv: int) -> Dictionary:
@@ -11,6 +11,7 @@ static func measure(sim, cls: ClassDef, build_id: String, lv: int) -> Dictionary
 	sim._skill_bot(e)
 	var with_atk := maxf(e.stats.patk, e.stats.matk)
 	var with_hp := e.stats.max_hp
+	var abs_st := {"hp": e.stats.max_hp, "pdef": e.stats.pdef, "mdef": e.stats.mdef}
 	var bonus: Dictionary = e.tree_bonus.duplicate()
 	var nodes: int = e.tree.size()
 	var left: int = e.mastery_points
@@ -31,4 +32,4 @@ static func measure(sim, cls: ClassDef, build_id: String, lv: int) -> Dictionary
 	for k in bonus:
 		if str(k).begins_with("attr_"):
 			attrs[k] = int(bonus[k])
-	return {"atk": with_atk / maxf(1.0, no_atk), "hp": with_hp / maxf(1.0, no_hp), "nodes": nodes, "attrs": attrs, "left": left, "spent": spent}
+	return {"atk": with_atk / maxf(1.0, no_atk), "hp": with_hp / maxf(1.0, no_hp), "nodes": nodes, "attrs": attrs, "left": left, "spent": spent, "abs": abs_st}

@@ -683,6 +683,16 @@ Graça Transbordante (`overheal_share`, a cura que passa do máximo vai ao aliad
 O anel soma ~+5% de HP em todas as classes: `WEB_GAIN_HP` 1,35 -> 1,42 e teto próprio do Elementalista (`WEB_GAIN_BUILD_CLASS`).
 Check `_check_core_notables`; testes de outras mecânicas tiram o anel do bot (`_strip_core`).
 
+**Vida tardia dos conjuradores de pano (2026-12-04)**: no Trono Rubro (60) o Invocador tinha ~910 de vida e a Mão do Trono o derrubava
+num golpe só em quase toda luta: o anel de base do Necromancer é todo de invocação e os passivos do Invocador/Sombras (e do Inquisidor)
+são MATK/invocação/Radiância, então a Fronteira e as Orlas não davam vida nenhuma. `Balance.WEB_LATE_BUILD_STATS` soma +10% HP e +2%
+de redução a cada notável da PRÓPRIA build da Fronteira (2) e de cada Orla (1 por anel) dessas três builds (`TreeCatalog._late_extra`;
+ids e posições iguais, a teia do 30 não muda). No 60: Invocador 912 -> 1319 de vida (EHP 950 -> 1534), Sombras 908 -> 1309, Inquisidor
+861 -> 1272; Trono com o grupo fixo (`boss_probe --comp=...,necromancer:invocador --why`, linha `QUEDA`): mortes 1,8 -> 1,1 por luta,
+Invocador derrubado num golpe só 61 -> 4 em 40 lutas. Elementalista de Fogo/Raio (~1050 no 60) é outra causa (HP base da classe; a teia
+dele já é a que mais dá vida), mas entrou na mesma tabela a pedido do usuário: Raio +10% HP/+2%, Fogo +8% HP/+3% (com 10% passava do
+teto ATK×HP 3,6); no 60 Fogo 1066 -> 1378, Raio 1039 -> 1348. Check `_check_web_late_caster_hp`.
+
 **Orla (Ato III parte 1, níveis 46-50; GDD `ato3-excesso-45-50` §6.5)**: anel de casas por fora da Fronteira (`TreeCatalog._rim_web`,
 sorteio próprio `<classe>_teia_ato3`: a teia do 45 não muda; a escolha de casas e as estradas da Fronteira e da Orla saem do mesmo
 `TreeCatalog._grow`). Por setor de build `WEB_RIM_CELLS` (3) círculos: notável da build (`RIM_BUILD_NAMES`, 2 passivos da build ×
