@@ -15,8 +15,10 @@ import lowpoly_lib as lp
 import build_monsters as bm
 import boss_gestures
 import act2_bosses
+import mob_wave
 
 importlib.reload(ck)
+importlib.reload(mob_wave)
 importlib.reload(act2_bosses)
 importlib.reload(lp)
 importlib.reload(bm)
@@ -2538,9 +2540,17 @@ def humanoid(cid, style, cloth, weapon, skin=None, eye=None, offhand=None, hide_
         ck.animate_combat(base["rig"])
         ck.animate_v3(base["rig"])
     else:
-        ck.mob_clips(base["rig"], weapon, offhand, attack, boss=cid in BOSS_HUMANOIDS, extra_keep=keep)
+        # clipes do kit + os das ondas 2/3 da auditoria de golpes (morte com tranco, giro, arco, duas mãos, machado): mob_wave.py
+        mob_wave.mob_clips(base["rig"], weapon, offhand, attack, boss=cid in BOSS_HUMANOIDS, extra_keep=keep, sex=sex)
     if posture:
         act2_bosses.posture(base["rig"], posture[0], posture[1])
+    if mob_wave.enabled() and not cid.startswith("form_"):
+        # clipes novos e o chão: o arco desce na volta do tiro (até 0,10 m abaixo do chão no arco grande do orc) e o escudo
+        # do chefe entra no chão no recolhimento do giro (0,22 m no Senhor da Cripta)
+        if weapon == "bow":
+            act2_bosses.clear_ground(base["rig"], {"attack": 0.02}, "hand.L", ("wpn_main_bow",))
+        if offhand == "shield" and "atk_spin" in ck._tracks(base["rig"]):
+            act2_bosses.clear_ground(base["rig"], {"atk_spin": 0.02}, "forearm.L", ("wpn_off_shield",))
     return base["rig"]
 
 
@@ -2814,8 +2824,9 @@ TROLL_KING_SKIN = (0.21, 0.32, 0.54)     # azul-ardósia fundo: o (0.42, 0.5, 0.
 TROLL_MAUL_CLEAR = {"attack": 0.03, "die": -0.2}
 
 
-def build_all(out_dir, only=None):
-    os.makedirs(out_dir, exist_ok=True)
+def build_all(out_dir, only=None, list_only=False):
+    if not list_only:
+        os.makedirs(out_dir, exist_ok=True)
     builders = {
         "mob_slime": lambda: slime(),
         "mob_wolf": lambda: quadruped("mob_wolf", (0.55, 0.56, 0.62), (0.3, 0.3, 0.36), (0.85, 0.85, 0.88), "wolf"),
@@ -3054,6 +3065,16 @@ def build_all(out_dir, only=None):
     import votive_bosses
     importlib.reload(votive_bosses)
     builders.update(votive_bosses.BUILDERS)
+    def skinned(name):
+        """Humanoide do kit (malha skinned): sai por chibi_kit.export_glb."""
+        return name.startswith(("mob_bandit", "mob_loyal_", "mob_skel_")) or name in ("mob_death_knight", "mob_ghoul", "mob_ghoul_giant", "mob_cultist",
+                                                                              "mob_frost_mage", "mob_lich_king", "mob_skeleton", "mob_zombie", "mob_lich", "mob_skeleton_king", "form_demon", "form_lich",
+                    "mob_elf_warrior", "mob_elf_archer", "mob_elf_warden", "mob_elf_king", "mob_elf_mage",
+                    "mob_elf_captain_hunter", "mob_elf_captain_sky", "mob_elf_captain_sap", "mob_elf_citizen", "mob_elf_citizen_f",
+                    "mob_elf_fighter", "mob_elf_bowman") or name.startswith(("mob_goblin_", "mob_orc_", "mob_naga_", "mob_troll")) or name in ("mob_tide_mother", "mob_agitator_lord", "mob_crossbow_master", "mob_ghar") or name in kharzun_mobs.HUMANOIDS or name in grove_mobs.HUMANOIDS or name in lumeria_mobs.HUMANOIDS or name in lumeria_bosses.HUMANOIDS or name in lumeria_revelers.HUMANOIDS or name in lumeria_mobs_b.HUMANOIDS or name in oaths_mobs.HUMANOIDS or name in archive_mobs.HUMANOIDS or name in swarm_mobs.HUMANOIDS or name in votive_mobs.HUMANOIDS or name in votive_bosses.HUMANOIDS
+
+    if list_only:          # nomes dos humanoides do kit com clipes de monstro (mob_wave_check.py); as formas form_* ficam fora
+        return [n for n in builders if skinned(n) and not n.startswith("form_")]
     for name, fn in builders.items():
         if only and name not in only:
             continue
@@ -3064,11 +3085,7 @@ def build_all(out_dir, only=None):
         for o in bpy.context.scene.objects:
             if "." in o.name:
                 o.name = o.name.replace(".", "_")
-        if name.startswith(("mob_bandit", "mob_loyal_", "mob_skel_")) or name in ("mob_death_knight", "mob_ghoul", "mob_ghoul_giant", "mob_cultist",
-                                                                              "mob_frost_mage", "mob_lich_king", "mob_skeleton", "mob_zombie", "mob_lich", "mob_skeleton_king", "form_demon", "form_lich",
-                    "mob_elf_warrior", "mob_elf_archer", "mob_elf_warden", "mob_elf_king", "mob_elf_mage",
-                    "mob_elf_captain_hunter", "mob_elf_captain_sky", "mob_elf_captain_sap", "mob_elf_citizen", "mob_elf_citizen_f",
-                    "mob_elf_fighter", "mob_elf_bowman") or name.startswith(("mob_goblin_", "mob_orc_", "mob_naga_", "mob_troll")) or name in ("mob_tide_mother", "mob_agitator_lord", "mob_crossbow_master", "mob_ghar") or name in kharzun_mobs.HUMANOIDS or name in grove_mobs.HUMANOIDS or name in lumeria_mobs.HUMANOIDS or name in lumeria_bosses.HUMANOIDS or name in lumeria_revelers.HUMANOIDS or name in lumeria_mobs_b.HUMANOIDS or name in oaths_mobs.HUMANOIDS or name in archive_mobs.HUMANOIDS or name in swarm_mobs.HUMANOIDS or name in votive_mobs.HUMANOIDS or name in votive_bosses.HUMANOIDS:
+        if skinned(name):
             ck.export_glb(arm, os.path.join(out_dir, name + ".glb"))
         else:
             lp.export_glb(os.path.join(out_dir, name + ".glb"), [arm])

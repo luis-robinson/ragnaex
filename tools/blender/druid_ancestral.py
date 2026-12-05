@@ -724,6 +724,42 @@ def clips(lp, arm, kind):
         "tail": [(1, z, z), (6, r(20), z), (13, r(18), z), (18, z, z)]}, 18, loop=False)
 
 
+def bird_strikes(lp, ds, arm):
+    """Básico e golpe pesado do Pássaro Arcano (onda 5; mesmos nomes de druid_sets.FORM_STRIKES, impacto 5 / 5 / 9).
+    basic_a = bofetada de asa: a asa direita recolhe atrás e no alto e corta para a frente, o corpo gira junto (versão curta
+    do maul); basic_b = o mesmo com a asa esquerda; heavy = golpe de garras: empina com as asas no alto, joga as garras para
+    a frente e bate as asas para baixo freando. O pássaro paira (BIRD_Z + Balance.ANC_BIRD_LIFT): nenhum toca o chão.
+    As pernas ficam recolhidas a 30° nos laços (bird_loops): o heavy começa e acaba nelas."""
+    z = (0, 0, 0)
+    r = lambda x=0.0, y=0.0, zz=0.0: (x, y, zz)
+    p = lambda up=0.0, fwd=0.0: (0, up, fwd)
+    up, down = 58.0, 34.0
+    e = 15
+    buffet = {
+        "body": [(1, z, z), (3, r(-10, 0, -14), p(0.08, -0.08)), (5, r(18, 0, 14), p(-0.02, 0.2)), (8, r(12, 0, 8), p(0.0, 0.14)), (12, r(3), p(0.03, 0.03)), (e, z, z)],
+        "head": [(1, z, z), (3, r(-8, 0, 12), z), (5, r(12, 0, -10), z), (10, r(4), z), (e, z, z)],
+        "arm_r": [(1, z, z), (3, r(34, 0, -up), z), (5, r(-72, 0, 12), z), (8, r(-58, 0, 10), z), (12, r(-10, 0, -14), z), (e, z, z)],
+        "arm_l": [(1, z, z), (3, r(10, 0, up * 0.5), z), (5, r(16, 0, down * 0.6), z), (10, r(0, 0, 14), z), (e, z, z)],
+        "tail": [(1, z, z), (3, r(14), z), (5, r(-18), z), (10, r(-6), z), (e, z, z)]}
+    lp.add_action(arm, "basic_a", buffet, e, loop=False)
+    lp.add_action(arm, "basic_b", ds.mirror_keys(buffet), e, loop=False)
+    e = 22
+    # O osso do corpo gira em volta da raiz (no chão), não do peito: empinar 28° leva o bicho ~0,47 m para trás e 0,12 m para
+    # baixo; o avanço (Z) e a subida (Y) do corpo compensam. Pernas: X- joga as garras para a frente; rabo X+ levanta.
+    tuck = r(30)
+    lp.add_action(arm, "heavy", {
+        "body": [(1, z, z), (3, r(4), p(-0.04, 0.0)), (6, r(-8), p(0.2, -0.2)), (7, r(-10), p(0.24, -0.22)), (9, r(-28), p(0.06, 0.95)), (11, r(-24), p(0.05, 0.84)),
+                 (15, r(-8), p(0.05, 0.28)), (19, r(2), p(0.02, 0.0)), (e, z, z)],
+        "head": [(1, z, z), (6, r(6), z), (9, r(24), z), (11, r(20), z), (16, r(4), z), (e, z, z)],
+        "arm_r": [(1, z, z), (3, r(-4, 0, down * 0.5), z), (6, r(-10, 0, -up - 12), z), (7, r(-12, 0, -up - 16), z), (9, r(10, 0, -22), z), (11, r(6, 0, down * 0.7), z),
+                  (15, r(-6, 0, -up * 0.5), z), (19, r(-2, 0, -10), z), (e, z, z)],
+        "arm_l": [(1, z, z), (3, r(-4, 0, -down * 0.5), z), (6, r(-10, 0, up + 12), z), (7, r(-12, 0, up + 16), z), (9, r(10, 0, 22), z), (11, r(6, 0, -down * 0.7), z),
+                  (15, r(-6, 0, up * 0.5), z), (19, r(-2, 0, 10), z), (e, z, z)],
+        "tail": [(1, z, z), (6, r(6), z), (9, r(34), z), (11, r(28), z), (16, r(6), z), (e, z, z)],
+        "leg_fr": [(1, tuck, z), (6, r(40), z), (9, r(-75, 0, -8), z), (11, r(-66, 0, -8), z), (15, r(0), z), (e, tuck, z)],
+        "leg_fl": [(1, tuck, z), (6, r(40), z), (9, r(-75, 0, 8), z), (11, r(-66, 0, 8), z), (15, r(0), z), (e, tuck, z)]}, e, loop=False)
+
+
 def ent_strikes(lp, ds, arm):
     """Básico e golpe pesado do Ent (mesmos nomes de druid_sets.FORM_STRIKES; impacto 5 / 5 / 9).
     basic_a = talho do galho direito de cima para baixo (versão curta do maul), basic_b = o mesmo com o galho esquerdo,
@@ -853,6 +889,8 @@ def build(out_dir, only=None):
             if kind == "bird":
                 bird_loops(lp, arm)
             clips(lp, arm, kind)
+            if kind == "bird":
+                bird_strikes(lp, ds, arm)          # básico A/B e golpe pesado (onda 5): no ar, sem conta de chão
             if kind == "ent":
                 ent_strikes(lp, ds, arm)
                 GROUND_REPORT[kind] = clear_ent_ground(ck, arm, skip="frm_%s_" % a2)

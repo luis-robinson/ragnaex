@@ -1,0 +1,18 @@
+CLIP basic_a quadros=15
+LOW  basic_a min_z=0.480 quadro=5 peca=bird_leg_fl
+HIT  basic_a quadro=5 asa direita: jogo x=0.04 z=0.53 altura=1.08
+HIT  basic_a quadro=5 asa esquerda: jogo x=-0.92 z=0.62 altura=1.18
+HIT  basic_a quadro=5 garra direita: jogo x=-0.03 z=0.38 altura=0.79
+HIT  basic_a quadro=5 garra esquerda: jogo x=-0.21 z=0.38 altura=0.74
+CLIP basic_b quadros=15
+LOW  basic_b min_z=0.480 quadro=5 peca=bird_leg_fr
+HIT  basic_b quadro=5 asa direita: jogo x=0.92 z=0.62 altura=1.18
+HIT  basic_b quadro=5 asa esquerda: jogo x=-0.04 z=0.53 altura=1.08
+HIT  basic_b quadro=5 garra direita: jogo x=0.21 z=0.38 altura=0.74
+HIT  basic_b quadro=5 garra esquerda: jogo x=0.03 z=0.38 altura=0.79
+CLIP heavy quadros=22
+LOW  heavy min_z=0.510 quadro=3 peca=bird_leg_fr
+HIT  heavy quadro=9 asa direita: jogo x=0.18 z=0.66 altura=1.07
+HIT  heavy quadro=9 asa esquerda: jogo x=-0.18 z=0.66 altura=1.07
+HIT  heavy quadro=9 garra direita: jogo x=0.03 z=0.89 altura=1.02
+HIT  heavy quadro=9 garra esquerda: jogo x=-0.03 z=0.89 altura=1.02

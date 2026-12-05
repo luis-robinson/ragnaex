@@ -1316,7 +1316,7 @@ static func _more() -> Dictionary:
 		_s("bis_holy_blow", "Martelada da Fé", 2, "batalha", ["mace"], T_CONE, K_PHYS, 3.0, 8, 3, "Golpe largo com a maça; 25% do dano cura o aliado mais ferido por perto.", {"radius": 2.4, "cone_angle_deg": 100, "startup": 0.14, "mend_pct_of_dmg": 0.25}),
 		_s("bis_shield_smite", "Castigo do Escudo", 7, "batalha", ["mace", "shield"], T_DIR, K_PHYS, 2.6, 12, 8, "Avança 3m com o escudo: dano e atordoa o primeiro alvo 0.8s.", {"range": 3.5, "radius": 0.9, "max_targets": 1, "startup": 0.1, "dash": 3.0, "stun": _dur(0.8)}),
 		_buff("bis_battle_hymn", "Hino de Batalha", 10, "batalha", ["mace"], 18, 24, "+20% ATK e +15% DEF para você e aliados próximos por " + _keep_s() + ".", {"id": "battle_hymn", "duration": Balance.BUFF_KEEP_S, "atk_pct": 20, "def_pct": 15}, {"radius": 6.0}),
-		_s("bis_holy_quake", "Tremor Sagrado", 14, "batalha", ["mace"], T_SELF, K_PHYS, 3.4, 18, 9, "Bate a maça no chão: dano ao redor, lentidão e 20% do dano cura o aliado mais ferido.", {"radius": 3.2, "startup": 0.2, "slow": _slow(30, 2), "mend_pct_of_dmg": 0.2, "hit_stop_frames": 5}),
+		_s("bis_holy_quake", "Tremor Sagrado", 14, "batalha", ["mace"], T_SELF, K_PHYS, 3.4, 18, 9, "Bate a maça no chão: dano ao redor, lentidão e 20% do dano cura o aliado mais ferido.", {"radius": 3.2, "startup": 0.2, "slow": _slow(30, 2), "mend_pct_of_dmg": 0.2, "hit_stop_frames": 5, "clip": "atk_hammer_ground"}),
 		_s("bis_faith_leap", "Salto da Fé", 20, "batalha", ["mace"], T_GROUND, K_PHYS, 3.6, 20, 12, "Salta até o cursor e esmaga o chão: dano, atordoa 0.6s e 20% do dano cura o aliado mais ferido.", {"range": 6.0, "radius": 2.4, "startup": 0.12, "dash": 5.5, "stun": _dur(0.6), "mend_pct_of_dmg": 0.2}),
 		# Preenchimento (GDD skills-fill-2026-11-19): estandarte que fica no chão ("zone") e golpe que cura e salta
 		_s("bis_faith_banner", "Estandarte da Fé", 17, "batalha", ["mace"], T_GROUND, K_PHYS, 1.2, 22, 18,
@@ -1328,7 +1328,7 @@ static func _more() -> Dictionary:
 			"Golpe de maça carregado de luz: 25% do dano cura o aliado mais ferido por perto e a luz salta para mais 2 inimigos a 5 m (60% do dano).",
 			{"startup": 0.2, "recovery": 0.3, "cancel_after": 0.15, "hit_stop_frames": 5, "vfx": "holy", "mend_pct_of_dmg": 0.25,
 			 "chain": {"count": 2, "radius": 5.0, "falloff": 0.6}, "icon_color": Color(1.0, 0.85, 0.5)}),
-		_s("bis_divine_hammer", "Martelo Divino", 26, "batalha", ["mace"], T_TARGET, K_PHYS, 5.5, 30, 16, "Golpe divino num alvo: dano enorme, atordoa 1s e 35% do dano cura o aliado mais ferido.", {"startup": 0.25, "stun": _dur(1.0), "mend_pct_of_dmg": 0.35, "hit_stop_frames": 6}),
+		_s("bis_divine_hammer", "Martelo Divino", 26, "batalha", ["mace"], T_TARGET, K_PHYS, 5.5, 30, 16, "Golpe divino num alvo: dano enorme, atordoa 1s e 35% do dano cura o aliado mais ferido.", {"startup": 0.25, "stun": _dur(1.0), "mend_pct_of_dmg": 0.35, "hit_stop_frames": 6, "clip": "atk_hammer_ground"}),
 		# Ascensão (Ato II, 35 + missão hx_asc_bishop): Coro Celeste. Fora da teia comum, compradas na teia de ascensão
 		# (SkillDef.ascension); valem para as 3 builds. Regras em ChoirSystem, números em Balance.BARRIER_*/ANGEL_*/BLESS_*/RES_*.
 		_s("bis_choir_angel", "Anjo Guardião", Balance.ASC_LEVEL, "", [], T_SELF, K_SUMMON, 0.0, 30, Balance.ANGEL_CD,

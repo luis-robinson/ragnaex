@@ -40,6 +40,7 @@ from mathutils import Euler, Quaternion, Vector
 import chibi_kit as ck
 import mob_kit as mk
 import act2_bosses
+import mob_wave
 import berserker_sets as bs
 import lumeria_kit as lk
 
@@ -589,7 +590,7 @@ def _demoness(cid, kind, cfg):
     lk.skinned(ck, base, bs._outward(skinned))
 
     # ---------------- clipes ----------------
-    ck.mob_clips(rig, None, None, ATTACK[kind], boss=kind in ("matriarch", "vessaline") and False, extra_keep=CLIPS[kind])
+    mob_wave.mob_clips(rig, None, None, ATTACK[kind], boss=kind in ("matriarch", "vessaline") and False, extra_keep=CLIPS[kind])
     _hips_scale(rig, Z["pelvis"] / 0.38)
     if kind == "singer":
         act2_bosses.carry(rig, SINGER_CARRY)

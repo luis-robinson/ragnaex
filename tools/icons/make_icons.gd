@@ -408,7 +408,8 @@ const GLYPH_SIZE := 160.0
 const GLYPH_WEIGHT := {"sword": 1.16, "dagger": 1.22, "arrow": 1.14, "spear": 1.12, "bone": 1.1, "crystal": 1.12, "chain": 1.2,
 	"scythe": 1.2, "horse": 1.08, "wolf": 1.08, "portal": 0.98, "axe": 1.06, "hammer": 1.04, "sun": 0.9, "flame": 0.94, "star": 0.94, "snowflake": 0.94, "cloud": 0.94, "heart": 0.96,
 	"axe_leap": 1.1, "axe_ring": 1.12, "axe_throw": 1.08, "blade_ring": 1.12, "fist_ring": 1.1, "fist_rush": 1.08, "slash_marks": 1.06, "cleaver": 1.06, "seven_winds": 1.06,
-	"sword_thrust": 1.06, "mace": 1.14, "mace_leap": 1.1, "mace_quake": 1.04, "hammer_orbit": 1.1}
+	"sword_thrust": 1.06, "mace": 1.14, "mace_leap": 1.1, "mace_quake": 1.1, "hammer_orbit": 1.12,
+	"dagger_burst": 1.08, "vine": 1.08, "thorn": 1.06}
 
 ## Área no chão: duas elipses claras embaixo do símbolo.
 func _ground() -> void:
@@ -817,13 +818,14 @@ func _g_leaf() -> void:
 		_l([0, y + 0.2, 0.36, y - 0.14], 1, 0.04)
 		_l([0, y + 0.2, -0.36, y - 0.14], 1, 0.04)
 
+## Espinhos: ramo grosso em zigue-zague com três espinhos grandes (antes fino demais na barra).
 func _g_thorn() -> void:
-	_l([-0.3, 1.0, 0.3, 0.4, -0.3, -0.2, 0.2, -0.95], 3, 0.2)
-	for p in [[0.28, 0.42, 0.72, 0.2], [-0.28, -0.18, -0.72, -0.42], [0.04, 0.72, -0.54, 0.62], [-0.06, -0.58, 0.46, -0.7]]:
+	_l([-0.3, 1.0, 0.26, 0.36, -0.26, -0.26, 0.2, -0.98], 3, 0.3)
+	for p in [[0.22, 0.36, 0.86, 0.16], [-0.22, -0.26, -0.86, -0.46], [0.0, 0.66, -0.66, 0.6]]:
 		var dx: float = p[2] - p[0]
 		var dy: float = p[3] - p[1]
-		var n := Vector2(-dy, dx).normalized() * 0.13
-		_p([p[0] - n.x, p[1] - n.y, p[2], p[3], p[0] + n.x, p[1] + n.y], 2, 0.05)
+		var n := Vector2(-dy, dx).normalized() * 0.2
+		_p([p[0] - n.x, p[1] - n.y, p[2], p[3], p[0] + n.x, p[1] + n.y], 2, 0.06)
 
 func _g_tree() -> void:
 	_p([-0.16, 0.2, 0.16, 0.2, 0.26, 1.0, -0.26, 1.0], Color(0.5, 0.33, 0.2))
@@ -1359,12 +1361,11 @@ func _g_fist_rush() -> void:
 	_fist_at(0.52, 0.8, Vector2(-0.34, 0.36))
 	_fist_at(0.7, 0.8, Vector2(0.28, -0.24))
 
-## Cem Punhos: seis punhos para fora em roda, estouro no meio.
+## Cem Punhos: três punhos grandes para fora em roda (antes cinco pequenos com estouro: miúdo na barra).
 func _g_fist_ring() -> void:
-	_star_at(Vector2.ZERO, 0.3, 0.14, 8, 4)
-	for k in range(5):
-		var a := TAU * k / 5.0 - PI * 0.5
-		_fist_at(0.42, a + PI * 0.5, Vector2.from_angle(a) * 0.58)
+	for k in range(3):
+		var a := TAU * k / 3.0 - PI * 0.5
+		_fist_at(0.56, a + PI * 0.5, Vector2.from_angle(a) * 0.5)
 
 ## Pegada de Titã: mão fechada em volta de um cabo grosso, riscos de força.
 func _g_titan_grip() -> void:
@@ -1512,15 +1513,13 @@ func _g_slash_marks() -> void:
 	for q in [[-0.36, 0.62], [0.36, 0.76]]:
 		_drop_shape(Vector2(q[0], q[1]), 0.1, Color(0.92, 0.14, 0.18), 0.04)
 
-## Tempestade de Aço: três machados ligados pelo cabo, girando (tríscele).
+## Tempestade de Aço: dois machados grandes num cabo só, cabeças opostas (hélice), e dois arcos grossos do giro.
 func _g_axe_ring() -> void:
-	_l(_arc_pts(0, 0, 0.9, 0.3, 1.5, 10), 4, 0.06)
-	_l(_arc_pts(0, 0, 0.9, 2.4, 3.6, 10), 4, 0.06)
-	_l(_arc_pts(0, 0, 0.9, 4.5, 5.7, 10), 4, 0.06)
-	for k in range(3):
-		var a := TAU * k / 3.0 - PI * 0.5
-		_axe_at(0.58, a + PI * 0.5 + 0.3, Vector2.from_angle(a) * 0.46)
-	_c(0, 0, 0.2, 4)
+	_l(_arc_pts(0, 0, 0.92, -0.3, 0.9, 10), 4, 0.1)
+	_l(_arc_pts(0, 0, 0.92, PI - 0.3, PI + 0.9, 10), 4, 0.1)
+	_axe_at(0.92, 0.62, Vector2.ZERO)
+	_axe_at(0.92, 0.62 + PI, Vector2.ZERO)
+	_c(0, 0, 0.13, 4)
 
 ## Arremesso Brutal: machado deitado girando, arcos do giro e riscos do voo.
 func _g_axe_throw() -> void:
@@ -1686,15 +1685,12 @@ func _g_hammer_quake() -> void:
 	_quake_base()
 	_hammer_at(0.82, PI, Vector2(0.0, -0.12))
 
-## Martelos Abençoados: três martelos girando em espiral.
+## Martelos Abençoados: três martelos maiores em roda, cabeças para fora e cabos se cruzando no meio
+## (sem arcos de giro: o anel de "em volta de si" já está atrás e dois anéis embaralhavam na barra).
 func _g_hammer_orbit() -> void:
-	_l(_arc_pts(0, 0, 0.9, 0.3, 1.5, 10), 4, 0.06)
-	_l(_arc_pts(0, 0, 0.9, 2.4, 3.6, 10), 4, 0.06)
-	_l(_arc_pts(0, 0, 0.9, 4.5, 5.7, 10), 4, 0.06)
 	for k in range(3):
 		var a := TAU * k / 3.0 - PI * 0.5
-		_hammer_at(0.5, a + PI * 0.5 + 0.9, Vector2.from_angle(a) * 0.5)
-	_c(0, 0, 0.16, 4)
+		_hammer_at(0.62, a + PI * 0.5, Vector2.from_angle(a) * 0.38)
 
 ## Céu de Martelos: nuvem de luz soltando martelos.
 func _g_hammer_sky() -> void:
@@ -1784,41 +1780,41 @@ func _g_banner() -> void:
 	_p([-0.08, -0.56, 0.08, -0.56, 0.08, -0.3, 0.3, -0.3, 0.3, -0.16, 0.08, -0.16, 0.08, 0.2, -0.08, 0.2, -0.08, -0.16, -0.3, -0.16, -0.3, -0.3, -0.08, -0.3], 4, 0.04)
 
 # --- Bispo ---
-## Maça de flanges (cabo para baixo quando ang = 0).
+## Maça de flanges (cabo para baixo quando ang = 0). Cabeça grande e cabo grosso: lê na barra (48 px).
 func _mace_at(s: float, ang: float, at: Vector2) -> void:
-	_p(_xf([-0.07, -0.4, 0.07, -0.4, 0.07, 1.0, -0.07, 1.0], s, ang, at), Color(0.5, 0.33, 0.2))
-	_p(_xf([-0.16, 0.78, 0.16, 0.78, 0.16, 0.9, -0.16, 0.9], s, ang, at), 4, 0.04)
+	_p(_xf([-0.1, -0.4, 0.1, -0.4, 0.1, 0.94, -0.1, 0.94], s, ang, at), Color(0.5, 0.33, 0.2))
+	_p(_xf([-0.2, 0.72, 0.2, 0.72, 0.2, 0.88, -0.2, 0.88], s, ang, at), 4, 0.05)
 	for k in range(4):
 		var a := k * PI * 0.5 + PI * 0.25
 		var d := Vector2.from_angle(a)
 		var n := Vector2(-d.y, d.x)
-		var c := Vector2(0, -0.6)
-		_p(_xf([c.x + n.x * 0.14, c.y + n.y * 0.14, c.x + d.x * 0.56, c.y + d.y * 0.56, c.x - n.x * 0.14, c.y - n.y * 0.14], s, ang, at), 3, 0.05)
-	var hc: Array = _xf([0, -0.6], s, ang, at)
-	_c(hc[0], hc[1], 0.3 * s)
-	var tip: Array = _xf([0, -0.94], s, ang, at)
-	_c(tip[0], tip[1], 0.1 * s, 4, 0.05)
+		var c := Vector2(0, -0.52)
+		_p(_xf([c.x + n.x * 0.2, c.y + n.y * 0.2, c.x + d.x * 0.66, c.y + d.y * 0.66, c.x - n.x * 0.2, c.y - n.y * 0.2], s, ang, at), 3, 0.06)
+	var hc: Array = _xf([0, -0.52], s, ang, at)
+	_c(hc[0], hc[1], 0.4 * s)
+	var tip: Array = _xf([0, -0.98], s, ang, at)
+	_c(tip[0], tip[1], 0.12 * s, 4, 0.05)
 
-## Martelada da Fé: maça de flanges.
+## Martelada da Fé: maça de flanges, grande e inclinada.
 func _g_mace() -> void:
-	_mace_at(1.0, 0.3, Vector2(0.06, 0.04))
+	_mace_at(1.0, 0.36, Vector2(-0.04, 0.06))
 
-## Tremor Sagrado: maça batida no chão.
+## Tremor Sagrado: maça grande batida no chão.
 func _g_mace_quake() -> void:
-	_quake_base()
-	_mace_at(0.8, PI, Vector2(0.0, -0.1))
+	_quake_base(0.6)
+	_mace_at(0.94, PI, Vector2(0.0, -0.08))
 
-## Salto da Fé: rastro em arco e a maça caindo na cratera.
+## Salto da Fé: três riscos grossos do salto em arco e a maça grande caindo na cratera.
 func _g_mace_leap() -> void:
-	var p0 := Vector2(-0.94, 0.8)
-	var cc := Vector2(-0.6, -1.1)
-	var p1 := Vector2(0.2, -0.5)
-	for i in range(0, 10, 2):
-		var a := _bez(p0, cc, p1, i / 10.0)
-		var b := _bez(p0, cc, p1, (i + 1) / 10.0)
-		_l([a.x, a.y, b.x, b.y], 4, 0.08)
-	_p(_ellipse(Vector2(0.4, 0.8), 0.54, 0.16), 3, 0.06)
-	_mace_at(0.78, PI + 0.5, Vector2(0.4, 0.0))
+	var p0 := Vector2(-0.96, 0.84)
+	var cc := Vector2(-0.8, -0.9)
+	var p1 := Vector2(-0.1, -0.6)
+	for t0: float in [0.0, 0.36, 0.72]:
+		var a := _bez(p0, cc, p1, t0)
+		var b := _bez(p0, cc, p1, t0 + 0.2)
+		_l([a.x, a.y, b.x, b.y], 4, 0.13)
+	_p(_ellipse(Vector2(0.34, 0.8), 0.6, 0.18), 3, 0.06)
+	_mace_at(0.9, PI + 0.42, Vector2(0.4, -0.02))
 
 ## Cúpula da Graça: cúpula de luz sobre o chão.
 func _g_dome() -> void:
@@ -1951,17 +1947,17 @@ func _g_paw_trail() -> void:
 	_sub_glyph("paw", Vector2(0.0, 0.04), 0.44, 0.6)
 	_sub_glyph("paw", Vector2(0.58, -0.56), 0.48, 0.6)
 
-## Raízes Ancestrais: cipó em espiral com folhas.
+## Raízes Ancestrais: cipó grosso e claro em uma volta só, com três folhas grandes (antes fino e escuro no fundo verde).
 func _g_vine() -> void:
 	var pts: Array = []
-	for i in range(41):
-		var t := i / 40.0
-		var a := PI * 0.5 + t * TAU * 1.2
-		var r := lerpf(0.9, 0.16, t)
+	for i in range(31):
+		var t := i / 30.0
+		var a := PI * 0.6 + t * TAU * 0.95
+		var r := lerpf(0.82, 0.2, t)
 		pts.append_array([cos(a) * r, sin(a) * r * 1.05])
-	_l(pts, 3, 0.14)
-	for q in [[0.84, 0.06, 0.4], [-0.5, -0.62, -2.2], [-0.62, 0.44, 2.6], [0.4, -0.3, -0.8]]:
-		_sub_glyph("leaf", Vector2(q[0], q[1]), 0.3, q[2])
+	_l(pts, 2, 0.24)
+	for q in [[0.66, 0.5, 2.2], [-0.72, -0.18, -1.5], [0.46, -0.52, 0.6]]:
+		_sub_glyph("leaf", Vector2(q[0], q[1]), 0.46, q[2])
 
 ## Enraizar: raízes saindo do chão e se enrolando.
 func _g_roots() -> void:
@@ -2135,12 +2131,12 @@ func _g_skull_cloud() -> void:
 	_sub_glyph("cloud", Vector2(0, -0.14), 0.96)
 	_sub_glyph("skull", Vector2(0, 0.38), 0.42)
 
-## Leque de Facas: facas voando para todos os lados.
+## Leque de Facas: três facas grandes abertas em leque a partir dos cabos (sem miudeza: lê na barra).
 func _g_dagger_burst() -> void:
-	_star_at(Vector2.ZERO, 0.3, 0.12, 8, 4)
-	for k in range(6):
-		var a := TAU * k / 6.0 - PI * 0.5
-		_sub_glyph("dagger", Vector2.from_angle(a) * 0.56, 0.5, a + PI * 0.5)
+	var s := 0.9
+	for a: float in [-0.62, 0.62, 0.0]:
+		var c := Vector2(0.8 * s * sin(a), 0.86 - 0.8 * s * cos(a))
+		_sub_glyph("dagger", c, s, a)
 
 ## Lâmina Pestilenta: adaga com a gota de veneno.
 func _g_poison_dagger() -> void:

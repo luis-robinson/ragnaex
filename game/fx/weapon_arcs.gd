@@ -197,7 +197,7 @@ const DUAL_ARC := {
 	"atk_sweep|axe": [[1.0, "F"], []], "atk_sweep|mace": [[1.0, "F"], [-1.0, "F"]], "atk_sweep|sword": [[1.0, "F"], [-1.0, "F"]],
 	"atk_sweep|dagger": [[1.0, "F"], [1.0, "F"]], "atk_sweep|claw": [[], [1.0, "F"]],
 	"atk_sweep|axe2h": [[], [1.0, "F"]],
-	"atk_axe_a|axe": [[0.0, "S"], []], "atk_axe_b|axe": [[], [0.0, "S"]],     # talho de machado (onda 2): só a mão que bate
+	"atk_axe_a|axe": [[0.0, "S"], []], "atk_claw_a|claw": [[1.0, "W"], []], "atk_claw_b|claw": [[], [-1.0, "W"]], "atk_axe_b|axe": [[], [0.0, "S"]],     # talho de machado (onda 2): só a mão que bate
 	# onda 5: de cima em par = um crescente em pé (da principal) + a lasca da mão de trás quando ela corre de lado (tabela);
 	# estocada em par = cunha (+ a da mão de trás quando ela também estoca)
 	"atk_flurry|axe": [[0.0, "S"], []], "atk_flurry|mace": [[0.0, "S"], []], "atk_flurry|sword": [[0.0, "S"], []],

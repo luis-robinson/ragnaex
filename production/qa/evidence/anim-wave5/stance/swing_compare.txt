@@ -1,0 +1,32 @@
+NOVO   kit_berserker_male atk_claw_a         wpn_main_claw          sweep +1 fast +1 tipo thrust     dx +0.73 passo [0.26, -0.13, 0.51] ponta [0.074, 0.466, 1.137]
+NOVO   kit_berserker_male atk_claw_a         wpn_off_claw           sweep +0 fast +0 tipo thrust     dx +0.02 passo [0.01, -0.09, -0.17] ponta [0.62, 0.638, 0.422]
+NOVO   kit_berserker_male atk_claw_b         wpn_main_claw          sweep +0 fast +0 tipo thrust     dx -0.02 passo [-0.01, -0.09, -0.17] ponta [-0.609, 0.638, 0.43]
+NOVO   kit_berserker_male atk_claw_b         wpn_off_claw           sweep -1 fast -1 tipo thrust     dx -0.73 passo [-0.26, -0.13, 0.51] ponta [-0.076, 0.488, 1.146]
+NOVO   kit_bishop_male    atk_hammer_ground  wpn_main_mace          sweep +0 fast +0 tipo overhead   dx +0.03 passo [0.04, -1.32, 0.3] ponta [-0.156, 0.205, 1.158]
+PONTA  kit_berserker_male atk_2h             wpn_main_axe2h         desvio no impacto (x, y, z) = [-0.535, -0.005, 0.165]
+PONTA  kit_berserker_male atk_axe_a          wpn_main_axe           desvio no impacto (x, y, z) = [-0.306, 0.05, 0.331]
+PONTA  kit_berserker_male atk_axe_b          wpn_off_axe            desvio no impacto (x, y, z) = [0.266, 0.072, 0.312]
+PONTA  kit_berserker_male atk_2h             wpn_main_axe           desvio no impacto (x, y, z) = [-0.317, -0.03, 0.239]
+PONTA  kit_berserker_male atk_2h             wpn_main_claw          desvio no impacto (x, y, z) = [0.216, -0.083, 0.133]
+PONTA  kit_berserker_male atk_charge         wpn_off_axe            desvio no impacto (x, y, z) = [0.223, -0.109, 0.077]
+PONTA  kit_assassin_male  atk_dual_b         wpn_off_sword          desvio no impacto (x, y, z) = [0.05, -0.163, 0.07]
+PONTA  kit_berserker_male atk_flurry         wpn_off_claw           desvio no impacto (x, y, z) = [-0.166, 0.022, -0.042]
+PONTA  kit_assassin_male  atk_thrust         wpn_main_sword         desvio no impacto (x, y, z) = [-0.025, -0.165, 0.035]
+PONTA  kit_assassin_male  atk_thrust         wpn_main_sword         desvio no impacto (x, y, z) = [-0.025, -0.165, 0.035]
+PONTA  kit_assassin_male  atk_dual_b         wpn_main_sword         desvio no impacto (x, y, z) = [0.061, -0.129, 0.091]
+PONTA  kit_assassin_male  atk_dual_b         wpn_main_sword         desvio no impacto (x, y, z) = [0.061, -0.129, 0.091]
+RESUMO iguais=286 mudaram=49 novos=5
+limiar  kit_berserker_male atk_dual_b|axe         main  wpn_main_axe           DUAL_ARC[main] [[], [0.0, "W"]] | sweep -1->+0 fast -1->-1 dx -0.14->-0.04 tipo thrust->thrust
+limiar  kit_berserker_male atk_flurry|axe         off   wpn_off_axe            DUAL_ARC[off] [[0.0, "S"], []] | sweep +0->-1 fast -1->-1 dx -0.10->-0.11 tipo thrust->diagonal
+TROCOU  kit_berserker_male atk_thrust|axe2h       main  wpn_main_axe2h         CLIP_ARC* [1.0, "W"] | sweep +1->+1 fast +1->-1 dx +0.59->+0.36 tipo thrust->thrust
+limiar  kit_berserker_male atk_1h_b|claw          main  wpn_main_claw          CLIP_ARC* [-1.0, "F"] | sweep -1->-1 fast +0->+1 dx -0.35->-0.36 tipo thrust->thrust
+limiar  kit_berserker_male atk_flurry|claw        main  wpn_main_claw          DUAL_ARC[main] [[0.0, "S"], [1.0, "F"]] | sweep +0->+1 fast +1->+1 dx +0.06->+0.57 tipo thrust->thrust
+limiar  kit_berserker_male atk_slash_shot|claw    main  wpn_main_claw          CLIP_ARC* [1.0, "F"] | sweep -1->+0 fast +0->+0 dx -0.17->-0.10 tipo diagonal->static
+limiar  kit_berserker_male atk_leap|claw          off   wpn_off_claw           DUAL_ARC[off] [[0.0, "S"], []] | sweep +0->+1 fast +0->+0 dx +0.06->+0.16 tipo thrust->thrust
+limiar  kit_berserker_male atk_2h|claw            main  wpn_main_claw          CLIP_ARC* [0.0, "S"] | sweep +0->+1 fast +1->+1 dx +0.06->+0.21 tipo thrust->thrust
+limiar  kit_assassin_male  atk_2h|sword           main  wpn_main_sword         CLIP_ARC* [0.0, "S"] | sweep +0->+1 fast +0->+0 dx +0.09->+0.11 tipo overhead->overhead
+limiar  kit_assassin_male  atk_dual_b|sword       main  wpn_main_sword         DUAL_ARC[main] [[], [0.0, "W"]] | sweep +0->+1 fast +0->+1 dx +0.05->+0.14 tipo thrust->thrust
+limiar  kit_assassin_male  atk_flurry|sword       off   wpn_off_sword          DUAL_ARC[off] [[0.0, "S"], []] | sweep +0->+1 fast +0->+0 dx +0.04->+0.11 tipo static->thrust
+TROCOU  kit_druid_male     atk_sweep|mace         main  wpn_main_mace          DUAL_ARC[main] [[1.0, "F"], [-1.0, "F"]] | sweep +0->+0 fast -1->+1 dx +0.06->+0.03 tipo horizontal->thrust
+limiar  kit_druid_male     atk_thrust|staff       main  wpn_main_staff         CLIP_ARC* [1.0, "W"] | sweep +0->-1 fast -1->-1 dx -0.07->-0.10 tipo thrust->thrust
+221 linhas conferidas: 2 trocaram de sinal, 11 só cruzaram o limiar de 0,10 m

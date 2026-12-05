@@ -39,6 +39,7 @@ import lowpoly_lib as lp
 import build_monsters as bm
 import mob_kit as mk
 import act2_bosses
+import mob_wave
 import berserker_sets as bs
 import lumeria_kit as lk
 import lumeria_mobs as lm
@@ -223,7 +224,7 @@ def _dancer(cid, kind, cfg):
     lk.skinned(ck, base, bs._outward(skinned))
 
     # ---------------- clipes ----------------
-    ck.mob_clips(rig, None, "dagger", None, extra_keep=DANCER_CLIPS)          # attack = atk_dual_a (os dois leques)
+    mob_wave.mob_clips(rig, None, "dagger", None, extra_keep=DANCER_CLIPS)          # attack = atk_dual_a (os dois leques)
     ck._retimed_copy(rig, "atk_spin", "atk_throw", FAN_THROW_IMPACT)          # Leques em Três/Quatro Tempos: o giro
     lm._hips_scale(rig, Z["pelvis"] / 0.38)
     act2_bosses.carry(rig, DANCER_CARRY)
@@ -363,7 +364,7 @@ def _maestro(cid, cfg):
         ck._rigid(bs._outward(hands[s]), rig, "hand" + s)
     lk.skinned(ck, base, bs._outward(skinned))
 
-    ck.mob_clips(rig, "staff", None, "atk_thrust", extra_keep=MAESTRO_CLIPS)
+    mob_wave.mob_clips(rig, "staff", None, "atk_thrust", extra_keep=MAESTRO_CLIPS)
     lm._hips_scale(rig, Z["pelvis"] / 0.38)
     act2_bosses.clear_ground(rig, {"*": 0.03, "die": -0.1}, "hand.R", (cid + "_baton",), front=True)
     act2_bosses.clear_ground(rig, {"die": -0.02}, "head", (cid + "_plume",))

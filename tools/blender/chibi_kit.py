@@ -1363,7 +1363,7 @@ def animate_wave2(rig, sex, class_id=None):
 # quadro); atk_scythe_a/b (ceifada curta do básico da foice) e atk_hammer_ground (martelada no chão do Templário) são novos.
 W3_IMPACT = {"atk_scythe_a": 7, "atk_scythe_b": 7, "atk_hammer_ground": 8}
 W3_CLASSES = {"atk_spin": None, "die": None, "atk_rifle": ("ranger",), "atk_scythe_a": ("necromancer",), "atk_scythe_b": ("necromancer",),
-              "atk_hammer_ground": ("paladin",)}
+              "atk_hammer_ground": ("paladin", "bishop")}      # Bispo (onda 5): a maça no chão do Clérigo de Batalha (Tremor Sagrado)
 IMPACT.update(W3_IMPACT)
 
 
@@ -1374,6 +1374,221 @@ def animate_wave3(rig, sex, class_id=None):
         own = W3_CLASSES.get(name)
         if own is None or class_id in own:
             _pose_action(rig, name, [(f, dict(pose), hips) for f, pose, hips in keys], end)
+
+
+# Onda 5 (anim-audit-2026-12-05.md A6): par de golpes básicos das garras do Berserker Punhos, de wave5_clips_solve.py ->
+# wave5_clips_data.py. Soco-rasgo com as lâminas deitadas apontando para a frente e a garra por FORA do corpo (antes o básico
+# era o atk_dual_a/b: as garras sumiam atrás da aba do elmo). Novos: EntityView precisa mandar o básico de garra para eles
+# (sem o clipe no kit, atk_dual_a/b). Mesmo impacto (5) e preparo (3) do atk_dual_a/b.
+W5_IMPACT = {"atk_claw_a": 5, "atk_claw_b": 5}
+W5_CLASSES = {"atk_claw_a": ("berserker",), "atk_claw_b": ("berserker",)}
+IMPACT.update(W5_IMPACT)
+
+
+def animate_wave5(rig, sex, class_id=None):
+    """Soco-rasgo das garras: atk_claw_a (direita) e atk_claw_b (esquerda, espelho)."""
+    import wave5_clips_data
+    for name, (end, keys) in wave5_clips_data.SOLVED[sex].items():
+        if class_id in W5_CLASSES.get(name, ()):
+            _pose_action(rig, name, [(f, dict(pose), hips) for f, pose, hips in keys], end)
+
+
+# Postura por classe (auditoria 4.4, opção B de production/qa/evidence/anim-wave3/code/stance-layer-proposal.md; onda 5): antes
+# todo kit tocava golpes byte a byte iguais (um Berserker batia como um Bispo). Aqui cada classe ganha um DELTA de pose
+# somado aos clipes de golpe/skill do kit dela, depois de todos os animate_* e ANTES da folga do chão (clear_weapons):
+#   lean  = graus de inclinação do tronco para a frente (no osso spine, no referencial do quadril: vale com o tronco torcido);
+#           a cabeça compensa `head` do giro (não vira para o chão) e os BRAÇOS compensam `arms` dele em volta da linha dos
+#           ombros (giro rígido dos dois braços + arma: as duas mãos continuam no cabo). Com arms = 0 a arma mergulhava com o
+#           tronco e a folga do chão (clear_ground) passava a girar a mão em +48% dos quadros do Berserker, mudando o lado de
+#           golpes da tabela; com a compensação a arma guarda a direção que o clipe desenhou, só um pouco mais à frente e abaixo;
+#   drop  = quadril desce (m) e `back` = recua (m): agachado, com o peso atrás do tronco inclinado;
+#   wide  = cada pé abre para o lado (m).
+# Os pés ficam PLANTADOS onde o clipe original os punha (mais a abertura): coxa e canela são resolvidas por quadro até o
+# tornozelo voltar ao lugar e o pé guarda a orientação que tinha. O delta entra e sai em rampa (STANCE_IN / STANCE_OUT quadros),
+# então o 1º e o último quadro do clipe continuam na guarda comum (emenda com idle/corrida igual). Quadros de impacto, duração
+# e o lado de cada golpe (WeaponArcs.CLIP_ARC / swing_table.json) NÃO mudam: o delta só inclina/abaixa o corpo inteiro.
+# Só os kits de classe de STANCE passam por aqui (build_kit); genéricos de NPC, monstros humanoides e formas ficam como eram.
+STANCE = {
+    "berserker": {"lean": 11.0, "drop": 0.03, "back": 0.03, "wide": 0.08, "head": 0.6, "arms": 0.85},       # baixo e largo, tronco para a frente
+    "assassin": {"lean": 17.0, "drop": 0.03, "back": 0.05, "wide": 0.02, "head": 0.65, "arms": 0.85},     # agachado, bem inclinado
+    "paladin": {"lean": -6.0, "drop": 0.01, "back": 0.0, "wide": 0.045, "head": 0.5, "arms": 0.85},           # ereto e plantado
+    "druid": {"lean": 6.0, "drop": 0.02, "back": 0.015, "wide": 0.03, "head": 0.6, "arms": 0.85},           # firme no chão, leve para a frente
+}
+# prefixo do clipe -> quanto do delta ele leva (golpes inteiro; brados, buffs, magias e invocações uma parte). Laços e reações
+# (idle, run, block*, hit, die, jump, fall, land, dash) ficam fora.
+STANCE_CLIPS = (("atk_", 1.0), ("shout", 0.6), ("buff", 0.5), ("cast", 0.5), ("summon", 0.5))
+# classe -> clipes (nome exato) que ficam SEM o delta: com ele a folga do chão mudava o lado do golpe medido na tabela de golpes
+# (Druida, atk_claw com o malho de duas mãos: a ponta ia de +0,30 m para -0,10 m entre IMPACTO-2 e IMPACTO+1; CLIP_ARC "atk_claw|mace2h")
+STANCE_SKIP = {"druid": ("atk_claw",)}
+STANCE_IN = 2                   # quadros de rampa na entrada (o delta está inteiro no quadro 3: antes de todo preparo)
+STANCE_OUT = 3                  # ... e na saída
+STANCE_PITCH = (-16.0, 40.0)    # inclinação do peito (graus, frente +) que o delta não ultrapassa
+STANCE_HIPS = (0.20, 0.32)      # altura do quadril (m): abaixo do 1º o delta não desce nada, acima do 2º desce inteiro (repouso 0,38)
+# graus a mais que os braços podem girar (em volta da linha dos ombros) para o punho guardar a altura. 0 = DESLIGADO: com 14 a
+# folga do chão caía abaixo da de antes da postura (Berserker 393 -> 373 quadros), mas a arma passava a seguir o clipe desenhado
+# e não o corrigido de sempre, e 5 linhas com arco trocavam de lado na tabela de golpes (com 0 são 2, só no passo mais rápido)
+STANCE_LIFT = 0.0
+STANCE_LOG = {}                 # (classe, clipe) -> pior resto do pé (m) da última passada
+
+
+def stance_weight(name):
+    for pre, w in STANCE_CLIPS:
+        if name.startswith(pre):
+            return w
+    return 0.0
+
+
+def apply_stance(rig, class_id):
+    """Soma a postura da classe (STANCE) aos clipes de golpe/skill do rig. Devolve {clipe: pior resto do pé em m}
+    (quanto o tornozelo ficou fora do lugar do clipe original, sem contar a abertura)."""
+    cfg = STANCE.get(class_id)
+    if not cfg:
+        return {}
+    ad = rig.animation_data
+    sc = bpy.context.scene
+    bones = rig.data.bones
+    legs = [("thigh" + s, "shin" + s, "foot" + s, sx) for s, sx in ((".R", -1.0), (".L", 1.0))]
+    need = ["root", "hips", "spine", "chest", "head", "upper_arm.R", "upper_arm.L", "forearm.R", "forearm.L", "hand.R", "hand.L"] + [b for leg in legs for b in leg[:3]]
+    rel = {b: (bones[b].parent.matrix_local.inverted() @ bones[b].matrix_local) if bones[b].parent else bones[b].matrix_local.copy()
+           for b in need}
+    root_inv = rel["root"].inverted()                               # espaço do rig <- eixos do osso root
+    hips_rel3 = (rel["root"] @ rel["hips"]).to_3x3().inverted()     # deslocamento escrito no espaço do rig -> location do quadril
+    rx = lambda deg: Matrix.Rotation(math.radians(deg), 4, "X")
+    out = {}
+    frame0 = sc.frame_current
+    for name, track in _tracks(rig).items():
+        k = stance_weight(name)
+        if k <= 0.0 or name in STANCE_SKIP.get(class_id, ()):
+            continue
+        act = track.strips[0].action
+        ad.action = act
+        try:
+            if act.slots:
+                ad.action_slot = act.slots[0]
+        except Exception:
+            pass
+        end = int(round(act.frame_range[1]))
+        samples = []
+        for f in range(1, end + 1):                                 # pose original, quadro a quadro
+            sc.frame_set(f)
+            samples.append({b: rig.pose.bones[b].matrix_basis.copy() for b in need})
+        worst = 0.0
+        prev = {}
+        for f, B in zip(range(1, end + 1), samples):
+            t = max(0.0, min(1.0, (f - 1) / STANCE_IN, (end - f) / STANCE_OUT))
+            w = k * t * t * (3.0 - 2.0 * t)
+            m_root = rel["root"] @ B["root"]
+            m_hips0 = m_root @ rel["hips"] @ B["hips"]
+            # limites: quadril que o clipe já pôs perto do chão não desce mais (golpe de cima agachado, pouso) e o tronco
+            # que o clipe já dobrou não passa de STANCE_PITCH (a cabeça enorme viraria para o chão)
+            body = (m_root @ root_inv).to_3x3()
+            up = body.inverted() @ ((m_hips0 @ rel["spine"] @ B["spine"] @ rel["chest"] @ B["chest"]).to_3x3() @ Vector((0, 1, 0)))
+            pitch0 = math.degrees(math.atan2(-up.y, up.z))
+            lean = cfg["lean"] * w
+            lean = min(lean, max(0.0, STANCE_PITCH[1] - pitch0)) if lean > 0 else max(lean, min(0.0, STANCE_PITCH[0] - pitch0))
+            low = max(0.0, min(1.0, (m_hips0.to_translation().z - STANCE_HIPS[0]) / (STANCE_HIPS[1] - STANCE_HIPS[0])))
+            # quadril: desce e recua no referencial do boneco (frente = -Y, cima = +Z)
+            d = hips_rel3 @ Vector((0.0, cfg["back"] * w, -cfg["drop"] * w * low))
+            loc = B["hips"].to_translation() + d
+            b_hips = Matrix.Translation(loc) @ B["hips"].to_3x3().to_4x4()
+            m_hips = m_root @ rel["hips"] @ b_hips
+            new = {"spine": rx(lean) @ B["spine"], "head": rx(-lean * cfg["head"]) @ B["head"]}
+            # braços: giro rígido em volta da linha dos ombros (os dois ombros estão no eixo: as mãos não se afastam uma da
+            # outra), desfazendo `arms` da parte da inclinação que cai nesse eixo
+            m_chest = m_hips @ rel["spine"] @ new["spine"] @ rel["chest"] @ B["chest"]
+            sh = {a: (m_chest @ rel[a]).to_translation() for a in ("upper_arm.R", "upper_arm.L")}
+            line = (sh["upper_arm.L"] - sh["upper_arm.R"]).normalized()
+            lean_axis = ((m_hips @ rel["spine"]).to_3x3() @ Vector((1, 0, 0))).normalized()
+            undo0 = math.radians(-lean * cfg.get("arms", 0.0) * line.dot(lean_axis))
+            # ... e mais um pouco (até STANCE_LIFT graus) para o punho que estava mais baixo voltar à ALTURA que tinha: o ombro
+            # desceu com o quadril e a inclinação, e sem isto a arma do golpe baixo (machadada, golpe de cima) entrava na folga
+            # do chão, que girava a mão e desviava a ponta até 0,5 m no impacto
+            m_chest0 = m_hips0 @ rel["spine"] @ B["spine"] @ rel["chest"] @ B["chest"]
+            wrist0 = {a: (m_chest0 @ rel["upper_arm" + a] @ B["upper_arm" + a] @ rel["forearm" + a] @ B["forearm" + a] @ rel["hand" + a]).to_translation()
+                      for a in (".R", ".L")}
+            low_arm = min(wrist0, key=lambda a: wrist0[a].z)
+            arm_rel = (B["upper_arm" + low_arm] @ rel["forearm" + low_arm] @ B["forearm" + low_arm] @ rel["hand" + low_arm]).to_translation()
+            frame_l = m_chest @ rel["upper_arm" + low_arm]
+            off = frame_l.to_3x3() @ arm_rel                         # ombro -> punho, antes do giro dos braços
+
+            def wrist_z(extra):
+                return (sh["upper_arm" + low_arm] + Matrix.Rotation(undo0 + extra, 3, line) @ off).z
+
+            lift, lim = 0.0, math.radians(STANCE_LIFT)
+            if wrist_z(0.0) < wrist0[low_arm].z - 1e-4:
+                sgn = 1.0 if wrist_z(0.02) > wrist_z(-0.02) else -1.0
+                lo_a, hi_a = 0.0, lim
+                for _i in range(18):                                 # bisseção: a altura sobe com o giro neste trecho
+                    mid = (lo_a + hi_a) * 0.5
+                    if wrist_z(sgn * mid) < wrist0[low_arm].z:
+                        lo_a = mid
+                    else:
+                        hi_a = mid
+                lift = sgn * hi_a if wrist_z(sgn * lim) >= wrist_z(0.0) else 0.0
+            undo = Matrix.Rotation(undo0 + lift, 3, line)
+            for a in ("upper_arm.R", "upper_arm.L"):
+                frame = (m_chest @ rel[a]).to_3x3()
+                new[a] = (frame.inverted() @ undo @ frame @ B[a].to_3x3()).to_4x4()
+            side_axis = body @ Vector((1, 0, 0))                    # esquerda do boneco, com o giro do root
+            for thigh, shin, foot, sx in legs:
+                m_th0 = m_hips0 @ rel[thigh] @ B[thigh]
+                m_sh0 = m_th0 @ rel[shin] @ B[shin]
+                m_ft0 = m_sh0 @ rel[foot] @ B[foot]
+                tgt = m_ft0.to_translation() + side_axis * (sx * cfg["wide"] * w)
+                e_th = B[thigh].to_euler("XYZ")
+                e_sh = B[shin].to_euler("XYZ")
+                base_th = m_hips @ rel[thigh]
+
+                def leg(v):
+                    b_th = Euler((e_th.x + v[0], e_th.y, e_th.z + v[1]), "XYZ").to_matrix().to_4x4()
+                    b_sh = Euler((e_sh.x + v[2], e_sh.y, e_sh.z), "XYZ").to_matrix().to_4x4()
+                    m_sh = base_th @ b_th @ rel[shin] @ b_sh
+                    return b_th, b_sh, m_sh
+
+                def cost(v):
+                    m_sh = leg(v)[2]
+                    a = (m_sh @ rel[foot]).to_translation()
+                    over = min(0.0, e_sh.x + v[2])                  # joelho não dobra ao contrário
+                    e = a - tgt
+                    lat = e.dot(side_axis)                          # perna que não alcança cede na ABERTURA (25x mais barata),
+                    e = e - side_axis * lat                         # não levanta nem escorrega o pé para a frente
+                    return 25.0 * e.length_squared + lat * lat + over * over + 1e-5 * (v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
+
+                v = [0.0, 0.0, 0.0]
+                c = cost(v)
+                step = math.radians(8.0)
+                while step > math.radians(0.02):
+                    better = False
+                    for i in range(3):
+                        for sgn in (-1.0, 1.0):
+                            u = list(v)
+                            u[i] += sgn * step
+                            cu = cost(u)
+                            if cu < c - 1e-12:
+                                v, c, better = u, cu, True
+                    if not better:
+                        step *= 0.5
+                b_th, b_sh, m_sh = leg(v)
+                e = (m_sh @ rel[foot]).to_translation() - tgt
+                worst = max(worst, (e - side_axis * e.dot(side_axis)).length)       # resto fora da abertura (pé que saiu do lugar)
+                b_ft = (m_sh @ rel[foot]).to_3x3().inverted() @ m_ft0.to_3x3()        # o pé guarda a orientação que tinha
+                new[thigh], new[shin], new[foot] = b_th, b_sh, b_ft.to_4x4()
+            hp = rig.pose.bones["hips"]
+            hp.location = loc
+            hp.keyframe_insert("location", frame=f)
+            for b, m in new.items():
+                pb = rig.pose.bones[b]
+                e = m.to_euler("XYZ", prev[b]) if b in prev else m.to_euler("XYZ")
+                prev[b] = e
+                pb.rotation_mode = "XYZ"
+                pb.rotation_euler = e
+                pb.keyframe_insert("rotation_euler", frame=f)
+        out[name] = worst
+        STANCE_LOG[(class_id, name)] = worst
+    ad.action = None
+    sc.frame_set(frame0)
+    _reset_pose(rig)
+    return out
 
 
 def shield_clip(style, clip):
@@ -2288,8 +2503,10 @@ def clear_weapons(rig, class_id=None):
     com lança ou montante levanta mais a mão."""
     spec = kit_weapon_pieces(rig, class_id)
     clips = [n for n in _tracks(rig) if not n.startswith(GROUND_SKIP)]
-    out = clear_ground(rig, spec, [n for n in clips if not n.startswith(tuple(CLIP_WIELDS))])
-    for pre, types in CLIP_WIELDS.items():       # clipe de uma família de arma: só as armas que o tocam mandam na folga
+    wields = dict(CLIP_WIELDS)
+    wields.update(CLASS_CLIP_WIELDS.get(class_id, {}))
+    out = clear_ground(rig, spec, [n for n in clips if not n.startswith(tuple(wields))])
+    for pre, types in wields.items():            # clipe de uma família de arma: só as armas que o tocam mandam na folga
         sub = [(b, [o for o in objs if o.name.split("_")[2] in types], m) for b, objs, m in spec]
         sub = [x for x in sub if x[1]]
         mine = [n for n in clips if n.startswith(pre)]
@@ -2300,9 +2517,15 @@ def clear_weapons(rig, class_id=None):
 
 # Clipes que só tocam com certas armas (prefixo do clipe -> tipos de arma): sem isto o machado de duas mãos do kit do Berserker
 # girava a mão direita até 140° nas machadadas de UMA mão (ele é o mais comprido do kit, mas nunca toca esse clipe).
-CLIP_WIELDS = {"atk_axe_": ("axe",), "atk_bow": ("bow",), "atk_shoot_multi": ("bow",),
+CLIP_WIELDS = {"atk_axe_": ("axe",), "atk_claw_": ("claw",), "atk_bow": ("bow",), "atk_shoot_multi": ("bow",),
                "atk_hammer_ground": ("mace",)}       # martelada no chão: só a maça/martelo manda na folga (com as espadas na conta a
                                                       # cabeça do martelo parava a 0,4 m do chão; a espada do Templário finca a ponta)
+
+
+# O mesmo, só no kit de uma classe (onda 5): com a postura da classe (STANCE) a mão desce uns centímetros e a arma mais
+# comprida do kit, que nunca toca o golpe de duas armas, passava a girar a mão nele (Druida: cajado/malho no atk_dual_b,
+# 5 quadros a 100° por quadro; Berserker: machado de duas mãos).
+CLASS_CLIP_WIELDS = {"druid": {"atk_dual_": ("mace",)}, "berserker": {"atk_dual_": ("axe", "claw")}}
 
 
 # ---------------------------------------------------------------------------
@@ -3294,6 +3517,8 @@ def build_kit(sex, out_dir=None, class_id=None):
     animate_archetypes(base["rig"], sex, class_id)   # pacote C2: gestos por arquétipo (C2_CLASSES)
     animate_wave2(base["rig"], sex, class_id)        # onda 2 da auditoria de golpes (arco, machados, duas mãos)
     animate_wave3(base["rig"], sex, class_id)        # onda 3: giro, morte, coice do mosquete, ceifada curta, martelada no chão
+    animate_wave5(base["rig"], sex, class_id)        # onda 5: soco-rasgo das garras (Berserker Punhos)
+    apply_stance(base["rig"], class_id)             # onda 5: postura da classe nos golpes (STANCE), antes da folga do chão
     clear_weapons(base["rig"], class_id)  # golpes de cima cravavam a ponta no chão (espada -0,2 m, montante -0,5 m, lança -0,9 m)
     # Godot não aceita "." em nome de nó
     for o in bpy.context.scene.objects:

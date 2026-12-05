@@ -1,0 +1,440 @@
+CLIPS mob_bandit_footpad attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_bandit_footpad attack min=-0.052 quadro=8 peca=arm_leather_boots_boots
+DIE   mob_bandit_footpad deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_bandit_outlaw attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_bandit_outlaw attack min=-0.052 quadro=8 peca=arm_leather_boots_boots
+DIE   mob_bandit_outlaw deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_elf_fighter attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_elf_fighter attack min=-0.052 quadro=8 peca=arm_leather_boots_boots
+DIE   mob_elf_fighter deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_elf_captain_sap atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_elf_captain_sap attack min=-0.062 quadro=5 peca=arm_cloth_body_skirt
+LOW   mob_elf_captain_sap atk_spin min=-0.107 quadro=3 peca=arm_cloth_boots_boots
+LOW   mob_elf_captain_sap atk_sweep min=-0.158 quadro=8 peca=arm_cloth_body_skirt
+LOW   mob_elf_captain_sap atk_throw min=-0.300 quadro=10 peca=wpn_main_staff
+DIE   mob_elf_captain_sap deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_loyal_knight attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_loyal_knight attack min=-0.073 quadro=10 peca=arm_plate_boots_boots
+DIE   mob_loyal_knight deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_skel_blade attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_skel_blade attack min=-0.073 quadro=10 peca=arm_plate_boots_boots
+DIE   mob_skel_blade deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_ghoul attack:18 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_ghoul attack min=-0.087 quadro=5 peca=arm_leather_boots_boots
+DIE   mob_ghoul deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_lich_king atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_lich_king attack min=-0.062 quadro=5 peca=arm_cloth_body_skirt
+LOW   mob_lich_king atk_spin min=-0.107 quadro=3 peca=arm_cloth_boots_boots
+LOW   mob_lich_king atk_sweep min=-0.158 quadro=8 peca=arm_cloth_body_skirt
+LOW   mob_lich_king atk_throw min=-0.300 quadro=10 peca=wpn_main_staff
+DIE   mob_lich_king deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_goblin_lancer attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_goblin_lancer attack min=-0.087 quadro=4 peca=arm_leather_boots_boots
+DIE   mob_goblin_lancer deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_orc_recruit attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_orc_recruit attack min=-0.061 quadro=3 peca=arm_leather_boots_boots
+DIE   mob_orc_recruit deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_ghar atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:19 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 guard_wall:29 hit:11 idle:49 run:17 shout:21 summon:22 wall_counter:23
+LOW   mob_ghar attack min=-0.076 quadro=3 peca=arm_plate_boots_boots
+LOW   mob_ghar atk_spin min=-0.121 quadro=3 peca=arm_plate_boots_boots
+LOW   mob_ghar atk_sweep min=-0.075 quadro=6 peca=arm_plate_boots_boots
+LOW   mob_ghar atk_throw min=-0.492 quadro=8 peca=wpn_main_axe2h
+DIE   mob_ghar deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_lich atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_lich attack min=-0.062 quadro=5 peca=arm_cloth_body_skirt
+LOW   mob_lich atk_spin min=-0.107 quadro=3 peca=arm_cloth_boots_boots
+LOW   mob_lich atk_sweep min=-0.158 quadro=8 peca=arm_cloth_body_skirt
+LOW   mob_lich atk_throw min=-0.300 quadro=10 peca=wpn_main_staff
+DIE   mob_lich deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_troll_brute attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+LOW   mob_troll_brute attack min=-0.031 quadro=10 peca=arm_plate_boots_boots
+DIE   mob_troll_brute deitado=16 (0.62 s) cabeca: 0.99 1.06 1.02 0.84 0.65 0.65 0.74 0.55 0.33 0.42 0.43 0.35 0.33 0.33 0.33
+CLIPS mob_shazka atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 atk_thrust:16 attack:12 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_shazka attack min=-0.060 quadro=4 peca=arm_leather_boots_boots
+LOW   mob_shazka atk_spin min=-0.115 quadro=3 peca=arm_leather_boots_boots
+LOW   mob_shazka atk_sweep min=-0.067 quadro=8 peca=arm_leather_boots_boots
+LOW   mob_shazka atk_throw min=-0.420 quadro=8 peca=mob_shazka_edgeR
+DIE   mob_shazka deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_stone_shaman attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+LOW   mob_stone_shaman attack min=-0.013 quadro=5 peca=arm_leather_boots_boots
+DIE   mob_stone_shaman deitado=16 (0.62 s) cabeca: 0.99 1.06 1.02 0.84 0.65 0.65 0.74 0.55 0.33 0.42 0.43 0.35 0.33 0.33 0.33
+CLIPS mob_seductress atk_charge:18 atk_claw:19 atk_leap:22 attack:18 block:33 cast:20 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21
+LOW   mob_seductress attack min=-0.072 quadro=5 peca=mob_seductress_body
+DIE   mob_seductress deitado=16 (0.62 s) cabeca: 1.10 1.08 1.04 0.88 0.69 0.67 0.70 0.44 0.21 0.31 0.32 0.23 0.21 0.21 0.21
+CLIPS mob_vessaline atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:18 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+LOW   mob_vessaline attack min=-0.084 quadro=5 peca=mob_vessaline_body
+LOW   mob_vessaline atk_spin min=-0.127 quadro=3 peca=mob_vessaline_body
+LOW   mob_vessaline atk_sweep min=-0.052 quadro=8 peca=mob_vessaline_body
+LOW   mob_vessaline atk_throw min=-0.038 quadro=6 peca=mob_vessaline_body
+DIE   mob_vessaline deitado=17 (0.67 s) cabeca: 1.24 1.22 1.17 0.97 0.74 0.72 0.76 0.49 0.24 0.35 0.36 0.26 0.24 0.24 0.24
+CLIPS mob_varo atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:44 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+LOW   mob_varo attack min=-0.045 quadro=8 peca=mob_varo_parts
+LOW   mob_varo atk_spin min=-0.108 quadro=3 peca=mob_varo_parts
+LOW   mob_varo atk_sweep min=-0.083 quadro=8 peca=mob_varo_parts
+LOW   mob_varo atk_throw min=-0.052 quadro=6 peca=mob_varo_parts
+DIE   mob_varo deitado=16 (0.62 s) cabeca: 0.98 0.94 0.93 0.82 0.67 0.66 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_choir_maestro atk_sweep:22 atk_thrust:16 attack:15 block:33 cast:20 cast_channel:24 cast_ground:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 jump:12 run:17 shout:21
+LOW   mob_choir_maestro attack min=-0.102 quadro=4 peca=mob_choir_maestro_parts
+LOW   mob_choir_maestro atk_sweep min=-0.094 quadro=8 peca=mob_choir_maestro_parts
+DIE   mob_choir_maestro deitado=16 (0.62 s) cabeca: 1.18 1.16 1.12 0.93 0.72 0.70 0.74 0.47 0.23 0.33 0.34 0.25 0.23 0.23 0.23
+CLIPS mob_oath_sworn atk_charge:18 atk_leap:22 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_oath_sworn attack min=-0.054 quadro=8 peca=arm_plate_boots_boots
+DIE   mob_oath_sworn deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_blind_copyist attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_blind_copyist attack min=-0.062 quadro=5 peca=arm_cloth_body_skirt
+DIE   mob_blind_copyist deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_votive_blade_elf atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_votive_blade_elf attack min=-0.050 quadro=8 peca=arm_leather_boots_boots
+DIE   mob_votive_blade_elf deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_votive_blade_g2 atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_votive_blade_g2 attack min=-0.052 quadro=8 peca=arm_leather_boots_boots
+DIE   mob_votive_blade_g2 deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_votive_banner_g2 atk_throw:16 attack:14 block:33 buff_focus:20 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+LOW   mob_votive_banner_g2 attack min=-0.052 quadro=8 peca=arm_leather_boots_boots
+LOW   mob_votive_banner_g2 atk_throw min=-0.059 quadro=7 peca=arm_leather_boots_boots
+DIE   mob_votive_banner_g2 deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_eternal_champion atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 brace:19 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 maul:20 pounce:19 roar:21 run:17 shout:21 slam:20 summon:22
+LOW   mob_eternal_champion attack min=-0.029 quadro=10 peca=mob_eternal_champion_parts
+LOW   mob_eternal_champion atk_spin min=-0.094 quadro=3 peca=mob_eternal_champion_parts
+LOW   mob_eternal_champion atk_sweep min=-0.024 quadro=6 peca=mob_eternal_champion_parts
+LOW   mob_eternal_champion atk_throw min=-0.011 quadro=6 peca=mob_eternal_champion_parts
+DIE   mob_eternal_champion deitado=17 (0.67 s) cabeca: 1.30 1.28 1.23 1.05 0.83 0.82 0.84 0.53 0.25 0.36 0.38 0.27 0.25 0.25 0.25
+CLIPS mob_bandit_thief attack:12 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_bandit_thief attack min=-0.060 quadro=4 peca=arm_leather_boots_boots
+DIE   mob_bandit_thief deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_bandit_thug attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_bandit_thug attack min=-0.052 quadro=8 peca=arm_leather_boots_boots
+DIE   mob_bandit_thug deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_elf_citizen attack:18 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_elf_citizen attack min=-0.178 quadro=5 peca=arm_cloth_body_skirt
+DIE   mob_elf_citizen deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_elf_warden atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_elf_warden attack min=-0.073 quadro=10 peca=arm_plate_boots_boots
+LOW   mob_elf_warden atk_spin min=-0.117 quadro=3 peca=arm_plate_boots_boots
+LOW   mob_elf_warden atk_sweep min=-0.071 quadro=6 peca=arm_plate_boots_boots
+LOW   mob_elf_warden atk_throw min=-0.598 quadro=8 peca=wpn_main_sword2h
+DIE   mob_elf_warden deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_ghoul_giant atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:19 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_ghoul_giant attack min=-0.070 quadro=3 peca=arm_leather_boots_boots
+LOW   mob_ghoul_giant atk_spin min=-0.115 quadro=3 peca=arm_leather_boots_boots
+LOW   mob_ghoul_giant atk_sweep min=-0.070 quadro=6 peca=arm_leather_boots_boots
+LOW   mob_ghoul_giant atk_throw min=-0.459 quadro=8 peca=wpn_main_axe2h
+DIE   mob_ghoul_giant deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_goblin_impaler attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_goblin_impaler attack min=-0.087 quadro=4 peca=arm_leather_boots_boots
+DIE   mob_goblin_impaler deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_troll_whelp attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_troll_whelp attack min=-0.009 quadro=8 peca=arm_leather_boots_boots
+DIE   mob_troll_whelp deitado=16 (0.62 s) cabeca: 0.99 1.06 1.02 0.84 0.65 0.65 0.74 0.55 0.33 0.42 0.43 0.35 0.33 0.33 0.33
+CLIPS mob_orc_crossbow attack:12 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_orc_crossbow attack min=-0.048 quadro=9 peca=arm_leather_boots_boots
+DIE   mob_orc_crossbow deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_naga_tide attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_naga_tide attack min=-0.097 quadro=5 peca=arm_cloth_body_skirt
+DIE   mob_naga_tide deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_goblin_assassin atk_charge:18 atk_sweep:17 attack:12 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_goblin_assassin attack min=-0.060 quadro=4 peca=arm_leather_boots_boots
+LOW   mob_goblin_assassin atk_sweep min=-0.062 quadro=7 peca=arm_leather_boots_boots
+DIE   mob_goblin_assassin deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_gorbash atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_gorbash attack min=-0.009 quadro=8 peca=arm_leather_boots_boots
+LOW   mob_gorbash atk_spin min=-0.073 quadro=3 peca=arm_leather_boots_boots
+LOW   mob_gorbash atk_sweep min=-0.026 quadro=8 peca=arm_leather_boots_boots
+LOW   mob_gorbash atk_throw min=-0.017 quadro=6 peca=arm_leather_boots_boots
+DIE   mob_gorbash deitado=16 (0.62 s) cabeca: 0.99 1.06 1.02 0.84 0.65 0.65 0.74 0.55 0.33 0.42 0.43 0.35 0.33 0.33 0.33
+CLIPS mob_shaman_shifter attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+LOW   mob_shaman_shifter attack min=-0.058 quadro=5 peca=arm_leather_boots_boots
+DIE   mob_shaman_shifter deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_flayer atk_charge:18 atk_sweep:22 atk_throw:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+LOW   mob_flayer attack min=-0.022 quadro=8 peca=mob_flayer_body
+LOW   mob_flayer atk_sweep min=-0.049 quadro=8 peca=mob_flayer_body
+LOW   mob_flayer atk_throw min=-0.036 quadro=6 peca=mob_flayer_body
+DIE   mob_flayer deitado=16 (0.62 s) cabeca: 1.17 1.15 1.11 0.92 0.71 0.70 0.73 0.47 0.22 0.33 0.34 0.25 0.22 0.22 0.22
+CLIPS mob_countess atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+LOW   mob_countess attack min=-0.078 quadro=4 peca=mob_countess_body
+LOW   mob_countess atk_spin min=-0.120 quadro=3 peca=mob_countess_body
+LOW   mob_countess atk_sweep min=-0.129 quadro=8 peca=mob_countess_parts
+LOW   mob_countess atk_throw min=-0.036 quadro=6 peca=mob_countess_body
+DIE   mob_countess deitado=16 (0.62 s) cabeca: 1.19 1.17 1.13 0.94 0.72 0.71 0.74 0.47 0.23 0.33 0.34 0.25 0.23 0.23 0.23
+CLIPS mob_ressoa atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 atk_thrust:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+LOW   mob_ressoa attack min=-0.103 quadro=4 peca=mob_ressoa_parts
+LOW   mob_ressoa atk_spin min=-0.145 quadro=3 peca=mob_ressoa_parts
+LOW   mob_ressoa atk_sweep min=-0.075 quadro=8 peca=mob_ressoa_parts
+LOW   mob_ressoa atk_throw min=-0.061 quadro=6 peca=mob_ressoa_parts
+DIE   mob_ressoa deitado=17 (0.67 s) cabeca: 1.20 1.18 1.14 0.95 0.73 0.72 0.75 0.48 0.23 0.33 0.35 0.25 0.23 0.23 0.23
+CLIPS mob_reveler atk_throw:16 attack:14 block:33 cast:20 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21
+LOW   mob_reveler attack min=-0.049 quadro=8 peca=mob_reveler_parts
+LOW   mob_reveler atk_throw min=-0.059 quadro=6 peca=mob_reveler_parts
+DIE   mob_reveler deitado=16 (0.62 s) cabeca: 1.03 1.00 0.98 0.84 0.67 0.65 0.67 0.42 0.19 0.28 0.30 0.21 0.19 0.19 0.19
+CLIPS mob_fallen_bearer atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_fallen_bearer attack min=-0.089 quadro=5 peca=arm_plate_boots_boots
+LOW   mob_fallen_bearer atk_spin min=-0.117 quadro=3 peca=arm_plate_boots_boots
+LOW   mob_fallen_bearer atk_sweep min=-0.069 quadro=8 peca=arm_plate_boots_boots
+LOW   mob_fallen_bearer atk_throw min=-0.061 quadro=7 peca=arm_plate_boots_boots
+DIE   mob_fallen_bearer deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_taken_farmer atk_sweep:22 attack:19 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_taken_farmer attack min=-0.067 quadro=5 peca=arm_leather_boots_boots
+LOW   mob_taken_farmer atk_sweep min=-0.067 quadro=8 peca=arm_leather_boots_boots
+DIE   mob_taken_farmer deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_votive_blade_lum atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_votive_blade_lum attack min=-0.058 quadro=5 peca=arm_cloth_body_skirt
+DIE   mob_votive_blade_lum deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_votive_blade_orc_g2 atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_votive_blade_orc_g2 attack min=-0.052 quadro=8 peca=arm_leather_boots_boots
+DIE   mob_votive_blade_orc_g2 deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_executioner_g2 atk_finisher:24 atk_sweep:22 attack:19 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+LOW   mob_executioner_g2 attack min=-0.074 quadro=3 peca=arm_leather_boots_boots
+LOW   mob_executioner_g2 atk_sweep min=-0.073 quadro=6 peca=arm_leather_boots_boots
+DIE   mob_executioner_g2 deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_herald atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 brace:19 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 maul:20 pounce:19 roar:21 run:17 shout:21 slam:20 summon:22
+LOW   mob_herald attack min=0.003 quadro=8 peca=mob_herald_parts
+LOW   mob_herald atk_spin min=-0.080 quadro=3 peca=mob_herald_parts
+LOW   mob_herald atk_sweep min=-0.045 quadro=8 peca=mob_herald_parts
+LOW   mob_herald atk_throw min=-0.011 quadro=6 peca=mob_herald_parts
+DIE   mob_herald deitado=17 (0.67 s) cabeca: 1.17 1.14 1.11 0.96 0.78 0.77 0.78 0.48 0.22 0.33 0.34 0.25 0.22 0.22 0.22
+CLIPS mob_bandit_chief atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_bandit_chief attack min=-0.071 quadro=10 peca=arm_leather_boots_boots
+LOW   mob_bandit_chief atk_spin min=-0.115 quadro=3 peca=arm_leather_boots_boots
+LOW   mob_bandit_chief atk_sweep min=-0.070 quadro=6 peca=arm_leather_boots_boots
+LOW   mob_bandit_chief atk_throw min=-0.610 quadro=8 peca=wpn_main_mace2h
+DIE   mob_bandit_chief deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_elf_citizen_f attack:18 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_elf_citizen_f attack min=-0.144 quadro=5 peca=arm_cloth_body_skirt
+DIE   mob_elf_citizen_f deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_elf_king atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_elf_king attack min=-0.054 quadro=8 peca=arm_plate_boots_boots
+LOW   mob_elf_king atk_spin min=-0.117 quadro=3 peca=arm_plate_boots_boots
+LOW   mob_elf_king atk_sweep min=-0.069 quadro=8 peca=arm_plate_boots_boots
+LOW   mob_elf_king atk_throw min=-0.255 quadro=8 peca=wpn_main_sword
+DIE   mob_elf_king deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_loyal_priest attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_loyal_priest attack min=-0.047 quadro=5 peca=arm_cloth_boots_boots
+DIE   mob_loyal_priest deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_cultist attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_cultist attack min=-0.062 quadro=5 peca=arm_cloth_body_skirt
+DIE   mob_cultist deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_zombie attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_zombie attack min=-0.061 quadro=3 peca=arm_leather_boots_boots
+DIE   mob_zombie deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_goblin_agitator attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_goblin_agitator attack min=-0.052 quadro=8 peca=arm_leather_boots_boots
+DIE   mob_goblin_agitator deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_troll attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_troll attack min=-0.030 quadro=10 peca=arm_leather_boots_boots
+DIE   mob_troll deitado=16 (0.62 s) cabeca: 0.99 1.06 1.02 0.84 0.65 0.65 0.74 0.55 0.33 0.42 0.43 0.35 0.33 0.33 0.33
+CLIPS mob_orc_warrior attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_orc_warrior attack min=-0.063 quadro=3 peca=arm_plate_boots_boots
+DIE   mob_orc_warrior deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_naga_warrior attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_naga_warrior attack min=-0.086 quadro=4 peca=arm_plate_boots_boots
+DIE   mob_naga_warrior deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_goblin_slayer atk_charge:18 attack:12 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+LOW   mob_goblin_slayer attack min=-0.060 quadro=4 peca=arm_leather_boots_boots
+DIE   mob_goblin_slayer deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_orc_warlord atk_sweep:22 attack:19 block:33 buff_power:20 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+LOW   mob_orc_warlord attack min=-0.072 quadro=3 peca=arm_plate_boots_boots
+LOW   mob_orc_warlord atk_sweep min=-0.071 quadro=6 peca=arm_plate_boots_boots
+DIE   mob_orc_warlord deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_kragmar atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_kragmar attack min=-0.336 quadro=6 peca=mob_kragmar_hammerspark1
+LOW   mob_kragmar atk_spin min=-0.121 quadro=3 peca=arm_plate_boots_boots
+LOW   mob_kragmar atk_sweep min=-0.085 quadro=10 peca=mob_kragmar_hammerspark1
+LOW   mob_kragmar atk_throw min=-0.922 quadro=8 peca=mob_kragmar_hammerspike
+DIE   mob_kragmar deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_shaman_caller attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17 summon:22
+LOW   mob_shaman_caller attack min=-0.047 quadro=5 peca=arm_cloth_boots_boots
+DIE   mob_shaman_caller deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_veil_singer attack:14 block:33 cast:20 cast_channel:24 cast_ground:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 jump:12 run:17 shout:21
+LOW   mob_veil_singer attack min=-0.030 quadro=5 peca=mob_veil_singer_body
+DIE   mob_veil_singer deitado=16 (0.62 s) cabeca: 1.09 1.07 1.03 0.87 0.69 0.67 0.70 0.44 0.21 0.30 0.31 0.23 0.21 0.21 0.21
+CLIPS mob_prima_donna atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+LOW   mob_prima_donna attack min=-0.021 quadro=8 peca=mob_prima_donna_body
+LOW   mob_prima_donna atk_spin min=-0.123 quadro=3 peca=mob_prima_donna_body
+LOW   mob_prima_donna atk_sweep min=-0.051 quadro=8 peca=mob_prima_donna_parts
+LOW   mob_prima_donna atk_throw min=-0.037 quadro=6 peca=mob_prima_donna_body
+DIE   mob_prima_donna deitado=17 (0.67 s) cabeca: 1.22 1.20 1.16 0.96 0.74 0.72 0.75 0.49 0.23 0.34 0.35 0.26 0.23 0.23 0.23
+CLIPS mob_veil_dancer atk_charge:18 atk_dual_b:12 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:15 attack:12 block:33 cast:20 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21
+LOW   mob_veil_dancer attack min=-0.054 quadro=4 peca=mob_veil_dancer_parts
+LOW   mob_veil_dancer atk_spin min=-0.132 quadro=3 peca=mob_veil_dancer_parts
+LOW   mob_veil_dancer atk_sweep min=-0.067 quadro=8 peca=mob_veil_dancer_parts
+LOW   mob_veil_dancer atk_throw min=-0.132 quadro=3 peca=mob_veil_dancer_parts
+DIE   mob_veil_dancer deitado=16 (0.62 s) cabeca: 1.12 1.10 1.06 0.89 0.69 0.67 0.70 0.45 0.21 0.31 0.32 0.23 0.21 0.21 0.21
+CLIPS mob_convert atk_claw:19 attack:18 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+LOW   mob_convert attack min=-0.093 quadro=5 peca=mob_convert_parts
+DIE   mob_convert deitado=16 (0.62 s) cabeca: 1.05 1.11 1.06 0.85 0.63 0.62 0.72 0.54 0.33 0.42 0.43 0.35 0.33 0.33 0.33
+CLIPS mob_grave_hauler attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_grave_hauler attack min=-0.035 quadro=10 peca=arm_leather_boots_boots
+DIE   mob_grave_hauler deitado=16 (0.62 s) cabeca: 0.99 1.05 1.01 0.84 0.65 0.65 0.73 0.53 0.31 0.40 0.41 0.33 0.31 0.31 0.31
+CLIPS mob_votive_blade atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_votive_blade attack min=-0.052 quadro=8 peca=arm_leather_boots_boots
+DIE   mob_votive_blade deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_votive_banner atk_throw:16 attack:14 block:33 buff_focus:20 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+LOW   mob_votive_banner attack min=-0.052 quadro=8 peca=arm_leather_boots_boots
+LOW   mob_votive_banner atk_throw min=-0.059 quadro=7 peca=arm_leather_boots_boots
+DIE   mob_votive_banner deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_votive_blade_elf_g2 atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_votive_blade_elf_g2 attack min=-0.050 quadro=8 peca=arm_leather_boots_boots
+DIE   mob_votive_blade_elf_g2 deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_hargo atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 brace:19 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 maul:20 pounce:19 roar:21 run:17 shout:21 slam:20 summon:22
+LOW   mob_hargo attack min=-0.047 quadro=5 peca=mob_hargo_parts
+LOW   mob_hargo atk_spin min=-0.079 quadro=3 peca=mob_hargo_parts
+LOW   mob_hargo atk_sweep min=-0.023 quadro=8 peca=mob_hargo_parts
+LOW   mob_hargo atk_throw min=-0.013 quadro=6 peca=mob_hargo_parts
+DIE   mob_hargo deitado=17 (0.67 s) cabeca: 1.15 1.12 1.09 0.95 0.78 0.76 0.77 0.47 0.22 0.32 0.33 0.24 0.22 0.22 0.22
+CLIPS mob_bandit attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_bandit attack min=-0.071 quadro=10 peca=arm_leather_boots_boots
+DIE   mob_bandit deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_elf_warrior attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_elf_warrior attack min=-0.052 quadro=8 peca=arm_leather_boots_boots
+DIE   mob_elf_warrior deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_elf_captain_sky atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_elf_captain_sky attack min=-0.073 quadro=10 peca=arm_plate_boots_boots
+LOW   mob_elf_captain_sky atk_spin min=-0.117 quadro=3 peca=arm_plate_boots_boots
+LOW   mob_elf_captain_sky atk_sweep min=-0.071 quadro=6 peca=arm_plate_boots_boots
+LOW   mob_elf_captain_sky atk_throw min=-0.598 quadro=8 peca=wpn_main_sword2h
+DIE   mob_elf_captain_sky deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_elf_mage attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_elf_mage attack min=-0.047 quadro=5 peca=arm_cloth_boots_boots
+DIE   mob_elf_mage deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_loyal_spearman attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_loyal_spearman attack min=-0.087 quadro=4 peca=arm_leather_boots_boots
+DIE   mob_loyal_spearman deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_loyal_crossbow attack:12 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_loyal_crossbow attack min=-0.048 quadro=9 peca=arm_leather_boots_boots
+DIE   mob_loyal_crossbow deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_death_knight atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_death_knight attack min=-0.073 quadro=10 peca=arm_plate_boots_boots
+LOW   mob_death_knight atk_spin min=-0.117 quadro=3 peca=arm_plate_boots_boots
+LOW   mob_death_knight atk_sweep min=-0.071 quadro=6 peca=arm_plate_boots_boots
+LOW   mob_death_knight atk_throw min=-0.598 quadro=8 peca=wpn_main_sword2h
+DIE   mob_death_knight deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_frost_mage atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_frost_mage attack min=-0.062 quadro=5 peca=arm_cloth_body_skirt
+LOW   mob_frost_mage atk_spin min=-0.107 quadro=3 peca=arm_cloth_boots_boots
+LOW   mob_frost_mage atk_sweep min=-0.158 quadro=8 peca=arm_cloth_body_skirt
+LOW   mob_frost_mage atk_throw min=-0.300 quadro=10 peca=wpn_main_staff
+DIE   mob_frost_mage deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_skeleton_king attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_skeleton_king attack min=-0.073 quadro=10 peca=arm_plate_boots_boots
+DIE   mob_skeleton_king deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_agitator_lord atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 atk_thrust:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_agitator_lord attack min=-0.071 quadro=10 peca=arm_leather_boots_boots
+LOW   mob_agitator_lord atk_spin min=-0.115 quadro=3 peca=arm_leather_boots_boots
+LOW   mob_agitator_lord atk_sweep min=-0.070 quadro=6 peca=arm_leather_boots_boots
+LOW   mob_agitator_lord atk_throw min=-0.610 quadro=8 peca=wpn_main_mace2h
+DIE   mob_agitator_lord deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_troll_king atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_troll_king attack min=-0.030 quadro=10 peca=arm_leather_boots_boots
+LOW   mob_troll_king atk_spin min=-0.073 quadro=3 peca=arm_leather_boots_boots
+LOW   mob_troll_king atk_sweep min=-0.027 quadro=6 peca=arm_leather_boots_boots
+LOW   mob_troll_king atk_throw min=-0.017 quadro=6 peca=arm_leather_boots_boots
+DIE   mob_troll_king deitado=16 (0.62 s) cabeca: 0.99 1.06 1.02 0.84 0.65 0.65 0.74 0.55 0.33 0.42 0.43 0.35 0.33 0.33 0.33
+CLIPS mob_crossbow_master atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:12 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_crossbow_master attack min=-0.051 quadro=11 peca=wpn_main_crossbow
+LOW   mob_crossbow_master atk_spin min=-0.115 quadro=3 peca=arm_leather_boots_boots
+LOW   mob_crossbow_master atk_sweep min=-0.109 quadro=17 peca=wpn_main_crossbow
+LOW   mob_crossbow_master atk_throw min=-0.484 quadro=7 peca=wpn_main_crossbow
+DIE   mob_crossbow_master deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_tide_mother atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 atk_thrust:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_tide_mother attack min=-0.047 quadro=5 peca=arm_cloth_boots_boots
+LOW   mob_tide_mother atk_spin min=-0.104 quadro=3 peca=arm_cloth_boots_boots
+LOW   mob_tide_mother atk_sweep min=-0.124 quadro=8 peca=arm_cloth_body_skirt
+LOW   mob_tide_mother atk_throw min=-0.664 quadro=11 peca=mob_tide_mother_prong0
+DIE   mob_tide_mother deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_troll_thrower atk_spin:18 attack:14 block:33 cast:20 cast_ground:19 die:30 hit:11 idle:49 run:17
+LOW   mob_troll_thrower attack min=-0.066 quadro=9 peca=arm_leather_boots_boots
+LOW   mob_troll_thrower atk_spin min=-0.046 quadro=8 peca=arm_leather_boots_boots
+DIE   mob_troll_thrower deitado=16 (0.62 s) cabeca: 0.99 1.06 1.02 0.84 0.65 0.65 0.74 0.55 0.33 0.42 0.43 0.35 0.33 0.33 0.33
+CLIPS mob_clan_guard atk_sweep:22 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_clan_guard attack min=-0.058 quadro=8 peca=arm_plate_boots_boots
+LOW   mob_clan_guard atk_sweep min=-0.073 quadro=8 peca=arm_plate_boots_boots
+DIE   mob_clan_guard deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_durgash atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:19 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_durgash attack min=-0.076 quadro=3 peca=arm_plate_boots_boots
+LOW   mob_durgash atk_spin min=-0.121 quadro=3 peca=arm_plate_boots_boots
+LOW   mob_durgash atk_sweep min=-0.075 quadro=6 peca=arm_plate_boots_boots
+LOW   mob_durgash atk_throw min=-0.548 quadro=8 peca=wpn_main_axe2h
+DIE   mob_durgash deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_archdruid atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_archdruid attack min=-0.097 quadro=5 peca=arm_cloth_body_skirt
+LOW   mob_archdruid atk_spin min=-0.130 quadro=5 peca=arm_cloth_body_skirt
+LOW   mob_archdruid atk_sweep min=-0.218 quadro=8 peca=arm_cloth_body_skirt
+LOW   mob_archdruid atk_throw min=-0.088 quadro=7 peca=arm_cloth_body_skirt
+DIE   mob_archdruid deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_thirst_matriarch atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:18 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+LOW   mob_thirst_matriarch attack min=-0.103 quadro=5 peca=mob_thirst_matriarch_parts
+LOW   mob_thirst_matriarch atk_spin min=-0.109 quadro=3 peca=mob_thirst_matriarch_body
+LOW   mob_thirst_matriarch atk_sweep min=-0.076 quadro=8 peca=mob_thirst_matriarch_parts
+LOW   mob_thirst_matriarch atk_throw min=-0.034 quadro=6 peca=mob_thirst_matriarch_body
+DIE   mob_thirst_matriarch deitado=16 (0.62 s) cabeca: 1.13 1.11 1.07 0.90 0.71 0.70 0.72 0.46 0.22 0.31 0.33 0.24 0.22 0.22 0.22
+CLIPS mob_chorister attack:19 block:33 cast:20 cast_channel:24 cast_ground:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21
+LOW   mob_chorister attack min=-0.057 quadro=3 peca=mob_chorister_body
+DIE   mob_chorister deitado=16 (0.62 s) cabeca: 1.05 1.02 0.99 0.85 0.68 0.67 0.68 0.43 0.20 0.29 0.30 0.22 0.20 0.20 0.20
+CLIPS mob_first_dancer atk_charge:18 atk_dual_b:12 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:15 attack:12 block:33 cast:20 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21
+LOW   mob_first_dancer attack min=-0.057 quadro=4 peca=mob_first_dancer_parts
+LOW   mob_first_dancer atk_spin min=-0.148 quadro=3 peca=mob_first_dancer_parts
+LOW   mob_first_dancer atk_sweep min=-0.072 quadro=8 peca=mob_first_dancer_parts
+LOW   mob_first_dancer atk_throw min=-0.148 quadro=3 peca=mob_first_dancer_parts
+DIE   mob_first_dancer deitado=17 (0.67 s) cabeca: 1.24 1.23 1.17 0.97 0.73 0.72 0.76 0.49 0.24 0.35 0.36 0.26 0.24 0.24 0.24
+CLIPS mob_ceremony_master atk_sweep:22 attack:14 block:33 buff_focus:20 cast:20 cast_ground:22 die:30 hit:11 idle:49 run:17 shout:21
+LOW   mob_ceremony_master attack min=-0.058 quadro=5 peca=mob_ceremony_master_parts
+LOW   mob_ceremony_master atk_sweep min=-0.075 quadro=8 peca=mob_ceremony_master_parts
+DIE   mob_ceremony_master deitado=16 (0.62 s) cabeca: 1.14 1.11 1.08 0.93 0.75 0.74 0.75 0.47 0.22 0.31 0.33 0.24 0.22 0.22 0.22
+CLIPS mob_azhar_scribe atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:40 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_azhar_scribe attack min=-0.125 quadro=5 peca=arm_cloth_body_skirt
+LOW   mob_azhar_scribe atk_spin min=-0.101 quadro=3 peca=arm_cloth_boots_boots
+LOW   mob_azhar_scribe atk_sweep min=-0.107 quadro=8 peca=arm_cloth_body_skirt
+LOW   mob_azhar_scribe atk_throw min=-0.049 quadro=6 peca=arm_cloth_boots_boots
+DIE   mob_azhar_scribe deitado=17 (0.67 s) cabeca: 1.16 1.12 1.11 1.00 0.85 0.84 0.83 0.49 0.23 0.33 0.34 0.25 0.23 0.23 0.23
+CLIPS mob_votive_blade_orc atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_votive_blade_orc attack min=-0.052 quadro=8 peca=arm_leather_boots_boots
+DIE   mob_votive_blade_orc deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_executioner atk_finisher:24 atk_sweep:22 attack:19 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+LOW   mob_executioner attack min=-0.074 quadro=3 peca=arm_leather_boots_boots
+LOW   mob_executioner atk_sweep min=-0.073 quadro=6 peca=arm_leather_boots_boots
+DIE   mob_executioner deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_votive_blade_lum_g2 atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_votive_blade_lum_g2 attack min=-0.058 quadro=5 peca=arm_cloth_body_skirt
+DIE   mob_votive_blade_lum_g2 deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_lanista atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 brace:19 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 maul:20 pounce:19 roar:21 run:17 shout:21 slam:20 summon:22
+LOW   mob_lanista attack min=-0.031 quadro=4 peca=mob_lanista_parts
+LOW   mob_lanista atk_spin min=-0.059 quadro=3 peca=mob_lanista_parts
+LOW   mob_lanista atk_sweep min=-0.011 quadro=8 peca=mob_lanista_parts
+LOW   mob_lanista atk_throw min=-0.048 quadro=12 peca=mob_lanista_parts
+DIE   mob_lanista deitado=16 (0.62 s) cabeca: 1.04 1.00 0.99 0.88 0.73 0.72 0.72 0.43 0.20 0.29 0.30 0.22 0.20 0.20 0.20
+CLIPS mob_bandit_poacher attack:13 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_bandit_poacher attack min=-0.040 quadro=12 peca=arm_leather_boots_boots
+DIE   mob_bandit_poacher deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_elf_bowman attack:13 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_elf_bowman attack min=-0.032 quadro=12 peca=arm_cloth_boots_boots
+DIE   mob_elf_bowman deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_elf_captain_hunter atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:13 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_elf_captain_hunter attack min=-0.040 quadro=12 peca=arm_leather_boots_boots
+LOW   mob_elf_captain_hunter atk_spin min=-0.115 quadro=3 peca=arm_leather_boots_boots
+LOW   mob_elf_captain_hunter atk_sweep min=-0.067 quadro=8 peca=arm_leather_boots_boots
+LOW   mob_elf_captain_hunter atk_throw min=-0.059 quadro=7 peca=arm_leather_boots_boots
+DIE   mob_elf_captain_hunter deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_elf_archer attack:13 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_elf_archer attack min=-0.032 quadro=12 peca=arm_cloth_boots_boots
+DIE   mob_elf_archer deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_loyal_paladin attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_loyal_paladin attack min=-0.054 quadro=8 peca=arm_plate_boots_boots
+DIE   mob_loyal_paladin deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_skel_archer attack:13 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_skel_archer attack min=-0.032 quadro=12 peca=arm_cloth_boots_boots
+DIE   mob_skel_archer deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_skel_guard attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_skel_guard attack min=-0.054 quadro=8 peca=arm_plate_boots_boots
+DIE   mob_skel_guard deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_skeleton atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_skeleton attack min=-0.054 quadro=8 peca=arm_plate_boots_boots
+LOW   mob_skeleton atk_spin min=-0.117 quadro=3 peca=arm_plate_boots_boots
+LOW   mob_skeleton atk_sweep min=-0.300 quadro=7 peca=wpn_off_shield
+LOW   mob_skeleton atk_throw min=-0.255 quadro=8 peca=wpn_main_sword
+DIE   mob_skeleton deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_orc_archer attack:13 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_orc_archer attack min=-0.040 quadro=12 peca=arm_leather_boots_boots
+DIE   mob_orc_archer deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+CLIPS mob_orc_fire_archer attack:13 block:33 cast:20 die:30 hit:11 idle:49 run:17
+LOW   mob_orc_fire_archer attack min=-0.040 quadro=12 peca=arm_leather_boots_boots
+DIE   mob_orc_fire_archer deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18

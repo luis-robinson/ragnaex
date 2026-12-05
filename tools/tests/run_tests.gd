@@ -4677,6 +4677,7 @@ func _check_zone(gd, sim) -> void:
 	_check_anim_wave1(gd, sim)
 	_check_anim_wave3(gd, sim)
 	_check_anim_wave3_forms(gd)
+	_check_anim_wave5(gd)
 	_check_summon_ai(gd, sim)
 	_check_summon_lost(gd, sim)
 	_check_party_invitable(gd, sim)
@@ -32099,6 +32100,24 @@ func _check_anim_wave1(gd, sim) -> void:
 ## Ondas 3 e 4 da animação (auditoria 2026-12-05, só código): skills de machado nos talhos (A5), tiro carregado com preparo
 ## do clipe (B4), variantes do básico de lança/cajado/arco, número de dano ao lado do golpe e queda pelo golpe que matou.
 ## `--only=anim_wave3`
+## Onda 5 da animação: garras do Berserker em estocada (atk_claw_a/b), martelo no chão do Bispo, postura por classe no kit.
+func _check_anim_wave5(gd) -> void:
+	var pb: SkillDef = gd.basic_skill_for_class(gd.classes["berserker"], "claw", "claw", "")
+	check(EntityView.clip_for_skill(pb, "claw", "claw", 0) == "atk_claw_a" and EntityView.clip_for_skill(pb, "claw", "claw", 1) == "atk_claw_b",
+		"anim onda 5: básico das garras alterna atk_claw_a/atk_claw_b")
+	check(EntityView.fallback_clip("atk_claw_a") == "atk_dual_a" and EntityView.fallback_clip("atk_claw_b") == "atk_dual_b"
+		and EntityView.CLASS_ONLY_CLIPS.get("atk_claw_a", "") == "berserker" and WeaponArcs.DUAL_ARC.has("atk_claw_a|claw") and WeaponArcs.DUAL_ARC.has("atk_claw_b|claw"),
+		"anim onda 5: garras só no kit do Berserker, com substituto e linhas de arco")
+	for sid in ["bis_holy_quake", "bis_divine_hammer"]:
+		check(gd.skills[sid].clip == "atk_hammer_ground", "anim onda 5: %s toca o martelo no chão" % sid)
+	for row in [["berserker", "atk_claw_a"], ["berserker", "atk_claw_b"], ["bishop", "atk_hammer_ground"]]:
+		for body in ["male", "female"]:
+			var kk := KitModel.create(body, Color.WHITE, 0.025, str(row[0]))
+			add_child(kk)
+			check(kk.anim.has_animation(row[1]) and (EntityView.IMPACT_FRAME[row[1]] - 1) / 24.0 < kk.anim.get_animation(row[1]).length,
+				"anim onda 5: kit %s_%s tem %s com o impacto dentro" % [row[0], body, row[1]])
+			kk.free()
+
 ## Onda 3 da animação (formas): básico de bicho alterna basic_a/basic_b, skill pesada toca "heavy"; os GLBs de
 ## lobo/urso/Alfa/Ent têm os três com o impacto dentro; forma sem eles cai na mordida/maul.
 func _check_anim_wave3_forms(gd) -> void:
@@ -32119,6 +32138,13 @@ func _check_anim_wave3_forms(gd) -> void:
 			check(ok, "anim onda 3: form_%s tem %s com o impacto dentro do clipe" % [form, c])
 			check(WeaponArcs.FORM_ARC.has(c + "|" + form) or WeaponArcs.FORM_STANDING.has(c + "|" + form), "anim onda 3: %s|%s tem marca no chão ou é golpe em pé" % [c, form])
 		inst.free()
+	# pássaro (onda 5): golpes A/B e pesado no ar, sem marca no chão
+	var bird: Node = (load("res://assets/models/form_bird.glb") as PackedScene).instantiate()
+	var bap: AnimationPlayer = bird.find_children("*", "AnimationPlayer", true, false)[0]
+	for c in ["basic_a", "basic_b", "heavy"]:
+		check(bap.has_animation(c) and (EntityView.IMPACT_FRAME[c] - 1) / 24.0 < bap.get_animation(c).length, "anim onda 5: form_bird tem %s com o impacto dentro do clipe" % c)
+		check(not WeaponArcs.FORM_ARC.has(c + "|bird"), "anim onda 5: %s do pássaro é no ar (sem marca no chão)" % c)
+	bird.free()
 	# kits (onda 3): ceifada do básico do Necromante e martelo no chão do Templário, só nos kits das classes
 	var nb: SkillDef = gd.basic_skill_for_class(gd.classes["necromancer"], "scythe", "", "")
 	check(EntityView.clip_for_skill(nb, "scythe", "", 0) == "atk_scythe_a" and EntityView.clip_for_skill(nb, "scythe", "", 1) == "atk_scythe_b",

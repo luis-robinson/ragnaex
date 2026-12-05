@@ -37,6 +37,7 @@ from mathutils import Euler, Quaternion, Vector
 import chibi_kit as ck
 import mob_kit as mk
 import act2_bosses
+import mob_wave
 import berserker_sets as bs
 import lumeria_kit as lk
 import lumeria_mobs as lm
@@ -418,9 +419,9 @@ def _human(cid, kind, cfg):
 
     # ---------------- clipes ----------------
     if kind == "master":
-        ck.mob_clips(rig, "staff", None, None, extra_keep=CLIPS[kind])
+        mob_wave.mob_clips(rig, "staff", None, None, extra_keep=CLIPS[kind])
     else:
-        ck.mob_clips(rig, None, None, "atk_1h_a" if kind == "reveler" else None, extra_keep=CLIPS[kind])
+        mob_wave.mob_clips(rig, None, None, "atk_1h_a" if kind == "reveler" else None, extra_keep=CLIPS[kind])
     lm._hips_scale(rig, Z["pelvis"] / 0.38)
     if kind == "convert":
         act2_bosses.posture(rig, CONVERT_POSTURE)

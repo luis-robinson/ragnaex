@@ -54,6 +54,7 @@ from mathutils import Vector
 import chibi_kit as ck
 import mob_kit as mk
 import act2_bosses
+import mob_wave
 import berserker_sets as bs
 import boss_gestures as bg
 import lumeria_kit as lk
@@ -744,7 +745,7 @@ def _chorister(cid, cfg):
         ck._rigid(bs._outward(arms[s]), rig, "forearm" + s)
     lk.skinned(ck, base, bs._outward(skinned))
 
-    ck.mob_clips(rig, None, None, "shout", extra_keep=CHORISTER_CLIPS)
+    mob_wave.mob_clips(rig, None, None, "shout", extra_keep=CHORISTER_CLIPS)
     lm._hips_scale(rig, Z["pelvis"] / 0.38)
     act2_bosses.clear_ground(rig, {"die": -0.02}, "head", (cid + "_hood_peak",))
     lm._join(cid, rig, cid + "_body")
@@ -882,7 +883,7 @@ def _prima_donna(cid, cfg):
     for o in bs._outward(cage):
         lm._skin_grad(o, rig, 0.1, z_top - 0.02)
 
-    ck.mob_clips(rig, None, None, "atk_1h_a", extra_keep=ck.MOB_BOSS_KEEP + ("jump", "dash"))
+    mob_wave.mob_clips(rig, None, None, "atk_1h_a", extra_keep=ck.MOB_BOSS_KEEP + ("jump", "dash"))
     lm._hips_scale(rig, Z["pelvis"] / 0.38)
     act2_bosses.carry(rig, PRIMA_CARRY)
     act2_bosses.clear_ground(rig, {"*": 0.03, "die": -0.1}, "hand.R", (cid + "_fan",), front=True)
@@ -1044,7 +1045,7 @@ def _varo(cid, cfg):
         ck._rigid(bs._outward(hands[s]), rig, "hand" + s)
     lk.skinned(ck, base, bs._outward(skinned))
 
-    ck.mob_clips(rig, "mace", None, None, extra_keep=ck.MOB_BOSS_KEEP + ("jump", "dash"))
+    mob_wave.mob_clips(rig, "mace", None, None, extra_keep=ck.MOB_BOSS_KEEP + ("jump", "dash"))
     _varo_feast(rig)
     lm._hips_scale(rig, Z["pelvis"] / 0.38)
     act2_bosses.carry(rig, VARO_CARRY)
@@ -1176,7 +1177,7 @@ def _ressoa(cid, cfg):
         ck._rigid(bs._outward(shins[s]), rig, "shin" + s)
     lk.skinned(ck, base, bs._outward(skinned))
 
-    ck.mob_clips(rig, None, None, "atk_thrust", extra_keep=ck.MOB_BOSS_KEEP + ("jump", "dash", "atk_thrust"))
+    mob_wave.mob_clips(rig, None, None, "atk_thrust", extra_keep=ck.MOB_BOSS_KEEP + ("jump", "dash", "atk_thrust"))
     lm._hips_scale(rig, Z["pelvis"] / 0.38)
     act2_bosses.carry(rig, RESSOA_CARRY)
     act2_bosses.clear_ground(rig, {"*": 0.03, "die": -0.1}, "hand.R", (cid + "_baton",), front=True)
