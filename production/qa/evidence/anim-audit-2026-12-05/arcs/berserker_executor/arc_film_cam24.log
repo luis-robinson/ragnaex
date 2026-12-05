@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+BOOT main_enter 12818
+BOOT main_nodes 1231
+BOOT sim_maps 535 wall=535 mapas=67
+BOOT bots 4841 wall=4841 entidades=716
+BOOT player 8
+WARNING: Adding 'Z_city_aldara_moinho_pas' as child to 'Z_city_aldara_moinho_pas_pivo' will make owner 'RagnaEx_city_aldara' inconsistent. Consider unsetting the owner beforehand.
+   at: add_child (scene/main/node.cpp:1728)
+   GDScript backtrace (most recent call first):
+       [0] _make_spinners (res://game/world/map_builder.gd:126)
+       [1] build (res://game/world/map_builder.gd:50)
+       [2] _show_map (res://game/main.gd:537)
+       [3] start_game (res://game/main.gd:326)
+       [4] _enter_sync (res://game/main.gd:143)
+       [5] _ready (res://game/main.gd:131)
+BOOT map_build 1717 views=55 fila=0
+BOOT world_total 7125
+ARC_FILM tomada 0 basic_berserker_big_blood__arc_0 r=3.08 cone=150.0 look=blood stop=2
+ARC_FILM faixa cam24 axe2h impact_cell=5
+ARC_FILM faixa cam24 overhead impact_cell=9
+SHOWCASE OK: 2 skills, 0 errors

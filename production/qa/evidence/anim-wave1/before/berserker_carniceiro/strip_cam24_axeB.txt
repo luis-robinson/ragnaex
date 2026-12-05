@@ -1,0 +1,20 @@
+0 st=0.050 clip=atk_dual_b
+1 st=0.067 clip=atk_dual_b
+2 st=0.083 clip=atk_dual_b
+3 st=0.100 clip=atk_dual_b
+4 st=0.117 clip=atk_dual_b
+5 st=0.133 clip=atk_dual_b
+6 st=0.150 clip=atk_dual_b
+7 st=0.167 clip=atk_dual_b
+8 st=0.183 clip=atk_dual_b
+9 st=0.200 clip=atk_dual_b
+10 st=0.217 clip=atk_dual_b
+11 st=0.233 clip=atk_dual_b
+12 st=0.250 clip=atk_dual_b
+13 st=0.267 clip=atk_dual_b
+14 st=0.283 clip=atk_dual_b
+15 st=0.300 clip=atk_dual_b
+16 st=0.317 clip=atk_dual_b
+17 st=0.333 clip=atk_dual_b
+impact_cell=5
+skill=basic_berserker_blood__arc_1 startup=0.12

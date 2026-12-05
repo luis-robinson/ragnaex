@@ -2,14 +2,17 @@ class_name HitReact
 extends Node
 ## Quem reage no corpo a um golpe (plano de combate 2026-11-23, C3a/C3b). Só apresentação: ouve Events.damage_dealt
 ## e chama EntityView.react_hit; nada na sim muda.
-## - Personagem (jogador, bots, aliados): só golpe forte (>= HEAVY_PCT da vida máxima), nunca dano no tempo nem
-##   golpe bloqueado; a reação é aditiva (HitFlinch) e o controle nunca sai.
+## - Personagem (jogador, bots, aliados): golpe forte (>= HEAVY_PCT da vida máxima) inclina; golpe leve (>= LIGHT_PCT,
+##   onda 1 da animação 2026-12-05) dá um tranco curto (LIGHT_STRENGTH, volta rápida, EntityView limita o ritmo); nunca
+##   dano no tempo nem golpe bloqueado; a reação é aditiva (HitFlinch) e o controle nunca sai. Forma de bicho também.
 ## - Chefe tem postura: não encolhe a cada golpe (EntityView pula o encolher do clarão); só com golpe >= BOSS_POISE_PCT
 ##   da vida ou interrompido (o atordoado já toca o clipe "hit" pelo estado).
 ## - Monstro comum: segue o encolher do clarão de sempre (EntityView).
 ## Densidade de efeitos dos aliados (AccessSettings "Mínimo"): aliados não reagem; você sempre.
 
 const HEAVY_PCT := 0.08       # personagem: golpe a partir de 8% da vida máxima
+const LIGHT_PCT := 0.025      # personagem: golpe leve a partir de 2,5% (o lixo comum do campo bate nessa faixa)
+const LIGHT_STRENGTH := 0.3   # golpe leve = 30% do ângulo máximo (~10°), abaixo do MIN_STRENGTH do forte
 const FULL_PCT := 0.25        # força 1 a partir daqui
 const MIN_STRENGTH := 0.5     # golpe forte mais fraco ainda se vê
 const BOSS_POISE_PCT := 0.05  # chefe: só encolhe com golpe de 5% da vida ou mais
@@ -58,8 +61,10 @@ static func strength(t: SimEntity, amount: int, blocked: bool, kind: String) -> 
 	if not t.is_character() or blocked or SKIP_KINDS.has(kind) or kind == "interrupt":
 		return 0.0
 	var f := float(amount) / max_hp
-	if f < HEAVY_PCT:
+	if f < LIGHT_PCT:
 		return 0.0
+	if f < HEAVY_PCT:
+		return LIGHT_STRENGTH
 	return clampf(MIN_STRENGTH + (1.0 - MIN_STRENGTH) * (f - HEAVY_PCT) / (FULL_PCT - HEAVY_PCT), MIN_STRENGTH, 1.0)
 
 ## Chefe com postura: não encolhe no clarão de cada golpe (EntityView lê).

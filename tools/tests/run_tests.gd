@@ -605,7 +605,7 @@ func _check_weapon_arcs(gd, sim) -> void:
 	fm.camera = rig
 	fm.arcs = arcs
 	arcs._swings[p.id] = {"frame": Engine.get_process_frames(), "fam": WeaponArcs.FAMILIES["sword"], "targets": [], "slot": {}}
-	fm._on_hit_stop_event(Balance.HIT_STOP_FRAMES_BASIC)
+	fm._on_hit_stop_event(Balance.HIT_STOP_FRAMES_BASIC, p.id, [])
 	check(Engine.time_scale == ts, "arcos: hit-stop do básico com arco é local (FxManager não mexe no time_scale)")
 	fm._on_hit_stop_event(4, p.id, [])
 	check(Engine.time_scale == ts, "hit-stop: 2º hit_stop no mesmo quadro (golpe sem arco) também é local (C2)")
@@ -4674,6 +4674,7 @@ func _check_zone(gd, sim) -> void:
 	_check_boss_lock()
 	_check_boss_bar(gd, sim)
 	_check_hit_feedback(gd, sim)
+	_check_anim_wave1(gd, sim)
 	_check_summon_ai(gd, sim)
 	_check_summon_lost(gd, sim)
 	_check_party_invitable(gd, sim)
@@ -31987,11 +31988,118 @@ func _check_boss_bar(gd, sim) -> void:
 		sim.despawn(e)
 
 ## C3 (combat-plan 2026-11-23): golpe forte no corpo, postura do chefe, controle no corpo, som por alvo. `--only=hit_feedback`
+## Onda 1 da animação (2026-12-05, production/qa/anim-audit-2026-12-05.md §9): projétil não congela quem atirou,
+## básico de duas mãos com preparo maior e a mesma duração, volta do golpe segurado firme, sequência a/b/c do Cruzado,
+## Executor alternado, avanço no impacto, tranco leve, forma/monstro reagem, corpo some depois do "die", flecha legível.
+## `--only=anim_wave1`
+func _check_anim_wave1(gd, sim) -> void:
+	# --- hit-stop: só a vítima no tiro; quem bateu só no contato ---
+	check(FxManager.stop_ids(-1, [5]) == [5] and FxManager.stop_ids(3, [5]) == [3, 5], "anim onda 1: hit-stop à distância congela só a vítima")
+	var at := ALDARA_FIELD + Vector3(0, 0, 30)
+	var b: SimEntity = sim.spawn_bot(gd.classes["ranger"], "Arqueiro", "city_aldara", at, 30)
+	b.brain = null
+	var mob_def: MonsterDef = gd.monsters["golem"]
+	var mob: SimEntity = sim.spawn_monster(mob_def, "city_aldara", at + Vector3(0, 0, 7))
+	mob.brain = null
+	mob.stats.max_hp = 1000000.0
+	mob.hp = mob.stats.max_hp
+	check(not WorldSim.contact_stop(b, [mob]), "anim onda 1: alvo a 7 m não é contato (quem bateu não para)")
+	mob.position = at + Vector3(0, 0, 1.5)
+	check(WorldSim.contact_stop(b, [mob]), "anim onda 1: alvo colado é contato (quem bateu para junto)")
+	mob.position = at + Vector3(0, 0, 7)
+	b.face_towards(mob.position)
+	var seen: Array = []
+	var grab := func(frames: int, attacker_id: int, target_ids: Array) -> void: seen.append([frames, attacker_id, target_ids])
+	Events.hit_stop.connect(grab)
+	var had_player: SimEntity = sim.player
+	sim.player = b
+	var bow: SkillDef = gd.basic_skill_for_class(gd.classes["ranger"], "bow", "", "")
+	var m: Dictionary = sim.maps["city_aldara"]
+	sim._spawn_projectile(b, bow, 1.0, m, true)
+	for i in range(60):
+		sim._update_projectiles(m, 1.0 / 60.0)
+	sim.player = had_player
+	Events.hit_stop.disconnect(grab)
+	check(seen.size() >= 1 and int(seen[0][1]) == -1 and (seen[0][2] as Array).has(mob.id), "anim onda 1: flecha que acerta não congela o arqueiro (%s)" % [seen])
+	sim.despawn(mob)
+	sim.despawn(b)
+	# --- básico de duas mãos: preparo maior, mesma duração (cadência e DPS iguais) ---
+	var pal: ClassDef = gd.classes["paladin"]
+	var one: SkillDef = gd.basic_skill_for_class(pal, "sword", "shield", "")
+	var two: SkillDef = gd.basic_skill_for_class(pal, "sword2h", "", "cruzado")
+	check(is_equal_approx(two.startup, Balance.BIG_SWING_STARTUP) and two.startup <= 0.3 and one.startup < two.startup, "anim onda 1: básico de duas mãos prepara %.2f s (uma mão %.2f)" % [two.startup, one.startup])
+	check(absf((two.startup + two.active + two.recovery) - (one.startup + one.active + one.recovery)) < 0.001 and is_equal_approx(two.cooldown, one.cooldown),
+		"anim onda 1: duas mãos com a mesma duração e recarga do básico de uma mão (DPS igual)")
+	# --- volta do golpe segurado: firme, e a guarda parada nunca passa do teto ---
+	for v in [[0.42, 0.58, 2.2], [0.3, 0.53, 2.08], [0.2, 0.62, 1.39], [0.5, 0.3, 1.6], [0.1, 0.9, 1.0]]:
+		var sp := EntityView.held_basic_speed(v[0], v[1], v[2])
+		var eff: float = sp * float(v[2])
+		var hold: float = float(v[1]) - float(v[0]) / eff
+		check(hold <= EntityView.BASIC_GUARD_HOLD_MAX + 0.001 or is_equal_approx(sp, EntityView.HELD_BASIC_MIN_SPEED), "anim onda 1: básico segurado %s fica parado %.2f s (teto %.2f; no piso de velocidade vale o de antes)" % [v, hold, EntityView.BASIC_GUARD_HOLD_MAX])
+		var old := clampf(float(v[0]) / float(v[1]) / float(v[2]), EntityView.HELD_BASIC_MIN_SPEED, 2.5) * float(v[2])
+		check(eff >= old - 0.001, "anim onda 1: volta do básico %s nunca mais lenta que antes (%.2fx >= %.2fx)" % [v, eff, old])
+	var e1 := EntityView.held_basic_speed(0.42, 0.58, 2.2) * 2.2
+	check(e1 >= 0.85, "anim onda 1: volta do básico de duas mãos a %.2fx (era 0,73x)" % e1)
+	# --- sequência do básico ---
+	var chain := [EntityView.clip_for_skill(two, "sword2h", "", 0), EntityView.clip_for_skill(two, "sword2h", "", 1), EntityView.clip_for_skill(two, "sword2h", "", 2)]
+	check(chain == ["atk_2h_chain_a", "atk_2h_chain_b", "atk_2h_chain_c"] and EntityView.clip_for_skill(two, "sword2h", "", 3) == "atk_2h_chain_a",
+		"anim onda 1: básico do Cruzado = sequência a/b/c do Golpe do Cruzado (%s)" % [chain])
+	var bis: SkillDef = gd.basic_skill_for_class(gd.classes["bishop"], "mace2h", "", "")
+	check(EntityView.clip_for_skill(bis, "mace2h", "", 1) == "atk_2h", "anim onda 1: malho do Bispo (kit sem a sequência) fica no atk_2h")
+	var gk := KitModel.create("male", Color.WHITE)
+	add_child(gk)
+	for c in EntityView.CHAIN_BASIC:
+		check(gk.resolve(c) == "" and gk.resolve(str(EntityView.CLASS_ONLY_FALLBACK[c])) != "", "anim onda 1: kit sem %s toca o %s" % [c, EntityView.CLASS_ONLY_FALLBACK[c]])
+	gk.free()
+	var exe: SkillDef = gd.basic_skill_for_class(gd.classes["berserker"], "axe2h", "", "executor")
+	check(EntityView.clip_for_skill(exe, "axe2h", "", 0) == "atk_sweep_2h" and EntityView.clip_for_skill(exe, "axe2h", "", 1) == "atk_finisher",
+		"anim onda 1: Executor alterna talho de duas mãos e golpe de cima")
+	check(EntityView.clip_for_skill(exe, "axe2h", "axe2h", 1) == "atk_sweep", "anim onda 1: Empunhadura de Titã segue no atk_sweep")
+	check(EntityView.fallback_clip("atk_sweep_2h") == "atk_sweep" and EntityView.IMPACT_FRAME.get("atk_sweep_2h", 0) == EntityView.IMPACT_FRAME["atk_sweep"],
+		"anim onda 1: atk_sweep_2h (onda 2) cai no atk_sweep com o mesmo impacto até o clipe chegar")
+	# onda 2: machado de uma mão / dois machados = talhos de cima alternados (só no kit do Berserker; o resto cai no golpe de duas armas)
+	var car: SkillDef = gd.basic_skill_for_class(gd.classes["berserker"], "axe", "axe", "")
+	check(EntityView.clip_for_skill(car, "axe", "axe", 0) == "atk_axe_a" and EntityView.clip_for_skill(car, "axe", "axe", 1) == "atk_axe_b"
+		and EntityView.clip_for_skill(car, "axe", "", 0) == "atk_axe_a", "anim onda 2: básico de machado alterna atk_axe_a/atk_axe_b")
+	check(EntityView.fallback_clip("atk_axe_a") == "atk_dual_a" and EntityView.fallback_clip("atk_axe_b") == "atk_dual_b"
+		and EntityView.CLASS_ONLY_CLIPS.get("atk_axe_a", "") == "berserker" and WeaponArcs.CLIP_ARC.has("atk_axe_a|axe") and WeaponArcs.DUAL_ARC.has("atk_axe_b|axe"),
+		"anim onda 2: talhos de machado só no kit do Berserker, com substituto e linhas de arco")
+	# --- avanço no impacto ---
+	check(EntityView.lunges(one) and EntityView.lunges(two) and not EntityView.lunges(bow), "anim onda 1: básico corpo a corpo avança; tiro não")
+	check(is_equal_approx(EntityView.lunge_weight(0.0), 1.0) and EntityView.lunge_weight(-EntityView.LUNGE_IN - 0.01) == 0.0
+		and EntityView.lunge_weight(EntityView.LUNGE_OUT + 0.01) == 0.0 and EntityView.LUNGE_M <= 0.3, "anim onda 1: avanço chega no pico no impacto e volta (%.2f m)" % EntityView.LUNGE_M)
+	check(not FileAccess.get_file_as_string("res://game/entities/entity_view.gd").contains("entity.position += _lunge"), "anim onda 1: avanço só no desenho (a sim não se mexe)")
+	# --- reações: forma/quadrúpede acha osso; tranco leve volta rápido ---
+	var sk := Skeleton3D.new()
+	for bn in ["root", "body", "head"]:
+		sk.add_bone(bn)
+	sk.set_bone_parent(1, 0)
+	sk.set_bone_parent(2, 1)
+	add_child(sk)
+	var hf := HitFlinch.new()
+	sk.add_child(hf)
+	hf.setup(sk)
+	check(hf._bones.size() == 2, "anim onda 1: bicho/quadrúpede reage pelo corpo e cabeça")
+	hf.kick(Vector3(1, 0, 0), HitReact.LIGHT_STRENGTH, HitFlinch.LIGHT_OUT_S)
+	hf._process(HitFlinch.IN_S + HitFlinch.LIGHT_OUT_S + 0.01)
+	check(not hf.busy() and HitFlinch.LIGHT_OUT_S < HitFlinch.OUT_S, "anim onda 1: tranco leve volta em %.2f s" % (HitFlinch.IN_S + HitFlinch.LIGHT_OUT_S))
+	sk.queue_free()
+	check(EntityView.MOB_FLINCH_S >= 0.25, "anim onda 1: monstro segura o clipe hit %.2f s (não corta a volta)" % EntityView.MOB_FLINCH_S)
+	# --- corpo: some só depois do "die" pousar ---
+	for die in [1.21, 0.96, 0.0]:
+		check(EntityView.corpse_fade_k(minf(die, 1.21) - 0.01, die) == 0.0 or die == 0.0, "anim onda 1: corpo inteiro enquanto o die (%.2f s) toca" % die)
+		check(is_equal_approx(EntityView.corpse_fade_k(Balance.CORPSE_TIME, die), 1.0), "anim onda 1: corpo sumiu quando a sim o tira (die %.2f)" % die)
+	check(Balance.CORPSE_TIME - 1.21 >= 0.6, "anim onda 1: corpo do humanoide some em >= 0,6 s depois de pousar")
+	# --- flecha legível ---
+	var am: Array = FxManager._arrow_meshes()
+	check(am.size() >= 4 and FxManager.ARROW_SHAFT.x >= 0.09 and FxManager.ARROW_STREAK_ALPHA <= 0.35, "anim onda 1: flecha grossa com penas e risco fino")
+
 func _check_hit_feedback(gd, sim) -> void:
 	var p: SimEntity = sim.spawn_bot(gd.classes["berserker"], "Tranco", "city_aldara", Vector3(-40, 0, -40), 30)
 	p.brain = null
 	var mx := p.stats.max_hp
-	check(HitReact.strength(p, int(mx * 0.03), false, "physical") == 0.0, "Tranco: golpe pequeno (3%) não mexe o personagem")
+	check(HitReact.strength(p, int(mx * 0.015), false, "physical") == 0.0, "Tranco: golpe minúsculo (1,5%) não mexe o personagem")
+	check(HitReact.strength(p, int(mx * 0.03), false, "physical") == HitReact.LIGHT_STRENGTH, "Tranco: golpe pequeno (3%) dá o tranco leve (onda 1 da animação)")
 	var s10 := HitReact.strength(p, int(mx * 0.10), false, "physical")
 	check(s10 >= HitReact.MIN_STRENGTH and s10 < 1.0, "Tranco: golpe forte (10%%) inclina (%.2f)" % s10)
 	check(HitReact.strength(p, int(mx * 0.5), false, "magical") == 1.0, "Tranco: golpe enorme = força 1")

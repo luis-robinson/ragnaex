@@ -276,6 +276,7 @@ def build_bow(ck, base, mats, style, cfg):
     obj = ck._join(parts, "wpn_main_bow_%s" % style)
     ck._smooth(obj.data)
     ck.skin_rigid(obj, base["rig"], "hand.L")
+    ck.attach_arrow(base, obj, mats)          # flecha da mão da corda (osso arrow.R do kit do Ranger)
     return obj
 
 
@@ -1408,6 +1409,7 @@ def build_bow50(ck, base, mats, style="ran_c50"):
     obj = ck._join(outward(parts), "wpn_main_bow_%s" % style)
     ck._smooth(obj.data)
     ck.skin_rigid(obj, base["rig"], "hand.L")
+    ck.attach_arrow(base, obj, mats)          # flecha da mão da corda (osso arrow.R do kit do Ranger)
     return obj
 
 

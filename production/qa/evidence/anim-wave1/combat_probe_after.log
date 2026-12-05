@@ -1,0 +1,199 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  basico atk_1h_a: clipe 0.63s startup 0.12 cd 0.70 s1 2.08 s2 0.38 (pedia 0.31) volta a 0.78x fim do desenho 0.60
+  basico atk_1h_b: clipe 0.63s startup 0.12 cd 0.70 s1 2.08 s2 0.38 (pedia 0.31) volta a 0.78x fim do desenho 0.60
+  basico atk_1h_a: clipe 0.63s startup 0.12 cd 0.70 s1 2.08 s2 0.38 (pedia 0.31) volta a 0.78x fim do desenho 0.60
+  tranco 59° (1.9x os vizinhos) upper_arm.R atk_sweep [pal_holy_strike: corre->skill->dash]
+  tranco 85° (1.3x os vizinhos) upper_arm.R atk_sweep [pal_holy_strike: basico->skill->basico->parado]
+  tranco 92° (1.1x os vizinhos) hand.R buff_guard [pal_blessed_armor: basico->skill->basico->parado]
+PROBE paladin/guardiao skills=12 latencia_media=0.0 ticks basico=1.50 golpes/s buraco_max=13 ticks parado_na_tela=0.10s
+  basico atk_2h_chain_a: clipe 0.54s startup 0.20 cd 0.70 s1 0.83 s2 1.08 (pedia 0.90) volta a 0.90x fim do desenho 0.62
+  basico atk_2h_chain_b: clipe 0.58s startup 0.20 cd 0.70 s1 1.04 s2 0.86 (pedia 0.72) volta a 0.90x fim do desenho 0.62
+  basico atk_2h_chain_c: clipe 0.75s startup 0.20 cd 0.70 s1 1.25 s2 0.80 (pedia 0.80) volta a 1.00x fim do desenho 0.70
+  paladin pal_holy_strike clipe atk_sweep_2h -> atk_sweep
+  paladin pal_crusader_strike golpe 1 'atk_2h_chain_a' preparo 0.16s a 1.04x
+  paladin pal_crusader_strike golpe 2 'atk_2h_chain_b' preparo 0.21s a 0.99x
+  tranco 60° (2.0x os vizinhos) upper_arm.R atk_sweep [pal_holy_strike: corre->skill->dash]
+  tranco 81° (1.3x os vizinhos) upper_arm.R atk_sweep [pal_holy_strike: basico->skill->basico->parado]
+  tranco 63° (1.6x os vizinhos) upper_arm.R atk_sweep [pal_twin_slash: corre->skill->dash]
+PROBE paladin/cruzado skills=15 latencia_media=0.0 ticks basico=1.50 golpes/s buraco_max=13 ticks parado_na_tela=0.08s
+  basico atk_1h_a: clipe 0.63s startup 0.12 cd 0.70 s1 2.08 s2 0.38 (pedia 0.31) volta a 0.78x fim do desenho 0.60
+  basico atk_1h_b: clipe 0.63s startup 0.12 cd 0.70 s1 2.08 s2 0.38 (pedia 0.31) volta a 0.78x fim do desenho 0.60
+  basico atk_1h_a: clipe 0.63s startup 0.12 cd 0.70 s1 2.08 s2 0.38 (pedia 0.31) volta a 0.78x fim do desenho 0.60
+  tranco 59° (1.9x os vizinhos) upper_arm.R atk_sweep [pal_holy_strike: corre->skill->dash]
+  tranco 85° (1.3x os vizinhos) upper_arm.R atk_sweep [pal_holy_strike: basico->skill->basico->parado]
+  tranco 98° (1.0x os vizinhos) upper_arm.R atk_1h_b [pal_lay_hands: basico->skill->basico->parado]
+PROBE paladin/templario skills=12 latencia_media=0.0 ticks basico=1.50 golpes/s buraco_max=13 ticks parado_na_tela=0.10s
+  basico atk_dual_a: clipe 0.46s startup 0.12 cd 0.77 s1 1.39 s2 0.38 (pedia 0.32) volta a 0.53x fim do desenho 0.67
+  basico atk_dual_b: clipe 0.46s startup 0.12 cd 0.77 s1 1.39 s2 0.38 (pedia 0.32) volta a 0.53x fim do desenho 0.67
+  basico atk_dual_a: clipe 0.46s startup 0.12 cd 0.77 s1 1.39 s2 0.38 (pedia 0.32) volta a 0.53x fim do desenho 0.67
+  tranco 72° (1.4x os vizinhos) upper_arm.R atk_flurry [ber_twin_fang: basico->skill->basico->parado]
+  tranco 72° (1.4x os vizinhos) upper_arm.R atk_flurry [ber_hack: basico->skill->basico->parado]
+  tranco 81° (1.2x os vizinhos) upper_arm.R atk_sweep [ber_cleave: basico->skill->basico->parado]
+PROBE berserker/carniceiro skills=15 latencia_media=0.0 ticks basico=1.50 golpes/s buraco_max=14 ticks parado_na_tela=0.10s
+  basico atk_sweep: clipe 0.88s startup 0.20 cd 0.81 s1 1.46 s2 0.66 (pedia 0.66) volta a 0.96x fim do desenho 0.81
+  basico atk_finisher: clipe 0.96s startup 0.20 cd 0.81 s1 1.88 s2 0.51 (pedia 0.51) volta a 0.96x fim do desenho 0.81
+  basico atk_sweep: clipe 0.88s startup 0.20 cd 0.81 s1 1.46 s2 0.66 (pedia 0.66) volta a 0.96x fim do desenho 0.81
+  berserker ber_cleave clipe atk_sweep_2h -> atk_sweep
+  berserker ber_sunder clipe atk_sweep_2h -> atk_sweep
+  tranco 97° (2.2x os vizinhos) upper_arm.L atk_finisher [ber_sunder: basico->skill->basico->parado]
+  tranco 97° (2.2x os vizinhos) upper_arm.L atk_finisher [ber_leap: basico->skill->basico->parado]
+  tranco 97° (2.2x os vizinhos) upper_arm.L atk_finisher [ber_whirlwind: basico->skill->basico->parado]
+PROBE berserker/executor skills=13 latencia_media=0.0 ticks basico=1.25 golpes/s buraco_max=16 ticks parado_na_tela=0.00s
+  basico atk_dual_a: clipe 0.46s startup 0.12 cd 0.74 s1 1.39 s2 0.40 (pedia 0.34) volta a 0.56x fim do desenho 0.64
+  basico atk_dual_b: clipe 0.46s startup 0.12 cd 0.74 s1 1.39 s2 0.40 (pedia 0.34) volta a 0.56x fim do desenho 0.64
+  basico atk_dual_a: clipe 0.46s startup 0.12 cd 0.74 s1 1.39 s2 0.40 (pedia 0.34) volta a 0.56x fim do desenho 0.64
+  tranco 71° (1.4x os vizinhos) upper_arm.R atk_flurry [ber_fist_flurry: basico->skill->basico->parado]
+  tranco 63° (1.5x os vizinhos) hand.L buff_power [ber_bloodlust: basico->skill->basico->parado]
+  tranco 63° (1.5x os vizinhos) hand.L buff_power [ber_bloodlust: corre->skill->dash]
+PROBE berserker/punhos skills=13 latencia_media=0.0 ticks basico=1.50 golpes/s buraco_max=12 ticks parado_na_tela=0.10s
+  basico atk_1h_a: clipe 0.63s startup 0.12 cd 0.75 s1 2.08 s2 0.34 (pedia 0.29) volta a 0.71x fim do desenho 0.65
+  basico atk_1h_b: clipe 0.63s startup 0.12 cd 0.75 s1 2.08 s2 0.34 (pedia 0.29) volta a 0.71x fim do desenho 0.65
+  basico atk_1h_a: clipe 0.63s startup 0.12 cd 0.75 s1 2.08 s2 0.34 (pedia 0.29) volta a 0.71x fim do desenho 0.65
+  tranco 98° (1.0x os vizinhos) upper_arm.R atk_1h_b [bis_prayer: basico->skill->basico->parado]
+  tranco 95° (1.0x os vizinhos) upper_arm.R atk_1h_b [bis_prayer: basico->skill->basico->parado]
+  tranco 86° (1.1x os vizinhos) upper_arm.R atk_1h_b [bis_heal: basico->skill->basico->parado]
+PROBE bishop/sacerdote skills=13 latencia_media=0.0 ticks basico=1.50 golpes/s buraco_max=14 ticks parado_na_tela=0.10s
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.75 s1 1.39 s2 0.57 (pedia 0.47) volta a 0.80x fim do desenho 0.65
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.75 s1 1.39 s2 0.57 (pedia 0.47) volta a 0.80x fim do desenho 0.65
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.75 s1 1.39 s2 0.57 (pedia 0.47) volta a 0.80x fim do desenho 0.65
+  tranco 81° (1.0x os vizinhos) upper_arm.R atk_staff [bis_heal: basico->skill->basico->parado]
+  tranco 82° (1.0x os vizinhos) upper_arm.R atk_staff [bis_hammer: basico->skill->basico->parado]
+  tranco 80° (1.0x os vizinhos) upper_arm.R atk_staff [bis_hammer: basico->skill->basico->parado]
+PROBE bishop/inquisidor skills=14 latencia_media=0.0 ticks basico=1.50 golpes/s buraco_max=11 ticks parado_na_tela=0.10s
+  basico atk_1h_a: clipe 0.63s startup 0.12 cd 0.75 s1 2.08 s2 0.34 (pedia 0.29) volta a 0.71x fim do desenho 0.65
+  basico atk_1h_b: clipe 0.63s startup 0.12 cd 0.75 s1 2.08 s2 0.34 (pedia 0.29) volta a 0.71x fim do desenho 0.65
+  basico atk_1h_a: clipe 0.63s startup 0.12 cd 0.75 s1 2.08 s2 0.34 (pedia 0.29) volta a 0.71x fim do desenho 0.65
+  tranco 66° (1.8x os vizinhos) hand.R cast_holy [bis_battle_hymn: corre->skill->dash]
+  tranco 86° (1.1x os vizinhos) upper_arm.R atk_1h_b [bis_heal: basico->skill->basico->parado]
+  tranco 82° (1.0x os vizinhos) upper_arm.R atk_sweep [bis_holy_blow: basico->skill->basico->parado]
+PROBE bishop/batalha skills=13 latencia_media=0.0 ticks basico=1.50 golpes/s buraco_max=14 ticks parado_na_tela=0.10s
+  basico attack: clipe 0.71s startup 0.20 cd 0.65 s1 0.83 s2 1.45 (pedia 1.45) volta a 1.21x fim do desenho 0.65
+  basico attack: clipe 0.71s startup 0.20 cd 0.65 s1 0.83 s2 1.45 (pedia 1.45) volta a 1.21x fim do desenho 0.65
+  basico attack: clipe 0.71s startup 0.20 cd 0.65 s1 0.83 s2 1.45 (pedia 1.45) volta a 1.21x fim do desenho 0.65
+  druid dru_bark clipe buff_guard -> brace
+  druid dru_thorns clipe cast_nature -> roar
+  druid dru_maul clipe atk_claw -> maul
+  druid dru_entangle clipe cast_nature -> roar
+  druid dru_regrowth clipe cast_heal_nature -> roar
+  druid dru_bellow clipe shout -> roar
+  druid dru_earth_slam clipe atk_spin -> slam
+  druid dru_oak_skin clipe buff_guard -> brace
+  druid dru_lacerate clipe atk_2h -> maul
+  druid dru_stampede clipe atk_leap -> pounce
+  druid dru_mountain clipe atk_leap -> pounce
+  tranco 52° (1.6x os vizinhos) leg_fr maul [dru_maul: corre->skill->dash]
+  tranco 54° (1.2x os vizinhos) leg_fr maul [dru_maul: basico->skill->basico->parado]
+  tranco 45° (1.3x os vizinhos) leg_fr roar [dru_bellow: basico->skill->basico->parado]
+PROBE druid/guardiao_verde (forma bear) skills=11 latencia_media=0.0 ticks basico=1.75 golpes/s buraco_max=10 ticks parado_na_tela=0.00s
+  basico attack: clipe 0.63s startup 0.12 cd 0.49 s1 1.39 s2 0.88 (pedia 0.88) volta a 1.22x fim do desenho 0.50
+  basico attack: clipe 0.63s startup 0.12 cd 0.49 s1 1.39 s2 0.88 (pedia 0.88) volta a 1.22x fim do desenho 0.50
+  basico attack: clipe 0.63s startup 0.12 cd 0.49 s1 1.39 s2 0.88 (pedia 0.88) volta a 1.22x fim do desenho 0.50
+  druid dru_bark clipe buff_guard -> brace
+  druid dru_thorns clipe cast_nature -> roar
+  druid dru_claw clipe atk_claw -> maul
+  druid dru_entangle clipe cast_nature -> roar
+  druid dru_prowl clipe cast_nature -> roar
+  druid dru_regrowth clipe cast_heal_nature -> roar
+  druid dru_maim clipe atk_dual_a -> maul
+  druid dru_pounce clipe atk_leap -> pounce
+  druid dru_frenzy clipe shout_rally -> roar
+  druid dru_rampage clipe atk_spin -> slam
+  druid dru_savage clipe atk_claw -> maul
+  tranco 43° (3.9x os vizinhos) leg_fr maul [dru_claw: basico->skill->basico->parado]
+  tranco 39° (3.5x os vizinhos) leg_fr maul [dru_claw: corre->skill->dash]
+  tranco 49° (1.4x os vizinhos) leg_fr maul [dru_claw: corre->skill->dash]
+PROBE druid/fera (forma wolf) skills=11 latencia_media=0.0 ticks basico=2.00 golpes/s buraco_max=1 ticks parado_na_tela=0.00s
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.65 s1 1.39 s2 0.65 (pedia 0.58) volta a 0.90x fim do desenho 0.60
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.65 s1 1.39 s2 0.65 (pedia 0.58) volta a 0.90x fim do desenho 0.60
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.65 s1 1.39 s2 0.65 (pedia 0.58) volta a 0.90x fim do desenho 0.60
+  tranco 39° (5.4x os vizinhos) foot.R cast_heal_nature [dru_regrowth: basico->skill->basico->parado]
+  tranco 91° (1.0x os vizinhos) hand.R buff_guard [dru_bark: basico->skill->basico->parado]
+  tranco 87° (1.0x os vizinhos) hand.R buff_guard [dru_bark: basico->skill->basico->parado]
+PROBE druid/xama skills=13 latencia_media=0.0 ticks basico=1.75 golpes/s buraco_max=6 ticks parado_na_tela=0.05s
+  basico atk_bow: clipe 0.63s startup 0.18 cd 0.52 s1 1.62 s2 0.61 (pedia 0.61) volta a 0.98x fim do desenho 0.52
+  basico atk_bow: clipe 0.63s startup 0.18 cd 0.52 s1 1.62 s2 0.61 (pedia 0.61) volta a 0.98x fim do desenho 0.52
+  basico atk_bow: clipe 0.63s startup 0.18 cd 0.52 s1 1.62 s2 0.61 (pedia 0.61) volta a 0.98x fim do desenho 0.52
+  tranco 75° (2.1x os vizinhos) hand.R jump->dash [ran_disengage: corre->skill->dash]
+  tranco 73° (1.2x os vizinhos) hand.R jump [ran_disengage: basico->skill->basico->parado]
+  tranco 53° (1.5x os vizinhos) forearm.R atk_bow_charge [ran_power_shot: basico->skill->basico->parado]
+PROBE ranger/cacador skills=15 latencia_media=0.0 ticks basico=2.00 golpes/s buraco_max=3 ticks parado_na_tela=0.00s
+  basico atk_rifle: clipe 0.50s startup 0.22 cd 0.93 s1 0.95 s2 0.50 (pedia 0.43) volta a 0.48x fim do desenho 0.83
+  basico atk_rifle: clipe 0.50s startup 0.22 cd 0.93 s1 0.95 s2 0.50 (pedia 0.43) volta a 0.48x fim do desenho 0.83
+  basico atk_rifle: clipe 0.50s startup 0.22 cd 0.93 s1 0.95 s2 0.50 (pedia 0.43) volta a 0.48x fim do desenho 0.83
+  tranco 75° (2.1x os vizinhos) hand.R jump->dash [ran_disengage: corre->skill->dash]
+  tranco 65° (1.2x os vizinhos) upper_arm.R atk_throw [ran_trap: basico->skill->basico->parado]
+  tranco 50° (1.5x os vizinhos) upper_arm.R atk_throw [ran_trap: corre->skill->dash]
+PROBE ranger/atirador skills=12 latencia_media=0.0 ticks basico=1.25 golpes/s buraco_max=14 ticks parado_na_tela=0.10s
+  basico atk_thrust: clipe 0.63s startup 0.12 cd 0.51 s1 1.74 s2 0.61 (pedia 0.61) volta a 1.06x fim do desenho 0.51
+  basico atk_thrust: clipe 0.63s startup 0.12 cd 0.51 s1 1.74 s2 0.61 (pedia 0.61) volta a 1.06x fim do desenho 0.51
+  basico atk_thrust: clipe 0.63s startup 0.12 cd 0.51 s1 1.74 s2 0.61 (pedia 0.61) volta a 1.06x fim do desenho 0.51
+  tranco 75° (2.1x os vizinhos) hand.R jump->dash [ran_disengage: corre->skill->dash]
+  tranco 82° (1.2x os vizinhos) hand.R atk_throw [ran_javelin: basico->skill->basico->parado]
+  tranco 81° (1.2x os vizinhos) upper_arm.R atk_leap [ran_spear_leap: basico->skill->basico->parado]
+PROBE ranger/lanceiro skills=10 latencia_media=0.0 ticks basico=2.00 golpes/s buraco_max=8 ticks parado_na_tela=0.00s
+  basico atk_dual_a: clipe 0.46s startup 0.12 cd 0.30 s1 1.39 s2 0.91 (pedia 0.91) volta a 1.26x fim do desenho 0.35
+  basico atk_dual_b: clipe 0.46s startup 0.12 cd 0.30 s1 1.39 s2 0.91 (pedia 0.91) volta a 1.26x fim do desenho 0.35
+  basico atk_dual_a: clipe 0.46s startup 0.12 cd 0.30 s1 1.39 s2 0.91 (pedia 0.91) volta a 1.26x fim do desenho 0.35
+  assassin ass_twin_strike golpe 1 'atk_dagger' preparo 0.20s a 0.83x
+  tranco 65° (2.8x os vizinhos) upper_arm.R atk_flurry [ass_backstab: basico->skill->basico->parado]
+  tranco 68° (2.1x os vizinhos) hand.R cast_buff->dash [ass_shadowstep: corre->skill->dash]
+  tranco 94° (1.1x os vizinhos) upper_arm.R atk_flurry [ass_backstab: basico->skill->basico->parado]
+PROBE assassin/laminas skills=20 latencia_media=0.0 ticks basico=3.25 golpes/s buraco_max=0 ticks parado_na_tela=0.00s
+  basico atk_dual_a: clipe 0.46s startup 0.12 cd 0.36 s1 1.39 s2 0.88 (pedia 0.88) volta a 1.22x fim do desenho 0.36
+  basico atk_dual_b: clipe 0.46s startup 0.12 cd 0.36 s1 1.39 s2 0.88 (pedia 0.88) volta a 1.22x fim do desenho 0.36
+  basico atk_dual_a: clipe 0.46s startup 0.12 cd 0.36 s1 1.39 s2 0.88 (pedia 0.88) volta a 1.22x fim do desenho 0.36
+  tranco 65° (2.8x os vizinhos) upper_arm.R atk_flurry [ass_backstab: basico->skill->basico->parado]
+  tranco 68° (2.1x os vizinhos) hand.R cast_buff->dash [ass_shadowstep: corre->skill->dash]
+  tranco 94° (1.1x os vizinhos) upper_arm.R atk_flurry [ass_backstab: basico->skill->basico->parado]
+PROBE assassin/duelista skills=15 latencia_media=0.0 ticks basico=2.75 golpes/s buraco_max=1 ticks parado_na_tela=0.00s
+  basico atk_1h_a: clipe 0.63s startup 0.12 cd 0.30 s1 2.08 s2 0.78 (pedia 0.78) volta a 1.62x fim do desenho 0.35
+  basico atk_1h_b: clipe 0.63s startup 0.12 cd 0.30 s1 2.08 s2 0.78 (pedia 0.78) volta a 1.62x fim do desenho 0.35
+  basico atk_1h_a: clipe 0.63s startup 0.12 cd 0.30 s1 2.08 s2 0.78 (pedia 0.78) volta a 1.62x fim do desenho 0.35
+  tranco 65° (2.8x os vizinhos) upper_arm.R atk_flurry [ass_backstab: basico->skill->basico->parado]
+  tranco 68° (2.1x os vizinhos) hand.R cast_buff->dash [ass_shadowstep: corre->skill->dash]
+  tranco 94° (1.1x os vizinhos) upper_arm.R atk_flurry [ass_backstab: basico->skill->basico->parado]
+PROBE assassin/corsario skills=14 latencia_media=0.0 ticks basico=3.25 golpes/s buraco_max=0 ticks parado_na_tela=0.00s
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.65 s1 1.39 s2 0.65 (pedia 0.57) volta a 0.90x fim do desenho 0.60
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.65 s1 1.39 s2 0.65 (pedia 0.57) volta a 0.90x fim do desenho 0.60
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.65 s1 1.39 s2 0.65 (pedia 0.57) volta a 0.90x fim do desenho 0.60
+  tranco 31° (3.8x os vizinhos) hand.R cast_fire [ele_fireball: corre->skill->dash]
+  tranco 60° (1.4x os vizinhos) upper_arm.R cast_fire [ele_flame_wave: corre->skill->dash]
+  tranco 80° (1.0x os vizinhos) hand.R atk_staff [ele_meteor: basico->skill->basico->parado]
+PROBE elementalist/fogo skills=15 latencia_media=0.0 ticks basico=1.75 golpes/s buraco_max=8 ticks parado_na_tela=0.05s
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.65 s1 1.39 s2 0.65 (pedia 0.57) volta a 0.90x fim do desenho 0.60
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.65 s1 1.39 s2 0.65 (pedia 0.57) volta a 0.90x fim do desenho 0.60
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.65 s1 1.39 s2 0.65 (pedia 0.57) volta a 0.90x fim do desenho 0.60
+  tranco 31° (3.8x os vizinhos) hand.R cast_fire [ele_fireball: corre->skill->dash]
+  tranco 91° (1.0x os vizinhos) hand.R buff_guard [ele_frost_armor: basico->skill->basico->parado]
+  tranco 87° (1.0x os vizinhos) hand.R buff_guard [ele_frost_armor: basico->skill->basico->parado]
+PROBE elementalist/gelo skills=15 latencia_media=0.0 ticks basico=1.75 golpes/s buraco_max=8 ticks parado_na_tela=0.05s
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.65 s1 1.39 s2 0.65 (pedia 0.57) volta a 0.90x fim do desenho 0.60
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.65 s1 1.39 s2 0.65 (pedia 0.57) volta a 0.90x fim do desenho 0.60
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.65 s1 1.39 s2 0.65 (pedia 0.57) volta a 0.90x fim do desenho 0.60
+  tranco 31° (3.8x os vizinhos) hand.R cast_fire [ele_fireball: corre->skill->dash]
+  tranco 81° (1.0x os vizinhos) upper_arm.R cast_bolt [ele_lightning: basico->skill->basico->parado]
+  tranco 58° (1.3x os vizinhos) hand.R atk_staff [ele_firestorm: basico->skill->basico->parado]
+PROBE elementalist/raio skills=15 latencia_media=0.0 ticks basico=1.75 golpes/s buraco_max=8 ticks parado_na_tela=0.05s
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.70 s1 1.39 s2 0.64 (pedia 0.52) volta a 0.89x fim do desenho 0.60
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.70 s1 1.39 s2 0.64 (pedia 0.52) volta a 0.89x fim do desenho 0.60
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.70 s1 1.39 s2 0.64 (pedia 0.52) volta a 0.89x fim do desenho 0.60
+  tranco 84° (1.2x os vizinhos) upper_arm.R buff_focus [nec_dark_pact: basico->skill->basico->parado]
+  tranco 56° (1.6x os vizinhos) hand.L cast_shadow [nec_bone_spear: basico->skill->basico->parado]
+  tranco 78° (1.1x os vizinhos) hand.R cast_shadow [nec_bone_spear: corre->skill->dash]
+PROBE necromancer/invocador skills=12 latencia_media=0.0 ticks basico=1.50 golpes/s buraco_max=9 ticks parado_na_tela=0.10s
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.70 s1 1.39 s2 0.64 (pedia 0.52) volta a 0.89x fim do desenho 0.60
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.70 s1 1.39 s2 0.64 (pedia 0.52) volta a 0.89x fim do desenho 0.60
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.70 s1 1.39 s2 0.64 (pedia 0.52) volta a 0.89x fim do desenho 0.60
+  tranco 56° (1.6x os vizinhos) hand.L cast_shadow [nec_bone_spear: basico->skill->basico->parado]
+  tranco 56° (1.6x os vizinhos) hand.L cast_shadow [nec_soul_rend: basico->skill->basico->parado]
+  tranco 75° (1.1x os vizinhos) hand.R cast_shadow [nec_soul_rend: corre->skill->dash]
+PROBE necromancer/ceifador skills=10 latencia_media=0.0 ticks basico=1.50 golpes/s buraco_max=9 ticks parado_na_tela=0.10s
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.70 s1 1.39 s2 0.64 (pedia 0.52) volta a 0.89x fim do desenho 0.60
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.70 s1 1.39 s2 0.64 (pedia 0.52) volta a 0.89x fim do desenho 0.60
+  basico atk_staff: clipe 0.63s startup 0.18 cd 0.70 s1 1.39 s2 0.64 (pedia 0.52) volta a 0.89x fim do desenho 0.60
+  tranco 66° (1.5x os vizinhos) hand.L cast_channel [nec_mind_flay: basico->skill->basico->parado]
+  tranco 79° (1.2x os vizinhos) hand.R cast_channel [nec_mind_flay: basico->skill->basico->parado]
+  tranco 56° (1.6x os vizinhos) hand.L cast_shadow [nec_bone_spear: basico->skill->basico->parado]
+PROBE necromancer/pestilento skills=16 latencia_media=0.0 ticks basico=1.50 golpes/s buraco_max=9 ticks parado_na_tela=0.10s
+PROBE_END flags=0

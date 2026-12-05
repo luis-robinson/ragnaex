@@ -329,6 +329,10 @@ func basic_skill_for_class(cls: ClassDef, weapon_type: String = "", offhand_type
 			s.radius *= Balance.BIG_SWING_REACH_MULT
 			s.cone_angle_deg = Balance.BIG_SWING_ARC_DEG
 			s.max_targets = Balance.BIG_SWING_MAX_TARGETS
+			# duas mãos (A4): preparo maior para o golpe pesar; a recuperação desconta, a duração e a cadência ficam iguais
+			var extra := Balance.BIG_SWING_STARTUP - s.startup
+			s.startup = Balance.BIG_SWING_STARTUP
+			s.recovery = maxf(0.06, s.recovery - extra)
 	_basic_cache[key] = s
 	basic_skills[key] = s
 	return s

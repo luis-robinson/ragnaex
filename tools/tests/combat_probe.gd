@@ -350,8 +350,18 @@ func _basic_cadence() -> Array:
 		last_t = p.state_time if casting else -1.0
 	return [swings / 4.0, worst, _basic_anim_gap()]
 
-## Segurando o ataque: quanto (s) o desenho do golpe fica parado na guarda antes do próximo (mesma conta da EntityView).
+## Segurando o ataque: quanto (s) o desenho do golpe fica parado na guarda antes do próximo (mesma conta da EntityView);
+## o pior dos golpes da sequência do básico (A/B, a/b/c do Cruzado).
 func _basic_anim_gap() -> float:
+	var keep: int = view._basic_step
+	var worst := 0.0
+	for step in 3:
+		view._basic_step = step
+		worst = maxf(worst, _basic_step_gap())
+	view._basic_step = keep
+	return worst
+
+func _basic_step_gap() -> float:
 	var s := p.basic_skill
 	var want := view._action_clip(s)
 	var clip := view._clip(want)
@@ -367,11 +377,11 @@ func _basic_anim_gap() -> float:
 	var cd := p.stats.basic_cooldown(s.cooldown)
 	var time_left := maxf(s.active + s.recovery, cd - s.startup)
 	var left := length - (wt.x + startup * s1)
-	var s2 := clampf(left / time_left / s1, EntityView.HELD_BASIC_MIN_SPEED, 2.5)
+	var s2 := EntityView.held_basic_speed(left, time_left, s1)
 	var anim_end := s.startup + left / (s1 * s2)
 	if verbose:
-		print("  basico %s: clipe %.2fs startup %.2f cd %.2f s1 %.2f s2 %.2f (pedia %.2f) fim do desenho %.2f" % [clip, length, s.startup, cd, s1, s2,
-			left / time_left / s1, anim_end])
+		print("  basico %s: clipe %.2fs startup %.2f cd %.2f s1 %.2f s2 %.2f (pedia %.2f) volta a %.2fx fim do desenho %.2f" % [clip, length, s.startup, cd, s1, s2,
+			left / time_left / s1, s1 * s2, anim_end])
 	return maxf(0.0, maxf(cd, s.startup + s.active + s.recovery) - anim_end)
 
 ## Slot da barra para a skill medida: 1 (0) para as comuns, 7 (SKILL_SLOTS) para as de ascensão.

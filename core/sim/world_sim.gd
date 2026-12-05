@@ -1652,7 +1652,16 @@ func _apply_skill_body(e: SimEntity, s: SkillDef, m: Dictionary) -> void:
 	if sure_crit:
 		stop = int(effects["strikes"].get("last_stop", stop))     # o golpe final da sequência para mais
 	if any_hit and stop > 0 and (e == player or targets.has(player)):
-		Events.post(&"hit_stop", Combat.hit_stop_frames(s, stop, sure_crit, e.current_skill_slot < 0 and e.current_skill == s), e.id, _stop_ids(e, targets))
+		Events.post(&"hit_stop", Combat.hit_stop_frames(s, stop, sure_crit, e.current_skill_slot < 0 and e.current_skill == s), e.id if contact_stop(e, targets) else -1, _stop_ids(e, targets))
+
+## Quem bateu só para no hit-stop quando o golpe foi de contato (algum atingido a até Balance.HIT_STOP_CONTACT_M da borda
+## dele); golpe à distância (área longe, magia no alvo, projétil) congela só quem apanha (onda 1 da animação, B3).
+static func contact_stop(e: SimEntity, targets: Array) -> bool:
+	for t in targets:
+		var o := t as SimEntity
+		if o != null and o != e and e.position.distance_to(o.position) <= e.radius + o.radius + Balance.HIT_STOP_CONTACT_M:
+			return true
+	return false
 
 ## Quem para junto no hit-stop local: os alvos do jogador, ou só o jogador quando é ele quem apanha.
 func _stop_ids(e: SimEntity, targets: Array) -> Array:
@@ -1928,7 +1937,7 @@ func _update_projectiles(m: Dictionary, dt: float) -> void:
 				if p.effects.get("explode") is Dictionary:      # Bola de Fogo: explode no impacto
 					_explode(owner, p, t, m)
 				if p.skill.hit_stop_frames > 0 and (owner == player or t == player):
-					Events.post(&"hit_stop", Combat.hit_stop_frames(p.skill, p.skill.hit_stop_frames, false, false), owner.id, [t.id])
+					Events.post(&"hit_stop", Combat.hit_stop_frames(p.skill, p.skill.hit_stop_frames, false, false), -1, [t.id])     # projétil: quem atirou não para (B3)
 				if not p.pierce:
 					remove = true
 					break
@@ -2024,7 +2033,7 @@ func _update_bouncer(p: SimProjectile, m: Dictionary, dt: float) -> bool:
 		_apply_effects(owner, tgt, {"stun": {"duration": float(p.bounce["stun"])}}, 0.0)
 	Events.post(&"skill_effect", p.skill.id, p.position, tgt.position, -1.0)     # raio < 0 = salto do escudo (FX do ricochete)
 	if int(r["amount"]) > 0 and p.skill.hit_stop_frames > 0 and (owner == player or tgt == player):
-		Events.post(&"hit_stop", Combat.hit_stop_frames(p.skill, maxi(2, p.skill.hit_stop_frames - p.hit_ids.size() + 1), false, false), owner.id, [tgt.id])
+		Events.post(&"hit_stop", Combat.hit_stop_frames(p.skill, maxi(2, p.skill.hit_stop_frames - p.hit_ids.size() + 1), false, false), -1, [tgt.id])     # ricochete: quem lançou não para
 	var nxt: SimEntity = _next_bounce(p, owner, m, tgt.position) if p.bounces_left > 0 else null
 	if nxt:
 		p.bounces_left -= 1

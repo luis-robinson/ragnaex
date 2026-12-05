@@ -5,6 +5,9 @@ extends SkeletonModifier3D
 ## boneco e não mexe na sim (o controle nunca sai do jogador). Criado na 1ª vez pelo EntityView.react_hit.
 
 const BONES := {"spine": 0.6, "chest": 0.3, "neck": 0.1}      # parte do ângulo por osso (mais embaixo: a cabeça grande do chibi anda mais)
+## Esqueleto sem tronco de humanoide (forma de bicho, quadrúpede, monstro de peças): corpo e cabeça (onda 1 da animação).
+const FALLBACK_BONES := {"body": 0.6, "head": 0.4}
+const LIGHT_OUT_S := 0.18     # golpe leve volta mais rápido (tranco curto)
 const IN_S := 0.05            # s até o máximo (o golpe empurra rápido)
 const OUT_S := 0.3            # s para voltar
 const MAX_DEG := 34.0         # ângulo somado com força 1 (18° = 0,10 m de cabeça: não se via da câmera de 52°; filme 2026-11-23)
@@ -12,16 +15,20 @@ const MAX_DEG := 34.0         # ângulo somado com força 1 (18° = 0,10 m de ca
 var _bones: Array = []        # [índice do osso, parte, eixo local]
 var _t := 1.0e9               # s desde o golpe
 var _amp := 0.0               # rad
+var _out := OUT_S             # s de volta do golpe em curso (leve = LIGHT_OUT_S)
 
 func setup(sk: Skeleton3D) -> void:
-	for b in BONES:
-		var i := sk.find_bone(b)
-		if i >= 0:
-			_bones.append([i, float(BONES[b]), Vector3.RIGHT])
+	for group in [BONES, FALLBACK_BONES]:
+		for b in group:
+			var i := sk.find_bone(b)
+			if i >= 0:
+				_bones.append([i, float(group[b]), Vector3.RIGHT])
+		if not _bones.is_empty():
+			break
 	active = false
 
-## Golpe vindo na direção `dir_world` (do atacante para o alvo, plano XZ), força 0-1.
-func kick(dir_world: Vector3, strength: float) -> void:
+## Golpe vindo na direção `dir_world` (do atacante para o alvo, plano XZ), força 0-1; `out_s` = tempo de volta.
+func kick(dir_world: Vector3, strength: float, out_s := OUT_S) -> void:
 	var sk := get_skeleton()
 	if sk == null or _bones.is_empty():
 		return
@@ -34,7 +41,9 @@ func kick(dir_world: Vector3, strength: float) -> void:
 		var rest := sk.get_bone_global_rest(int(b[0])).basis.orthonormalized()
 		b[2] = (rest.inverse() * axis).normalized()
 	var amp := deg_to_rad(MAX_DEG) * clampf(strength, 0.0, 1.0)
-	_amp = maxf(amp, _amp * _weight())        # golpe em cima de golpe não diminui a reação em curso
+	var cur := _amp * _weight()
+	_amp = maxf(amp, cur)                     # golpe em cima de golpe não diminui a reação em curso
+	_out = out_s if amp >= cur else maxf(_out, out_s)
 	_t = 0.0
 	active = true
 
@@ -42,11 +51,11 @@ func kick(dir_world: Vector3, strength: float) -> void:
 func _weight() -> float:
 	if _t < IN_S:
 		return smoothstep(0.0, 1.0, _t / IN_S)
-	return 1.0 - smoothstep(0.0, 1.0, (_t - IN_S) / OUT_S)
+	return 1.0 - smoothstep(0.0, 1.0, (_t - IN_S) / _out)
 
 ## Reação em curso (teste e foto).
 func busy() -> bool:
-	return _t < IN_S + OUT_S
+	return _t < IN_S + _out
 
 func _process(delta: float) -> void:
 	if not active:

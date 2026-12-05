@@ -321,11 +321,19 @@ func _on_shield_block(target_id: int, attacker_id: int, theme: String, parried: 
 ## hit_stop da sim: SEMPRE local (C2, combat-plan 2026-11-23), nunca Engine.time_scale. Golpe de família com arco
 ## congela quem bateu e quem apanhou com o stop_mult da família (WeaponArcs); o resto (golpe de monstro, projétil,
 ## golpe sem arco) congela os mesmos dois pelos quadros da sim, com teto Balance.HIT_STOP_CAP_FRAMES.
+## attacker_id < 0 = golpe à distância (projétil, área longe; WorldSim.contact_stop): só quem apanha para, e o evento
+## nunca consome o arco de um golpe corpo a corpo do mesmo quadro (onda 1 da animação, B3).
 func _on_hit_stop_event(frames: int, attacker_id: int = -1, target_ids: Array = []) -> void:
-	if arcs.on_hit_stop(frames):
+	if attacker_id >= 0 and arcs.on_hit_stop(frames):
 		camera.add_shake(0.03 * frames)
 		return
-	_local_stop(frames, [attacker_id] + target_ids)
+	_local_stop(frames, stop_ids(attacker_id, target_ids))
+
+## Quem segura o quadro no hit-stop: os alvos e, só se veio de contato (attacker_id >= 0), quem bateu. Puro (teste).
+static func stop_ids(attacker_id: int, target_ids: Array) -> Array:
+	var ids: Array = [attacker_id] if attacker_id >= 0 else []
+	ids.append_array(target_ids)
+	return ids
 
 ## Parada local: as views da lista seguram o quadro (EntityView.hit_react); o resto do mundo segue.
 func _local_stop(frames: int, ids: Array) -> void:
@@ -1368,14 +1376,64 @@ static func _proj_sphere(r: float) -> SphereMesh:
 		_sphere_cache[key] = sm
 	return _sphere_cache[key]
 
+## Flecha lida da câmera de 52° a 24 m (onda 1 da animação, B2): haste 1,7x mais grossa, ponta prateada maior,
+## penas creme em cruz e um risco branco fino atrás (não brilha: não é magia). Antes: haste de 6 cm sem penas nem rastro.
+const ARROW_SHAFT := Vector3(0.1, 0.1, 1.1)
+const ARROW_TIP := Vector3(0.24, 0.32, 0.1)
+const ARROW_FLETCH := Vector3(0.26, 0.02, 0.3)    # uma pena (duas em cruz)
+const ARROW_STREAK_LEN := 1.6                      # m do risco atrás da flecha
+const ARROW_STREAK_ALPHA := 0.32
+const ARROW_SHAFT_COLOR := Color(0.62, 0.45, 0.27)
+const ARROW_TIP_COLOR := Color(0.88, 0.9, 0.95)
+const ARROW_FLETCH_COLOR := Color(0.96, 0.92, 0.8)
+
 static func _arrow_meshes() -> Array:
 	if _arrow_cache.is_empty():
 		var shaft := BoxMesh.new()
-		shaft.size = Vector3(0.06, 0.06, 0.9)
+		shaft.size = ARROW_SHAFT
 		var tipm := PrismMesh.new()
-		tipm.size = Vector3(0.14, 0.2, 0.06)
-		_arrow_cache = [shaft, tipm]
+		tipm.size = ARROW_TIP
+		var fl := BoxMesh.new()
+		fl.size = ARROW_FLETCH
+		var streak := CylinderMesh.new()
+		streak.top_radius = ARROW_SHAFT.x * 0.45
+		streak.bottom_radius = 0.0
+		streak.height = ARROW_STREAK_LEN
+		streak.radial_segments = 5
+		streak.rings = 1
+		_arrow_cache = [shaft, tipm, fl, streak]
 	return _arrow_cache
+
+## Flecha física: haste, ponta, penas e risco (filhos de `mi`, que anda para +z local).
+static func _dress_arrow(mi: MeshInstance3D, streak: bool) -> void:
+	var ms := _arrow_meshes()
+	mi.mesh = ms[0]
+	mi.material_override = Materials.toon(ARROW_SHAFT_COLOR, false)
+	var tip := MeshInstance3D.new()
+	tip.mesh = ms[1]
+	tip.rotation.x = PI * 0.5
+	tip.position.z = ARROW_SHAFT.z * 0.5 + ARROW_TIP.y * 0.4
+	tip.material_override = Materials.toon(ARROW_TIP_COLOR, false)
+	mi.add_child(tip)
+	for k in 2:
+		var f := MeshInstance3D.new()
+		f.mesh = ms[2]
+		f.position.z = -ARROW_SHAFT.z * 0.5 + ARROW_FLETCH.z * 0.5
+		f.rotation.z = PI * 0.5 * k
+		f.material_override = Materials.toon(ARROW_FLETCH_COLOR, false)
+		mi.add_child(f)
+	if streak:
+		var st := MeshInstance3D.new()
+		st.mesh = ms[3]
+		st.rotation.x = PI * 0.5
+		st.position.z = -ARROW_SHAFT.z * 0.5 - ARROW_STREAK_LEN * 0.5
+		var sm := StandardMaterial3D.new()
+		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		sm.albedo_color = Color(1, 1, 1, ARROW_STREAK_ALPHA)
+		st.material_override = sm
+		st.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.add_child(st)
 
 func _on_projectile(p: SimProjectile) -> void:
 	if p.map_id != main.current_map_id:
@@ -1401,14 +1459,9 @@ func _on_projectile(p: SimProjectile) -> void:
 		mi.set_meta("spin", true)
 	elif th in ["physical", "blood", "earth", "bone"] or bow_shot or (owner and owner.stats and owner.stats.weapon_type == "bow" and th in ["", "physical"]):
 		if owner and owner.stats and owner.stats.weapon_type == "bow":
-			mi.mesh = _arrow_meshes()[0]
-			mi.material_override = Materials.toon(Color(0.55, 0.4, 0.25), false)
-			var tip := MeshInstance3D.new()
-			tip.mesh = _arrow_meshes()[1]
-			tip.rotation.x = PI * 0.5
-			tip.position.z = 0.5
-			tip.material_override = Materials.toon(Color(0.85, 0.85, 0.9), false)
-			mi.add_child(tip)
+			_dress_arrow(mi, phys_arrow)
+			if owner.is_character():          # estalo da corda no disparo (uma faísca branca curta, sem luz de magia)
+				SkillFx.burst(self, p.position, "physical", 6, p.direction, 0.12, 0.5)
 		else:
 			var disc := CylinderMesh.new()
 			disc.top_radius = maxf(p.radius, 0.35)

@@ -155,6 +155,10 @@ const CLIP_ARC := {
 	"atk_slash_shot|*": [1.0, "F"],   # estocada: diagonal com a ponta indo para +X (tabela: dx +1,02 m), cunha
 	# sequência de duas mãos do Golpe do Cruzado (tabela, medido 2026-11-17): corte para +X, revés para -X, golpe de cima
 	"atk_2h_chain_a|*": [1.0, "F"], "atk_2h_chain_b|*": [-1.0, "F"], "atk_2h_chain_c|*": [0.0, "S"],
+	# talho de duas mãos no cabo (onda 2, medido na tabela 2026-12-05: lado +1, de lado 0,94-0,95, pico no impacto)
+	"atk_sweep_2h|*": [1.0, "F"], "atk_sweep_2h|axe2h": [1.0, "F"],
+	# talhos de machado de uma mão (onda 2): de cima, com inclinação diagonal (tabela: dx +1,38 / -1,14)
+	"atk_axe_a|axe": [0.0, "S"], "atk_axe_b|axe": [0.0, "S"],
 }
 ## Faixa de tema mágico: a cor do tema puxada para o branco (THEME_WHITE). Sangue mais claro só nos arcos
 ## (decisão do usuário 2026-11-15, doc de cores 6.6): o vermelho cheio é do aviso de dano (FxManager.DANGER*).
@@ -184,6 +188,7 @@ const DUAL_ARC := {
 	"atk_sweep|axe": [[1.0, "F"], []], "atk_sweep|mace": [[1.0, "F"], [-1.0, "F"]], "atk_sweep|sword": [[1.0, "F"], [-1.0, "F"]],
 	"atk_sweep|dagger": [[1.0, "F"], [1.0, "F"]], "atk_sweep|claw": [[], [1.0, "F"]],
 	"atk_sweep|axe2h": [[], [1.0, "F"]],
+	"atk_axe_a|axe": [[0.0, "S"], []], "atk_axe_b|axe": [[], [0.0, "S"]],     # talho de machado (onda 2): só a mão que bate
 	# onda 5: de cima em par = um crescente em pé (da principal) + a lasca da mão de trás quando ela corre de lado (tabela);
 	# estocada em par = cunha (+ a da mão de trás quando ela também estoca)
 	"atk_flurry|axe": [[0.0, "S"], []], "atk_flurry|mace": [[0.0, "S"], []], "atk_flurry|sword": [[0.0, "S"], []],

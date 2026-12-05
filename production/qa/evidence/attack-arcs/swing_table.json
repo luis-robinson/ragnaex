@@ -662,122 +662,6 @@
   },
   {
    "kit": "kit_paladin_male",
-   "clip": "atk_2h",
-   "offhand": "shield",
-   "hand": "main",
-   "piece": "wpn_main_sword",
-   "bone": "hand.R",
-   "role": "other",
-   "sweep": 1,
-   "sweep_dx_m": 0.24,
-   "sweep_yaw_deg": 36.1,
-   "sweep_yaw_conflict": false,
-   "type": "overhead",
-   "share_lateral": 0.01,
-   "share_vertical": 0.62,
-   "share_forward": 0.37,
-   "strike_vec": [
-    0.14,
-    -1.08,
-    0.83
-   ],
-   "strike_peak_speed": 1.37,
-   "speed_into_impact": 0.71,
-   "vertical_dir": "down",
-   "arc_deg": 155.9,
-   "arc_basis": "shoulder",
-   "arc_deg_strike": 106.8,
-   "shoulder_arc_deg": 155.9,
-   "yaw_deg": 38.3,
-   "blade_deg": 170.0,
-   "plane_tilt_deg": 81.8,
-   "linearity": 0.25,
-   "strike_dx": 0.24,
-   "strike_dy": -1.77,
-   "strike_dfwd": 0.77,
-   "body_turn_deg": 0.0,
-   "body_fwd_at_impact": 0.1,
-   "path_len": 3.2,
-   "reach": 1.24,
-   "reach_at_impact": 1.1,
-   "fwd_at_impact": 1.1,
-   "h_min": 0.06,
-   "h_max": 1.83,
-   "h_at_impact": 0.06,
-   "impact_frame": 10,
-   "peak_speed_frame": 9,
-   "peak_speed_m_per_frame": 1.41,
-   "clip_frames": 20,
-   "window": [
-    6,
-    12
-   ],
-   "path": [
-    {
-     "k": -4,
-     "p": [
-      -0.071,
-      1.752,
-      -0.453
-     ]
-    },
-    {
-     "k": -3,
-     "p": [
-      -0.106,
-      1.785,
-      -0.544
-     ]
-    },
-    {
-     "k": -2,
-     "p": [
-      -0.251,
-      1.828,
-      0.335
-     ]
-    },
-    {
-     "k": -1,
-     "p": [
-      -0.11,
-      0.747,
-      1.231
-     ]
-    },
-    {
-     "k": 0,
-     "p": [
-      -0.009,
-      0.059,
-      1.101
-     ]
-    },
-    {
-     "k": 1,
-     "p": [
-      -0.009,
-      0.059,
-      1.101
-     ]
-    },
-    {
-     "k": 2,
-     "p": [
-      -0.009,
-      0.059,
-      1.101
-     ]
-    }
-   ],
-   "sweep_fast": 1,
-   "sweep_ambiguous": false,
-   "weapon_family": "sword",
-   "below_ground": false,
-   "impact_off_peak": false
-  },
-  {
-   "kit": "kit_paladin_male",
    "clip": "atk_dual_a",
    "offhand": "shield",
    "hand": "main",
@@ -2511,122 +2395,6 @@
     }
    ],
    "sweep_fast": -1,
-   "sweep_ambiguous": false,
-   "weapon_family": "mace",
-   "below_ground": false,
-   "impact_off_peak": false
-  },
-  {
-   "kit": "kit_paladin_male",
-   "clip": "atk_2h",
-   "offhand": "shield",
-   "hand": "main",
-   "piece": "wpn_main_mace",
-   "bone": "hand.R",
-   "role": "other",
-   "sweep": 1,
-   "sweep_dx_m": 0.23,
-   "sweep_yaw_deg": 34.7,
-   "sweep_yaw_conflict": false,
-   "type": "overhead",
-   "share_lateral": 0.01,
-   "share_vertical": 0.64,
-   "share_forward": 0.35,
-   "strike_vec": [
-    0.14,
-    -1.03,
-    0.75
-   ],
-   "strike_peak_speed": 1.28,
-   "speed_into_impact": 0.66,
-   "vertical_dir": "down",
-   "arc_deg": 154.9,
-   "arc_basis": "shoulder",
-   "arc_deg_strike": 106.2,
-   "shoulder_arc_deg": 154.9,
-   "yaw_deg": 35.5,
-   "blade_deg": 169.9,
-   "plane_tilt_deg": 81.8,
-   "linearity": 0.24,
-   "strike_dx": 0.23,
-   "strike_dy": -1.67,
-   "strike_dfwd": 0.69,
-   "body_turn_deg": 0.0,
-   "body_fwd_at_impact": 0.1,
-   "path_len": 2.99,
-   "reach": 1.16,
-   "reach_at_impact": 1.03,
-   "fwd_at_impact": 1.03,
-   "h_min": 0.09,
-   "h_max": 1.75,
-   "h_at_impact": 0.09,
-   "impact_frame": 10,
-   "peak_speed_frame": 9,
-   "peak_speed_m_per_frame": 1.32,
-   "clip_frames": 20,
-   "window": [
-    6,
-    12
-   ],
-   "path": [
-    {
-     "k": -4,
-     "p": [
-      -0.09,
-      1.706,
-      -0.397
-     ]
-    },
-    {
-     "k": -3,
-     "p": [
-      -0.118,
-      1.738,
-      -0.486
-     ]
-    },
-    {
-     "k": -2,
-     "p": [
-      -0.246,
-      1.753,
-      0.338
-     ]
-    },
-    {
-     "k": -1,
-     "p": [
-      -0.109,
-      0.726,
-      1.159
-     ]
-    },
-    {
-     "k": 0,
-     "p": [
-      -0.016,
-      0.087,
-      1.031
-     ]
-    },
-    {
-     "k": 1,
-     "p": [
-      -0.016,
-      0.087,
-      1.031
-     ]
-    },
-    {
-     "k": 2,
-     "p": [
-      -0.016,
-      0.087,
-      1.031
-     ]
-    }
-   ],
-   "sweep_fast": 1,
    "sweep_ambiguous": false,
    "weapon_family": "mace",
    "below_ground": false,
@@ -4374,122 +4142,6 @@
   },
   {
    "kit": "kit_paladin_male",
-   "clip": "atk_2h",
-   "offhand": "",
-   "hand": "main",
-   "piece": "wpn_main_sword2h",
-   "bone": "hand.R",
-   "role": "basic",
-   "sweep": 1,
-   "sweep_dx_m": 0.33,
-   "sweep_yaw_deg": 37.9,
-   "sweep_yaw_conflict": false,
-   "type": "overhead",
-   "share_lateral": 0.01,
-   "share_vertical": 0.61,
-   "share_forward": 0.38,
-   "strike_vec": [
-    0.19,
-    -1.42,
-    1.12
-   ],
-   "strike_peak_speed": 1.82,
-   "speed_into_impact": 0.95,
-   "vertical_dir": "down",
-   "arc_deg": 159.7,
-   "arc_basis": "shoulder",
-   "arc_deg_strike": 109.2,
-   "shoulder_arc_deg": 159.7,
-   "yaw_deg": 177.6,
-   "blade_deg": 170.5,
-   "plane_tilt_deg": 81.6,
-   "linearity": 0.26,
-   "strike_dx": 0.33,
-   "strike_dy": -2.33,
-   "strike_dfwd": 0.98,
-   "body_turn_deg": 0.0,
-   "body_fwd_at_impact": 0.1,
-   "path_len": 4.24,
-   "reach": 1.6,
-   "reach_at_impact": 1.39,
-   "fwd_at_impact": 1.39,
-   "h_min": -0.15,
-   "h_max": 2.18,
-   "h_at_impact": -0.15,
-   "impact_frame": 10,
-   "peak_speed_frame": 9,
-   "peak_speed_m_per_frame": 1.86,
-   "clip_frames": 20,
-   "window": [
-    6,
-    12
-   ],
-   "path": [
-    {
-     "k": -4,
-     "p": [
-      -0.038,
-      2.029,
-      -0.681
-     ]
-    },
-    {
-     "k": -3,
-     "p": [
-      -0.101,
-      2.064,
-      -0.771
-     ]
-    },
-    {
-     "k": -2,
-     "p": [
-      -0.306,
-      2.177,
-      0.404
-     ]
-    },
-    {
-     "k": -1,
-     "p": [
-      -0.114,
-      0.76,
-      1.591
-     ]
-    },
-    {
-     "k": 0,
-     "p": [
-      0.022,
-      -0.155,
-      1.389
-     ]
-    },
-    {
-     "k": 1,
-     "p": [
-      0.022,
-      -0.155,
-      1.389
-     ]
-    },
-    {
-     "k": 2,
-     "p": [
-      0.022,
-      -0.155,
-      1.389
-     ]
-    }
-   ],
-   "sweep_fast": 1,
-   "sweep_ambiguous": false,
-   "weapon_family": "sword2h",
-   "below_ground": true,
-   "impact_off_peak": false
-  },
-  {
-   "kit": "kit_paladin_male",
    "clip": "atk_dual_a",
    "offhand": "",
    "hand": "main",
@@ -6226,122 +5878,6 @@
    "sweep_ambiguous": false,
    "weapon_family": "mace2h",
    "below_ground": false,
-   "impact_off_peak": false
-  },
-  {
-   "kit": "kit_paladin_male",
-   "clip": "atk_2h",
-   "offhand": "",
-   "hand": "main",
-   "piece": "wpn_main_mace2h",
-   "bone": "hand.R",
-   "role": "basic",
-   "sweep": 1,
-   "sweep_dx_m": 0.33,
-   "sweep_yaw_deg": 39.3,
-   "sweep_yaw_conflict": false,
-   "type": "overhead",
-   "share_lateral": 0.01,
-   "share_vertical": 0.6,
-   "share_forward": 0.39,
-   "strike_vec": [
-    0.19,
-    -1.43,
-    1.14
-   ],
-   "strike_peak_speed": 1.84,
-   "speed_into_impact": 0.96,
-   "vertical_dir": "down",
-   "arc_deg": 160.3,
-   "arc_basis": "shoulder",
-   "arc_deg_strike": 109.5,
-   "shoulder_arc_deg": 160.3,
-   "yaw_deg": 175.9,
-   "blade_deg": 171.0,
-   "plane_tilt_deg": 81.6,
-   "linearity": 0.26,
-   "strike_dx": 0.33,
-   "strike_dy": -2.36,
-   "strike_dfwd": 1.01,
-   "body_turn_deg": 0.0,
-   "body_fwd_at_impact": 0.1,
-   "path_len": 4.3,
-   "reach": 1.62,
-   "reach_at_impact": 1.41,
-   "fwd_at_impact": 1.41,
-   "h_min": -0.17,
-   "h_max": 2.19,
-   "h_at_impact": -0.16,
-   "impact_frame": 10,
-   "peak_speed_frame": 9,
-   "peak_speed_m_per_frame": 1.89,
-   "clip_frames": 20,
-   "window": [
-    6,
-    12
-   ],
-   "path": [
-    {
-     "k": -4,
-     "p": [
-      -0.05,
-      2.035,
-      -0.707
-     ]
-    },
-    {
-     "k": -3,
-     "p": [
-      -0.117,
-      2.071,
-      -0.794
-     ]
-    },
-    {
-     "k": -2,
-     "p": [
-      -0.328,
-      2.195,
-      0.399
-     ]
-    },
-    {
-     "k": -1,
-     "p": [
-      -0.136,
-      0.763,
-      1.611
-     ]
-    },
-    {
-     "k": 0,
-     "p": [
-      0.003,
-      -0.165,
-      1.408
-     ]
-    },
-    {
-     "k": 1,
-     "p": [
-      0.003,
-      -0.165,
-      1.408
-     ]
-    },
-    {
-     "k": 2,
-     "p": [
-      0.003,
-      -0.165,
-      1.408
-     ]
-    }
-   ],
-   "sweep_fast": 1,
-   "sweep_ambiguous": false,
-   "weapon_family": "mace2h",
-   "below_ground": true,
    "impact_off_peak": false
   },
   {
@@ -8086,122 +7622,6 @@
   },
   {
    "kit": "kit_berserker_male",
-   "clip": "atk_2h",
-   "offhand": "axe",
-   "hand": "main",
-   "piece": "wpn_main_axe",
-   "bone": "hand.R",
-   "role": "other",
-   "sweep": 1,
-   "sweep_dx_m": 0.19,
-   "sweep_yaw_deg": 27.5,
-   "sweep_yaw_conflict": false,
-   "type": "overhead",
-   "share_lateral": 0.01,
-   "share_vertical": 0.67,
-   "share_forward": 0.31,
-   "strike_vec": [
-    0.12,
-    -0.87,
-    0.6
-   ],
-   "strike_peak_speed": 1.06,
-   "speed_into_impact": 0.54,
-   "vertical_dir": "down",
-   "arc_deg": 148.4,
-   "arc_basis": "shoulder",
-   "arc_deg_strike": 101.8,
-   "shoulder_arc_deg": 148.4,
-   "yaw_deg": 26.0,
-   "blade_deg": 163.7,
-   "plane_tilt_deg": 81.9,
-   "linearity": 0.23,
-   "strike_dx": 0.19,
-   "strike_dy": -1.4,
-   "strike_dfwd": 0.56,
-   "body_turn_deg": 0.0,
-   "body_fwd_at_impact": 0.1,
-   "path_len": 2.49,
-   "reach": 0.99,
-   "reach_at_impact": 0.89,
-   "fwd_at_impact": 0.89,
-   "h_min": 0.19,
-   "h_max": 1.63,
-   "h_at_impact": 0.19,
-   "impact_frame": 10,
-   "peak_speed_frame": 9,
-   "peak_speed_m_per_frame": 1.1,
-   "clip_frames": 20,
-   "window": [
-    6,
-    12
-   ],
-   "path": [
-    {
-     "k": -4,
-     "p": [
-      -0.048,
-      1.601,
-      -0.25
-     ]
-    },
-    {
-     "k": -3,
-     "p": [
-      -0.057,
-      1.629,
-      -0.349
-     ]
-    },
-    {
-     "k": -2,
-     "p": [
-      -0.15,
-      1.595,
-      0.327
-     ]
-    },
-    {
-     "k": -1,
-     "p": [
-      -0.033,
-      0.723,
-      0.99
-     ]
-    },
-    {
-     "k": 0,
-     "p": [
-      0.043,
-      0.193,
-      0.89
-     ]
-    },
-    {
-     "k": 1,
-     "p": [
-      0.043,
-      0.193,
-      0.89
-     ]
-    },
-    {
-     "k": 2,
-     "p": [
-      0.043,
-      0.193,
-      0.89
-     ]
-    }
-   ],
-   "sweep_fast": 1,
-   "sweep_ambiguous": false,
-   "weapon_family": "axe",
-   "below_ground": false,
-   "impact_off_peak": false
-  },
-  {
-   "kit": "kit_berserker_male",
    "clip": "atk_dual_a",
    "offhand": "axe",
    "hand": "main",
@@ -9931,122 +9351,6 @@
       0.073,
       1.124,
       0.352
-     ]
-    }
-   ],
-   "sweep_fast": 0,
-   "sweep_ambiguous": false,
-   "weapon_family": "axe",
-   "below_ground": false,
-   "impact_off_peak": false
-  },
-  {
-   "kit": "kit_berserker_male",
-   "clip": "atk_2h",
-   "offhand": "axe",
-   "hand": "off",
-   "piece": "wpn_off_axe",
-   "bone": "hand.L",
-   "role": "other",
-   "sweep": 0,
-   "sweep_dx_m": -0.01,
-   "sweep_yaw_deg": -74.2,
-   "sweep_yaw_conflict": false,
-   "type": "thrust",
-   "share_lateral": 0.01,
-   "share_vertical": 0.13,
-   "share_forward": 0.86,
-   "strike_vec": [
-    -0.03,
-    0.13,
-    0.33
-   ],
-   "strike_peak_speed": 0.35,
-   "speed_into_impact": 0.26,
-   "vertical_dir": "level",
-   "arc_deg": 111.1,
-   "arc_basis": "shoulder",
-   "arc_deg_strike": 72.4,
-   "shoulder_arc_deg": 111.1,
-   "yaw_deg": -75.7,
-   "blade_deg": 116.8,
-   "plane_tilt_deg": 75.7,
-   "linearity": 0.18,
-   "strike_dx": -0.01,
-   "strike_dy": 0.07,
-   "strike_dfwd": 0.64,
-   "body_turn_deg": 0.0,
-   "body_fwd_at_impact": 0.1,
-   "path_len": 0.96,
-   "reach": 0.6,
-   "reach_at_impact": 0.46,
-   "fwd_at_impact": 0.3,
-   "h_min": 0.87,
-   "h_max": 1.14,
-   "h_at_impact": 1.09,
-   "impact_frame": 10,
-   "peak_speed_frame": 9,
-   "peak_speed_m_per_frame": 0.41,
-   "clip_frames": 20,
-   "window": [
-    6,
-    12
-   ],
-   "path": [
-    {
-     "k": -4,
-     "p": [
-      0.382,
-      0.955,
-      -0.419
-     ]
-    },
-    {
-     "k": -3,
-     "p": [
-      0.389,
-      0.867,
-      -0.452
-     ]
-    },
-    {
-     "k": -2,
-     "p": [
-      0.353,
-      1.016,
-      -0.341
-     ]
-    },
-    {
-     "k": -1,
-     "p": [
-      0.324,
-      1.143,
-      0.052
-     ]
-    },
-    {
-     "k": 0,
-     "p": [
-      0.342,
-      1.085,
-      0.302
-     ]
-    },
-    {
-     "k": 1,
-     "p": [
-      0.342,
-      1.085,
-      0.302
-     ]
-    },
-    {
-     "k": 2,
-     "p": [
-      0.342,
-      1.085,
-      0.302
      ]
     }
    ],
@@ -11798,122 +11102,6 @@
   },
   {
    "kit": "kit_berserker_male",
-   "clip": "atk_2h",
-   "offhand": "",
-   "hand": "main",
-   "piece": "wpn_main_axe2h",
-   "bone": "hand.R",
-   "role": "other",
-   "sweep": 1,
-   "sweep_dx_m": 0.25,
-   "sweep_yaw_deg": 42.3,
-   "sweep_yaw_conflict": false,
-   "type": "overhead",
-   "share_lateral": 0.01,
-   "share_vertical": 0.6,
-   "share_forward": 0.39,
-   "strike_vec": [
-    0.14,
-    -1.11,
-    0.89
-   ],
-   "strike_peak_speed": 1.43,
-   "speed_into_impact": 0.74,
-   "vertical_dir": "down",
-   "arc_deg": 158.8,
-   "arc_basis": "shoulder",
-   "arc_deg_strike": 108.4,
-   "shoulder_arc_deg": 158.8,
-   "yaw_deg": 159.7,
-   "blade_deg": 172.7,
-   "plane_tilt_deg": 81.8,
-   "linearity": 0.25,
-   "strike_dx": 0.25,
-   "strike_dy": -1.83,
-   "strike_dfwd": 0.83,
-   "body_turn_deg": 0.0,
-   "body_fwd_at_impact": 0.1,
-   "path_len": 3.34,
-   "reach": 1.29,
-   "reach_at_impact": 1.15,
-   "fwd_at_impact": 1.14,
-   "h_min": 0.04,
-   "h_max": 1.86,
-   "h_at_impact": 0.04,
-   "impact_frame": 10,
-   "peak_speed_frame": 9,
-   "peak_speed_m_per_frame": 1.47,
-   "clip_frames": 20,
-   "window": [
-    6,
-    12
-   ],
-   "path": [
-    {
-     "k": -4,
-     "p": [
-      -0.133,
-      1.748,
-      -0.531
-     ]
-    },
-    {
-     "k": -3,
-     "p": [
-      -0.18,
-      1.784,
-      -0.611
-     ]
-    },
-    {
-     "k": -2,
-     "p": [
-      -0.342,
-      1.861,
-      0.31
-     ]
-    },
-    {
-     "k": -1,
-     "p": [
-      -0.201,
-      0.754,
-      1.271
-     ]
-    },
-    {
-     "k": 0,
-     "p": [
-      -0.096,
-      0.036,
-      1.144
-     ]
-    },
-    {
-     "k": 1,
-     "p": [
-      -0.096,
-      0.036,
-      1.144
-     ]
-    },
-    {
-     "k": 2,
-     "p": [
-      -0.096,
-      0.036,
-      1.144
-     ]
-    }
-   ],
-   "sweep_fast": 1,
-   "sweep_ambiguous": false,
-   "weapon_family": "axe2h",
-   "below_ground": false,
-   "impact_off_peak": false
-  },
-  {
-   "kit": "kit_berserker_male",
    "clip": "atk_dual_a",
    "offhand": "",
    "hand": "main",
@@ -13643,122 +12831,6 @@
       -0.23,
       1.107,
       0.025
-     ]
-    }
-   ],
-   "sweep_fast": 0,
-   "sweep_ambiguous": false,
-   "weapon_family": "claw",
-   "below_ground": false,
-   "impact_off_peak": true
-  },
-  {
-   "kit": "kit_berserker_male",
-   "clip": "atk_2h",
-   "offhand": "claw",
-   "hand": "main",
-   "piece": "wpn_main_claw",
-   "bone": "hand.R",
-   "role": "other",
-   "sweep": 0,
-   "sweep_dx_m": 0.03,
-   "sweep_yaw_deg": 15.7,
-   "sweep_yaw_conflict": false,
-   "type": "thrust",
-   "share_lateral": 0.02,
-   "share_vertical": 0.39,
-   "share_forward": 0.6,
-   "strike_vec": [
-    0.04,
-    -0.18,
-    -0.23
-   ],
-   "strike_peak_speed": 0.29,
-   "speed_into_impact": 0.02,
-   "vertical_dir": "down",
-   "arc_deg": 105.2,
-   "arc_basis": "shoulder",
-   "arc_deg_strike": 60.7,
-   "shoulder_arc_deg": 105.2,
-   "yaw_deg": 44.2,
-   "blade_deg": 143.3,
-   "plane_tilt_deg": 75.4,
-   "linearity": 0.24,
-   "strike_dx": 0.03,
-   "strike_dy": -0.16,
-   "strike_dfwd": -0.17,
-   "body_turn_deg": 0.0,
-   "body_fwd_at_impact": 0.1,
-   "path_len": 0.78,
-   "reach": 0.46,
-   "reach_at_impact": 0.26,
-   "fwd_at_impact": 0.15,
-   "h_min": 0.61,
-   "h_max": 1.11,
-   "h_at_impact": 0.63,
-   "impact_frame": 10,
-   "peak_speed_frame": 5,
-   "peak_speed_m_per_frame": 0.4,
-   "clip_frames": 20,
-   "window": [
-    6,
-    12
-   ],
-   "path": [
-    {
-     "k": -4,
-     "p": [
-      0.0,
-      1.093,
-      0.455
-     ]
-    },
-    {
-     "k": -3,
-     "p": [
-      0.085,
-      1.108,
-      0.334
-     ]
-    },
-    {
-     "k": -2,
-     "p": [
-      0.177,
-      0.789,
-      0.323
-     ]
-    },
-    {
-     "k": -1,
-     "p": [
-      0.216,
-      0.607,
-      0.165
-     ]
-    },
-    {
-     "k": 0,
-     "p": [
-      0.205,
-      0.625,
-      0.153
-     ]
-    },
-    {
-     "k": 1,
-     "p": [
-      0.205,
-      0.625,
-      0.153
-     ]
-    },
-    {
-     "k": 2,
-     "p": [
-      0.205,
-      0.625,
-      0.153
      ]
     }
    ],
@@ -15503,122 +14575,6 @@
     }
    ],
    "sweep_fast": -1,
-   "sweep_ambiguous": false,
-   "weapon_family": "claw",
-   "below_ground": false,
-   "impact_off_peak": false
-  },
-  {
-   "kit": "kit_berserker_male",
-   "clip": "atk_2h",
-   "offhand": "claw",
-   "hand": "off",
-   "piece": "wpn_off_claw",
-   "bone": "hand.L",
-   "role": "other",
-   "sweep": 1,
-   "sweep_dx_m": 0.2,
-   "sweep_yaw_deg": 7.4,
-   "sweep_yaw_conflict": false,
-   "type": "overhead",
-   "share_lateral": 0.02,
-   "share_vertical": 0.57,
-   "share_forward": 0.41,
-   "strike_vec": [
-    0.12,
-    -0.59,
-    0.5
-   ],
-   "strike_peak_speed": 0.78,
-   "speed_into_impact": 0.43,
-   "vertical_dir": "down",
-   "arc_deg": 125.1,
-   "arc_basis": "shoulder",
-   "arc_deg_strike": 81.7,
-   "shoulder_arc_deg": 125.1,
-   "yaw_deg": 7.4,
-   "blade_deg": 123.6,
-   "plane_tilt_deg": 79.0,
-   "linearity": 0.17,
-   "strike_dx": 0.2,
-   "strike_dy": -1.01,
-   "strike_dfwd": 0.63,
-   "body_turn_deg": 0.0,
-   "body_fwd_at_impact": 0.1,
-   "path_len": 1.94,
-   "reach": 0.97,
-   "reach_at_impact": 0.97,
-   "fwd_at_impact": 0.94,
-   "h_min": 0.5,
-   "h_max": 1.6,
-   "h_at_impact": 0.5,
-   "impact_frame": 10,
-   "peak_speed_frame": 9,
-   "peak_speed_m_per_frame": 0.82,
-   "clip_frames": 20,
-   "window": [
-    6,
-    12
-   ],
-   "path": [
-    {
-     "k": -4,
-     "p": [
-      0.028,
-      1.574,
-      0.08
-     ]
-    },
-    {
-     "k": -3,
-     "p": [
-      0.039,
-      1.596,
-      -0.129
-     ]
-    },
-    {
-     "k": -2,
-     "p": [
-      0.051,
-      1.505,
-      0.312
-     ]
-    },
-    {
-     "k": -1,
-     "p": [
-      0.169,
-      0.917,
-      0.878
-     ]
-    },
-    {
-     "k": 0,
-     "p": [
-      0.25,
-      0.499,
-      0.938
-     ]
-    },
-    {
-     "k": 1,
-     "p": [
-      0.25,
-      0.499,
-      0.938
-     ]
-    },
-    {
-     "k": 2,
-     "p": [
-      0.25,
-      0.499,
-      0.938
-     ]
-    }
-   ],
-   "sweep_fast": 1,
    "sweep_ambiguous": false,
    "weapon_family": "claw",
    "below_ground": false,
@@ -21078,122 +20034,6 @@
   },
   {
    "kit": "kit_druid_male",
-   "clip": "atk_2h",
-   "offhand": "",
-   "hand": "main",
-   "piece": "wpn_main_mace2h",
-   "bone": "hand.R",
-   "role": "basic",
-   "sweep": 1,
-   "sweep_dx_m": 0.33,
-   "sweep_yaw_deg": 39.3,
-   "sweep_yaw_conflict": false,
-   "type": "overhead",
-   "share_lateral": 0.01,
-   "share_vertical": 0.6,
-   "share_forward": 0.39,
-   "strike_vec": [
-    0.19,
-    -1.43,
-    1.14
-   ],
-   "strike_peak_speed": 1.84,
-   "speed_into_impact": 0.96,
-   "vertical_dir": "down",
-   "arc_deg": 160.3,
-   "arc_basis": "shoulder",
-   "arc_deg_strike": 109.5,
-   "shoulder_arc_deg": 160.3,
-   "yaw_deg": 175.9,
-   "blade_deg": 171.0,
-   "plane_tilt_deg": 81.6,
-   "linearity": 0.26,
-   "strike_dx": 0.33,
-   "strike_dy": -2.36,
-   "strike_dfwd": 1.01,
-   "body_turn_deg": 0.0,
-   "body_fwd_at_impact": 0.1,
-   "path_len": 4.3,
-   "reach": 1.62,
-   "reach_at_impact": 1.41,
-   "fwd_at_impact": 1.41,
-   "h_min": -0.17,
-   "h_max": 2.19,
-   "h_at_impact": -0.16,
-   "impact_frame": 10,
-   "peak_speed_frame": 9,
-   "peak_speed_m_per_frame": 1.89,
-   "clip_frames": 20,
-   "window": [
-    6,
-    12
-   ],
-   "path": [
-    {
-     "k": -4,
-     "p": [
-      -0.05,
-      2.035,
-      -0.707
-     ]
-    },
-    {
-     "k": -3,
-     "p": [
-      -0.117,
-      2.071,
-      -0.794
-     ]
-    },
-    {
-     "k": -2,
-     "p": [
-      -0.328,
-      2.195,
-      0.399
-     ]
-    },
-    {
-     "k": -1,
-     "p": [
-      -0.136,
-      0.763,
-      1.611
-     ]
-    },
-    {
-     "k": 0,
-     "p": [
-      0.003,
-      -0.165,
-      1.408
-     ]
-    },
-    {
-     "k": 1,
-     "p": [
-      0.003,
-      -0.165,
-      1.408
-     ]
-    },
-    {
-     "k": 2,
-     "p": [
-      0.003,
-      -0.165,
-      1.408
-     ]
-    }
-   ],
-   "sweep_fast": 1,
-   "sweep_ambiguous": false,
-   "weapon_family": "mace2h",
-   "below_ground": true,
-   "impact_off_peak": false
-  },
-  {
-   "kit": "kit_druid_male",
    "clip": "atk_dual_a",
    "offhand": "",
    "hand": "main",
@@ -22927,122 +21767,6 @@
     }
    ],
    "sweep_fast": -1,
-   "sweep_ambiguous": false,
-   "weapon_family": "mace",
-   "below_ground": false,
-   "impact_off_peak": false
-  },
-  {
-   "kit": "kit_druid_male",
-   "clip": "atk_2h",
-   "offhand": "mace",
-   "hand": "main",
-   "piece": "wpn_main_mace",
-   "bone": "hand.R",
-   "role": "other",
-   "sweep": 1,
-   "sweep_dx_m": 0.23,
-   "sweep_yaw_deg": 34.7,
-   "sweep_yaw_conflict": false,
-   "type": "overhead",
-   "share_lateral": 0.01,
-   "share_vertical": 0.64,
-   "share_forward": 0.35,
-   "strike_vec": [
-    0.14,
-    -1.03,
-    0.75
-   ],
-   "strike_peak_speed": 1.28,
-   "speed_into_impact": 0.66,
-   "vertical_dir": "down",
-   "arc_deg": 154.9,
-   "arc_basis": "shoulder",
-   "arc_deg_strike": 106.2,
-   "shoulder_arc_deg": 154.9,
-   "yaw_deg": 35.5,
-   "blade_deg": 169.9,
-   "plane_tilt_deg": 81.8,
-   "linearity": 0.24,
-   "strike_dx": 0.23,
-   "strike_dy": -1.67,
-   "strike_dfwd": 0.69,
-   "body_turn_deg": 0.0,
-   "body_fwd_at_impact": 0.1,
-   "path_len": 2.99,
-   "reach": 1.16,
-   "reach_at_impact": 1.03,
-   "fwd_at_impact": 1.03,
-   "h_min": 0.09,
-   "h_max": 1.75,
-   "h_at_impact": 0.09,
-   "impact_frame": 10,
-   "peak_speed_frame": 9,
-   "peak_speed_m_per_frame": 1.32,
-   "clip_frames": 20,
-   "window": [
-    6,
-    12
-   ],
-   "path": [
-    {
-     "k": -4,
-     "p": [
-      -0.09,
-      1.706,
-      -0.397
-     ]
-    },
-    {
-     "k": -3,
-     "p": [
-      -0.118,
-      1.738,
-      -0.486
-     ]
-    },
-    {
-     "k": -2,
-     "p": [
-      -0.246,
-      1.753,
-      0.338
-     ]
-    },
-    {
-     "k": -1,
-     "p": [
-      -0.109,
-      0.726,
-      1.159
-     ]
-    },
-    {
-     "k": 0,
-     "p": [
-      -0.016,
-      0.087,
-      1.031
-     ]
-    },
-    {
-     "k": 1,
-     "p": [
-      -0.016,
-      0.087,
-      1.031
-     ]
-    },
-    {
-     "k": 2,
-     "p": [
-      -0.016,
-      0.087,
-      1.031
-     ]
-    }
-   ],
-   "sweep_fast": 1,
    "sweep_ambiguous": false,
    "weapon_family": "mace",
    "below_ground": false,
@@ -24790,122 +23514,6 @@
   },
   {
    "kit": "kit_druid_male",
-   "clip": "atk_2h",
-   "offhand": "mace",
-   "hand": "off",
-   "piece": "wpn_off_mace",
-   "bone": "hand.L",
-   "role": "other",
-   "sweep": 0,
-   "sweep_dx_m": -0.06,
-   "sweep_yaw_deg": -54.3,
-   "sweep_yaw_conflict": false,
-   "type": "diagonal",
-   "share_lateral": 0.02,
-   "share_vertical": 0.48,
-   "share_forward": 0.5,
-   "strike_vec": [
-    -0.06,
-    0.27,
-    0.27
-   ],
-   "strike_peak_speed": 0.38,
-   "speed_into_impact": 0.28,
-   "vertical_dir": "up",
-   "arc_deg": 107.6,
-   "arc_basis": "shoulder",
-   "arc_deg_strike": 70.5,
-   "shoulder_arc_deg": 107.6,
-   "yaw_deg": -52.6,
-   "blade_deg": 115.8,
-   "plane_tilt_deg": 75.9,
-   "linearity": 0.2,
-   "strike_dx": -0.06,
-   "strike_dy": 0.29,
-   "strike_dfwd": 0.62,
-   "body_turn_deg": 0.0,
-   "body_fwd_at_impact": 0.1,
-   "path_len": 1.03,
-   "reach": 0.69,
-   "reach_at_impact": 0.42,
-   "fwd_at_impact": 0.16,
-   "h_min": 0.71,
-   "h_max": 1.19,
-   "h_at_impact": 1.19,
-   "impact_frame": 10,
-   "peak_speed_frame": 9,
-   "peak_speed_m_per_frame": 0.43,
-   "clip_frames": 20,
-   "window": [
-    6,
-    12
-   ],
-   "path": [
-    {
-     "k": -4,
-     "p": [
-      0.479,
-      0.821,
-      -0.502
-     ]
-    },
-    {
-     "k": -3,
-     "p": [
-      0.485,
-      0.715,
-      -0.497
-     ]
-    },
-    {
-     "k": -2,
-     "p": [
-      0.441,
-      0.904,
-      -0.46
-     ]
-    },
-    {
-     "k": -1,
-     "p": [
-      0.382,
-      1.171,
-      -0.122
-     ]
-    },
-    {
-     "k": 0,
-     "p": [
-      0.385,
-      1.192,
-      0.156
-     ]
-    },
-    {
-     "k": 1,
-     "p": [
-      0.385,
-      1.192,
-      0.156
-     ]
-    },
-    {
-     "k": 2,
-     "p": [
-      0.385,
-      1.192,
-      0.156
-     ]
-    }
-   ],
-   "sweep_fast": 0,
-   "sweep_ambiguous": false,
-   "weapon_family": "mace",
-   "below_ground": false,
-   "impact_off_peak": false
-  },
-  {
-   "kit": "kit_druid_male",
    "clip": "atk_dual_a",
    "offhand": "mace",
    "hand": "off",
@@ -26639,122 +25247,6 @@
     }
    ],
    "sweep_fast": -1,
-   "sweep_ambiguous": false,
-   "weapon_family": "staff",
-   "below_ground": false,
-   "impact_off_peak": false
-  },
-  {
-   "kit": "kit_druid_male",
-   "clip": "atk_2h",
-   "offhand": "",
-   "hand": "main",
-   "piece": "wpn_main_staff",
-   "bone": "hand.R",
-   "role": "other",
-   "sweep": 1,
-   "sweep_dx_m": 0.24,
-   "sweep_yaw_deg": 38.8,
-   "sweep_yaw_conflict": false,
-   "type": "overhead",
-   "share_lateral": 0.01,
-   "share_vertical": 0.65,
-   "share_forward": 0.33,
-   "strike_vec": [
-    0.15,
-    -1.07,
-    0.76
-   ],
-   "strike_peak_speed": 1.32,
-   "speed_into_impact": 0.65,
-   "vertical_dir": "down",
-   "arc_deg": 155.8,
-   "arc_basis": "shoulder",
-   "arc_deg_strike": 105.6,
-   "shoulder_arc_deg": 155.8,
-   "yaw_deg": 112.6,
-   "blade_deg": 162.9,
-   "plane_tilt_deg": 81.7,
-   "linearity": 0.25,
-   "strike_dx": 0.24,
-   "strike_dy": -1.7,
-   "strike_dfwd": 0.67,
-   "body_turn_deg": 0.0,
-   "body_fwd_at_impact": 0.1,
-   "path_len": 3.08,
-   "reach": 1.26,
-   "reach_at_impact": 1.07,
-   "fwd_at_impact": 0.99,
-   "h_min": -0.01,
-   "h_max": 1.69,
-   "h_at_impact": -0.01,
-   "impact_frame": 10,
-   "peak_speed_frame": 9,
-   "peak_speed_m_per_frame": 1.36,
-   "clip_frames": 20,
-   "window": [
-    6,
-    12
-   ],
-   "path": [
-    {
-     "k": -4,
-     "p": [
-      -0.466,
-      1.617,
-      -0.546
-     ]
-    },
-    {
-     "k": -3,
-     "p": [
-      -0.514,
-      1.662,
-      -0.576
-     ]
-    },
-    {
-     "k": -2,
-     "p": [
-      -0.653,
-      1.685,
-      0.317
-     ]
-    },
-    {
-     "k": -1,
-     "p": [
-      -0.507,
-      0.614,
-      1.149
-     ]
-    },
-    {
-     "k": 0,
-     "p": [
-      -0.416,
-      -0.012,
-      0.991
-     ]
-    },
-    {
-     "k": 1,
-     "p": [
-      -0.416,
-      -0.012,
-      0.991
-     ]
-    },
-    {
-     "k": 2,
-     "p": [
-      -0.416,
-      -0.012,
-      0.991
-     ]
-    }
-   ],
-   "sweep_fast": 1,
    "sweep_ambiguous": false,
    "weapon_family": "staff",
    "below_ground": false,
@@ -45902,86 +44394,294 @@
   },
   {
    "kit": "kit_paladin_male",
-   "clip": "atk_2h_chain_a",
-   "offhand": "",
+   "clip": "atk_2h",
+   "offhand": "shield",
    "hand": "main",
-   "piece": "wpn_main_sword2h",
+   "piece": "wpn_main_sword",
    "bone": "hand.R",
-   "role": "skill",
+   "role": "other",
    "sweep": 1,
-   "sweep_dx_m": 2.47,
-   "type": "horizontal",
-   "share_lateral": 0.83,
-   "share_vertical": 0.01,
+   "sweep_dx_m": 0.83,
+   "type": "overhead",
+   "share_lateral": 0.03,
+   "share_vertical": 0.81,
    "share_forward": 0.16,
    "strike_vec": [
-    1.29,
-    -0.1,
-    0.57
+    0.22,
+    -1.15,
+    0.51
    ],
-   "strike_peak_speed": 1.41,
-   "speed_into_impact": 1.41,
+   "strike_peak_speed": 1.28,
+   "speed_into_impact": 1.28,
    "vertical_dir": "down",
-   "reach_at_impact": 1.51,
-   "fwd_at_impact": 1.5,
-   "h_min": 0.67,
-   "h_max": 1.12,
-   "h_at_impact": 0.67,
-   "impact_frame": 5,
-   "peak_speed_frame": 5,
-   "peak_speed_m_per_frame": 1.41,
-   "clip_frames": 14,
+   "reach_at_impact": 1.61,
+   "fwd_at_impact": 1.61,
+   "h_min": 0.34,
+   "h_max": 2.15,
+   "h_at_impact": 0.58,
+   "impact_frame": 10,
+   "peak_speed_frame": 10,
+   "peak_speed_m_per_frame": 1.28,
+   "clip_frames": 20,
    "window": [
-    2,
-    7
+    6,
+    12
    ],
    "path": [
     {
+     "k": -4,
+     "p": [
+      -0.66,
+      2.08,
+      -0.21
+     ]
+    },
+    {
      "k": -3,
      "p": [
-      -1.34,
-      1.09,
-      -0.26
+      -0.45,
+      2.15,
+      -0.15
      ]
     },
     {
      "k": -2,
      "p": [
-      -1.33,
-      1.12,
-      -0.27
+      -0.34,
+      2.13,
+      0.23
      ]
     },
     {
      "k": -1,
      "p": [
-      -1.13,
-      0.77,
-      0.93
+      -0.25,
+      1.73,
+      1.1
      ]
     },
     {
      "k": 0,
      "p": [
-      0.16,
-      0.67,
-      1.5
+      -0.03,
+      0.58,
+      1.61
      ]
     },
     {
      "k": 1,
      "p": [
-      1.14,
-      0.74,
-      0.87
+      0.49,
+      0.34,
+      1.45
      ]
     },
     {
      "k": 2,
      "p": [
-      1.31,
-      0.82,
-      0.09
+      0.7,
+      0.37,
+      1.34
+     ]
+    }
+   ],
+   "sweep_fast": 1,
+   "sweep_ambiguous": false,
+   "weapon_family": "sword",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_paladin_male",
+   "clip": "atk_2h",
+   "offhand": "shield",
+   "hand": "main",
+   "piece": "wpn_main_mace",
+   "bone": "hand.R",
+   "role": "other",
+   "sweep": 1,
+   "sweep_dx_m": 0.84,
+   "type": "overhead",
+   "share_lateral": 0.03,
+   "share_vertical": 0.81,
+   "share_forward": 0.16,
+   "strike_vec": [
+    0.22,
+    -1.16,
+    0.51
+   ],
+   "strike_peak_speed": 1.29,
+   "speed_into_impact": 1.29,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.61,
+   "fwd_at_impact": 1.61,
+   "h_min": 0.34,
+   "h_max": 2.14,
+   "h_at_impact": 0.58,
+   "impact_frame": 10,
+   "peak_speed_frame": 10,
+   "peak_speed_m_per_frame": 1.29,
+   "clip_frames": 20,
+   "window": [
+    6,
+    12
+   ],
+   "path": [
+    {
+     "k": -4,
+     "p": [
+      -0.68,
+      2.07,
+      -0.21
+     ]
+    },
+    {
+     "k": -3,
+     "p": [
+      -0.46,
+      2.14,
+      -0.16
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -0.35,
+      2.14,
+      0.2
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -0.25,
+      1.74,
+      1.1
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      -0.03,
+      0.58,
+      1.61
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      0.49,
+      0.34,
+      1.45
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      0.7,
+      0.37,
+      1.34
+     ]
+    }
+   ],
+   "sweep_fast": 1,
+   "sweep_ambiguous": false,
+   "weapon_family": "mace",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_paladin_male",
+   "clip": "atk_2h",
+   "offhand": "",
+   "hand": "main",
+   "piece": "wpn_main_sword2h",
+   "bone": "hand.R",
+   "role": "basic",
+   "sweep": 1,
+   "sweep_dx_m": 0.87,
+   "type": "overhead",
+   "share_lateral": 0.03,
+   "share_vertical": 0.83,
+   "share_forward": 0.14,
+   "strike_vec": [
+    0.24,
+    -1.2,
+    0.49
+   ],
+   "strike_peak_speed": 1.32,
+   "speed_into_impact": 1.32,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.66,
+   "fwd_at_impact": 1.66,
+   "h_min": 0.31,
+   "h_max": 2.22,
+   "h_at_impact": 0.55,
+   "impact_frame": 10,
+   "peak_speed_frame": 10,
+   "peak_speed_m_per_frame": 1.32,
+   "clip_frames": 20,
+   "window": [
+    6,
+    12
+   ],
+   "path": [
+    {
+     "k": -4,
+     "p": [
+      -0.64,
+      2.15,
+      -0.17
+     ]
+    },
+    {
+     "k": -3,
+     "p": [
+      -0.43,
+      2.22,
+      -0.11
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -0.3,
+      2.19,
+      0.28
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -0.21,
+      1.75,
+      1.17
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      0.03,
+      0.55,
+      1.66
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      0.57,
+      0.31,
+      1.47
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      0.78,
+      0.33,
+      1.34
      ]
     }
    ],
@@ -45990,90 +44690,98 @@
    "weapon_family": "sword2h",
    "below_ground": false,
    "impact_off_peak": false,
-   "measured_with": "tools/lineup/arc_measure.gd 2026-11-17 (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
   },
   {
    "kit": "kit_paladin_male",
-   "clip": "atk_2h_chain_a",
+   "clip": "atk_2h",
    "offhand": "",
    "hand": "main",
    "piece": "wpn_main_mace2h",
    "bone": "hand.R",
-   "role": "skill",
+   "role": "basic",
    "sweep": 1,
-   "sweep_dx_m": 2.5,
-   "type": "horizontal",
-   "share_lateral": 0.82,
-   "share_vertical": 0.01,
-   "share_forward": 0.17,
+   "sweep_dx_m": 0.87,
+   "type": "overhead",
+   "share_lateral": 0.02,
+   "share_vertical": 0.82,
+   "share_forward": 0.16,
    "strike_vec": [
-    1.33,
-    -0.11,
-    0.61
+    0.21,
+    -1.24,
+    0.55
    ],
-   "strike_peak_speed": 1.47,
-   "speed_into_impact": 1.47,
+   "strike_peak_speed": 1.37,
+   "speed_into_impact": 1.37,
    "vertical_dir": "down",
-   "reach_at_impact": 1.53,
-   "fwd_at_impact": 1.52,
-   "h_min": 0.65,
-   "h_max": 1.12,
-   "h_at_impact": 0.65,
-   "impact_frame": 5,
-   "peak_speed_frame": 5,
-   "peak_speed_m_per_frame": 1.47,
-   "clip_frames": 14,
+   "reach_at_impact": 1.68,
+   "fwd_at_impact": 1.68,
+   "h_min": 0.32,
+   "h_max": 2.23,
+   "h_at_impact": 0.58,
+   "impact_frame": 10,
+   "peak_speed_frame": 10,
+   "peak_speed_m_per_frame": 1.37,
+   "clip_frames": 20,
    "window": [
-    2,
-    7
+    6,
+    12
    ],
    "path": [
     {
+     "k": -4,
+     "p": [
+      -0.67,
+      2.16,
+      -0.19
+     ]
+    },
+    {
      "k": -3,
      "p": [
-      -1.36,
-      1.09,
-      -0.28
+      -0.45,
+      2.23,
+      -0.14
      ]
     },
     {
      "k": -2,
      "p": [
-      -1.35,
-      1.12,
-      -0.3
+      -0.32,
+      2.21,
+      0.25
      ]
     },
     {
      "k": -1,
      "p": [
-      -1.18,
-      0.76,
-      0.91
+      -0.21,
+      1.82,
+      1.13
      ]
     },
     {
      "k": 0,
      "p": [
-      0.15,
-      0.65,
-      1.52
+      -0.0,
+      0.58,
+      1.68
      ]
     },
     {
      "k": 1,
      "p": [
-      1.15,
-      0.73,
-      0.89
+      0.55,
+      0.32,
+      1.5
      ]
     },
     {
      "k": 2,
      "p": [
-      1.33,
-      0.81,
-      0.1
+      0.78,
+      0.34,
+      1.37
      ]
     }
    ],
@@ -46082,198 +44790,1282 @@
    "weapon_family": "mace2h",
    "below_ground": false,
    "impact_off_peak": false,
-   "measured_with": "tools/lineup/arc_measure.gd 2026-11-17 (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
   },
   {
-   "kit": "kit_paladin_male",
-   "clip": "atk_2h_chain_b",
-   "offhand": "",
+   "kit": "kit_berserker_male",
+   "clip": "atk_2h",
+   "offhand": "axe",
    "hand": "main",
-   "piece": "wpn_main_sword2h",
+   "piece": "wpn_main_axe",
    "bone": "hand.R",
-   "role": "skill",
-   "sweep": -1,
-   "sweep_dx_m": -2.59,
-   "type": "horizontal",
-   "share_lateral": 0.65,
-   "share_vertical": 0.0,
-   "share_forward": 0.35,
+   "role": "other",
+   "sweep": 1,
+   "sweep_dx_m": 0.88,
+   "type": "overhead",
+   "share_lateral": 0.03,
+   "share_vertical": 0.8,
+   "share_forward": 0.17,
    "strike_vec": [
-    -1.09,
-    0.03,
-    -0.8
+    0.23,
+    -1.18,
+    0.54
    ],
-   "strike_peak_speed": 1.35,
-   "speed_into_impact": 1.31,
+   "strike_peak_speed": 1.32,
+   "speed_into_impact": 1.32,
    "vertical_dir": "down",
-   "reach_at_impact": 1.48,
-   "fwd_at_impact": 1.46,
-   "h_min": 0.65,
-   "h_max": 1.14,
-   "h_at_impact": 0.65,
-   "impact_frame": 6,
-   "peak_speed_frame": 7,
-   "peak_speed_m_per_frame": 1.35,
-   "clip_frames": 15,
+   "reach_at_impact": 1.61,
+   "fwd_at_impact": 1.61,
+   "h_min": 0.36,
+   "h_max": 2.14,
+   "h_at_impact": 0.59,
+   "impact_frame": 10,
+   "peak_speed_frame": 10,
+   "peak_speed_m_per_frame": 1.32,
+   "clip_frames": 20,
    "window": [
-    2,
-    8
+    6,
+    12
    ],
    "path": [
     {
      "k": -4,
      "p": [
-      1.13,
-      1.14,
-      -0.36
+      -0.68,
+      2.07,
+      -0.21
      ]
     },
     {
      "k": -3,
      "p": [
-      1.12,
-      1.12,
-      -0.38
+      -0.46,
+      2.14,
+      -0.16
      ]
     },
     {
      "k": -2,
      "p": [
-      1.23,
-      1.07,
-      -0.03
+      -0.35,
+      2.14,
+      0.2
      ]
     },
     {
      "k": -1,
      "p": [
-      0.95,
-      0.79,
-      0.99
+      -0.24,
+      1.77,
+      1.07
      ]
     },
     {
      "k": 0,
      "p": [
-      -0.27,
-      0.65,
-      1.46
+      -0.01,
+      0.59,
+      1.61
      ]
     },
     {
      "k": 1,
      "p": [
-      -1.36,
-      0.68,
-      0.66
+      0.53,
+      0.36,
+      1.44
      ]
     },
     {
      "k": 2,
      "p": [
-      -1.43,
-      0.71,
-      -0.26
+      0.72,
+      0.38,
+      1.33
      ]
     }
    ],
-   "sweep_fast": -1,
+   "sweep_fast": 1,
    "sweep_ambiguous": false,
-   "weapon_family": "sword2h",
+   "weapon_family": "axe",
    "below_ground": false,
    "impact_off_peak": false,
-   "measured_with": "tools/lineup/arc_measure.gd 2026-11-17 (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
   },
   {
-   "kit": "kit_paladin_male",
-   "clip": "atk_2h_chain_b",
-   "offhand": "",
-   "hand": "main",
-   "piece": "wpn_main_mace2h",
-   "bone": "hand.R",
-   "role": "skill",
-   "sweep": -1,
-   "sweep_dx_m": -2.61,
-   "type": "horizontal",
-   "share_lateral": 0.65,
-   "share_vertical": 0.0,
-   "share_forward": 0.35,
+   "kit": "kit_berserker_male",
+   "clip": "atk_2h",
+   "offhand": "axe",
+   "hand": "off",
+   "piece": "wpn_off_axe",
+   "bone": "hand.L",
+   "role": "other",
+   "sweep": 1,
+   "sweep_dx_m": 0.26,
+   "type": "overhead",
+   "share_lateral": 0.22,
+   "share_vertical": 0.75,
+   "share_forward": 0.03,
    "strike_vec": [
-    -1.08,
-    0.03,
-    -0.79
+    0.17,
+    -0.31,
+    0.06
    ],
-   "strike_peak_speed": 1.34,
-   "speed_into_impact": 1.3,
+   "strike_peak_speed": 0.36,
+   "speed_into_impact": 0.23,
    "vertical_dir": "down",
-   "reach_at_impact": 1.51,
-   "fwd_at_impact": 1.48,
-   "h_min": 0.63,
-   "h_max": 1.13,
-   "h_at_impact": 0.63,
-   "impact_frame": 6,
-   "peak_speed_frame": 7,
-   "peak_speed_m_per_frame": 1.34,
-   "clip_frames": 15,
+   "reach_at_impact": 1.31,
+   "fwd_at_impact": 1.31,
+   "h_min": 0.05,
+   "h_max": 0.69,
+   "h_at_impact": 0.13,
+   "impact_frame": 10,
+   "peak_speed_frame": 19,
+   "peak_speed_m_per_frame": 1.14,
+   "clip_frames": 20,
    "window": [
-    2,
-    8
+    6,
+    12
    ],
    "path": [
     {
      "k": -4,
      "p": [
-      1.15,
-      1.13,
-      -0.36
+      -0.77,
+      0.69,
+      0.84
      ]
     },
     {
      "k": -3,
      "p": [
-      1.15,
-      1.12,
-      -0.37
+      -0.52,
+      0.56,
+      1.01
      ]
     },
     {
      "k": -2,
      "p": [
-      1.25,
-      1.07,
-      -0.02
+      -0.37,
+      0.36,
+      1.09
      ]
     },
     {
      "k": -1,
      "p": [
-      0.94,
-      0.77,
+      -0.2,
+      0.05,
+      1.15
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      -0.05,
+      0.13,
+      1.31
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      -0.11,
+      0.23,
+      1.33
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      -0.09,
+      0.3,
+      1.32
+     ]
+    }
+   ],
+   "sweep_fast": 1,
+   "sweep_ambiguous": false,
+   "weapon_family": "axe",
+   "below_ground": false,
+   "impact_off_peak": true,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_berserker_male",
+   "clip": "atk_2h",
+   "offhand": "",
+   "hand": "main",
+   "piece": "wpn_main_axe2h",
+   "bone": "hand.R",
+   "role": "other",
+   "sweep": 1,
+   "sweep_dx_m": 0.88,
+   "type": "overhead",
+   "share_lateral": 0.03,
+   "share_vertical": 0.79,
+   "share_forward": 0.18,
+   "strike_vec": [
+    0.22,
+    -1.2,
+    0.57
+   ],
+   "strike_peak_speed": 1.35,
+   "speed_into_impact": 1.35,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.61,
+   "fwd_at_impact": 1.61,
+   "h_min": 0.36,
+   "h_max": 2.14,
+   "h_at_impact": 0.59,
+   "impact_frame": 10,
+   "peak_speed_frame": 10,
+   "peak_speed_m_per_frame": 1.35,
+   "clip_frames": 20,
+   "window": [
+    6,
+    12
+   ],
+   "path": [
+    {
+     "k": -4,
+     "p": [
+      -0.68,
+      2.07,
+      -0.21
+     ]
+    },
+    {
+     "k": -3,
+     "p": [
+      -0.46,
+      2.14,
+      -0.15
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -0.35,
+      2.14,
+      0.2
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -0.23,
+      1.79,
       1.04
      ]
     },
     {
      "k": 0,
      "p": [
-      -0.28,
-      0.63,
-      1.48
+      -0.01,
+      0.59,
+      1.61
      ]
     },
     {
      "k": 1,
      "p": [
-      -1.36,
-      0.66,
-      0.69
+      0.53,
+      0.36,
+      1.44
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      0.72,
+      0.38,
+      1.33
+     ]
+    }
+   ],
+   "sweep_fast": 1,
+   "sweep_ambiguous": false,
+   "weapon_family": "axe2h",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_berserker_male",
+   "clip": "atk_2h",
+   "offhand": "claw",
+   "hand": "main",
+   "piece": "wpn_main_claw",
+   "bone": "hand.R",
+   "role": "other",
+   "sweep": 1,
+   "sweep_dx_m": 0.87,
+   "type": "overhead",
+   "share_lateral": 0.04,
+   "share_vertical": 0.8,
+   "share_forward": 0.16,
+   "strike_vec": [
+    0.24,
+    -1.14,
+    0.51
+   ],
+   "strike_peak_speed": 1.27,
+   "speed_into_impact": 1.27,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.61,
+   "fwd_at_impact": 1.61,
+   "h_min": 0.36,
+   "h_max": 2.15,
+   "h_at_impact": 0.59,
+   "impact_frame": 10,
+   "peak_speed_frame": 10,
+   "peak_speed_m_per_frame": 1.27,
+   "clip_frames": 20,
+   "window": [
+    6,
+    12
+   ],
+   "path": [
+    {
+     "k": -4,
+     "p": [
+      -0.66,
+      2.08,
+      -0.21
+     ]
+    },
+    {
+     "k": -3,
+     "p": [
+      -0.45,
+      2.15,
+      -0.15
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -0.34,
+      2.13,
+      0.23
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -0.25,
+      1.73,
+      1.1
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      -0.01,
+      0.59,
+      1.61
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      0.53,
+      0.36,
+      1.44
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      0.72,
+      0.38,
+      1.33
+     ]
+    }
+   ],
+   "sweep_fast": 1,
+   "sweep_ambiguous": false,
+   "weapon_family": "claw",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_berserker_male",
+   "clip": "atk_2h",
+   "offhand": "claw",
+   "hand": "off",
+   "piece": "wpn_off_claw",
+   "bone": "hand.L",
+   "role": "other",
+   "sweep": 1,
+   "sweep_dx_m": 0.27,
+   "type": "overhead",
+   "share_lateral": 0.21,
+   "share_vertical": 0.76,
+   "share_forward": 0.03,
+   "strike_vec": [
+    0.17,
+    -0.32,
+    0.06
+   ],
+   "strike_peak_speed": 0.37,
+   "speed_into_impact": 0.24,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.31,
+   "fwd_at_impact": 1.31,
+   "h_min": 0.05,
+   "h_max": 0.69,
+   "h_at_impact": 0.12,
+   "impact_frame": 10,
+   "peak_speed_frame": 19,
+   "peak_speed_m_per_frame": 1.14,
+   "clip_frames": 20,
+   "window": [
+    6,
+    12
+   ],
+   "path": [
+    {
+     "k": -4,
+     "p": [
+      -0.78,
+      0.69,
+      0.83
+     ]
+    },
+    {
+     "k": -3,
+     "p": [
+      -0.53,
+      0.56,
+      1.0
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -0.38,
+      0.37,
+      1.09
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -0.21,
+      0.05,
+      1.15
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      -0.05,
+      0.12,
+      1.31
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      -0.11,
+      0.23,
+      1.33
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      -0.09,
+      0.3,
+      1.32
+     ]
+    }
+   ],
+   "sweep_fast": 1,
+   "sweep_ambiguous": false,
+   "weapon_family": "claw",
+   "below_ground": false,
+   "impact_off_peak": true,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_druid_male",
+   "clip": "atk_2h",
+   "offhand": "",
+   "hand": "main",
+   "piece": "wpn_main_mace2h",
+   "bone": "hand.R",
+   "role": "basic",
+   "sweep": 1,
+   "sweep_dx_m": 0.37,
+   "type": "overhead",
+   "share_lateral": 0.0,
+   "share_vertical": 0.82,
+   "share_forward": 0.18,
+   "strike_vec": [
+    0.06,
+    -1.19,
+    0.55
+   ],
+   "strike_peak_speed": 1.31,
+   "speed_into_impact": 1.31,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.69,
+   "fwd_at_impact": 1.68,
+   "h_min": 0.43,
+   "h_max": 2.23,
+   "h_at_impact": 0.63,
+   "impact_frame": 10,
+   "peak_speed_frame": 10,
+   "peak_speed_m_per_frame": 1.31,
+   "clip_frames": 20,
+   "window": [
+    6,
+    12
+   ],
+   "path": [
+    {
+     "k": -4,
+     "p": [
+      -0.67,
+      2.16,
+      -0.19
+     ]
+    },
+    {
+     "k": -3,
+     "p": [
+      -0.45,
+      2.23,
+      -0.14
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -0.32,
+      2.21,
+      0.25
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -0.21,
+      1.82,
+      1.13
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      -0.15,
+      0.63,
+      1.68
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      0.05,
+      0.43,
+      1.62
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      0.3,
+      0.45,
+      1.58
+     ]
+    }
+   ],
+   "sweep_fast": 0,
+   "sweep_ambiguous": false,
+   "weapon_family": "mace2h",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_druid_male",
+   "clip": "atk_2h",
+   "offhand": "mace",
+   "hand": "main",
+   "piece": "wpn_main_mace",
+   "bone": "hand.R",
+   "role": "other",
+   "sweep": 1,
+   "sweep_dx_m": 0.36,
+   "type": "overhead",
+   "share_lateral": 0.0,
+   "share_vertical": 0.82,
+   "share_forward": 0.18,
+   "strike_vec": [
+    0.06,
+    -1.12,
+    0.52
+   ],
+   "strike_peak_speed": 1.24,
+   "speed_into_impact": 1.24,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.61,
+   "fwd_at_impact": 1.6,
+   "h_min": 0.45,
+   "h_max": 2.14,
+   "h_at_impact": 0.63,
+   "impact_frame": 10,
+   "peak_speed_frame": 10,
+   "peak_speed_m_per_frame": 1.24,
+   "clip_frames": 20,
+   "window": [
+    6,
+    12
+   ],
+   "path": [
+    {
+     "k": -4,
+     "p": [
+      -0.68,
+      2.07,
+      -0.21
+     ]
+    },
+    {
+     "k": -3,
+     "p": [
+      -0.46,
+      2.14,
+      -0.16
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -0.35,
+      2.14,
+      0.2
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -0.24,
+      1.75,
+      1.08
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      -0.18,
+      0.63,
+      1.6
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      0.01,
+      0.45,
+      1.55
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      0.25,
+      0.47,
+      1.52
+     ]
+    }
+   ],
+   "sweep_fast": 0,
+   "sweep_ambiguous": false,
+   "weapon_family": "mace",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_druid_male",
+   "clip": "atk_2h",
+   "offhand": "mace",
+   "hand": "off",
+   "piece": "wpn_off_mace",
+   "bone": "hand.L",
+   "role": "other",
+   "sweep": 1,
+   "sweep_dx_m": 0.27,
+   "type": "overhead",
+   "share_lateral": 0.21,
+   "share_vertical": 0.76,
+   "share_forward": 0.03,
+   "strike_vec": [
+    0.17,
+    -0.32,
+    0.06
+   ],
+   "strike_peak_speed": 0.37,
+   "speed_into_impact": 0.24,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.31,
+   "fwd_at_impact": 1.31,
+   "h_min": 0.05,
+   "h_max": 0.69,
+   "h_at_impact": 0.12,
+   "impact_frame": 10,
+   "peak_speed_frame": 4,
+   "peak_speed_m_per_frame": 1.07,
+   "clip_frames": 20,
+   "window": [
+    6,
+    12
+   ],
+   "path": [
+    {
+     "k": -4,
+     "p": [
+      -0.78,
+      0.69,
+      0.83
+     ]
+    },
+    {
+     "k": -3,
+     "p": [
+      -0.53,
+      0.56,
+      1.0
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -0.38,
+      0.37,
+      1.09
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -0.21,
+      0.05,
+      1.15
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      -0.05,
+      0.12,
+      1.31
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      -0.11,
+      0.23,
+      1.33
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      -0.09,
+      0.3,
+      1.32
+     ]
+    }
+   ],
+   "sweep_fast": 1,
+   "sweep_ambiguous": false,
+   "weapon_family": "mace",
+   "below_ground": false,
+   "impact_off_peak": true,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_druid_male",
+   "clip": "atk_2h",
+   "offhand": "",
+   "hand": "main",
+   "piece": "wpn_main_staff",
+   "bone": "hand.R",
+   "role": "other",
+   "sweep": 1,
+   "sweep_dx_m": 0.35,
+   "type": "overhead",
+   "share_lateral": 0.0,
+   "share_vertical": 0.83,
+   "share_forward": 0.17,
+   "strike_vec": [
+    0.07,
+    -1.11,
+    0.5
+   ],
+   "strike_peak_speed": 1.22,
+   "speed_into_impact": 1.22,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.61,
+   "fwd_at_impact": 1.6,
+   "h_min": 0.45,
+   "h_max": 2.15,
+   "h_at_impact": 0.63,
+   "impact_frame": 10,
+   "peak_speed_frame": 10,
+   "peak_speed_m_per_frame": 1.22,
+   "clip_frames": 20,
+   "window": [
+    6,
+    12
+   ],
+   "path": [
+    {
+     "k": -4,
+     "p": [
+      -0.66,
+      2.08,
+      -0.21
+     ]
+    },
+    {
+     "k": -3,
+     "p": [
+      -0.46,
+      2.15,
+      -0.15
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -0.34,
+      2.13,
+      0.22
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -0.25,
+      1.74,
+      1.1
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      -0.18,
+      0.63,
+      1.6
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      0.01,
+      0.45,
+      1.55
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      0.25,
+      0.47,
+      1.52
+     ]
+    }
+   ],
+   "sweep_fast": 0,
+   "sweep_ambiguous": false,
+   "weapon_family": "staff",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_paladin_male",
+   "clip": "atk_2h_chain_a",
+   "offhand": "",
+   "hand": "main",
+   "piece": "wpn_main_sword2h",
+   "bone": "hand.R",
+   "role": "skill",
+   "sweep": 1,
+   "sweep_dx_m": 2.31,
+   "type": "horizontal",
+   "share_lateral": 0.72,
+   "share_vertical": 0.08,
+   "share_forward": 0.2,
+   "strike_vec": [
+    1.4,
+    -0.47,
+    0.73
+   ],
+   "strike_peak_speed": 1.65,
+   "speed_into_impact": 1.65,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.54,
+   "fwd_at_impact": 1.53,
+   "h_min": 0.46,
+   "h_max": 1.34,
+   "h_at_impact": 0.5,
+   "impact_frame": 5,
+   "peak_speed_frame": 5,
+   "peak_speed_m_per_frame": 1.65,
+   "clip_frames": 14,
+   "window": [
+    2,
+    7
+   ],
+   "path": [
+    {
+     "k": -3,
+     "p": [
+      -1.37,
+      1.25,
+      -0.18
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -1.17,
+      1.34,
+      -0.65
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -1.23,
+      0.97,
+      0.8
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      0.17,
+      0.5,
+      1.53
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      1.14,
+      0.46,
+      0.92
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      1.34,
+      0.5,
+      0.12
+     ]
+    }
+   ],
+   "sweep_fast": 1,
+   "sweep_ambiguous": false,
+   "weapon_family": "sword2h",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_paladin_male",
+   "clip": "atk_2h_chain_a",
+   "offhand": "",
+   "hand": "main",
+   "piece": "wpn_main_mace2h",
+   "bone": "hand.R",
+   "role": "skill",
+   "sweep": 1,
+   "sweep_dx_m": 2.32,
+   "type": "horizontal",
+   "share_lateral": 0.71,
+   "share_vertical": 0.08,
+   "share_forward": 0.21,
+   "strike_vec": [
+    1.42,
+    -0.48,
+    0.78
+   ],
+   "strike_peak_speed": 1.69,
+   "speed_into_impact": 1.69,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.56,
+   "fwd_at_impact": 1.55,
+   "h_min": 0.45,
+   "h_max": 1.33,
+   "h_at_impact": 0.49,
+   "impact_frame": 5,
+   "peak_speed_frame": 5,
+   "peak_speed_m_per_frame": 1.69,
+   "clip_frames": 14,
+   "window": [
+    2,
+    7
+   ],
+   "path": [
+    {
+     "k": -3,
+     "p": [
+      -1.39,
+      1.24,
+      -0.2
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -1.18,
+      1.33,
+      -0.67
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -1.27,
+      0.97,
+      0.77
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      0.15,
+      0.49,
+      1.55
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      1.14,
+      0.45,
+      0.95
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      1.36,
+      0.49,
+      0.14
+     ]
+    }
+   ],
+   "sweep_fast": 1,
+   "sweep_ambiguous": false,
+   "weapon_family": "mace2h",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_paladin_male",
+   "clip": "atk_2h_chain_b",
+   "offhand": "",
+   "hand": "main",
+   "piece": "wpn_main_sword2h",
+   "bone": "hand.R",
+   "role": "skill",
+   "sweep": -1,
+   "sweep_dx_m": -2.49,
+   "type": "horizontal",
+   "share_lateral": 0.79,
+   "share_vertical": 0.04,
+   "share_forward": 0.17,
+   "strike_vec": [
+    -1.27,
+    -0.29,
+    0.58
+   ],
+   "strike_peak_speed": 1.43,
+   "speed_into_impact": 1.43,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.54,
+   "fwd_at_impact": 1.51,
+   "h_min": 0.75,
+   "h_max": 1.34,
+   "h_at_impact": 0.75,
+   "impact_frame": 6,
+   "peak_speed_frame": 6,
+   "peak_speed_m_per_frame": 1.43,
+   "clip_frames": 15,
+   "window": [
+    2,
+    8
+   ],
+   "path": [
+    {
+     "k": -4,
+     "p": [
+      0.95,
+      1.33,
+      -0.62
+     ]
+    },
+    {
+     "k": -3,
+     "p": [
+      0.86,
+      1.34,
+      -0.71
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      1.11,
+      1.26,
+      -0.41
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      0.99,
+      1.04,
+      0.93
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      -0.28,
+      0.75,
+      1.51
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      -1.38,
+      0.88,
+      0.74
      ]
     },
     {
      "k": 2,
      "p": [
       -1.44,
-      0.69,
-      -0.27
+      1.05,
+      -0.24
+     ]
+    }
+   ],
+   "sweep_fast": -1,
+   "sweep_ambiguous": false,
+   "weapon_family": "sword2h",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_paladin_male",
+   "clip": "atk_2h_chain_b",
+   "offhand": "",
+   "hand": "main",
+   "piece": "wpn_main_mace2h",
+   "bone": "hand.R",
+   "role": "skill",
+   "sweep": -1,
+   "sweep_dx_m": -2.59,
+   "type": "horizontal",
+   "share_lateral": 0.83,
+   "share_vertical": 0.04,
+   "share_forward": 0.14,
+   "strike_vec": [
+    -1.36,
+    -0.28,
+    0.55
+   ],
+   "strike_peak_speed": 1.49,
+   "speed_into_impact": 1.49,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.56,
+   "fwd_at_impact": 1.51,
+   "h_min": 0.77,
+   "h_max": 1.35,
+   "h_at_impact": 0.77,
+   "impact_frame": 6,
+   "peak_speed_frame": 6,
+   "peak_speed_m_per_frame": 1.49,
+   "clip_frames": 15,
+   "window": [
+    2,
+    8
+   ],
+   "path": [
+    {
+     "k": -4,
+     "p": [
+      1.0,
+      1.34,
+      -0.6
+     ]
+    },
+    {
+     "k": -3,
+     "p": [
+      0.89,
+      1.35,
+      -0.71
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      1.18,
+      1.26,
+      -0.31
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      0.98,
+      1.05,
+      0.96
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      -0.38,
+      0.77,
+      1.51
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      -1.41,
+      0.91,
+      0.71
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      -1.44,
+      1.08,
+      -0.3
      ]
     }
    ],
@@ -46282,7 +46074,7 @@
    "weapon_family": "mace2h",
    "below_ground": false,
    "impact_off_peak": false,
-   "measured_with": "tools/lineup/arc_measure.gd 2026-11-17 (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
   },
   {
    "kit": "kit_paladin_male",
@@ -46293,127 +46085,27 @@
    "bone": "hand.R",
    "role": "skill",
    "sweep": 1,
-   "sweep_dx_m": 0.54,
+   "sweep_dx_m": 0.25,
    "type": "overhead",
-   "share_lateral": 0.05,
-   "share_vertical": 0.73,
-   "share_forward": 0.22,
+   "share_lateral": 0.01,
+   "share_vertical": 0.76,
+   "share_forward": 0.23,
    "strike_vec": [
-    0.33,
-    -1.28,
-    0.7
+    0.12,
+    -1.44,
+    0.8
    ],
-   "strike_peak_speed": 1.5,
-   "speed_into_impact": 1.5,
-   "vertical_dir": "down",
-   "reach_at_impact": 1.62,
-   "fwd_at_impact": 1.6,
-   "h_min": 0.31,
-   "h_max": 2.13,
-   "h_at_impact": 0.61,
-   "impact_frame": 7,
-   "peak_speed_frame": 7,
-   "peak_speed_m_per_frame": 1.5,
-   "clip_frames": 19,
-   "window": [
-    3,
-    9
-   ],
-   "path": [
-    {
-     "k": -4,
-     "p": [
-      -0.76,
-      1.87,
-      -0.31
-     ]
-    },
-    {
-     "k": -3,
-     "p": [
-      -0.49,
-      2.03,
-      -0.39
-     ]
-    },
-    {
-     "k": -2,
-     "p": [
-      -0.41,
-      2.13,
-      -0.27
-     ]
-    },
-    {
-     "k": -1,
-     "p": [
-      -0.09,
-      1.89,
-      0.9
-     ]
-    },
-    {
-     "k": 0,
-     "p": [
-      0.24,
-      0.61,
-      1.6
-     ]
-    },
-    {
-     "k": 1,
-     "p": [
-      0.13,
-      0.32,
-      1.63
-     ]
-    },
-    {
-     "k": 2,
-     "p": [
-      0.01,
-      0.31,
-      1.64
-     ]
-    }
-   ],
-   "sweep_fast": 1,
-   "sweep_ambiguous": false,
-   "weapon_family": "sword2h",
-   "below_ground": false,
-   "impact_off_peak": false,
-   "measured_with": "tools/lineup/arc_measure.gd 2026-11-17 (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
-  },
-  {
-   "kit": "kit_paladin_male",
-   "clip": "atk_2h_chain_c",
-   "offhand": "",
-   "hand": "main",
-   "piece": "wpn_main_mace2h",
-   "bone": "hand.R",
-   "role": "skill",
-   "sweep": 1,
-   "sweep_dx_m": 0.54,
-   "type": "overhead",
-   "share_lateral": 0.05,
-   "share_vertical": 0.7,
-   "share_forward": 0.24,
-   "strike_vec": [
-    0.35,
-    -1.29,
-    0.76
-   ],
-   "strike_peak_speed": 1.54,
-   "speed_into_impact": 1.54,
+   "strike_peak_speed": 1.65,
+   "speed_into_impact": 1.65,
    "vertical_dir": "down",
    "reach_at_impact": 1.63,
-   "fwd_at_impact": 1.62,
-   "h_min": 0.32,
-   "h_max": 2.15,
-   "h_at_impact": 0.66,
+   "fwd_at_impact": 1.63,
+   "h_min": 0.18,
+   "h_max": 2.14,
+   "h_at_impact": 0.5,
    "impact_frame": 7,
    "peak_speed_frame": 7,
-   "peak_speed_m_per_frame": 1.54,
+   "peak_speed_m_per_frame": 1.65,
    "clip_frames": 19,
    "window": [
     3,
@@ -46423,15 +46115,15 @@
     {
      "k": -4,
      "p": [
-      -0.79,
-      1.89,
-      -0.3
+      -0.73,
+      1.92,
+      -0.26
      ]
     },
     {
      "k": -3,
      "p": [
-      -0.51,
+      -0.52,
       2.05,
       -0.38
      ]
@@ -46439,41 +46131,141 @@
     {
      "k": -2,
      "p": [
-      -0.43,
-      2.15,
-      -0.27
+      -0.42,
+      2.14,
+      -0.25
      ]
     },
     {
      "k": -1,
      "p": [
-      -0.13,
-      1.95,
-      0.86
+      -0.23,
+      1.94,
+      0.83
      ]
     },
     {
      "k": 0,
      "p": [
-      0.22,
-      0.66,
-      1.62
+      -0.11,
+      0.5,
+      1.63
      ]
     },
     {
      "k": 1,
      "p": [
-      0.11,
-      0.33,
-      1.65
+      -0.17,
+      0.18,
+      1.61
      ]
     },
     {
      "k": 2,
      "p": [
-      -0.01,
-      0.32,
-      1.66
+      -0.19,
+      0.19,
+      1.62
+     ]
+    }
+   ],
+   "sweep_fast": 1,
+   "sweep_ambiguous": false,
+   "weapon_family": "sword2h",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_paladin_male",
+   "clip": "atk_2h_chain_c",
+   "offhand": "",
+   "hand": "main",
+   "piece": "wpn_main_mace2h",
+   "bone": "hand.R",
+   "role": "skill",
+   "sweep": 1,
+   "sweep_dx_m": 0.24,
+   "type": "overhead",
+   "share_lateral": 0.0,
+   "share_vertical": 0.79,
+   "share_forward": 0.2,
+   "strike_vec": [
+    0.11,
+    -1.4,
+    0.71
+   ],
+   "strike_peak_speed": 1.57,
+   "speed_into_impact": 1.57,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.65,
+   "fwd_at_impact": 1.65,
+   "h_min": 0.2,
+   "h_max": 2.16,
+   "h_at_impact": 0.48,
+   "impact_frame": 7,
+   "peak_speed_frame": 7,
+   "peak_speed_m_per_frame": 1.57,
+   "clip_frames": 19,
+   "window": [
+    3,
+    9
+   ],
+   "path": [
+    {
+     "k": -4,
+     "p": [
+      -0.73,
+      1.93,
+      -0.29
+     ]
+    },
+    {
+     "k": -3,
+     "p": [
+      -0.5,
+      2.07,
+      -0.42
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -0.41,
+      2.16,
+      -0.26
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -0.22,
+      1.88,
+      0.94
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      -0.11,
+      0.48,
+      1.65
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      -0.17,
+      0.2,
+      1.64
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      -0.19,
+      0.21,
+      1.64
      ]
     }
    ],
@@ -46482,7 +46274,675 @@
    "weapon_family": "mace2h",
    "below_ground": false,
    "impact_off_peak": false,
-   "measured_with": "tools/lineup/arc_measure.gd 2026-11-17 (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_berserker_male",
+   "clip": "atk_axe_a",
+   "offhand": "axe",
+   "hand": "main",
+   "piece": "wpn_main_axe",
+   "bone": "hand.R",
+   "role": "basic",
+   "sweep": 1,
+   "sweep_dx_m": 1.38,
+   "type": "overhead",
+   "share_lateral": 0.19,
+   "share_vertical": 0.56,
+   "share_forward": 0.24,
+   "strike_vec": [
+    0.67,
+    -1.14,
+    0.75
+   ],
+   "strike_peak_speed": 1.52,
+   "speed_into_impact": 1.52,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.63,
+   "fwd_at_impact": 1.62,
+   "h_min": 0.44,
+   "h_max": 1.87,
+   "h_at_impact": 0.6,
+   "impact_frame": 5,
+   "peak_speed_frame": 5,
+   "peak_speed_m_per_frame": 1.52,
+   "clip_frames": 12,
+   "window": [
+    2,
+    7
+   ],
+   "path": [
+    {
+     "k": -3,
+     "p": [
+      -0.83,
+      1.85,
+      -0.22
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -0.81,
+      1.87,
+      -0.22
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -0.51,
+      1.74,
+      0.87
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      0.16,
+      0.6,
+      1.62
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      0.57,
+      0.44,
+      1.46
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      0.71,
+      0.5,
+      1.35
+     ]
+    }
+   ],
+   "sweep_fast": 1,
+   "sweep_ambiguous": false,
+   "weapon_family": "axe",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_berserker_male",
+   "clip": "atk_axe_a",
+   "offhand": "axe",
+   "hand": "off",
+   "piece": "wpn_off_axe",
+   "bone": "hand.L",
+   "role": "basic",
+   "sweep": 1,
+   "sweep_dx_m": 0.13,
+   "type": "thrust",
+   "share_lateral": 0.16,
+   "share_vertical": 0.18,
+   "share_forward": 0.67,
+   "strike_vec": [
+    -0.28,
+    0.3,
+    -0.58
+   ],
+   "strike_peak_speed": 0.71,
+   "speed_into_impact": 0.58,
+   "vertical_dir": "level",
+   "reach_at_impact": 1.32,
+   "fwd_at_impact": 0.07,
+   "h_min": 0.98,
+   "h_max": 1.42,
+   "h_at_impact": 0.98,
+   "impact_frame": 5,
+   "peak_speed_frame": 6,
+   "peak_speed_m_per_frame": 0.71,
+   "clip_frames": 12,
+   "window": [
+    2,
+    7
+   ],
+   "path": [
+    {
+     "k": -3,
+     "p": [
+      0.88,
+      1.34,
+      0.76
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      0.91,
+      1.29,
+      0.78
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      1.15,
+      1.07,
+      0.62
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      1.32,
+      0.98,
+      0.07
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      1.04,
+      1.28,
+      -0.51
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      0.75,
+      1.42,
+      -0.66
+     ]
+    }
+   ],
+   "sweep_fast": -1,
+   "sweep_ambiguous": true,
+   "weapon_family": "axe",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_berserker_male",
+   "clip": "atk_axe_b",
+   "offhand": "axe",
+   "hand": "main",
+   "piece": "wpn_main_axe",
+   "bone": "hand.R",
+   "role": "basic",
+   "sweep": -1,
+   "sweep_dx_m": -0.24,
+   "type": "thrust",
+   "share_lateral": 0.13,
+   "share_vertical": 0.12,
+   "share_forward": 0.75,
+   "strike_vec": [
+    0.26,
+    0.25,
+    -0.63
+   ],
+   "strike_peak_speed": 0.73,
+   "speed_into_impact": 0.6,
+   "vertical_dir": "level",
+   "reach_at_impact": 1.3,
+   "fwd_at_impact": 0.13,
+   "h_min": 1.02,
+   "h_max": 1.4,
+   "h_at_impact": 1.02,
+   "impact_frame": 5,
+   "peak_speed_frame": 6,
+   "peak_speed_m_per_frame": 0.73,
+   "clip_frames": 12,
+   "window": [
+    2,
+    7
+   ],
+   "path": [
+    {
+     "k": -3,
+     "p": [
+      -0.86,
+      1.26,
+      0.87
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -0.79,
+      1.29,
+      0.91
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -1.07,
+      1.16,
+      0.67
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      -1.29,
+      1.02,
+      0.13
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      -1.03,
+      1.27,
+      -0.5
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      -0.77,
+      1.4,
+      -0.66
+     ]
+    }
+   ],
+   "sweep_fast": 1,
+   "sweep_ambiguous": true,
+   "weapon_family": "axe",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_berserker_male",
+   "clip": "atk_axe_b",
+   "offhand": "axe",
+   "hand": "off",
+   "piece": "wpn_off_axe",
+   "bone": "hand.L",
+   "role": "basic",
+   "sweep": -1,
+   "sweep_dx_m": -1.14,
+   "type": "overhead",
+   "share_lateral": 0.17,
+   "share_vertical": 0.58,
+   "share_forward": 0.25,
+   "strike_vec": [
+    -0.63,
+    -1.15,
+    0.75
+   ],
+   "strike_peak_speed": 1.51,
+   "speed_into_impact": 1.51,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.63,
+   "fwd_at_impact": 1.62,
+   "h_min": 0.44,
+   "h_max": 1.94,
+   "h_at_impact": 0.6,
+   "impact_frame": 5,
+   "peak_speed_frame": 5,
+   "peak_speed_m_per_frame": 1.51,
+   "clip_frames": 12,
+   "window": [
+    2,
+    7
+   ],
+   "path": [
+    {
+     "k": -3,
+     "p": [
+      0.58,
+      1.92,
+      -0.17
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      0.59,
+      1.94,
+      -0.19
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      0.48,
+      1.75,
+      0.87
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      -0.15,
+      0.6,
+      1.62
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      -0.55,
+      0.44,
+      1.48
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      -0.69,
+      0.5,
+      1.36
+     ]
+    }
+   ],
+   "sweep_fast": -1,
+   "sweep_ambiguous": false,
+   "weapon_family": "axe",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_berserker_male",
+   "clip": "atk_sweep_2h",
+   "offhand": "",
+   "hand": "main",
+   "piece": "wpn_main_axe2h",
+   "bone": "hand.R",
+   "role": "basic",
+   "sweep": 1,
+   "sweep_dx_m": 2.45,
+   "type": "horizontal",
+   "share_lateral": 0.94,
+   "share_vertical": 0.02,
+   "share_forward": 0.05,
+   "strike_vec": [
+    1.65,
+    -0.21,
+    0.37
+   ],
+   "strike_peak_speed": 1.7,
+   "speed_into_impact": 1.7,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.5,
+   "fwd_at_impact": 1.37,
+   "h_min": 0.56,
+   "h_max": 1.13,
+   "h_at_impact": 0.92,
+   "impact_frame": 8,
+   "peak_speed_frame": 8,
+   "peak_speed_m_per_frame": 1.7,
+   "clip_frames": 22,
+   "window": [
+    4,
+    10
+   ],
+   "path": [
+    {
+     "k": -4,
+     "p": [
+      -1.38,
+      1.04,
+      -0.37
+     ]
+    },
+    {
+     "k": -3,
+     "p": [
+      -1.26,
+      1.09,
+      -0.76
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -1.45,
+      0.85,
+      -0.23
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -1.03,
+      1.13,
+      1.0
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      0.62,
+      0.92,
+      1.37
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      1.0,
+      0.57,
+      1.18
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      1.22,
+      0.56,
+      0.84
+     ]
+    }
+   ],
+   "sweep_fast": 1,
+   "sweep_ambiguous": false,
+   "weapon_family": "axe2h",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_paladin_male",
+   "clip": "atk_sweep_2h",
+   "offhand": "",
+   "hand": "main",
+   "piece": "wpn_main_sword2h",
+   "bone": "hand.R",
+   "role": "skill",
+   "sweep": 1,
+   "sweep_dx_m": 2.6,
+   "type": "horizontal",
+   "share_lateral": 0.95,
+   "share_vertical": 0.03,
+   "share_forward": 0.02,
+   "strike_vec": [
+    1.72,
+    -0.29,
+    0.25
+   ],
+   "strike_peak_speed": 1.76,
+   "speed_into_impact": 1.76,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.56,
+   "fwd_at_impact": 1.37,
+   "h_min": 0.56,
+   "h_max": 1.17,
+   "h_at_impact": 0.88,
+   "impact_frame": 8,
+   "peak_speed_frame": 8,
+   "peak_speed_m_per_frame": 1.76,
+   "clip_frames": 22,
+   "window": [
+    4,
+    10
+   ],
+   "path": [
+    {
+     "k": -4,
+     "p": [
+      -1.43,
+      0.98,
+      -0.44
+     ]
+    },
+    {
+     "k": -3,
+     "p": [
+      -1.33,
+      1.12,
+      -0.72
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -1.52,
+      0.85,
+      -0.13
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -0.97,
+      1.17,
+      1.12
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      0.75,
+      0.88,
+      1.37
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      1.08,
+      0.57,
+      1.18
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      1.29,
+      0.56,
+      0.82
+     ]
+    }
+   ],
+   "sweep_fast": 1,
+   "sweep_ambiguous": false,
+   "weapon_family": "sword2h",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
+  },
+  {
+   "kit": "kit_paladin_male",
+   "clip": "atk_sweep_2h",
+   "offhand": "",
+   "hand": "main",
+   "piece": "wpn_main_mace2h",
+   "bone": "hand.R",
+   "role": "skill",
+   "sweep": 1,
+   "sweep_dx_m": 2.61,
+   "type": "horizontal",
+   "share_lateral": 0.95,
+   "share_vertical": 0.02,
+   "share_forward": 0.02,
+   "strike_vec": [
+    1.74,
+    -0.28,
+    0.28
+   ],
+   "strike_peak_speed": 1.78,
+   "speed_into_impact": 1.78,
+   "vertical_dir": "down",
+   "reach_at_impact": 1.58,
+   "fwd_at_impact": 1.4,
+   "h_min": 0.56,
+   "h_max": 1.18,
+   "h_at_impact": 0.9,
+   "impact_frame": 8,
+   "peak_speed_frame": 8,
+   "peak_speed_m_per_frame": 1.78,
+   "clip_frames": 22,
+   "window": [
+    4,
+    10
+   ],
+   "path": [
+    {
+     "k": -4,
+     "p": [
+      -1.45,
+      1.0,
+      -0.46
+     ]
+    },
+    {
+     "k": -3,
+     "p": [
+      -1.34,
+      1.12,
+      -0.75
+     ]
+    },
+    {
+     "k": -2,
+     "p": [
+      -1.53,
+      0.86,
+      -0.15
+     ]
+    },
+    {
+     "k": -1,
+     "p": [
+      -1.0,
+      1.18,
+      1.12
+     ]
+    },
+    {
+     "k": 0,
+     "p": [
+      0.74,
+      0.9,
+      1.4
+     ]
+    },
+    {
+     "k": 1,
+     "p": [
+      1.08,
+      0.57,
+      1.2
+     ]
+    },
+    {
+     "k": 2,
+     "p": [
+      1.3,
+      0.56,
+      0.85
+     ]
+    }
+   ],
+   "sweep_fast": 1,
+   "sweep_ambiguous": false,
+   "weapon_family": "mace2h",
+   "below_ground": false,
+   "impact_off_peak": false,
+   "measured_with": "tools/lineup/arc_measure.gd 2026-12-05, onda 2 da auditoria de golpes (ponta da arma por --offset; quadro 1 fora; sem os campos de ângulo)"
   }
  ]
 }

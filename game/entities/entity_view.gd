@@ -48,6 +48,25 @@ var _push := Vector3.ZERO            # empurrão de desenho do golpe (WeaponArcs
 var _push_t := 1.0
 const PUSH_IN := 0.035               # s até o empurrão chegar no máximo
 const PUSH_OUT := 0.16               # s para voltar
+## Onda 1 da animação (2026-12-05, production/qa/anim-audit-2026-12-05.md): avanço de desenho do básico corpo a corpo no
+## impacto (o corpo inteiro anda; é o que a câmera de 52° vê), reação leve a golpe pequeno e monstro que encolhe parado.
+const LUNGE_M := 0.15                # m que o boneco avança no impacto do básico corpo a corpo (a sim não se mexe)
+const LUNGE_IN := 0.05               # s antes do impacto em que começa a ir (chega no máximo no tick do dano)
+const LUNGE_OUT := 0.16              # s para voltar
+var _lunge_amp := 0.0                # m do avanço em curso (0 = nenhum)
+var _lunge_t := 1.0e9                # s desde o pico do avanço (< 0 = ainda vai começar)
+const LIGHT_HIT_GAP := 0.25          # s mínimos entre duas reações leves (não treme a cada golpe da matilha)
+const LIGHT_HIT_PUSH := 0.05         # m que o golpe leve empurra o desenho para longe de quem bateu
+var _light_hit_at := -1.0e9          # Sim.time da última reação leve
+const MOB_FLINCH_S := 0.28           # s do clipe "hit" do monstro parado (~70% do clipe: a volta aparece, não é cortada)
+const MOB_MOVE_FLINCH := 0.35        # força da reação aditiva do monstro que apanha andando (sem o clipe "hit": não desliza)
+var _flinch_sk: Skeleton3D = null    # esqueleto em que o _hit_flinch está (forma/monstro trocam o esqueleto)
+var _mob_sk: Skeleton3D = null       # esqueleto do modelo do monstro (achado na 1ª reação)
+const CORPSE_FADE_S := 0.9           # s em que o corpo afunda e some (começa só depois do "die" pousar)
+var _die_len := -1.0                 # s do clipe "die" do modelo (-1 = ainda não lido)
+const BASIC_COMBO_RESET := 2.0       # × recarga do básico sem golpear: a sequência do básico volta ao golpe A
+var _basic_step := 0                 # golpe da sequência do básico (A/B, ou a/b/c do Cruzado de duas mãos)
+var _basic_last := -1.0e9            # Sim.time do último básico desenhado
 var _gather_shown := ""                  # forma do ponto que está colhendo (mostrado no boneco)                       # monstro apanhou: encolhe no clipe "hit" por um instante
 var _fade_meshes: Array = []             # corpo some: malhas guardadas na hora da morte
 var _last_status := Color(0, 0, 0, 0)
@@ -917,20 +936,28 @@ static func level_color(mob_lv: int, player_lv: int) -> Color:
 		return Color(1.0, 0.6, 0.25)
 	return Color(1.0, 0.3, 0.25)
 
-## Corpo de monstro afunda e some no último segundo antes de sair do mundo.
+## Corpo de monstro afunda e some no fim, só depois do clipe "die" pousar (onda 1 da animação, 7.4).
 func _corpse_fade() -> void:
 	if entity.is_alive():
 		return
-	var left := Balance.CORPSE_TIME - entity.dead_time
-	if left > 0.9:
+	if _die_len < 0.0:
+		var dc := _clip("die") if anim else ""
+		_die_len = anim.get_animation(dc).length if dc != "" else 0.0
+	var k := corpse_fade_k(entity.dead_time, _die_len)
+	if k <= 0.0:
 		return
 	if _fade_meshes.is_empty():
 		_fade_meshes = model_root.find_children("*", "GeometryInstance3D", true, false)
-	var k := clampf(1.0 - left / 0.9, 0.0, 1.0)
 	for g in _fade_meshes:
 		if is_instance_valid(g):
 			(g as GeometryInstance3D).transparency = k
 	model_root.position.y = -0.5 * k
+
+## 0-1 do sumiço do corpo `dead_time` s depois da morte: começa em max(fim do "die", CORPSE_TIME - CORPSE_FADE_S) e
+## acaba no CORPSE_TIME (quando a sim tira o corpo). Puro (teste).
+static func corpse_fade_k(dead_time: float, die_len: float) -> float:
+	var start := minf(maxf(die_len, Balance.CORPSE_TIME - CORPSE_FADE_S), Balance.CORPSE_TIME - 0.2)
+	return clampf((dead_time - start) / maxf(Balance.CORPSE_TIME - start, 0.05), 0.0, 1.0)
 
 ## Do grupo do jogador (nome verde, como nos MMOs).
 func _is_party_mate() -> bool:
@@ -1460,7 +1487,7 @@ func _process_view(delta: float) -> void:
 	var flash := AccessSettings.flash if hit else 0.0     # hit flash × Acessibilidade → Clarões (0 = sem)
 	if entity.kind == SimEntity.Kind.MONSTER:
 		if hit and not _was_hit and entity.is_alive() and not HitReact.poised(entity):
-			_flinch = 0.22          # chefe tem postura: só encolhe por HitReact (golpe grande ou interrompido)
+			_mob_flinch(MOB_MOVE_FLINCH)     # chefe tem postura: só encolhe por HitReact (golpe grande ou interrompido)
 		_flinch = maxf(0.0, _flinch - delta)
 		_corpse_fade()
 	_was_hit = hit
@@ -1891,11 +1918,39 @@ func _update_guard_arc() -> void:
 		_guard_arc.global_position = global_position
 		_guard_arc.global_rotation = Vector3(0, entity.facing, 0)
 
+## Avanço do básico corpo a corpo (só desenho): anda com o tempo fora do hit-stop; golpe cancelado antes do impacto
+## não avança.
+func _lunge_offset(delta: float, st: int) -> Vector3:
+	if _lunge_amp <= 0.0:
+		return Vector3.ZERO
+	if _lunge_t < 0.0 and st != SimEntity.State.CASTING:
+		_lunge_amp = 0.0
+		return Vector3.ZERO
+	if _stop_left <= 0.0:
+		_lunge_t += delta
+	if _lunge_t > LUNGE_OUT:
+		_lunge_amp = 0.0
+		return Vector3.ZERO
+	return entity.forward() * _lunge_amp * lunge_weight(_lunge_t)
+
+## 0-1 do avanço `t` s depois do pico (negativo = antes): sobe em LUNGE_IN até o impacto, volta em LUNGE_OUT. Puro.
+static func lunge_weight(t: float) -> float:
+	if t < -LUNGE_IN or t > LUNGE_OUT:
+		return 0.0
+	if t < 0.0:
+		return smoothstep(-LUNGE_IN, 0.0, t)
+	return 1.0 - smoothstep(0.0, LUNGE_OUT, t)
+
+## Básico corpo a corpo de personagem (golpe em cone): avança no impacto. Puro (teste).
+static func lunges(s: SkillDef) -> bool:
+	return s != null and s.id.begins_with("basic_") and not s.id.begins_with("basic_mob_") and s.kind == SkillDef.Kind.PHYSICAL and s.target == SkillDef.Target.CONE
+
 func _animate(delta: float) -> void:
 	var st := entity.state
 	# empurrão do golpe na guarda: entra em dois quadros e some sozinho (vale para modelo e placeholder)
-	model_root.position.x = lerpf(model_root.position.x, _kick.x, minf(1.0, delta * 30.0))
-	model_root.position.z = lerpf(model_root.position.z, _kick.z, minf(1.0, delta * 30.0))
+	var lo := _lunge_offset(delta, st)
+	model_root.position.x = lerpf(model_root.position.x, _kick.x + lo.x, minf(1.0, delta * 30.0))
+	model_root.position.z = lerpf(model_root.position.z, _kick.z + lo.z, minf(1.0, delta * 30.0))
 	_update_guard_arc()
 	_kick = _kick.lerp(Vector3.ZERO, minf(1.0, delta * 12.0))
 	if _wheels:
@@ -1969,13 +2024,21 @@ const IMPACT_FRAME := {"hatch": 13, "cast_heal_nature": 8, "cast_curse": 8, "cas
 	"atk_shoot_multi": 8, "summon": 11, "atk_pistol": 6, "atk_slash_shot": 9, "atk_sweep": 8, "atk_finisher": 10, "atk_flurry": 5, "atk_claw": 6, "shout": 7,
 	"cast_fire": 8, "cast_ice": 8, "cast_bolt": 7, "cast_holy": 8, "cast_shadow": 8, "cast_nature": 9,
 	"buff_power": 7, "buff_guard": 6, "buff_focus": 8, "wall_counter": 10, "block": 8, "rise": 40, "idle_throne": 1,     # block: skill de monstro com `clip: "block"` (Concha do Caranguejo-Eremita: recolhido aos 0,3 s)
-	"atk_2h_chain_a": 5, "atk_2h_chain_b": 6, "atk_2h_chain_c": 7}     # sequência de duas mãos do Golpe do Cruzado (só no kit do Paladino)
+	"atk_2h_chain_a": 5, "atk_2h_chain_b": 6, "atk_2h_chain_c": 7, "atk_sweep_2h": 8,
+	"atk_axe_a": 5, "atk_axe_b": 5}     # talhos de machado de uma mão (onda 2, só no kit do Berserker)     # sequência de duas mãos do Golpe do Cruzado (só no kit do Paladino)
 ## clipes só de modelo de monstro (não existem nos kits): wall_counter = contragolpe da Muralha (mob_ghar)
 const MOB_ONLY_CLIPS := {"wall_counter": "mob_ghar", "hatch": "mob_hive_egg", "rise": "mob_red_throne", "idle_throne": "mob_red_throne"}     # Trono Rubro: dorme e se levanta     # hatch: o Ovo da Avó-Casulo abre (Eclosão, Ato IV)
 ## clipes que só o kit de uma classe tem (chibi_kit.CHAIN_CLASSES): os kits genéricos e os das outras classes não levam
-const CLASS_ONLY_CLIPS := {"atk_2h_chain_a": "paladin", "atk_2h_chain_b": "paladin", "atk_2h_chain_c": "paladin"}
+const CLASS_ONLY_CLIPS := {"atk_2h_chain_a": "paladin", "atk_2h_chain_b": "paladin", "atk_2h_chain_c": "paladin",
+	"atk_axe_a": "berserker", "atk_axe_b": "berserker"}
 const RUN_REF_SPEED := 5.2            # m/s em que o ciclo "run" do kit casa com o chão
 const TWO_HANDED_MELEE := ["sword2h", "mace2h", "axe2h", "scythe"]
+const BIG_TWO_HANDED := ["sword2h", "mace2h", "axe2h"]     # golpe em cone com as duas mãos no cabo: atk_sweep_2h (onda 2; sem ele, atk_sweep)
+## Básico de duas mãos em sequência (onda 1 da animação, C2): classe cujo kit tem os clipes (CLASS_ONLY_CLIPS) -> golpes.
+const CHAIN_BASIC_CLASSES := ["paladin"]
+const CHAIN_BASIC := ["atk_2h_chain_a", "atk_2h_chain_b", "atk_2h_chain_c"]
+## Clipe só do kit de uma classe que outro kit pediu: o gesto comum que toca no lugar.
+const CLASS_ONLY_FALLBACK := {"atk_2h_chain_a": "atk_2h", "atk_2h_chain_b": "atk_2h", "atk_2h_chain_c": "atk_2h"}
 var manual_anim := false             # combat_probe: animação andada à mão, quadro a quadro
 var _dt := 0.0                        # delta do _process_view atual
 var _act_skill: SkillDef = null      # skill da ação atual (detecta golpe novo)
@@ -2082,6 +2145,18 @@ func _strike_step(s: SkillDef) -> bool:
 const LOOP_MIN_ACTIVE := 0.5        # s de fase ativa para o gesto repetir (curta: acaba junto com a skill, como os outros)
 const ANIM_MIN_SPEED := 0.4
 const HELD_BASIC_MIN_SPEED := 0.28   # ataque segurado: a volta do golpe pode ir até 0,28x para emendar no próximo
+## Onda 1 da animação (4.1): segurando o ataque, a volta do golpe corre a pelo menos POST_IMPACT_MIN_SPEED (velocidade
+## real do clipe) e o boneco segura a guarda (último quadro = pronto) no resto da recarga, nunca mais que
+## BASIC_GUARD_HOLD_MAX (combat_probe: parado_na_tela <= 0,12 s). Antes a volta se esticava até a 0,6x (golpe "mole").
+const POST_IMPACT_MIN_SPEED := 0.9
+const BASIC_GUARD_HOLD_MAX := 0.1
+
+## speed_scale do resto do clipe do básico segurado depois do impacto (multiplica `act_speed`, a do preparo). Puro.
+static func held_basic_speed(left: float, time_left: float, act_speed: float) -> float:
+	var a := maxf(act_speed, 0.01)
+	var raw := left / maxf(time_left, 0.05) / a
+	var snappy := minf(POST_IMPACT_MIN_SPEED, left / maxf(time_left - BASIC_GUARD_HOLD_MAX, 0.05)) / a
+	return clampf(maxf(raw, snappy), HELD_BASIC_MIN_SPEED, 2.5)
 const ANIM_MAX_SPEED := 3.2
 const WINDUP_MAX_SPEED := 2.2        # preparo mais curto que isso: o clipe começa no meio da preparação em vez de correr 3x
 
@@ -2121,14 +2196,15 @@ const BOW_CHARGE_STARTUP := 0.2
 ## chegar: entra em IMPACT_FRAME (e COIL_FRAME) com o quadro do chibi_kit.IMPACT; há check (`_check_clip_routing`).
 const CLIP_FALLBACK := {"cast_heal_nature": "cast_nature", "cast_curse": "cast_shadow", "cast_wind": "cast", "summon_rise": "summon",
 	"summon_call": "summon", "atk_bow_charge": "atk_bow", "atk_pistol_pair": "atk_pistol", "atk_pistol_fan": "atk_pistol",
-	"atk_scythe_reap": "cast_shadow", "shout_rally": "shout"}
+	"atk_scythe_reap": "cast_shadow", "shout_rally": "shout", "atk_sweep_2h": "atk_sweep",
+	"atk_axe_a": "atk_dual_a", "atk_axe_b": "atk_dual_b"}     # talho de machado (onda 2): kit sem o clipe faz o golpe de duas armas     # atk_sweep_2h: onda 2 (Blender), duas mãos no cabo
 ## Antecipação sem atraso (pacote V2): quadro (24 fps, base 1) da 1ª pose de preparação de cada clipe = a primeira chave
 ## depois do repouso em chibi_kit (_pose_action). A skill começa o clipe ali (o 1º quadro já é a pose armada) em vez de
 ## correr os quadros neutros; o impacto continua no tick do dano (windup_timing). Clipe fora da tabela: sem salto.
 const COIL_FRAME := {"cast_heal_nature": 3, "cast_curse": 3, "cast_wind": 4, "summon_rise": 4, "summon_call": 3, "atk_bow_charge": 3, "atk_pistol_pair": 3, "atk_pistol_fan": 3, "atk_scythe_reap": 3, "shout_rally": 4,
 	"atk_1h_a": 4, "atk_1h_b": 4, "atk_2h": 7, "atk_dual_a": 3, "atk_dual_b": 3, "atk_dagger": 3, "atk_thrust": 3,
 	"atk_bow": 3, "atk_staff": 3, "cast": 3, "cast_buff": 3, "cast_ground": 5, "cast_channel": 4, "cast_target": 5, "atk_leap": 4,
-	"atk_charge": 3, "atk_throw": 4, "atk_shoot_multi": 4, "summon": 6, "atk_pistol": 3, "atk_slash_shot": 3, "atk_sweep": 5,
+	"atk_charge": 3, "atk_throw": 4, "atk_shoot_multi": 4, "summon": 6, "atk_pistol": 3, "atk_slash_shot": 3, "atk_sweep": 5, "atk_sweep_2h": 5, "atk_axe_a": 3, "atk_axe_b": 3,
 	"atk_finisher": 5, "atk_flurry": 3, "atk_claw": 4, "shout": 4, "cast_fire": 5, "cast_ice": 5, "cast_bolt": 5, "cast_holy": 4,
 	"cast_shadow": 3, "cast_nature": 5, "buff_power": 4, "buff_guard": 3, "buff_focus": 5, "atk_rifle": 3}
 const COIL_MIN_SPEED := 1.0         # pular para a pose armada nunca deixa o preparo abaixo de 1x (não vira câmera lenta)
@@ -2195,7 +2271,8 @@ func _action_clip(s: SkillDef) -> String:
 	var w := entity.stats.weapon_type if entity.stats else ""
 	var off := entity.stats.offhand_type if entity.stats else ""
 	var form := form_view != null
-	return clip_for_skill(s, w, off, _combo, form, form and anim.has_animation("atk_1h_a"))
+	var combo := _basic_step if s != null and s.id.begins_with("basic_") else _combo
+	return clip_for_skill(s, w, off, combo, form, form and anim.has_animation("atk_1h_a"))
 
 ## Clipe (nome lógico, antes do `KitModel.resolve`) que um golpe/skill toca, sem entidade da sim: a mesma regra do jogo,
 ## usada também pela tela de Criação (skill-assinatura da classe). `weapon`/`offhand` = `Stats.weapon_type/offhand_type`;
@@ -2248,7 +2325,7 @@ static func clip_for_skill(s: SkillDef, weapon := "", offhand := "", combo := 0,
 			if _has_token(s.id, FLURRY_IDS):
 				return "atk_flurry"
 			if s.target == SkillDef.Target.CONE:
-				return "atk_sweep"
+				return "atk_sweep_2h" if w in BIG_TWO_HANDED and off == "" else "atk_sweep"     # duas mãos no cabo (onda 2: clipe próprio)
 		if w == "bow" and s.target in [SkillDef.Target.CONE, SkillDef.Target.GROUND] and s.radius >= 3.0:
 			return "atk_shoot_multi"
 		if w == "bow" and s.kind == SkillDef.Kind.PHYSICAL and s.class_id != "" and s.startup >= BOW_CHARGE_STARTUP \
@@ -2298,10 +2375,16 @@ static func clip_for_skill(s: SkillDef, weapon := "", offhand := "", combo := 0,
 	if w == "spear":
 		return "atk_thrust"            # lança: estocada (o básico é uma linha longa e estreita)
 	if w == "axe2h":
+		if basic and off == "":
+			return "atk_sweep_2h" if combo % 2 == 0 else "atk_finisher"     # Executor (A3): talho de lado / golpe de cima, alternados
 		return "atk_sweep"             # machado de duas mãos: talho largo de lado a lado (o golpe básico pega 150°); com a
 		                               # Empunhadura de Titã também (o golpe é lento: o clipe de duas armas acabava antes e parava)
 	if w in TWO_HANDED_MELEE:
+		if basic and s.class_id in CHAIN_BASIC_CLASSES and w in ["sword2h", "mace2h"]:
+			return CHAIN_BASIC[combo % CHAIN_BASIC.size()]     # Cruzado (C2): a sequência a/b/c do Golpe do Cruzado no básico
 		return "atk_2h"
+	if basic and w == "axe":
+		return "atk_axe_a" if combo % 2 == 0 else "atk_axe_b"     # machado (onda 2): talho de cima, mão direita / esquerda alternadas
 	if off in ItemDef.ONE_HANDED_MELEE:
 		return "atk_dual_a" if combo % 2 == 0 else "atk_dual_b"
 	if w == "dagger":
@@ -2317,12 +2400,14 @@ const FORM_CLIP := {"atk_claw": "maul", "atk_flurry": "maul", "atk_finisher": "m
 	"buff_power": "roar", "buff_focus": "roar", "summon": "roar", "buff_guard": "brace",
 	"atk_throw": "maul", "cast_fire": "roar", "cast_ice": "roar", "cast_bolt": "roar", "cast_holy": "roar",
 	"cast_shadow": "roar", "cast_heal_nature": "roar", "cast_curse": "roar", "cast_wind": "roar", "summon_rise": "roar",
-	"summon_call": "roar", "shout_rally": "roar", "atk_scythe_reap": "maul"}
+	"summon_call": "roar", "shout_rally": "roar", "atk_scythe_reap": "maul", "atk_sweep_2h": "maul", "atk_axe_a": "maul", "atk_axe_b": "maul"}
 
 func _clip(name: String) -> String:
 	var c := _clip_raw(name)
 	if c == "" and CLIP_FALLBACK.has(name):
 		c = _clip_raw(CLIP_FALLBACK[name])     # clipe novo (C2) que este kit/GLB ainda não tem: o gesto de antes
+	if c == "" and CLASS_ONLY_FALLBACK.has(name):
+		c = _clip_raw(CLASS_ONLY_FALLBACK[name])     # sequência do Cruzado num kit sem ela: o golpe de duas mãos comum
 	return c
 
 func _clip_raw(name: String) -> String:
@@ -2388,19 +2473,50 @@ func _arc_ribbon_off(s: SkillDef) -> bool:
 ## Modificador de troca de clipe do modelo mostrado (kit ou bicho).
 ## Golpe forte (HitReact): personagem inclina o tronco por cima do clipe (HitFlinch, aditivo, sem tirar o controle);
 ## monstro/chefe encolhe no clipe "hit" como no clarão (o _flinch só desce no ramo de monstro). `dir` = do atacante para este boneco.
+## Golpe leve (força < HitReact.MIN_STRENGTH, onda 1 da animação): tranco curto + empurrãozinho, no máximo um a cada
+## LIGHT_HIT_GAP s. Forma de bicho também reage (tronco/cabeça do bicho).
 func react_hit(dir: Vector3, strength: float) -> void:
 	if entity.kind == SimEntity.Kind.MONSTER:
 		if entity.is_alive():
-			_flinch = 0.22
+			_mob_flinch(strength)
 		return
-	if kit == null or form_view != null or kit.skeleton == null:
-		return          # forma de bicho: sem osso de tronco do kit
+	var light := strength < HitReact.MIN_STRENGTH
+	if light:
+		if Sim.time - _light_hit_at < LIGHT_HIT_GAP:
+			return
+		_light_hit_at = Sim.time
+		var d := Vector3(dir.x, 0.0, dir.z)
+		if d.length() > 0.01:
+			hit_react(d.normalized() * LIGHT_HIT_PUSH, 0.0)
+	_flinch_kick(dir, strength, HitFlinch.LIGHT_OUT_S if light else HitFlinch.OUT_S)
+
+## Monstro apanhou: parado encolhe no clipe "hit"; andando, o tronco inclina por cima da corrida (sem deslizar).
+func _mob_flinch(strength: float) -> void:
+	_flinch = MOB_FLINCH_S
+	if entity.velocity.length() >= 0.2:
+		_flinch_kick(-entity.forward(), strength, HitFlinch.LIGHT_OUT_S)
+
+## Esqueleto que reage: o do kit, o da forma de bicho ou o do modelo do monstro (null = sem esqueleto).
+func _react_skeleton() -> Skeleton3D:
+	if form_view != null:
+		return form_view.skeleton
+	if kit != null:
+		return kit.skeleton
+	if _mob_sk == null or not is_instance_valid(_mob_sk):
+		var sks := model_root.find_children("*", "Skeleton3D", true, false)
+		_mob_sk = sks[0] if sks.size() > 0 else null
+	return _mob_sk
+
+func _flinch_kick(dir: Vector3, strength: float, out_s: float) -> void:
+	var sk := _react_skeleton()
+	if sk == null:
 		return
-	if _hit_flinch == null:
+	if _hit_flinch == null or not is_instance_valid(_hit_flinch) or _flinch_sk != sk:
 		_hit_flinch = HitFlinch.new()
-		kit.skeleton.add_child(_hit_flinch)
-		_hit_flinch.setup(kit.skeleton)
-	_hit_flinch.kick(dir, strength)
+		sk.add_child(_hit_flinch)
+		_hit_flinch.setup(sk)
+		_flinch_sk = sk
+	_hit_flinch.kick(dir, strength, out_s)
 
 ## Reação de golpe forte em curso (teste e filme).
 func flinching() -> bool:
@@ -2479,9 +2595,10 @@ func _animate_glb(st: int) -> void:
 			var time_left := maxf(end_t - entity.state_time, 0.05)
 			var slowest := 0.5
 			if (s == entity.basic_skill or entity.current_skill_slot < 0) and entity.last_cmd and entity.last_cmd.attack:     # slot -1 = básico (montado: cópia)
-				time_left = maxf(time_left, entity.basic_cd)     # segurando o ataque: o golpe emenda no próximo, sem parar na guarda
-				slowest = HELD_BASIC_MIN_SPEED                     # arma pesada: a volta do golpe fica mais lenta (peso)
-			anim.speed_scale = clampf(left / time_left / maxf(_act_speed, 0.01), slowest, 2.5)
+				time_left = maxf(time_left, entity.basic_cd)     # segurando o ataque: o golpe emenda no próximo
+				anim.speed_scale = held_basic_speed(left, time_left, _act_speed)
+			else:
+				anim.speed_scale = clampf(left / time_left / maxf(_act_speed, 0.01), slowest, 2.5)
 		elif s and not fresh and looping and not anim.is_playing() and entity.state_time < s.startup + s.active - 0.1:
 			_play(anim.assigned_animation, 0.05, _act_speed)          # fase ativa longa: o gesto repete
 			anim.seek(0.0, true)
@@ -2489,6 +2606,9 @@ func _animate_glb(st: int) -> void:
 				_form_hook = -int(IMPACT_FRAME.get(anim.assigned_animation, 5))     # pisão que repete: as garras de novo no impacto
 		if fresh:
 			_slash_done = true                 # sem clipe de Corte e Tiro nesta ação: nada a soltar
+			var basic_act := s != null and s.id.begins_with("basic_")
+			if basic_act and Sim.time - _basic_last > maxf(entity.basic_cd, 0.3) * BASIC_COMBO_RESET:
+				_basic_step = 0                # parou de bater: a sequência volta ao golpe A
 			var want_clip := _action_clip(s)
 			var clip := _clip(want_clip)
 			if clip == "":
@@ -2514,6 +2634,12 @@ func _animate_glb(st: int) -> void:
 				anim.seek(wt.x, true)
 				_combo += 1
 				_strike_shown = 0
+				if basic_act:
+					_basic_step += 1
+					_basic_last = Sim.time
+				if lunges(s) and entity.is_character() and horse == null:
+					_lunge_amp = LUNGE_M
+					_lunge_t = -maxf(s.startup, 0.06)      # chega no pico no tick do dano (LUNGE_IN antes começa)
 		# Corte e Tiro: o golpe do sabre passa antes do tiro (o tick do dano) -> o arco sai no quadro do corte
 		if not _slash_done and s and anim.assigned_animation == _slash_clip and anim.current_animation_position >= float(WeaponArcs.SLASH_FRAME - 1) / 24.0:
 			_slash_done = true
@@ -2579,8 +2705,8 @@ func _animate_glb(st: int) -> void:
 		SimEntity.State.DASHING: base = "dash" if anim.has_animation("dash") else "run"
 		SimEntity.State.STUNNED: base = "hit"
 		SimEntity.State.IDLE, SimEntity.State.MOVING:
-			if _flinch > 0.0 and _clip("hit") != "":
-				base = "hit"
+			if _flinch > 0.0 and entity.velocity.length() < 0.2 and _clip("hit") != "":
+				base = "hit"                    # andando não toca o "hit" (o corpo deslizava): reação aditiva (_mob_flinch)
 		SimEntity.State.DEAD: base = "die"
 	base = _sig_base(base)
 	var want := _clip(base)

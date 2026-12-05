@@ -235,8 +235,9 @@ func _build_strip() -> void:
 		eq = {}
 		for iid in GameData.legendary_pool(cls, _level, _set):
 			var it: ItemDef = GameData.items[iid]
-			if not eq.has(it.slot):
-				eq[it.slot] = it
+			var slot: int = ItemDef.Slot.OFFHAND if iid.ends_with("_offhand") else it.slot     # 2ª arma (Gêmeos, garras) vai na outra mão
+			if not eq.has(slot):
+				eq[slot] = it
 	if DevArgs.has("--titan") or DevArgs.flag("--titan"):     # --titan: Empunhadura de Titã (o machado de 2 mãos da principal também na esquerda)
 		var w: ItemDef = GameData.items.get(DevArgs.value("--titan")) if DevArgs.flag("--titan") else eq.get(ItemDef.Slot.WEAPON)
 		if w and w.weapon_type in Balance.TITAN_WEAPONS:

@@ -49,32 +49,39 @@ STEP_AIR = ((-0.12, -0.2, 0.12), FL)            # pé direito no ar, entrando
 STEP_IN = ((-0.11, -0.34, 0.07), (0.13, 0.03, 0.09))      # passo à frente do 3º golpe; o pé de trás vem junto, calcanhar no ar
 G_HAND, G_DIR = (-0.03, -0.25, 0.63), az(14, 55)          # guarda: arma na frente, ponta para cima
 GUARD = (body(), (0, -0.025, 0), G_HAND, G_DIR, FEET)
+# Revisão 2026-12-05 (auditoria de golpes, C3): os golpes giravam a lâmina em volta dos punhos (mãos numa caixa de 0,25 m
+# na altura do peito) e o preparo ficava parado. Agora as MÃOS viajam: o corte (a) arma no ombro direito, alto, com a lâmina
+# para trás e desce até a esquerda-baixa; o revés (b) rearma sobre o ombro esquerdo com o quadril contragirando e sobe até
+# a direita-alta; o quadril vai para o lado do golpe e à frente no impacto e o pé de trás gira no dedo (calcanhar no ar).
+# Impactos (5/6/7) e durações iguais. Lados do golpe iguais (a: direita -> esquerda, b: esquerda -> direita, c: de cima).
+FR_UP, FL_UP = (-0.13, -0.05, 0.1), (0.13, 0.11, 0.1)      # pé de trás no dedo
+FEET_A, FEET_B = (FR_UP, FL), (FR, FL_UP)
 # acompanhamento do corte (a) = começo do revés (b); acompanhamento do revés (b) = começo do golpe de cima (c)
-A_FOLLOW = (body(40, 10, 12), (0, -0.04, 0.05), (0.03, -0.25, 0.72), az(-104, 4), FEET)
-B_FOLLOW = (body(-40, 10, -12), (0, -0.04, 0.06), (-0.2, -0.17, 0.72), az(108, 2), FEET)
+A_FOLLOW = (body(40, 12, 12), (0.04, -0.05, 0.07), (0.07, -0.25, 0.62), az(-104, -12), FEET_A)
+B_FOLLOW = (body(-40, 8, -12), (-0.04, -0.04, 0.08), (-0.22, -0.17, 0.8), az(108, 16), FEET_B)
 CRASH = (body(4, 22, 4, chest_pitch=6), (0, -0.15, 0.2), (-0.03, -0.27, 0.66), az(2, -16), STEP_IN)
 # clipe -> (quadro final, [(quadro, tronco, quadril (x, cima, frente), mão no espaço do peito, direção da lâmina, pés)])
 CLIPS = {
-    # corte largo da direita para a esquerda
+    # corte largo da direita-alta para a esquerda-baixa
     "atk_2h_chain_a": (14, [
         (1, *GUARD),
-        (3, body(-40, 4, -12), (0, -0.03, -0.04), (-0.2, -0.17, 0.74), az(122, 14), FEET),
-        (4, body(-14, 8, -4), (0, -0.04, 0.01), (-0.15, -0.24, 0.72), az(64, 6), FEET),
-        (5, body(18, 12, 6), (0, -0.05, 0.06), (-0.04, -0.28, 0.71), az(4, 0), FEET),
-        (6, body(34, 11, 10), (0, -0.05, 0.06), (0.01, -0.27, 0.71), az(-58, 2), FEET),
+        (3, body(-40, 2, -14), (-0.03, -0.02, -0.05), (-0.23, -0.13, 0.88), az(150, 26), FEET),
+        (4, body(-14, 8, -4), (-0.01, -0.04, 0.02), (-0.16, -0.24, 0.8), az(70, 14), FEET),
+        (5, body(18, 13, 6), (0.03, -0.06, 0.09), (-0.03, -0.3, 0.68), az(4, -6), FEET_A),
+        (6, body(34, 12, 10), (0.04, -0.06, 0.09), (0.03, -0.28, 0.64), az(-58, -10), FEET_A),
         (7, *A_FOLLOW),
-        (9, body(40, 9, 12), (0, -0.04, 0.04), (0.03, -0.24, 0.72), az(-112, 6), FEET),
+        (9, body(40, 10, 12), (0.04, -0.04, 0.05), (0.07, -0.24, 0.64), az(-114, -6), FEET_A),
         (14, *GUARD),
     ]),
-    # revés da esquerda para a direita
+    # revés da esquerda para a direita-alta: rearma sobre o ombro esquerdo (2-4) e corta subindo
     "atk_2h_chain_b": (15, [
         (1, *A_FOLLOW),
-        (3, body(40, 5, 14), (0, -0.03, 0.0), (0.03, -0.23, 0.77), az(-126, 18), FEET),
-        (5, body(16, 9, 5), (0, -0.04, 0.04), (0.01, -0.27, 0.73), az(-62, 6), FEET),
-        (6, body(-14, 12, -5), (0, -0.05, 0.08), (-0.05, -0.28, 0.7), az(-2, -3), FEET),
-        (7, body(-32, 11, -10), (0, -0.05, 0.08), (-0.13, -0.24, 0.71), az(60, 0), FEET),
+        (3, body(40, 2, 14), (0.04, -0.02, 0.0), (0.12, -0.16, 0.88), az(-150, 28), FEET),
+        (5, body(16, 8, 5), (0.01, -0.04, 0.04), (0.04, -0.26, 0.8), az(-66, 14), FEET),
+        (6, body(-14, 12, -5), (-0.03, -0.06, 0.1), (-0.06, -0.3, 0.72), az(-2, 2), FEET_B),
+        (7, body(-32, 10, -10), (-0.04, -0.06, 0.1), (-0.15, -0.25, 0.76), az(60, 10), FEET_B),
         (8, *B_FOLLOW),
-        (10, body(-40, 9, -12), (0, -0.04, 0.05), (-0.21, -0.16, 0.73), az(116, 5), FEET),
+        (10, body(-40, 7, -12), (-0.04, -0.03, 0.06), (-0.23, -0.15, 0.82), az(118, 20), FEET_B),
         (15, *GUARD),
     ]),
     # golpe de cima: sobe a arma pelo lado direito, passo à frente e desce com o corpo todo (o crítico)

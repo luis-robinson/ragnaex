@@ -710,7 +710,7 @@ def equip(base, set_name, tint=None):
 ## Mãos chaveadas em quaternião: o Euler XYZ por canal passava perto de Y=±90° e a mão dava voltas inteiras entre
 ## duas poses (600-1900° num clipe de 1 s). Em quaternião (mesmo hemisfério da chave anterior) o caminho é o giro
 ## mais curto entre as MESMAS poses. O modo vale para todas as actions do osso (o export amostra com ele).
-QUAT_BONES = ("hand.R", "hand.L")
+QUAT_BONES = ("hand.R", "hand.L", "arrow.R")       # arrow.R: flecha na mão da corda, só no kit do Ranger (add_arrow_bone)
 HAND_MAX_TURN = 75.0      # graus por quadro (24 fps) entre chaves da mão; acima disso a arma "vira" num piscar (154-176° em 1-2 quadros)
 
 
@@ -1261,6 +1261,102 @@ def animate_archetypes(rig, sex, class_id=None):
             _pose_action(rig, name, [(f, dict(pose), hips) for f, pose, hips in keys], end)
 
 
+# Onda 2 da auditoria de golpes (production/qa/anim-audit-2026-12-05.md): clipes resolvidos por FK em wave2_clips_solve.py
+# (desenho das chaves lá), gravados em wave2_clips_data.py. Só nos kits das classes que usam (os outros kits, os genéricos de
+# NPC e os monstros não mudam). Os que já existiam (atk_bow, atk_shoot_multi, atk_bow_charge, atk_2h) são SUBSTITUÍDOS no kit
+# da classe, com o impacto no mesmo quadro; atk_axe_a/b e atk_sweep_2h são novos (EntityView precisa mandar para eles).
+W2_IMPACT = {"atk_axe_a": 5, "atk_axe_b": 5, "atk_sweep_2h": 8}
+W2_CLASSES = {"atk_bow": ("ranger",), "atk_shoot_multi": ("ranger",), "atk_bow_charge": ("ranger",),
+              "atk_axe_a": ("berserker",), "atk_axe_b": ("berserker",),
+              "atk_sweep_2h": ("berserker", "paladin", "druid"), "atk_2h": ("berserker", "paladin", "druid")}
+IMPACT.update(W2_IMPACT)
+# Flecha na mão da corda: osso arrow.R (filho de hand.R) só no kit do Ranger. A malha da flecha vai soldada em CADA arco
+# (0 malhas a mais) com peso 1 nesse osso, modelada ARROW_K vezes menor em volta da junta: com o osso em repouso (escala 1)
+# ela some dentro do punho, e os clipes de arco chaveiam escala ARROW_K do encaixe até o disparo (o quadro do impacto já
+# sai sem ela). Todo clipe do kit grava o osso (o export amostra todos), então clipe interrompido não deixa flecha na mão.
+ARROW_CLASSES = ("ranger",)
+ARROW_BONE = "arrow.R"
+ARROW_K = 40.0
+ARROW_LEN = 0.7                 # do encaixe (2 cm atrás da mão) à ponta
+
+
+def add_arrow_bone(base):
+    """Osso da flecha no rig (chame logo depois do build_base, antes das armas): junta no centro da mão direita, eixo Y do
+    osso = para onde a flecha aponta (frente, no repouso)."""
+    rig = base["rig"]
+    g = hand_center(base, ".R")
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = rig.data.edit_bones
+    b = eb.new(ARROW_BONE)
+    b.head = g
+    b.tail = g + Vector((0, -0.06, 0))
+    b.roll = 0.0
+    b.parent = eb["hand.R"]
+    b.use_connect = False
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def attach_arrow(base, bow, mats):
+    """Solda a flecha (peso 1 em arrow.R) na malha de um arco. Sem o osso no rig (kits que não são do Ranger) não faz nada."""
+    rig = base["rig"]
+    if ARROW_BONE not in rig.data.bones:
+        return
+    g = hand_center(base, ".R")
+    f = Vector((0, -1, 0))
+    L = ARROW_LEN
+    wh = mats.get("white") or mat("m_white", (0.96, 0.94, 0.88))
+    parts = [tube("arw_shaft", g + f * -0.02, g + f * (L - 0.1), 0.013, 0.013, mats["wood"], 5),
+             tube("arw_head", g + f * (L - 0.1), g + f * L, 0.034, 0.004, mats["metal"], 4),
+             box("arw_fl_a", (0.085, 0.14, 0.012), g + f * 0.07, wh), box("arw_fl_b", (0.012, 0.14, 0.085), g + f * 0.07, wh)]
+    obj = _join(parts, "arw_tmp")
+    for v in obj.data.vertices:
+        v.co = g + (v.co - g) / ARROW_K
+    skin_rigid(obj, rig, ARROW_BONE)
+    with bpy.context.temp_override(active_object=bow, object=bow, selected_objects=[bow, obj], selected_editable_objects=[bow, obj]):
+        bpy.ops.object.join()
+
+
+def _arrow_keys(rig, name, keys):
+    """Chaves do osso da flecha num clipe: keys = [(quadro, giro XYZ em graus, visível)] (escala ARROW_K ou 1)."""
+    pb = rig.pose.bones.get(ARROW_BONE)
+    if pb is None:
+        return
+    ad = rig.animation_data
+    act = next(t.strips[0].action for t in ad.nla_tracks if t.name == name)
+    ad.action = act
+    try:
+        if act.slots:
+            ad.action_slot = act.slots[0]
+    except Exception:
+        pass
+    prev = {}
+    for frame, rot, on in sorted(keys, key=lambda k: k[0]):
+        _key_rot(pb, rot, frame, prev)
+        k = ARROW_K if on else 1.0
+        pb.scale = (k, k, k)
+        pb.keyframe_insert("scale", frame=frame)
+    for fc in _fcurves(act):
+        if fc.data_path.endswith('"%s"].scale' % ARROW_BONE):
+            for kp in fc.keyframe_points:
+                kp.interpolation = "LINEAR"
+    ad.action = None
+    _reset_pose(rig)
+    pb.scale = (1, 1, 1)
+
+
+def animate_wave2(rig, sex, class_id=None):
+    """Arco (corpo de lado, arco esticado e inclinado, flecha na mão, soltar e acompanhar), machadadas alternadas, varrida
+    de duas mãos e o golpe de cima de duas mãos. Poses de wave2_clips_solve.py -> wave2_clips_data.py."""
+    import wave2_clips_data
+    for name, (end, keys) in wave2_clips_data.SOLVED[sex].items():
+        if class_id not in W2_CLASSES.get(name, ()):
+            continue
+        _pose_action(rig, name, [(f, dict(pose), hips) for f, pose, hips in keys], end)
+        if class_id in ARROW_CLASSES:
+            _arrow_keys(rig, name, [(f, pose.get(ARROW_BONE, (0, 0, 0)), bool(pose.get("arrow_on"))) for f, pose, hips in keys])
+
+
 def shield_clip(style, clip):
     """Clipe que o escudo de estilo `style` toca no lugar de `clip` (as medidas de montagem conferem nesse)."""
     import shield_kit
@@ -1703,10 +1799,10 @@ def kit_weapon_pieces(rig, class_id=None):
         part = o.name.split("_")
         if wields and len(part) > 2 and part[2] not in wields[0 if part[1] == "main" else 1]:
             continue
-        groups = [g.name for g in o.vertex_groups]
-        if len(groups) == 1 and groups[0] in QUAT_BONES:
+        groups = [g.name for g in o.vertex_groups if g.name != ARROW_BONE]      # a flecha soldada no arco não conta
+        if len(groups) == 1 and groups[0] in QUAT_BONES[:2]:
             out.setdefault(groups[0], []).append(o)
-    return [(b, out[b], "turn") for b in QUAT_BONES if b in out]
+    return [(b, out[b], "turn") for b in QUAT_BONES[:2] if b in out]
 
 
 def _qangle(a, b):
@@ -2171,7 +2267,21 @@ def clear_weapons(rig, class_id=None):
     """Passada do kit do jogador: nenhum vértice de arma abaixo de GROUND_MARGIN nos golpes, magias, dash e pouso (tudo menos
     GROUND_SKIP). Vale para TODAS as armas do kit de uma vez (o clipe é um só por kit): a mais comprida manda, então o kit
     com lança ou montante levanta mais a mão."""
-    return clear_ground(rig, kit_weapon_pieces(rig, class_id), [n for n in _tracks(rig) if not n.startswith(GROUND_SKIP)])
+    spec = kit_weapon_pieces(rig, class_id)
+    clips = [n for n in _tracks(rig) if not n.startswith(GROUND_SKIP)]
+    out = clear_ground(rig, spec, [n for n in clips if not n.startswith(tuple(CLIP_WIELDS))])
+    for pre, types in CLIP_WIELDS.items():       # clipe de uma família de arma: só as armas que o tocam mandam na folga
+        sub = [(b, [o for o in objs if o.name.split("_")[2] in types], m) for b, objs, m in spec]
+        sub = [x for x in sub if x[1]]
+        mine = [n for n in clips if n.startswith(pre)]
+        if sub and mine:
+            out.update(clear_ground(rig, sub, mine))
+    return out
+
+
+# Clipes que só tocam com certas armas (prefixo do clipe -> tipos de arma): sem isto o machado de duas mãos do kit do Berserker
+# girava a mão direita até 140° nas machadadas de UMA mão (ele é o mais comprido do kit, mas nunca toca esse clipe).
+CLIP_WIELDS = {"atk_axe_": ("axe",), "atk_bow": ("bow",), "atk_shoot_multi": ("bow",)}
 
 
 # ---------------------------------------------------------------------------
@@ -2929,6 +3039,8 @@ def kit_weapon(base, wtype, hand, mats, cfg=None):
     obj = _join(parts, "wpn_%s_%s" % (hand, wtype))
     _smooth(obj.data)
     skin_rigid(obj, base["rig"], bone)
+    if wtype == "bow":
+        attach_arrow(base, obj, mats)
     return obj
 
 
@@ -3122,6 +3234,8 @@ def build_kit(sex, out_dir=None, class_id=None):
     clear()
     base = build_base("base", sex, 0.0, KIT_HAIR, "hair")
     base["player_kit"] = True             # escudo sem estilo também vai rente ao antebraço (kit_weapon -> kit_shield)
+    if class_id in ARROW_CLASSES:
+        add_arrow_bone(base)                  # flecha na mão da corda (attach_arrow solda a malha em cada arco)
     import looks                          # cabelos, barbas e olhos da criação de personagem
     looks.build_looks(sys.modules[__name__], base, looks.KIT_LOOKS)      # "legacy" = os de sempre no kit; "none" = só no kit_looks
     mats = _kit_mats()
@@ -3157,6 +3271,7 @@ def build_kit(sex, out_dir=None, class_id=None):
     if class_id in CHAIN_CLASSES:
         animate_crusader(base["rig"], sex)    # sequência de duas mãos do Golpe do Cruzado (atk_2h_chain_a/b/c)
     animate_archetypes(base["rig"], sex, class_id)   # pacote C2: gestos por arquétipo (C2_CLASSES)
+    animate_wave2(base["rig"], sex, class_id)        # onda 2 da auditoria de golpes (arco, machados, duas mãos)
     clear_weapons(base["rig"], class_id)  # golpes de cima cravavam a ponta no chão (espada -0,2 m, montante -0,5 m, lança -0,9 m)
     # Godot não aceita "." em nome de nó
     for o in bpy.context.scene.objects:
@@ -3186,6 +3301,8 @@ def build_kit_addon(sex, out_dir=None, class_id=None, suffix="_a2", only_styles=
     clear()
     base = build_base("base", sex, 0.0, KIT_HAIR, "hair")
     base["player_kit"] = True
+    if class_id in ARROW_CLASSES:
+        add_arrow_bone(base)                  # mesmo osso extra (e na mesma posição da lista) do kit principal
     mats = _kit_mats()
     for key, fn in ADDON_STYLES[suffix].items():
         if style_class(key) == class_id and (only_styles is None or key in only_styles):

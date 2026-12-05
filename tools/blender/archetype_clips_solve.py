@@ -666,4 +666,5 @@ def run():
     write({"male": data["male"], "female": data["female"]})
 
 
-run()
+if __name__ == "__main__":
+    run()

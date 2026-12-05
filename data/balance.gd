@@ -376,6 +376,7 @@ const CAST_MOVE_MULT_HEAVY := 0.25          # magias longas (preparo >= CAST_HEA
 const CAST_HEAVY_STARTUP := 0.45
 const CANCEL_AFTER_MAX := 0.08              # teto da espera entre o fim do golpe e poder cancelar
 const BIG_SWING_WEAPONS := ["sword2h", "mace2h", "axe2h"]     # armas corpo a corpo de duas mãos: golpe básico largo
+const BIG_SWING_STARTUP := 0.2              # onda 1 da animação (A4): preparo do básico de duas mãos (o de uma mão é 0,12); a recuperação desconta a diferença, a duração e a cadência não mudam
 const BIG_SWING_REACH_MULT := 1.4          # alcance do golpe básico x1,4
 const BIG_SWING_ARC_DEG := 150.0           # e arco mais aberto (o normal é 110°)
 const BIG_SWING_MAX_TARGETS := 4           # acerta até 4 (o normal é 2)
@@ -1523,6 +1524,7 @@ const GROUND_AREA_RADIUS := 2.0
 const SKILL_STARTUP_EXCEPTION_MAX := 0.6
 const HIT_STOP_HEAVY_FRAMES := 6           # C2 (combat-plan 2026-11-23): piso do golpe pesado (físico com preparo >= CAST_HEAVY_STARTUP) e do finalizador
 const HIT_STOP_CAP_FRAMES := 12            # teto de toda parada (quadros a 60 Hz), já com o stop_mult da família de arma; parada é sempre LOCAL
+const HIT_STOP_CONTACT_M := 1.5           # onda 1 da animação: quem bateu só para junto se algum atingido está a até isto (m) da borda dele (contato); projétil/área longe = só a vítima
 const DASH_DISTANCE := 3.8             # 2026-11-18 playtest: era 3,2 m / 0,18 s (+19%, mesma velocidade)
 const DASH_TIME := 0.2
 const DASH_IFRAMES := 0.2             # s invulnerável a golpe direto depois de sair o dash (o dash inteiro; dano no tempo continua)
@@ -1552,7 +1554,7 @@ const AUTO_POTION_HP_SLOT := 0              # vaga padrão de cada linha (0 = F1
 const AUTO_POTION_MP_SLOT := 1
 const AUTO_POTION_ELX_SLOT := 2
 const AGGRO_LOSE_TIME := 6.0
-const CORPSE_TIME := 1.6
+const CORPSE_TIME := 2.2                   # onda 1 da animação: o "die" do humanoide (1,21 s) termina e o corpo fica no chão antes de sumir (EntityView.corpse_fade_k)
 const PACK_AGGRO_RADIUS := 6.0             # puxou um monstro: os iguais parados a até isto vêm junto (bando)
 # ---- sentinelas do povoado e investidas (GuardBrain, RaidSystem) ----
 const GUARD_AGGRO := 13.0                  # m: sentinela enxerga monstro

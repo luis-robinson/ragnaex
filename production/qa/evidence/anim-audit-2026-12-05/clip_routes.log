@@ -1,0 +1,466 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ROUTE paladin guardiao pal_blessed_armor BUFF SELF holy sword -> buff_guard
+ROUTE paladin guardiao pal_holy_strike PHYSICAL CONE holy sword -> atk_sweep
+ROUTE paladin guardiao pal_shield_bash PHYSICAL DIRECTION physical sword -> atk_charge
+ROUTE paladin guardiao pal_shield_throw PHYSICAL TARGET holy sword -> atk_throw
+ROUTE paladin guardiao pal_shield_wall BUFF SELF holy sword -> buff_guard
+ROUTE paladin guardiao pal_taunt BUFF SELF holy sword -> shout
+ROUTE paladin guardiao pal_bastion_aura BUFF SELF holy sword -> cast_holy
+ROUTE paladin guardiao pal_lay_hands HEAL SELF heal sword -> cast_holy
+ROUTE paladin guardiao pal_aegis_slam PHYSICAL CONE earth sword -> atk_sweep
+ROUTE paladin guardiao pal_divine_shield BUFF SELF holy sword -> buff_guard
+ROUTE paladin guardiao pal_retribution PHYSICAL SELF holy sword -> atk_spin
+ROUTE paladin guardiao pal_purge MAGICAL SELF holy sword -> cast_holy
+ROUTE paladin guardiao pal_arcane_mode BUFF SELF holy sword -> buff_power (clip)
+ROUTE paladin guardiao pal_mounted_charge PHYSICAL DIRECTION holy sword -> atk_thrust (clip)
+ROUTE paladin guardiao pal_trample PHYSICAL SELF earth sword -> atk_finisher (clip)
+ROUTE paladin cruzado pal_blessed_armor BUFF SELF holy sword2h -> buff_guard
+ROUTE paladin cruzado pal_holy_strike PHYSICAL CONE holy sword2h -> atk_sweep
+ROUTE paladin cruzado pal_twin_slash PHYSICAL CONE holy sword2h -> atk_sweep (clip)
+ROUTE paladin cruzado pal_crusader_strike PHYSICAL CONE physical sword2h -> atk_2h_chain_a (clip)
+ROUTE paladin cruzado pal_consecrate MAGICAL SELF holy sword2h -> cast_holy
+ROUTE paladin cruzado pal_blade_dance PHYSICAL SELF holy sword2h -> atk_spin (clip)
+ROUTE paladin cruzado pal_justice_hammer PHYSICAL TARGET holy sword2h -> atk_throw (clip)
+ROUTE paladin cruzado pal_lay_hands HEAL SELF heal sword2h -> cast_holy
+ROUTE paladin cruzado pal_lunge PHYSICAL DIRECTION physical sword2h -> atk_charge
+ROUTE paladin cruzado pal_holy_wave MAGICAL DIRECTION holy sword2h -> cast_holy
+ROUTE paladin cruzado pal_flurry PHYSICAL TARGET physical sword2h -> atk_flurry
+ROUTE paladin cruzado pal_zeal BUFF SELF holy sword2h -> cast_holy
+ROUTE paladin cruzado pal_valor BUFF SELF holy sword2h -> cast_holy
+ROUTE paladin cruzado pal_judgement_blade PHYSICAL GROUND holy sword2h -> atk_leap
+ROUTE paladin cruzado pal_purge MAGICAL SELF holy sword2h -> cast_holy
+ROUTE paladin cruzado pal_arcane_mode BUFF SELF holy sword2h -> buff_power (clip)
+ROUTE paladin cruzado pal_mounted_charge PHYSICAL DIRECTION holy sword2h -> atk_thrust (clip)
+ROUTE paladin cruzado pal_trample PHYSICAL SELF earth sword2h -> atk_finisher (clip)
+ROUTE paladin templario pal_blessed_armor BUFF SELF holy mace -> buff_guard
+ROUTE paladin templario pal_holy_strike PHYSICAL CONE holy mace -> atk_sweep
+ROUTE paladin templario pal_wrath_hammer PHYSICAL GROUND holy mace -> cast_holy (clip)
+ROUTE paladin templario pal_brand PHYSICAL TARGET physical mace -> atk_1h_a
+ROUTE paladin templario pal_hallowed_ground PHYSICAL GROUND holy mace -> cast_holy (clip)
+ROUTE paladin templario pal_lay_hands HEAL SELF heal mace -> cast_holy
+ROUTE paladin templario pal_righteous_hammer PHYSICAL CONE holy mace -> atk_finisher (clip)
+ROUTE paladin templario pal_blessed_hammers PHYSICAL SELF holy mace -> buff_power (clip)
+ROUTE paladin templario pal_avenging_wrath BUFF SELF holy mace -> cast_holy
+ROUTE paladin templario pal_dawn_pillar PHYSICAL GROUND holy mace -> cast_holy (clip)
+ROUTE paladin templario pal_sun_strike PHYSICAL CONE physical mace -> atk_sweep
+ROUTE paladin templario pal_purge MAGICAL SELF holy mace -> cast_holy
+ROUTE paladin templario pal_arcane_mode BUFF SELF holy mace -> buff_power (clip)
+ROUTE paladin templario pal_mounted_charge PHYSICAL DIRECTION holy mace -> atk_thrust (clip)
+ROUTE paladin templario pal_trample PHYSICAL SELF earth mace -> atk_finisher (clip)
+ROUTE berserker carniceiro ber_bloodlust BUFF SELF blood axe -> buff_power
+ROUTE berserker carniceiro ber_cleave PHYSICAL CONE physical axe -> atk_sweep
+ROUTE berserker carniceiro ber_hack PHYSICAL TARGET blood axe -> atk_flurry
+ROUTE berserker carniceiro ber_twin_fang PHYSICAL CONE blood axe -> atk_flurry (clip)
+ROUTE berserker carniceiro ber_leap PHYSICAL GROUND earth axe -> atk_leap
+ROUTE berserker carniceiro ber_blade_rush PHYSICAL DIRECTION physical axe -> atk_charge
+ROUTE berserker carniceiro ber_rend PHYSICAL CONE blood axe -> atk_claw
+ROUTE berserker carniceiro ber_fury BUFF SELF blood axe -> buff_power
+ROUTE berserker carniceiro ber_steel_whirl PHYSICAL SELF blood axe -> atk_spin
+ROUTE berserker carniceiro ber_axe_storm PHYSICAL SELF physical axe -> atk_spin
+ROUTE berserker carniceiro ber_throw_axe PHYSICAL DIRECTION physical axe -> atk_throw
+ROUTE berserker carniceiro ber_crimson_flurry PHYSICAL TARGET blood axe -> atk_flurry
+ROUTE berserker carniceiro ber_warcry MAGICAL SELF blood axe -> shout
+ROUTE berserker carniceiro ber_butcher PHYSICAL TARGET blood axe -> atk_finisher
+ROUTE berserker carniceiro ber_bladestorm PHYSICAL SELF physical axe -> atk_spin
+ROUTE berserker carniceiro ber_arena_shout BUFF SELF blood axe -> shout
+ROUTE berserker carniceiro ber_glad_finale PHYSICAL CONE blood axe -> atk_finisher (clip)
+ROUTE berserker carniceiro ber_glad_fire PHYSICAL CONE fire axe -> atk_sweep
+ROUTE berserker carniceiro ber_glad_frost PHYSICAL CONE ice axe -> atk_sweep
+ROUTE berserker carniceiro ber_glad_rush PHYSICAL DIRECTION blood axe -> atk_charge
+ROUTE berserker carniceiro ber_glad_storm PHYSICAL DIRECTION lightning axe -> atk_dual_a
+ROUTE berserker carniceiro ber_gladiator BUFF SELF blood axe -> buff_power
+ROUTE berserker carniceiro ber_titan_cyclone PHYSICAL SELF wind axe -> atk_spin
+ROUTE berserker executor ber_bloodlust BUFF SELF blood axe2h -> buff_power
+ROUTE berserker executor ber_cleave PHYSICAL CONE physical axe2h -> atk_sweep
+ROUTE berserker executor ber_leap PHYSICAL GROUND earth axe2h -> atk_leap
+ROUTE berserker executor ber_overhead PHYSICAL TARGET earth axe2h -> atk_finisher
+ROUTE berserker executor ber_whirlwind PHYSICAL SELF wind axe2h -> atk_spin
+ROUTE berserker executor ber_sunder PHYSICAL CONE blood axe2h -> atk_sweep
+ROUTE berserker executor ber_fury BUFF SELF blood axe2h -> buff_power
+ROUTE berserker executor ber_earthsplitter PHYSICAL DIRECTION earth axe2h -> atk_sweep
+ROUTE berserker executor ber_execute PHYSICAL TARGET blood axe2h -> atk_finisher
+ROUTE berserker executor ber_titan_grip BUFF SELF blood axe2h -> buff_power
+ROUTE berserker executor ber_warcry MAGICAL SELF blood axe2h -> shout
+ROUTE berserker executor ber_headsman_roar BUFF SELF blood axe2h -> shout (clip)
+ROUTE berserker executor ber_decapitate PHYSICAL TARGET blood axe2h -> atk_finisher
+ROUTE berserker executor ber_arena_shout BUFF SELF blood axe2h -> shout
+ROUTE berserker executor ber_glad_finale PHYSICAL CONE blood axe2h -> atk_finisher (clip)
+ROUTE berserker executor ber_glad_fire PHYSICAL CONE fire axe2h -> atk_sweep
+ROUTE berserker executor ber_glad_frost PHYSICAL CONE ice axe2h -> atk_sweep
+ROUTE berserker executor ber_glad_rush PHYSICAL DIRECTION blood axe2h -> atk_charge
+ROUTE berserker executor ber_glad_storm PHYSICAL DIRECTION lightning axe2h -> atk_sweep
+ROUTE berserker executor ber_gladiator BUFF SELF blood axe2h -> buff_power
+ROUTE berserker executor ber_titan_cyclone PHYSICAL SELF wind axe2h -> atk_spin
+ROUTE berserker punhos ber_bloodlust BUFF SELF blood claw -> buff_power
+ROUTE berserker punhos ber_cleave PHYSICAL CONE physical claw -> atk_sweep
+ROUTE berserker punhos ber_fist_flurry PHYSICAL TARGET blood claw -> atk_flurry (clip)
+ROUTE berserker punhos ber_leap PHYSICAL GROUND earth claw -> atk_leap
+ROUTE berserker punhos ber_shockwave PHYSICAL DIRECTION holy claw -> atk_dual_a
+ROUTE berserker punhos ber_chakra BUFF SELF holy claw -> cast_holy
+ROUTE berserker punhos ber_fury BUFF SELF blood claw -> buff_power
+ROUTE berserker punhos ber_earth_slash PHYSICAL CONE earth claw -> atk_sweep
+ROUTE berserker punhos ber_counter_stance BUFF SELF physical claw -> buff_focus
+ROUTE berserker punhos ber_tiger_pounce PHYSICAL DIRECTION blood claw -> atk_leap
+ROUTE berserker punhos ber_warcry MAGICAL SELF blood claw -> shout
+ROUTE berserker punhos ber_final_fist PHYSICAL TARGET blood claw -> atk_dual_a
+ROUTE berserker punhos ber_hundred_fists PHYSICAL SELF blood claw -> atk_spin
+ROUTE berserker punhos ber_arena_shout BUFF SELF blood claw -> shout
+ROUTE berserker punhos ber_glad_finale PHYSICAL CONE blood claw -> atk_finisher (clip)
+ROUTE berserker punhos ber_glad_fire PHYSICAL CONE fire claw -> atk_sweep
+ROUTE berserker punhos ber_glad_frost PHYSICAL CONE ice claw -> atk_sweep
+ROUTE berserker punhos ber_glad_rush PHYSICAL DIRECTION blood claw -> atk_charge
+ROUTE berserker punhos ber_glad_storm PHYSICAL DIRECTION lightning claw -> atk_dual_a
+ROUTE berserker punhos ber_gladiator BUFF SELF blood claw -> buff_power
+ROUTE berserker punhos ber_titan_cyclone PHYSICAL SELF wind claw -> atk_spin
+ROUTE bishop sacerdote bis_heal HEAL TARGET heal mace -> cast_holy
+ROUTE bishop sacerdote bis_light MAGICAL DIRECTION holy mace -> cast_holy
+ROUTE bishop sacerdote bis_guardian_light HEAL TARGET holy mace -> cast_holy
+ROUTE bishop sacerdote bis_renew HEAL SELF heal mace -> cast_holy
+ROUTE bishop sacerdote bis_blessing BUFF SELF holy mace -> cast_holy
+ROUTE bishop sacerdote bis_prayer HEAL SELF heal mace -> cast_holy
+ROUTE bishop sacerdote bis_sanctuary HEAL GROUND heal mace -> cast_holy
+ROUTE bishop sacerdote bis_holy_nova MAGICAL SELF holy mace -> cast_holy
+ROUTE bishop sacerdote bis_ward BUFF SELF holy mace -> buff_guard
+ROUTE bishop sacerdote bis_mend HEAL GROUND heal mace -> cast_holy
+ROUTE bishop sacerdote bis_angel BUFF SELF holy mace -> cast_holy
+ROUTE bishop sacerdote bis_martyr BUFF SELF holy mace -> buff_guard
+ROUTE bishop sacerdote bis_miracle HEAL SELF heal mace -> cast_holy
+ROUTE bishop sacerdote bis_choir_aegis BUFF SELF holy mace -> buff_guard
+ROUTE bishop sacerdote bis_choir_angel SUMMON SELF holy mace -> summon (clip)
+ROUTE bishop sacerdote bis_choir_barrier BUFF GROUND holy mace -> cast_holy
+ROUTE bishop sacerdote bis_choir_wings BUFF SELF holy mace -> cast_holy
+ROUTE bishop sacerdote bis_choir_return BUFF GROUND holy mace -> cast_channel (clip)
+ROUTE bishop inquisidor bis_heal HEAL TARGET heal scepter -> cast_holy
+ROUTE bishop inquisidor bis_light MAGICAL DIRECTION holy scepter -> cast_holy
+ROUTE bishop inquisidor bis_smite MAGICAL DIRECTION holy scepter -> cast_holy
+ROUTE bishop inquisidor bis_hammer MAGICAL TARGET holy scepter -> cast_holy
+ROUTE bishop inquisidor bis_renew HEAL SELF heal scepter -> cast_holy
+ROUTE bishop inquisidor bis_condemn MAGICAL GROUND holy scepter -> cast_holy
+ROUTE bishop inquisidor bis_exorcism MAGICAL DIRECTION holy scepter -> cast_holy
+ROUTE bishop inquisidor bis_holy_nova MAGICAL SELF holy scepter -> cast_holy
+ROUTE bishop inquisidor bis_zealot BUFF SELF holy scepter -> cast_holy
+ROUTE bishop inquisidor bis_purify MAGICAL CONE holy scepter -> cast_holy
+ROUTE bishop inquisidor bis_crusade MAGICAL CONE holy scepter -> cast_holy
+ROUTE bishop inquisidor bis_judgement MAGICAL GROUND holy scepter -> cast_holy
+ROUTE bishop inquisidor bis_martyr BUFF SELF holy scepter -> buff_guard
+ROUTE bishop inquisidor bis_wrath MAGICAL GROUND holy scepter -> cast_holy
+ROUTE bishop inquisidor bis_choir_aegis BUFF SELF holy scepter -> buff_guard
+ROUTE bishop inquisidor bis_choir_angel SUMMON SELF holy scepter -> summon (clip)
+ROUTE bishop inquisidor bis_choir_barrier BUFF GROUND holy scepter -> cast_holy
+ROUTE bishop inquisidor bis_choir_wings BUFF SELF holy scepter -> cast_holy
+ROUTE bishop inquisidor bis_choir_return BUFF GROUND holy scepter -> cast_channel (clip)
+ROUTE bishop batalha bis_heal HEAL TARGET heal mace -> cast_holy
+ROUTE bishop batalha bis_light MAGICAL DIRECTION holy mace -> cast_holy
+ROUTE bishop batalha bis_holy_blow PHYSICAL CONE holy mace -> atk_sweep
+ROUTE bishop batalha bis_renew HEAL SELF heal mace -> cast_holy
+ROUTE bishop batalha bis_shield_smite PHYSICAL DIRECTION holy mace -> atk_charge
+ROUTE bishop batalha bis_battle_hymn BUFF SELF holy mace -> cast_holy
+ROUTE bishop batalha bis_holy_nova MAGICAL SELF holy mace -> cast_holy
+ROUTE bishop batalha bis_holy_quake PHYSICAL SELF holy mace -> atk_spin
+ROUTE bishop batalha bis_faith_banner PHYSICAL GROUND holy mace -> cast_ground (clip)
+ROUTE bishop batalha bis_faith_leap PHYSICAL GROUND earth mace -> atk_charge
+ROUTE bishop batalha bis_chain_of_faith PHYSICAL TARGET holy mace -> atk_1h_a
+ROUTE bishop batalha bis_martyr BUFF SELF holy mace -> buff_guard
+ROUTE bishop batalha bis_divine_hammer PHYSICAL TARGET holy mace -> atk_1h_a
+ROUTE bishop batalha bis_choir_aegis BUFF SELF holy mace -> buff_guard
+ROUTE bishop batalha bis_choir_angel SUMMON SELF holy mace -> summon (clip)
+ROUTE bishop batalha bis_choir_barrier BUFF GROUND holy mace -> cast_holy
+ROUTE bishop batalha bis_choir_wings BUFF SELF holy mace -> cast_holy
+ROUTE bishop batalha bis_choir_return BUFF GROUND holy mace -> cast_channel (clip)
+ROUTE druid guardiao_verde dru_bark BUFF SELF nature mace2h -> buff_guard
+ROUTE druid guardiao_verde dru_thorns MAGICAL DIRECTION nature mace2h -> cast_nature
+ROUTE druid guardiao_verde dru_maul PHYSICAL CONE earth mace2h -> atk_claw
+ROUTE druid guardiao_verde dru_bear_form BUFF SELF nature mace2h -> cast_nature
+ROUTE druid guardiao_verde dru_entangle MAGICAL GROUND nature mace2h -> cast_nature
+ROUTE druid guardiao_verde dru_regrowth HEAL SELF heal mace2h -> cast_heal_nature -> cast_nature
+ROUTE druid guardiao_verde dru_bellow BUFF SELF nature mace2h -> shout
+ROUTE druid guardiao_verde dru_earth_slam PHYSICAL SELF earth mace2h -> atk_spin
+ROUTE druid guardiao_verde dru_oak_skin BUFF SELF nature mace2h -> buff_guard
+ROUTE druid guardiao_verde dru_lacerate PHYSICAL TARGET nature mace2h -> atk_2h
+ROUTE druid guardiao_verde dru_stampede PHYSICAL DIRECTION earth mace2h -> atk_leap
+ROUTE druid guardiao_verde dru_mountain PHYSICAL GROUND earth mace2h -> atk_leap
+ROUTE druid guardiao_verde dru_ent_form BUFF SELF earth mace2h -> buff_power
+ROUTE druid guardiao_verde dru_ent_grove BUFF SELF nature mace2h -> cast_nature
+ROUTE druid guardiao_verde dru_ent_roots PHYSICAL SELF nature mace2h -> atk_spin
+ROUTE druid fera dru_bark BUFF SELF nature mace -> buff_guard
+ROUTE druid fera dru_thorns MAGICAL DIRECTION nature mace -> cast_nature
+ROUTE druid fera dru_claw PHYSICAL TARGET nature mace -> atk_claw
+ROUTE druid fera dru_entangle MAGICAL GROUND nature mace -> cast_nature
+ROUTE druid fera dru_wolf_form BUFF SELF nature mace -> cast_nature
+ROUTE druid fera dru_prowl BUFF SELF nature mace -> cast_nature
+ROUTE druid fera dru_regrowth HEAL SELF heal mace -> cast_heal_nature -> cast_nature
+ROUTE druid fera dru_maim PHYSICAL TARGET nature mace -> atk_dual_a
+ROUTE druid fera dru_pounce PHYSICAL DIRECTION earth mace -> atk_leap
+ROUTE druid fera dru_frenzy BUFF SELF blood mace -> buff_power
+ROUTE druid fera dru_rampage PHYSICAL SELF blood mace -> atk_spin
+ROUTE druid fera dru_savage PHYSICAL TARGET blood mace -> atk_claw
+ROUTE druid fera dru_alpha_form BUFF SELF lunar mace -> buff_focus
+ROUTE druid fera dru_alpha_howl BUFF SELF wind mace -> shout_rally -> shout
+ROUTE druid fera dru_alpha_pack SUMMON SELF nature mace -> summon_call -> summon
+ROUTE druid xama dru_bark BUFF SELF nature staff -> buff_guard
+ROUTE druid xama dru_thorns MAGICAL DIRECTION nature staff -> cast_nature
+ROUTE druid xama dru_entangle MAGICAL GROUND nature staff -> cast_nature
+ROUTE druid xama dru_moonfire MAGICAL DIRECTION lunar staff -> cast_nature
+ROUTE druid xama dru_grove BUFF SELF nature staff -> cast_nature
+ROUTE druid xama dru_regrowth HEAL SELF heal staff -> cast_heal_nature -> cast_nature
+ROUTE druid xama dru_spirit_wolves SUMMON SELF summon staff -> summon_call -> summon
+ROUTE druid xama dru_swarm MAGICAL CONE poison staff -> cast_nature
+ROUTE druid xama dru_starfall MAGICAL GROUND lunar staff -> cast_nature
+ROUTE druid xama dru_cyclone MAGICAL GROUND wind staff -> cast_wind -> cast
+ROUTE druid xama dru_treant SUMMON SELF summon staff -> summon_call -> summon
+ROUTE druid xama dru_wild_growth MAGICAL GROUND nature staff -> cast_nature
+ROUTE druid xama dru_storm MAGICAL GROUND lightning staff -> cast_bolt
+ROUTE druid xama dru_bird_bolt MAGICAL GROUND lightning staff -> cast_bolt
+ROUTE druid xama dru_bird_flock HEAL SELF holy staff -> cast_heal_nature -> cast_nature
+ROUTE druid xama dru_bird_form BUFF SELF lightning staff -> buff_focus
+ROUTE ranger cacador ran_disengage BUFF SELF wind bow -> jump
+ROUTE ranger cacador ran_power_shot PHYSICAL DIRECTION physical bow -> atk_bow_charge -> atk_bow
+ROUTE ranger cacador ran_companion SUMMON SELF summon bow -> summon_call -> summon
+ROUTE ranger cacador ran_multishot PHYSICAL CONE physical bow -> atk_shoot_multi
+ROUTE ranger cacador ran_explosive PHYSICAL GROUND fire bow -> atk_bow
+ROUTE ranger cacador ran_anchor PHYSICAL DIRECTION physical bow -> atk_bow
+ROUTE ranger cacador ran_sic PHYSICAL TARGET physical bow -> atk_bow_charge -> atk_bow
+ROUTE ranger cacador ran_frost_arrow PHYSICAL DIRECTION ice bow -> atk_bow
+ROUTE ranger cacador ran_field_dressing BUFF SELF nature bow -> buff_power (clip)
+ROUTE ranger cacador ran_piercing PHYSICAL DIRECTION physical bow -> atk_bow_charge -> atk_bow
+ROUTE ranger cacador ran_net PHYSICAL GROUND physical bow -> atk_throw
+ROUTE ranger cacador ran_pack BUFF SELF physical bow -> buff_focus
+ROUTE ranger cacador ran_rain PHYSICAL GROUND physical bow -> atk_shoot_multi
+ROUTE ranger cacador ran_volley PHYSICAL CONE physical bow -> atk_shoot_multi
+ROUTE ranger cacador ran_barrage PHYSICAL GROUND physical bow -> atk_shoot_multi
+ROUTE ranger cacador ran_dive PHYSICAL TARGET wind bow -> cast_target (clip)
+ROUTE ranger cacador ran_falcon SUMMON SELF wind bow -> summon_call -> summon (clip)
+ROUTE ranger cacador ran_sky_eyes BUFF SELF wind bow -> shout (clip)
+ROUTE ranger atirador ran_disengage BUFF SELF wind rifle -> jump
+ROUTE ranger atirador ran_power_shot PHYSICAL DIRECTION physical rifle -> atk_rifle
+ROUTE ranger atirador ran_trap PHYSICAL GROUND physical rifle -> atk_throw
+ROUTE ranger atirador ran_anchor PHYSICAL DIRECTION physical rifle -> atk_rifle
+ROUTE ranger atirador ran_scatter PHYSICAL CONE physical rifle -> atk_rifle
+ROUTE ranger atirador ran_snipe PHYSICAL DIRECTION physical rifle -> atk_rifle
+ROUTE ranger atirador ran_mine PHYSICAL GROUND fire rifle -> atk_throw (clip)
+ROUTE ranger atirador ran_field_dressing BUFF SELF nature rifle -> buff_power (clip)
+ROUTE ranger atirador ran_frost_trap PHYSICAL GROUND ice rifle -> atk_throw
+ROUTE ranger atirador ran_mark BUFF SELF physical rifle -> buff_focus
+ROUTE ranger atirador ran_headshot PHYSICAL TARGET physical rifle -> atk_rifle
+ROUTE ranger atirador ran_deadeye BUFF SELF physical rifle -> buff_focus
+ROUTE ranger atirador ran_turret SUMMON GROUND earth rifle -> atk_throw (clip)
+ROUTE ranger lanceiro ran_disengage BUFF SELF wind spear -> jump
+ROUTE ranger lanceiro ran_power_shot PHYSICAL DIRECTION physical spear -> atk_thrust
+ROUTE ranger lanceiro ran_double_thrust PHYSICAL CONE blood spear -> atk_thrust (clip)
+ROUTE ranger lanceiro ran_javelin PHYSICAL DIRECTION earth spear -> atk_throw (clip)
+ROUTE ranger lanceiro ran_anchor PHYSICAL DIRECTION physical spear -> atk_thrust
+ROUTE ranger lanceiro ran_spear_leap PHYSICAL GROUND earth spear -> atk_leap (clip)
+ROUTE ranger lanceiro ran_spear_sweep PHYSICAL SELF wind spear -> atk_spin (clip)
+ROUTE ranger lanceiro ran_field_dressing BUFF SELF nature spear -> buff_power (clip)
+ROUTE ranger lanceiro ran_snare_toss PHYSICAL GROUND blood spear -> atk_throw (clip)
+ROUTE ranger lanceiro ran_predator PHYSICAL TARGET blood spear -> atk_throw (clip)
+ROUTE ranger lanceiro ran_blood_instinct BUFF SELF blood spear -> buff_power
+ROUTE ranger lanceiro ran_impale PHYSICAL DIRECTION blood spear -> atk_charge (clip)
+ROUTE ranger lanceiro ran_dragon_jump PHYSICAL GROUND earth spear -> atk_leap (clip)
+ROUTE ranger lanceiro ran_shout_flame BUFF SELF fire spear -> shout (clip)
+ROUTE ranger lanceiro ran_shout_frost BUFF SELF ice spear -> shout (clip)
+ROUTE ranger lanceiro ran_shout_thunder BUFF SELF lightning spear -> shout (clip)
+ROUTE assassin laminas ass_backstab PHYSICAL TARGET physical dagger -> atk_flurry
+ROUTE assassin laminas ass_quick_stab PHYSICAL CONE physical dagger -> atk_sweep
+ROUTE assassin laminas ass_twin_strike PHYSICAL TARGET physical dagger -> atk_dagger (clip)
+ROUTE assassin laminas ass_shadowstep PHYSICAL GROUND shadow dagger -> cast_buff
+ROUTE assassin laminas ass_plague_blade BUFF SELF poison dagger -> buff_focus
+ROUTE assassin laminas ass_toxic_cloud PHYSICAL GROUND poison dagger -> atk_throw
+ROUTE assassin laminas ass_poison PHYSICAL CONE poison dagger -> atk_sweep
+ROUTE assassin laminas ass_vanish BUFF SELF physical dagger -> buff_focus
+ROUTE assassin laminas ass_blade_flurry PHYSICAL CONE physical dagger -> atk_flurry
+ROUTE assassin laminas ass_venom_dart PHYSICAL DIRECTION poison dagger -> atk_throw
+ROUTE assassin laminas ass_fan PHYSICAL SELF physical dagger -> atk_throw
+ROUTE assassin laminas ass_reflexes BUFF SELF physical dagger -> buff_focus
+ROUTE assassin laminas ass_caltrops PHYSICAL GROUND physical dagger -> atk_throw
+ROUTE assassin laminas ass_eviscerate PHYSICAL TARGET blood dagger -> atk_flurry
+ROUTE assassin laminas ass_paralyze PHYSICAL TARGET poison dagger -> atk_dual_a
+ROUTE assassin laminas ass_smoke MAGICAL SELF poison dagger -> atk_throw
+ROUTE assassin laminas ass_dance PHYSICAL SELF physical dagger -> atk_flurry
+ROUTE assassin laminas ass_execute PHYSICAL TARGET shadow dagger -> atk_finisher
+ROUTE assassin laminas ass_virulence PHYSICAL GROUND poison dagger -> atk_throw
+ROUTE assassin laminas ass_thousand PHYSICAL TARGET physical dagger -> atk_flurry
+ROUTE assassin laminas ass_execution PHYSICAL TARGET shadow dagger -> atk_finisher (clip)
+ROUTE assassin laminas ass_twin_shadow BUFF SELF shadow dagger -> buff_power (clip)
+ROUTE assassin duelista ass_backstab PHYSICAL TARGET physical sword -> atk_flurry
+ROUTE assassin duelista ass_quick_stab PHYSICAL CONE physical sword -> atk_sweep
+ROUTE assassin duelista ass_cross_slash PHYSICAL CONE blood sword -> atk_claw (clip)
+ROUTE assassin duelista ass_shadowstep PHYSICAL GROUND shadow sword -> cast_buff
+ROUTE assassin duelista ass_thrust PHYSICAL TARGET physical sword -> atk_dual_a
+ROUTE assassin duelista ass_expose PHYSICAL TARGET shadow sword -> atk_dual_a
+ROUTE assassin duelista ass_guard BUFF SELF physical sword -> buff_focus
+ROUTE assassin duelista ass_lunge PHYSICAL DIRECTION physical sword -> atk_charge
+ROUTE assassin duelista ass_caltrops PHYSICAL GROUND physical sword -> atk_throw
+ROUTE assassin duelista ass_smoke MAGICAL SELF poison sword -> atk_throw
+ROUTE assassin duelista ass_steel_whirl PHYSICAL SELF wind sword -> atk_spin
+ROUTE assassin duelista ass_crimson PHYSICAL TARGET blood sword -> atk_dual_a
+ROUTE assassin duelista ass_execute PHYSICAL TARGET shadow sword -> atk_finisher
+ROUTE assassin duelista ass_focus BUFF SELF physical sword -> buff_focus
+ROUTE assassin duelista ass_master PHYSICAL TARGET physical sword -> atk_dual_a
+ROUTE assassin duelista ass_execution PHYSICAL TARGET shadow sword -> atk_finisher (clip)
+ROUTE assassin duelista ass_twin_shadow BUFF SELF shadow sword -> buff_power (clip)
+ROUTE assassin corsario ass_backstab PHYSICAL TARGET physical sword -> atk_flurry
+ROUTE assassin corsario ass_quick_stab PHYSICAL CONE physical sword -> atk_sweep
+ROUTE assassin corsario ass_pistol_shot PHYSICAL TARGET fire sword -> atk_pistol (clip)
+ROUTE assassin corsario ass_shadowstep PHYSICAL GROUND shadow sword -> cast_buff
+ROUTE assassin corsario ass_slash_shot PHYSICAL TARGET fire sword -> atk_slash_shot (clip)
+ROUTE assassin corsario ass_dice BUFF SELF holy sword -> cast_holy
+ROUTE assassin corsario ass_grapple PHYSICAL GROUND physical sword -> atk_charge
+ROUTE assassin corsario ass_caltrops PHYSICAL GROUND physical sword -> atk_throw
+ROUTE assassin corsario ass_smoke MAGICAL SELF poison sword -> atk_throw
+ROUTE assassin corsario ass_ricochet_shot PHYSICAL TARGET fire sword -> atk_pistol (clip)
+ROUTE assassin corsario ass_between_eyes PHYSICAL TARGET fire sword -> atk_pistol (clip)
+ROUTE assassin corsario ass_execute PHYSICAL TARGET shadow sword -> atk_finisher
+ROUTE assassin corsario ass_black_flag BUFF SELF physical sword -> shout_rally -> shout
+ROUTE assassin corsario ass_broadside PHYSICAL CONE fire sword -> atk_pistol_fan -> atk_pistol (clip)
+ROUTE assassin corsario ass_execution PHYSICAL TARGET shadow sword -> atk_finisher (clip)
+ROUTE assassin corsario ass_twin_shadow BUFF SELF shadow sword -> buff_power (clip)
+ROUTE assassin corsario ass_hand_cannon PHYSICAL DIRECTION fire sword -> atk_pistol (clip)
+ROUTE elementalist fogo ele_fireball MAGICAL DIRECTION fire staff -> cast_fire
+ROUTE elementalist fogo ele_spark MAGICAL DIRECTION lightning staff -> cast_bolt
+ROUTE elementalist fogo ele_flame_wave MAGICAL CONE fire staff -> cast_fire
+ROUTE elementalist fogo ele_combustion MAGICAL TARGET fire staff -> cast_fire
+ROUTE elementalist fogo ele_meteor MAGICAL GROUND fire staff -> cast_fire
+ROUTE elementalist fogo ele_summon_fire SUMMON SELF summon staff -> summon
+ROUTE elementalist fogo ele_firestorm MAGICAL GROUND fire staff -> cast_fire
+ROUTE elementalist fogo ele_fire_wall MAGICAL GROUND fire staff -> cast_fire
+ROUTE elementalist fogo ele_blink MOVEMENT SELF physical staff -> cast_buff
+ROUTE elementalist fogo ele_frost_flare MAGICAL TARGET ice staff -> cast_ice
+ROUTE elementalist fogo ele_ember_seed MAGICAL TARGET fire staff -> cast_fire
+ROUTE elementalist fogo ele_hailstorm MAGICAL GROUND ice staff -> cast_ice
+ROUTE elementalist fogo ele_inferno MAGICAL SELF fire staff -> cast_fire
+ROUTE elementalist fogo ele_phoenix MAGICAL DIRECTION fire staff -> cast_fire
+ROUTE elementalist fogo ele_prism MAGICAL DIRECTION lightning staff -> cast_bolt
+ROUTE elementalist fogo ele_asc_command BUFF SELF summon staff -> summon (clip)
+ROUTE elementalist fogo ele_asc_fusion MAGICAL TARGET lightning staff -> cast_bolt
+ROUTE elementalist gelo ele_fireball MAGICAL DIRECTION fire staff -> cast_fire
+ROUTE elementalist gelo ele_spark MAGICAL DIRECTION lightning staff -> cast_bolt
+ROUTE elementalist gelo ele_ice_lance MAGICAL DIRECTION ice staff -> cast_ice
+ROUTE elementalist gelo ele_frost_nova MAGICAL SELF ice staff -> cast_ice
+ROUTE elementalist gelo ele_frost_armor BUFF SELF ice staff -> buff_guard
+ROUTE elementalist gelo ele_firestorm MAGICAL GROUND fire staff -> cast_fire
+ROUTE elementalist gelo ele_glacier MAGICAL GROUND ice staff -> cast_ice
+ROUTE elementalist gelo ele_summon_ice SUMMON SELF summon staff -> summon
+ROUTE elementalist gelo ele_blink MOVEMENT SELF physical staff -> cast_buff
+ROUTE elementalist gelo ele_frost_flare MAGICAL TARGET ice staff -> cast_ice
+ROUTE elementalist gelo ele_shatter MAGICAL TARGET ice staff -> cast_ice
+ROUTE elementalist gelo ele_hailstorm MAGICAL GROUND ice staff -> cast_ice
+ROUTE elementalist gelo ele_blizzard MAGICAL GROUND ice staff -> cast_ice
+ROUTE elementalist gelo ele_absolute_zero MAGICAL SELF ice staff -> cast_ice
+ROUTE elementalist gelo ele_prism MAGICAL DIRECTION lightning staff -> cast_bolt
+ROUTE elementalist gelo ele_asc_command BUFF SELF summon staff -> summon (clip)
+ROUTE elementalist gelo ele_asc_fusion MAGICAL TARGET lightning staff -> cast_bolt
+ROUTE elementalist raio ele_fireball MAGICAL DIRECTION fire staff -> cast_fire
+ROUTE elementalist raio ele_spark MAGICAL DIRECTION lightning staff -> cast_bolt
+ROUTE elementalist raio ele_chain MAGICAL TARGET lightning staff -> cast_bolt
+ROUTE elementalist raio ele_lightning MAGICAL DIRECTION lightning staff -> cast_bolt
+ROUTE elementalist raio ele_static MAGICAL GROUND lightning staff -> cast_bolt
+ROUTE elementalist raio ele_firestorm MAGICAL GROUND fire staff -> cast_fire
+ROUTE elementalist raio ele_bolt_step MAGICAL GROUND lightning staff -> cast_buff
+ROUTE elementalist raio ele_blink MOVEMENT SELF physical staff -> cast_buff
+ROUTE elementalist raio ele_frost_flare MAGICAL TARGET ice staff -> cast_ice
+ROUTE elementalist raio ele_overload BUFF SELF lightning staff -> buff_focus
+ROUTE elementalist raio ele_summon_storm SUMMON SELF summon staff -> summon
+ROUTE elementalist raio ele_hailstorm MAGICAL GROUND ice staff -> cast_ice
+ROUTE elementalist raio ele_thunder MAGICAL GROUND lightning staff -> cast_bolt
+ROUTE elementalist raio ele_storm_lord MAGICAL GROUND lightning staff -> cast_bolt
+ROUTE elementalist raio ele_prism MAGICAL DIRECTION lightning staff -> cast_bolt
+ROUTE elementalist raio ele_asc_command BUFF SELF summon staff -> summon (clip)
+ROUTE elementalist raio ele_asc_fusion MAGICAL TARGET lightning staff -> cast_bolt
+ROUTE necromancer invocador nec_bone_spear MAGICAL DIRECTION bone scythe -> cast_shadow
+ROUTE necromancer invocador nec_drain MAGICAL DIRECTION shadow scythe -> cast_shadow
+ROUTE necromancer invocador nec_raise SUMMON SELF summon scythe -> summon_rise -> summon
+ROUTE necromancer invocador nec_bone_hound SUMMON SELF summon scythe -> summon_rise -> summon
+ROUTE necromancer invocador nec_dark_pact BUFF SELF shadow scythe -> buff_focus
+ROUTE necromancer invocador nec_bone_wall BUFF SELF bone scythe -> buff_guard
+ROUTE necromancer invocador nec_lich SUMMON SELF summon scythe -> summon_rise -> summon
+ROUTE necromancer invocador nec_corpse_explosion MAGICAL GROUND bone scythe -> cast_shadow
+ROUTE necromancer invocador nec_grave_grasp MAGICAL TARGET shadow scythe -> cast_shadow
+ROUTE necromancer invocador nec_dark_offering MAGICAL GROUND bone scythe -> summon_rise -> summon (clip)
+ROUTE necromancer invocador nec_skeleton_king SUMMON SELF summon scythe -> summon_rise -> summon
+ROUTE necromancer invocador nec_army SUMMON SELF summon scythe -> summon_rise -> summon
+ROUTE necromancer invocador nec_asc_grave_mark MAGICAL GROUND bone scythe -> cast_ground (clip)
+ROUTE necromancer invocador nec_asc_miasma MAGICAL GROUND poison scythe -> cast_ground (clip)
+ROUTE necromancer invocador nec_asc_pact BUFF SELF shadow scythe -> summon_rise -> summon (clip)
+ROUTE necromancer invocador nec_asc_lich_form BUFF SELF ice scythe -> buff_power (clip)
+ROUTE necromancer ceifador nec_bone_spear MAGICAL DIRECTION bone scythe -> cast_shadow
+ROUTE necromancer ceifador nec_drain MAGICAL DIRECTION shadow scythe -> cast_shadow
+ROUTE necromancer ceifador nec_reap MAGICAL CONE shadow scythe -> atk_scythe_reap -> cast_shadow
+ROUTE necromancer ceifador nec_phantom BUFF SELF shadow scythe -> buff_focus
+ROUTE necromancer ceifador nec_soul_rend MAGICAL TARGET shadow scythe -> cast_shadow
+ROUTE necromancer ceifador nec_bone_wall BUFF SELF bone scythe -> buff_guard
+ROUTE necromancer ceifador nec_death_spin MAGICAL SELF shadow scythe -> atk_scythe_reap -> cast_shadow
+ROUTE necromancer ceifador nec_grave_grasp MAGICAL TARGET shadow scythe -> cast_shadow
+ROUTE necromancer ceifador nec_bone_armor BUFF SELF bone scythe -> buff_guard
+ROUTE necromancer ceifador nec_harvest MAGICAL SELF shadow scythe -> atk_scythe_reap -> cast_shadow
+ROUTE necromancer ceifador nec_demon_form BUFF SELF shadow scythe -> buff_focus
+ROUTE necromancer ceifador nec_grim MAGICAL TARGET shadow scythe -> cast_shadow
+ROUTE necromancer ceifador nec_asc_grave_mark MAGICAL GROUND bone scythe -> cast_ground (clip)
+ROUTE necromancer ceifador nec_asc_miasma MAGICAL GROUND poison scythe -> cast_ground (clip)
+ROUTE necromancer ceifador nec_asc_pact BUFF SELF shadow scythe -> summon_rise -> summon (clip)
+ROUTE necromancer ceifador nec_asc_lich_form BUFF SELF ice scythe -> buff_power (clip)
+ROUTE necromancer pestilento nec_bone_spear MAGICAL DIRECTION bone scythe -> cast_shadow
+ROUTE necromancer pestilento nec_drain MAGICAL DIRECTION shadow scythe -> cast_shadow
+ROUTE necromancer pestilento nec_rot MAGICAL TARGET poison scythe -> cast_curse -> cast_shadow
+ROUTE necromancer pestilento nec_mind_flay MAGICAL TARGET shadow scythe -> cast_channel
+ROUTE necromancer pestilento nec_plague MAGICAL GROUND poison scythe -> cast_curse -> cast_shadow
+ROUTE necromancer pestilento nec_curse_weakness MAGICAL GROUND poison scythe -> cast_curse -> cast_shadow
+ROUTE necromancer pestilento nec_bone_wall BUFF SELF bone scythe -> buff_guard
+ROUTE necromancer pestilento nec_swarm MAGICAL GROUND poison scythe -> cast_curse -> cast_shadow
+ROUTE necromancer pestilento nec_drain_soul MAGICAL TARGET shadow scythe -> cast_channel
+ROUTE necromancer pestilento nec_curse MAGICAL CONE poison scythe -> cast_curse -> cast_shadow
+ROUTE necromancer pestilento nec_grave_grasp MAGICAL TARGET shadow scythe -> cast_shadow
+ROUTE necromancer pestilento nec_decay MAGICAL CONE poison scythe -> cast_curse -> cast_shadow
+ROUTE necromancer pestilento nec_curse_doom MAGICAL TARGET poison scythe -> cast_curse -> cast_shadow
+ROUTE necromancer pestilento nec_void_beam MAGICAL DIRECTION shadow scythe -> cast_channel
+ROUTE necromancer pestilento nec_pandemic MAGICAL GROUND poison scythe -> cast_curse -> cast_shadow
+ROUTE necromancer pestilento nec_curse_agony MAGICAL GROUND poison scythe -> cast_curse -> cast_shadow
+ROUTE necromancer pestilento nec_asc_grave_mark MAGICAL GROUND bone scythe -> cast_ground (clip)
+ROUTE necromancer pestilento nec_asc_miasma MAGICAL GROUND poison scythe -> cast_ground (clip)
+ROUTE necromancer pestilento nec_asc_pact BUFF SELF shadow scythe -> summon_rise -> summon (clip)
+ROUTE necromancer pestilento nec_asc_lich_form BUFF SELF ice scythe -> buff_power (clip)
+COUNT atk_1h_a 3
+COUNT atk_2h 1
+COUNT atk_2h_chain_a 1
+COUNT atk_bow 3
+COUNT atk_bow_charge 3
+COUNT atk_charge 11
+COUNT atk_claw 5
+COUNT atk_dagger 1
+COUNT atk_dual_a 10
+COUNT atk_finisher 17
+COUNT atk_flurry 12
+COUNT atk_leap 10
+COUNT atk_pistol 4
+COUNT atk_pistol_fan 1
+COUNT atk_rifle 5
+COUNT atk_scythe_reap 3
+COUNT atk_shoot_multi 4
+COUNT atk_slash_shot 1
+COUNT atk_spin 16
+COUNT atk_sweep 24
+COUNT atk_throw 21
+COUNT atk_thrust 6
+COUNT buff_focus 15
+COUNT buff_guard 21
+COUNT buff_power 26
+COUNT cast_bolt 16
+COUNT cast_buff 7
+COUNT cast_channel 6
+COUNT cast_curse 9
+COUNT cast_fire 13
+COUNT cast_ground 7
+COUNT cast_heal_nature 4
+COUNT cast_holy 52
+COUNT cast_ice 12
+COUNT cast_nature 15
+COUNT cast_shadow 12
+COUNT cast_target 1
+COUNT cast_wind 1
+COUNT jump 3
+COUNT shout 13
+COUNT shout_rally 2
+COUNT summon 9
+COUNT summon_call 5
+COUNT summon_rise 9
