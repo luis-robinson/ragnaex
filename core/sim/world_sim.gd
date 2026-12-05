@@ -3546,3 +3546,23 @@ func rift_info(e: SimEntity) -> Dictionary:
 ## Sai da Fenda (volta para a frente da Pedra; a Fenda se fecha). false = não está numa.
 func rift_leave(e: SimEntity) -> bool:
 	return RiftSystem.leave(self, e)
+
+# --- Sets Ancestrais / Mestre das Fendas (fim-de-jogo-60 §4/§6, AncestralSystem) ---
+func ancestral_offer(e: SimEntity) -> Array:
+	return AncestralSystem.offer(e)
+func ancestral_price(it: ItemDef) -> int:
+	return AncestralSystem.price(it)
+func ancestral_buy_error(e: SimEntity, item_id: String) -> String:
+	return AncestralSystem.buy_error(self, e, item_id)
+func ancestral_buy(e: SimEntity, item_id: String) -> bool:
+	return AncestralSystem.buy(self, e, item_id)
+func ancestral_plus_cost(cur: int) -> int:
+	return AncestralSystem.plus_cost(cur)
+func ancestral_plus_error(e: SimEntity, item_id: String, slot: int = -1) -> String:
+	return AncestralSystem.plus_error(self, e, item_id, slot)
+func ancestral_plus(e: SimEntity, item_id: String, slot: int = -1) -> ItemDef:
+	return AncestralSystem.plus(self, e, item_id, slot)
+func rift_key_buy_error(e: SimEntity) -> String:
+	return AncestralSystem.buy_key_error(self, e)
+func rift_key_buy(e: SimEntity) -> bool:
+	return AncestralSystem.buy_key(self, e)

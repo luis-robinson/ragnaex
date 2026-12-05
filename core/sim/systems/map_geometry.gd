@@ -16,9 +16,9 @@ static func build_collider_grid(sim: WorldSim, m: Dictionary) -> void:
 	for ob in def.obstacles:
 		if not ob.get("solid", true):
 			continue
-		if ob.has("if") or ob.has("unless") or ob.has("mark") or ob.has("no_mark"):      # marca de mundo: válvula do Ato IV
+		if ob.has("if") or ob.has("unless") or ob.has("mark") or ob.has("no_mark") or ob.has("rift_seal"):      # marca de mundo: válvula do Ato IV; selo da Fenda
 			stage_obs.append(ob)
-			if not WorldState.active(sim, ob):
+			if not stage_on(sim, ob):
 				continue
 		var kind: String = ob.get("kind", "house")
 		if kind == "water":
@@ -84,8 +84,15 @@ static func build_collider_grid(sim: WorldSim, m: Dictionary) -> void:
 static func stage_signature(sim: WorldSim, stage_obs: Array) -> int:
 	var sig := 0
 	for ob in stage_obs:
-		sig = (sig * 31 + (2 if WorldState.active(sim, ob) else 1)) & 0x7FFFFFFF
+		sig = (sig * 31 + (2 if stage_on(sim, ob) else 1)) & 0x7FFFFFFF
 	return sig
+
+## Colisor de estágio vale agora? Selo do Guardião da Fenda (`rift_seal`): enquanto a Fenda aberta não o abriu (RiftSystem);
+## o resto pela conquista (WorldState).
+static func stage_on(sim: WorldSim, ob: Dictionary) -> bool:
+	if ob.has("rift_seal"):
+		return not RiftSystem.seal_open(sim)
+	return WorldState.active(sim, ob)
 
 ## Conquista mudou o que é sólido (ex.: a paliçada de Porto Esperança fecha os vãos com `hx_palisade`)? Refaz a grade.
 ## Chamado pelo WorldState.update (1x por s por mapa); mapa sem colisor de estágio sai na hora. Devolve se refez.

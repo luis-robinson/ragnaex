@@ -165,7 +165,7 @@ static func item_icon(it: ItemDef, size: int = 40) -> Control:
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.custom_minimum_size = Vector2(size, size)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	t.texture = icon_texture("slot_r%d" % clampi(it.rarity, 0, 4))
+	t.texture = icon_texture("slot_r%d" % clampi(it.rarity, 0, RARITY_NAMES.size() - 1))
 	var g := TextureRect.new()
 	g.texture = art
 	g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -314,8 +314,8 @@ static func slot_name(slot: int) -> String:
 
 const EQUIP_SLOTS := [ItemDef.Slot.WEAPON, ItemDef.Slot.OFFHAND, ItemDef.Slot.HEAD, ItemDef.Slot.BODY, ItemDef.Slot.LEGS,
 	ItemDef.Slot.GLOVES, ItemDef.Slot.BOOTS, ItemDef.Slot.CAPE, ItemDef.Slot.AMULET, ItemDef.Slot.RING, ItemDef.Slot.RING2]
-const RARITY_NAMES := ["Comum", "Incomum", "Raro", "Épico", "Lendário"]
-const RARITY_COLORS := [Color(0.9, 0.9, 0.9), Color(0.5, 0.9, 0.5), Color(0.45, 0.65, 1.0), Color(0.75, 0.45, 1.0), Color(1.0, 0.6, 0.15)]
+const RARITY_NAMES := ["Comum", "Incomum", "Raro", "Épico", "Lendário", "Ancestral"]
+const RARITY_COLORS := [Color(0.9, 0.9, 0.9), Color(0.5, 0.9, 0.5), Color(0.45, 0.65, 1.0), Color(0.75, 0.45, 1.0), Color(1.0, 0.6, 0.15), Color(0.25, 1.0, 0.6)]     # 5 = Ancestral (jade, D6)
 
 static func rarity_color(r: int) -> Color:
 	return RARITY_COLORS[clampi(r, 0, RARITY_COLORS.size() - 1)]
@@ -463,7 +463,7 @@ static func item_tooltip(it: ItemDef) -> String:
 	var pl := plus_of(it)
 	var t := "[b][color=#%s]%s[/color][/b]\n%s" % [rarity_color(it.rarity).to_html(false), plus_name(it, pl), desc]
 	if it.is_equipment():
-		t += "\n[color=#%s]%s[/color] [color=#aaa]· %s" % [rarity_color(it.rarity).to_html(false), RARITY_NAMES[clampi(it.rarity, 0, 4)], slot_name(it.slot)]
+		t += "\n[color=#%s]%s[/color] [color=#aaa]· %s" % [rarity_color(it.rarity).to_html(false), RARITY_NAMES[clampi(it.rarity, 0, RARITY_NAMES.size() - 1)], slot_name(it.slot)]
 		if it.weapon_type != "":
 			t += " · " + GearCatalog.WEAPON_NAMES.get(it.weapon_type, it.weapon_type)
 			if it.is_two_handed():

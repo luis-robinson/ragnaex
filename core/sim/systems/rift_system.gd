@@ -13,6 +13,14 @@ extends RefCounted
 ##   RIFT_QUESTS_FOR_BONUS missões de dentro, que são do E4: `quests_done` fica 0 até lá). Spawner da Fenda não repõe (`spent`).
 ## - Saída = o jogador deixa o mapa (portal rift_exit, G, troca de mapa): a Fenda acaba (sem Marcas se não venceu), os bots do grupo
 ##   saem junto, o mapa some. Morrer dentro renasce na entrada (`holds`/`entry_point`). Bot de fora nunca fica lá (`tick` manda embora).
+## - Missões de dentro (E4, GDD §2): ao abrir, RIFT_QUESTS_DRAWN das 4 de MapsCatalog.RIFTS[id].quests são sorteadas pelo rng da sim
+##   (`run.quests`: {id, type, text, count, have, done, target, shape, points, hit}); o eco de NPC na entrada as dá quando o jogador
+##   chega a RIFT_ECHO_NEAR m (`run.given`; antes disso nada conta). kill = alvos nascem nos pontos (`target`, conta pela forma base);
+##   collect = peça por abate (fora chefes) com chance RIFT_COLLECT_DROP; reach = o jogador a RIFT_REACH_NEAR m de cada ponto;
+##   use = objeto no m["gather"] com a chave `rift` (= índice da missão), F só do jogador (`use_object`; bots nunca interagem, §5).
+##   Não vão para o diário (só a corrida); `quests_done` paga RIFT_QUEST_COINS cada na vitória e as 3 abrem L+2.
+## - Selo do Guardião: colisores `rift_seal` do MapDef (MapGeometry.stage_on) valem até o 1º chefe (RIFTS.boss) cair E
+##   RIFT_SEAL_QUESTS missões estarem feitas (`run.seal_open`, evento rift_changed(id, "seal"); o RiftView apaga a barreira).
 ## Ex.: `RiftSystem.open_error(sim, p, "rift_velthar", 3)`; `RiftSystem.open(sim, p, "rift_velthar", 3)`; `RiftSystem.leave(sim, p)`.
 
 ## O mapa `map_id` é uma Fenda do catálogo.
@@ -80,7 +88,7 @@ static func open_error(sim: WorldSim, e: SimEntity, rid: String, level: int) -> 
 	if level < 1:
 		return "Nível inválido."
 	var b := best(e, rid)
-	if level > b:
+	if level > b and not AncestralSystem.key_opens(e, rid, level):          # E5: a Chave da Fenda abre acima do aberto
 		return "Abra o nível %d antes (o maior aberto é o %d)." % [level - 1, b]
 	return ""
 
@@ -110,6 +118,7 @@ static func open(sim: WorldSim, e: SimEntity, rid: String, level: int) -> String
 	var why := open_error(sim, e, rid, level)
 	if why != "":
 		return why
+	AncestralSystem.spend_key(e, rid, level)          # E5: nível acima do aberto = gasta a Chave
 	start(sim, e, rid, level)
 	return ""
 
@@ -121,10 +130,11 @@ static func start(sim: WorldSim, e: SimEntity, rid: String, level: int) -> Dicti
 	if sim.maps.has(rid):
 		_remove_map(sim, rid)                   # sobra de outra corrida (ou do "carregar tudo" dos testes): do zero
 	sim.rift_run = {"map": rid, "level": maxi(1, level), "player": e.id, "from_map": e.map_id, "from_pos": e.position,
-		"defs": {}, "done": false, "quests_done": 0, "t0": sim.time}
+		"defs": {}, "done": false, "quests_done": 0, "t0": sim.time, "quests": [], "given": false, "seal_open": false, "boss_down": false}
 	var m: Dictionary = sim.load_map(def)
 	m["rift"] = int(sim.rift_run["level"])
 	_fill(sim, m)
+	_draw_quests(sim, m, rid)
 	_take_lead(sim, e)
 	var entry := entry_point(sim, rid)
 	var members: Array = [e]
@@ -202,18 +212,186 @@ static func echo_def(sim: WorldSim, base: MonsterDef) -> MonsterDef:
 	d.mdef = snappedf(Balance.horde_stat(role, "mdef", lv), 0.1)
 	if base.xp > 0:
 		d.xp = roundi(base.xp * Balance.mob_xp(lv) / Balance.mob_xp(maxi(1, base.level)))
+	var def: MapDef = GameData.maps.get(str(sim.rift_run.get("map", "")))
+	var shift: Variant = def.rift_layout.get("abs_shift", {}).get(base.id) if def != null else null
+	if shift is Vector3:                    # pontos ABSOLUTOS do mapa de origem (lacaios da Mãe-Ninho): levados ao salão da Fenda
+		d.phases = shift_phases(base.phases, shift)
 	cache[base.id] = d
 	sim.rift_run["defs"] = cache
 	return d
+
+## Cópia das fases com os pontos `at` das invocações `abs` somados a `shift` (o MonsterDef do catálogo não muda).
+static func shift_phases(phases: Array, shift: Vector3) -> Array:
+	var out: Array = phases.duplicate(true)
+	for ph in out:
+		var sm: Variant = (ph as Dictionary).get("summon")
+		if sm is Dictionary and bool((sm as Dictionary).get("abs", false)):
+			sm["at"] = ((sm as Dictionary).get("at", []) as Array).map(func(q): return [float(q[0]) + shift.x, float(q[1]) + shift.z])
+	return out
 
 ## Abate no mapa da Fenda (WorldSim._kill): o Guardião caiu = vitória.
 static func on_kill(sim: WorldSim, mob: SimEntity) -> void:
 	var run := sim.rift_run
 	if run.is_empty() or mob.map_id != str(run["map"]) or bool(run["done"]) or mob.monster_def == null:
 		return
-	if mob.monster_def.id != str(MapsCatalog.RIFTS[str(run["map"])]["guardian"]):
+	var r: Dictionary = MapsCatalog.RIFTS[str(run["map"])]
+	var mid := ShiftSystem.base_def(mob).id if mob.shift_base != null else mob.monster_def.id
+	if mid == str(r["boss"]) and not bool(run["boss_down"]):
+		run["boss_down"] = true
+		Events.post(&"notification", "%s caiu. %s" % [mob.monster_def.name, _seal_hint(sim)])
+		_check_seal(sim)
+	if bool(run["given"]):
+		var quests: Array = run["quests"]
+		for i in quests.size():
+			var q: Dictionary = quests[i]
+			if bool(q["done"]):
+				continue
+			if str(q["type"]) == "kill" and str(q["target"]) == mid:
+				progress(sim, i, 1)
+			elif str(q["type"]) == "collect" and not mob.monster_def.is_boss and sim.rng.randf() < Balance.RIFT_COLLECT_DROP:
+				progress(sim, i, 1)
+	if mid != str(r["guardian"]):
 		return
 	win(sim)
+
+## Sorteia as missões da corrida (rng da sim: determinístico) e põe no mapa o que elas pedem: alvos (kill), objetos (use), pontos (reach).
+static func _draw_quests(sim: WorldSim, m: Dictionary, rid: String) -> void:
+	var r: Dictionary = MapsCatalog.RIFTS[rid]
+	var def: MapDef = m["def"]
+	var all: Array = r.get("quests", [])
+	var order: Array = range(all.size())
+	_shuffle(sim, order)
+	var objects: Array = def.rift_layout.get("objects", [])
+	if objects.is_empty():
+		objects = [def.spawn_point]
+	var out: Array = []
+	var taken := {}                            # pontos já usados por uma missão desta corrida
+	for k in mini(Balance.RIFT_QUESTS_DRAWN, order.size()):
+		var src: Dictionary = all[int(order[k])]
+		var q := {"id": str(src["id"]), "type": str(src["type"]), "text": str(src["text"]), "count": int(src["count"]), "have": 0,
+			"done": false, "target": str(src.get("target", "")), "shape": str(src.get("shape", "")), "points": [], "hit": []}
+		var qi := out.size()
+		out.append(q)
+		if q["type"] == "collect":
+			continue
+		var pts := _pick_points(sim, def, objects, int(q["count"]), taken)
+		q["points"] = pts
+		match str(q["type"]):
+			"kill":
+				var mdef: MonsterDef = GameData.monsters.get(str(q["target"]))
+				if mdef == null:
+					continue
+				for p: Vector3 in pts:
+					sim.spawn_monster(mdef, rid, MapGeometry.random_walkable(sim, def, p, Balance.RIFT_KILL_SPAWN_R))
+			"use":
+				var g: Array = m.get("gather", [])
+				for p: Vector3 in pts:
+					g.append({"item": "", "kind": q["shape"], "pos": p, "ready_at": INF, "min": 0, "max": 0, "rift": qi, "label": q["text"]})
+				m["gather"] = g
+			"reach":
+				q["hit"] = pts.map(func(_p): return false)
+	sim.rift_run["quests"] = out
+
+## Fisher-Yates com o rng da sim.
+static func _shuffle(sim: WorldSim, a: Array) -> void:
+	for i in range(a.size() - 1, 0, -1):
+		var j := sim.rng.randi_range(0, i)
+		var t: Variant = a[i]
+		a[i] = a[j]
+		a[j] = t
+
+## `n` pontos andáveis a partir dos objetos do mapa. `taken` (índice do objeto -> true) vale para a corrida inteira: duas missões
+## nunca usam o mesmo ponto enquanto houver ponto livre (dois objetos no mesmo lugar = o F pegava o da outra missão).
+## Acabaram os livres: volta à lista, mais longe do centro (5 m).
+static func _pick_points(sim: WorldSim, def: MapDef, objects: Array, n: int, taken: Dictionary) -> Array:
+	var order: Array = range(objects.size())
+	_shuffle(sim, order)
+	var free: Array = order.filter(func(k): return not taken.has(k))
+	var out: Array = []
+	for i in n:
+		var k: int = int(free[i]) if i < free.size() else int(order[(i - free.size()) % order.size()])
+		var c: Vector3 = objects[k]
+		out.append(MapGeometry.random_walkable(sim, def, c, 2.0 if i < free.size() else 5.0))
+		taken[k] = true
+	return out
+
+## +n numa missão de dentro (só depois do eco dar as missões). Feita = aviso, `quests_done`, e o selo pode abrir.
+static func progress(sim: WorldSim, qi: int, n: int) -> void:
+	var run := sim.rift_run
+	if run.is_empty() or not bool(run["given"]) or qi < 0 or qi >= (run["quests"] as Array).size():
+		return
+	var q: Dictionary = run["quests"][qi]
+	if bool(q["done"]):
+		return
+	q["have"] = mini(int(q["count"]), int(q["have"]) + n)
+	var rid := str(run["map"])
+	if int(q["have"]) >= int(q["count"]):
+		q["done"] = true
+		run["quests_done"] = int(run["quests_done"]) + 1
+		Events.post(&"notification", "Missão da Fenda cumprida: %s (+%d Marcas na vitória)." % [q["text"], Balance.RIFT_QUEST_COINS])
+		_check_seal(sim)
+	elif str(q["type"]) == "collect":
+		Events.post(&"notification", "%s: %d/%d" % [q["text"], int(q["have"]), int(q["count"])])
+	Events.post(&"rift_changed", rid, "quest")
+
+## O eco da entrada dá as missões: objetos passam a valer.
+static func _give(sim: WorldSim) -> void:
+	var run := sim.rift_run
+	run["given"] = true
+	var rid := str(run["map"])
+	for node in sim.maps[rid].get("gather", []):
+		if node.has("rift"):
+			node["ready_at"] = 0.0
+	var r: Dictionary = MapsCatalog.RIFTS[rid]
+	Events.post(&"notification", "%s: \"%s\" (%d missões no rastreador)" % [str(r["echo"]), " · ".join((run["quests"] as Array).map(func(q): return str(q["text"]))), (run["quests"] as Array).size()])
+	Events.post(&"rift_changed", rid, "given")
+
+## Objeto de missão usado (GatherSystem.update_gather, F do jogador). Bots nunca: só o jogador da corrida.
+static func use_object(sim: WorldSim, e: SimEntity, node: Dictionary) -> bool:
+	var run := sim.rift_run
+	if run.is_empty() or e == null or e.id != int(run["player"]) or not bool(run["given"]) or float(node.get("ready_at", 0.0)) > sim.time:
+		return false
+	node["ready_at"] = INF
+	var idx: int = (sim.maps[e.map_id]["gather"] as Array).find(node)
+	Events.post(&"gathered", e.map_id, idx, e.id)
+	progress(sim, int(node["rift"]), 1)
+	return true
+
+## O selo do Guardião está aberto (sem Fenda = fechado).
+static func seal_open(sim: WorldSim) -> bool:
+	return not sim.rift_run.is_empty() and bool(sim.rift_run.get("seal_open", false))
+
+## O que falta para o selo (texto do aviso / rastreador).
+static func _seal_hint(sim: WorldSim) -> String:
+	var run := sim.rift_run
+	if bool(run.get("seal_open", false)):
+		return "O salão do Guardião está aberto."
+	var need := maxi(0, Balance.RIFT_SEAL_QUESTS - int(run["quests_done"]))
+	if not bool(run["boss_down"]):
+		var b: MonsterDef = GameData.monsters.get(str(MapsCatalog.RIFTS[str(run["map"])]["boss"]))
+		return "O selo do Guardião pede %s%s." % [b.name if b else "o 1º chefe", (" e mais %d missões" % need) if need > 0 else ""]
+	return "O selo do Guardião pede mais %d missões." % need if need > 0 else ""
+
+## 1º chefe caído e RIFT_SEAL_QUESTS missões feitas: o selo abre (colisão sai na hora).
+static func _check_seal(sim: WorldSim) -> void:
+	var run := sim.rift_run
+	if run.is_empty() or bool(run["seal_open"]) or not bool(run["boss_down"]) or int(run["quests_done"]) < Balance.RIFT_SEAL_QUESTS:
+		if not run.is_empty() and not bool(run["seal_open"]) and int(run["quests_done"]) >= Balance.RIFT_SEAL_QUESTS and not bool(run["boss_down"]):
+			Events.post(&"notification", _seal_hint(sim))
+		return
+	run["seal_open"] = true
+	var rid := str(run["map"])
+	if sim.maps.has(rid):
+		MapGeometry.sync_stage(sim, sim.maps[rid])
+	Events.post(&"notification", "O selo se quebrou: o salão do Guardião está aberto!")
+	Events.post(&"rift_changed", rid, "seal")
+
+## Linhas do rastreador: [{text, have, count, done}] (vazio antes do eco dar as missões).
+static func quest_rows(sim: WorldSim) -> Array:
+	var run := sim.rift_run
+	if run.is_empty() or not bool(run.get("given", false)):
+		return []
+	return (run["quests"] as Array).map(func(q): return {"text": q["text"], "have": int(q["have"]), "count": int(q["count"]), "done": bool(q["done"]), "type": q["type"]})
 
 ## Vitória: Marcas e o próximo nível aberto (D5: sem relógio). Devolve as Marcas dadas.
 static func win(sim: WorldSim) -> int:
@@ -233,6 +411,7 @@ static func win(sim: WorldSim) -> int:
 	var opened := nx > best(p, rid)
 	if opened:
 		p.rift_best[rid] = nx
+	AncestralSystem.guardian_drop(sim, p, lv)          # E5: peça do Ato V (1-4) ou Ancestral (10+, chance)
 	var it: ItemDef = GameData.items.get("rift_mark")
 	Events.post(&"notification", "Fenda vencida! +%d %s.%s" % [n, it.name if it else "Marcas", (" Nível %d aberto." % nx) if opened else ""])
 	Events.post(&"rift_changed", rid, "won")
@@ -256,10 +435,33 @@ static func tick(sim: WorldSim, _dt: float) -> void:
 	if p == null or p.map_id != rid or not sim.maps.has(rid):
 		close(sim, "left")
 		return
+	if p.is_alive():
+		_track(sim, p, rid)
 	for o: SimEntity in sim.maps[rid]["entities"]:          # poucos no mapa (só o grupo + monstros): todo tick, sem alocar
 		if o.kind == SimEntity.Kind.BOT and not admits(sim, rid, o):
 			var home := PortalSystem.home_of(o, sim)
 			sim._pending_map_changes.append({"e": o, "map": home["map"], "pos": home["pos"]})
+
+## Eco (dá as missões ao chegar perto) e pontos de "ache/limpe" (só o jogador).
+static func _track(sim: WorldSim, p: SimEntity, rid: String) -> void:
+	var run := sim.rift_run
+	var def: MapDef = sim.maps[rid]["def"]
+	if not bool(run["given"]):
+		var echo: Array = def.rift_layout.get("echo", [])
+		if echo.is_empty() or p.position.distance_to(echo[0]) <= Balance.RIFT_ECHO_NEAR:
+			_give(sim)
+		return
+	var quests: Array = run["quests"]
+	for i in quests.size():
+		var q: Dictionary = quests[i]
+		if str(q["type"]) != "reach" or bool(q["done"]):
+			continue
+		var pts: Array = q["points"]
+		var hit: Array = q["hit"]
+		for k in pts.size():
+			if not bool(hit[k]) and p.position.distance_to(pts[k]) <= Balance.RIFT_REACH_NEAR:
+				hit[k] = true
+				progress(sim, i, 1)
 
 ## Fim da Fenda: quem sobrou lá dentro sai (bots do grupo para perto do jogador; outros para casa), o resto some e o mapa é
 ## apagado. `why` = "left" (o jogador saiu) | "reset".
@@ -339,5 +541,7 @@ static func info(sim: WorldSim, e: SimEntity) -> Dictionary:
 			"guardian": g.name if g else ""})
 	var run := {}
 	if not sim.rift_run.is_empty():
-		run = {"map": str(sim.rift_run["map"]), "level": int(sim.rift_run["level"]), "done": bool(sim.rift_run["done"])}
+		run = {"map": str(sim.rift_run["map"]), "level": int(sim.rift_run["level"]), "done": bool(sim.rift_run["done"]),
+			"quests": quest_rows(sim), "quests_done": int(sim.rift_run["quests_done"]), "seal_open": bool(sim.rift_run["seal_open"]),
+			"boss_down": bool(sim.rift_run["boss_down"]), "seal_hint": _seal_hint(sim)}
 	return {"error": access_error(e), "rifts": rows, "run": run}

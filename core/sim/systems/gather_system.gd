@@ -50,11 +50,12 @@ static func start_gather(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 	var node := nearest_gather(sim, e)
 	if node.is_empty():
 		return
-	if e.combat_timer > 0.0:
+	var rift := node.has("rift")              # objeto de missão da Fenda (RiftSystem): vale em combate, não ocupa a bolsa
+	if e.combat_timer > 0.0 and not rift:
 		if e == sim.player:
 			Events.post(&"notification", "Não dá para colher em combate")
 		return
-	if e.bag_full_for(node["item"]):
+	if not rift and e.bag_full_for(node["item"]):
 		if e == sim.player:
 			Events.post(&"notification", "Bolsa cheia (%d/%d)" % [e.inventory.size(), e.bag_capacity()])
 		return
@@ -68,7 +69,7 @@ static func update_gather(sim: WorldSim, e: SimEntity, cmd: InputCommand, action
 		return
 	var node := e.gather_node
 	if not e.is_alive() or cmd.move.length_squared() > 0.04 or action_cmd.attack or action_cmd.skill_slot >= 0 or action_cmd.dash \
-			or action_cmd.jump or cmd.block or e.hp < e.gather_hp - 0.5 or e.combat_timer > 0.0 or float(node.get("ready_at", 0.0)) > sim.time or not WorldState.active(sim, node):
+			or action_cmd.jump or cmd.block or e.hp < e.gather_hp - 0.5 or (e.combat_timer > 0.0 and not node.has("rift")) or float(node.get("ready_at", 0.0)) > sim.time or not WorldState.active(sim, node):
 		e.gather_left = 0.0                  # andou, atacou, apanhou ou alguém colheu antes
 		e.gather_node = {}
 		return
@@ -77,6 +78,9 @@ static func update_gather(sim: WorldSim, e: SimEntity, cmd: InputCommand, action
 		return
 	e.gather_left = 0.0
 	e.gather_node = {}
+	if node.has("rift"):
+		RiftSystem.use_object(sim, e, node)
+		return
 	var n := sim.rng.randi_range(int(node["min"]), int(node["max"]))
 	e.add_item(node["item"], n)
 	node["ready_at"] = sim.time + Balance.GATHER_RESPAWN

@@ -12,6 +12,8 @@ static func item_tier(sim: WorldSim, it: ItemDef) -> int:
 
 ## Custo para levar a peça ao próximo nível: {"gold", "item", "count"}.
 static func enhance_cost(sim: WorldSim, it: ItemDef, current: int) -> Dictionary:
+	if it.is_ancestral():          # Set Ancestral (fim-de-jogo-60 D10): só o Mestre das Fendas, com Marcas (AncestralSystem.plus)
+		return {"gold": 0, "item": "", "count": 0, "error": "Peça Ancestral: só o Mestre das Fendas aprimora (com Marcas da Fenda)"}
 	var nxt := current + 1
 	var tier := item_tier(sim, it) + (1 if it.is_legendary() else 0)
 	if it.is_legendary() and it.level_req == Balance.PLUS_ELF_LEVEL:
@@ -43,6 +45,8 @@ static func enhance_error(sim: WorldSim, e: SimEntity, item_id: String, slot: in
 	var it: ItemDef = GameData.items.get(item_id)
 	if it == null or not it.is_equipment():
 		return "Só equipamento pode ser aprimorado"
+	if it.is_ancestral():
+		return str(enhance_cost(sim, it, it.plus)["error"])
 	if kharzun_tier(it) and not smith in Balance.PLUS_KHARZUN_SMITHS:
 		return "Só o Ferreiro Anão Thrain (Monte Kharzun) aprimora lendário de nível %d+" % Balance.PLUS_KHARZUN_LEVEL
 	var owned: bool = (e.equipment.get(slot) != null and e.equipment[slot].id == item_id) if slot >= 0 else e.has_item(item_id)

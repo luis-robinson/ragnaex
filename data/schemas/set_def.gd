@@ -23,6 +23,8 @@ extends Resource
 ## Conjunto Ápice (design/gdd/apice-sets.md): build cuja mecânica ele aprofunda; vazio fora do Ápice. O 5 peças é o
 ## efeito Ápice ({"fusion": {"id": "apice_<build>", ...}}, FusionEffects); 2-4 peças = os do conjunto da build.
 @export var apex: String = ""
+## Conjunto Ancestral (fim-de-jogo-60 §6): build dona; o 5 peças é {"fusion": {"id": "ancestral_<build>", ...}} (FusionEffects).
+@export var ancestral: String = ""
 
 func is_hybrid() -> bool:
 	return not pair.is_empty()
@@ -32,6 +34,8 @@ func is_apex() -> bool:
 
 ## Build dona do conjunto (Ápice: a dele; híbrido: a do lado A; conjunto da build: tirada do id).
 func build_of() -> String:
+	if ancestral != "":
+		return ancestral
 	if is_apex():
 		return apex
 	if is_hybrid():

@@ -3503,3 +3503,65 @@ const RIFT_LEVEL := 60                      # nível do eco (e o nível pedido p
 const RIFT_NPC_ROLE := "rift"               # papel da Pedra das Fendas (NpcServices "rift")
 const RIFT_STONE_NEAR := 6.0                # m da Pedra para abrir uma Fenda (a janela fecha longe)
 const RIFT_MARK_MAX := 9999                 # pilha da Marca da Fenda
+
+# --- Sets Ancestrais (GDD fim-de-jogo-60 §6, D3/D6/D10, pacote E5; GearCatalog.ancestral_sets, AncestralSystem) ---
+## Raridade 5 (ItemDef.RARITY_ANCESTRAL), jade. Um conjunto por build: 5 peças + arma(s), nível ANCESTRAL_LEVEL, stats × ANCESTRAL_MULT
+## (o lendário é × LEGENDARY_MULT 1,2). Bônus: 2 = +main% na stat da build; 4 = mod na skill-assinatura ("sig", formato de
+## skill_mods: set/effects/add/mult); 5 = poder de skill (dano e cura) × ANCESTRAL_5PC_MULT + gancho "hook" (FusionEffects,
+## id ancestral_<build>): kill_heal {pct} | crit_refund {sec, icd} | hurt_shield {pct, icd} | sig_burst {pct, radius} | sig_mend {pct, radius}.
+const ANCESTRAL_LEVEL := 60
+const ANCESTRAL_MULT := 1.4
+const ANCESTRAL_5PC_MULT := 1.25
+const ANCESTRAL_PRICE_ARMOR := 60           # Marcas por peça de armadura
+const ANCESTRAL_PRICE_WEAPON := 120         # Marcas por arma (e 2ª arma / mão secundária)
+const ANCESTRAL_PLUS_MARKS := [10, 15, 20, 30, 40, 55, 70, 90, 120]     # Marcas do +1..+9 (D10; 450 no total)
+const ANCESTRAL_VENDOR_ROLE := "rift_vendor"  # papel do Mestre das Fendas (NpcServices "rift_vendor")
+const ANCESTRAL_VENDOR_NEAR := 6.0          # m do Mestre para comprar/aprimorar
+const ANCESTRAL_MARK := "rift_mark"
+## Chave da Fenda (§4): abre direto, numa Fenda, um nível até (maior nível aberto em OUTRA Fenda) − RIFT_KEY_GAP; gasta 1 chave.
+const RIFT_KEY_PRICE := 40                  # Marcas (proposta E5; o GDD não deu o preço)
+const RIFT_KEY_GAP := 5
+## Guardião (§3): no nível 1..RIFT_ACT5_DROP_UNTIL solta sempre 1 peça do Ato V (lendário 60) da build do jogador; a partir de
+## RIFT_ANCESTRAL_DROP_FROM, RIFT_ANCESTRAL_DROP_PCT % de uma peça Ancestral da build.
+const RIFT_ACT5_DROP_UNTIL := 4
+const RIFT_ANCESTRAL_DROP_FROM := 10
+const RIFT_ANCESTRAL_DROP_PCT := 5.0
+## Por build: main = % da stat da build (2 peças); sig = mod da assinatura (4); hook + números (5).
+const ANCESTRAL_NUMBERS := {
+	"guardiao": {"main": 10.0, "sig": {"effects": {"stun": {"duration": 0.5}}}, "hook": "hurt_shield", "pct": 8.0, "icd": 10.0},
+	"cruzado": {"main": 10.0, "sig": {"mult": {"radius": 1.5}}, "hook": "crit_refund", "sec": 1.0, "icd": 1.0},
+	"templario": {"main": 10.0, "sig": {"mult": {"radius": 1.3}}, "hook": "sig_burst", "pct": 60.0, "radius": 3.0},
+	"carniceiro": {"main": 8.0, "sig": {"effects": {"dot": {"dps": 8.0, "duration": 4.0}}}, "hook": "crit_refund", "sec": 1.0, "icd": 1.0},
+	"executor": {"main": 10.0, "sig": {"add": {"stun": {"duration": 0.5}}}, "hook": "kill_heal", "pct": 6.0},
+	"punhos": {"main": 8.0, "sig": {"mult": {"radius": 1.4}}, "hook": "sig_burst", "pct": 50.0, "radius": 3.0},
+	"sacerdote": {"main": 10.0, "sig": {"mult": {"cooldown": 0.7}}, "hook": "sig_mend", "pct": 4.0, "radius": 8.0},
+	"inquisidor": {"main": 10.0, "sig": {"add": {"stun": {"duration": 0.4}}}, "hook": "sig_burst", "pct": 60.0, "radius": 3.0},
+	"batalha": {"main": 10.0, "sig": {"mult": {"radius": 1.4}}, "hook": "sig_mend", "pct": 3.0, "radius": 8.0},
+	"guardiao_verde": {"main": 10.0, "sig": {"add": {"slow": {"pct": 20.0}}}, "hook": "hurt_shield", "pct": 8.0, "icd": 10.0},
+	"fera": {"main": 10.0, "sig": {"add": {"dot": {"duration": 2.0}}}, "hook": "kill_heal", "pct": 5.0},
+	"xama": {"main": 10.0, "sig": {"add": {"dot": {"duration": 2.0}}}, "hook": "crit_refund", "sec": 0.8, "icd": 1.0},
+	"cacador": {"main": 10.0, "sig": {"effects": {"root": {"duration": 1.0}}}, "hook": "crit_refund", "sec": 1.0, "icd": 1.0},
+	"atirador": {"main": 10.0, "sig": {"mult": {"cooldown": 0.7}}, "hook": "sig_burst", "pct": 70.0, "radius": 3.0},
+	"lanceiro": {"main": 10.0, "sig": {"mult": {"cooldown": 0.75}}, "hook": "kill_heal", "pct": 5.0},
+	"laminas": {"main": 8.0, "sig": {"add": {"dot": {"duration": 3.0}}}, "hook": "kill_heal", "pct": 5.0},
+	"duelista": {"main": 10.0, "sig": {"add": {"dot": {"duration": 2.0}}}, "hook": "crit_refund", "sec": 1.0, "icd": 1.0},
+	"corsario": {"main": 10.0, "sig": {"effects": {"slow": {"pct": 30.0, "duration": 2.0}}}, "hook": "sig_burst", "pct": 60.0, "radius": 3.0},
+	"fogo": {"main": 10.0, "sig": {"mult": {"cooldown": 0.7}}, "hook": "sig_burst", "pct": 60.0, "radius": 3.0},
+	"gelo": {"main": 10.0, "sig": {"add": {"slow": {"pct": 15.0}}}, "hook": "hurt_shield", "pct": 8.0, "icd": 10.0},
+	"raio": {"main": 10.0, "sig": {"set": {"max_targets": 6}}, "hook": "crit_refund", "sec": 0.8, "icd": 1.0},
+	"invocador": {"main": 10.0, "sig": {"mult": {"power": 1.3}}, "hook": "kill_heal", "pct": 5.0},
+	"ceifador": {"main": 10.0, "sig": {"add": {"heal_pct_of_dmg": 0.2}}, "hook": "hurt_shield", "pct": 8.0, "icd": 10.0},
+	"pestilento": {"main": 10.0, "sig": {"mult": {"cooldown": 0.7}}, "hook": "sig_burst", "pct": 50.0, "radius": 3.0},
+}
+## Missões de dentro e selo do Guardião (E4, GDD §2): o eco na entrada dá RIFT_QUESTS_DRAWN das 4 da Fenda (sorteio da sim).
+const RIFT_QUESTS_DRAWN := 3
+const RIFT_SEAL_QUESTS := 2                 # missões feitas (+ o 1º chefe morto) que abrem o salão do Guardião
+const RIFT_ECHO_ROLE := "rift_echo"         # papel do eco de NPC na entrada (npc_ui mostra as missões)
+const RIFT_ECHO_NEAR := 10.0                # m do eco em que o jogador recebe as missões
+const RIFT_ECHO_GAP := 3.0                  # m da entrada até o eco (para o lado)
+const RIFT_REACH_NEAR := 4.0                # m de um ponto de "ache/limpe" para contar
+const RIFT_COLLECT_DROP := 0.5              # chance por abate (fora chefes) de uma peça da missão "junte N"
+const RIFT_KILL_SPAWN_R := 3.0              # m em volta do ponto em que nascem os alvos das missões "mate"
+const RIFT_SEAL_RING_R := 12.0              # mapa provisório: raio do anel do selo em volta do salão do Guardião
+const RIFT_SEAL_SEGMENTS := 24              # caixas do anel do selo
+const RIFT_BOSS_HALL_MIN := 20.0            # mapa provisório: o salão do 1º chefe fica a 20 m+ do Guardião

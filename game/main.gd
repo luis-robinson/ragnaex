@@ -537,6 +537,8 @@ func _show_map(map_id: String) -> void:
 	map_node = MapBuilder.build(def)
 	world_root.add_child(map_node)
 	map_node.add_child(GatherView.create(map_id))        # pontos de colheita (F)
+	if RiftSystem.is_rift(map_id):
+		map_node.add_child(RiftView.create(map_id))      # Fenda do 60: barreira do selo do Guardião e fachos das missões
 	map_node.add_child(AmbientLife.create(map_id))       # bichos de ambiente e falas soltas dos NPCs (só visual)
 	map_node.add_child(SiegeFx.create(map_id))           # fumaça e fogo do Cerco Vivo (marcadores do JSON da zona)
 	map_node.add_child(GvgWorld.create(map_id, self))    # Guerra de Guildas: portões que caem, estandartes, cano dos canhões

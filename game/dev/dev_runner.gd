@@ -409,6 +409,9 @@ func after_start() -> void:
 	if DevArgs.flag("--rift_shot"):     # --rift_shot=<pasta> [--rift_level=N]: Pedra das Fendas (janela) e a Fenda por dentro no nível N; sai
 		_smoke_test = false
 		_rift_shot(DevArgs.value("--rift_shot"))
+	if DevArgs.flag("--ancestral_shot"):    # --ancestral_shot=<pasta>: Mestre das Fendas (loja, aprimorar) e o Set Ancestral vestido; sai
+		_smoke_test = false
+		_ancestral_shot(DevArgs.value("--ancestral_shot"))
 	if DevArgs.flag("--gbank_shot"):    # --gbank_shot=<pasta> [--gbank_rank=<id>]: banco da guilda (abas, aviso de volta, aba Missões); sai
 		_smoke_test = false
 		_gbank_shot(DevArgs.value("--gbank_shot"))
@@ -1905,14 +1908,15 @@ func _auction_shot(dir: String) -> void:
 	print("AUCTION_SHOT ok listings=%d mine=%d mail=%d" % [Sim.auction_search().size(), (st["listings"] as Array).size(), (st["mail"] as Array).size()])
 	get_tree().quit()
 
-## --rift_shot=<pasta> [--rift_level=N] (fim-de-jogo-60 §2, E2): jogador 60 com o epílogo do Ato V na frente da Pedra das Fendas;
+## --rift_shot=<pasta> [--rift_level=N] [--rift_id=<fenda>] (fim-de-jogo-60 §2, E2/E4; E4: d2_echo = missões do eco, d3_object =
+## objeto de missão com o aviso do F e o rastreador, f_guardian = selo fechado visto de fora, f2_seal_open = selo aberto): jogador 60 com o epílogo do Ato V na frente da Pedra das Fendas;
 ## a_stone (Pedra e ícone), b_dialog, c_window (janela com o nível N escolhido), d_entry (entrada da Fenda), e_pack (perto de
 ## um bando, alvo no eco), f_guardian (o Guardião) e g_won (vitória: aviso das Marcas). Imprime RIFT_SHOT.
 func _rift_shot(dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	var p := Sim.player
 	var hud = main.hud
-	var rid := "rift_velthar"
+	var rid := DevArgs.value("--rift_id") if DevArgs.flag("--rift_id") else "rift_velthar"
 	var lv := maxi(1, int(DevArgs.value("--rift_level"))) if DevArgs.flag("--rift_level") else 1
 	await get_tree().create_timer(2.0).timeout
 	Sim.sync()
@@ -1948,6 +1952,23 @@ func _rift_shot(dir: String) -> void:
 	await get_tree().create_timer(3.0).timeout
 	await shot.call("d_entry")
 	Sim.sync()
+	ui.open("rift_echo_" + rid)
+	await shot.call("d2_echo")
+	ui.close()
+	Sim.sync()
+	for nd in Sim.maps[rid].get("gather", []):
+		if nd.has("rift"):
+			for x: SimEntity in Sim.map_entities(rid):     # foto: sem o bando em volta do objeto (o jogador sozinho morreria)
+				if x.kind == SimEntity.Kind.MONSTER and x.is_alive() and not x.monster_def.is_boss and x.position.distance_to(nd["pos"]) < 14.0:
+					Sim.despawn(x)
+			p.position = MapGeometry.random_walkable(Sim, GameData.maps[rid], nd["pos"] + Vector3(1.2, 0, 1.2), 0.5)
+			main.camera.distance = 9.0
+			Events.flush(Sim)
+			await get_tree().create_timer(1.5).timeout
+			await shot.call("d3_object")
+			main.camera.distance = 11.0
+			Sim.sync()
+			break
 	var mobs: Array = Sim.map_entities(rid).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER and not x.monster_def.is_boss)
 	mobs.sort_custom(func(a: SimEntity, b: SimEntity): return a.position.distance_to(p.position) < b.position.distance_to(p.position))
 	if not mobs.is_empty():
@@ -1963,17 +1984,108 @@ func _rift_shot(dir: String) -> void:
 		if x.monster_def != null and x.monster_def.id == str(MapsCatalog.RIFTS[rid]["guardian"]):
 			g = x
 	if g != null:
-		p.position = MapGeometry.random_walkable(Sim, GameData.maps[rid], g.position + Vector3(0, 0, 7), 1.0)
+		var gh: Array = GameData.maps[rid].rift_layout["guardian_hall"]
+		var out := (p.position - (gh[0] as Vector3)).normalized() if p.position.distance_to(gh[0]) > 1.0 else Vector3(0, 0, 1)
+		p.position = MapGeometry.random_walkable(Sim, GameData.maps[rid], (gh[0] as Vector3) + out * (float(gh[1]) + 4.0), 1.0)     # de fora do selo
+		var seal: Dictionary = GameData.maps[rid].rift_layout["seal"]
+		if str(seal["kind"]) == "wall":                    # mapa do E3: na frente da porta selada, do lado de fora do salão
+			var sp: Vector3 = seal["pos"]
+			var ang := -deg_to_rad(float(seal["rot"]))      # normal da parede (a mesma conta do _rift_seal_cross dos testes)
+			var n := Vector3(-sin(ang), 0, cos(ang))
+			if n.dot(sp - (gh[0] as Vector3)) < 0.0:
+				n = -n
+			for d in [5.0, 4.0, 6.0, 3.0, 7.0, 2.5]:
+				if MapGeometry.is_walkable(Sim, sp + n * float(d), GameData.maps[rid]):
+					p.position = sp + n * float(d)
+					break
+			print("RIFT_SHOT seal_front %s" % str(p.position))
+		main.camera.distance = 18.0
 		print("RIFT_SHOT guardian %s lv=%d hp=%d atk=%.1f" % [g.name, g.level, int(g.stats.max_hp), g.stats.patk])
 	Events.flush(Sim)
 	await get_tree().create_timer(2.0).timeout
 	await shot.call("f_guardian")
 	Sim.sync()
+	for x: SimEntity in Sim.map_entities(rid):          # abre o selo pelo caminho da sim: 1º chefe cai e duas missões feitas
+		if x.monster_def != null and x.monster_def.id == str(MapsCatalog.RIFTS[rid]["boss"]) and x.is_alive():
+			Sim._kill(x, p)
+	var qs: Array = Sim.rift_run.get("quests", [])
+	for i in mini(2, qs.size()):
+		RiftSystem.progress(Sim, i, int(qs[i]["count"]))
+	print("RIFT_SHOT seal_open=%s quests_done=%d" % [RiftSystem.seal_open(Sim), int(Sim.rift_run.get("quests_done", 0))])
+	Events.flush(Sim)
+	await get_tree().create_timer(1.6).timeout
+	await shot.call("f2_seal_open")
+	Sim.sync()
+	if g != null:
+		g.tribute_arena = 0.0
 	if g != null:
 		Sim._kill(g, p)
 	Events.flush(Sim)
 	await shot.call("g_won")
 	print("RIFT_SHOT ok best=%d marks=%d" % [RiftSystem.best(p, rid), int(p.inventory.get("rift_mark", 0))])
+	get_tree().quit()
+
+## --ancestral_shot=<pasta> (fim-de-jogo-60 §4/§6, E5): jogador 60 com Marcas ao lado do Mestre das Fendas; a_vendor (NPC e
+## ícone), b_shop (loja da build), c_plus (aba Aprimorar com a peça comprada), d_wear e e_wear_close (o Set Ancestral da build
+## vestido, +9 na cabeça). Imprime ANCESTRAL_SHOT.
+func _ancestral_shot(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var p := Sim.player
+	var hud = main.hud
+	await get_tree().create_timer(2.0).timeout
+	Sim.sync()
+	p.level = Balance.MAX_LEVEL
+	p.recompute_stats()
+	p.heal_full()
+	var hub := "city_concordia"
+	var t: Array = MapsCatalog.RIFT_VENDORS[hub]
+	var vpos := Vector3(float(t[1]), 0, float(t[2]))
+	if p.map_id != hub:
+		PortalSystem.change_map(Sim, p, hub, vpos + Vector3(-1.5, 0, -1.5))
+	p.position = vpos + Vector3(-1.5, 0, -1.5)
+	p.add_item(Balance.ANCESTRAL_MARK, 900)
+	Events.flush(Sim)
+	main.camera.distance = 11.0
+	var shot := func(n: String) -> void:
+		await get_tree().create_timer(0.8).timeout
+		get_viewport().get_texture().get_image().save_png(dir.path_join(n + ".png"))
+		print("ANCESTRAL_SHOT %s" % n)
+	await get_tree().create_timer(2.5).timeout
+	await shot.call("a_vendor")
+	var ui = hud.npc_ui
+	ui.open("rift_vendor_" + hub)
+	ui.mode = "ancestral"
+	AncestralUi.tab = "shop"
+	ui._rebuild()
+	await shot.call("b_shop")
+	var sd := AncestralSystem.set_of(p.class_def.id, p.build_id if p.build_id != "" else str(p.class_def.builds[0]["id"]))
+	Sim.sync()
+	var bought := Sim.ancestral_buy(p, sd.pieces[0])
+	var nx: ItemDef = Sim.ancestral_plus(p, sd.pieces[0], -1)
+	AncestralUi.tab = "plus"
+	ui._rebuild()
+	await shot.call("c_plus")
+	ui.close()
+	Sim.sync()
+	for iid in sd.pieces:
+		var it: ItemDef = GameData.items[iid]
+		p.equipment[it.slot] = it
+	p.equipment[ItemDef.Slot.HEAD] = GameData.plus_item(GameData.items[sd.pieces[0]], 9)
+	for iid in sd.alt_pieces:
+		var w: ItemDef = GameData.items[iid]
+		if iid.ends_with("_weapon"):
+			p.equipment[ItemDef.Slot.WEAPON] = w
+		elif iid.ends_with("_offhand"):
+			p.equipment[ItemDef.Slot.OFFHAND] = w
+	p.recompute_stats()
+	Events.post(&"equipment_changed", p.id)
+	Events.flush(Sim)
+	await get_tree().create_timer(2.0).timeout
+	await shot.call("d_wear")
+	main.camera.distance = 5.5
+	await get_tree().create_timer(1.5).timeout
+	await shot.call("e_wear_close")
+	print("ANCESTRAL_SHOT ok set=%s bought=%s plus=%s fusion=%s face=%s marks=%d" % [sd.id, bought, nx.id if nx else "-", FusionEffects.fid(p), FusionEffects.face(p), int(p.inventory.get(Balance.ANCESTRAL_MARK, 0))])
 	get_tree().quit()
 
 ## --gbank_shot=<pasta>: Banco da Guilda com a sim de verdade (Sim.dev_gbank_demo: guilda aceita, patente --gbank_rank,

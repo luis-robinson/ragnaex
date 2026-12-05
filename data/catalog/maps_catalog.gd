@@ -2382,7 +2382,7 @@ static func load_zone(id: String) -> Dictionary:
 			portals[-1]["gate"] = ACT5_WP6_GATES[p["id"]]
 	z["spawners"] = (z["spawners"] as Array) + catalog_spawners(id)     # Restos da Noite e ecos (CATALOG_SPAWNERS)
 	var spawners: Array = []
-	var dense: float = Balance.SPAWN_COUNT_MULT_DUNGEON if is_dungeon_id(id) else Balance.SPAWN_COUNT_MULT
+	var dense: float = Balance.SPAWN_COUNT_MULT_DUNGEON if is_dungeon_id(id) or RIFTS.has(id) else Balance.SPAWN_COUNT_MULT     # Fenda (E3) = masmorra
 	var more: float = float(Balance.SPAWN_MAP_MULT.get(id, 1.0))     # mapa com gente a mais: conta x mult, raio x √mult
 	for s in z["spawners"]:
 		var n := int(s["count"])
@@ -3281,16 +3281,55 @@ static func _rift_garden() -> MapDef:
 ## Fendas do 60 (design/gdd/fim-de-jogo-60.md §2; RiftSystem, pacote E2). Uma instância por Fenda (`MapDef.instance`): o mapa só
 ## existe na sim enquanto o grupo do jogador está dentro (RiftSystem.open cria do zero, a saída apaga). Entrada pela Pedra das
 ## Fendas (papel Balance.RIFT_NPC_ROLE) na praça da Concórdia; a saída é o portal `rift_exit`, de volta para a frente da Pedra.
-## id -> name (nome do mapa), short (nome na Pedra), source (masmorra cujo cenário/colisão/spawners o eco usa), guardian (chefe
-## cuja queda vence a Fenda), act. PROVISÓRIO (E2): o cenário é o da masmorra de origem; o pacote E3 troca pelos 5 mapas próprios
-## (build_dungeons) e o E4 põe as missões de dentro e o 2º chefe (selo `door`).
+## id -> name (nome do mapa), short (nome na Pedra), source (masmorra de origem: cenário provisório e chão/luz), boss (1º chefe),
+## guardian (chefe cuja queda vence a Fenda; o salão dele abre com o selo), act, echo (nome do eco de NPC na entrada) e quests (as 4
+## missões de dentro, o eco dá 3 sorteadas; E4): type use (objeto com F, `shape` do GatherView) | kill (`target` nasce nos pontos) |
+## collect (peça por abate, Balance.RIFT_COLLECT_DROP) | reach (chegar perto de N pontos). Mapa: data/zones/<id>.json com o bloco
+## "rift" (E3) quando existe; senão a masmorra de origem com os pontos calculados (`_rift_layout`).
 const RIFTS := {
-	"rift_velthar": {"name": "Fenda de Vel'Thar", "short": "Cripta de Vel'Thar", "source": "dg_cripta", "guardian": "crypt_lord", "act": 1},
+	"rift_velthar": {"name": "Fenda de Vel'Thar", "short": "Cripta de Vel'Thar", "source": "dg_cripta", "boss": "count_vargo", "guardian": "lich_king", "act": 1,
+		"echo": "Eco da Irmã Odete", "quests": [
+			{"id": "prisoners", "type": "use", "shape": "cage", "count": 3, "text": "Solte os prisioneiros"},
+			{"id": "candles", "type": "use", "shape": "candle", "count": 4, "text": "Apague as velas negras"},
+			{"id": "necromancer", "type": "kill", "target": "cultist", "count": 1, "text": "Mate o Necromante errante"},
+			{"id": "bones", "type": "collect", "count": 10, "text": "Junte ossos rúnicos"}]},
+	"rift_kharzun": {"name": "Fenda de Kharzun", "short": "Forja de Kharzun", "source": "dg_slayers", "boss": "boss_ghar", "guardian": "boss_durgash", "act": 2,
+		"echo": "Eco do Capataz Bráulio", "quests": [
+			{"id": "drums", "type": "use", "shape": "drum", "count": 3, "text": "Quebre os tambores de guerra"},
+			{"id": "shamans", "type": "kill", "target": "shaman_shifter", "count": 2, "text": "Mate os xamãs metamorfos"},
+			{"id": "smith", "type": "use", "shape": "cage", "count": 1, "text": "Salve o anão ferreiro"},
+			{"id": "furnaces", "type": "use", "shape": "brazier", "count": 4, "text": "Apague as fornalhas"}]},
+	"rift_lumeria": {"name": "Fenda de Lumeria", "short": "Baile de Lumeria", "source": "dg_mirrors", "boss": "boss_countess", "guardian": "boss_sylvare_echo", "act": 3,
+		"echo": "Eco do Relojoeiro Otaviano", "quests": [
+			{"id": "mirrors", "type": "use", "shape": "mirror", "count": 5, "text": "Quebre os espelhos"},
+			{"id": "guests", "type": "reach", "count": 3, "text": "Ache os convidados mascarados"},
+			{"id": "incense", "type": "use", "shape": "censer", "count": 1, "text": "Apague o incenso"},
+			{"id": "maestro", "type": "kill", "target": "choir_maestro", "count": 1, "text": "Derrube o Maestro"}]},
+	"rift_hive": {"name": "Fenda da Colmeia", "short": "Colmeia do Enxame", "source": "dg_brood", "boss": "boss_brood_queen", "guardian": "boss_nest_mother", "act": 4,
+		"echo": "Eco de um Colono de Semeadura", "quests": [
+			{"id": "nodes", "type": "kill", "target": "hive_node", "count": 4, "text": "Queime os nós da colmeia"},
+			{"id": "synapses", "type": "kill", "target": "synapse_b2", "count": 2, "text": "Mate as sinapses"},
+			{"id": "cocoons", "type": "use", "shape": "cocoon", "count": 3, "text": "Salve os casulados"},
+			{"id": "creep", "type": "reach", "count": 3, "text": "Limpe a biomassa dos salões"}]},
+	"rift_votive": {"name": "Fenda Votiva", "short": "Arena Votiva", "source": "dg_arena", "boss": "boss_lanista", "guardian": "boss_eternal_champion", "act": 5,
+		"echo": "Eco da Capitã Leonora", "quests": [
+			{"id": "altars", "type": "use", "shape": "altar", "count": 3, "text": "Quebre os altares"},
+			{"id": "duels", "type": "kill", "target": "votive_headsman_g1", "count": 2, "text": "Vença os duelos"},
+			{"id": "braziers", "type": "use", "shape": "brazier", "count": 4, "text": "Apague os braseiros"},
+			{"id": "herald", "type": "kill", "target": "herald_echo", "count": 1, "text": "Mate o Arauto menor"}]},
 }
+const RIFT_ECHO_LINES := ["Eu lembro de quem caiu aqui. Faça o que eu peço e o salão do Guardião se abre.",
+	"Cada missão cumprida vale Marcas a mais quando a Fenda cair. As três juntas abrem dois níveis."]
 ## Pedra das Fendas: [nome, x, z, facing, modelo] (chão livre da praça, ao norte do cristal; fora da rua do portão norte).
 const RIFT_STONES := {
 	"city_concordia": ["Pedra das Fendas", 3.0, 12.5, 194.0, "prop_pillar"],
 }
+## Mestre das Fendas (E5, §4): [nome, x, z, facing] ao lado da Pedra; troca Marcas por Sets Ancestrais, aprimora e vende a Chave.
+const RIFT_VENDORS := {
+	"city_concordia": ["Mestre das Fendas Oren", 5.8, 13.4, 200.0],
+}
+const RIFT_VENDOR_LINES := ["Cada Marca é um eco vencido. Traga o bastante e eu forjo com elas o que o mundo esqueceu: os Sets Ancestrais.",
+	"Peça Ancestral só eu aprimoro, e só com Marcas. Nunca quebra."]
 const RIFT_STONE_COLOR := Color(0.25, 1.0, 0.6)      # jade da raridade Ancestral (D6)
 const RIFT_STONE_LINES := ["A pedra está rachada por dentro. Em cada fenda, um eco do que já caiu: mais forte a cada vez que alguém desce.",
 	"Toque a pedra, escolha a Fenda e o nível. Vencer o Guardião abre o próximo."]
@@ -3306,6 +3345,12 @@ static func rift_stone_npc(map_id: String) -> Array:
 	d["model"] = str(t[4])
 	return [d]
 
+static func rift_vendor_npc(map_id: String) -> Array:
+	if not RIFT_VENDORS.has(map_id):
+		return []
+	var t: Array = RIFT_VENDORS[map_id]
+	return [_npc("rift_vendor_" + map_id, t[0], float(t[1]), float(t[2]), Balance.ANCESTRAL_VENDOR_ROLE, RIFT_STONE_COLOR, RIFT_VENDOR_LINES, float(t[3]))]
+
 ## Onde quem sai de uma Fenda chega: [mapa, ponto na frente da Pedra, virado para a praça].
 static func rift_exit_place() -> Array:
 	var hub: String = RIFT_STONES.keys()[0]
@@ -3314,27 +3359,158 @@ static func rift_exit_place() -> Array:
 	var dir := Vector3(-stone.x, 0.0, -stone.z).normalized()
 	return [hub, stone + dir * RIFT_EXIT_GAP]
 
-## MapDef da Fenda `rid`: a masmorra de origem com id/nome próprios, instância, sem NPC, e um portal de saída no lugar do dela.
+## MapDef da Fenda `rid` (instância, sem bots de fora, um portal de saída para a frente da Pedra, o eco na entrada e o selo do
+## Guardião). Com data/zones/<rid>.json (E3) o mapa é o próprio, pontos do bloco "rift" do JSON; sem ele, a masmorra de origem com
+## os chefes trocados (1º chefe + Guardião) e os pontos calculados (`_rift_layout`). Nenhum código muda quando o JSON chega.
 static func _rift(rid: String) -> MapDef:
 	var r: Dictionary = RIFTS[rid]
-	var src: MapDef = _dungeon(str(r["source"]))
+	var src_id := str(r["source"])
+	var md: MapDef
+	var raw: Dictionary = {}
+	var guard_at := Vector3.INF
+	if FileAccess.file_exists(ZONE_PATH % rid):
+		var z := load_zone(rid)
+		z.erase("npc_pos")
+		var full := act3_zone_data(rid)
+		var rb: Variant = full.get("rift", {})
+		raw = rb if rb is Dictionary else {}
+		if full.has("creep_hint"):          # Colmeia: raio da biomassa dos nós (CreepSystem cria a grade no load_map)
+			_swarm_spawners(z, full, false)
+		var d: Dictionary = DUNGEON_DEFS[src_id]
+		var hint: Dictionary = raw.get("catalog_hint", {})       # nome/chão/luz do E3 (= loading_art.ZONES; check)
+		var col: Color = _col(hint.get("ground"), d["ground"])
+		z.merge({"id": rid, "name": str(hint.get("name", r["name"])), "is_town": false, "level_range": d["levels"], "parent_map": "", "ground_color": col,
+			"ground_color_alt": col.darkened(0.08), "ambient": _col(hint.get("ambient"), d["ambient"]), "sun_energy": float(hint.get("sun", d["sun"])),
+			"bot_population": 0, "npcs": []})
+		md = _mk(z)
+		md.model = "map_" + rid
+		raw = raw.duplicate()
+		raw["boss_hint"] = full.get("boss_hint", [])
+	else:
+		md = _dungeon(src_id)
+		md.model = "map_" + src_id          # cenário provisório até o E3
+		var keep: Array = []                # sem os chefes da origem (e sem altar do Tributo): entram o 1º chefe e o Guardião
+		var far := -1.0
+		var out0: Vector3 = md.portals[0]["pos"] if not md.portals.is_empty() else md.spawn_point
+		for sp in md.spawners:
+			var mdef: MonsterDef = GameData.monsters.get(str(sp["monster_id"]))
+			if mdef != null and (mdef.is_boss or not mdef.tribute_altar.is_empty()):
+				if mdef.is_boss and (sp["pos"] as Vector3).distance_to(out0) > far:
+					far = (sp["pos"] as Vector3).distance_to(out0)
+					guard_at = sp["pos"]
+				continue
+			keep.append(sp)
+		md.spawners = keep
+	var lay := _rift_layout(md, r, raw, guard_at)
+	md.id = rid
+	if raw.is_empty():
+		md.name = str(r["name"])
+	md.instance = true
+	md.parent_map = ""                     # não é masmorra de zona: bots de fora não acham caminho (instância)
+	md.level_range = Vector2i(Balance.RIFT_LEVEL, Balance.RIFT_LEVEL)
+	md.bot_hangouts = []
+	md.bot_population = 0
+	md.spawn_point = lay["entry"]
 	var ex := rift_exit_place()
-	var out_pos: Vector3 = src.portals[0]["pos"] if not src.portals.is_empty() else src.spawn_point
+	var out_pos: Vector3 = lay["exit"]
+	md.portals = [_portal("rift_exit", out_pos.x, out_pos.z, str(ex[0]), (ex[1] as Vector3).x, (ex[1] as Vector3).z, "Sair da Fenda")]
+	for k in [["boss", "boss_hall"], ["guardian", "guardian_hall"]]:      # 1º chefe e Guardião: do JSON (SPAWN_mob) ou no centro do salão
+		var mid := str(r[k[0]])
+		if not md.spawners.any(func(sp): return str(sp["monster_id"]) == mid):
+			var at: Vector3 = lay[k[1]][0]
+			md.spawners.append(_sp(mid, at.x, at.z, 2.0, 1, 9999.0))
+	var echo: Array = lay["echo"]
+	var ep: Vector3 = echo[0]
+	md.npcs = [_npc("rift_echo_" + rid, str(r["echo"]), ep.x, ep.z, Balance.RIFT_ECHO_ROLE, RIFT_STONE_COLOR, RIFT_ECHO_LINES, float(echo[1]))]
+	md.obstacles = md.obstacles + rift_seal_obstacles(lay["seal"])
+	md.rift_layout = lay
+	return md
+
+## Pontos da Fenda: o bloco "rift" do JSON (E3: entry [x,z], echo_npc [x,z,facing], seal [x,z,largura,rot], boss_hall/guardian_hall
+## [x,z,r], objects [[x,z]...], exit [x,z]) e, para o que faltar, a conta na masmorra de origem: saída = o portal dela, entrada
+## RIFT_ENTRY_GAP m para dentro, Guardião = o chefe mais longe da saída (`guard_at`), selo = anel em volta do salão dele, 1º chefe =
+## o centro de spawner a RIFT_BOSS_HALL_MIN+ m do Guardião mais longe dos dois extremos, objetos = centros dos spawners fora do anel.
+static func _rift_layout(md: MapDef, r: Dictionary, raw: Dictionary, guard_at: Vector3) -> Dictionary:
+	var out_pos: Vector3 = md.portals[0]["pos"] if not md.portals.is_empty() else md.spawn_point
+	if raw.has("exit"):
+		out_pos = _v3(raw["exit"])
 	var inward := Vector3(-out_pos.x, 0.0, -out_pos.z)
 	var entry := out_pos + (inward.normalized() * RIFT_ENTRY_GAP if inward.length() > 0.5 else Vector3(0, 0, RIFT_ENTRY_GAP))
-	var exit := _portal("rift_exit", out_pos.x, out_pos.z, str(ex[0]), (ex[1] as Vector3).x, (ex[1] as Vector3).z, "Sair da Fenda")
-	src.id = rid
-	src.name = str(r["name"])
-	src.instance = true
-	src.parent_map = ""                     # não é masmorra de zona: bots de fora não acham caminho (instância)
-	src.level_range = Vector2i(Balance.RIFT_LEVEL, Balance.RIFT_LEVEL)
-	src.portals = [exit]
-	src.npcs = []
-	src.bot_hangouts = []
-	src.bot_population = 0
-	src.spawn_point = entry
-	src.model = "map_" + str(r["source"])   # E3: o cenário próprio da Fenda substitui este
-	return src
+	if raw.has("entry"):
+		entry = _v3(raw["entry"])
+	if guard_at == Vector3.INF:             # JSON sem salão: o spawner do Guardião, senão o mais longe da entrada
+		var best := -1.0
+		for sp in md.spawners:
+			var p: Vector3 = sp["pos"]
+			if str(sp["monster_id"]) == str(r["guardian"]):
+				guard_at = p
+				break
+			if p.distance_to(entry) > best:
+				best = p.distance_to(entry)
+				guard_at = p
+	var gr := Balance.RIFT_SEAL_RING_R
+	if raw.has("guardian_hall"):
+		var gh: Array = raw["guardian_hall"]
+		guard_at = _v3(gh)
+		gr = float(gh[2]) if gh.size() > 2 else gr
+	var hall := Vector3.INF
+	var hall_r := 6.0
+	var hb := -1.0
+	var objects: Array = []
+	for sp in md.spawners:
+		var p: Vector3 = sp["pos"]
+		var dg := p.distance_to(guard_at)
+		if dg < gr + 2.0 or str(sp["monster_id"]) == str(r["guardian"]):
+			continue
+		if str(sp["monster_id"]) == str(r["boss"]):
+			hall = p
+			hb = INF
+		if not objects.has(p):
+			objects.append(p)
+		if dg >= Balance.RIFT_BOSS_HALL_MIN and minf(dg, p.distance_to(entry)) > hb:
+			hb = minf(dg, p.distance_to(entry))
+			hall = p
+	if hall == Vector3.INF:
+		hall = entry.lerp(guard_at, 0.5)
+	if raw.has("boss_hall"):
+		var bh: Array = raw["boss_hall"]
+		hall = _v3(bh)
+		hall_r = float(bh[2]) if bh.size() > 2 else hall_r
+	if raw.has("objects") and not (raw["objects"] as Array).is_empty():
+		objects = (raw["objects"] as Array).map(func(q): return _v3(q))
+	var side := Vector3(-inward.z, 0.0, inward.x).normalized() if inward.length() > 0.5 else Vector3.RIGHT
+	var echo: Array = [entry + side * Balance.RIFT_ECHO_GAP, rad_to_deg(atan2(-side.x, -side.z))]
+	if raw.has("echo_npc"):
+		var en: Array = raw["echo_npc"]
+		echo = [_v3(en), float(en[2]) if en.size() > 2 else 180.0]
+	var seal := {"kind": "ring", "pos": guard_at, "r": gr}
+	if raw.has("seal"):
+		var sl: Array = raw["seal"]
+		seal = {"kind": "wall", "pos": _v3(sl), "w": float(sl[2]) if sl.size() > 2 else 6.0, "rot": float(sl[3]) if sl.size() > 3 else 0.0}
+	var shifts := {}                        # chefe com pontos ABSOLUTOS do mapa de origem: desvio para esta Fenda (boss_hint.abs_shift)
+	for bh in raw.get("boss_hint", []):
+		if bh is Dictionary and (bh as Dictionary).has("abs_shift"):
+			shifts[str(bh["id"])] = _v3(bh["abs_shift"])
+	return {"entry": entry, "exit": out_pos, "echo": echo, "boss_hall": [hall, hall_r], "guardian_hall": [guard_at, gr],
+		"objects": objects, "seal": seal, "abs_shift": shifts}
+
+## Colisores do selo do Guardião (sólidos, invisíveis: o desenho é do RiftView; valem enquanto o selo está fechado,
+## MapGeometry.stage_on). Anel = RIFT_SEAL_SEGMENTS caixas tangentes; parede = uma caixa (porta do salão no mapa do E3).
+static func rift_seal_obstacles(seal: Dictionary) -> Array:
+	var out: Array = []
+	var c: Vector3 = seal["pos"]
+	if str(seal["kind"]) == "wall":
+		out.append(_ob("wall", c.x, c.z, float(seal["w"]) + 1.0, 2.6, 1.6, C_STONE, float(seal["rot"])))     # E3: as laterais da porta já têm colisor
+	else:
+		var n := Balance.RIFT_SEAL_SEGMENTS
+		var rr := float(seal["r"])
+		for i in n:
+			var a := TAU * float(i) / float(n)
+			out.append(_ob("wall", c.x + cos(a) * rr, c.z + sin(a) * rr, TAU * rr / float(n) * 1.15, 2.6, 0.8, C_STONE, rad_to_deg(-(a + PI * 0.5))))
+	for o in out:
+		o["hidden"] = true
+		o["rift_seal"] = true
+	return out
 
 # ---------------------------------------------------------------------------
 ## Campo de Caça da Guilda (design/gdd/arena-da-guilda.md; ArenaSystem): arena redonda (~40 m) com 4 portões a 20 m do centro,
@@ -4023,6 +4199,7 @@ static func _concordia() -> MapDef:
 	npcs.append_array(intendant_npc("city_concordia"))
 	npcs.append_array(auction_npc("city_concordia"))
 	npcs.append_array(rift_stone_npc("city_concordia"))       # Pedra das Fendas (fim de jogo do 60, RiftSystem)
+	npcs.append_array(rift_vendor_npc("city_concordia"))      # Mestre das Fendas (E5, AncestralSystem)
 	npcs.append_array(living_npcs(LIVING_NPCS["city_concordia"]))
 	_act3_finish(z, "city_concordia", npcs, raw)
 	_act5_free_back(z)

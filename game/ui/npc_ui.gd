@@ -111,6 +111,7 @@ func _rebuild() -> void:
 		"hunt": MvpUi.hunt_panel(self, body)
 		"auction": AuctionUi.build(self, body)
 		"rift": RiftUi.build(self, body)
+		"ancestral": AncestralUi.build(self, body)
 	win.reset_size()
 	win.position = (get_viewport_rect().size - win.size) * 0.5
 	if compact:
@@ -366,6 +367,8 @@ func _on_store_click(ev: InputEvent, item_id: String, from_bag: bool) -> void:
 func _dialog(body: VBoxContainer) -> void:
 	var p: SimEntity = Sim.player
 	var role: String = npc.get("role", "")
+	if role == Balance.RIFT_ECHO_ROLE:            # eco da entrada da Fenda: as missões de dentro (RiftSystem)
+		RiftUi.echo_panel(body)
 	# quests para entregar
 	var turnins := QuestSystem.turnins_at(p, npc_id)
 	for q in turnins:
@@ -473,6 +476,9 @@ func _dialog(body: VBoxContainer) -> void:
 			actions.add_child(UiKit.button("Abrir o leilão", func(): mode = "auction"; AuctionUi.msg = ""; _rebuild(), 160))
 		"rift":                                   # Pedra das Fendas (fim-de-jogo-60 §2)
 			actions.add_child(UiKit.button("Ver as Fendas", func(): mode = "rift"; RiftUi.msg = ""; _rebuild(), 150))
+		"rift_vendor":                            # Mestre das Fendas (fim-de-jogo-60 §4/§6, E5)
+			actions.add_child(UiKit.button("Sets Ancestrais", func(): mode = "ancestral"; AncestralUi.msg = ""; AncestralUi.tab = "shop"; _rebuild(), 170))
+			actions.add_child(UiKit.button("Aprimorar (Marcas)", func(): mode = "ancestral"; AncestralUi.msg = ""; AncestralUi.tab = "plus"; _rebuild(), 170))
 		"hunt":                                   # Intendente das Caçadas (mvp-premios.md §3.6)
 			var nm := p.mvp_mail.size()
 			actions.add_child(UiKit.button("Loja de insígnias (%d)" % p.mvp_coins, func(): mode = "hunt"; _rebuild(), 190))

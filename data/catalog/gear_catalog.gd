@@ -507,6 +507,8 @@ static func set_piece_name(vis: Dictionary, bid: String, piece: String, armor: S
 ## Visual de um conjunto: o próprio (SET_VISUALS) ou, acima de OWN_VISUALS_UNTIL, o do maior nível da build que tem
 ## visual, marcado com "reuse" (estilo, ícones, cor e "favor" iguais; nomes ficam os genéricos). {} = sem visual.
 static func visual_of(sid: String) -> Dictionary:
+	if sid.contains("_anc_"):
+		return ancestral_of(sid)          # Set Ancestral: a malha do 60 em jade
 	if SET_VISUALS.has(sid):
 		return SET_VISUALS[sid]
 	var lv := int(sid.get_slice("_", sid.get_slice_count("_") - 1))
@@ -627,6 +629,9 @@ static func act4_icon(icon50: String) -> String:
 
 ## Cor das peças acesas (tint_glow*) de um conjunto do Ato II no nível dele; alfa 0 = o kit fica com a cor da malha.
 static func set_glow(sid: String) -> Color:
+	var an := ancestral_of(sid)
+	if not an.is_empty():
+		return an["glow"]
 	var a3 := act3_of(sid)
 	if a3.is_empty():
 		a3 = act5_of(sid)
@@ -643,6 +648,9 @@ static func set_glow(sid: String) -> Color:
 ## Destaque (tint2) escolhido de um conjunto do Ato II no nível dele ("accents"); alfa 0 = o derivado da cor (ItemDef.accent).
 ## Híbrido: a armadura veste a cor da 2ª build do par, então o destaque também é o dela.
 static func set_accent(sid: String) -> Color:
+	var an := ancestral_of(sid)
+	if not an.is_empty():
+		return an["accent"]
 	var a3 := act3_of(sid)
 	if a3.is_empty():
 		a3 = act5_of(sid)
@@ -1742,6 +1750,164 @@ static func apex_sets(classes: Dictionary, skills: Dictionary) -> Dictionary:
 				sets.append(sd)
 	return {"items": items, "sets": sets}
 
+## Sets Ancestrais (design/gdd/fim-de-jogo-60.md §6, D3/D6/D10, pacote E5): um por build, raridade 5 (jade), nível
+## Balance.ANCESTRAL_LEVEL, stats × Balance.ANCESTRAL_MULT. 5 de armadura + as armas da build (alt_pieces, efeito lendário da build).
+## 2 peças = +% na stat da build; 4 = mod na skill-assinatura (skill_mods); 5 = Fusão "ancestral_<build>" (FusionEffects:
+## poder × ANCESTRAL_5PC_MULT + gancho). Números em Balance.ANCESTRAL_NUMBERS; aqui o nome e o texto ({x} = número da regra).
+## Compra/aprimoramento: AncestralSystem (Mestre das Fendas, Marcas). Ids: set_<classe>_anc_<build>_60, anc_<classe>_<build>_<peça>.
+const ANCESTRAL := {
+	"guardiao": {"of": "da Muralha Primeva", "sig": "Golpe Sagrado atordoa {x} s", "hook": "levar golpe dá escudo de {pct}% da vida (recarga {icd} s)"},
+	"cruzado": {"of": "do Veredito Primevo", "sig": "Onda Sagrada {p}% mais larga", "hook": "crítico tira {sec} s da recarga da Onda Sagrada"},
+	"templario": {"of": "do Martelo Primevo", "sig": "Martelo da Ira com área {p}% maior", "hook": "lançar o Martelo da Ira estoura luz em volta ({pct}% do ATK)"},
+	"carniceiro": {"of": "da Tormenta Primeva", "sig": "Arremesso Brutal faz sangrar ({x} por s)", "hook": "crítico tira {sec} s da recarga do Arremesso Brutal"},
+	"executor": {"of": "do Cadafalso Primevo", "sig": "Golpe Avassalador atordoa +{x} s", "hook": "abate cura {pct}% da vida"},
+	"punhos": {"of": "do Punho Primevo", "sig": "Onda de Choque {p}% mais larga", "hook": "lançar a Onda de Choque estoura em volta ({pct}% do ATK)"},
+	"sacerdote": {"of": "da Graça Primeva", "sig": "Luz Sagrada recarrega {m}% mais rápido", "hook": "lançar a Luz Sagrada cura o grupo perto em {pct}% da vida"},
+	"inquisidor": {"of": "da Luz Primeva", "sig": "Martelo de Luz atordoa +{x} s", "hook": "lançar o Martelo de Luz estoura em volta ({pct}% do MATK)"},
+	"batalha": {"of": "da Vigília Primeva", "sig": "Nova Sagrada {p}% mais larga", "hook": "lançar a Nova Sagrada cura o grupo perto em {pct}% da vida"},
+	"guardiao_verde": {"of": "da Casca Primeva", "sig": "Esmagar retarda +{x}%", "hook": "levar golpe dá escudo de {pct}% da vida (recarga {icd} s)"},
+	"fera": {"of": "da Matilha Primeva", "sig": "Garras fazem sangrar +{x} s", "hook": "abate cura {pct}% da vida"},
+	"xama": {"of": "da Lua Primeva", "sig": "Fogo Lunar queima +{x} s", "hook": "crítico tira {sec} s da recarga do Fogo Lunar"},
+	"cacador": {"of": "do Faro Primevo", "sig": "Flecha Gélida prende {x} s", "hook": "crítico tira {sec} s da recarga da Flecha Gélida"},
+	"atirador": {"of": "da Pólvora Primeva", "sig": "Tiro Certeiro recarrega {m}% mais rápido", "hook": "lançar o Tiro Certeiro estoura pólvora no alvo ({pct}% do ATK)"},
+	"lanceiro": {"of": "da Presa Primeva", "sig": "Dardo de Caça recarrega {m}% mais rápido", "hook": "abate cura {pct}% da vida"},
+	"laminas": {"of": "da Peçonha Primeva", "sig": "Dardo Venenoso envenena +{x} s", "hook": "abate cura {pct}% da vida"},
+	"duelista": {"of": "da Cadência Primeva", "sig": "Estocada Dupla faz sangrar +{x} s", "hook": "crítico tira {sec} s da recarga da Estocada Dupla"},
+	"corsario": {"of": "da Salva Primeva", "sig": "Tiro de Pistola retarda {x}%", "hook": "lançar o Tiro de Pistola estoura pólvora no alvo ({pct}% do ATK)"},
+	"fogo": {"of": "da Chama Primeva", "sig": "Bola de Fogo recarrega {m}% mais rápido", "hook": "lançar a Bola de Fogo estoura chamas no alvo ({pct}% do MATK)"},
+	"gelo": {"of": "do Inverno Primevo", "sig": "Lança de Gelo retarda +{x}%", "hook": "levar golpe dá escudo de {pct}% da vida (recarga {icd} s)"},
+	"raio": {"of": "do Trovão Primevo", "sig": "Corrente Elétrica salta até {x} alvos", "hook": "crítico tira {sec} s da recarga da Corrente Elétrica"},
+	"invocador": {"of": "da Legião Primeva", "sig": "Lança de Osso bate {p}% mais", "hook": "abate cura {pct}% da vida"},
+	"ceifador": {"of": "da Ceifa Primeva", "sig": "Rasgar Alma cura +{x}% do dano", "hook": "levar golpe dá escudo de {pct}% da vida (recarga {icd} s)"},
+	"pestilento": {"of": "da Praga Primeva", "sig": "Açoite Mental recarrega {m}% mais rápido", "hook": "lançar o Açoite Mental estoura sombra no alvo ({pct}% do MATK)"},
+}
+## Visual (§6): a malha do conjunto do 60 da build (ACT5_VISUALS; arma = a do 50) recolorida em jade, brilho verde; sem Blender.
+## Ícones: set_icons.tscn fotografa as 4 peças de armadura com o prefixo "anc_<estilo do 60>" (arma/calça: item_icons, arte pintada).
+const ANCESTRAL_VISUALS := {"color": Color(0.24, 0.62, 0.44), "accent": Color(0.2, 0.3, 0.27), "glow": Color(0.35, 1.0, 0.6), "icon_prefix": "anc_"}
+
+static func ancestral_set_id(class_id: String, build_id: String) -> String:
+	return "set_%s_anc_%s_%d" % [class_id, build_id, Balance.ANCESTRAL_LEVEL]
+
+## Visual de um conjunto Ancestral ({} = não é Ancestral ou a build não tem malha do 60): estilo/arma do 60, cores jade.
+static func ancestral_of(sid: String) -> Dictionary:
+	if not sid.contains("_anc_"):
+		return {}
+	var key := bid_of_set(sid).replace("_anc_", "_")
+	var a5: Dictionary = ACT5_VISUALS.get(key, {})
+	if a5.is_empty():
+		return {}
+	var a3: Dictionary = ACT3_VISUALS.get(key, {})
+	return {"style": a5["style"], "icon": str(ANCESTRAL_VISUALS["icon_prefix"]) + str(a5["icon"]), "wpn": a3.get("wpn", a3.get("style", a5["style"])),
+		"color": ANCESTRAL_VISUALS["color"], "accent": ANCESTRAL_VISUALS["accent"], "glow": ANCESTRAL_VISUALS["glow"], "anc": true}
+
+## Primeiro número de um mod de skill (texto do 4 peças).
+static func _mod_leaf(v: Variant) -> float:
+	if v is Dictionary:
+		for k in v:
+			return _mod_leaf(v[k])
+	return float(v) if (v is float or v is int) else 0.0
+
+## Texto do bônus de 4 ou 5 peças da build (números de Balance.ANCESTRAL_NUMBERS).
+static func ancestral_text(bid: String, which: String) -> String:
+	var a: Dictionary = ANCESTRAL.get(bid, {})
+	var n: Dictionary = Balance.ANCESTRAL_NUMBERS.get(bid, {})
+	var t := str(a.get(which, ""))
+	if which == "sig":
+		var x := _mod_leaf(n.get("sig", {}))
+		t = t.replace("{x}", _num_txt(x)).replace("{p}", str(roundi((x - 1.0) * 100.0))).replace("{m}", str(roundi((1.0 - x) * 100.0)))
+	else:
+		for k in ["pct", "icd", "sec", "radius"]:
+			t = t.replace("{%s}" % k, _num_txt(float(n.get(k, 0.0))))
+		t = "dano e cura das skills ×%s; %s" % [_num_txt(Balance.ANCESTRAL_5PC_MULT), t]
+	return t
+
+## Conjuntos Ancestrais: um por build (todas as classes). Peças como o Ápice: 5 de armadura (contam) + armas da build (alt_pieces).
+static func ancestral_sets(classes: Dictionary, skills: Dictionary) -> Dictionary:
+	var items: Array = []
+	var sets: Array = []
+	var mult: float = Balance.ANCESTRAL_MULT
+	var lv: int = Balance.ANCESTRAL_LEVEL
+	var tier := Balance.legend_tier(lv)
+	for cid in classes:
+		var cls: ClassDef = classes[cid]
+		var restrict: Array[String] = [cid]
+		for build in cls.builds:
+			var bid: String = build["id"]
+			if not ANCESTRAL.has(bid) or not Balance.ANCESTRAL_NUMBERS.has(bid):
+				continue
+			var an: Dictionary = ANCESTRAL[bid]
+			var nums: Dictionary = Balance.ANCESTRAL_NUMBERS[bid]
+			var nouns: Dictionary = PIECE_NOUNS.get("%s_%s" % [cid, bid], {})
+			var sd := SetDef.new()
+			sd.id = ancestral_set_id(cid, bid)
+			sd.name = "Conjunto Ancestral %s" % an["of"]
+			sd.class_id = cid
+			sd.level = lv
+			sd.ancestral = bid
+			sd.fusion = "ancestral_" + bid
+			var vis := ancestral_of(sd.id)
+			var col: Color = ANCESTRAL_VISUALS["color"]
+			var tail: String = an["of"]
+			var base := "anc_%s_%s" % [cid, bid]
+			var made: Array = []
+			for piece in PIECES:
+				var noun: String = ARMOR_NAMES[build["armor"]]["legs"] if piece == "legs" else str(nouns.get(piece, ARMOR_NAMES[build["armor"]][piece]))
+				var it := armor_item("%s_%s" % [base, piece], "%s %s" % [noun, tail], piece, build["armor"], build["attr"], build["attr2"], lv, ItemDef.RARITY_ANCESTRAL, mult, col)
+				if piece != "legs" and vis.has("style"):
+					it.armor_style = vis["style"]
+					it.icon = "%s_%s" % [vis["icon"], piece]
+				sd.armor.append(it.id)
+				sd.pieces.append(it.id)
+				made.append(it)
+			var le := legend_effect(build, tier)
+			var wl: Array = []
+			var main_t: String = build["main"][0]
+			wl.append(weapon_item("%s_weapon" % base, "%s %s" % [str(nouns.get("weapon", WEAPON_NAMES[main_t])), tail], main_t, lv, ItemDef.RARITY_ANCESTRAL, mult, col))
+			if build["main"].size() > 1:
+				var alt_t: String = build["main"][1]
+				wl.append(weapon_item("%s_%s" % [base, alt_t], "%s %s" % [WEAPON_NAMES[alt_t], tail], alt_t, lv, ItemDef.RARITY_ANCESTRAL, mult, col))
+			if build["off"].size() > 0:
+				var off_t: String = build["off"][0]
+				var off_name: String = str(nouns.get("offhand", WEAPON_NAMES[off_t] + ("" if off_t in ItemDef.OFFHAND_ONLY else " Gêmea")))
+				wl.append(weapon_item("%s_offhand" % base, "%s %s" % [off_name, tail], off_t, lv, ItemDef.RARITY_ANCESTRAL, mult, col, PIECE_WEIGHT["offhand"]))
+			for w: ItemDef in wl:
+				var off_piece := w.id.ends_with("_offhand")
+				w.attributes = _attrs(build["attr"], build["attr2"], lv, PIECE_WEIGHT["offhand" if off_piece else "weapon"], mult)
+				if not off_piece:
+					w.legend_effect = le.duplicate()
+					if build["stat"] == "matk_pct":
+						w.matk = maxf(w.matk, round(w.atk * Balance.LEGEND_MATK_FROM_ATK))
+					apply_weapon_role(w, build, tier, lv, mult)
+				else:
+					apply_shield_role(w, build, tier)
+				if vis.has("style"):          # arma/escudo do 60 (a do 50), na cor jade; ícone = arte pintada (item_icons)
+					if w.weapon_type == "shield":
+						w.shield_style = str(ACT3_VISUALS.get("%s_%s" % [cid, bid], {}).get("shield", ""))
+					elif w.slot == S.WEAPON or w.weapon_type == "pistol":
+						w.weapon_style = vis["wpn"]
+				sd.alt_pieces.append(w.id)
+				made.append(w)
+			for it: ItemDef in made:
+				it.set_id = sd.id
+				it.class_restriction = restrict
+				it.icon_color = col
+				var hands := "Duas mãos. " if it.is_two_handed() else ""
+				if it.id.ends_with("_offhand") and it.slot == S.WEAPON:
+					hands = "Mão secundária (Shift+clique na bolsa). "
+				if it.slot in [S.WEAPON, S.OFFHAND]:
+					it.description = "%sArma do %s (%s, %s): não conta nas peças; tem efeito lendário próprio." % [hands, sd.name, cls.name, build["name"]] + role_note(it, bid)
+				else:
+					it.description = "Peça do %s (%s, %s)." % [sd.name, cls.name, build["name"]]
+			items.append_array(made)
+			var sig: String = str(build.get("signature", {}).get("skill", ""))
+			var f := {"id": sd.fusion, "mult": Balance.ANCESTRAL_5PC_MULT, "sig": sig}
+			for k in nums:
+				if k != "sig" and k != "main":
+					f[k] = nums[k]
+			sd.bonuses = {2: {build["stat"]: float(nums["main"])}, 4: {"skill_mods": {sig: (nums["sig"] as Dictionary).duplicate(true)}}, 5: {"fusion": f}}
+			sets.append(sd)
+	return {"items": items, "sets": sets}
+
 ## Acessórios lendários (spec production/qa/legendary-accessories-spec-2026-11-16.md, re-base da rev2): por build e nível de
 ## Balance.LEG_ACC_LEVELS (35/40/45/50/55), Manto/Medalhão/Anel/Sinete. Não são conjunto (set_id ""). Atributos/DEF pela curva F1/F2 x
 ## LEGENDARY_MULT; papéis no valor k45 (anel ATK ou MATK, amuleto vida %); mana herdada do k45 (FOR/AGI: tema guerreiro,
@@ -2190,4 +2356,7 @@ static func build(classes: Dictionary, skills: Dictionary) -> Dictionary:
 	items.append_array(apx["items"])
 	sets.append_array(apx["sets"])
 	items.append_array(legendary_accessories(classes))          # 5) acessórios lendários 35/40/45 (fora de conjunto)
+	var anc := ancestral_sets(classes, skills)      # 6) Sets Ancestrais do 60 (fim-de-jogo-60 §6)
+	items.append_array(anc["items"])
+	sets.append_array(anc["sets"])
 	return {"items": items, "sets": sets}

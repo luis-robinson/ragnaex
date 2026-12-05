@@ -59,6 +59,9 @@ extends Resource
 @export var assaults: Array = []          ## levas aliadas que marcham (WorldState): {from, route, target, radius, fighters {guard_id: n}, every, max, first, say, if/unless}
 ## Ato V: Tributo de Sangue ({} = sem; {herald: bool, herald_at: [x, z], gain_unless: quest}; TributeSystem, ato5 §7.1).
 @export var tribute: Dictionary = {}
+## Fenda do 60 (RiftSystem, E4): pontos do mapa da Fenda {entry, echo [pos, facing], seal {kind ring|wall, ...}, boss_hall [pos, r],
+## guardian_hall [pos, r], objects [Vector3...], exit}; do bloco "rift" do JSON (E3) ou calculado da masmorra de origem. {} fora de Fenda.
+@export var rift_layout: Dictionary = {}
 @export var decor: Array = []                       ## {"kind":"grass|flower|lamp|banner|path","pos":Vector3,"size":Vector3,"color":Color}
 
 ## Dentro da cidade (sem combate de bots, troca de skills, chat de cidade)?

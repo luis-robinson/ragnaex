@@ -75,3 +75,35 @@ static func _enter(ui, p: SimEntity, rid: String, lv: int) -> void:
 
 static func _roman(n: int) -> String:
 	return ["", "I", "II", "III", "IV", "V"][n] if n >= 1 and n <= 5 else str(n)
+
+## Bloco da Fenda no rastreador (BBCode; "" sem Fenda ou antes do eco dar as missões). `run` = Sim.rift_info(p)["run"].
+## Ex.: "Fenda (nível 3)\n ✔ Solte os prisioneiros 3/3\n   Apague as velas negras 1/4\n   Selo: ..."
+static func tracker_text(run: Dictionary) -> String:
+	if run.is_empty() or (run.get("quests", []) as Array).is_empty():
+		return ""
+	var t := "[b][color=#59ffa0]Fenda · nível %d[/color][/b]\n" % int(run["level"])
+	for q: Dictionary in run["quests"]:
+		var done := bool(q["done"])
+		t += "[color=%s]%s%s[/color]  %d/%d\n" % ["#9f9" if done else "#eee", "✔ " if done else "", q["text"], int(q["have"]), int(q["count"])]
+	if bool(run.get("done", false)):
+		t += "   [color=#888]Fenda vencida: saia pelo portal.[/color]\n"
+	elif bool(run.get("seal_open", false)):
+		t += "   [color=#59ffa0]Selo aberto: derrube o Guardião.[/color]\n"
+	elif str(run.get("seal_hint", "")) != "":
+		t += "   [color=#888]%s[/color]\n" % run["seal_hint"]
+	return t
+
+## Diálogo do eco na entrada (npc_ui, papel Balance.RIFT_ECHO_ROLE): as missões sorteadas e o que o selo pede.
+static func echo_panel(body: VBoxContainer) -> void:
+	var run: Dictionary = Sim.rift_info(Sim.player)["run"]
+	if run.is_empty():
+		return
+	var card := UiKit.panel(UiKit.BG_LIGHT, JADE.darkened(0.45))
+	body.add_child(card)
+	var v := VBoxContainer.new()
+	card.add_child(v)
+	v.add_child(UiKit.label("Missões da Fenda (+%d Marcas cada na vitória; as %d abrem dois níveis)" % [Balance.RIFT_QUEST_COINS, Balance.RIFT_QUESTS_FOR_BONUS], 13, JADE))
+	for q: Dictionary in run.get("quests", []):
+		v.add_child(UiKit.label("%s %s  %d/%d" % ["✔" if bool(q["done"]) else "•", q["text"], int(q["have"]), int(q["count"])], 12))
+	if str(run.get("seal_hint", "")) != "":
+		v.add_child(UiKit.para(str(run["seal_hint"]), 11, UiKit.MUTED))

@@ -4354,6 +4354,16 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_paragon(gd, sim, save)
 	_reseed(sim, "_check_rift")
 	_check_rift(gd, sim, save)
+	_reseed(sim, "_check_ancestral_sets")
+	_check_ancestral_sets(gd, sim)
+	_reseed(sim, "_check_ancestral_shop")
+	_check_ancestral_shop(gd, sim, save)
+	_reseed(sim, "_check_ancestral_drop")
+	_check_ancestral_drop(gd, sim)
+	_reseed(sim, "_check_rift_missions")
+	_check_rift_missions(gd, sim, save)
+	_reseed(sim, "_check_rift_points")
+	_check_rift_points(gd, sim)
 	_reseed(sim, "_check_vfx_v3v5")
 	_check_vfx_v3v5()
 	_reseed(sim, "_check_loading_steps")
@@ -4491,11 +4501,11 @@ func _check_builds(gd) -> void:
 				check(_token_ok(r), "%s: exigência '%s' válida" % [t.id, r])
 		check(has_dash, "%s: tem evolução de dash" % cid)
 	# conjuntos lendários: 1 por build a cada 5 níveis
-	var n_hyb: int = gd.sets.values().filter(func(x): return x.is_hybrid() or x.is_apex()).size()     # híbridos e Ápices: _check_hybrid_sets/_check_apex_sets
+	var n_hyb: int = gd.sets.values().filter(func(x): return x.is_hybrid() or x.is_apex() or x.ancestral != "").size()     # híbridos, Ápices e Ancestrais: _check_hybrid_sets/_check_apex_sets/_check_ancestral_sets
 	check(gd.sets.size() - n_hyb == total_builds * Balance.LEGENDARY_LEVELS.size(), "conjuntos = builds x níveis lendários (%d)" % (gd.sets.size() - n_hyb))
 	for set_id in gd.sets:
 		var sd: SetDef = gd.sets[set_id]
-		if sd.is_hybrid() or sd.is_apex():
+		if sd.is_hybrid() or sd.is_apex() or sd.ancestral != "":
 			continue
 		check(sd.level in Balance.LEGENDARY_LEVELS, "%s: nível lendário" % set_id)
 		check(sd.armor.size() == 5 and sd.pieces.size() >= 6 and sd.pieces.size() <= 7, "%s: 5 peças de armadura (+ armas: %d)" % [set_id, sd.pieces.size()])
@@ -5149,7 +5159,7 @@ func _check_shield_bonus(gd, sim, foe) -> void:
 	for iid in gd.items:
 		var st: String = gd.items[iid].shield_style
 		var hyb_set: SetDef = gd.sets.get(gd.items[iid].set_id)
-		if st != "" and gd.items[iid].plus == 0 and not GearCatalog.visual_of(gd.items[iid].set_id).has("reuse") and not (hyb_set and (hyb_set.is_hybrid() or hyb_set.is_apex())):      # Ato II: 35 e híbridos reaproveitam o do 30
+		if st != "" and gd.items[iid].plus == 0 and not GearCatalog.visual_of(gd.items[iid].set_id).has("reuse") and not (hyb_set and (hyb_set.is_hybrid() or hyb_set.is_apex() or hyb_set.ancestral != "")):      # Ato II: 35 e híbridos reaproveitam o do 30
 			styles[st] = int(styles.get(st, 0)) + 1
 			style_ids[st] = style_ids.get(st, []) + [iid]
 			check(GearCatalog.SHIELD_AFFINITY.has(st), "%s tem afinidade" % st)
@@ -7659,8 +7669,8 @@ func _check_legend_weapons_and_attrs(gd, sim) -> void:
 			role_of["%s_%s" % [cid, b["id"]]] = b["role"]
 	for sid in gd.sets:
 		var sd: SetDef = gd.sets[sid]
-		if sd.is_hybrid() or sd.is_apex():
-			continue          # híbrido/Ápice: as armas são peças alternativas (_check_hybrid_sets/_check_apex_sets)
+		if sd.is_hybrid() or sd.is_apex() or sd.ancestral != "":
+			continue          # híbrido/Ápice/Ancestral: as armas são peças alternativas (_check_hybrid_sets/_check_apex_sets/_check_ancestral_sets)
 		var w: ItemDef = gd.items.get(sd.pieces.filter(func(x): return x.ends_with("_weapon"))[0]) if sd.pieces.any(func(x): return x.ends_with("_weapon")) else null
 		check(w != null and not w.legend_effect.is_empty(), "%s: arma lendária tem efeito próprio" % sid)
 		if w:
@@ -14366,7 +14376,8 @@ func _check_hybrid_sets(gd, sim) -> void:
 	var n_hl: int = Balance.HYBRID_LEVELS.size() + Balance.HYBRID_LATE_LEVELS.size()          # 35/40/45 + 55 (Ato IV §8.3)
 	check(hyb.size() == 8 * n_hl, "%d conjuntos híbridos (P2, Bi2, 2 Ele, 2 Necro x %d níveis): %d" % [8 * n_hl, n_hl, hyb.size()])
 	var n_apex: int = gd.sets.values().filter(func(x): return x.is_apex()).size()
-	var n_build: int = gd.sets.size() - hyb.size() - n_apex
+	var n_anc: int = gd.sets.values().filter(func(x): return x.ancestral != "").size()          # Sets Ancestrais: _check_ancestral_sets
+	var n_build: int = gd.sets.size() - hyb.size() - n_apex - n_anc
 	check(n_build == 24 * Balance.LEGENDARY_LEVELS.size(), "conjuntos da build seguem 24 × níveis lendários (%d)" % n_build)
 	check(Balance.HYBRID_LEVELS == [35, 40, 45] and Balance.legend_tier(35) == 6 and Balance.legend_tier(40) == 7 and Balance.legend_tier(45) == 8, "híbridos 35/40/45 nos tiers 6/7/8")
 	# Fusões: as 8 que ficaram (apice-sets.md §5), números e textos coerentes
@@ -16845,7 +16856,7 @@ func _check_character_models(gd, sim) -> void:
 	var pal_styles := {}
 	for set_id in gd.sets:
 		var psd: SetDef = gd.sets[set_id]
-		if psd.class_id != "paladin" or psd.is_hybrid() or psd.is_apex():
+		if psd.class_id != "paladin" or psd.is_hybrid() or psd.is_apex() or psd.ancestral != "":
 			continue
 		check(not GearCatalog.visual_of(set_id).is_empty(), "%s tem visual próprio" % set_id)
 		for iid in psd.pieces:
@@ -16862,13 +16873,13 @@ func _check_character_models(gd, sim) -> void:
 	check(pal_styles.size() == 18 + 3 + pal_a3, "18 conjuntos do paladino até o 30 + 3 visuais do Ato II (%d)" % pal_styles.size())
 	var ber := 0
 	for set_id in gd.sets:
-		if gd.sets[set_id].class_id == "berserker" and not gd.sets[set_id].is_hybrid() and not gd.sets[set_id].is_apex():
+		if gd.sets[set_id].class_id == "berserker" and not gd.sets[set_id].is_hybrid() and not gd.sets[set_id].is_apex() and gd.sets[set_id].ancestral == "":
 			ber += 1
 			check(not GearCatalog.visual_of(set_id).is_empty(), "%s tem visual próprio" % set_id)
 	check(ber == 3 * Balance.LEGENDARY_LEVELS.size(), "3 conjuntos do berserker por nível lendário (%d)" % ber)
 	var bis := 0
 	for set_id in gd.sets:
-		if gd.sets[set_id].class_id == "bishop" and not gd.sets[set_id].is_hybrid() and not gd.sets[set_id].is_apex():
+		if gd.sets[set_id].class_id == "bishop" and not gd.sets[set_id].is_hybrid() and not gd.sets[set_id].is_apex() and gd.sets[set_id].ancestral == "":
 			bis += 1
 			check(not GearCatalog.visual_of(set_id).is_empty(), "%s tem visual próprio" % set_id)
 			for pid in gd.sets[set_id].pieces:
@@ -16881,7 +16892,7 @@ func _check_character_models(gd, sim) -> void:
 	var mace_sets := 0
 	for set_id in gd.sets:
 		var msd: SetDef = gd.sets[set_id]
-		if msd.class_id != "paladin" or msd.is_hybrid() or msd.is_apex():
+		if msd.class_id != "paladin" or msd.is_hybrid() or msd.is_apex() or msd.ancestral != "":
 			continue
 		check(msd.alt_pieces.size() == 1, "%s: tem maça alternativa" % set_id)
 		if msd.alt_pieces.is_empty():
@@ -24424,6 +24435,8 @@ func _check_bot_portal_route(gd, sim) -> void:
 	for mid in [town, "field_forest", dest]:
 		if not sim.maps.has(mid):
 			sim.load_map(gd.maps[mid])
+	var rng_keep: int = sim.rng.state
+	sim.rng.seed = 20526                  # luta no caminho sorteia pelo rng da sim: sem semente o tempo da viagem mudava com a ordem da suíte
 	var e: SimEntity = sim.spawn_bot(gd.classes["paladin"], "Viajante", town, gd.maps[town].town_center, 26)
 	e.hp = e.stats.max_hp * 1000.0
 	e.brain.dest_map = dest
@@ -24443,6 +24456,7 @@ func _check_bot_portal_route(gd, sim) -> void:
 	check(not back, "bot viajando não volta por um portal já passado (mapas: %s)" % " > ".join(visited))
 	check(e.map_id == dest, "bot nv 26 sai de Aldara e chega ao %s (mapas: %s)" % [dest, " > ".join(visited)])
 	sim.despawn(e)
+	sim.rng.state = rng_keep
 	# boca de masmorra no caminho: a linha reta da chegada de Aldara ao portal da Fortaleza passa a ~1 m do portal da
 	# Cripta de Vel'Thar (20, -84.9). Bot viajando/voltando parado EM CIMA dele não entra (só o portal da rota leva);
 	# quem vai à própria cripta entra. Antes o 1º caía na cripta e voltava pelo mesmo portal (falhava só com outro
@@ -24687,7 +24701,10 @@ func _check_bot_unstuck(gd, sim) -> void:
 			else:
 				door_t = 0.0
 		var dd := fol.position.distance_to(dp)
-		check(door_worst <= 0.5 and door_t == 0.0, "seguidor não fica na porta só do jogador (líder lá dentro; %.2f s seguidos no máximo)" % door_worst)
+		# passar rente vale (desvio a caminho do ponto de espera): sozinho o seguidor nem toca o disco (0 s), mas na suíte inteira os
+		# outros bots da praça o desviam e ele corta o disco (r 0,8 m) por ~0,6 s. O bug era ESPERAR na soleira (segundos, e ainda
+		# lá no fim): teto de 1 s seguido + fora do disco no fim pegam isso sem reprovar o desvio.
+		check(door_worst <= 1.0 and door_t == 0.0, "seguidor não fica na porta só do jogador (líder lá dentro; %.2f s seguidos no máximo)" % door_worst)
 		check(fol.map_id == town and dd < Balance.BOT_DOOR_WAIT + 2.0, "seguidor espera do lado de fora, perto da porta (%s, %.1f m)" % [fol.map_id, dd])
 		sim.party_leave(fol)
 		sim.despawn(fol)
@@ -27524,9 +27541,9 @@ func _check_water_tints(gd) -> void:
 	check(coast.water_tints.has("water_dark"), "Costa: o braço do mangue tem cor própria (water_tints)")
 	for mid in gd.maps:
 		var md: MapDef = gd.maps[mid]
-		check(md.water_tints.is_empty() or mid in ["field_coast", "field_kharzun", "rift_garden", "city_semeadura", "field_spore", "hive_core", "dg_digest", "field_forge", "dg_foundry"], "%s: água no azul padrão (sem water_tints)" % mid)      # Fenda: Lago de Perfume lilás
+		check(md.water_tints.is_empty() or mid in ["field_coast", "field_kharzun", "rift_garden", "city_semeadura", "field_spore", "hive_core", "dg_digest", "field_forge", "dg_foundry", "rift_kharzun", "rift_hive"], "%s: água no azul padrão (sem water_tints)" % mid)      # Fenda: Lago de Perfume lilás
 		for k in md.water_tints:      # Kharzun: rios de lava (glow_lava brilha como fogo; a cor é a do minimapa)
-			check(k in ["water", "water_dark"] or mid in ["field_kharzun", "field_forge", "dg_foundry"] and k == "glow_lava" or mid in ["city_semeadura", "field_spore", "hive_core", "dg_digest"] and k.begins_with("agua_"), "%s: water_tints.%s é material de água do MapBuilder" % [mid, k])      # Ato IV: agua_rasa/agua_turva = material do GLB, cor pela WaterFx
+			check(k in ["water", "water_dark"] or mid in ["field_kharzun", "field_forge", "dg_foundry", "rift_kharzun"] and k == "glow_lava" or mid in ["city_semeadura", "field_spore", "hive_core", "dg_digest", "rift_hive"] and k.begins_with("agua_"), "%s: water_tints.%s é material de água do MapBuilder" % [mid, k])      # Ato IV: agua_rasa/agua_turva = material do GLB, cor pela WaterFx
 			check(md.water.any(func(w): return str(w.get("material", "")) == k), "%s: water_tints.%s é usado por um rio/lago da zona" % [mid, k])
 			check(md.water_tints[k] is Color, "%s: water_tints.%s é cor" % [mid, k])
 			check(md.water.any(func(w): return w.get("material", "") == k), "%s: algum rio/lago usa o material %s (minimapa)" % [mid, k])
@@ -38102,7 +38119,7 @@ func _check_summoner_legion(gd, sim) -> void:
 	var tsets := 0
 	for sid in gd.sets:
 		var sd = gd.sets[sid]
-		if str(sid).contains("templario") and sd.pair.is_empty() and sd.apex == "":
+		if str(sid).contains("templario") and sd.pair.is_empty() and sd.apex == "" and sd.ancestral == "":
 			tsets += 1
 			check(is_equal_approx(float((sd.bonuses.get(3, {}) as Dictionary).get("matk_to_hp", 0.0)), 50.0), "conjunto %s: Vida da Fé 50%% no 3" % sid)
 	check(tsets > 0, "há conjuntos do Templário (%d)" % tsets)
@@ -45300,9 +45317,11 @@ func _check_rift(gd, sim, save) -> void:
 	var rid := "rift_velthar"
 	# 0) dados
 	var md: MapDef = gd.maps.get(rid)
-	check(md != null and md.instance and md.parent_map == "" and md.npcs.is_empty() and md.portals.size() == 1
+	check(md != null and md.instance and md.parent_map == "" and md.npcs.size() == 1 and md.portals.size() == 1
 		and str(md.portals[0]["target_map"]) == "city_concordia" and md.no_mount(), "rift: Fenda de Vel'Thar é instância com um portal de saída para a Concórdia")
 	var g_id := str(MapsCatalog.RIFTS[rid]["guardian"])
+	var g_level0: int = gd.monsters[g_id].level if gd.monsters.has(g_id) else 0
+	var g_hp0: float = gd.monsters[g_id].hp if gd.monsters.has(g_id) else 0.0
 	check(md != null and md.spawners.any(func(s): return str(s["monster_id"]) == g_id) and gd.monsters.has(g_id) and gd.monsters[g_id].is_boss,
 		"rift: o Guardião (%s) é chefe e tem spawner na Fenda" % g_id)
 	check(Music.theme_for(rid) != "" and ResourceLoader.exists(LoadingScreen.ART_PATH % rid), "rift: Fenda tem música e foto de carregamento")
@@ -45371,7 +45390,7 @@ func _check_rift(gd, sim, save) -> void:
 		var base: float = x.monster_def.hp * (Balance.FIELD_MOB_HP_MULT if x.field_mob else 1.0)
 		ok_hp = ok_hp and absf(x.stats.max_hp - base * RiftSystem.hp_mult(1)) < 1.0 and absf(x.stats.patk - x.monster_def.atk * (Balance.FIELD_MOB_DMG_MULT if x.field_mob else 1.0) * RiftSystem.atk_mult(1)) < 0.01
 	check(ok_hp, "rift: vida/ataque de cada monstro = eco(60) × fórmula do nível 1 (AC3)")
-	check(gd.monsters[g_id].level == 29 and gd.monsters[g_id].hp == 88000.0, "rift: o MonsterDef do catálogo não muda")
+	check(gd.monsters[g_id].level == g_level0 and gd.monsters[g_id].hp == g_hp0 and g_level0 != Balance.RIFT_LEVEL, "rift: o MonsterDef do catálogo não muda")
 	var guard: SimEntity = null
 	for x: SimEntity in mobs:
 		if x.monster_def.id == g_id:
@@ -45452,6 +45471,511 @@ func _check_rift(gd, sim, save) -> void:
 	sim.player = keep_player
 	for x in [e, b, o]:
 		sim.despawn(x)
+
+## Sets Ancestrais (fim-de-jogo-60 §6, E5): 24 conjuntos, raridade 5, × ANCESTRAL_MULT, bônus 2/4/5, visual recolorido, fora dos bots.
+func _check_ancestral_sets(gd, sim) -> void:
+	check(ItemDef.RARITY_ANCESTRAL == 5 and UiKit.RARITY_NAMES[5] == "Ancestral" and UiKit.rarity_color(5).is_equal_approx(Color(0.25, 1.0, 0.6)),
+		"ancestral: raridade 5 = 'Ancestral', jade (0.25, 1.0, 0.6)")
+	check(Balance.ANCESTRAL_MULT == 1.4 and Balance.LEGENDARY_MULT == 1.2 and Balance.ANCESTRAL_PRICE_ARMOR == 60 and Balance.ANCESTRAL_PRICE_WEAPON == 120
+		and Balance.ANCESTRAL_PLUS_MARKS == [10, 15, 20, 30, 40, 55, 70, 90, 120] and Balance.RIFT_ANCESTRAL_DROP_FROM == 10 and Balance.RIFT_ANCESTRAL_DROP_PCT == 5.0,
+		"ancestral: constantes do GDD §3/§6")
+	var n := 0
+	var bad: Array = []
+	var keep_player: SimEntity = sim.player
+	for cid in gd.classes:
+		var cls: ClassDef = gd.classes[cid]
+		for b in cls.builds:
+			var bid: String = b["id"]
+			var sd: SetDef = gd.sets.get(GearCatalog.ancestral_set_id(cid, bid))
+			if sd == null:
+				bad.append("%s sem conjunto" % bid)
+				continue
+			n += 1
+			var ok: bool = sd.armor.size() == 5 and sd.pieces.size() == 5 and sd.alt_pieces.size() == b["main"].size() + b["off"].size() and sd.level == 60 \
+				and sd.ancestral == bid and sd.build_of() == bid and sd.fusion == "ancestral_" + bid
+			for iid in sd.pieces + sd.alt_pieces:
+				var it: ItemDef = gd.items[iid]
+				ok = ok and it.rarity == 5 and it.is_legendary() and it.is_ancestral() and it.level_req == 60 and it.set_id == sd.id and it.class_restriction == [cid]
+			if not ok:
+				bad.append("%s peças" % bid)
+			# × 1,4 contra o lendário do 60 da build (× 1,2): DEF da armadura e ATK da arma
+			var leg: SetDef = gd.sets.get(GameData.set_id_for(cid, bid, 60))
+			if leg:
+				var lb: ItemDef = gd.items["leg_%s_%s_60_body" % [cid, bid]]
+				var ab: ItemDef = gd.items["anc_%s_%s_body" % [cid, bid]]
+				var lw: ItemDef = gd.items["leg_%s_%s_60_weapon" % [cid, bid]]
+				var aw: ItemDef = gd.items["anc_%s_%s_weapon" % [cid, bid]]
+				var k := 1.4 / 1.2
+				if absf(ab.def / lb.def - k) > 0.03 or absf(aw.atk / lw.atk - k) > 0.03:
+					bad.append("%s ×1,4 (def %.3f atk %.3f)" % [bid, ab.def / lb.def, aw.atk / lw.atk])
+			# bônus
+			var nums: Dictionary = Balance.ANCESTRAL_NUMBERS[bid]
+			var sig: String = str(b["signature"]["skill"])
+			var bo: Dictionary = sd.bonuses
+			if not (bo.has(2) and float(bo[2].get(b["stat"], 0.0)) == float(nums["main"]) and bo.has(4) and (bo[4]["skill_mods"] as Dictionary).has(sig)
+					and bo.has(5) and str(bo[5]["fusion"]["id"]) == "ancestral_" + bid and gd.skills.has(sig)):
+				bad.append("%s bônus" % bid)
+			for w in ["sig", "hook"]:
+				var t := GearCatalog.ancestral_text(bid, w)
+				if t == "" or t.contains("{"):
+					bad.append("%s texto %s" % [bid, w])
+			# visual: malha do 60 da build em jade, brilho verde
+			var vis := GearCatalog.ancestral_of(sd.id)
+			var a5: Dictionary = GearCatalog.ACT5_VISUALS.get("%s_%s" % [cid, bid], {})
+			if vis.is_empty() or a5.is_empty() or vis["style"] != a5["style"] or gd.items["anc_%s_%s_head" % [cid, bid]].armor_style != a5["style"] \
+					or not GearCatalog.set_glow(sd.id).is_equal_approx(GearCatalog.ANCESTRAL_VISUALS["glow"]) or not str(gd.items["anc_%s_%s_head" % [cid, bid]].icon).begins_with("anc_"):
+				bad.append("%s visual" % bid)
+			# vestido: 5 peças + arma da build ligam o efeito (face), o poder × 1,25 e o mod da assinatura
+			var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, cls, "Ancestral", "city_concordia", Vector3(4, 0, 4))
+			e.build_id = bid
+			e.level = 60
+			e.equipment.clear()
+			for iid in sd.pieces:
+				var it: ItemDef = gd.items[iid]
+				e.equipment[it.slot] = it
+			var main: ItemDef = gd.items["anc_%s_%s_weapon" % [cid, bid]]
+			e.equipment[ItemDef.Slot.WEAPON] = main
+			if gd.items.has("anc_%s_%s_offhand" % [cid, bid]):
+				e.equipment[ItemDef.Slot.OFFHAND] = gd.items["anc_%s_%s_offhand" % [cid, bid]]
+			e.recompute_stats()
+			var sk: SkillDef = gd.skills[sig]
+			var modded := ClassTalentSystem.apply_mods(e, sk)
+			if FusionEffects.fid(e) != "ancestral_" + bid or FusionEffects.face(e) != bid or not is_equal_approx(FusionEffects.ancestral_mult(e, sk), Balance.ANCESTRAL_5PC_MULT) \
+					or FusionEffects.ancestral_hook(e) != str(nums["hook"]) or modded == sk or int(e.stats.active_sets.get(sd.id, 0)) != 5:
+				bad.append("%s vestido (fid %s face %s hook %s)" % [bid, FusionEffects.fid(e), FusionEffects.face(e), FusionEffects.ancestral_hook(e)])
+			e.equipment.erase(ItemDef.Slot.HEAD)
+			e.recompute_stats()
+			if FusionEffects.fid(e) != "" or ClassTalentSystem.apply_mods(e, sk) == sk:
+				bad.append("%s 4 peças" % bid)
+			sim.despawn(e)
+	sim.player = keep_player
+	check(n == 24, "ancestral: 24 conjuntos, um por build (%d)" % n)
+	check(bad.is_empty(), "ancestral: peças, × 1,4, bônus 2/4/5, texto, visual e efeito vestido em todas as builds %s" % str(bad.slice(0, 6)))
+	# fora dos bots e da Relicária
+	var leak: Array = []
+	for cid in gd.classes:
+		for lv in Balance.LEGENDARY_LEVELS:
+			for iid in gd.legendary_pool(gd.classes[cid], lv):
+				if gd.items[iid].is_ancestral():
+					leak.append(iid)
+	check(leak.is_empty(), "ancestral: nenhuma peça Ancestral no sorteio lendário/Relicária %s" % str(leak.slice(0, 3)))
+	var bots_bad := 0
+	for cid in ["paladin", "elementalist", "assassin"]:
+		var bt: SimEntity = sim.spawn_bot(gd.classes[cid], "BotAnc", "city_concordia", Vector3(5, 0, 5), 60)
+		for sl in bt.equipment:
+			if bt.equipment[sl] != null and bt.equipment[sl].rarity >= ItemDef.RARITY_ANCESTRAL:
+				bots_bad += 1
+		sim.despawn(bt)
+	check(bots_bad == 0, "ancestral: bot no 60 não veste raridade 5 (%d)" % bots_bad)
+
+## Mestre das Fendas (E5, §4/§6): loja em Marcas, aprimorar +1..+9 com Marcas (nunca quebra), ferreiro recusa, save do +N, Chave.
+func _check_ancestral_shop(gd, sim, save) -> void:
+	var vendor: Dictionary = {}
+	for nd in gd.maps["city_concordia"].npcs:
+		if str(nd.get("role", "")) == Balance.ANCESTRAL_VENDOR_ROLE:
+			vendor = nd
+	check(not vendor.is_empty() and NpcServices.service_of(vendor) == "rift_vendor" and NpcServices.LABELS.has("rift_vendor"), "ancestral: Mestre das Fendas na Concórdia, serviço 'rift_vendor'")
+	check(NpcServices.icon("rift_vendor") != null, "ancestral: ícone service_rift_vendor.png")
+	var stone := Vector3(float(MapsCatalog.RIFT_STONES["city_concordia"][1]), 0, float(MapsCatalog.RIFT_STONES["city_concordia"][2]))
+	check(not vendor.is_empty() and (vendor["pos"] as Vector3).distance_to(stone) < 6.0, "ancestral: o Mestre fica ao lado da Pedra")
+	if vendor.is_empty():
+		return
+	if not sim.maps.has("city_concordia"):
+		sim.load_map(gd.maps["city_concordia"])
+	var keep_player: SimEntity = sim.player
+	var at: Vector3 = (vendor["pos"] as Vector3) + Vector3(0, 0, -1.5)
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Comprador", "city_concordia", at)
+	sim.player = e
+	e.level = 60
+	e.build_id = "guardiao"
+	e.recompute_stats()
+	var head := "anc_paladin_guardiao_head"
+	var wpn := "anc_paladin_guardiao_weapon"
+	check(AncestralSystem.vendor_near(sim, e) != null, "ancestral: o Mestre existe na sim (perto)")
+	check(head in sim.ancestral_offer(e) and wpn in sim.ancestral_offer(e) and not ("anc_berserker_executor_head" in sim.ancestral_offer(e)),
+		"ancestral: a loja oferece os conjuntos da classe (não os de outra)")
+	check(sim.ancestral_price(gd.items[head]) == 60 and sim.ancestral_price(gd.items[wpn]) == 120, "ancestral: armadura 60 Marcas, arma 120")
+	check(sim.ancestral_buy_error(e, head).contains("Faltam") and not sim.ancestral_buy(e, head) and not e.has_item(head), "ancestral: sem Marcas a loja recusa")
+	e.add_item("rift_mark", 60)
+	e.position = at + Vector3(30, 0, 0)
+	check(sim.ancestral_buy_error(e, head).contains("Mestre"), "ancestral: longe do Mestre recusa")
+	e.position = at
+	check(sim.ancestral_buy(e, head) and e.has_item(head) and int(e.inventory.get("rift_mark", 0)) == 0, "ancestral: comprar a peça gasta 60 Marcas")
+	# ferreiro recusa raridade 5
+	var c := ItemSystem.enhance_cost(sim, gd.items[head], 0)
+	check(c.has("error") and ItemSystem.enhance_error(sim, e, head, -1, "dwarf_smith").contains("Mestre das Fendas") and ItemSystem.enhance(sim, e, head) == null,
+		"ancestral: o ferreiro recusa peça Ancestral (enhance_cost com erro)")
+	check(RefinePanel.rows(e, "bag").all(func(r): return not r["it"].is_ancestral()), "ancestral: a janela do ferreiro não lista peça Ancestral")
+	# +1..+9 só com Marcas, nunca quebra
+	check(sim.ancestral_plus_error(e, head).contains("Faltam"), "ancestral: aprimorar sem Marcas recusa")
+	var total := 0
+	for x in Balance.ANCESTRAL_PLUS_MARKS:
+		total += int(x)
+	e.add_item("rift_mark", total)
+	var cur := head
+	var steps_ok := true
+	var gold0 := e.gold
+	for i in range(9):
+		var before := int(e.inventory.get("rift_mark", 0))
+		var nx: ItemDef = sim.ancestral_plus(e, cur, -1)
+		if nx == null or nx.plus != i + 1 or before - int(e.inventory.get("rift_mark", 0)) != int(Balance.ANCESTRAL_PLUS_MARKS[i]) or not e.has_item(nx.id):
+			steps_ok = false
+			break
+		cur = nx.id
+	var p9: ItemDef = gd.items.get(head + "+9")
+	check(steps_ok and p9 != null and cur == head + "+9" and int(e.inventory.get("rift_mark", 0)) == 0 and e.gold == gold0,
+		"ancestral: +1..+9 com %d Marcas, sem ouro, nunca quebra (%s)" % [total, cur])
+	var base: ItemDef = gd.items[head]
+	check(p9 != null and p9.base_id == head and is_equal_approx(p9.def, base.def * (1.0 + 9 * Balance.PLUS_ARMOR_PCT)) and p9.rarity == 5 and p9.set_id == base.set_id,
+		"ancestral: o +9 é a cópia <id>+9 com os bônus de sempre")
+	check(sim.ancestral_plus_error(e, cur).contains("máximo"), "ancestral: +9 é o teto")
+	# save ida e volta do +9 vestido
+	e.remove_item(cur, 1)
+	e.equipment[ItemDef.Slot.HEAD] = p9
+	e.recompute_stats()
+	var keep_slot: int = save.slot
+	save.slot = TEST_SLOT
+	save.save_player(e)
+	var d: Dictionary = save.load_data()
+	var back: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Volta", "city_concordia", at + Vector3(0, 0, -2))
+	save.apply_to(back, d)
+	var bh: ItemDef = back.equipment.get(ItemDef.Slot.HEAD)
+	check(bh != null and bh.id == head + "+9" and bh.rarity == 5, "ancestral: save ida e volta da peça Ancestral +9 (%s)" % (bh.id if bh else "nada"))
+	save.delete_slot(TEST_SLOT)
+	save.slot = keep_slot
+	sim.despawn(back)
+	# Chave da Fenda
+	check(gd.items.has("rift_key") and gd.items["rift_key"].price == 0, "ancestral: item Chave da Fenda (não vende)")
+	check(sim.rift_key_buy_error(e).contains("Faltam") and not sim.rift_key_buy(e), "ancestral: Chave sem Marcas recusa")
+	e.add_item("rift_mark", Balance.RIFT_KEY_PRICE)
+	check(sim.rift_key_buy(e) and e.has_item("rift_key") and int(e.inventory.get("rift_mark", 0)) == 0, "ancestral: Chave custa %d Marcas" % Balance.RIFT_KEY_PRICE)
+	var rid: String = MapsCatalog.RIFTS.keys()[0]
+	var top := 0
+	for r in MapsCatalog.RIFTS:
+		if r != rid:
+			top = maxi(top, RiftSystem.best(e, r))
+	check(AncestralSystem.key_level(e, rid) == maxi(0, top - Balance.RIFT_KEY_GAP), "ancestral: a Chave abre até (maior nível noutra Fenda − %d)" % Balance.RIFT_KEY_GAP)
+	check(not AncestralSystem.key_opens(e, rid, RiftSystem.best(e, rid)) and not AncestralSystem.spend_key(e, rid, RiftSystem.best(e, rid)) and e.has_item("rift_key"),
+		"ancestral: nível já aberto não gasta a Chave")
+	sim.player = keep_player
+	sim.despawn(e)
+
+## Guardião da Fenda (E5, §3): 1-4 = peça do Ato V (lendário 60) da build; 10+ = 5% de peça Ancestral; entre os dois nada.
+func _check_ancestral_drop(gd, sim) -> void:
+	var keep_player: SimEntity = sim.player
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["elementalist"], "Saque", "city_concordia", Vector3(4, 0, 4))
+	e.level = 60
+	e.build_id = "fogo"
+	var leg: SetDef = gd.sets[GameData.set_id_for("elementalist", "fogo", 60)]
+	var anc: SetDef = gd.sets[GearCatalog.ancestral_set_id("elementalist", "fogo")]
+	var ok := true
+	for lv in range(1, 5):
+		var iid := AncestralSystem.guardian_pick(sim, e, lv)
+		ok = ok and iid in (leg.pieces + leg.alt_pieces)
+	check(ok, "ancestral: Guardião nível 1-4 solta sempre 1 peça do 60 da build")
+	var none := true
+	for lv in range(5, 10):
+		for i in range(40):
+			none = none and AncestralSystem.guardian_pick(sim, e, lv) == ""
+	check(none, "ancestral: Guardião nível 5-9 não solta peça")
+	var hits := 0
+	var right := true
+	var trials := 4000
+	for i in range(trials):
+		var iid := AncestralSystem.guardian_pick(sim, e, 10 + i % 15)
+		if iid != "":
+			hits += 1
+			right = right and iid in (anc.pieces + anc.alt_pieces)
+	var pct := 100.0 * hits / trials
+	check(right and absf(pct - Balance.RIFT_ANCESTRAL_DROP_PCT) < 1.5, "ancestral: do nível 10, %.1f%% de peça Ancestral da build (alvo %.0f%%)" % [pct, Balance.RIFT_ANCESTRAL_DROP_PCT])
+	var before := e.inventory.size()
+	var got := AncestralSystem.guardian_drop(sim, e, 1)
+	check(got != "" and e.has_item(got) and e.inventory.size() >= before, "ancestral: a peça do Guardião vai para a bolsa")
+	sim.player = keep_player
+	sim.despawn(e)
+## Fendas do 60, pacote E4 (GDD fim-de-jogo-60 §2/§5): as 5 Fendas, missões de dentro (sorteio da sim, eco na entrada, kill/use/
+## reach/collect, Marcas e L+2), selo do Guardião (1º chefe + RIFT_SEAL_QUESTS missões) e bots que nunca interagem.
+func _check_rift_missions(gd, sim, _save) -> void:
+	var ids: Array = ["rift_velthar", "rift_kharzun", "rift_lumeria", "rift_hive", "rift_votive"]
+	check(ids.all(func(r): return MapsCatalog.RIFTS.has(r)) and MapsCatalog.RIFTS.size() == 5, "rift E4: as 5 Fendas no catálogo (%s)" % [MapsCatalog.RIFTS.keys()])
+	if not ids.all(func(r): return MapsCatalog.RIFTS.has(r)):
+		return
+	for rid in ids:
+		var r: Dictionary = MapsCatalog.RIFTS[rid]
+		var md: MapDef = gd.maps.get(rid)
+		var qs: Array = r.get("quests", [])
+		var types := {}
+		for q in qs:
+			types[str(q.get("type", ""))] = true
+			if str(q.get("type", "")) == "kill":
+				check(gd.monsters.has(str(q.get("target", ""))), "rift E4: %s: alvo da missão '%s' existe (%s)" % [rid, q.get("text", ""), q.get("target", "")])
+		check(qs.size() == 4 and types.keys().all(func(t): return t in ["kill", "use", "reach", "collect"]), "rift E4: %s tem 4 missões de tipos conhecidos" % rid)
+		var b: MonsterDef = gd.monsters.get(str(r.get("boss", "")))
+		var g: MonsterDef = gd.monsters.get(str(r.get("guardian", "")))
+		check(b != null and g != null and b.is_boss and g.is_boss and b.id != g.id, "rift E4: %s: 1º chefe e Guardião são chefes (%s, %s)" % [rid, r.get("boss", ""), r.get("guardian", "")])
+		check(md != null and md.instance and md.portals.size() == 1 and str(md.portals[0]["target_map"]) == "city_concordia"
+			and md.spawners.filter(func(s): return str(s["monster_id"]) == str(r.get("guardian", ""))).size() == 1
+			and md.spawners.filter(func(s): return str(s["monster_id"]) == str(r.get("boss", ""))).size() == 1,
+			"rift E4: %s: instância com saída para a Concórdia, um 1º chefe e um Guardião" % rid)
+		if md == null:
+			continue
+		check(md.npcs.size() == 1 and str(md.npcs[0].get("role", "")) == Balance.get("RIFT_ECHO_ROLE"), "rift E4: %s: eco de NPC na entrada" % rid)
+		check(md.obstacles.any(func(o): return o.has("rift_seal") and bool(o.get("hidden", false))), "rift E4: %s: colisores do selo do Guardião (invisíveis)" % rid)
+		var lay: Variant = md.get("rift_layout")
+		check(lay is Dictionary and (lay as Dictionary).has("seal") and not ((lay as Dictionary).get("objects", []) as Array).is_empty(), "rift E4: %s: pontos da Fenda (selo, objetos)" % rid)
+		check(Music.theme_for(rid) != "" and ResourceLoader.exists(LoadingScreen.ART_PATH % rid), "rift E4: %s tem música e foto de carregamento" % rid)
+	# mundo de teste: jogador na Concórdia + 1 bot do grupo
+	if not RiftSystem.run_of(sim).is_empty():
+		RiftSystem.close(sim, "reset")
+	var keep_player: SimEntity = sim.player
+	if not sim.maps.has("city_concordia"):
+		sim.load_map(gd.maps["city_concordia"])
+	var at := MapsCatalog.rift_exit_place()[1] as Vector3
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Missões", "city_concordia", at)
+	sim.player = e
+	e.level = Balance.MAX_LEVEL
+	e.quests_completed.append(MapsCatalog.ACT5_END_QUEST)
+	e.recompute_stats()
+	e.heal_full()
+	var bot: SimEntity = sim.spawn_bot(gd.classes["bishop"], "Ajudante", "city_concordia", at + Vector3(1.5, 0, 0), Balance.MAX_LEVEL)
+	ArenaSystem._form_party(sim, e, [bot])
+	# 1) as 5 abrem e fecham limpas: 3 de 4 sorteadas, o eco dá ao chegar, alvos/objetos no mapa, selo fechado
+	for rid in ids:
+		RiftSystem.start(sim, e, rid, 1)
+		sim.tick(1.0 / 60.0)
+		sim.tick(1.0 / 60.0)
+		var run: Dictionary = RiftSystem.run_of(sim)
+		var m: Dictionary = sim.maps.get(rid, {})
+		var qs: Array = run.get("quests", [])
+		var qids := {}
+		for q in qs:
+			qids[str(q["id"])] = true
+		check(qs.size() == Balance.get("RIFT_QUESTS_DRAWN") and qids.size() == qs.size() and bool(run.get("given", false)),
+			"rift E4: %s: o eco dá 3 missões diferentes ao chegar (%d)" % [rid, qs.size()])
+		var ok_obj := not m.is_empty()
+		for i in qs.size():
+			var q: Dictionary = qs[i]
+			match str(q["type"]):
+				"kill":
+					var n := (m.get("entities", []) as Array).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER and x.is_alive() and _rift_base_id(x) == str(q["target"])).size()
+					ok_obj = ok_obj and n >= int(q["count"])
+				"use":
+					ok_obj = ok_obj and (m.get("gather", []) as Array).filter(func(nd): return int(nd.get("rift", -1)) == i and GatherSystem.node_ready(sim, nd)).size() == int(q["count"])
+				"reach":
+					ok_obj = ok_obj and (q["points"] as Array).size() == int(q["count"])
+		check(ok_obj, "rift E4: %s: alvos, objetos e pontos das missões no mapa" % rid)
+		var echo_ok := (m.get("entities", []) as Array).any(func(x: SimEntity): return x.kind == SimEntity.Kind.NPC and str(x.npc_data.get("role", "")) == Balance.get("RIFT_ECHO_ROLE"))
+		var r2: Dictionary = MapsCatalog.RIFTS[rid]
+		var bosses := (m.get("entities", []) as Array).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER and _rift_base_id(x) in [str(r2["boss"]), str(r2["guardian"])]).size()
+		check(echo_ok and bosses == 2, "rift E4: %s: eco na entrada, 1º chefe e Guardião vivos (%d)" % [rid, bosses])
+		check(not m.is_empty() and _rift_seal_closed(sim, m), "rift E4: %s: o selo do Guardião começa fechado (colisão)" % rid)
+		var mob_ids: Array = (m.get("entities", []) as Array).filter(func(x: SimEntity): return x.kind != SimEntity.Kind.PLAYER and x.kind != SimEntity.Kind.BOT).map(func(x: SimEntity): return x.id)
+		check(RiftSystem.leave(sim, e), "rift E4: %s: sair" % rid)
+		sim.tick(1.0 / 60.0)
+		sim.tick(1.0 / 60.0)
+		check(not sim.maps.has(rid) and RiftSystem.run_of(sim).is_empty() and e.map_id == "city_concordia" and bot.map_id == "city_concordia"
+			and mob_ids.all(func(i): return not sim.entities.has(i)), "rift E4: %s: sair fecha limpo (mapa, monstros, eco; grupo volta)" % rid)
+	# 2) sorteio determinístico (rng da sim): mesmo estado = mesmas missões
+	var st: int = sim.rng.state
+	RiftSystem.start(sim, e, "rift_velthar", 1)
+	var draw_a: Array = (RiftSystem.run_of(sim).get("quests", []) as Array).map(func(q): return str(q["id"]))
+	_rift_leave_now(sim, e)
+	sim.rng.state = st
+	RiftSystem.start(sim, e, "rift_velthar", 1)
+	var draw_b: Array = (RiftSystem.run_of(sim).get("quests", []) as Array).map(func(q): return str(q["id"]))
+	check(draw_a == draw_b and draw_a.size() == 3, "rift E4: sorteio das missões pelo rng da sim é determinístico (%s / %s)" % [draw_a, draw_b])
+	_rift_leave_now(sim, e)
+	# 3) corrida inteira em cada Fenda com objeto de usar: bots não interagem, selo abre só com chefe + 2 missões, 3 missões = L+2
+	for rid in ids:
+		var best0 := RiftSystem.best(e, rid)
+		e.position = at
+		RiftSystem.start(sim, e, rid, 1)
+		sim.tick(1.0 / 60.0)
+		sim.tick(1.0 / 60.0)
+		var run: Dictionary = RiftSystem.run_of(sim)
+		var m: Dictionary = sim.maps.get(rid, {})
+		if m.is_empty() or not bool(run.get("given", false)):
+			check(false, "rift E4: %s: corrida aberta" % rid)
+			continue
+		var qs: Array = run["quests"]
+		# bot do grupo ao lado de um objeto: tenta usar e fica 2 s ali com o cérebro dele; nada conta
+		for i in qs.size():
+			if str(qs[i]["type"]) != "use":
+				continue
+			var node: Dictionary = (m["gather"] as Array).filter(func(nd): return int(nd.get("rift", -1)) == i)[0]
+			PortalSystem.change_map(sim, bot, rid, node["pos"] + Vector3(0.6, 0, 0))
+			GatherSystem.start_gather(sim, bot, m)
+			GatherSystem.update_gather(sim, bot, InputCommand.new(), InputCommand.new(), Balance.GATHER_TIME + 0.01)
+			for k in 120:
+				bot.position = node["pos"] + Vector3(0.6, 0, 0)
+				sim.tick(1.0 / 60.0)
+			check(GatherSystem.node_ready(sim, node) and int(qs[i]["have"]) == 0, "rift E4: %s: bot do grupo ao lado do objeto não interage (%d)" % [rid, int(qs[i]["have"])])
+			break
+		e.heal_full()
+		# duas missões feitas sem o 1º chefe: selo continua fechado
+		_rift_do_quest(sim, e, m, 0)
+		_rift_do_quest(sim, e, m, 1)
+		var cross := _rift_seal_cross(gd.maps[rid])
+		var cross_closed := cross.is_empty() or not MapGeometry.line_walkable(sim, m, cross[0], cross[1], 0.0, 0.3)
+		check(int(run["quests_done"]) == 2 and bool(qs[0]["done"]) and bool(qs[1]["done"]) and _rift_seal_closed(sim, m) and cross_closed,
+			"rift E4: %s: 2 missões (%s, %s) sem o 1º chefe = selo fechado (%d feitas; %s)" % [rid, qs[0]["type"], qs[1]["type"], int(run["quests_done"]), _rift_quest_diag(sim, m, qs)])
+		var rr: Dictionary = MapsCatalog.RIFTS[rid]
+		for x: SimEntity in (m["entities"] as Array).duplicate():
+			if x.kind == SimEntity.Kind.MONSTER and x.is_alive() and _rift_base_id(x) == str(rr["boss"]):
+				sim._kill(x, e)
+		sim.tick(1.0 / 60.0)
+		check(bool(run.get("boss_down", false)) and bool(run.get("seal_open", false)) and not _rift_seal_closed(sim, m),
+			"rift E4: %s: 1º chefe + 2 missões = selo aberto, sem colisão" % rid)
+		if not cross.is_empty():
+			check(MapGeometry.line_walkable(sim, m, cross[0], cross[1], 0.0, 0.3), "rift E4: %s: com o selo aberto dá para atravessar a porta do salão" % rid)
+		_rift_do_quest(sim, e, m, 2)
+		check(int(run["quests_done"]) == 3, "rift E4: %s: a 3ª missão (%s) também conta" % [rid, qs[2]["type"]])
+		var marks0 := int(e.inventory.get("rift_mark", 0))
+		for x: SimEntity in (m["entities"] as Array).duplicate():
+			if x.kind == SimEntity.Kind.MONSTER and x.is_alive() and _rift_base_id(x) == str(rr["guardian"]):
+				x.tribute_arena = 0.0                # Campeão Eterno: o medidor de arena (Braseiros) segura a vida; aqui já vencido
+				sim._kill(x, e)
+		check(int(e.inventory.get("rift_mark", 0)) - marks0 == RiftSystem.coins(1, 3) and RiftSystem.best(e, rid) == maxi(best0, 3),
+			"rift E4: %s: Guardião com 3 missões = %d Marcas e nível 3 aberto (%d, best %d)" % [rid, RiftSystem.coins(1, 3), int(e.inventory.get("rift_mark", 0)) - marks0, RiftSystem.best(e, rid)])
+		_rift_leave_now(sim, e)
+	# 3b) Colmeia (E3): biomassa ligada e os pontos absolutos da Mãe-Ninho levados ao salão dela (boss_hint.abs_shift)
+	RiftSystem.start(sim, e, "rift_hive", 1)
+	var mh: Dictionary = sim.maps.get("rift_hive", {})
+	var mother: MonsterDef = null
+	for x: SimEntity in (mh.get("entities", []) as Array):
+		if x.monster_def != null and x.monster_def.id == "boss_nest_mother":
+			mother = x.monster_def
+	var shift: Variant = (gd.maps["rift_hive"].get("rift_layout") as Dictionary).get("abs_shift", {}).get("boss_nest_mother")
+	var sp0: Array = gd.monsters["boss_nest_mother"].phases[0]["summon"]["at"]
+	check(mh.has("creep") and mother != null and shift is Vector3 and mother.phases[0]["summon"]["at"][0][0] == float(sp0[0][0]) + (shift as Vector3).x
+		and mother.phases[0]["summon"]["at"][0][1] == float(sp0[0][1]) + (shift as Vector3).z and gd.monsters["boss_nest_mother"].phases[0]["summon"]["at"] == sp0,
+		"rift E4: Colmeia com biomassa e lacaios da Mãe-Ninho no salão da Fenda (catálogo intacto)")
+	_rift_leave_now(sim, e)
+	# 4) antes do eco dar as missões nada conta (jogador longe do eco)
+	RiftSystem.start(sim, e, "rift_velthar", 1)
+	var run0: Dictionary = RiftSystem.run_of(sim)
+	var md0: MapDef = gd.maps["rift_velthar"]
+	e.position = md0.spawn_point + Vector3(0, 0, -60)
+	var m0: Dictionary = sim.maps["rift_velthar"]
+	for x: SimEntity in (m0["entities"] as Array).duplicate():
+		if x.kind == SimEntity.Kind.MONSTER and x.is_alive() and not x.monster_def.is_boss:
+			sim._kill(x, e)
+	check(not bool(run0.get("given", true)) and (run0.get("quests", []) as Array).all(func(q): return int(q["have"]) == 0), "rift E4: antes do eco dar as missões, abate não conta")
+	_rift_leave_now(sim, e)
+	sim.player = keep_player
+	for x in [e, bot]:
+		sim.despawn(x)
+
+## Sai da Fenda aberta pelo caminho do jogo (o jogador volta para a frente da Pedra; o mapa some).
+func _rift_leave_now(sim, e: SimEntity) -> void:
+	RiftSystem.leave(sim, e)
+	sim.tick(1.0 / 60.0)
+	sim.tick(1.0 / 60.0)
+	e.heal_full()
+
+## Mapa do E3 (selo = parede): dois pontos a 2,5 m de cada lado da parede, pela normal dela ([] no anel provisório).
+func _rift_seal_cross(md: MapDef) -> Array:
+	var seal: Dictionary = (md.get("rift_layout") as Dictionary).get("seal", {})
+	if str(seal.get("kind", "")) != "wall":
+		return []
+	var a := -deg_to_rad(float(seal["rot"]))
+	var n := Vector3(-sin(a), 0, cos(a))
+	var c: Vector3 = seal["pos"]
+	return [c + n * 2.5, c - n * 2.5]
+
+## Id do monstro pela forma base (Xamã transformado conta como Xamã).
+func _rift_base_id(x: SimEntity) -> String:
+	return x.shift_base.id if x.shift_base != null else (x.monster_def.id if x.monster_def else "")
+
+## O selo do Guardião está sólido agora (algum colisor `rift_seal` ocupa o ponto dele).
+func _rift_seal_closed(sim, m: Dictionary) -> bool:
+	var def: MapDef = m["def"]
+	for ob in def.obstacles:
+		if ob.has("rift_seal") and MapGeometry.point_in_solid(sim, ob["pos"], m):
+			return true
+	return false
+
+## Cumpre a missão `qi` da corrida aberta pelo caminho do jogo: abate, F no objeto, chegar perto, abates para a coleta.
+## Pontos das missões de dentro (bug 2026-12-05): o sorteio dava o mesmo ponto a duas missões; com dois objetos no mesmo lugar o F
+## pegava o da outra missão (a gaiola do anão nunca abria). Em 20 sorteios por Fenda, nenhum objeto de usar a < 1,5 m de outro.
+func _check_rift_points(gd, sim) -> void:
+	if not RiftSystem.run_of(sim).is_empty():
+		RiftSystem.close(sim, "reset")
+	var keep_player: SimEntity = sim.player
+	if not sim.maps.has("city_concordia"):
+		sim.load_map(gd.maps["city_concordia"])
+	var at := MapsCatalog.rift_exit_place()[1] as Vector3
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Pontos", "city_concordia", at)
+	sim.player = e
+	e.level = Balance.MAX_LEVEL
+	e.quests_completed.append(MapsCatalog.ACT5_END_QUEST)
+	e.recompute_stats()
+	var bad: Array = []
+	for rid in MapsCatalog.RIFTS:
+		for t in 20:
+			sim.rng.seed = 7100 + t
+			e.position = at
+			RiftSystem.start(sim, e, rid, 1)
+			sim.tick(1.0 / 60.0)
+			sim.tick(1.0 / 60.0)
+			var m: Dictionary = sim.maps.get(rid, {})
+			var nodes: Array = (m.get("gather", []) as Array).filter(func(nd): return nd.has("rift"))
+			for i in nodes.size():
+				for j in range(i + 1, nodes.size()):
+					var d: float = (nodes[i]["pos"] as Vector3).distance_to(nodes[j]["pos"])
+					if d < 1.5 and bad.size() < 4:
+						bad.append("%s t%d missões %d/%d a %.2f m" % [rid, t, int(nodes[i]["rift"]), int(nodes[j]["rift"]), d])
+			_rift_leave_now(sim, e)
+	check(bad.is_empty(), "rift: objetos das missões nunca no mesmo ponto (%s)" % [bad])
+	sim.player = keep_player
+	sim.despawn(e)
+
+## Diagnóstico de falha: por missão tipo, have/count, done e (kill) alvos vivos no mapa.
+func _rift_quest_diag(sim, m: Dictionary, qs: Array) -> String:
+	var out: Array = []
+	for q in qs:
+		var s := "%s %s %d/%d done=%s" % [q["type"], q["target"], int(q["have"]), int(q["count"]), q["done"]]
+		if str(q["type"]) == "kill":
+			s += " vivos=%d" % (m["entities"] as Array).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER and x.is_alive() and _rift_base_id(x) == str(q["target"])).size()
+		if str(q["type"]) == "use":
+			s += " nos=%d" % (m.get("gather", []) as Array).filter(func(nd): return nd.has("rift")).size()
+		out.append(s)
+	return " | ".join(out)
+
+func _rift_do_quest(sim, e: SimEntity, m: Dictionary, qi: int) -> void:
+	var q: Dictionary = RiftSystem.run_of(sim)["quests"][qi]
+	match str(q["type"]):
+		"kill":
+			for x: SimEntity in (m["entities"] as Array).duplicate():
+				if x.kind == SimEntity.Kind.MONSTER and x.is_alive() and _rift_base_id(x) == str(q["target"]):
+					sim._kill(x, e)
+		"use":
+			for nd in (m["gather"] as Array):
+				if int(nd.get("rift", -1)) != qi:
+					continue
+				e.position = nd["pos"] + Vector3(0.5, 0, 0)
+				e.gather_left = 0.0
+				GatherSystem.start_gather(sim, e, m)
+				GatherSystem.update_gather(sim, e, InputCommand.new(), InputCommand.new(), Balance.GATHER_TIME + 0.01)
+		"reach":
+			for p in (q["points"] as Array):
+				e.position = p
+				sim.tick(1.0 / 60.0)
+		"collect":
+			var md: MapDef = m["def"]
+			var targets: Array = (RiftSystem.run_of(sim)["quests"] as Array).map(func(o): return str(o["target"]))
+			var extra: MonsterDef = null                    # um monstro comum do mapa que não é alvo de outra missão
+			for sp in md.spawners:
+				var cand: MonsterDef = gd_ref.monsters.get(str(sp["monster_id"]))
+				if cand != null and not cand.is_boss and not targets.has(cand.id):
+					extra = cand
+					break
+			for k in 200:
+				if bool(q["done"]):
+					break
+				var x: SimEntity = sim.spawn_monster(extra, md.id, md.spawn_point + Vector3(0, 0, -30))
+				sim._kill(x, e)
+	e.heal_full()
 
 ## O mercador compra este item? (mesma regra de npc_ui._sellable)
 static func npc_ui_sellable(it: ItemDef) -> bool:

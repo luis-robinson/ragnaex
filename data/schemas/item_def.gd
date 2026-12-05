@@ -15,6 +15,7 @@ const MELEE_TYPES := ["sword", "sword2h", "mace", "mace2h", "axe", "axe2h", "dag
 ## só na mão secundária (slot OFFHAND): escudo, orbe e a pistola do Corsário (os tiros saem das skills)
 const OFFHAND_ONLY := ["shield", "orb", "pistol"]
 const RARITY_LEGENDARY := 4
+const RARITY_ANCESTRAL := 5              ## Sets Ancestrais do 60 (fim-de-jogo-60 §6, D6): jade, acima do lendário
 
 @export var id: String = ""
 @export var name: String = ""
@@ -25,7 +26,7 @@ const RARITY_LEGENDARY := 4
 @export var stack_max: int = 99
 @export var price: int = 10
 @export var level_req: int = 1
-@export var rarity: int = 0                 ## 0 comum, 1 incomum, 2 raro, 3 épico, 4 lendário
+@export var rarity: int = 0                 ## 0 comum, 1 incomum, 2 raro, 3 épico, 4 lendário, 5 ancestral
 
 ## equipamento
 ## sword, sword2h, mace, mace2h, axe, axe2h, dagger, bow, staff, wand, scythe, scepter, rifle, spear | mão secundária: shield, orb, pistol
@@ -73,7 +74,10 @@ func is_two_handed() -> bool:
 	return slot == Slot.WEAPON and weapon_type in TWO_HANDED
 
 func is_legendary() -> bool:
-	return rarity >= RARITY_LEGENDARY
+	return rarity >= RARITY_LEGENDARY          # 4 e 5 (Ancestral)
+
+func is_ancestral() -> bool:
+	return rarity >= RARITY_ANCESTRAL
 
 func attr(name: String) -> int:
 	return int(attributes.get(name, 0))

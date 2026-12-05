@@ -282,9 +282,16 @@
   Save: campo opcional `paragon` = {xp, level, alloc} (save antigo = 0; ponto acima do teto/stat que saiu volta livre). Janela `ParagonUi` (game/ui/paragon_ui.gd, ação `ui_paragon`,
   padrão N); no 60 a barra de XP mostra a Maestria (`ActionBar.set_paragon_xp`). Check `_check_paragon` (`--only=paragon`); revisar
   `-- --autostart=<c> --level=60 --bag_shot=<png> --wins=paragon --paragon=160 [--paragon_tab=attributes|attack|defense|utility] [--paragon_spend]`.
-- **Fendas do 60** (GDD `design/gdd/fim-de-jogo-60.md` §2-§4/§8/§13, pacote E2): regra em `RiftSystem` (core/sim/systems/rift_system.gd, contrato no topo);
-  catálogo `MapsCatalog.RIFTS` (id → nome, masmorra de origem, Guardião, ato; hoje só `rift_velthar`, cenário PROVISÓRIO = `dg_cripta` até o E3) e
-  `MapsCatalog._rift` (MapDef `instance`, sem NPC, portal `rift_exit` para a frente da Pedra). O mapa só existe na sim com a Fenda aberta: `RiftSystem.open`
+- **Fendas do 60** (GDD `design/gdd/fim-de-jogo-60.md` §2-§4/§8/§13, pacotes E2/E4): regra em `RiftSystem` (core/sim/systems/rift_system.gd, contrato no topo);
+  catálogo `MapsCatalog.RIFTS` (as 5: `rift_velthar`/`kharzun`/`lumeria`/`hive`/`votive`; id → nome, masmorra de origem `source`, 1º chefe `boss`, Guardião, ato,
+  `echo` e as 4 `quests`) e `MapsCatalog._rift` (MapDef `instance`, um eco de NPC, portal `rift_exit` para a frente da Pedra). Mapa: `data/zones/<rift>.json` (E3,
+  bloco `"rift"`: entry, echo_npc, seal, boss_hall, guardian_hall, objects, exit) quando existe; senão o cenário PROVISÓRIO da masmorra de origem, sem os chefes
+  dela, com o 1º chefe e o Guardião postos e os pontos calculados (`_rift_layout` → `MapDef.rift_layout`). **Missões de dentro (E4)**: o eco na entrada dá
+  `RIFT_QUESTS_DRAWN` das 4 (sorteio do rng da sim) quando o jogador chega a `RIFT_ECHO_NEAR` m; tipos `kill` (alvos nascem nos `objects`), `use` (objeto no
+  `m["gather"]` com a chave `rift`, F só do jogador, forma em `GatherView._rift_shape`; bots nunca), `reach` (fachos jade do `RiftView`) e `collect`
+  (`RIFT_COLLECT_DROP` por abate); fora do diário, no topo do rastreador (`RiftUi.tracker_text`). **Selo do Guardião**: colisores `rift_seal` (anel de
+  `RIFT_SEAL_SEGMENTS` caixas no provisório, parede do JSON no E3; `MapGeometry.stage_on`) até o 1º chefe cair E `RIFT_SEAL_QUESTS` missões estarem feitas;
+  abre com `rift_changed(id, "seal")` e a barreira jade do `RiftView` (game/world/rift_view.gd) some. Caçadas (`QuestsCatalog.hunts`) ignoram as Fendas. O mapa só existe na sim com a Fenda aberta: `RiftSystem.open`
   cria do zero (spawners cheios de uma vez e `spent`: não repõem; `WorldSim.load_map` recusa a Fenda fora disso) e o jogador sair (portal, G, troca de mapa)
   fecha no tick seguinte (`RiftSystem.tick` → `close`: bots do grupo saem junto, o resto some, `sim.maps.erase`). Só o grupo do jogador (o jogador vira o
   líder; `RiftSystem.admits` no `party_catchup`; bot de fora no mapa é mandado para casa; `BotBrain._plan_trip` ignora `instance`). Escala por entidade
@@ -296,7 +303,15 @@
   (papel `Balance.RIFT_NPC_ROLE`, serviço `rift` em `NpcServices`), janela `RiftUi` (game/ui/rift_ui.gd, modo `rift` do `npc_ui`). API `Sim.rift_open/rift_open_error/
   rift_info/rift_leave`; evento `Events.rift_changed`. Save: campo opcional `rift` = {"best": {...}}; a Fenda em andamento nunca vai no save (`RiftSystem.save_place`/
   `loaded_place` = frente da Pedra). Fenda nova: linha em `RIFTS` + `Music.MAP_THEME` + `.jpg` em `assets/ui/loading` + entrada em `loading_art.ZONES`.
-  Check `_check_rift` (`--only=rift`); fotos `-- --autostart=<c> --rift_shot=<pasta> [--rift_level=N]` (Pedra, janela, entrada, bando, Guardião, vitória).
+  Checks `_check_rift`, `_check_rift_missions` (`--only=rift`); fotos `-- --autostart=<c> --rift_shot=<pasta> [--rift_level=N] [--rift_id=<fenda>]` (Pedra, janela,
+  entrada, eco, objeto, bando, selo fechado/aberto, vitória); custo: `sim_probe.tscn -- --rift=<fenda> [--rift_level=25] --tiers [--at=x,z]` (AC8 ≤ 10 ms/tick).
+- **Sets Ancestrais / Mestre das Fendas** (2026-12-05, GDD `fim-de-jogo-60.md` §4/§6, pacote E5; resumo em `docs/DESIGN.md`): raridade 5
+  (`ItemDef.RARITY_ANCESTRAL`, jade, `UiKit.RARITY_NAMES/COLORS`, moldura `slot_r5`). Conjuntos gerados em `GearCatalog.ancestral_sets` (um por build com
+  entrada em `GearCatalog.ANCESTRAL` + `Balance.ANCESTRAL_NUMBERS`: `main` 2 peças, `sig` mod da assinatura 4 peças, `hook` + números do 5 peças;
+  ganchos em `FusionEffects` id `ancestral_<build>`). Build nova = linha nas duas + `ACT5_VISUALS` (a malha) + ícones `set_icons.tscn -- --only=anc_<estilo>` e
+  `item_icons.tscn -- --only=anc_<classe>_<build>` + `--import`. Loja/aprimorar/Chave/drop do Guardião em `AncestralSystem` (`Sim.ancestral_*`, `Sim.rift_key_buy`),
+  janela `AncestralUi` (modo `ancestral` do `npc_ui`), NPC `MapsCatalog.RIFT_VENDORS` (papel `rift_vendor`, serviço em `NpcServices` + `SERVICE_ICONS`).
+  Checks `_check_ancestral_sets/_shop/_drop`; fotos `-- --autostart=<c> --ancestral_shot=<pasta>`.
 - **Casa de Leilões** (2026-11-27, GDD `design/gdd/casa-de-leiloes.md`): regra em `AuctionSystem` (`Sim.auction_*`; números `Balance.AUCTION_*`), Leiloeiro por `MapsCatalog.auction_npc(<mapa>)`,
   janela `AuctionUi` (game/ui/auction_ui.gd, modo `auction` do `npc_ui`; `static var src` = sim falsa nos testes). Campo de texto da janela: o pulso do mercado (`Events.auction_changed`) não
   reconstrói com foco num `LineEdit` (`AuctionUi.defer_refresh` + `npc_ui._process`); SpinBox novo liga o `text_changed` do `get_line_edit()` (`AuctionUi._typed`). Checks `--only=auction,auction_ui`;

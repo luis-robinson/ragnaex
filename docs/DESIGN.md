@@ -2314,3 +2314,24 @@ sonda `tools/tests/auction_probe.tscn`; fotos `-- --auction_shot=<pasta>`.
   no save com o tempo que faltava (`moments`); depois, `CHAIN_COOLDOWN_MIN` sem passo. Investida cancela o passo.
 - Medir: `tools/tests/world_boss_probe.tscn -- --spots [--search]` (lugares) e `-- --boss=<id> --trials=10` (bots chegando);
   fotos: `-- --autostart=<c> --moments_shot=<pasta>`. Checks `--only=world_boss_event,chain`.
+
+## Sets Ancestrais e Mestre das Fendas (2026-12-05; GDD `design/gdd/fim-de-jogo-60.md` §3/§4/§6, pacote E5) — `AncestralSystem`, `Balance.ANCESTRAL_*`
+
+- Raridade 5 (`ItemDef.RARITY_ANCESTRAL`, "Ancestral", jade 0,25/1,0/0,6; `is_legendary()` vale para 4 e 5). Moldura `slot_r5.png`.
+- 24 conjuntos, um por build (`GearCatalog.ancestral_sets`, ids `set_<classe>_anc_<build>_60`, peças `anc_<classe>_<build>_<peça>`): 5 de armadura
+  (contam) + as armas da build (`alt_pieces`, efeito lendário da build), nível 60, × `ANCESTRAL_MULT` 1,4 (lendário 1,2).
+  Bônus (`Balance.ANCESTRAL_NUMBERS[<build>]`): 2 = +`main`% na stat da build; 4 = mod na skill-assinatura (`sig`, formato de `skill_mods`,
+  aplicado por `Stats` → `piece_mods`); 5 = Fusão `ancestral_<build>` (`FusionEffects.ancestral_mult`: poder de skill, dano e cura, × 1,25) +
+  gancho: `kill_heal` (abate cura %), `crit_refund` (crítico tira s da recarga da assinatura), `hurt_shield` (levar golpe dá escudo % da vida,
+  recarga), `sig_burst` (lançar a assinatura estoura % do ATK/MATK em volta do alvo), `sig_mend` (lançar a assinatura cura o grupo perto).
+  Nomes e textos em `GearCatalog.ANCESTRAL` (`ancestral_text`).
+- Visual: a malha do 60 da build (`ACT5_VISUALS`, arma do 50) em jade, brilho verde (`GearCatalog.ANCESTRAL_VISUALS`, `ancestral_of`); ícones
+  `anc_<estilo do 60>_<peça>` por `set_icons.tscn`, arma e calça pintadas por `item_icons.tscn`.
+- Mestre das Fendas (papel `rift_vendor`, `MapsCatalog.RIFT_VENDORS`, ao lado da Pedra na Concórdia; janela `AncestralUi`): peça de armadura
+  60 Marcas, arma 120; Chave da Fenda `RIFT_KEY_PRICE` (40, proposta). Aprimorar +1..+9 só aqui e só com Marcas (`ANCESTRAL_PLUS_MARKS`, 450 no total;
+  mesma cópia `<id>+N`, nunca quebra); o ferreiro recusa (`ItemSystem.enhance_cost` devolve `error`; a janela do ferreiro nem lista).
+- Chave da Fenda: abre numa Fenda um nível acima do aberto até (maior nível noutra Fenda − `RIFT_KEY_GAP` 5); gasta ao entrar
+  (`AncestralSystem.key_opens/spend_key`, chamados no `RiftSystem.open_error/open`). Com só uma Fenda no catálogo ela ainda não serve.
+- Guardião (`AncestralSystem.guardian_drop`, no `RiftSystem.win`): nível 1-4 = 1 peça do conjunto do 60 da build; 10+ = 5% de 1 peça Ancestral.
+- Bots não compram; o `_gear_bot` nunca pede raridade 5 e o sorteio lendário/Relicária não inclui Ancestral. Checks `_check_ancestral_sets/_shop/_drop`
+  (`--only=ancestral_s,ancestral_drop`); fotos `-- --autostart=<c> --ancestral_shot=<pasta>`.

@@ -117,6 +117,9 @@ func _make(kind: String) -> Node3D:
 			var s2 := _mesh(_box(Vector3(0.25, 0.08, 0.2)), Color(0.7, 0.58, 0.38), Vector3(0.28, 0.05, 0.15))
 			s2.rotation = Vector3(-0.2, 0.8, 0.1)
 			n.add_child(s2)
+		"cage", "candle", "drum", "brazier", "mirror", "censer", "cocoon", "altar":
+			glow_col = Color(0.25, 1.0, 0.6)          # objeto de missão da Fenda (RiftSystem): brilho jade da raridade Ancestral
+			_rift_shape(n, kind)
 		_:   # caixote
 			glow_col = Color(1.0, 0.85, 0.5)
 			n.add_child(_mesh(_box(Vector3(0.7, 0.55, 0.55)), Color(0.6, 0.44, 0.28), Vector3(0, 0.28, 0)))
@@ -134,3 +137,38 @@ func _make(kind: String) -> Node3D:
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.add_child(g)
 	return n
+
+## Objetos das missões da Fenda (RiftSystem, E4): formas simples e legíveis de cima, uma por tipo de missão.
+func _rift_shape(n: Node3D, kind: String) -> void:
+	var iron := Color(0.32, 0.3, 0.3)
+	match kind:
+		"cage":
+			n.add_child(_mesh(_box(Vector3(1.1, 0.1, 1.1)), iron, Vector3(0, 0.05, 0)))
+			n.add_child(_mesh(_box(Vector3(1.1, 0.1, 1.1)), iron, Vector3(0, 1.3, 0)))
+			for i in 8:
+				var a := TAU * i / 8.0
+				n.add_child(_mesh(_cyl(0.04, 0.04, 1.3), iron, Vector3(cos(a) * 0.5, 0.65, sin(a) * 0.5)))
+			n.add_child(_mesh(_sphere(0.22), Color(0.7, 0.62, 0.52), Vector3(0, 0.45, 0), Vector3(1, 1.6, 1)))
+		"candle":
+			for q in [[0.0, 0.0, 1.0], [0.2, 0.12, 0.7], [-0.16, 0.15, 0.8]]:
+				var h: float = 0.55 * float(q[2])
+				n.add_child(_mesh(_cyl(0.06, 0.07, h), Color(0.12, 0.1, 0.14), Vector3(q[0], h * 0.5, q[1])))
+				n.add_child(_mesh(_sphere(0.05), Color(0.6, 0.5, 1.0), Vector3(q[0], h + 0.06, q[1]), Vector3(1, 1.6, 1), true))
+		"drum":
+			n.add_child(_mesh(_cyl(0.45, 0.45, 0.7), Color(0.5, 0.25, 0.16), Vector3(0, 0.35, 0)))
+			n.add_child(_mesh(_cyl(0.47, 0.47, 0.06), Color(0.85, 0.78, 0.62), Vector3(0, 0.72, 0)))
+		"brazier":
+			n.add_child(_mesh(_cyl(0.45, 0.2, 0.5), Color(0.36, 0.28, 0.2), Vector3(0, 0.55, 0)))
+			n.add_child(_mesh(_cyl(0.08, 0.12, 0.35), iron, Vector3(0, 0.17, 0)))
+			n.add_child(_mesh(_sphere(0.3), Color(1.0, 0.55, 0.2), Vector3(0, 0.85, 0), Vector3(1, 0.7, 1), true))
+		"mirror":
+			n.add_child(_mesh(_box(Vector3(0.7, 1.4, 0.08)), Color(0.75, 0.62, 0.35), Vector3(0, 0.75, 0)))
+			n.add_child(_mesh(_box(Vector3(0.56, 1.2, 0.1)), Color(0.8, 0.88, 0.95), Vector3(0, 0.77, 0)))
+		"censer":
+			n.add_child(_mesh(_cyl(0.05, 0.05, 1.1), Color(0.6, 0.5, 0.3), Vector3(0, 0.55, 0)))
+			n.add_child(_mesh(_sphere(0.25), Color(0.65, 0.5, 0.75), Vector3(0, 1.15, 0), Vector3(1, 0.8, 1), true))
+		"cocoon":
+			n.add_child(_mesh(_sphere(0.45), Color(0.82, 0.8, 0.66), Vector3(0, 0.6, 0), Vector3(0.8, 1.4, 0.8)))
+		"altar":
+			n.add_child(_mesh(_box(Vector3(1.0, 0.7, 0.7)), Color(0.42, 0.34, 0.28), Vector3(0, 0.35, 0)))
+			n.add_child(_mesh(_box(Vector3(0.6, 0.12, 0.4)), Color(0.62, 0.46, 0.22), Vector3(0, 0.76, 0)))

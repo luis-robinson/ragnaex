@@ -69,9 +69,14 @@ func _ready() -> void:
 		var a5_sid := "set_%s_%d" % [key, Balance.ACT5_SET_LEVEL]
 		if GameData.sets.has(a5_sid):
 			jobs[a5_sid] = GearCatalog.visual_of(a5_sid)
+	for key in GearCatalog.ACT5_VISUALS:          # Sets Ancestrais (E5): a malha do 60 em jade, ícones anc_<pre>_<b>60_<peça> (--only=anc_<pre>_<b>60)
+		var parts: PackedStringArray = str(key).split("_", true, 1)
+		var an_sid := GearCatalog.ancestral_set_id(parts[0], parts[1])
+		if GameData.sets.has(an_sid):
+			jobs[an_sid] = GearCatalog.visual_of(an_sid)
 	for set_id in jobs:
 		var vis: Dictionary = jobs[set_id]
-		var own: bool = vis.get("icon", "") == vis.get("style", "-") or vis.get("act4", false)
+		var own: bool = vis.get("icon", "") == vis.get("style", "-") or vis.get("act4", false) or vis.get("anc", false)
 		if not own or (only != "" and not (vis["style"] in only.split(",") or vis.get("icon", "") in only.split(","))):
 			continue
 		var sd: SetDef = GameData.sets[set_id]
@@ -89,6 +94,8 @@ func _ready() -> void:
 				shot_eq[it.slot] = it                # variante (maça): empunhada no lugar da espada
 			if piece == "legs":
 				continue          # calça: arte pintada (item_icons.tscn)
+			if vis.get("anc", false) and it.icon == "":
+				continue          # Ancestral: arma e mão secundária = arte pintada (item_icons.tscn)
 			if it.shield_style != "":
 				continue          # escudo: tools/icons/shield_icons.tscn fotografa de frente (aqui sairia no ângulo do braço)
 			var kit := KitModel.create("male", GameData.classes[sd.class_id].hair_color, 0.025, sd.class_id)        # cabelo sob chapéu na cor da classe

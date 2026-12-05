@@ -34,12 +34,12 @@ static func rows(p: SimEntity, which: String) -> Array:
 	if which == "worn":
 		for sl in UiKit.EQUIP_SLOTS:
 			var it: ItemDef = p.equipment.get(sl)
-			if it:
+			if it and not it.is_ancestral():
 				out.append({"it": it, "slot": int(sl), "where": "vestido"})
 		return out
 	for iid in p.inventory:
 		var bit: ItemDef = GameData.items.get(iid)
-		if bit and bit.is_equipment():
+		if bit and bit.is_equipment() and not bit.is_ancestral():          # Ancestral: só o Mestre das Fendas aprimora
 			var n := int(p.inventory[iid])
 			out.append({"it": bit, "slot": -1, "where": "bolsa x%d" % n if n > 1 else "bolsa"})
 	out.sort_custom(func(a, b): return [-a["it"].rarity, -a["it"].level_req, a["it"].name] < [-b["it"].rarity, -b["it"].level_req, b["it"].name])
@@ -298,7 +298,7 @@ func _detail(dv: VBoxContainer, p: SimEntity, it: ItemDef, slot: int, smith: Str
 	tl.mouse_filter = Control.MOUSE_FILTER_STOP
 	ui._tip(tl, UiKit.item_tooltip(it))
 	hv.add_child(tl)
-	hv.add_child(UiKit.label("%s · %s · Lv %d" % [UiKit.RARITY_NAMES[clampi(it.rarity, 0, 4)], UiKit.slot_name(it.slot), it.level_req], 12, UiKit.MUTED))
+	hv.add_child(UiKit.label("%s · %s · Lv %d" % [UiKit.RARITY_NAMES[clampi(it.rarity, 0, UiKit.RARITY_NAMES.size() - 1)], UiKit.slot_name(it.slot), it.level_req], 12, UiKit.MUTED))
 	if flash_id == it.id and flash_note != "":
 		hv.add_child(UiKit.label(flash_note, 15, Color(KitModel.plus_glow_color(cur).lightened(0.35), 1.0)))
 	flash_id = ""

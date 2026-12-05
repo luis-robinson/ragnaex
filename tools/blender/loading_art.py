@@ -134,6 +134,9 @@ BOSSES = {
     "boss_grand_valve": {"model": "mob_grand_valve", "scale": 1.2},
     "boss_nest_mother": {"model": "mob_nest_mother", "scale": 1.3},
     "boss_choir_heart": {"model": "mob_choir_heart", "scale": 1.3},
+    # Guardiões das Fendas do 60 (E3) que ainda não tinham foto de masmorra
+    "lich_king": {"model": "mob_lich_king", "scale": 1.7},
+    "boss_eternal_champion": {"model": "mob_eternal_champion", "scale": 1.5},
 }
 
 # id -> nome (MapDef.name), chão (ground_color), clima, câmera. `boss` (masmorras) = chefe na foto: `id` (BOSSES),
@@ -248,11 +251,27 @@ ZONES = {
                   "hall": {"focus": (10, 58), "lamps": ring_lamps((10, 50), 13.2, skip=(5, 6)) + [(7, 58, 1.0), (13, 58, 1.0)]},
                   "boss": {"id": "crypt_lord", "clip": "buff_focus", "frame": 10, "fwd": 2.5, "turn": -26, "foot": 0.6},
                   "cam": {"at": (10, 54), "h": 1.5, "az": 0, "dist": 27.5, "elev": 10, "pitch": 8, "fov": 40}},
-    # Fenda do 60 (E2): cenário provisório = o da Cripta (o .jpg é cópia do dg_cripta até o E3/E6)
-    "rift_velthar": {"name": "Fenda de Vel'Thar", "ground": (0.3, 0.28, 0.32), "mood": "dungeon", "ambient": (0.66, 0.58, 0.82),
-                  "hall": {"focus": (10, 58), "lamps": ring_lamps((10, 50), 13.2, skip=(5, 6)) + [(7, 58, 1.0), (13, 58, 1.0)]},
-                  "boss": {"id": "crypt_lord", "clip": "buff_focus", "frame": 10, "fwd": 2.5, "turn": -26, "foot": 0.6},
-                  "cam": {"at": (10, 54), "h": 1.5, "az": 0, "dist": 27.5, "elev": 10, "pitch": 8, "fov": 40}},
+    # Fendas do 60 (E3, build_rifts.py): o Guardião no salão dele (o último), visto do lado do selo. Nome/chão = rift.catalog_hint do JSON
+    "rift_velthar": {"name": "Fenda de Vel'Thar", "ground": (0.35, 0.34, 0.38), "mood": "dungeon", "ambient": (0.7, 0.64, 0.86),
+                     "hall": {"focus": (0, 60), "fill": 0.5},
+                     "boss": {"id": "lich_king", "clip": "buff_focus", "frame": 10, "turn": -24, "foot": 1.2, "foot_col": (0.6, 0.85, 1.0)},
+                     "cam": {"at": (0, 56), "h": 1.8, "az": 0, "dist": 20, "elev": 12, "pitch": 8, "fov": 44}},
+    "rift_kharzun": {"name": "Fenda de Kharzun", "ground": (0.36, 0.32, 0.3), "mood": "dungeon", "ambient": (1.0, 0.82, 0.68),
+                     "hall": {"focus": (30, 22), "fill": 0.5},
+                     "boss": {"id": "boss_durgash", "clip": "shout", "frame": 12, "turn": -24, "foot": 2.0, "foot_col": (1.0, 0.84, 0.58)},
+                     "cam": {"at": (26.5, 23.5), "h": 2.4, "az": -111, "dist": 20, "elev": 12, "pitch": 8, "fov": 44}},
+    "rift_lumeria": {"name": "Fenda de Lumeria", "ground": (0.5, 0.46, 0.49), "mood": "dungeon", "ambient": (1.0, 0.9, 0.95),
+                     "hall": {"focus": (0, 17.5), "fill": 0.6},
+                     "boss": {"id": "boss_sylvare_echo", "clip": "idle", "frame": 12, "turn": 20, "foot": 1.2, "foot_col": (0.9, 0.86, 1.0)},
+                     "cam": {"at": (-3.5, 19.5), "h": 1.6, "az": -120, "dist": 20, "elev": 12, "pitch": 8, "fov": 44}},
+    "rift_hive": {"name": "Fenda da Colmeia", "ground": (0.42, 0.42, 0.33), "mood": "dungeon", "ambient": (0.92, 0.94, 0.78),
+                  "hall": {"focus": (-44, 30), "fill": 0.5},
+                  "boss": {"id": "boss_nest_mother", "clip": "cast_ground", "frame": 10, "turn": 22, "foot": 1.6, "foot_col": (1.0, 0.84, 0.56)},
+                  "cam": {"at": (-40.2, 31.1), "h": 1.6, "az": 106, "dist": 20, "elev": 12, "pitch": 8, "fov": 44}},
+    "rift_votive": {"name": "Fenda Votiva", "ground": (0.4, 0.37, 0.32), "mood": "dungeon", "ambient": (0.98, 0.87, 0.75),
+                    "hall": {"focus": (36, 34), "fill": 0.45},
+                    "boss": {"id": "boss_eternal_champion", "clip": "idle", "frame": 12, "turn": 24, "foot": 1.6, "foot_col": (1.0, 0.84, 0.58)},
+                    "cam": {"at": (32, 34), "h": 2.0, "az": -90, "dist": 20, "elev": 12, "pitch": 8, "fov": 44}},
     # Campo de Caça da Guilda (arena de hordas, build_guild_grounds.py): pátio de treino ao entardecer, visto do sul
     "guild_grounds": {"name": "Campo de Caça da Guilda", "ground": (0.5, 0.66, 0.4), "mood": "steppe",
                       "cam": {"at": (0, 2), "az": -24, "dist": 62, "elev": 30, "pitch": 22, "fov": 46}},

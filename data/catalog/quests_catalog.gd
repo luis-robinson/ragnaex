@@ -63,7 +63,7 @@ static func hunts(monsters: Dictionary, maps: Dictionary, existing: Dictionary) 
 	var open_lv := {}         # monstro -> menor nível de portão entre os mapas onde nasce (0 = algum sem portão)
 	for mid in maps:
 		var md: MapDef = maps[mid]
-		if mid in HUNT_PENDING_MAPS:
+		if mid in HUNT_PENDING_MAPS or MapsCatalog.RIFTS.has(mid):     # Fenda do 60: ecos de monstros de outros mapas, sem caçada própria
 			continue
 		for sp in md.spawners:
 			open_lv[sp["monster_id"]] = mini(int(open_lv.get(sp["monster_id"], 999)), int(gate_lv.get(mid, 0)))

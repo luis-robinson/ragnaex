@@ -1011,6 +1011,7 @@ func _npc_role_label() -> String:
 		"guard": return "Guarda"
 		"villager": return "Morador"
 		"rift": return "Fendas"
+		"rift_vendor": return "Mestre das Fendas"
 	return "NPC"
 
 ## Monta/desmonta: cavalo embaixo, boneco sobe para a sela com a pose de cavalgar.

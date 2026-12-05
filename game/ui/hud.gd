@@ -136,6 +136,7 @@ func _ready() -> void:
 	Events.quest_progress.connect(func(_e, _q, _c, _n): refresh_quest_tracker())
 	Events.quest_completed.connect(func(_e, _q): refresh_quest_tracker())
 	Events.quest_abandoned.connect(func(_e, _q): refresh_quest_tracker())
+	Events.rift_changed.connect(func(_m, _s): refresh_quest_tracker())     # missões da Fenda no topo do rastreador
 	Events.entity_died.connect(_on_died)
 	Events.entity_respawned.connect(_on_respawned)
 	Events.dialog_requested.connect(_on_dialog)
@@ -1427,7 +1428,11 @@ func refresh_quest_tracker() -> void:
 	if order.has(tracked):
 		order.erase(tracked)
 		order.push_front(tracked)
-	var para := 1                          # parágrafo (linha do texto) em que cada quest começa; 0 = cabeçalho
+	var rift_t := RiftUi.tracker_text(Sim.rift_info(p)["run"])     # Fenda aberta: missões de dentro antes das do diário
+	if rift_t != "":
+		t = rift_t + t
+	var para := 1 + rift_t.count("
+")    # parágrafo (linha do texto) em que cada quest começa; 0 = cabeçalho
 	var cut := -1                          # parágrafo da 1ª quest que fica escondida (rolar)
 	var shown := 0
 	for qid in order:
@@ -1513,9 +1518,12 @@ func _update_gather_prompt(p: SimEntity) -> void:
 		return
 	if p.gather_left > 0.0:
 		var k := 1.0 - p.gather_left / Balance.GATHER_TIME
-		gather_label.text = "Colhendo %s %s" % ["▮".repeat(int(k * 10.0)), "▯".repeat(10 - int(k * 10.0))]
+		gather_label.text = "%s %s %s" % ["Usando" if p.gather_node.has("rift") else "Colhendo", "▮".repeat(int(k * 10.0)), "▯".repeat(10 - int(k * 10.0))]
 		return
 	var node := Sim.nearest_gather(p)
+	if not node.is_empty() and node.has("rift"):          # objeto de missão da Fenda (RiftSystem)
+		gather_label.text = "[%s] %s" % [KeyBindings.label("interact"), node["label"]]
+		return
 	gather_label.text = "" if node.is_empty() else "[%s] Colher %s" % [KeyBindings.label("interact"), GameData.items[node["item"]].name]
 
 func _on_dialog(npc_id: String) -> void:
@@ -1533,6 +1541,8 @@ func _on_died(id: int, _k: int) -> void:
 		var v := VBoxContainer.new()
 		v.add_child(UiKit.label("Você morreu", 32, Color(1, 0.4, 0.4)))
 		var home: String = GameData.maps[PortalSystem.home_of(Sim.player)["map"]].name      # cristal vinculado ou a cidade inicial
+		if RiftSystem.holds(Sim, Sim.player):        # Fenda do 60: renasce na entrada dela (ProgressionSystem.respawn_character)
+			home = GameData.maps[Sim.player.map_id].name
 		v.add_child(UiKit.label("Renascendo %s... (-%d%% XP)" % [BotsCatalog.place_words(home)["em"], roundi(Balance.DEATH_XP_PENALTY * 100.0)], 14))
 		death_panel.add_child(v)
 		root.add_child(death_panel)

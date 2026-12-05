@@ -1,6 +1,6 @@
 class_name ItemIcons
 extends Node2D
-## Arte dos itens: um ícone colorido por item (assets/icons/art_<id>.png, 128 px) e as molduras por raridade (slot_r<0..4>.png).
+## Arte dos itens: um ícone colorido por item (assets/icons/art_<id>.png, 128 px) e as molduras por raridade (slot_r<0..5>.png).
 ##   godot --path . tools/icons/item_icons.tscn [-- --only=<pedaço do id>[,<outro>...] --sheet=<png>]
 ## Tudo em laços: cada item sem `icon` próprio vira um job; a forma vem de art_key (tipo de arma, slot + estilo da armadura,
 ## palavra no id do material) e a cor principal é a do item (icon_color). Materiais fixos (aço, couro, madeira, ouro) nas outras partes.
@@ -30,12 +30,12 @@ const PAL := {
 	"wax": [Color(1.0, 0.5, 0.45), Color(0.82, 0.16, 0.16), Color(0.5, 0.06, 0.08)],
 	"green": [Color(0.66, 0.9, 0.44), Color(0.36, 0.66, 0.26), Color(0.16, 0.38, 0.14)],
 }
-const RARITY_GLOW := [Color(0, 0, 0, 0), Color(0.45, 0.95, 0.45), Color(0.4, 0.66, 1.0), Color(0.78, 0.45, 1.0), Color(1.0, 0.62, 0.18)]
+const RARITY_GLOW := [Color(0, 0, 0, 0), Color(0.45, 0.95, 0.45), Color(0.4, 0.66, 1.0), Color(0.78, 0.45, 1.0), Color(1.0, 0.62, 0.18), Color(0.25, 1.0, 0.6)]     # 5 = Ancestral (jade)
 const SLOT_ART := {ItemDef.Slot.HEAD: "head", ItemDef.Slot.BODY: "body", ItemDef.Slot.LEGS: "legs", ItemDef.Slot.GLOVES: "gloves",
 	ItemDef.Slot.BOOTS: "boots", ItemDef.Slot.CAPE: "cape", ItemDef.Slot.AMULET: "amulet", ItemDef.Slot.RING: "ring",
 	ItemDef.Slot.RING2: "ring", ItemDef.Slot.ACCESSORY: "ring"}
 ## material: palavra no id -> arte (o primeiro que bater)
-const MATERIAL_ART := [["mvp_chest", "chest"], ["hargo_flag", "flag"], ["_chain", "chain"], ["lanista_mask", "mask"], ["founder_mold", "mold"], ["champion_sword", "trophy_sword"], ["herald_horn", "horn"], ["throne_crown", "crown_split"], ["petal", "petal"], ["chitin", "chitin"], ["gland", "gland"], ["valve", "valve"], ["_lobe", "gland"], ["sickle", "tusk"], ["nest_heart", "core"], ["refine_scroll", "scroll"], ["goblet", "goblet"], ["frame", "frame"], ["baton", "baton"], ["_fan", "fan"], ["grapes", "grapes"], ["legend_coin", "legend_coin"], ["rift_mark", "rift_mark"], ["honey", "sap"], ["stinger", "tusk"], ["shell", "shell"], ["mushroom", "mushroom"], ["relic", "relic"], ["basket", "basket"],
+const MATERIAL_ART := [["mvp_chest", "chest"], ["hargo_flag", "flag"], ["_chain", "chain"], ["lanista_mask", "mask"], ["founder_mold", "mold"], ["champion_sword", "trophy_sword"], ["herald_horn", "horn"], ["throne_crown", "crown_split"], ["petal", "petal"], ["chitin", "chitin"], ["gland", "gland"], ["valve", "valve"], ["_lobe", "gland"], ["sickle", "tusk"], ["nest_heart", "core"], ["refine_scroll", "scroll"], ["goblet", "goblet"], ["frame", "frame"], ["baton", "baton"], ["_fan", "fan"], ["grapes", "grapes"], ["legend_coin", "legend_coin"], ["rift_mark", "rift_mark"], ["rift_key", "rift_mark"], ["honey", "sap"], ["stinger", "tusk"], ["shell", "shell"], ["mushroom", "mushroom"], ["relic", "relic"], ["basket", "basket"],
 	["letter", "letter"], ["report", "letter"], ["orders", "letter"], ["oath_seal", "badge"], ["standard", "silk"], ["banner_scrap", "silk"], ["star_ore", "star"], ["goods", "basket"], ["gel", "gel"], ["pelt", "pelt"], ["hide", "pelt"], ["tusk", "tusk"], ["fang", "tusk"], ["herb", "herb"],
 	["ore", "ore"], ["silk", "silk"], ["bark", "bark"], ["badge", "badge"], ["bone", "bone"], ["dust", "dust"],
 	["essence", "essence"], ["core", "core"], ["scale", "scale"], ["feather", "feather"], ["steel", "ingot"], ["sap", "sap"], ["heartwood", "bark"], ["_log", "bark"], ["ribbon", "silk"], ["porcelain", "shell"], ["crown", "crown"], ["skin", "pelt"], ["bog_heart", "core"], ["ledger", "ledger"], ["vel_ink", "gel"], ["_page", "letter"]]
@@ -97,8 +97,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="): only = a.get_slice("=", 1)
 		if a.begins_with("--sheet="): sheet_path = a.get_slice("=", 1)
-	if only == "":
-		for r in range(5):
+	if only == "" or only.contains("slot_r"):          # --only=slot_r: só as molduras (6: a Ancestral é a 5)
+		for r in range(RARITY_GLOW.size()):
 			_queue.append({"file": "slot_r%d" % r, "frame": r})
 	var ids: Array = GameData.items.keys()
 	ids.sort()
@@ -183,7 +183,7 @@ func _paint() -> void:
 		return
 	var tex := _sil_vp.get_texture()
 	var r: int = _job["rarity"]
-	var glow: Color = RARITY_GLOW[clampi(r, 0, 4)]
+	var glow: Color = RARITY_GLOW[clampi(r, 0, RARITY_GLOW.size() - 1)]
 	if _job["glow"] and r > 0:                  # halo da raridade: a silhueta repetida em volta
 		for ring in [[8.0, 0.16], [18.0, 0.1], [28.0, 0.06]]:
 			for k in range(12):

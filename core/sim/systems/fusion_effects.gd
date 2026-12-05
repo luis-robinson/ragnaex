@@ -9,6 +9,9 @@ extends RefCounted
 ## gatilhos que já existem): aura em objeto colocado (tick: torreta do Atirador) e golpe de invocação (summon_on_hit).
 const NEW_HOOKS := ["post_regen", "summon_on_hit"]
 const APEX_PREFIX := "apice_"
+## Set Ancestral (fim-de-jogo-60 §6, id "ancestral_<build>"): face = a build (arma dela na mão); poder × "mult" e um gancho
+## "hook" (kill_heal, crit_refund, hurt_shield, sig_burst, sig_mend; números em Balance.ANCESTRAL_NUMBERS).
+const ANCESTRAL_PREFIX := "ancestral_"
 ## Magias sagradas (Ápice Iluminado): as de HOLY_SPELLS e toda magia do Bispo com dano.
 const HOLY_SPELLS := ["bis_smite", "bis_hammer", "bis_divine_hammer"]
 ## Buff do Ápice Iluminado (Aurora): visual em BuffLooks, ícone no HUD.
@@ -61,8 +64,8 @@ static func summon_owner(sim: WorldSim, e: SimEntity) -> SimEntity:
 static func pick_face(cls: ClassDef, fusion_id: String, wt: String, ot: String) -> String:
 	if cls == null:
 		return ""
-	var apex := fusion_id.begins_with(APEX_PREFIX)
-	var pair: PackedStringArray = PackedStringArray([fusion_id.trim_prefix(APEX_PREFIX)]) if apex else fusion_id.split("+")
+	var apex := fusion_id.begins_with(APEX_PREFIX) or fusion_id.begins_with(ANCESTRAL_PREFIX)
+	var pair: PackedStringArray = PackedStringArray([fusion_id.trim_prefix(APEX_PREFIX).trim_prefix(ANCESTRAL_PREFIX)]) if apex else fusion_id.split("+")
 	for strict in ([true] if apex else [true, false]):
 		for bid in pair:
 			var b: Dictionary = cls.build_by_id(bid)
@@ -268,6 +271,19 @@ static func turret_power(e: SimEntity, alive: int) -> float:
 
 ## Ao lançar (poder da skill): Arremesso Brutal (Carniceiro), golpe pesado (Executor), facada furtiva (Lâminas).
 static func skill_mult(sim: WorldSim, e: SimEntity, s: SkillDef) -> float:
+	return ancestral_mult(e, s) * _skill_mult(sim, e, s)
+
+## Set Ancestral (5 peças): poder de skill (dano e cura, com poder > 0) × "mult". 1.0 sem o efeito ligado.
+static func ancestral_mult(e: SimEntity, s: SkillDef) -> float:
+	if not fid(e).begins_with(ANCESTRAL_PREFIX) or face(e) == "" or s == null or s.power <= 0.0:
+		return 1.0
+	return float(of(e).get("mult", 1.0))
+
+## Gancho do Set Ancestral ligado ("" = nenhum).
+static func ancestral_hook(e: SimEntity) -> String:
+	return str(of(e).get("hook", "")) if fid(e).begins_with(ANCESTRAL_PREFIX) and face(e) != "" else ""
+
+static func _skill_mult(sim: WorldSim, e: SimEntity, s: SkillDef) -> float:
 	if of(e).is_empty() or face(e) == "" or not (s.kind in [SkillDef.Kind.PHYSICAL, SkillDef.Kind.MAGICAL]) or s.power <= 0.0:
 		return 1.0
 	if sim.signature_casting and not (s.id == THROW_SKILL and fid(e) == "apice_carniceiro"):      # o Arremesso é a assinatura: gasta também quando sai sozinho
@@ -366,6 +382,8 @@ static func on_hit(sim: WorldSim, e: SimEntity, t: SimEntity, s: SkillDef, amoun
 		return
 	if of(e).is_empty() or face(e) == "" or s == null:
 		return
+	if crit and ancestral_hook(e) == "crit_refund":
+		_anc_refund(sim, e)
 	var own_cast := sim.signature_casting
 	match fid(e):
 		"apice_carniceiro":
@@ -560,6 +578,8 @@ static func summon_on_hit(sim: WorldSim, owner: SimEntity, pet: SimEntity, t: Si
 static func on_cast(sim: WorldSim, e: SimEntity, s: SkillDef, aim: Vector3) -> void:
 	if of(e).is_empty() or face(e) == "" or sim.signature_casting:
 		return
+	if s.id == str(of(e).get("sig", "-")) and ancestral_hook(e) in ["sig_burst", "sig_mend"]:
+		_anc_sig(sim, e, s, aim)
 	match fid(e):
 		"apice_inquisidor":
 			if _holy(s):                         # magia sagrada: Aurora (+ATK e +MATK por alguns segundos, renova)
@@ -605,6 +625,9 @@ static func on_dodge(sim: WorldSim, e: SimEntity, attacker: SimEntity) -> void:
 
 ## Levou um golpe direto: Urso (a Pele de Carvalho cobre você e o aliado mais ferido; recarga bark_icd).
 static func on_hit_taken(sim: WorldSim, attacker: SimEntity, e: SimEntity) -> void:
+	if ancestral_hook(e) == "hurt_shield":
+		_anc_shield(sim, e)
+		return
 	if not active(e, "apice_guardiao_verde") or sim.time < float(e.fus.get("bark_at", 0.0)):
 		return
 	e.fus["bark_at"] = sim.time + num(e, "bark_icd")
@@ -625,6 +648,9 @@ static func on_kill(sim: WorldSim, dead: SimEntity, killer: SimEntity) -> void:
 		sim._heal(owner, owner, int(owner.stats.max_hp * num(owner, "reap") / 100.0))
 		count(owner, "reap")
 	var who: SimEntity = owner if owner != null else killer
+	if ancestral_hook(who) == "kill_heal" and who.is_alive():
+		sim._heal(who, who, int(who.stats.max_hp * num(who, "pct") / 100.0))
+		count(who, "anc_kill_heal")
 	if active(who, "ceifador+pestilento") and _curses(who, dead) > 0 and not sim.signature_casting:
 		sim.signature_casting = true
 		var keep := sim.power_scale
@@ -696,3 +722,40 @@ static func tick(sim: WorldSim, m: Dictionary) -> void:
 					if o.hp < o.stats.max_hp:
 						sim._heal(e, o, maxi(1, int(o.stats.max_hp * num(e, "regen") / 100.0)))
 						count(e, "post")
+
+# ----------------------------------------------------------------------------
+# Set Ancestral (fim-de-jogo-60 §6): ganchos do 5 peças
+# ----------------------------------------------------------------------------
+
+## crit_refund: crítico tira `sec` s da recarga da assinatura (no máximo 1 vez a cada `icd` s).
+static func _anc_refund(sim: WorldSim, e: SimEntity) -> void:
+	var sig := str(of(e).get("sig", ""))
+	if sig == "" or sim.time < float(e.fus.get("anc_refund_at", 0.0)):
+		return
+	e.fus["anc_refund_at"] = sim.time + num(e, "icd")
+	if e.cooldowns.has(sig):
+		e.cooldowns[sig] = maxf(0.0, float(e.cooldowns[sig]) - num(e, "sec"))
+	count(e, "anc_refund")
+
+## hurt_shield: levar golpe direto dá escudo de `pct`% da vida (recarga `icd` s).
+static func _anc_shield(sim: WorldSim, e: SimEntity) -> void:
+	if sim.time < float(e.fus.get("anc_shield_at", 0.0)):
+		return
+	e.fus["anc_shield_at"] = sim.time + num(e, "icd")
+	sim._apply_effects(e, e, {"shield": {"amount_pct_hp": num(e, "pct"), "duration": num(e, "icd")}}, 1.0)
+	count(e, "anc_shield")
+
+## sig_burst / sig_mend: lançar a assinatura estoura dano em volta do ponto mirado (`pct`% do ATK/MATK) ou cura o grupo perto
+## (`pct`% da vida de cada um) em `radius` m.
+static func _anc_sig(sim: WorldSim, e: SimEntity, s: SkillDef, aim: Vector3) -> void:
+	var r := num(e, "radius")
+	if ancestral_hook(e) == "sig_burst":
+		var at: Vector3 = aim if aim.distance_to(e.position) <= s.range + 1.0 else e.position
+		var base: float = e.stats.matk if s.kind == SkillDef.Kind.MAGICAL else e.stats.patk
+		_burst(sim, e, at, int(base * num(e, "pct") / 100.0), r)
+		count(e, "anc_burst")
+		return
+	for o: SimEntity in sim.maps[e.map_id]["entities"]:
+		if o.is_alive() and o.is_character() and (o == e or o.is_friend(e)) and o.position.distance_to(e.position) <= r:
+			sim._heal(e, o, int(o.stats.max_hp * num(e, "pct") / 100.0))
+	count(e, "anc_mend")

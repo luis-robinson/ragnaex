@@ -12,6 +12,8 @@ extends Node
 ## --census também imprime KILLS <mapa> (monstros mortos por minuto; ato5 §15 #10) e TRIBUTE <mapa> (média, máximo, min >= 50,
 ##   altares quebrados por hora) + TRIBUTE arautos (chamadas por hora). --no_tribute_ai = bots sem as regras do Ato V (A/B).
 ## --creep_test: soma o mapa creep_probe (2 nós de teste, CreepFixtures) para medir a fase `creep`.
+## --rift=<fenda> [--rift_level=25]: jogador 60 + 4 bots do grupo dentro da Fenda cheia (AC8: <= 10 ms/tick); --at=x,z põe o
+##   jogador num salão (o grupo segue e briga).
 ## --phases liga o Sim.profile (ms/tick por fase; o próprio perfil custa um pouco).
 
 const DT := 1.0 / 60.0
@@ -47,6 +49,18 @@ func _ready() -> void:
 	if map_id != town:
 		Sim._change_map(p, map_id, GameData.maps[map_id].spawn_point)
 		Sim._process_map_changes()
+	if DevArgs.flag("--rift"):                # Fenda do 60 (GDD fim-de-jogo-60 AC8): jogador 60 + 4 bots do grupo numa Fenda cheia do nível --rift_level
+		var rid := DevArgs.value("--rift")
+		p.level = Balance.MAX_LEVEL
+		p.recompute_stats()
+		var mates: Array = []
+		for c in ["paladin", "bishop", "elementalist", "ranger"]:
+			mates.append(Sim.spawn_bot(GameData.classes[c], "Fendeiro_" + c, p.map_id, p.position + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)), Balance.MAX_LEVEL))
+		ArenaSystem._form_party(Sim, p, mates)
+		RiftSystem.start(Sim, p, rid, maxi(1, int(DevArgs.value("--rift_level", "25"))))
+		map_id = rid
+		var mobs := (Sim.maps[rid]["entities"] as Array).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER).size()
+		print("RIFT %s level=%d monstros=%d quests=%d" % [rid, int(Sim.rift_run["level"]), mobs, (Sim.rift_run["quests"] as Array).size()])
 	if DevArgs.flag("--at"):
 		var xz := DevArgs.value("--at").split(",")
 		p.position = Vector3(float(xz[0]), 0, float(xz[1]))
