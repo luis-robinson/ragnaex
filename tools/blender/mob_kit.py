@@ -111,11 +111,20 @@ def slime(cid="mob_slime", color=(0.42, 0.88, 0.48)):
     parts.append((ck.tube("mouth", (-0.05, -0.47, 0.35), (0.05, -0.47, 0.35), 0.018, 0.018, m_eye, 6), "body"))
     finish(arm, parts)
     z = (0, 0, 0)
-    lp.add_action(arm, "idle", {"body": [(1, (0, 0, 0), z), (16, (0, 0, 0), (0, 0, 0.08)), (32, (0, 0, 0), z)]}, 32)
-    lp.add_action(arm, "run", {"body": [(1, (0, 0, 0), z), (6, (12, 0, 0), (0, 0, 0.32)), (12, (0, 0, 0), z)]}, 12)
+    one = (1, 1, 1)
+    still = lambda end: [(1, z, z, one), (end, z, z, one)]      # raiz com escala 1 nos laços: a morte (e os gestos de chefe) escalam a raiz
+    lp.add_action(arm, "idle", {"body": [(1, (0, 0, 0), z), (16, (0, 0, 0), (0, 0, 0.08)), (32, (0, 0, 0), z)], "root": still(32)}, 32)
+    lp.add_action(arm, "run", {"body": [(1, (0, 0, 0), z), (6, (12, 0, 0), (0, 0, 0.32)), (12, (0, 0, 0), z)], "root": still(12)}, 12)
     lp.add_action(arm, "attack", {"body": [(1, (-15, 0, 0), z), (6, (25, 0, 0), (0, -0.3, 0.2)), (14, (0, 0, 0), z)]}, 14, loop=False)
     lp.add_action(arm, "hit", {"body": [(1, (-20, 0, 0), (0, 0.1, -0.05)), (8, (0, 0, 0), z)]}, 8, loop=False)
-    lp.add_action(arm, "die", {"root": [(1, (0, 0, 0), z), (20, (0, 0, 0), (0, 0, -0.35))]}, 20, loop=False)
+    # morte (auditoria 2026-12-05: antes só escorregava 0,35 m para trás e sumia): leva o tranco e estica para cima, desaba
+    # em poça (splat), quica uma vez e derrete. Escala na raiz (pivô no chão; loc = (0, cima, frente)). A poça já está
+    # formada no quadro 12 (0,46 s): o sumiço do corpo começa aos 0,7 s.
+    lp.add_action(arm, "die", {
+        "root": [(1, z, z, one), (3, z, (0, 0.1, -0.07), (0.78, 1.34, 0.78)), (5, z, (0, 0.13, -0.11), (0.86, 1.2, 0.86)), (8, z, (0, 0, -0.13), (1.55, 0.4, 1.55)),
+                 (10, z, (0, 0.02, -0.13), (1.28, 0.66, 1.28)), (12, z, (0, 0, -0.13), (1.66, 0.28, 1.66)), (15, z, (0, 0, -0.13), (1.84, 0.15, 1.84)),
+                 (20, z, (0, 0, -0.13), (1.98, 0.07, 1.98))],
+        "body": [(1, z, z), (3, (-24, 0, 0), z), (5, (-14, 0, 10), z), (8, (8, 0, -4), z), (12, z, z), (20, z, z)]}, 20, loop=False)
     return arm
 
 
@@ -1501,11 +1510,17 @@ def larva(cid="mob_larva"):
     parts += [(o, "body") for o in eyes("l", [(-0.07, -0.45, 0.22), (0.07, -0.45, 0.22)], 0.04, m_eye, m_white)]
     finish(arm, parts)
     z = (0, 0, 0)
-    lp.add_action(arm, "idle", {"body": [(1, (0, 0, 0), z), (12, (0, 0, 6), (0, 0, 0.02)), (24, (0, 0, 0), z)]}, 24)
-    lp.add_action(arm, "run", {"body": [(1, (0, 0, -10), z), (4, (0, 0, 10), (0, -0.04, 0.03)), (8, (0, 0, -10), z)]}, 8)
+    one = (1, 1, 1)
+    still = lambda end: [(1, z, z, one), (end, z, z, one)]      # raiz com escala 1 nos laços: a morte escala a raiz
+    lp.add_action(arm, "idle", {"body": [(1, (0, 0, 0), z), (12, (0, 0, 6), (0, 0, 0.02)), (24, (0, 0, 0), z)], "root": still(24)}, 24)
+    lp.add_action(arm, "run", {"body": [(1, (0, 0, -10), z), (4, (0, 0, 10), (0, -0.04, 0.03)), (8, (0, 0, -10), z)], "root": still(8)}, 8)
     lp.add_action(arm, "attack", {"body": [(1, (-10, 0, 0), z), (5, (20, 0, 0), (0, -0.2, 0.08)), (12, (0, 0, 0), z)]}, 12, loop=False)
     lp.add_action(arm, "hit", {"body": [(1, (-15, 0, 0), (0, 0.06, 0)), (6, (0, 0, 0), z)]}, 6, loop=False)
-    lp.add_action(arm, "die", {"root": [(1, (0, 0, 0), z), (14, (0, 0, 0), (0, 0, -0.2))]}, 14, loop=False)
+    # morte (antes só escorregava 0,2 m para trás): leva o tranco e estica, se contorce duas vezes, tomba de lado e amolece
+    lp.add_action(arm, "die", {
+        "root": [(1, z, z, one), (3, z, (0, 0.09, -0.05), (0.9, 1.2, 0.9)), (6, z, (0, 0.01, -0.08), one), (9, (0, 0, 20), (0, 0.03, -0.08), one),
+                 (12, (0, 0, 80), (0, 0.1, -0.08), one), (14, (0, 0, 72), (0, 0.1, -0.08), one), (16, (0, 0, 80), (0, 0.09, -0.08), one)],
+        "body": [(1, z, z), (3, (-26, 0, 22), z), (5, (12, 0, -30), z), (7, (-10, 0, 24), z), (9, (6, 0, -14), z), (12, (4, 0, 0), z), (16, (4, 0, 0), z)]}, 16, loop=False)
     return arm
 
 

@@ -1,0 +1,20 @@
+0 st=0.050 clip=atk_axe_a
+1 st=0.067 clip=atk_axe_a
+2 st=0.083 clip=atk_axe_a
+3 st=0.100 clip=atk_axe_a
+4 st=0.117 clip=atk_axe_a
+5 st=0.133 clip=atk_axe_a
+6 st=0.150 clip=atk_axe_a
+7 st=0.167 clip=atk_axe_a
+8 st=0.183 clip=atk_axe_a
+9 st=0.200 clip=atk_axe_a
+10 st=0.217 clip=atk_axe_a
+11 st=0.233 clip=atk_axe_a
+12 st=0.250 clip=atk_axe_a
+13 st=0.267 clip=atk_axe_a
+14 st=0.283 clip=atk_axe_a
+15 st=0.300 clip=atk_axe_a
+16 st=0.317 clip=atk_axe_a
+17 st=0.333 clip=atk_axe_a
+impact_cell=6
+skill=ber_hack startup=0.15

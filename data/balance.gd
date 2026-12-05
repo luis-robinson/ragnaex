@@ -1519,6 +1519,7 @@ const HIT_STOP_FRAMES_BASIC := 2
 const HEAVY_SKILL_POWER_MULT := 2.0
 const HEAVY_SKILL_STARTUP_MIN := 0.2
 const SKILL_STARTUP_MAX := 0.3
+const BOW_CHARGED_STARTUP := 0.28          # onda 3 da animação (B4): preparo do tiro carregado (Tiro Poderoso, Flecha Perfurante) = o atk_bow_charge puxa a corda a ~1,3x; a recuperação desconta, a duração não muda
 const BIG_AREA_RADIUS := 4.0
 const GROUND_AREA_RADIUS := 2.0
 const SKILL_STARTUP_EXCEPTION_MAX := 0.6

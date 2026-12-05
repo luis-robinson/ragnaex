@@ -46,6 +46,9 @@ var _drag_fx: CPUParticles3D = null   # poeira fria nos pés (lento sem gelo; Cc
 var _stop_left := 0.0                # hit-stop local (WeaponArcs): s com a animação parada
 var _push := Vector3.ZERO            # empurrão de desenho do golpe (WeaponArcs); a sim não se mexe
 var _push_t := 1.0
+var _death_dir := Vector3.ZERO        # golpe que matou (só desenho; zero = vivo ou sem matador)
+var _death_yaw := 0.0
+var _death_t := 0.0
 const PUSH_IN := 0.035               # s até o empurrão chegar no máximo
 const PUSH_OUT := 0.16               # s para voltar
 ## Onda 1 da animação (2026-12-05, production/qa/anim-audit-2026-12-05.md): avanço de desenho do básico corpo a corpo no
@@ -953,6 +956,36 @@ func _corpse_fade() -> void:
 			(g as GeometryInstance3D).transparency = k
 	model_root.position.y = -0.5 * k
 
+## Queda pelo golpe que matou (onda 4 da animação, auditoria 7.4; só desenho): o "die" cai de costas, então o corpo
+## gira para quem matou (até DEATH_TURN_MAX) e é empurrado DEATH_SHOVE_M para longe dele em DEATH_SHOVE_S, e fica lá.
+const DEATH_TURN_MAX := 2.0944          # rad (120°)
+const DEATH_SHOVE_S := 0.3
+const DEATH_SHOVE_M := 0.35
+const DEATH_TURN_RATE := 10.0        # giro da morte (mais lento que o de mirar: tropeça, não roda)
+
+## Para onde o corpo olha ao cair: de frente para quem matou (`dir` = do matador para a vítima), no máximo
+## DEATH_TURN_MAX a partir de `facing`. Puro (teste).
+static func death_yaw(facing: float, dir: Vector3) -> float:
+	if Vector2(dir.x, dir.z).length() < 0.01:
+		return facing
+	var want := atan2(-dir.x, -dir.z)
+	var d := clampf(angle_difference(facing, want), -DEATH_TURN_MAX, DEATH_TURN_MAX)
+	return facing + d
+
+## 0-1 do empurrão da morte `t` s depois de morrer: sai rápido e fica (o corpo não volta). Puro (teste).
+static func death_shove_k(t: float) -> float:
+	var k := clampf(t / DEATH_SHOVE_S, 0.0, 1.0)
+	return 1.0 - (1.0 - k) * (1.0 - k)
+
+## FxManager (entity_died): golpe que matou, do matador para este boneco (zero = sem matador: cai como antes).
+func die_from(dir: Vector3) -> void:
+	var d := Vector3(dir.x, 0.0, dir.z)
+	if d.length() < 0.01 or entity.is_alive():
+		return
+	_death_dir = d.normalized()
+	_death_yaw = death_yaw(entity.facing, d)
+	_death_t = 0.0
+
 ## 0-1 do sumiço do corpo `dead_time` s depois da morte: começa em max(fim do "die", CORPSE_TIME - CORPSE_FADE_S) e
 ## acaba no CORPSE_TIME (quando a sim tira o corpo). Puro (teste).
 static func corpse_fade_k(dead_time: float, die_len: float) -> float:
@@ -1457,9 +1490,16 @@ func _process_view(delta: float) -> void:
 	if falcon_view:
 		falcon_view.follow(entity, _smooth_pos, delta)
 	var target_rot := entity.facing
-	if entity.kind != SimEntity.Kind.PLAYER and entity.kind != SimEntity.Kind.BOT:
-		target_rot = entity.facing
-	model_root.rotation.y = lerp_angle(model_root.rotation.y, target_rot, minf(1.0, delta * 18.0))
+	var turn_rate := 18.0
+	if _death_dir != Vector3.ZERO:
+		if entity.is_alive():
+			_death_dir = Vector3.ZERO      # renasceu
+		else:
+			_death_t += delta
+			position += _death_dir * DEATH_SHOVE_M * death_shove_k(_death_t)
+			target_rot = _death_yaw
+			turn_rate = DEATH_TURN_RATE
+	model_root.rotation.y = lerp_angle(model_root.rotation.y, target_rot, minf(1.0, delta * turn_rate))
 	if entity.spirit:
 		_angel_hover()
 	if kit and entity.form != _shown_form:
@@ -2025,12 +2065,15 @@ const IMPACT_FRAME := {"hatch": 13, "cast_heal_nature": 8, "cast_curse": 8, "cas
 	"cast_fire": 8, "cast_ice": 8, "cast_bolt": 7, "cast_holy": 8, "cast_shadow": 8, "cast_nature": 9,
 	"buff_power": 7, "buff_guard": 6, "buff_focus": 8, "wall_counter": 10, "block": 8, "rise": 40, "idle_throne": 1,     # block: skill de monstro com `clip: "block"` (Concha do Caranguejo-Eremita: recolhido aos 0,3 s)
 	"atk_2h_chain_a": 5, "atk_2h_chain_b": 6, "atk_2h_chain_c": 7, "atk_sweep_2h": 8,
-	"atk_axe_a": 5, "atk_axe_b": 5}     # talhos de machado de uma mão (onda 2, só no kit do Berserker)     # sequência de duas mãos do Golpe do Cruzado (só no kit do Paladino)
+	"atk_axe_a": 5, "atk_axe_b": 5,
+	"basic_a": 5, "basic_b": 5, "heavy": 9,
+	"atk_scythe_a": 7, "atk_scythe_b": 7, "atk_hammer_ground": 8}     # onda 3: ceifada do básico (Necromante), martelo no chão (Templário)     # golpes A/B e pesado das formas de bicho (onda 3)     # talhos de machado de uma mão (onda 2, só no kit do Berserker)     # sequência de duas mãos do Golpe do Cruzado (só no kit do Paladino)
 ## clipes só de modelo de monstro (não existem nos kits): wall_counter = contragolpe da Muralha (mob_ghar)
 const MOB_ONLY_CLIPS := {"wall_counter": "mob_ghar", "hatch": "mob_hive_egg", "rise": "mob_red_throne", "idle_throne": "mob_red_throne"}     # Trono Rubro: dorme e se levanta     # hatch: o Ovo da Avó-Casulo abre (Eclosão, Ato IV)
 ## clipes que só o kit de uma classe tem (chibi_kit.CHAIN_CLASSES): os kits genéricos e os das outras classes não levam
 const CLASS_ONLY_CLIPS := {"atk_2h_chain_a": "paladin", "atk_2h_chain_b": "paladin", "atk_2h_chain_c": "paladin",
-	"atk_axe_a": "berserker", "atk_axe_b": "berserker"}
+	"atk_axe_a": "berserker", "atk_axe_b": "berserker", "atk_scythe_a": "necromancer", "atk_scythe_b": "necromancer",
+	"atk_hammer_ground": "paladin"}
 const RUN_REF_SPEED := 5.2            # m/s em que o ciclo "run" do kit casa com o chão
 const TWO_HANDED_MELEE := ["sword2h", "mace2h", "axe2h", "scythe"]
 const BIG_TWO_HANDED := ["sword2h", "mace2h", "axe2h"]     # golpe em cone com as duas mãos no cabo: atk_sweep_2h (onda 2; sem ele, atk_sweep)
@@ -2197,14 +2240,14 @@ const BOW_CHARGE_STARTUP := 0.2
 const CLIP_FALLBACK := {"cast_heal_nature": "cast_nature", "cast_curse": "cast_shadow", "cast_wind": "cast", "summon_rise": "summon",
 	"summon_call": "summon", "atk_bow_charge": "atk_bow", "atk_pistol_pair": "atk_pistol", "atk_pistol_fan": "atk_pistol",
 	"atk_scythe_reap": "cast_shadow", "shout_rally": "shout", "atk_sweep_2h": "atk_sweep",
-	"atk_axe_a": "atk_dual_a", "atk_axe_b": "atk_dual_b"}     # talho de machado (onda 2): kit sem o clipe faz o golpe de duas armas     # atk_sweep_2h: onda 2 (Blender), duas mãos no cabo
+	"atk_axe_a": "atk_dual_a", "atk_axe_b": "atk_dual_b", "atk_scythe_a": "atk_staff", "atk_scythe_b": "atk_staff", "atk_hammer_ground": "cast_holy"}     # talho de machado (onda 2): kit sem o clipe faz o golpe de duas armas     # atk_sweep_2h: onda 2 (Blender), duas mãos no cabo
 ## Antecipação sem atraso (pacote V2): quadro (24 fps, base 1) da 1ª pose de preparação de cada clipe = a primeira chave
 ## depois do repouso em chibi_kit (_pose_action). A skill começa o clipe ali (o 1º quadro já é a pose armada) em vez de
 ## correr os quadros neutros; o impacto continua no tick do dano (windup_timing). Clipe fora da tabela: sem salto.
 const COIL_FRAME := {"cast_heal_nature": 3, "cast_curse": 3, "cast_wind": 4, "summon_rise": 4, "summon_call": 3, "atk_bow_charge": 3, "atk_pistol_pair": 3, "atk_pistol_fan": 3, "atk_scythe_reap": 3, "shout_rally": 4,
 	"atk_1h_a": 4, "atk_1h_b": 4, "atk_2h": 7, "atk_dual_a": 3, "atk_dual_b": 3, "atk_dagger": 3, "atk_thrust": 3,
 	"atk_bow": 3, "atk_staff": 3, "cast": 3, "cast_buff": 3, "cast_ground": 5, "cast_channel": 4, "cast_target": 5, "atk_leap": 4,
-	"atk_charge": 3, "atk_throw": 4, "atk_shoot_multi": 4, "summon": 6, "atk_pistol": 3, "atk_slash_shot": 3, "atk_sweep": 5, "atk_sweep_2h": 5, "atk_axe_a": 3, "atk_axe_b": 3,
+	"atk_charge": 3, "atk_throw": 4, "atk_shoot_multi": 4, "summon": 6, "atk_pistol": 3, "atk_slash_shot": 3, "atk_sweep": 5, "atk_sweep_2h": 5, "atk_axe_a": 3, "atk_axe_b": 3, "atk_scythe_a": 3, "atk_scythe_b": 3, "atk_hammer_ground": 4,
 	"atk_finisher": 5, "atk_flurry": 3, "atk_claw": 4, "shout": 4, "cast_fire": 5, "cast_ice": 5, "cast_bolt": 5, "cast_holy": 4,
 	"cast_shadow": 3, "cast_nature": 5, "buff_power": 4, "buff_guard": 3, "buff_focus": 5, "atk_rifle": 3}
 const COIL_MIN_SPEED := 1.0         # pular para a pose armada nunca deixa o preparo abaixo de 1x (não vira câmera lenta)
@@ -2267,6 +2310,19 @@ static func refine_clip(s: SkillDef, clip: String) -> String:
 	return clip
 
 const THROW_IDS := ["throw", "dart", "fan", "net", "trap"]
+## Básico de magia que alterna atk_staff / cast_bolt (onda 4). A foice fica fora: o golpe de ceifa vem do Blender.
+const STAFF_COMBO_WEAPONS := ["staff", "wand", "scepter"]
+## Com machado de uma mão (Carniceiro), rajada e garra não são gestos de machado (auditoria A5): rajada = os talhos
+## atk_axe_a/b alternados pelo combo; garra (Dilacerar) = golpe de cima das duas armas. Outras armas: o clipe pedido.
+static func axe_skill_clip(clip: String, w: String, combo: int) -> String:
+	if w != "axe":
+		return clip
+	if clip == "atk_flurry":
+		return "atk_axe_a" if combo % 2 == 0 else "atk_axe_b"
+	if clip == "atk_claw":
+		return "atk_finisher"
+	return clip
+
 func _action_clip(s: SkillDef) -> String:
 	var w := entity.stats.weapon_type if entity.stats else ""
 	var off := entity.stats.offhand_type if entity.stats else ""
@@ -2282,13 +2338,15 @@ static func clip_for_skill(s: SkillDef, weapon := "", offhand := "", combo := 0,
 		return "attack"
 	var basic := s.id.begins_with("basic_")
 	if basic and form and not form_humanoid:
-		return "attack"                   # bicho: o básico é a mordida dele
+		return "basic_a" if combo % 2 == 0 else "basic_b"     # bicho (onda 3): golpes A/B da forma; sem eles, a mordida "attack" (FORM_CLIP)
+	if form and not form_humanoid and s.id in FORM_HEAVY:
+		return "heavy"                    # golpe pesado da forma (onda 3); sem ele, o maul (FORM_CLIP)
 	var w := weapon
 	var off := offhand
 	if not basic and TELEPORTS.has(s.id):
 		return "cast_buff" if s.class_id != "" else "buff_focus"    # teleporte: gesto curto de sumir (o corpo some no meio), nunca avanço/salto; chefe não tem cast_buff (MOB_BOSS_KEEP)
 	if not basic and s.clip != "" and not form:
-		return refine_clip(s, s.clip)     # clipe escrito na skill (a palavra do id enganava a regra)
+		return axe_skill_clip(refine_clip(s, s.clip), w, combo)     # clipe escrito na skill (a palavra do id enganava a regra)
 	if not basic:
 		if "disengage" in s.id:
 			return "jump"                 # salto pra trás
@@ -2321,9 +2379,9 @@ static func clip_for_skill(s: SkillDef, weapon := "", offhand := "", combo := 0,
 			if _has_token(s.id, FINISHER_IDS):
 				return "atk_finisher"
 			if _has_token(s.id, CLAW_IDS):
-				return "atk_claw"
+				return axe_skill_clip("atk_claw", w, combo)
 			if _has_token(s.id, FLURRY_IDS):
-				return "atk_flurry"
+				return axe_skill_clip("atk_flurry", w, combo)
 			if s.target == SkillDef.Target.CONE:
 				return "atk_sweep_2h" if w in BIG_TWO_HANDED and off == "" else "atk_sweep"     # duas mãos no cabo (onda 2: clipe próprio)
 		if w == "bow" and s.target in [SkillDef.Target.CONE, SkillDef.Target.GROUND] and s.radius >= 3.0:
@@ -2338,6 +2396,10 @@ static func clip_for_skill(s: SkillDef, weapon := "", offhand := "", combo := 0,
 			return "cast_target" if s.target == SkillDef.Target.TARGET else "cast_buff"
 		SkillDef.Kind.MAGICAL, SkillDef.Kind.SUMMON:
 			if basic:
+				if w == "scythe":
+					return "atk_scythe_a" if combo % 2 == 0 else "atk_scythe_b"     # onda 3: ceifada baixa de ida e volta (kit do Necromante)
+				if w in STAFF_COMBO_WEAPONS and combo % 2 == 1:
+					return "cast_bolt"     # onda 4: o 2º disparo do cajado/cetro é a estocada de baixo (mesmo impacto do atk_staff)
 				return "atk_staff" if w in ["staff", "wand", "scythe", "scepter", ""] or off == "orb" else ("atk_2h" if w in TWO_HANDED_MELEE else "atk_1h_a")
 			if s.target == SkillDef.Target.GROUND:
 				return "cast_channel" if s.startup >= 0.5 else "cast_ground"
@@ -2369,11 +2431,11 @@ static func clip_for_skill(s: SkillDef, weapon := "", offhand := "", combo := 0,
 				return "atk_throw"
 			return "atk_finisher"
 	if w == "bow":
-		return "atk_bow"
+		return "atk_shoot_multi" if basic and combo % 2 == 1 else "atk_bow"     # onda 4: o 2º tiro do básico solta varrendo (mesmo impacto)
 	if w == "rifle":
 		return "atk_rifle"
 	if w == "spear":
-		return "atk_thrust"            # lança: estocada (o básico é uma linha longa e estreita)
+		return "atk_staff" if basic and combo % 2 == 1 else "atk_thrust"     # lança: estocada; onda 4: o 2º golpe vem do alto (sai do disco da cabeça)
 	if w == "axe2h":
 		if basic and off == "":
 			return "atk_sweep_2h" if combo % 2 == 0 else "atk_finisher"     # Executor (A3): talho de lado / golpe de cima, alternados
@@ -2400,7 +2462,12 @@ const FORM_CLIP := {"atk_claw": "maul", "atk_flurry": "maul", "atk_finisher": "m
 	"buff_power": "roar", "buff_focus": "roar", "summon": "roar", "buff_guard": "brace",
 	"atk_throw": "maul", "cast_fire": "roar", "cast_ice": "roar", "cast_bolt": "roar", "cast_holy": "roar",
 	"cast_shadow": "roar", "cast_heal_nature": "roar", "cast_curse": "roar", "cast_wind": "roar", "summon_rise": "roar",
-	"summon_call": "roar", "shout_rally": "roar", "atk_scythe_reap": "maul", "atk_sweep_2h": "maul", "atk_axe_a": "maul", "atk_axe_b": "maul"}
+	"summon_call": "roar", "shout_rally": "roar", "atk_scythe_reap": "maul", "atk_sweep_2h": "maul", "atk_axe_a": "maul", "atk_axe_b": "maul", "atk_scythe_a": "maul", "atk_scythe_b": "maul", "atk_hammer_ground": "slam",
+	"basic_a": "attack", "basic_b": "attack", "heavy": "maul"}     # forma sem os golpes da onda 3 (pássaro, demônio, lich)
+## Skills pesadas das formas de bicho (onda 3 da animação): tocam o clipe "heavy" do lobo/urso/Alfa/Ent.
+const FORM_HEAVY := ["dru_maul", "dru_savage", "dru_maim", "dru_lacerate"]
+## Clipes que só os GLBs das formas de bicho têm (onda 3): o kit humano não leva.
+const FORM_ONLY_CLIPS := ["basic_a", "basic_b", "heavy"]
 
 func _clip(name: String) -> String:
 	var c := _clip_raw(name)

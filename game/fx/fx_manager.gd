@@ -233,7 +233,9 @@ func _on_damage(attacker_id: int, target_id: int, amount: int, crit: bool, block
 	if blocked:
 		txt = "⛨ " + txt
 		col = Color(0.75, 0.8, 1)
-	_float_text(t.position + Vector3(0, 1.6 * t.scale, 0), txt, col, size, t.id)
+	var hitter: SimEntity = Sim.get_entity(attacker_id)
+	var away := (t.position - hitter.position) if hitter != null and hitter != t else Vector3.ZERO
+	_float_text(t.position + Vector3(0, 1.6 * t.scale, 0), txt, col, size, t.id, false, away)     # longe do golpe (onda 4, FloatText.hit_offset)
 	# flash na câmera quando o jogador leva dano forte
 	if t == Sim.player and amount > t.stats.max_hp * 0.12:
 		var src: SimEntity = Sim.get_entity(attacker_id)
@@ -1242,10 +1244,13 @@ func _on_monster_shift(entity_id: int, _form_id: String, phase: String) -> void:
 		SkillFx.column(self, e.position, 0.55 * s, "nature", 0.35)
 	_ring(e.position, 1.1 * s, SkillFx.col("nature", 0), 0.45, false, false)
 
-func _on_died(entity_id: int, _killer: int) -> void:
+func _on_died(entity_id: int, killer: int) -> void:
 	var e: SimEntity = Sim.get_entity(entity_id)
 	if e and e.map_id == main.current_map_id:
 		_ring(e.position, 0.8 * e.scale, Color(0.3, 0.25, 0.35), 0.6)
+		var k: SimEntity = Sim.get_entity(killer)
+		if k != null and k != e and main.views.has(e.id):
+			main.views[e.id].die_from(e.position - k.position)     # cai para longe do golpe que matou (onda 4, só desenho)
 
 func _on_level_up(entity_id: int, new_level: int) -> void:
 	var e: SimEntity = Sim.get_entity(entity_id)
@@ -1256,8 +1261,8 @@ func _on_level_up(entity_id: int, new_level: int) -> void:
 # ---------------------------------------------------------------------------
 ## Texto flutuante: vai para o FloatText (faixas por alvo, teto, Label3D reaproveitados). `key` = id do alvo;
 ## `merge` = repetição do mesmo texto no alvo vira "texto ×N".
-func _float_text(pos: Vector3, text: String, color: Color, size: float = 1.0, key: int = -1, merge: bool = false) -> void:
-	floats.pop(pos, text, color, size, key, merge)
+func _float_text(pos: Vector3, text: String, color: Color, size: float = 1.0, key: int = -1, merge: bool = false, away := Vector3.ZERO) -> void:
+	floats.pop(pos, text, color, size, key, merge, away)
 
 func _ring(pos: Vector3, radius: float, color: Color, duration: float, raised: bool = false, shrink: bool = false) -> void:
 	var mi := MeshInstance3D.new()

@@ -724,10 +724,48 @@ def clips(lp, arm, kind):
         "tail": [(1, z, z), (6, r(20), z), (13, r(18), z), (18, z, z)]}, 18, loop=False)
 
 
+def ent_strikes(lp, ds, arm):
+    """Básico e golpe pesado do Ent (mesmos nomes de druid_sets.FORM_STRIKES; impacto 5 / 5 / 9).
+    basic_a = talho do galho direito de cima para baixo (versão curta do maul), basic_b = o mesmo com o galho esquerdo,
+    heavy = varredura: enrosca o tronco para a direita com o galho aberto atrás e varre na horizontal até cruzar a frente.
+    Braço: X- levanta para a frente, Y gira o braço erguido na horizontal (+ = para o lado -X), Z abre no plano de frente."""
+    z = (0, 0, 0)
+    r = lambda x=0.0, y=0.0, zz=0.0: (x, y, zz)
+    p = lambda up=0.0, fwd=0.0: (0, up, fwd)
+    kl = 0.4
+    e = 17
+    chop = {
+        "body": [(1, z, z), (3, r(-12, 10), p(0.04, -0.08)), (5, r(20, -12), p(-0.04, 0.2)), (8, r(16, -10), p(-0.04, 0.17)), (12, r(5, -3), p(-0.01, 0.05)),
+                 (15, r(-2), p(0.01)), (e, z, z)],
+        "head": [(1, z, z), (3, r(-12), z), (5, r(16), z), (8, r(10), z), (13, r(-2), z), (e, z, z)],
+        "arm_r": [(1, z, z), (3, r(-168, 0, -22), z), (5, r(-42, 0, 16), z), (8, r(-36, 0, 14), z), (12, r(-10, 0, 4), z), (e, z, z)],
+        "arm_l": [(1, z, z), (3, r(24, 0, 16), z), (5, r(-16, 0, 8), z), (10, r(-6, 0, 4), z), (e, z, z)],
+        "leg_fr": [(1, z, z), (3, r(8 * kl), z), (5, r(-22 * kl), z), (11, r(-6 * kl), z), (e, z, z)],
+        "leg_bl": [(1, z, z), (3, r(-6 * kl), z), (5, r(12 * kl), z), (e, z, z)]}
+    lp.add_action(arm, "basic_a", chop, e, loop=False)
+    lp.add_action(arm, "basic_b", ds.mirror_keys(chop), e, loop=False)
+    e = 24
+    lp.add_action(arm, "heavy", {
+        "body": [(1, z, z), (3, r(-4, 12), p(0.02, -0.04)), (6, r(-10, 30), p(0.05, -0.1)), (9, r(14, -34), p(-0.05, 0.2)), (11, r(12, -40), p(-0.05, 0.18)),
+                 (14, r(8, -28), p(-0.03, 0.12)), (19, r(2, -8), p(0, 0.03)), (e, z, z)],
+        "head": [(1, z, z), (6, r(-6, -16), z), (9, r(8, 14), z), (14, r(4, 8), z), (e, z, z)],
+        "arm_r": [(1, z, z), (3, r(-40, -30), z), (6, r(-80, -85), z), (9, r(-86, 10), z), (11, r(-82, 28), z), (14, r(-60, 14), z), (19, r(-14), z), (e, z, z)],
+        "arm_l": [(1, z, z), (3, r(-10, 0, 20), z), (6, r(-40, 0, 50), z), (9, r(20, 0, 30), z), (11, r(24, 0, 26), z), (14, r(10, 0, 14), z), (e, z, z)],
+        "leg_fr": [(1, z, z), (6, r(10 * kl), z), (9, r(-24 * kl), z), (15, r(-6 * kl), z), (e, z, z)],
+        "leg_fl": [(1, z, z), (6, r(-8 * kl), z), (9, r(-10 * kl), z), (e, z, z)],
+        "leg_br": [(1, z, z), (6, r(-8 * kl), z), (9, r(14 * kl), z), (e, z, z)],
+        "leg_bl": [(1, z, z), (6, r(-8 * kl), z), (9, r(14 * kl), z), (e, z, z)]}, e, loop=False)
+
+
 # ---------------------------------------------------------------------------
-ENT_GROUND_CLIPS = ("maul", "pounce", "slam", "attack")      # só os golpes, como druid_sets.FORM_GROUND_CLIPS
+ENT_GROUND_CLIPS = ("basic_a", "basic_b", "heavy", "maul", "pounce", "slam", "attack")      # só os golpes; os novos ANTES (ver druid_sets.FORM_GROUND_CLIPS)
 ENT_ARM_BONE, ENT_ARM_CLIPS = "arm_l", ("maul", "attack")    # braço que furava o chão e em que clipes (ver clear_ent_ground)
 GROUND_REPORT = {}                                           # forma -> relatório da última passada de chão (chibi_kit.clear_ground)
+
+
+def ds_strikes():
+    import druid_sets
+    return druid_sets.FORM_STRIKES
 
 
 def clear_ent_ground(ck, arm, skip=None):
@@ -744,6 +782,13 @@ def clear_ent_ground(ck, arm, skip=None):
     modes = (("leg_fr", "pitch-"), ("leg_fl", "pitch-"), ("leg_br", "pitch+"), ("leg_bl", "pitch+"))
     spec = [(b, by_bone[b], m) for b, m in modes if b in by_bone]
     rep = ck.clear_ground(arm, spec, [n for n in ENT_GROUND_CLIPS if n in ck._tracks(arm)], margin=0.0)
+    # golpes novos (basic_a/basic_b/heavy, onda 3): os DOIS braços entram, só nesses clipes (os de antes ficam iguais);
+    # esta passada vem ANTES da do braço esquerdo, que continua sendo a última (o rig acaba na mesma pose de sempre)
+    arms = [(b, by_bone[b], "pitch") for b in ("arm_r", "arm_l") if b in by_bone]
+    new = [n for n in ds_strikes() if n in ck._tracks(arm)]
+    if arms and new:
+        for clip, d in ck.clear_ground(arm, arms, new, margin=0.0).items():
+            rep.setdefault(clip, {}).update(d)
     # braço esquerdo (-X do modelo): o gancho baixo do maul entrava 0,12 m no chão (f7-f10) e a volta do attack 0,06 m (f7-f8).
     # Só esse osso, só nesses dois clipes, girando no eixo X o mínimo que livra: para rente ao chão. O braço direito não entra.
     if ENT_ARM_BONE in by_bone:
@@ -789,29 +834,35 @@ def build(out_dir, only=None):
             bird_armor2(ck, lp, ds, arm, a2, tint, tint2)
         if kind == "alpha":
             ds.form_clips(lp, arm, "wolf")
+            ds.form_strikes(lp, arm, "wolf")          # básico A/B e golpe pesado (onda 3), os mesmos do lobo
             # Mesmos clipes do lobo, mesma passada. As garras acesas (alpha_leg_*, malhas nos ossos das pernas) ENTRAM na conta:
             # sem elas as chaves saem iguais às do form_wolf, mas as garras furam o chão 24-30 mm em maul/pounce/slam. Com elas
             # nada desce do chão; o preço é a perna dianteira já sair girada 34-42° no 1º quadro (lobo: 12-24°).
             # Folga própria para as garras (paradas ficam 19 mm acima do chão) foi testada e recusada: o bote acabava com a
             # perna 48° fora da pose (tranco na volta ao idle).
             GROUND_REPORT[kind] = ds.clear_form_ground(ck, arm, skip="frm_%s_" % a2)
+            restore = ds.rest_pose(arm)          # armadura do 50/60 presa com o rig em repouso
             for a3, form in ds.ACT3_FORM.items():          # nível 50 (Ato III): o Alfa veste a armadura do lobo, posta DEPOIS da conta de chão
                 if form == "wolf":
                     ds.form_armor3(ck, lp, arm, "wolf", a3, tint, tint2)
             for a5, form in ds.ACT5_FORM.items():          # nível 60 (Ato V): idem, a armadura do lobo DEPOIS da conta de chão
                 if form == "wolf":
                     ds.form_armor5(ck, lp, arm, "wolf", a5, tint, tint2)
+            restore()
         else:
             if kind == "bird":
                 bird_loops(lp, arm)
             clips(lp, arm, kind)
             if kind == "ent":
+                ent_strikes(lp, ds, arm)
                 GROUND_REPORT[kind] = clear_ent_ground(ck, arm, skip="frm_%s_" % a2)
             # nível 50 (Ato III, onda 4): posta DEPOIS dos clipes e da conta de chão, as chaves não mudam
+            restore = ds.rest_pose(arm)
             if kind == "ent":
                 ent_armor3(ck, lp, ds, arm, ACT3_STYLE[kind], tint, tint2)
             else:
                 bird_armor3(ck, lp, ds, arm, ACT3_STYLE[kind], tint, tint2)
+            restore()
         bpy.ops.object.mode_set(mode="OBJECT")
         for o in bpy.context.scene.objects:
             if "." in o.name:

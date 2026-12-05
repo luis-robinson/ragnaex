@@ -1357,6 +1357,25 @@ def animate_wave2(rig, sex, class_id=None):
             _arrow_keys(rig, name, [(f, pose.get(ARROW_BONE, (0, 0, 0)), bool(pose.get("arrow_on"))) for f, pose, hips in keys])
 
 
+# Onda 3 da auditoria de golpes (anim-audit-2026-12-05.md A5, §5, §7.4, §8): clipes de wave3_clips_solve.py -> wave3_clips_data.py.
+# atk_spin e die SUBSTITUEM os do animate_combat/animate_v3 em todo kit de jogador/NPC (classe None = todos; os monstros
+# humanoides do mob_kit não passam por aqui e ficam como estavam); atk_rifle substitui o do kit do Ranger (impacto no mesmo
+# quadro); atk_scythe_a/b (ceifada curta do básico da foice) e atk_hammer_ground (martelada no chão do Templário) são novos.
+W3_IMPACT = {"atk_scythe_a": 7, "atk_scythe_b": 7, "atk_hammer_ground": 8}
+W3_CLASSES = {"atk_spin": None, "die": None, "atk_rifle": ("ranger",), "atk_scythe_a": ("necromancer",), "atk_scythe_b": ("necromancer",),
+              "atk_hammer_ground": ("paladin",)}
+IMPACT.update(W3_IMPACT)
+
+
+def animate_wave3(rig, sex, class_id=None):
+    """Giro com recolhimento e braços esticados, morte com tranco, coice do mosquete, ceifada curta e martelada no chão."""
+    import wave3_clips_data
+    for name, (end, keys) in wave3_clips_data.SOLVED[sex].items():
+        own = W3_CLASSES.get(name)
+        if own is None or class_id in own:
+            _pose_action(rig, name, [(f, dict(pose), hips) for f, pose, hips in keys], end)
+
+
 def shield_clip(style, clip):
     """Clipe que o escudo de estilo `style` toca no lugar de `clip` (as medidas de montagem conferem nesse)."""
     import shield_kit
@@ -2281,7 +2300,9 @@ def clear_weapons(rig, class_id=None):
 
 # Clipes que só tocam com certas armas (prefixo do clipe -> tipos de arma): sem isto o machado de duas mãos do kit do Berserker
 # girava a mão direita até 140° nas machadadas de UMA mão (ele é o mais comprido do kit, mas nunca toca esse clipe).
-CLIP_WIELDS = {"atk_axe_": ("axe",), "atk_bow": ("bow",), "atk_shoot_multi": ("bow",)}
+CLIP_WIELDS = {"atk_axe_": ("axe",), "atk_bow": ("bow",), "atk_shoot_multi": ("bow",),
+               "atk_hammer_ground": ("mace",)}       # martelada no chão: só a maça/martelo manda na folga (com as espadas na conta a
+                                                      # cabeça do martelo parava a 0,4 m do chão; a espada do Templário finca a ponta)
 
 
 # ---------------------------------------------------------------------------
@@ -3272,6 +3293,7 @@ def build_kit(sex, out_dir=None, class_id=None):
         animate_crusader(base["rig"], sex)    # sequência de duas mãos do Golpe do Cruzado (atk_2h_chain_a/b/c)
     animate_archetypes(base["rig"], sex, class_id)   # pacote C2: gestos por arquétipo (C2_CLASSES)
     animate_wave2(base["rig"], sex, class_id)        # onda 2 da auditoria de golpes (arco, machados, duas mãos)
+    animate_wave3(base["rig"], sex, class_id)        # onda 3: giro, morte, coice do mosquete, ceifada curta, martelada no chão
     clear_weapons(base["rig"], class_id)  # golpes de cima cravavam a ponta no chão (espada -0,2 m, montante -0,5 m, lança -0,9 m)
     # Godot não aceita "." em nome de nó
     for o in bpy.context.scene.objects:

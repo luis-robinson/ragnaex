@@ -481,6 +481,83 @@ def form_clips(lp, arm, kind):
         "leg_bl": [(1, z, z), (3, r(10), z), (6, r(12, 0, -14), z), (12, r(12, 0, -14), z), (e, z, z)]}, e, loop=False)
 
 
+## Básico e golpe pesado próprios de cada forma (auditoria de animação 2026-12-05, onda 3). Nomes iguais em todas as formas:
+##   basic_a / basic_b = os dois golpes do básico, alternados (impacto no quadro 5, o mesmo do "attack": o tempo não muda);
+##   heavy             = golpe pesado da forma (impacto no quadro 9).
+## Lobo (e Lobo Alfa): basic_a = bote com mordida (0,42 m para a frente, sacode), basic_b = patada direita cruzada (o corpo
+## gira junto), heavy = dilacerar: enrosca para a direita e chicoteia o corpo inteiro para a esquerda, cravando e sacudindo.
+## Urso: basic_a = gancho da pata direita, basic_b = o mesmo espelhado (esquerda), heavy = fica de pé, torce e desaba cruzado.
+## Tudo que lê de cima (52°): avanço da raiz, giro do corpo (yaw) e empinada. O "attack" e os cinco gestos não mudam.
+## Só nas formas do druida (build_forms / druid_ancestral): os monstros que usam form_clips (javali, mães) não ganham estes.
+FORM_STRIKES = ("basic_a", "basic_b", "heavy")
+FORM_STRIKE_IMPACT = {"basic_a": 5, "basic_b": 5, "heavy": 9}      # espelho de EntityView.IMPACT_FRAME
+
+
+def mirror_keys(keys):
+    """O mesmo gesto do outro lado: troca os ossos direita/esquerda e inverte yaw/rolagem (rot Y/Z) e o X da posição."""
+    swap = {"leg_fr": "leg_fl", "leg_fl": "leg_fr", "leg_br": "leg_bl", "leg_bl": "leg_br", "arm_r": "arm_l", "arm_l": "arm_r"}
+    return {swap.get(b, b): [(f, (rx, -ry, -rz), (-lx, ly, lz)) for f, (rx, ry, rz), (lx, ly, lz) in seq] for b, seq in keys.items()}
+
+
+def form_strikes(lp, arm, kind):
+    z = (0, 0, 0)
+    r = lambda x=0.0, y=0.0, zz=0.0: (x, y, zz)          # corpo: X+ mergulha o focinho, Y+ vira o focinho para +X, Z rola
+    p = lambda up=0.0, fwd=0.0: (0, up, fwd)
+    if kind == "bear":
+        e = 18
+        hook = {
+            "body": [(1, z, z), (3, r(-30, 14), p(0.16, -0.06)), (5, r(14, -20, -6), p(-0.03, 0.26)), (8, r(11, -16, -4), p(-0.03, 0.22)), (12, r(3, -4), p(0, 0.07)),
+                     (15, r(-2), p(0.01)), (e, z, z)],
+            "head": [(1, z, z), (3, r(-12, 0, 8), z), (5, r(16, 0, -12), z), (8, r(12, 0, -6), z), (12, r(2), z), (e, z, z)],
+            "leg_fr": [(1, z, z), (3, r(-105, 0, 24), z), (5, r(36, 0, -28), z), (8, r(26, 0, -18), z), (12, r(6), z), (e, z, z)],
+            "leg_fl": [(1, z, z), (3, r(-36), z), (5, r(-8), z), (8, r(-6), z), (12, r(-2), z), (e, z, z)],
+            "leg_br": [(1, z, z), (3, r(28), z), (5, r(-8), z), (9, r(-4), z), (e, z, z)],
+            "leg_bl": [(1, z, z), (3, r(28), z), (5, r(-12), z), (9, r(-6), z), (e, z, z)],
+            "tail": [(1, z, z), (3, r(16), z), (5, r(-6, 0, 8), z), (9, r(4, 0, -6), z), (e, z, z)]}
+        lp.add_action(arm, "basic_a", hook, e, loop=False)
+        lp.add_action(arm, "basic_b", mirror_keys(hook), e, loop=False)
+        e = 24
+        lp.add_action(arm, "heavy", {
+            "body": [(1, z, z), (3, r(8), p(-0.06, -0.04)), (6, r(-62, 18), p(0.44, -0.1)), (7, r(-60, 22), p(0.44, -0.1)), (9, r(12, -24, -6), p(-0.05, 0.3)),
+                     (11, r(8, -20, -4), p(-0.06, 0.27)), (13, r(10, -18, -4), p(-0.03, 0.25)), (17, r(4, -6), p(0.0, 0.1)), (21, r(-2), p(0.02)), (e, z, z)],
+            "head": [(1, z, z), (3, r(8), z), (6, r(-20, 0, 10), z), (9, r(10, 0, -12), z), (11, r(6, 0, 8), z), (13, r(8, 0, -6), z), (18, r(-3), z), (e, z, z)],
+            "leg_fr": [(1, z, z), (3, r(12), z), (6, r(-110, 0, 40), z), (7, r(-120, 0, 44), z), (9, r(34, 0, -26), z), (13, r(22, 0, -14), z), (17, r(6), z), (e, z, z)],
+            "leg_fl": [(1, z, z), (3, r(12), z), (6, r(-80, 0, -30), z), (7, r(-84, 0, -34), z), (9, r(20, 0, -4), z), (13, r(14), z), (17, r(4), z), (e, z, z)],
+            "leg_br": [(1, z, z), (3, r(-12), z), (6, r(40), z), (9, r(-14, 0, 6), z), (13, r(-10), z), (e, z, z)],
+            "leg_bl": [(1, z, z), (3, r(-12), z), (6, r(40), z), (9, r(-14, 0, -6), z), (13, r(-10), z), (e, z, z)],
+            "tail": [(1, z, z), (6, r(28), z), (9, r(-14, 0, 12), z), (12, r(6, 0, -10), z), (16, r(2, 0, 6), z), (e, z, z)]}, e, loop=False)
+        return
+    e = 15
+    lp.add_action(arm, "basic_a", {
+        "body": [(1, z, z), (3, r(8), p(-0.07, -0.14)), (5, r(-6), p(0.06, 0.42)), (7, r(10, 0, 5), p(-0.02, 0.36)), (9, r(8, 0, -5), p(-0.02, 0.3)),
+                 (12, r(-3), p(0.01, 0.06)), (e, z, z)],
+        "head": [(1, z, z), (3, r(-24), z), (5, r(18), z), (7, r(24, 0, 16), z), (9, r(22, 0, -16), z), (12, r(-4), z), (e, z, z)],
+        "leg_fr": [(1, z, z), (3, r(18), z), (5, r(-58), z), (7, r(-30), z), (9, r(-16), z), (12, r(4), z), (e, z, z)],
+        "leg_fl": [(1, z, z), (3, r(14), z), (5, r(-48), z), (7, r(-24), z), (9, r(-12), z), (12, r(2), z), (e, z, z)],
+        "leg_br": [(1, z, z), (3, r(-20), z), (5, r(42), z), (7, r(22), z), (9, r(10), z), (e, z, z)],
+        "leg_bl": [(1, z, z), (3, r(-20), z), (5, r(36), z), (7, r(18), z), (9, r(8), z), (e, z, z)],
+        "tail": [(1, z, z), (3, r(20), z), (5, r(-18, 0, 8), z), (7, r(-8, 0, -12), z), (9, r(4, 0, 10), z), (e, z, z)]}, e, loop=False)
+    lp.add_action(arm, "basic_b", {
+        "body": [(1, z, z), (3, r(-18, 14), p(0.07, -0.08)), (5, r(12, -20, -8), p(-0.03, 0.28)), (7, r(10, -26, -6), p(-0.03, 0.25)), (10, r(4, -10), p(0, 0.1)),
+                 (13, r(-2), p(0.01)), (e, z, z)],
+        "head": [(1, z, z), (3, r(-10, 0, 8), z), (5, r(16, 0, -12), z), (7, r(12, 0, -8), z), (10, r(4), z), (e, z, z)],
+        "leg_fr": [(1, z, z), (3, r(-100, 0, 26), z), (5, r(28, 0, -30), z), (7, r(20, 0, -22), z), (10, r(6, 0, -6), z), (e, z, z)],
+        "leg_fl": [(1, z, z), (3, r(-24), z), (5, r(-12), z), (7, r(-8), z), (10, r(-2), z), (e, z, z)],
+        "leg_br": [(1, z, z), (3, r(22), z), (5, r(-6), z), (9, r(-4), z), (e, z, z)],
+        "leg_bl": [(1, z, z), (3, r(22), z), (5, r(-10), z), (9, r(-6), z), (e, z, z)],
+        "tail": [(1, z, z), (3, r(14, 0, -10), z), (5, r(-8, 0, 16), z), (8, r(4, 0, -8), z), (e, z, z)]}, e, loop=False)
+    e = 22
+    lp.add_action(arm, "heavy", {
+        "body": [(1, z, z), (3, r(6, 10), p(-0.05, -0.06)), (6, r(10, 52, 6), p(-0.1, -0.16)), (9, r(14, -24, -10), p(-0.01, 0.38)), (11, r(12, -18, -6), p(-0.02, 0.34)),
+                 (13, r(12, -12, 6), p(-0.02, 0.31)), (17, r(2, -4), p(0.02, 0.1)), (20, r(-2), p(0.01, 0.02)), (e, z, z)],
+        "head": [(1, z, z), (3, r(6), z), (6, r(-14, 0, -14), z), (9, r(22, 0, 16), z), (11, r(18, 0, -14), z), (13, r(20, 0, 14), z), (17, r(2), z), (e, z, z)],
+        "leg_fr": [(1, z, z), (6, r(22), z), (9, r(-34, 0, -24), z), (11, r(-24, 0, -16), z), (17, r(-6), z), (e, z, z)],
+        "leg_fl": [(1, z, z), (6, r(16), z), (9, r(-46, 0, -14), z), (11, r(-30, 0, -8), z), (17, r(-4), z), (e, z, z)],
+        "leg_br": [(1, z, z), (6, r(-24), z), (9, r(38), z), (11, r(26), z), (17, r(6), z), (e, z, z)],
+        "leg_bl": [(1, z, z), (6, r(-24), z), (9, r(30), z), (11, r(20), z), (17, r(4), z), (e, z, z)],
+        "tail": [(1, z, z), (6, r(10, 0, -30), z), (9, r(-10, 0, 40), z), (11, r(-4, 0, 24), z), (13, r(0, 0, -14), z), (17, r(4, 0, 6), z), (e, z, z)]}, e, loop=False)
+
+
 def _wolf_light(ck, lp, mob_kit, arm):
     """Tom claro que se lê de cima (52°) SÓ no lobo do druida: a barriga clara do quadrúpede fica escondida sob o tronco.
     Faixa clara no flanco baixo, peitoral, bochechas e meias + patas claras (m_form_wolf_light). Uma malha por osso."""
@@ -506,7 +583,9 @@ def _wolf_light(ck, lp, mob_kit, arm):
         paw.data.materials[0] = ml
 
 
-FORM_GROUND_CLIPS = ("maul", "pounce", "slam", "attack")     # só os golpes; guarda/rugido afundam de propósito (ver nota abaixo)
+# Os golpes novos vão ANTES: a passada deixa o rig na pose do último clipe da lista, e a armadura do 50/60 é presa depois
+# dela (lp.attach guarda a pose do osso naquele momento). Com "attack" por último o rig acaba em repouso, como sempre.
+FORM_GROUND_CLIPS = FORM_STRIKES + ("maul", "pounce", "slam", "attack")     # só os golpes; guarda/rugido afundam de propósito (ver nota abaixo)
 
 
 def clear_form_ground(ck, arm, skip=None):
@@ -524,6 +603,31 @@ def clear_form_ground(ck, arm, skip=None):
     modes = (("body", "lift"), ("head", "pitch"), ("leg_fr", "pitch-"), ("leg_fl", "pitch-"), ("leg_br", "pitch+"), ("leg_bl", "pitch+"))
     spec = [(b, by_bone[b], m) for b, m in modes if b in by_bone]
     return ck.clear_ground(arm, spec, [n for n in FORM_GROUND_CLIPS if n in ck._tracks(arm)], margin=0.0)
+
+
+def rest_pose(arm):
+    """Rig em repouso (sem ação, trilhas NLA mudas, ossos zerados) para prender malha DEPOIS dos clipes: lp.attach guarda a
+    pose do osso naquele momento, e com os golpes novos (FORM_STRIKES) o rig sobrava fora do repouso depois da conta de chão
+    (as braçadeiras do 50/60 saíam deslocadas). Devolve a função que religa as trilhas."""
+    import bpy
+    ad = arm.animation_data
+    muted = [(t, t.mute) for t in ad.nla_tracks] if ad else []
+    if ad:
+        ad.action = None
+    for t, _m in muted:
+        t.mute = True
+    for pb in arm.pose.bones:
+        pb.rotation_euler = (0, 0, 0)
+        pb.rotation_quaternion = (1, 0, 0, 0)
+        pb.location = (0, 0, 0)
+        pb.scale = (1, 1, 1)
+    bpy.context.view_layer.update()
+
+    def restore():
+        for t, m in muted:
+            t.mute = m
+        bpy.context.view_layer.update()
+    return restore
 
 
 def build_forms(out_dir, only=None):
@@ -553,13 +657,16 @@ def build_forms(out_dir, only=None):
             if form == kind:
                 form_armor2(ck, lp, arm, kind, style, tint, tint2)
         form_clips(lp, arm, kind)
+        form_strikes(lp, arm, kind)
         clear_form_ground(ck, arm)
+        restore = rest_pose(arm)
         for style, form in ACT3_FORM.items():          # nível 50 (Ato III): posta DEPOIS da conta de chão, os clipes não mudam
             if form == kind:
                 form_armor3(ck, lp, arm, kind, style, tint, tint2)
         for style, form in ACT5_FORM.items():          # nível 60 (Ato V): também DEPOIS da conta de chão
             if form == kind:
                 form_armor5(ck, lp, arm, kind, style, tint, tint2)
+        restore()
         bpy.ops.object.mode_set(mode="OBJECT")
         for o in bpy.context.scene.objects:
             if "." in o.name:

@@ -1167,7 +1167,7 @@ static func _more() -> Dictionary:
 		# marca de penitência. Toda skill dele exige escudo, então gasta o Juramento (ShieldSystem.shield_power: +8% por carga).
 		_s("pal_wrath_hammer", "Martelo da Ira", 2, "templario", ["shield"], T_GROUND, K_PHYS, 1.8, 8, 3.5,
 			"Um martelo de luz cai do céu no cursor: dano em área, atordoa %.1f s e queima com fogo sagrado por 3 s." % Balance.PAL_WRATH_STUN,
-			{"range": 8.0, "radius": 1.8, "startup": 0.3, "recovery": 0.2, "cancel_after": 0.12, "hit_stop_frames": 4, "clip": "cast_holy", "vfx": "holy",
+			{"range": 8.0, "radius": 1.8, "startup": 0.3, "recovery": 0.2, "cancel_after": 0.12, "hit_stop_frames": 4, "clip": "atk_hammer_ground", "vfx": "holy",
 			 "dot": _burn(5, 3), "stun": _dur(Balance.PAL_WRATH_STUN), "icon_color": Color(1.0, 0.82, 0.4)}),
 		_s("pal_brand", "Marca da Penitência", 7, "templario", ["shield"], T_TARGET, K_PHYS, 1.8, 12, 9, "Golpe que marca o alvo com luz: dano e ele recebe +15% de dano de todos por 6s.", {"range": 8.0, "startup": 0.15, "curse": {"id": "penance", "duration": 6, "taken_pct": 15}}),
 		_s("pal_righteous_hammer", "Martelo dos Justos", 13, "templario", ["shield"], T_CONE, K_PHYS, 2.2, 16, 8,
@@ -1185,11 +1185,11 @@ static func _more() -> Dictionary:
 		_s("pal_hallowed_ground", "Chão Sagrado", 10, "templario", ["shield"], T_GROUND, K_PHYS, 1.0, 16, 12,
 			"Finca o martelo no cursor e consagra o chão (3 m) por %.0f s: o golpe queima com fogo sagrado e, a cada %.0f s, quem está dentro leva %d%% do ATK e a queimadura renova; você e os aliados dentro ganham +%d%% DEF." % [
 				float(Balance.HALLOWED_ZONE["duration"]), float(Balance.HALLOWED_ZONE["pulse"]), roundi(float(Balance.HALLOWED_ZONE["foe_power"]) * 100.0), int(Balance.HALLOWED_ZONE["ally_buff"]["def_pct"])],
-			{"range": 8.0, "radius": 3.0, "startup": 0.25, "recovery": 0.25, "cancel_after": 0.12, "hit_stop_frames": 4, "clip": "cast_holy", "vfx": "holy",
+			{"range": 8.0, "radius": 3.0, "startup": 0.25, "recovery": 0.25, "cancel_after": 0.12, "hit_stop_frames": 4, "clip": "atk_hammer_ground", "vfx": "holy",
 			 "dot": _burn(5, 2), "zone": Balance.HALLOWED_ZONE, "icon_color": Color(1.0, 0.85, 0.45)}),
 		_s("pal_dawn_pillar", "Coluna da Alvorada", 22, "templario", ["shield"], T_GROUND, K_PHYS, 2.4, 24, 15,
 			"Uma coluna de luz cai no cursor (2,2 m): dano, atordoa 0,5 s e queima por 3 s; a luz salta para mais 2 inimigos a 5 m (metade do dano).",
-			{"range": 9.0, "radius": 2.2, "startup": 0.3, "recovery": 0.3, "cancel_after": 0.15, "hit_stop_frames": 5, "clip": "cast_holy", "vfx": "holy",
+			{"range": 9.0, "radius": 2.2, "startup": 0.3, "recovery": 0.3, "cancel_after": 0.15, "hit_stop_frames": 5, "clip": "atk_hammer_ground", "vfx": "holy",
 			 "stun": _dur(0.5), "dot": _burn(6, 3), "chain": {"count": 2, "radius": 5.0, "falloff": 0.5}, "icon_color": Color(1.0, 0.92, 0.6)}),
 		_s("pal_sun_strike", "Golpe Solar", 25, "templario", ["shield"], T_CONE, K_PHYS, 4.0, 28, 15, "Golpe de luz solar em leque: dano enorme, atordoa 0.8s e cura 20% do dano.", {"radius": 3.2, "cone_angle_deg": 110, "startup": 0.25, "stun": _dur(0.8), "heal_pct_of_dmg": 0.2, "hit_stop_frames": 6}),
 		# Ascensão (35): Combate Montado + Modo Arcano (GDD ato2-horda R6.1, F8, F9b); liberadas pela missão, fora da teia
@@ -1432,7 +1432,8 @@ static func _more() -> Dictionary:
 			{"id": "field_dressing", "duration": 4, "speed_pct": 20},
 			{"heal_pct": 20, "pet_buff": "if_any", "startup": 0.15, "recovery": 0.2, "cancel_after": 0.1, "clip": "buff_power", "vfx": "nature"}),
 		_s("ran_snipe", "Tiro Certeiro", 8, "atirador", ["rifle"], T_DIR, K_PHYS, 2.6, 14, 9, "Tiro instantâneo de longuíssimo alcance (além do alcance do mosquete).", {"range": 15.0, "radius": 0.4, "startup": 0.3, "max_targets": 1}),     # C8: teto 0,3 s (era 0,45)
-		_s("ran_piercing", "Flecha Perfurante", 12, "cacador", ["bow"], T_DIR, K_PHYS, 1.9, 12, 6, "Flecha que atravessa inimigos.", {"range": 11.0, "radius": 0.5, "projectile_speed": 26.0, "projectile_pierce": true}),
+		_s("ran_piercing", "Flecha Perfurante", 12, "cacador", ["bow"], T_DIR, K_PHYS, 1.9, 12, 6, "Flecha que atravessa inimigos.", {"range": 11.0, "radius": 0.5, "projectile_speed": 26.0, "projectile_pierce": true,
+			"startup": Balance.BOW_CHARGED_STARTUP, "recovery": 0.55 - Balance.BOW_CHARGED_STARTUP}),     # tiro carregado (onda 3, B4): mesma duração de antes (0,2 + 0,05 + 0,35)
 		_s("ran_headshot", "Tiro na Cabeça", 18, "atirador", ["rifle"], T_TARGET, K_PHYS, 3.4, 20, 12, "Tiro preciso no alvo: atordoa 0.5s.", {"range": 12.0, "stun": _dur(0.5), "hit_stop_frames": 5}),
 		_buff("ran_deadeye", "Olho de Águia", 24, "atirador", ["rifle"], 20, 28, "+20 crit e +15% ATK por 10s.", {"id": "deadeye", "duration": 10, "crit": 20, "atk_pct": 15}),
 		# Caçador (arco, área e controle)
@@ -1440,7 +1441,7 @@ static func _more() -> Dictionary:
 		_s("ran_companion", "Companheiro", 2, "cacador", ["bow"], T_SELF, K_SUMMON, 0.0, 20, 20, "Chama o seu lince companheiro (fica com você até cair; vida e ataque vêm dos seus).",
 			{"summon": {"monster_id": "companion", "count": 1, "duration": 0.0, "max": 1, "owner_stats": true}, "startup": 0.4}),
 		_s("ran_sic", "Ataque da Fera", 7, "cacador", ["bow"], T_TARGET, K_PHYS, 2.2, 12, 8, "O companheiro salta no alvo: dano alto e atordoa 0.8s.",
-			{"range": 12.0, "pet_command": {"stun": 0.8}, "startup": 0.1}),
+			{"range": 12.0, "pet_command": {"stun": 0.8}, "startup": 0.1, "clip": "summon_call"}),     # manda o bicho: gesto de chamado, não tiro (onda 3)
 		_buff("ran_pack", "Instinto da Matilha", 16, "cacador", ["bow"], 18, 24, "+20% ATK e +20% velocidade de ataque para você e o companheiro por " + _keep_s() + ".",
 			{"id": "pack", "duration": Balance.BUFF_KEEP_S, "atk_pct": 20, "aspd_pct": 20}, {"pet_buff": true}),
 		# Atirador: mosquete e armadilhas
@@ -1934,7 +1935,7 @@ static func _originals() -> Dictionary:
 	],
 	"ranger": [
 		_s("ran_power_shot", "Tiro Poderoso", 1, "", ["bow", "rifle"], T_DIR, K_PHYS, 2.0, 8, 3.0, "Flecha perfurante de longo alcance.",
-			{"range": 12.0, "radius": 0.4, "projectile_speed": 28.0, "projectile_pierce": true, "startup": 0.22, "active": 0.05, "recovery": 0.3, "icon_color": Color(0.7, 1, 0.7)}),
+			{"range": 12.0, "radius": 0.4, "projectile_speed": 28.0, "projectile_pierce": true, "startup": Balance.BOW_CHARGED_STARTUP, "active": 0.05, "recovery": 0.52 - Balance.BOW_CHARGED_STARTUP, "icon_color": Color(0.7, 1, 0.7)}),
 		_s("ran_multishot", "Tiro Múltiplo", 3, "cacador", ["bow"], T_CONE, K_PHYS, 1.3, 12, 5.0, "Leque de flechas à frente, quase no alcance do arco.",
 			{"radius": 11.0, "cone_angle_deg": 70, "max_targets": 6, "startup": 0.18, "active": 0.05, "recovery": 0.3, "icon_color": Color(0.8, 1, 0.6)}),
 		_s("ran_disengage", "Recuar", 1, "", [], T_SELF, K_BUFF, 0.0, 8, 9.0, "Salta para trás e ganha +30% de velocidade por 3s.",

@@ -928,7 +928,7 @@ const ARC6_BUFFS := {"wolf": ["dru_frenzy", "dru_prowl", "dru_wolf_form", "dru_a
 ## Ent: o ataque e a marcha (pounce) não tocam o chão na frente (medido) -> sem marca, de propósito
 const ARC6_NO_MARK := {"ent": ["attack", "pounce"]}
 ## contato medido (spec da onda 6, seção 2; ancestrais no JSON): quadro do clipe em que a pata/punho bate
-const ARC6_CONTACT := {"attack": 5, "maul": 7, "pounce": 9, "slam": 8}
+const ARC6_CONTACT := {"attack": 5, "maul": 7, "pounce": 9, "slam": 8, "basic_a": 5, "basic_b": 5, "heavy": 9}
 const ARC6_CLIP_LEN := {"wolf": {"maul": 16}, "alpha": {"maul": 16}, "bear": {"maul": 20}, "ent": {"maul": 20}}
 ## marcas K no tick / no gancho, por clipe e forma
 const ARC6_COUNT := {"attack": {"wolf": [1, 0], "alpha": [1, 0], "bear": [1, 0], "ent": [0, 0]},
@@ -2009,7 +2009,7 @@ func _check_char_create() -> void:
 		check(s != null and clip != "" and clip != "attack", "criação: %s mostra a assinatura %s (clipe %s)" % [cls.id, s.id if s else "?", clip])
 	var basic := SkillDef.new()
 	basic.id = "basic_x"
-	check(EntityView.clip_for_skill(basic, "sword", "", 0, true, false) == "attack" and EntityView.clip_for_skill(null) == "attack"
+	check(EntityView.clip_for_skill(basic, "sword", "", 0, true, false) == "basic_a" and EntityView.clip_for_skill(null) == "attack"
 		and EntityView.clip_for_skill(basic, "bow") == "atk_bow" and EntityView.clip_for_skill(basic, "sword", "", 1) == "atk_1h_b",
 		"criação: clip_for_skill sem entidade (bicho morde, arco, alternância A/B)")
 	# boneco no pedestal: kit da classe, demonstração tocando, idle no Visual
@@ -4675,6 +4675,8 @@ func _check_zone(gd, sim) -> void:
 	_check_boss_bar(gd, sim)
 	_check_hit_feedback(gd, sim)
 	_check_anim_wave1(gd, sim)
+	_check_anim_wave3(gd, sim)
+	_check_anim_wave3_forms(gd)
 	_check_summon_ai(gd, sim)
 	_check_summon_lost(gd, sim)
 	_check_party_invitable(gd, sim)
@@ -5640,7 +5642,7 @@ func _check_skill_clips() -> void:
 			if EntityView.CLIP_FALLBACK.has(clip) and not k.anim.has_animation(clip):     # clipe de arquétipo (C2) só nos kits das classes que o usam: o genérico cai no substituto
 				check(k.resolve(str(EntityView.CLIP_FALLBACK[clip])) != "", "kit_%s: clipe %s cai no substituto %s" % [body, clip, EntityView.CLIP_FALLBACK[clip]])
 				continue
-			if clip != "attack" and not (clip in EntityView.FORM_CLIP.values()) and not EntityView.MOB_ONLY_CLIPS.has(clip):     # gestos de bicho ficam nas formas (_check_form_clips)
+			if clip != "attack" and not (clip in EntityView.FORM_CLIP.values()) and not EntityView.MOB_ONLY_CLIPS.has(clip) and not (clip in EntityView.FORM_ONLY_CLIPS):     # gestos de bicho ficam nas formas (_check_form_clips)
 				check(k.resolve(clip) != "", "kit_%s: clipe %s" % [body, clip])
 				if k.anim.has_animation(clip):
 					check(float(EntityView.IMPACT_FRAME[clip] - 1) / 24.0 < k.anim.get_animation(clip).length, "%s: impacto dentro do clipe" % clip)
@@ -17911,7 +17913,7 @@ func _check_skill_visuals(gd) -> void:
 	check(themes_used.size() >= 10, "skills usam temas variados (%d)" % themes_used.size())
 	# cada clipe que a EntityView pode escolher existe nos dois kits e o impacto cabe nele
 	for clip in impacts:
-		if clip in EntityView.FORM_CLIP.values() or EntityView.MOB_ONLY_CLIPS.has(clip) or EntityView.CLASS_ONLY_CLIPS.has(clip):
+		if clip in EntityView.FORM_CLIP.values() or EntityView.MOB_ONLY_CLIPS.has(clip) or EntityView.CLASS_ONLY_CLIPS.has(clip) or clip in EntityView.FORM_ONLY_CLIPS:
 			continue                     # gesto de bicho: só nas formas (_check_form_clips); de monstro ou só do kit de uma classe: _check_skill_clips
 		for k in kits:
 			var name: String = k.resolve(clip)
@@ -32093,6 +32095,114 @@ func _check_anim_wave1(gd, sim) -> void:
 	# --- flecha legível ---
 	var am: Array = FxManager._arrow_meshes()
 	check(am.size() >= 4 and FxManager.ARROW_SHAFT.x >= 0.09 and FxManager.ARROW_STREAK_ALPHA <= 0.35, "anim onda 1: flecha grossa com penas e risco fino")
+
+## Ondas 3 e 4 da animação (auditoria 2026-12-05, só código): skills de machado nos talhos (A5), tiro carregado com preparo
+## do clipe (B4), variantes do básico de lança/cajado/arco, número de dano ao lado do golpe e queda pelo golpe que matou.
+## `--only=anim_wave3`
+## Onda 3 da animação (formas): básico de bicho alterna basic_a/basic_b, skill pesada toca "heavy"; os GLBs de
+## lobo/urso/Alfa/Ent têm os três com o impacto dentro; forma sem eles cai na mordida/maul.
+func _check_anim_wave3_forms(gd) -> void:
+	var bs: SkillDef = gd.basic_skill_for_class(gd.classes["druid"], "dual_mace", "", "fera")
+	check(EntityView.clip_for_skill(bs, "", "", 0, true) == "basic_a" and EntityView.clip_for_skill(bs, "", "", 1, true) == "basic_b",
+		"anim onda 3: básico de forma alterna basic_a/basic_b")
+	check(EntityView.clip_for_skill(bs, "", "", 0, true, true) != "basic_a", "anim onda 3: forma com golpes humanos não usa basic_a")
+	for sid in EntityView.FORM_HEAVY:
+		check(gd.skills.has(sid) and EntityView.clip_for_skill(gd.skills[sid], "", "", 0, true) == "heavy", "anim onda 3: %s numa forma de bicho toca heavy" % sid)
+	check(EntityView.clip_for_skill(gd.skills["dru_maul"], "mace2h", "", 0, false) != "heavy", "anim onda 3: Esmagar fora da forma não toca heavy")
+	check(EntityView.FORM_CLIP.get("basic_a", "") == "attack" and EntityView.FORM_CLIP.get("basic_b", "") == "attack" and EntityView.FORM_CLIP.get("heavy", "") == "maul",
+		"anim onda 3: forma sem os clipes novos cai na mordida/maul")
+	for form in ["wolf", "bear", "alpha", "ent"]:
+		var inst: Node = (load("res://assets/models/form_%s.glb" % form) as PackedScene).instantiate()
+		var ap: AnimationPlayer = inst.find_children("*", "AnimationPlayer", true, false)[0]
+		for c in ["basic_a", "basic_b", "heavy"]:
+			var ok: bool = ap.has_animation(c) and (EntityView.IMPACT_FRAME[c] - 1) / 24.0 < ap.get_animation(c).length
+			check(ok, "anim onda 3: form_%s tem %s com o impacto dentro do clipe" % [form, c])
+			check(WeaponArcs.FORM_ARC.has(c + "|" + form) or WeaponArcs.FORM_STANDING.has(c + "|" + form), "anim onda 3: %s|%s tem marca no chão ou é golpe em pé" % [c, form])
+		inst.free()
+	# kits (onda 3): ceifada do básico do Necromante e martelo no chão do Templário, só nos kits das classes
+	var nb: SkillDef = gd.basic_skill_for_class(gd.classes["necromancer"], "scythe", "", "")
+	check(EntityView.clip_for_skill(nb, "scythe", "", 0) == "atk_scythe_a" and EntityView.clip_for_skill(nb, "scythe", "", 1) == "atk_scythe_b",
+		"anim onda 3: básico da foice alterna atk_scythe_a/atk_scythe_b")
+	for sid in ["pal_wrath_hammer", "pal_hallowed_ground", "pal_dawn_pillar"]:
+		check(gd.skills[sid].clip == "atk_hammer_ground", "anim onda 3: %s toca o martelo no chão" % sid)
+	for row in [["atk_scythe_a", "necromancer", "atk_staff"], ["atk_scythe_b", "necromancer", "atk_staff"], ["atk_hammer_ground", "paladin", "cast_holy"]]:
+		check(EntityView.CLASS_ONLY_CLIPS.get(row[0], "") == row[1] and EntityView.fallback_clip(row[0]) == row[2], "anim onda 3: %s só no kit %s, substituto %s" % row)
+		var kk := KitModel.create("male", Color.WHITE, 0.025, str(row[1]))
+		add_child(kk)
+		check(kk.anim.has_animation(row[0]) and (EntityView.IMPACT_FRAME[row[0]] - 1) / 24.0 < kk.anim.get_animation(row[0]).length, "anim onda 3: kit %s tem %s com o impacto dentro" % [row[1], row[0]])
+		kk.free()
+
+func _check_anim_wave3(gd, _sim) -> void:
+	# --- A5: com machado, rajada = talhos alternados; dilacerar = golpe de cima com as duas armas ---
+	for sid in ["ber_hack", "ber_crimson_flurry", "ber_twin_fang"]:
+		var s: SkillDef = gd.skills[sid]
+		check(EntityView.clip_for_skill(s, "axe", "axe", 0) == "atk_axe_a" and EntityView.clip_for_skill(s, "axe", "axe", 1) == "atk_axe_b",
+			"anim onda 3: %s com machados alterna os talhos atk_axe_a/b (%s)" % [sid, EntityView.clip_for_skill(s, "axe", "axe", 0)])
+	check(EntityView.clip_for_skill(gd.skills["ber_rend"], "axe", "axe", 0) == "atk_finisher", "anim onda 3: Dilacerar com machados = golpe de cima das duas armas")
+	check(EntityView.clip_for_skill(gd.skills["ber_fist_flurry"], "claw", "claw", 0) == "atk_flurry", "anim onda 3: Socos Repetidos (garras) seguem nos socos")
+	check(EntityView.clip_for_skill(gd.skills["ber_hack"], "sword", "sword", 0) == "atk_flurry", "anim onda 3: rajada de espadas não muda")
+	var ber: ClassDef = gd.classes["berserker"]
+	var n := 0
+	for sid in ber.skill_ids:
+		var s: SkillDef = gd.skills[sid]
+		if s.kind != SkillDef.Kind.PHYSICAL or not (s.build in ["carniceiro", ""]):
+			continue
+		for combo in [0, 1]:
+			var c := EntityView.clip_for_skill(s, "axe", "axe", combo)
+			check(not (c in ["atk_flurry", "atk_claw"]), "anim onda 3: %s com machados não toca soco/garra (%s)" % [sid, c])
+			if c in ["atk_axe_a", "atk_axe_b", "atk_finisher"]:
+				n += 1
+				check(not WeaponArcs.dual_entry(c, "axe", 0).is_empty() or not WeaponArcs.dual_entry(c, "axe", 1).is_empty(), "anim onda 3: %s (%s) tem lasca de machado" % [sid, c])
+	check(n >= 6, "anim onda 3: %d golpes de machado do Carniceiro conferidos" % n)
+	# --- B4: tiro carregado usa o clipe de corda puxada com o preparo dele; duração total igual (DPS igual) ---
+	var ps: SkillDef = gd.skills["ran_power_shot"]
+	var pi: SkillDef = gd.skills["ran_piercing"]
+	for v in [[ps, 0.57], [pi, 0.60]]:
+		var s: SkillDef = v[0]
+		check(EntityView.clip_for_skill(s, "bow", "", 0) == "atk_bow_charge", "anim onda 3: %s com arco = atk_bow_charge" % s.id)
+		check(is_equal_approx(s.startup, Balance.BOW_CHARGED_STARTUP) and s.startup <= Balance.SKILL_STARTUP_MAX, "anim onda 3: %s prepara %.2f s (tiro carregado)" % [s.id, s.startup])
+		check(absf(s.startup + s.active + s.recovery - float(v[1])) < 0.001, "anim onda 3: %s dura %.2f s como antes (DPS igual)" % [s.id, s.startup + s.active + s.recovery])
+		check(s.recovery >= s.cancel_after - 0.001, "anim onda 3: %s ainda cancela dentro da recuperação" % s.id)
+		var imp := float(EntityView.IMPACT_FRAME["atk_bow_charge"] - 1) / 24.0
+		var wt := EntityView.windup_timing(imp, s.startup, EntityView.coil_for(s, "atk_bow_charge"))
+		check(wt.y <= 1.45, "anim onda 3: %s puxa a corda a %.2fx (o clipe cabe no preparo)" % [s.id, wt.y])
+	check(EntityView.clip_for_skill(gd.skills["ran_sic"], "bow", "", 0) == "summon_call", "anim onda 3: Ataque da Fera = chamado do bicho, não tiro")
+	# --- onda 4: variantes do básico (dois clipes que leem certo por passo) ---
+	var ran: ClassDef = gd.classes["ranger"]
+	var bow: SkillDef = gd.basic_skill_for_class(ran, "bow", "", "cacador")
+	check([EntityView.clip_for_skill(bow, "bow", "", 0), EntityView.clip_for_skill(bow, "bow", "", 1)] == ["atk_bow", "atk_shoot_multi"], "anim onda 4: básico do arco alterna tiro / tiro com varrida")
+	var sp: SkillDef = gd.basic_skill_for_class(ran, "spear", "", "lanceiro")
+	check([EntityView.clip_for_skill(sp, "spear", "", 0), EntityView.clip_for_skill(sp, "spear", "", 1)] == ["atk_thrust", "atk_staff"], "anim onda 4: básico da lança alterna estocada / estocada do alto")
+	check(WeaponArcs.shape_of("atk_staff", "spear") == "S" and WeaponArcs.sweep_of("atk_staff", 0, "spear") == 0.0, "anim onda 4: estocada do alto da lança = arco em pé (tabela: de cima)")
+	var ele: SkillDef = gd.basic_skill_for_class(gd.classes["elementalist"], "staff", "", "")
+	check([EntityView.clip_for_skill(ele, "staff", "", 0), EntityView.clip_for_skill(ele, "staff", "", 1)] == ["atk_staff", "cast_bolt"], "anim onda 4: básico do cajado alterna aponta do alto / estocada de baixo")
+	var nec: SkillDef = gd.basic_skill_for_class(gd.classes["necromancer"], "scythe", "", "")
+	check(EntityView.clip_for_skill(nec, "scythe", "", 1) == "atk_scythe_b", "anim onda 4: 2º golpe da foice = ceifada de volta (onda 3, Blender)")
+	var rif: SkillDef = gd.basic_skill_for_class(ran, "rifle", "", "atirador")
+	check(EntityView.clip_for_skill(rif, "rifle", "", 1) == "atk_rifle", "anim onda 4: rifle sem variante")
+	for pair in [["atk_bow", "atk_shoot_multi"], ["atk_staff", "cast_bolt"]]:
+		check(EntityView.IMPACT_FRAME[pair[0]] == EntityView.IMPACT_FRAME[pair[1]], "anim onda 4: %s e %s batem no mesmo quadro (ritmo igual)" % pair)
+	# --- número de dano: nasce ao lado do golpe, do lado de longe de quem bateu (não cobre o arco nem o alvo) ---
+	var right := Vector3.RIGHT
+	for away in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0.7, 0, -0.7)]:
+		var off := FloatText.hit_offset(away, right)
+		check(off.dot(away) > 0.0, "anim onda 4: número de dano vai para longe de quem bateu %s -> %s" % [away, off])
+		check(Vector2(off.x, off.z).length() >= FloatText.HIT_SIDE_M * 0.9, "anim onda 4: número de dano sai %.2f m do ponto do golpe" % Vector2(off.x, off.z).length())
+	check(FloatText.hit_offset(Vector3.ZERO, right) == Vector3.ZERO, "anim onda 4: sem quem bateu, o número fica no lugar de sempre")
+	check(FileAccess.get_file_as_string("res://game/fx/fx_manager.gd").contains("t.id, false, away)"), "anim onda 4: FxManager passa quem bateu para o número de dano")
+	check(FloatText.rise_k(0.1) > 0.1 / FloatText.RISE_TIME * 1.5, "anim onda 4: número sai do golpe rápido nos primeiros 0,1 s")
+	check(is_equal_approx(FloatText.rise_k(FloatText.RISE_TIME), 1.0) and FloatText.rise_k(0.0) == 0.0, "anim onda 4: subida acaba no mesmo ponto")
+	# --- morte: o corpo cai para longe do golpe que matou (só desenho) ---
+	var face := 0.0
+	check(absf(angle_difference(EntityView.death_yaw(face, Vector3(0, 0, -1)), 0.0)) < 0.01, "anim onda 4: matador na frente = o corpo fica de frente e cai de costas para longe")
+	var side := EntityView.death_yaw(face, Vector3(-1, 0, 0))     # matador à esquerda do boneco (+X)
+	check(absf(angle_difference(side, PI / 2.0)) < 0.01, "anim onda 4: matador de lado = gira para ele (%.2f)" % side)
+	var back := EntityView.death_yaw(face, Vector3(0, 0, 1))      # matador atrás
+	check(absf(angle_difference(back, face)) <= EntityView.DEATH_TURN_MAX + 0.001, "anim onda 4: giro da morte limitado a %.0f°" % rad_to_deg(EntityView.DEATH_TURN_MAX))
+	check(EntityView.death_shove_k(0.0) == 0.0 and is_equal_approx(EntityView.death_shove_k(EntityView.DEATH_SHOVE_S), 1.0) and is_equal_approx(EntityView.death_shove_k(5.0), 1.0),
+		"anim onda 4: empurrão da morte vai e fica (o corpo não volta)")
+	check(EntityView.DEATH_SHOVE_M > 0.0 and EntityView.DEATH_SHOVE_M <= 0.6, "anim onda 4: empurrão da morte pequeno (%.2f m)" % EntityView.DEATH_SHOVE_M)
+	check(FileAccess.get_file_as_string("res://game/fx/fx_manager.gd").contains(".die_from("), "anim onda 4: FxManager passa o golpe que matou para a EntityView")
 
 func _check_hit_feedback(gd, sim) -> void:
 	var p: SimEntity = sim.spawn_bot(gd.classes["berserker"], "Tranco", "city_aldara", Vector3(-40, 0, -40), 30)

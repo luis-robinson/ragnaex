@@ -78,7 +78,7 @@ const K_KEYS := ["k_len", "k_gap", "k_width", "k_y", "alpha"]
 const FORM_FAMILY := {"wolf": "form_wolf", "bear": "form_bear", "alpha": "form_wolf", "ent": "form_ent"}
 ## "clipe|forma" que desenha o crescente EM PÉ (S) em vez de marcas: o galhão do Ent cai 2,3 m na frente (quadro 7),
 ## golpe de arma, não garra (medido: production/qa/attack-arcs-wave6-ancestral.json)
-const FORM_STANDING := {"maul|ent": true}
+const FORM_STANDING := {"maul|ent": true, "basic_a|ent": true, "basic_b|ent": true, "heavy|ent": true}     # onda 3: o galho do Ent
 ## "clipe do bicho|forma" -> marcas. Marca = [tipo, x, z, quadro(, alfa)]: x/z = contato medido no modelo (m, antes do
 ## FORM_SCALE; +X do modelo), quadro 0 = no tick do dano, > 0 = gancho da EntityView nesse quadro do clipe (a sim tem um
 ## golpe só). Tipos: rake (riscos para a frente, cabeça no contato), skid (rake x0,6, pouso do bote), stomp (rake x0,7
@@ -89,6 +89,13 @@ const FORM_ARC := {
 	"attack|wolf": [["bite", 0.0, 1.20, 0]],
 	"attack|alpha": [["bite", 0.0, 1.20, 0]],
 	"attack|bear": [["rake", 0.31, 0.30, 0]],
+	# onda 3 (2026-12-05, medido nos GLBs refeitos): golpes A/B e pesado das formas
+	"basic_a|wolf": [["bite", 0.0, 1.24, 0]], "basic_b|wolf": [["rake", 0.17, 0.49, 0]],
+	"basic_a|alpha": [["bite", 0.0, 1.24, 0]], "basic_b|alpha": [["rake", 0.17, 0.49, 0]],     # Alfa = linhas do lobo
+	"basic_a|bear": [["rake", 0.24, 0.52, 0]], "basic_b|bear": [["rake", -0.24, 0.52, 0]],
+	"heavy|wolf": [["rake", -0.01, 0.65, 0], ["rake", -0.38, 0.77, 0], ["bite", -0.49, 1.25, 0]],
+	"heavy|alpha": [["rake", -0.01, 0.65, 0], ["rake", -0.38, 0.77, 0], ["bite", -0.49, 1.25, 0]],
+	"heavy|bear": [["rake", 0.21, 0.57, 0], ["rake", -0.39, 0.35, 0]],
 	"maul|wolf": [["rake", 0.09, 0.23, 0], ["bite", -0.10, 0.98, 0], ["rake", -0.14, 0.34, 10]],
 	"maul|alpha": [["rake", 0.09, 0.23, 0], ["bite", -0.10, 0.98, 0], ["rake", -0.14, 0.34, 10]],
 	"maul|bear": [["rake", 0.16, 0.33, 0], ["rake", -0.23, 0.26, 11]],
@@ -159,6 +166,8 @@ const CLIP_ARC := {
 	"atk_sweep_2h|*": [1.0, "F"], "atk_sweep_2h|axe2h": [1.0, "F"],
 	# talhos de machado de uma mão (onda 2): de cima, com inclinação diagonal (tabela: dx +1,38 / -1,14)
 	"atk_axe_a|axe": [0.0, "S"], "atk_axe_b|axe": [0.0, "S"],
+	# 2º golpe do básico da lança (onda 4 da animação): estocada do alto; tabela (kit_ranger, papel "other"): tipo de cima
+	"atk_staff|spear": [0.0, "S"],
 }
 ## Faixa de tema mágico: a cor do tema puxada para o branco (THEME_WHITE). Sangue mais claro só nos arcos
 ## (decisão do usuário 2026-11-15, doc de cores 6.6): o vermelho cheio é do aviso de dano (FxManager.DANGER*).
@@ -296,7 +305,7 @@ static func draws_arc(e: SimEntity, s: SkillDef) -> bool:
 	if fid == "":
 		return false
 	var c0 := EntityView.clip_for_skill(s, e.stats.weapon_type, e.stats.offhand_type, 0)
-	if c0 == "atk_staff":
+	if c0 in ["atk_staff", "atk_scythe_a", "atk_scythe_b"]:
 		return false                           # básico de magia com cajado/foice: a fita na cor do tema fica
 	if s.target != SkillDef.Target.CONE:       # giro, salto, golpe no alvo: só clipe com linha (nunca o lado sorteado)
 		return not arc_entry(c0, fid).is_empty()
