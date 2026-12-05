@@ -38,10 +38,10 @@
   `ClassDef.skill_ids` (`GameData.ultimates[classe][build]`; a janela J mostra no fim da aba da build). Mecânicas próprias:
   `storm`, `hop_strikes`, `intercept`, `dot_amp`, `curse_spread`, `pet_revive`, `barrage` de personagem, `summon.ignore_max`,
   buff `end_cast`/`oath_lock` (contratos no `skill_def.gd`; regras em `StormSystem`, `HopSystem`, `InterceptSystem`, `UltEffects`).
-  Carga Suprema e o R: `UltimateSystem` (números `Balance.ULT_*`/`BOT_ULT_*`). Ícone: id em `GLYPHS` + `make_icons.tscn -- --only=<skill_id>`
+  Carga Suprema e o R: `UltimateSystem` (números `Balance.ULT_*`/`BOT_ULT_*`). Ícone: linha em `SKILL_GLYPH` + `make_icons.tscn -- --only=<skill_id>`
   (a Suprema ganha filete dourado sozinha). Checks `--only=ultimate`; ritmo da carga: `boss_probe.tscn -- --lvl=40 --asc --ult --comp=...`
   (linha `ULT`: s até a 1ª cheia, `luta` = s desde que a carga saiu do zero, pts/s por membro; `--ult_trace` = carga a cada 5 s; alvo 45-60 s); foto da moldura: `-- --autostart=elementalist --ascend --level=40 --build_i=0 --ult_shot=<pasta>`.
-  Ícone: adicione o id em `GLYPHS` (`tools/icons/make_icons.gd`) e rode `.\tools\godot.ps1 --path . tools/icons/make_icons.tscn` + `--import`.
+  Ícone: uma linha `<skill_id>: <símbolo>` em `SKILL_GLYPH` (`tools/icons/make_icons.gd`, agrupado por classe; o símbolo PRINCIPAL é único dentro da classe e não há fallback: check `_check_icon_glyphs_unique`; símbolo novo = função `_g_<nome>`) e rode `.\tools\godot.ps1 --path . tools/icons/make_icons.tscn` + `--import`.
   Fundo vem do tema, marcas (área, cone, avanço) finas ATRÁS do símbolo e selos (buff, dano no tempo, dreno) em discos nos cantos de baixo,
   todos dos dados; símbolo fino/cheio se equilibra em `GLYPH_WEIGHT`. Sombreado toon (`_toon`) e sombra projetada (`_flush` desenha as sombras de todos os símbolos antes) saem sozinhos de `_p`/`_c`/`_l`;
   anel desenhado à mão dentro de um símbolo usa `_garc` (respeita a sombra). `DUP` no log = ícone igual a outro da classe. Revisar com `--sheet=<png> --only=<classe>`.

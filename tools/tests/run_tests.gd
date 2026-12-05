@@ -4708,6 +4708,7 @@ func _check_zone(gd, sim) -> void:
 	_check_raid_tactics(gd, sim)
 	_check_equipment_slots(gd, sim, save_ref)
 	_check_icons(gd)
+	_check_icon_glyphs_unique(gd)
 	_check_combat_feel(gd, sim)
 	_check_dash_iframes(gd, sim)
 	_check_skill_clips()
@@ -10823,6 +10824,43 @@ func _check_icons(gd) -> void:
 		var seen: Dictionary = by_class.get_or_add(s.class_id, {})
 		check(not seen.has(h), "%s tem o mesmo ícone de %s" % [sid, seen.get(h, "")])
 		seen[h] = sid
+
+## Símbolo principal único por classe (pedido do usuário 2026-12-05: "várias skills com a mesma caveira"): em make_icons.SKILL_GLYPH
+## toda skill da classe tem símbolo e nenhum símbolo serve a duas skills da mesma classe (marcas, selos e
+## sobreposições TWIN/RAIN... não contam). Classes já revistas em ICON_UNIQUE_CLASSES; as outras só imprimem o placar.
+const ICON_UNIQUE_CLASSES := ["berserker", "paladin", "bishop", "druid", "ranger", "assassin", "elementalist", "necromancer"]
+func _check_icon_glyphs_unique(gd) -> void:
+	var mk: Script = load("res://tools/icons/make_icons.gd")
+	var glyph_of: Dictionary = mk.get_script_constant_map()["SKILL_GLYPH"]
+	var drawn := {}
+	for m in mk.get_script_method_list():
+		drawn[m["name"]] = true
+	var stale := glyph_of.keys().filter(func(sid): return not gd.skills.has(sid))
+	check(stale.is_empty(), "ícones: SKILL_GLYPH só cita skills que existem (sobrando %s)" % [stale])
+	var undrawn := glyph_of.values().filter(func(g): return not drawn.has("_g_" + str(g)))
+	check(undrawn.is_empty(), "ícones: todo símbolo de SKILL_GLYPH tem _g_<nome> (faltam %s)" % [undrawn])
+	var by_class := {}
+	for sid in gd.skills:
+		var s: SkillDef = gd.skills[sid]
+		if s.class_id != "":
+			(by_class.get_or_add(s.class_id, []) as Array).append(sid)
+	for cid in by_class:
+		var missing := []
+		var users := {}
+		for sid in by_class[cid]:
+			if not glyph_of.has(sid):
+				missing.append(sid)
+			else:
+				(users.get_or_add(glyph_of[sid], []) as Array).append(sid)
+		var shared := []
+		for g in users:
+			if (users[g] as Array).size() > 1:
+				shared.append("%s: %s" % [g, ", ".join(users[g])])
+		if cid in ICON_UNIQUE_CLASSES:
+			check(missing.is_empty(), "ícones %s: toda skill tem símbolo em make_icons.SKILL_GLYPH (faltam %s)" % [cid, missing])
+			check(shared.is_empty(), "ícones %s: símbolo principal único por skill (repetidos: %s)" % [cid, "; ".join(shared)])
+		else:
+			print("ICON_GLYPHS %s: %d skills, %d sem símbolo, %d símbolos repetidos" % [cid, (by_class[cid] as Array).size(), missing.size(), shared.size()])
 
 ## Toda classe: cabeça, peito, calça, luvas, botas, capa, amuleto e dois anéis.
 func _check_equipment_slots(gd, sim, save) -> void:
