@@ -2434,7 +2434,8 @@ func _kill(e: SimEntity, killer: SimEntity) -> void:
 	elif e.kind == SimEntity.Kind.SUMMON and e.elem_form != "":
 		ElementalSystem.on_died(self, e)
 	elif e.kind == SimEntity.Kind.PLAYER:
-		Events.post(&"notification", "Você morreu. Renascendo %s..." % BotsCatalog.place_words(map_def(PortalSystem.home_of(e)["map"]).name)["em"])
+		var reborn: String = map_def(e.map_id if RiftSystem.holds(self, e) else PortalSystem.home_of(e)["map"]).name     # Fenda: renasce na entrada dela
+		Events.post(&"notification", "Você morreu. Renascendo %s..." % BotsCatalog.place_words(reborn)["em"])
 		if not ArenaSystem.in_run(self, e) and e.gvg_side == "":     # Campo de Caça / Guerra de Guildas: sem perder XP
 			var loss := int(e.xp * Balance.DEATH_XP_PENALTY)
 			e.xp = maxi(0, e.xp - loss)

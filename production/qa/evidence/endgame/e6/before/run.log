@@ -1,0 +1,27 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+BOOT start_enter 10219
+BOOT main_enter 13172
+BOOT main_nodes 973
+BOOT sim_maps 524 wall=524 mapas=71
+BOOT bots 4885 wall=4885 entidades=717
+BOOT player 34
+BOOT map_build 751 views=55 fila=0
+BOOT world_total 6206
+RIFT_SHOT a_stone
+RIFT_SHOT b_dialog
+RIFT_SHOT c_window
+RIFT_SHOT open= level=1
+RIFT_SHOT d_entry
+RIFT_SHOT d2_echo
+RIFT_SHOT d3_object
+RIFT_SHOT mob Guardião de Ossos lv=60 hp=36447 atk=290.8 rift_level=1
+RIFT_SHOT e_pack
+RIFT_SHOT seal_front (0.0, 0.0, -30.0)
+RIFT_SHOT guardian Azhar, o Lich-Rei lv=60 hp=345150 atk=242.0
+RIFT_SHOT f_guardian
+RIFT_SHOT seal_open=true quests_done=2
+RIFT_SHOT f2_seal_open
+RIFT_SHOT g_won
+RIFT_SHOT ok best=3 marks=16

@@ -53,6 +53,9 @@ const VOL := {
 	"living_tide": -4.0, "stake_hammer": -10.0, "cart_creak": -12.0, "alarm_bell": -6.0,
 	# Ato V (O Tributo, WP12, GDD ato5 §10.2): altar rachado, tambor/trompa do Tributo (longe: altos), cão de brasa, grito do Votivo
 	"altar_break": -3.0, "tribute_drum": -2.0, "tribute_horn": -3.0, "hound_howl": -7.0, "votive_cry": -8.0,
+	# Fendas do 60 (E6)
+	"rift_open": -4.0, "echo_chime": -6.0, "rift_quest": -5.0, "rift_seal": -3.0, "rift_victory": -3.0, "rift_marks": -7.0,
+	"ancestral_buy": -5.0, "ancestral_forge": -5.0,
 }
 ## Tema visual (FxManager.theme_of) -> som da skill. Físico não tem: quem soa é o golpe (swing/hit).
 const THEME_SOUND := {
@@ -351,6 +354,7 @@ func _ready() -> void:
 	Events.creep_changed.connect(_on_creep_changed)
 	Events.tribute_threshold.connect(_on_tribute_threshold)
 	Events.tribute_herald.connect(_on_tribute_herald)
+	Events.rift_changed.connect(_on_rift_changed)
 
 func _exit_tree() -> void:
 	if _inst == self:
@@ -672,6 +676,31 @@ func _tribute_horn(p: SimEntity) -> void:
 ## Tom do tambor do Tributo no limiar (25 = 1,0; cada limiar acima sobe TRIBUTE_DRUM_PITCH).
 static func tribute_drum_pitch(threshold: int) -> float:
 	return 1.0 + TRIBUTE_DRUM_PITCH * maxf(0.0, float(threshold) / 25.0 - 1.0)
+
+## Fendas do 60 (fim-de-jogo-60 §11 E6): som por estado do `rift_changed`. "quest" só toca quando uma missão FECHOU
+## (o evento também sai a cada item de coleta); "closed" fica mudo; as Marcas tilintam logo depois da vitória.
+const RIFT_SOUNDS := {"open": "rift_open", "given": "echo_chime", "quest": "rift_quest", "seal": "rift_seal", "won": "rift_victory"}
+const RIFT_MARKS_DELAY := 1.1           # s depois do acorde da vitória
+var _rift_done := 0                     # missões cumpridas da corrida no último evento
+
+## Som do estado da Fenda (puro): "" = nada. `done_before`/`done_now` = missões cumpridas antes/depois do evento.
+static func rift_sound(state: String, done_before: int, done_now: int) -> String:
+	if state == "quest" and done_now <= done_before:
+		return ""
+	return str(RIFT_SOUNDS.get(state, ""))
+
+func _on_rift_changed(map_id: String, state: String) -> void:
+	var p: SimEntity = Sim.player
+	if p == null or p.map_id != map_id:
+		return
+	var done := int(Sim.rift_run.get("quests_done", 0))
+	var s := rift_sound(state, _rift_done, done)
+	_rift_done = done
+	if s == "":
+		return
+	play_ui(s)
+	if state == "won" and is_inside_tree():
+		get_tree().create_timer(RIFT_MARKS_DELAY).timeout.connect(func(): play_ui("rift_marks"))
 
 ## Entrar/sair de casa: porta.
 func _on_changed_map(id: int, map_id: String) -> void:

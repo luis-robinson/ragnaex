@@ -1,0 +1,336 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+3000 ticks com 4850 entidades em 63293 ms (21.10 ms/tick); calibração 59.6/31.3 ms (quieta 36.0) -> lentidão x1.26, limite 71991 ms
+WARNING: SaveSystem: espaço 90 recuperado do .tmp de uma gravação interrompida
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _settle_tmp (res://core/save_system.gd:231)
+       [1] slot_state (res://core/save_system.gd:173)
+       [2] _slot_state (res://tools/tests/run_tests.gd:3857)
+       [3] _check_save_slots (res://tools/tests/run_tests.gd:3835)
+       [4] run_all (res://tools/tests/run_tests.gd:4229)
+       [5] _ready (res://tools/tests/run_tests.gd:44)
+WARNING: SaveSystem: espaço 90 recuperado do .tmp de uma gravação interrompida
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _settle_tmp (res://core/save_system.gd:231)
+       [1] slot_state (res://core/save_system.gd:173)
+       [2] _slot_state (res://tools/tests/run_tests.gd:3857)
+       [3] _check_save_slots (res://tools/tests/run_tests.gd:3843)
+       [4] run_all (res://tools/tests/run_tests.gd:4229)
+       [5] _ready (res://tools/tests/run_tests.gd:44)
+WARNING: Adding 'Z_city_aldara_moinho_pas' as child to 'Z_city_aldara_moinho_pas_pivo' will make owner 'RagnaEx_city_aldara' inconsistent. Consider unsetting the owner beforehand.
+   at: add_child (scene/main/node.cpp:1728)
+   GDScript backtrace (most recent call first):
+       [0] _make_spinners (res://game/world/map_builder.gd:126)
+       [1] build (res://game/world/map_builder.gd:50)
+       [2] _check_water_shader (res://tools/tests/run_tests.gd:12044)
+       [3] _check_zone (res://tools/tests/run_tests.gd:4702)
+       [4] run_all (res://tools/tests/run_tests.gd:4231)
+       [5] _ready (res://tools/tests/run_tests.gd:44)
+REFLECTION_BASELINE { "boar": 1, "living_censer": 3, "standing_mirror": 2 }
+WARNING: Adding 'Z_field_ruins_bren_casco' as child to 'Z_field_ruins_bren_balanco' will make owner 'RagnaEx_field_ruins' inconsistent. Consider unsetting the owner beforehand.
+   at: add_child (scene/main/node.cpp:1728)
+   GDScript backtrace (most recent call first):
+       [0] _make_ships (res://game/world/map_builder.gd:194)
+       [1] build (res://game/world/map_builder.gd:50)
+       [2] _check_dawn_clean_fronts (res://tools/tests/run_tests.gd:11198)
+       [3] _check_zone (res://tools/tests/run_tests.gd:4718)
+       [4] run_all (res://tools/tests/run_tests.gd:4231)
+       [5] _ready (res://tools/tests/run_tests.gd:44)
+WARNING: Adding 'Z_field_ruins_bren_conves' as child to 'Z_field_ruins_bren_balanco' will make owner 'RagnaEx_field_ruins' inconsistent. Consider unsetting the owner beforehand.
+   at: add_child (scene/main/node.cpp:1728)
+   GDScript backtrace (most recent call first):
+       [0] _make_ships (res://game/world/map_builder.gd:194)
+       [1] build (res://game/world/map_builder.gd:50)
+       [2] _check_dawn_clean_fronts (res://tools/tests/run_tests.gd:11198)
+       [3] _check_zone (res://tools/tests/run_tests.gd:4718)
+       [4] run_all (res://tools/tests/run_tests.gd:4231)
+       [5] _ready (res://tools/tests/run_tests.gd:44)
+WARNING: Adding 'Z_field_ruins_bren_mastro_0' as child to 'Z_field_ruins_bren_balanco' will make owner 'RagnaEx_field_ruins' inconsistent. Consider unsetting the owner beforehand.
+   at: add_child (scene/main/node.cpp:1728)
+   GDScript backtrace (most recent call first):
+       [0] _make_ships (res://game/world/map_builder.gd:194)
+       [1] build (res://game/world/map_builder.gd:50)
+       [2] _check_dawn_clean_fronts (res://tools/tests/run_tests.gd:11198)
+       [3] _check_zone (res://tools/tests/run_tests.gd:4718)
+       [4] run_all (res://tools/tests/run_tests.gd:4231)
+       [5] _ready (res://tools/tests/run_tests.gd:44)
+WARNING: Adding 'Z_field_ruins_bren_mastro_1' as child to 'Z_field_ruins_bren_balanco' will make owner 'RagnaEx_field_ruins' inconsistent. Consider unsetting the owner beforehand.
+   at: add_child (scene/main/node.cpp:1728)
+   GDScript backtrace (most recent call first):
+       [0] _make_ships (res://game/world/map_builder.gd:194)
+       [1] build (res://game/world/map_builder.gd:50)
+       [2] _check_dawn_clean_fronts (res://tools/tests/run_tests.gd:11198)
+       [3] _check_zone (res://tools/tests/run_tests.gd:4718)
+       [4] run_all (res://tools/tests/run_tests.gd:4231)
+       [5] _ready (res://tools/tests/run_tests.gd:44)
+WARNING: Adding 'Z_field_ruins_bren_ponta_1' as child to 'Z_field_ruins_bren_balanco' will make owner 'RagnaEx_field_ruins' inconsistent. Consider unsetting the owner beforehand.
+   at: add_child (scene/main/node.cpp:1728)
+   GDScript backtrace (most recent call first):
+       [0] _make_ships (res://game/world/map_builder.gd:194)
+       [1] build (res://game/world/map_builder.gd:50)
+       [2] _check_dawn_clean_fronts (res://tools/tests/run_tests.gd:11198)
+       [3] _check_zone (res://tools/tests/run_tests.gd:4718)
+       [4] run_all (res://tools/tests/run_tests.gd:4231)
+       [5] _ready (res://tools/tests/run_tests.gd:44)
+WARNING: Adding 'Z_field_ruins_bren_ponta_-1' as child to 'Z_field_ruins_bren_balanco' will make owner 'RagnaEx_field_ruins' inconsistent. Consider unsetting the owner beforehand.
+   at: add_child (scene/main/node.cpp:1728)
+   GDScript backtrace (most recent call first):
+       [0] _make_ships (res://game/world/map_builder.gd:194)
+       [1] build (res://game/world/map_builder.gd:50)
+       [2] _check_dawn_clean_fronts (res://tools/tests/run_tests.gd:11198)
+       [3] _check_zone (res://tools/tests/run_tests.gd:4718)
+       [4] run_all (res://tools/tests/run_tests.gd:4231)
+       [5] _ready (res://tools/tests/run_tests.gd:44)
+WARNING: Adding 'Z_field_ruins_bren_popa' as child to 'Z_field_ruins_bren_balanco' will make owner 'RagnaEx_field_ruins' inconsistent. Consider unsetting the owner beforehand.
+   at: add_child (scene/main/node.cpp:1728)
+   GDScript backtrace (most recent call first):
+       [0] _make_ships (res://game/world/map_builder.gd:194)
+       [1] build (res://game/world/map_builder.gd:50)
+       [2] _check_dawn_clean_fronts (res://tools/tests/run_tests.gd:11198)
+       [3] _check_zone (res://tools/tests/run_tests.gd:4718)
+       [4] run_all (res://tools/tests/run_tests.gd:4231)
+       [5] _ready (res://tools/tests/run_tests.gd:44)
+WARNING: Adding 'Z_field_ruins_bren_vela_0' as child to 'Z_field_ruins_bren_balanco' will make owner 'RagnaEx_field_ruins' inconsistent. Consider unsetting the owner beforehand.
+   at: add_child (scene/main/node.cpp:1728)
+   GDScript backtrace (most recent call first):
+       [0] _make_ships (res://game/world/map_builder.gd:194)
+       [1] build (res://game/world/map_builder.gd:50)
+       [2] _check_dawn_clean_fronts (res://tools/tests/run_tests.gd:11198)
+       [3] _check_zone (res://tools/tests/run_tests.gd:4718)
+       [4] run_all (res://tools/tests/run_tests.gd:4231)
+       [5] _ready (res://tools/tests/run_tests.gd:44)
+WARNING: Adding 'Z_field_ruins_bren_vela_1' as child to 'Z_field_ruins_bren_balanco' will make owner 'RagnaEx_field_ruins' inconsistent. Consider unsetting the owner beforehand.
+   at: add_child (scene/main/node.cpp:1728)
+   GDScript backtrace (most recent call first):
+       [0] _make_ships (res://game/world/map_builder.gd:194)
+       [1] build (res://game/world/map_builder.gd:50)
+       [2] _check_dawn_clean_fronts (res://tools/tests/run_tests.gd:11198)
+       [3] _check_zone (res://tools/tests/run_tests.gd:4718)
+       [4] run_all (res://tools/tests/run_tests.gd:4231)
+       [5] _ready (res://tools/tests/run_tests.gd:44)
+  zone_pulse: 0 armadilhas/zonas dos bots do mundo guardadas durante o teste
+  matilha: 1.92 ATK do dono por segundo (2 lobos)
+  F5 fera: 594960 -> 710581 de dano em 3 x 90 s (x1.194)
+  F5 xama: 646018 -> 694071 de dano em 3 x 90 s (x1.074)
+  F5 guardiao_verde: 205795 -> 200341 de dano em 3 x 90 s (x0.973)
+TWINX ass_twin_strike direct=1828 dot=251 total=2079 antes=2029 patk=260 matk=53 hits=2
+TWINX ass_cross_slash direct=1100 dot=78 total=1178 antes=1241 patk=244 matk=53 hits=1
+  bot_leader falas: Vamos completar o grupo: falta um tanque, um curandeiro e mais dano. | Convidei BLTanque (Paladino). | Convite mandado pra BLDano1 (Ranger). | Chamei BLCura, Bispo: um curandeiro pra gente. | Convite mandado pra BLDano2 (Berserker). | Vou até a praça procurar um tanque. | Não achei mais ninguém. Vamos assim mesmo: indo caçar Lobo no Vale de Aldara. | Parando para Tester chegar. | Convidei BLTanque (Paladino).
+WARNING: AuctionSystem: anúncio de item que saiu do catálogo some ({ "id": 9999, "item": "item_que_saiu", "count": 1, "unit": 5, "seller": "X", "mine": false, "left": 100.0 })
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] from_save (res://core/sim/systems/auction_system.gd:817)
+       [1] _check_auction_save (res://tools/tests/run_tests.gd:41447)
+       [2] _check_auction (res://tools/tests/run_tests.gd:41034)
+       [3] _check_combat_feel (res://tools/tests/run_tests.gd:5848)
+       [4] _check_zone (res://tools/tests/run_tests.gd:4726)
+       [5] run_all (res://tools/tests/run_tests.gd:4231)
+       [6] _ready (res://tools/tests/run_tests.gd:44)
+WARNING: AuctionSystem: item da caixa que saiu do catálogo some ({ "id": 9999, "kind": "item", "item": "item_que_saiu", "count": 1 })
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] from_save (res://core/sim/systems/auction_system.gd:835)
+       [1] _check_auction_save (res://tools/tests/run_tests.gd:41447)
+       [2] _check_auction (res://tools/tests/run_tests.gd:41034)
+       [3] _check_combat_feel (res://tools/tests/run_tests.gd:5848)
+       [4] _check_zone (res://tools/tests/run_tests.gd:4726)
+       [5] run_all (res://tools/tests/run_tests.gd:4231)
+       [6] _ready (res://tools/tests/run_tests.gd:44)
+CREEP_VIEW refresh hive_core 3600 casas: 0.007 ms
+ACT4_STAGE S0 city_semeadura nós=5 ninhadas=[] biomassa=8.6%
+ACT4_STAGE S0 field_living nós=12 ninhadas=[1] biomassa=22.2%
+ACT4_STAGE S0 field_spore nós=15 ninhadas=[2] biomassa=37.1%
+ACT4_STAGE S1 city_semeadura nós=0 ninhadas=[] biomassa=0.0%
+ACT4_STAGE S1 field_living nós=12 ninhadas=[2] biomassa=22.2%
+ACT4_STAGE S1 field_spore nós=15 ninhadas=[2] biomassa=37.1%
+ACT4_STAGE S2 city_semeadura nós=0 ninhadas=[] biomassa=0.0%
+ACT4_STAGE S2 field_living nós=6 ninhadas=[2] biomassa=12.2%
+ACT4_STAGE S2 field_spore nós=15 ninhadas=[2] biomassa=37.1%
+ACT4_STAGE S3 city_semeadura nós=0 ninhadas=[] biomassa=0.0%
+ACT4_STAGE S3 field_living nós=6 ninhadas=[2] biomassa=12.2%
+ACT4_STAGE S3 field_spore nós=15 ninhadas=[2, 3] biomassa=37.1%
+ACT4_STAGE S4 city_semeadura nós=0 ninhadas=[] biomassa=0.0%
+ACT4_STAGE S4 field_living nós=0 ninhadas=[2] biomassa=0.0%
+ACT4_STAGE S4 field_spore nós=0 ninhadas=[2, 3] biomassa=0.0%
+ACT5_STAGE S0 field_ash altares=5 graus=["g1"]
+ACT5_STAGE S0 field_forge altares=4 graus=["g1"]
+ACT5_STAGE S1 field_ash altares=5 graus=["g1"]
+ACT5_STAGE S1 field_forge altares=4 graus=["g1"]
+ACT5_STAGE S2 field_ash altares=5 graus=["g2"]
+ACT5_STAGE S2 field_forge altares=4 graus=["g2"]
+ACT5_STAGE S3 field_ash altares=3 graus=["g2"]
+ACT5_STAGE S3 field_forge altares=4 graus=["g2"]
+ACT5_STAGE S4 field_ash altares=0 graus=["g2"]
+ACT5_STAGE S4 field_forge altares=0 graus=["g2"]
+ACT5_WP6_LIVE dg_arena 31 (teto 70) chefes=1
+ACT5_WP6_LIVE dg_foundry 28 (teto 70) chefes=1
+ACT5_WP6_LIVE throne_citadel 64 (teto 110) chefes=1
+ACT5_WP6_LIVE throne_heart 1 (teto 25) chefes=1
+ACT5_WP6_STAGE S0 arena=["g1"] (31 vivos) cidadela altares=3 guardas=3 ondas=4 galeria=6
+ACT5_WP6_STAGE S1 arena=["g1"] (31 vivos) cidadela altares=3 guardas=3 ondas=4 galeria=6
+ACT5_WP6_STAGE S2 arena=["g2"] (31 vivos) cidadela altares=3 guardas=3 ondas=4 galeria=6
+ACT5_WP6_STAGE S3 arena=["g2"] (31 vivos) cidadela altares=3 guardas=3 ondas=4 galeria=6
+ACT5_WP6_STAGE S4 arena=["g2"] (31 vivos) cidadela altares=0 guardas=0 ondas=0 galeria=6
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+   at: _set_size (scene/gui/control.cpp:1519)
+   GDScript backtrace (most recent call first):
+       [0] _check_game_end (res://tools/tests/run_tests.gd:42665)
+       [1] _check_combat_feel (res://tools/tests/run_tests.gd:5899)
+       [2] _check_zone (res://tools/tests/run_tests.gd:4726)
+       [3] run_all (res://tools/tests/run_tests.gd:4231)
+       [4] _ready (res://tools/tests/run_tests.gd:44)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+   at: _set_size (scene/gui/control.cpp:1519)
+   GDScript backtrace (most recent call first):
+       [0] _check_game_end (res://tools/tests/run_tests.gd:42666)
+       [1] _check_combat_feel (res://tools/tests/run_tests.gd:5899)
+       [2] _check_zone (res://tools/tests/run_tests.gd:4726)
+       [3] run_all (res://tools/tests/run_tests.gd:4231)
+       [4] _ready (res://tools/tests/run_tests.gd:44)
+DPS_SPREAD nv=30 paladin/cruzado              2835  +12%
+DPS_SPREAD nv=30 paladin/templario            2420   -5%
+DPS_SPREAD nv=30 berserker/carniceiro         2305   -9%
+DPS_SPREAD nv=30 berserker/executor           2240  -12%
+DPS_SPREAD nv=30 berserker/punhos             2049  -19%
+DPS_SPREAD nv=30 bishop/inquisidor            2800  +10%
+DPS_SPREAD nv=30 bishop/batalha               2704   +6%
+DPS_SPREAD nv=30 druid/fera                   2540   +0%
+DPS_SPREAD nv=30 druid/xama                   2972  +17%
+DPS_SPREAD nv=30 ranger/cacador               2633   +4%
+DPS_SPREAD nv=30 ranger/atirador              2414   -5%
+DPS_SPREAD nv=30 ranger/lanceiro              2400   -6%
+DPS_SPREAD nv=30 assassin/laminas             2220  -13%
+DPS_SPREAD nv=30 assassin/duelista            2351   -7%
+DPS_SPREAD nv=30 assassin/corsario            2539   -0%
+DPS_SPREAD nv=30 elementalist/fogo            2956  +16%
+DPS_SPREAD nv=30 elementalist/gelo            2753   +8%
+DPS_SPREAD nv=30 elementalist/raio            2543   +0%
+DPS_SPREAD nv=30 necromancer/invocador        2806  +10%
+DPS_SPREAD nv=30 necromancer/ceifador         2661   +5%
+DPS_SPREAD nv=30 necromancer/pestilento       2246  -12%
+DPS_SPREAD nv=45 paladin/cruzado              5902   +2%
+DPS_SPREAD nv=45 paladin/templario            5942   +2%
+DPS_SPREAD nv=45 berserker/carniceiro         5053  -13%
+DPS_SPREAD nv=45 berserker/executor           4662  -20%
+DPS_SPREAD nv=45 berserker/punhos             6552  +13%
+DPS_SPREAD nv=45 bishop/inquisidor            5373   -8%
+DPS_SPREAD nv=45 bishop/batalha               6905  +19%
+DPS_SPREAD nv=45 druid/fera                   5627   -3%
+DPS_SPREAD nv=45 druid/xama                   6339   +9%
+DPS_SPREAD nv=45 ranger/cacador               5377   -7%
+DPS_SPREAD nv=45 ranger/atirador              5672   -2%
+DPS_SPREAD nv=45 ranger/lanceiro              5871   +1%
+DPS_SPREAD nv=45 assassin/laminas             5390   -7%
+DPS_SPREAD nv=45 assassin/duelista            5334   -8%
+DPS_SPREAD nv=45 assassin/corsario            6119   +5%
+DPS_SPREAD nv=45 elementalist/fogo            6176   +6%
+DPS_SPREAD nv=45 elementalist/gelo            6327   +9%
+DPS_SPREAD nv=45 elementalist/raio            6286   +8%
+DPS_SPREAD nv=45 necromancer/invocador        5810   +0%
+DPS_SPREAD nv=45 necromancer/ceifador         5143  -11%
+DPS_SPREAD nv=45 necromancer/pestilento       4959  -15%
+TTK 1-10 trash bear_cub nv=5 hp=110 0.4s (alvo 0.2-1.0)
+TTK 1-10 elite hive nv=7 hp=1800 6.1s (alvo 1.2-6.5)
+TTK 10-20 trash sap_spider nv=18 hp=420 0.4s (alvo 0.2-1.0)
+TTK 10-20 elite elf_warden nv=20 hp=3200 2.1s (alvo 1.3-5.0)
+TTK 20-30 trash rest_ghoul nv=25 hp=700 0.4s (alvo 0.2-1.0)
+TTK 20-30 elite rest_bear nv=26 hp=1300 0.7s (alvo 0.5-2.0)
+TTK 30-40 trash orc_forager nv=33 hp=1577 0.7s (alvo 0.3-1.5)
+TTK 30-40 elite dire_wolf nv=40 hp=6273 1.1s (alvo 0.6-2.2)
+TTK 40-45 trash orc_fire_archer nv=42 hp=7895 1.1s (alvo 0.6-2.4)
+TTK 40-45 elite masked_reveler nv=45 hp=12514 2.0s (alvo 1.0-4.0)
+TTK 45-50 trash ceremony_master nv=47 hp=12125 1.8s (alvo 0.6-2.4)
+TTK 45-50 elite vain_reflection nv=48 hp=15399 1.4s (alvo 1.0-4.0)
+ULT_POWER ele_ult_meteor_rain ef=21.7 runs=8 sd_run=2.1 se=0.75 min=17.8 max=25.2
+ULT_POWER ran_ult_end_shot ef=18.2 runs=5 sd_run=1.1 se=0.49 min=17.1 max=20.0
+ULT_POWER ran_ult_endless_lance ef=18.4 runs=5 sd_run=0.6 se=0.25 min=17.7 max=19.0
+ULT_POWER ass_ult_royal_toxin ef=16.0 runs=9 sd_run=2.1 se=0.70 min=12.0 max=17.5
+ULT_POWER ass_ult_fleet_call ef=23.1 runs=24 sd_run=3.6 se=0.73 min=18.3 max=31.3
+ULT_POWER ele_ult_eternal_winter ef=18.3 runs=5 sd_run=1.2 se=0.52 min=16.4 max=19.2
+ULT_POWER ele_ult_storm_eye ef=19.6 runs=5 sd_run=0.5 se=0.24 min=19.0 max=20.4
+ULT_POWER nec_ult_soul_reaping ef=8.7 runs=7 sd_run=2.0 se=0.74 min=7.1 max=11.8
+ULT_POWER nec_ult_void_eclipse ef=9.1 runs=5 sd_run=1.5 se=0.69 min=7.3 max=10.5
+ULT_POWER pal_ult_dawn_judgement ef=19.4 runs=5 sd_run=0.9 se=0.38 min=18.4 max=20.2
+ULT_POWER pal_ult_hammer_sky ef=21.3 runs=5 sd_run=0.7 se=0.33 min=20.3 max=22.2
+ULT_POWER ber_ult_headsman_verdict ef=17.8 runs=18 sd_run=3.1 se=0.74 min=14.6 max=25.7
+ULT_POWER ber_ult_seven_winds ef=18.7 runs=8 sd_run=2.0 se=0.72 min=16.5 max=22.4
+ULT_POWER bis_ult_judgement_sun ef=18.7 runs=5 sd_run=0.9 se=0.42 min=17.6 max=19.7
+ULT_POWER dru_ult_blood_moon ef=20.6 runs=5 sd_run=1.3 se=0.58 min=19.6 max=22.9
+ULT_POWER dru_ult_elder_heart ef=17.3 runs=5 sd_run=1.3 se=0.57 min=15.6 max=18.4
+ULT_POWER ber_ult_blood_feast ef=17.6 runs=5 sd_run=1.5 se=0.68 min=15.8 max=19.2
+ULT_POWER ass_ult_grand_duel ef=21.0 duelo=8 runs=40 sd_run=7.1 se=1.13 min=7.5 max=35.2
+ACC_BUDGET ["t0 ATK +13.8% (+3.6 de 26) HP +1.0%", "t1 ATK +10.4% (+6.2 de 59) HP +1.9%", "t2 ATK +3.7% (+4.0 de 107) HP +2.0%", "t3 ATK +3.9% (+6.0 de 155) HP +2.5%", "t4 ATK +5.7% (+14.0 de 247) HP +4.2%", "t5 ATK +10.4% (+31.6 de 305) HP +6.9%", "k45 ATK +16.6% (+53.8 de 324) HP +9.8%"]
+FORM_LICH_SURFACES before=72 after=5
+FORM_DEMON_SURFACES before=41 after=6
+BOT_BAND aldara praca_media=0.29 lv40_a_toa=0
+CARGAS nós por classe: { "paladin": 12, "berserker": 15, "bishop": 11, "druid": 11, "ranger": 11, "assassin": 18, "elementalist": 19, "necromancer": 13 }
+TEIA paladin: 880 nós { "start": 1, "stat": 710, "skill_up": 31, "skill_quick": 31, "talent": 9, "skill_charge": 12, "notable": 86 }
+TEIA berserker: 884 nós { "start": 1, "stat": 710, "skill_up": 31, "skill_quick": 31, "talent": 10, "skill_charge": 15, "notable": 86 }
+TEIA bishop: 877 nós { "start": 1, "stat": 709, "skill_up": 30, "talent": 10, "skill_quick": 30, "skill_charge": 11, "notable": 86 }
+TEIA druid: 848 nós { "start": 1, "stat": 683, "skill_up": 29, "skill_quick": 29, "talent": 10, "skill_charge": 11, "notable": 85 }
+TEIA ranger: 890 nós { "start": 1, "stat": 720, "skill_up": 31, "skill_quick": 31, "talent": 10, "skill_charge": 11, "notable": 86 }
+TEIA assassin: 921 nós { "start": 1, "stat": 732, "skill_up": 37, "talent": 11, "skill_quick": 37, "skill_charge": 18, "notable": 85 }
+TEIA elementalist: 888 nós { "start": 1, "stat": 711, "skill_up": 31, "talent": 9, "skill_quick": 31, "skill_charge": 19, "notable": 86 }
+TEIA necromancer: 886 nós { "start": 1, "stat": 713, "skill_up": 32, "skill_quick": 32, "talent": 9, "skill_charge": 13, "notable": 86 }
+fala de bot: 41.3 µs
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _check_viveiro (res://tools/tests/run_tests.gd:37529)
+       [1] run_all (res://tools/tests/run_tests.gd:4273)
+       [2] _ready (res://tools/tests/run_tests.gd:44)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _check_archive (res://tools/tests/run_tests.gd:37699)
+       [1] run_all (res://tools/tests/run_tests.gd:4275)
+       [2] _ready (res://tools/tests/run_tests.gd:44)
+BOOT start_enter 634070
+WARNING: MenuSet: tela desconhecida nada
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] set_shot (res://game/menu/menu_set.gd:122)
+       [1] go_to (res://game/menu/menu_set.gd:161)
+       [2] _check_menu_set (res://tools/tests/run_tests.gd:2198)
+       [3] run_all (res://tools/tests/run_tests.gd:4322)
+       [4] _ready (res://tools/tests/run_tests.gd:44)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:770)
+   GDScript backtrace (most recent call first):
+       [0] _check_paragon (res://tools/tests/run_tests.gd:45212)
+       [1] run_all (res://tools/tests/run_tests.gd:4354)
+       [2] _ready (res://tools/tests/run_tests.gd:44)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:770)
+   GDScript backtrace (most recent call first):
+       [0] _check_paragon (res://tools/tests/run_tests.gd:45216)
+       [1] run_all (res://tools/tests/run_tests.gd:4354)
+       [2] _ready (res://tools/tests/run_tests.gd:44)
+  placa boss_ulgra: topo do modelo 3.54 m, barra 3.89 m (antes 2.09)
+  placa boss_troll_king: topo do modelo 4.10 m, barra 4.45 m (antes 4.29)
+  placa boss_kragmar: topo do modelo 3.76 m, barra 4.11 m (antes 3.81)
+  placa boss_durgash: topo do modelo 4.94 m, barra 5.29 m (antes 4.29)
+  placa trent: topo do modelo 4.50 m, barra 4.85 m (antes 3.00)
+  placa ghoul_giant: topo do modelo 3.70 m, barra 4.10 m (antes 4.10)
+  placa boss_gorbash: topo do modelo 3.93 m, barra 4.49 m (antes 4.49)
+  placa troll_brute: topo do modelo 3.11 m, barra 3.81 m (antes 3.81)
+  placa troll: topo do modelo 2.48 m, barra 3.32 m (antes 3.32)
+
+=== 188889 passed, 0 failed ===
+WARNING: This control can't grab focus. Use set_focus_mode() and set_focus_behavior_recursive() to allow a control to get focus.
+   at: grab_focus (scene/gui/control.cpp:3011)
+WARNING: This control can't grab focus. Use set_focus_mode() and set_focus_behavior_recursive() to allow a control to get focus.
+   at: grab_focus (scene/gui/control.cpp:3011)
+ERROR: 52 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 8108 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+WARNING: 7232 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 53237 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 50 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

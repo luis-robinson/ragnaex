@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+--- _check_sfx_bank
+--- _check_ancestral_forms
+  matilha: 1.99 ATK do dono por segundo (2 lobos)
+--- _check_ancestral_bots
+--- _check_ancestral_dps
+  F5 fera: 594960 -> 682887 de dano em 3 x 90 s (x1.148)
+  F5 xama: 645847 -> 696900 de dano em 3 x 90 s (x1.079)
+  F5 guardiao_verde: 205795 -> 200341 de dano em 3 x 90 s (x0.973)
+--- _check_rift
+--- _check_ancestral_sets
+--- _check_ancestral_shop
+--- _check_ancestral_drop
+--- _check_rift_missions
+--- _check_rift_points
+--only: 10 grupos
+
+=== 1805 passed, 0 failed ===

@@ -13063,6 +13063,7 @@ func _check_sfx_bank(gd) -> void:
 		check(gd.maps.has(mid) and gd.quests.has(str(Sfx.PLACE_BELLS[mid].get("until", Sfx.PLACE_BELLS[mid].get("since", "")))), "Sfx.PLACE_BELLS %s: mapa e missão existem (until/since)" % mid)
 	_check_sfx_act4(gd, sfx)
 	_check_sfx_act5(gd, sfx)
+	_check_sfx_rift(gd, sfx)
 	# soltura do arco (playtest 2026-11-16): ruído que morre rápido, nunca uma nota sustentada de "teclado"
 	check(sfx.bank.has("bow") and (sfx.bank["bow"] as Array).size() >= 3, "arco tem 3+ variações de som")
 	for i in range(1, 9):
@@ -13111,6 +13112,19 @@ func _check_act4_presentation(gd) -> void:
 ## "silêncio", nó bate em laço e estoura, as 8 assinaturas com som próprio, o Uníssono vira acorde, passo úmido e a vida do Forte.
 ## Ato V (WP12, GDD ato5 §10.2/AC5-20): sons novos no banco com volume, vozes dos Votivos/cães/altar/Arauto, tambor do
 ## Tributo que sobe de tom, Forja-Mãe martelando e toda assinatura de chefe do ato com aviso e impacto.
+## Fendas do 60 (E6): sons dos estados da Fenda e do Mestre, tema de música por Fenda, eco com o véu de jade.
+func _check_sfx_rift(gd, sfx: Sfx) -> void:
+	for n in ["rift_open", "echo_chime", "rift_quest", "rift_seal", "rift_victory", "rift_marks", "ancestral_buy", "ancestral_forge"]:
+		check(sfx.bank.has(n) and Sfx.VOL.has(n), "Fenda: som %s no banco com volume (build_sfx --only=%s)" % [n, n])
+	check(Sfx.rift_sound("open", 0, 0) == "rift_open" and Sfx.rift_sound("given", 0, 0) == "echo_chime" and Sfx.rift_sound("seal", 1, 1) == "rift_seal", "Fenda: abrir/eco/selo têm som")
+	check(Sfx.rift_sound("quest", 1, 1) == "" and Sfx.rift_sound("quest", 1, 2) == "rift_quest" and Sfx.rift_sound("closed", 0, 0) == "", "Fenda: missão só toca ao fechar; fechar a Fenda fica mudo")
+	check(Sfx.rift_sound("won", 0, 0) == "rift_victory", "Fenda: vitória tem acorde (Marcas logo depois)")
+	for rid in MapsCatalog.RIFTS:
+		check(Music.MAP_THEME.has(rid) and ResourceLoader.exists("res://assets/audio/music/%s.ogg" % Music.MAP_THEME[rid]) or ResourceLoader.exists("res://assets/audio/music/%s.mp3" % Music.MAP_THEME.get(rid, "")), "Fenda %s: tema de música com faixa" % rid)
+		var def: MapDef = gd.maps.get(rid)
+		check(def != null and def.npcs.any(func(n): return str(n.get("id", "")).begins_with(EchoLook.PREFIX)), "Fenda %s: eco com id %s* (veste o EchoLook)" % [rid, EchoLook.PREFIX])
+	check(EchoLook.flicker(0.0) >= EchoLook.FLICKER_MIN and EchoLook.flicker(1.7) <= 1.0, "eco: tremeluz entre FLICKER_MIN e 1")
+
 func _check_sfx_act5(gd, sfx: Sfx) -> void:
 	for n in ["altar_break", "tribute_drum", "tribute_horn", "hound_howl", "forge_hammer", "votive_cry"]:
 		check(sfx.bank.has(n) and Sfx.VOL.has(n), "Ato V: som %s no banco com volume (build_sfx --only=%s)" % [n, n])
@@ -45333,16 +45347,22 @@ func _check_rift(gd, sim, save) -> void:
 	var mark: ItemDef = gd.items.get("rift_mark")
 	check(mark != null and mark.type == ItemDef.Type.MATERIAL and mark.stack_max == 9999 and mark.price == 0 and not npc_ui_sellable(mark),
 		"rift: Marca da Fenda é material, pilha 9999, não vende")
-	check(Balance.RIFT_HP_BASE == 1.3 and Balance.RIFT_HP_GROWTH == 1.17 and Balance.RIFT_ATK_BASE == 1.1 and Balance.RIFT_ATK_GROWTH == 1.08
+	check(Balance.RIFT_HP_BASE == 14.0 and Balance.RIFT_HP_GROWTH == 1.035 and Balance.RIFT_ATK_BASE == 1.1 and Balance.RIFT_ATK_GROWTH == 1.025     # calibração E6 (rift_probe)
+		and Balance.RIFT_BOSS_HP == 0.5 and Balance.RIFT_BERSERK_TIME_MULT == 0.0 and Balance.RIFT_SPAWN_MULT == 2.0
 		and Balance.RIFT_COINS_BASE == 8 and Balance.RIFT_COINS_PER_LEVEL == 2 and Balance.RIFT_QUEST_COINS == 3 and Balance.RIFT_XP_MULT_PER_LEVEL == 0.1,
 		"rift: constantes do GDD §3/§9")
 	# 1) fórmulas (AC3/AC4)
 	for lv in [1, 10, 25]:
-		check(is_equal_approx(RiftSystem.hp_mult(lv), 1.3 * pow(1.17, lv - 1)) and is_equal_approx(RiftSystem.atk_mult(lv), 1.1 * pow(1.08, lv - 1)),
-			"rift: HP × 1,3·1,17^(L−1) e ATK × 1,1·1,08^(L−1) no nível %d" % lv)
-	check(absf(RiftSystem.hp_mult(10) - 5.34) < 0.05 and absf(RiftSystem.atk_mult(10) - 2.2) < 0.05, "rift: nível 10 = vida ×5,3, dano ×2,2 (%.2f, %.2f)" % [RiftSystem.hp_mult(10), RiftSystem.atk_mult(10)])
+		check(is_equal_approx(RiftSystem.hp_mult(lv), 14.0 * pow(1.035, lv - 1)) and is_equal_approx(RiftSystem.atk_mult(lv), 1.1 * pow(1.025, lv - 1)),
+			"rift: HP × 14·1,035^(L−1) e ATK × 1,1·1,025^(L−1) no nível %d" % lv)
+	check(absf(RiftSystem.hp_mult(10) - 19.08) < 0.05 and absf(RiftSystem.atk_mult(10) - 1.374) < 0.005 and absf(RiftSystem.hp_mult(25) - 31.94) < 0.05 and absf(RiftSystem.atk_mult(25) - 1.989) < 0.005,
+		"rift: nível 10 = vida ×19,1, dano ×1,37; nível 25 = ×31,9 / ×1,99 (%.2f, %.2f)" % [RiftSystem.hp_mult(10), RiftSystem.atk_mult(10)])
 	check(RiftSystem.coins(1) == 10 and RiftSystem.coins(10) == 28 and RiftSystem.coins(10, 3) == 37, "rift: Marcas = 8 + 2L + 3 por missão (L10 com 3 = 37)")
 	check(RiftSystem.next_level(4) == 5 and RiftSystem.next_level(4, 3) == 6, "rift: vencer abre L+1; com as 3 missões, L+2")
+	check(is_equal_approx(RiftSystem.hp_mult_for("lich_king", true, 1), 7.0) and is_equal_approx(RiftSystem.hp_mult_for("boss_durgash", true, 1), 2.8)
+		and is_equal_approx(RiftSystem.hp_mult_for("citadel_knight", false, 1), 14.0) and RiftSystem.spawn_count(gd.monsters["citadel_knight"], 2) == 4 and RiftSystem.spawn_count(gd.monsters["lich_king"], 1) == 1,
+		"rift: chefe ×RIFT_BOSS_HP, raide ×RIFT_ECHO_HP, bando ×RIFT_SPAWN_MULT (chefe no número do mapa)")
+	check(Balance.RIFT_BERSERK_TIME_MULT == 0.0 and gd.monsters["boss_durgash"].berserk_after > 0.0, "rift: Durgash tem fúria por tempo na raide e o eco não (D5, RIFT_BERSERK_TIME_MULT 0)")
 	# 2) o mundo carregado inteiro não cria a Fenda
 	if not RiftSystem.run_of(sim).is_empty():
 		RiftSystem.close(sim, "reset")
@@ -45382,13 +45402,13 @@ func _check_rift(gd, sim, save) -> void:
 	var mobs: Array = (m.get("entities", []) as Array).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER)
 	var want := 0
 	for sp in md.spawners:
-		want += int(sp["count"])
+		want += RiftSystem.spawn_count(gd.monsters.get(str(sp["monster_id"])), int(sp["count"]))     # densidade E6 (RIFT_SPAWN_MULT; chefes no número do mapa)
 	check(mobs.size() == want and mobs.all(func(x: SimEntity): return x.rift_level == 1 and x.level == Balance.RIFT_LEVEL),
 		"rift: spawners cheios de uma vez, todos ecos do 60 no nível 1 (%d de %d)" % [mobs.size(), want])
 	var ok_hp := true
 	for x: SimEntity in mobs:
 		var base: float = x.monster_def.hp * (Balance.FIELD_MOB_HP_MULT if x.field_mob else 1.0)
-		ok_hp = ok_hp and absf(x.stats.max_hp - base * RiftSystem.hp_mult(1)) < 1.0 and absf(x.stats.patk - x.monster_def.atk * (Balance.FIELD_MOB_DMG_MULT if x.field_mob else 1.0) * RiftSystem.atk_mult(1)) < 0.01
+		ok_hp = ok_hp and absf(x.stats.max_hp - base * RiftSystem.hp_mult_for(x.monster_def.id, x.monster_def.is_boss, 1)) < 1.0 and absf(x.stats.patk - x.monster_def.atk * (Balance.FIELD_MOB_DMG_MULT if x.field_mob else 1.0) * RiftSystem.atk_mult(1)) < 0.01
 	check(ok_hp, "rift: vida/ataque de cada monstro = eco(60) × fórmula do nível 1 (AC3)")
 	check(gd.monsters[g_id].level == g_level0 and gd.monsters[g_id].hp == g_hp0 and g_level0 != Balance.RIFT_LEVEL, "rift: o MonsterDef do catálogo não muda")
 	var guard: SimEntity = null
@@ -45440,7 +45460,7 @@ func _check_rift(gd, sim, save) -> void:
 			if x.kind == SimEntity.Kind.MONSTER:
 				var hb: float = x.monster_def.hp * (Balance.FIELD_MOB_HP_MULT if x.field_mob else 1.0)
 				var ab: float = x.monster_def.atk * (Balance.FIELD_MOB_DMG_MULT if x.field_mob else 1.0)
-				ok = ok and x.rift_level == lv and absf(x.stats.max_hp / hb - RiftSystem.hp_mult(lv)) < 1e-4 and absf(x.stats.patk / ab - RiftSystem.atk_mult(lv)) < 1e-4
+				ok = ok and x.rift_level == lv and absf(x.stats.max_hp / hb - RiftSystem.hp_mult_for(x.monster_def.id, x.monster_def.is_boss, lv)) < 1e-4 and absf(x.stats.patk / ab - RiftSystem.atk_mult(lv)) < 1e-4
 		check(ok, "rift: nível %d: HP ×%.2f e ATK ×%.2f em todo monstro (AC3)" % [lv, RiftSystem.hp_mult(lv), RiftSystem.atk_mult(lv)])
 		# 9) save dentro da Fenda: grava a Concórdia e o recorde; nunca a Fenda
 		if lv == 10:

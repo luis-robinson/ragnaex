@@ -183,6 +183,7 @@ func _build_model() -> void:
 		kit.apply_equipment(entity.equipment, Color(entity.npc_data.get("color", Color(0.55, 0.42, 0.3))) if entity.kind == SimEntity.Kind.NPC else Color(0.55, 0.42, 0.3))
 		KitModel._prof_add("equipar", tl)
 		_attach_carry()
+		EchoLook.attach_if(self)           # eco da Fenda: fantasma de jade (só desenho)
 		return
 	var model_name := ""
 	if entity.class_def and entity.class_def.model != "":

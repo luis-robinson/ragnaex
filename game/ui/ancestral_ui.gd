@@ -64,14 +64,26 @@ static func _shop(ui, p: SimEntity, body: VBoxContainer) -> void:
 	kh.add_child(UiKit.label("Chave da Fenda (você tem %d)" % int(p.inventory.get("rift_key", 0)), 13, JADE))
 	kh.add_child(UiKit.label("%d Marcas" % Balance.RIFT_KEY_PRICE, 12, UiKit.GOLD))
 	var kwhy: String = Sim.rift_key_buy_error(p)
-	var kb := UiKit.button("Comprar", func(): Sim.rift_key_buy(p); ui._rebuild(), 90)
+	var kb := UiKit.button("Comprar", func(): _key(ui, p), 90)
 	kb.disabled = kwhy != ""
 	kb.tooltip_text = kwhy
 	kh.add_child(kb)
 
 static func _buy(ui, p: SimEntity, iid: String) -> void:
 	msg = Sim.ancestral_buy_error(p, iid)
-	Sim.ancestral_buy(p, iid)
+	if Sim.ancestral_buy(p, iid):
+		Sfx.ui("ancestral_buy")
+	ui._rebuild()
+
+static func _forge(ui, p: SimEntity, iid: String, sl: int) -> void:
+	msg = Sim.ancestral_plus_error(p, iid, sl)
+	if msg == "" and Sim.ancestral_plus(p, iid, sl) != null:
+		Sfx.ui("ancestral_forge")
+	ui._rebuild()
+
+static func _key(ui, p: SimEntity) -> void:
+	if Sim.rift_key_buy_error(p) == "" and Sim.rift_key_buy(p):
+		Sfx.ui("coins")
 	ui._rebuild()
 
 ## Peças Ancestrais do jogador: vestidas (slot) e na bolsa (-1).
@@ -104,7 +116,7 @@ static func _plus(ui, p: SimEntity, body: VBoxContainer) -> void:
 		h.add_child(UiKit.label("+%d: %d Marcas" % [it.plus + 1, c] if c >= 0 else "máximo", 12, UiKit.GOLD))
 		var why: String = Sim.ancestral_plus_error(p, it.id, sl)
 		var iid := it.id
-		var pb := UiKit.button("Aprimorar", func(): msg = Sim.ancestral_plus_error(p, iid, sl); Sim.ancestral_plus(p, iid, sl); ui._rebuild(), 100)
+		var pb := UiKit.button("Aprimorar", func(): _forge(ui, p, iid, sl), 100)
 		pb.disabled = why != ""
 		pb.tooltip_text = why
 		h.add_child(pb)

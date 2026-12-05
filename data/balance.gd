@@ -3487,10 +3487,24 @@ const PARAGON_BOT_ORDER := {
 ##   HP(L)  = HP_base(60)  × RIFT_HP_BASE  × RIFT_HP_GROWTH^(L−1)   (L10: ×5,3; L20: ×25)
 ##   ATK(L) = ATK_base(60) × RIFT_ATK_BASE × RIFT_ATK_GROWTH^(L−1)  (L10: ×2,2; L20: ×4,8)
 ## L1 = o mesmo × do votivo (VOTIVE_UNIT_MOD). Calibração (E6): nível 1 em 8–12 min com 5 bots no lendário 60.
-const RIFT_HP_BASE := 1.3
-const RIFT_HP_GROWTH := 1.17
+## Calibração E6 (tools/tests/rift_probe.tscn, production/qa/rift-calibration.md): o GDD §3 propunha 1,3 / 1,17 / 1,1 / 1,08;
+## com 5 bots no lendário do 60 o nível 1 saía em 2,5-3 min (alvo 8-12) e o 10 passava de 40 min. Desvio aprovado (meta = tempos do GDD).
+const RIFT_HP_BASE := 14.0
+const RIFT_HP_GROWTH := 1.035
 const RIFT_ATK_BASE := 1.1
-const RIFT_ATK_GROWTH := 1.08
+const RIFT_ATK_GROWTH := 1.025
+## Densidade (calibração E6, rift_probe): spawner de monstro comum na Fenda nasce com count × isto (chefes no número do mapa).
+const RIFT_SPAWN_MULT := 2.0
+## Fúria por tempo dos chefes no eco (berserk_after × isto; 0 = nunca). D5 (sem relógio): 0. Com 1 o Eco de Amarante (120 s, ×20)
+## e o Durgash (×5) viravam luta sem fim no rift_probe (Lumeria 0/4 vitórias, 30+ mortes).
+const RIFT_BERSERK_TIME_MULT := 0.0
+## Vida do eco × isto para chefes de RAIDE (feitos para 8+) e os lacaios que seguram o escudo deles (rift_probe: o Eco de Amarante
+## com 4 Sentidos levava 5-25 min com 5 bots contra 1-2 min dos outros Guardiões).
+## Chefe (is_boss) do eco: vida × isto por cima do RIFT_HP (o bando cai em área; o chefe só no alvo único: sem isto o Guardião
+## levava 6 min de 12 no nível 1).
+const RIFT_BOSS_HP := 0.5
+const RIFT_ECHO_HP := {"boss_sylvare_echo": 0.4, "sense_sight": 0.4, "sense_hearing": 0.4, "sense_smell": 0.4, "sense_taste": 0.4,
+	"boss_durgash": 0.4, "banner_wolf": 0.4, "banner_stone": 0.4, "banner_forge": 0.4}     # Durgash: 3 Estandartes com escudo; com a vida cheia a luta parava (25-30 min, 2/3 derrotas)
 ## Marcas da Fenda por vitória (Guardião caiu): RIFT_COINS_BASE + RIFT_COINS_PER_LEVEL × L (8 + 2L) + RIFT_QUEST_COINS por missão de
 ## dentro feita (missões = pacote E4; hoje 0). Ex.: L10 com 3 missões = 8 + 20 + 9 = 37.
 const RIFT_COINS_BASE := 8

@@ -162,6 +162,13 @@ static func _take_lead(sim: WorldSim, e: SimEntity) -> void:
 		p["leader"] = e.id
 		Events.post(&"party_changed", p["id"])
 
+## Quantos nascem de um spawner da Fenda: monstro comum × Balance.RIFT_SPAWN_MULT (densidade da calibração E6, GDD §3);
+## chefe/elite fica no número do mapa. Ex.: spawn_count(cavaleiro, 2) = 4 com o multiplicador 2.
+static func spawn_count(mdef: MonsterDef, n: int) -> int:
+	if mdef == null or mdef.is_boss or n <= 0:
+		return maxi(0, n)
+	return maxi(1, roundi(float(n) * Balance.RIFT_SPAWN_MULT))
+
 ## Spawners cheios de uma vez e gastos (não repõem: a Fenda limpa fica limpa).
 static func _fill(sim: WorldSim, m: Dictionary) -> void:
 	var def: MapDef = m["def"]
@@ -174,7 +181,7 @@ static func _fill(sim: WorldSim, m: Dictionary) -> void:
 		var mdef: MonsterDef = GameData.monsters.get(str(sdef.get("monster_id", "")))
 		if mdef == null:
 			continue
-		for k in int(sdef.get("count", 1)):
+		for k in spawn_count(mdef, int(sdef.get("count", 1))):
 			var pos := MapGeometry.random_walkable(sim, def, sdef["pos"], float(sdef.get("radius", 6.0)))
 			var mob := sim.spawn_monster(mdef, def.id, pos, sp)
 			if sdef.has("route"):
@@ -186,12 +193,22 @@ static func prepare(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 	var lv := int(m.get("rift", 0))
 	if lv <= 0 or sim.rift_run.is_empty():
 		return
+	var src_id := e.monster_def.id
 	var d := echo_def(sim, e.monster_def)
 	e.monster_def = d
 	e.level = d.level
 	e.rift_level = lv
-	e.rift_hp_mult = hp_mult(lv)
+	e.rift_hp_mult = hp_mult_for(src_id, d.is_boss, lv)
 	e.rift_atk_mult = atk_mult(lv)
+
+## Multiplicador de vida de UM monstro da Fenda no nível L: hp_mult(L) × RIFT_BOSS_HP (chefe) × RIFT_ECHO_HP[id] (raide).
+## Ex.: hp_mult_for("lich_king", true, 1) = hp_mult(1) × 0,5.
+static func hp_mult_for(monster_id: String, is_boss: bool, level: int) -> float:
+	return hp_mult(level) * echo_hp(monster_id) * (Balance.RIFT_BOSS_HP if is_boss else 1.0)
+
+## Vida extra do eco de um monstro de raide (Balance.RIFT_ECHO_HP; 1 = como os outros). Ex.: echo_hp("boss_sylvare_echo") = 0,4.
+static func echo_hp(monster_id: String) -> float:
+	return float(Balance.RIFT_ECHO_HP.get(monster_id, 1.0))
 
 ## Eco do nível 60 de `base` (cópia guardada na corrida; o catálogo não muda): HP/ATK/DEF/MDEF pela F2 do papel no 60
 ## (stat_role; sem papel: chefe/elite/comum), MATK na mesma proporção do ATK de origem, XP na proporção do monstro comum.
@@ -212,6 +229,9 @@ static func echo_def(sim: WorldSim, base: MonsterDef) -> MonsterDef:
 	d.mdef = snappedf(Balance.horde_stat(role, "mdef", lv), 0.1)
 	if base.xp > 0:
 		d.xp = roundi(base.xp * Balance.mob_xp(lv) / Balance.mob_xp(maxi(1, base.level)))
+	# Fúria por tempo (berserk_after) é relógio de raide: com a vida × RIFT_HP_* a luta passa do tempo e o chefe vira ×20/×5
+	# para sempre (Eco de Amarante, Durgash). D5 = sem relógio: na Fenda o tempo × RIFT_BERSERK_TIME_MULT (0 = sem fúria).
+	d.berserk_after = base.berserk_after * Balance.RIFT_BERSERK_TIME_MULT
 	var def: MapDef = GameData.maps.get(str(sim.rift_run.get("map", "")))
 	var shift: Variant = def.rift_layout.get("abs_shift", {}).get(base.id) if def != null else null
 	if shift is Vector3:                    # pontos ABSOLUTOS do mapa de origem (lacaios da Mãe-Ninho): levados ao salão da Fenda

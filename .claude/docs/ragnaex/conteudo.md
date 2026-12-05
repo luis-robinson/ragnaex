@@ -305,6 +305,9 @@
   `loaded_place` = frente da Pedra). Fenda nova: linha em `RIFTS` + `Music.MAP_THEME` + `.jpg` em `assets/ui/loading` + entrada em `loading_art.ZONES`.
   Checks `_check_rift`, `_check_rift_missions` (`--only=rift`); fotos `-- --autostart=<c> --rift_shot=<pasta> [--rift_level=N] [--rift_id=<fenda>]` (Pedra, janela,
   entrada, eco, objeto, bando, selo fechado/aberto, vitória); custo: `sim_probe.tscn -- --rift=<fenda> [--rift_level=25] --tiers [--at=x,z]` (AC8 ≤ 10 ms/tick).
+  Som e eco (E6): `Sfx.rift_sound(state, antes, agora)` liga o `Events.rift_changed` aos sons `rift_open`, `echo_chime`, `rift_quest`, `rift_seal`,
+  `rift_victory` + `rift_marks` (Mestre: `ancestral_buy`/`ancestral_forge`); o eco de NPC (`rift_echo_*`) ganha `EchoLook` (game/fx/echo_look.gd: brilho jade,
+  flutua e pisca, só apresentação). Check `_check_sfx_rift` (`--only=sfx`); QA em `production/qa/e6-qa.md`.
 - **Sets Ancestrais / Mestre das Fendas** (2026-12-05, GDD `fim-de-jogo-60.md` §4/§6, pacote E5; resumo em `docs/DESIGN.md`): raridade 5
   (`ItemDef.RARITY_ANCESTRAL`, jade, `UiKit.RARITY_NAMES/COLORS`, moldura `slot_r5`). Conjuntos gerados em `GearCatalog.ancestral_sets` (um por build com
   entrada em `GearCatalog.ANCESTRAL` + `Balance.ANCESTRAL_NUMBERS`: `main` 2 peças, `sig` mod da assinatura 4 peças, `hook` + números do 5 peças;

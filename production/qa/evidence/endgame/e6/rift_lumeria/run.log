@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+BOOT start_enter 10964
+BOOT main_enter 14312
+BOOT main_nodes 1229
+BOOT sim_maps 507 wall=507 mapas=71
+BOOT bots 4697 wall=4697 entidades=717
+BOOT player 35
+WARNING: Adding 'Z_city_aldara_moinho_pas' as child to 'Z_city_aldara_moinho_pas_pivo' will make owner 'RagnaEx_city_aldara' inconsistent. Consider unsetting the owner beforehand.
+   at: add_child (scene/main/node.cpp:1728)
+   GDScript backtrace (most recent call first):
+       [0] _make_spinners (res://game/world/map_builder.gd:126)
+       [1] build (res://game/world/map_builder.gd:50)
+       [2] _show_map (res://game/main.gd:537)
+       [3] start_game (res://game/main.gd:326)
+       [4] _enter_sync (res://game/main.gd:143)
+       [5] _ready (res://game/main.gd:131)
+BOOT map_build 1650 views=55 fila=0
+BOOT world_total 6900
+RIFT_SHOT a_stone
+RIFT_SHOT b_dialog
+RIFT_SHOT c_window
+RIFT_SHOT open= level=1
+RIFT_SHOT d_entry
+RIFT_SHOT d2_echo
+RIFT_SHOT d3_object
+RIFT_SHOT mob Reflexo Vaidoso lv=60 hp=36447 atk=290.8 rift_level=1
+RIFT_SHOT e_pack
+RIFT_SHOT seal_front (-25.31698, 0.0, -32.27264)
+RIFT_SHOT guardian O Eco de Amarante lv=60 hp=345150 atk=242.0
+RIFT_SHOT f_guardian
+RIFT_SHOT seal_open=true quests_done=2
+RIFT_SHOT f2_seal_open
+RIFT_SHOT g_won
+RIFT_SHOT ok best=3 marks=16

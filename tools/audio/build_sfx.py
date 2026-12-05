@@ -1532,6 +1532,103 @@ def s_votive_cry(rng):
 	return out
 
 
+# Fendas do 60 (E6): rachar e entrar, eco que fala, missão, selo, vitória, Marcas; Mestre das Fendas
+def _jade(out, at, notes, gap, gain, decay=3.0):
+	"""Brilho de jade: sinos agudos em escada, levemente desafinados (vidro de pedra)."""
+	for k, st in enumerate(notes):
+		f = NOTE(st)
+		add(out, bell(1.2, f, decay=decay), at + k * gap, gain)
+		add(out, bell(1.2, f * 1.006, decay=decay), at + k * gap + 0.004, gain * 0.5)
+
+
+def s_rift_open(rng):
+	"""A Fenda rasga: estalo de pedra/vidro, sopro que puxa para dentro (sobe e corta) e um grave que cai."""
+	out = zeros(1.8)
+	add(out, bandpass(noise(0.25, rng, decay=18, attack=0.001), 400, 3500), 0.0, 0.9)
+	for k in range(4):
+		add(out, highpass(noise(0.05, rng, decay=60, attack=0.0005), 2000), 0.02 + k * rng.uniform(0.03, 0.06), 0.5)
+	add(out, swell(lowpass(noise(1.3, rng, decay=0.5, attack=0.01), 300, 2600), 0.75), 0.15, 0.7)
+	add(out, tone(1.5, 110, 46, decay=2.2, attack=0.02), 0.1, 0.6)
+	_jade(out, 0.9, [12, 19], 0.08, 0.12, decay=4.0)
+	return out
+
+
+def s_echo_chime(rng):
+	"""O eco fala: sinos fantasmas (pentatônica, desafinados) com eco longo de salão."""
+	out = zeros(2.4)
+	base = rng.choice([0, 2])
+	_jade(out, 0.0, [base + 7, base + 12, base + 9, base + 16], 0.17, 0.2, decay=2.2)
+	add(out, swell(lowpass(tone(1.8, NOTE(base - 12), decay=0.4, attack=0.3, harm=[(1.5, 0.3)]), 900), 0.5), 0.0, 0.18)
+	dry = list(out)
+	for d, g in ((0.23, 0.35), (0.47, 0.2), (0.75, 0.1)):
+		add(out, lowpass(dry, 2500), d, g)
+	return out
+
+
+def s_rift_quest(rng):
+	"""Missão da Fenda cumprida: duas notas de jade que sobem e um brilho curto."""
+	out = zeros(1.2)
+	_jade(out, 0.0, [7, 14, 19], 0.09, 0.32, decay=4.0)
+	add(out, highpass(noise(0.5, rng, decay=7, attack=0.05), 6000), 0.2, 0.08)
+	return out
+
+
+def s_rift_seal(rng):
+	"""O selo se quebra: pedra que arrasta (ronco que pulsa), batida no fim e o brilho de jade se abrindo."""
+	out = zeros(2.8)
+	grind = lowpass(noise(1.4, rng, decay=0.6, attack=0.08), 180, 420)
+	grind = [x * (0.6 + 0.4 * math.sin(2 * math.pi * 11 * i / SR)) for i, x in enumerate(grind)]
+	add(out, grind, 0.0, 1.6)
+	add(out, tone(1.2, 70, 52, decay=3.0, attack=0.05), 0.0, 0.35)
+	_drum_hit(out, rng, 55, 1.3, 0.9, ring=0.7)
+	_jade(out, 1.35, [0, 7, 12, 16, 19, 24], 0.07, 0.18, decay=2.6)
+	add(out, swell(highpass(noise(1.2, rng, decay=1.5, attack=0.1), 5000), 0.3), 1.35, 0.1)
+	return out
+
+
+def s_rift_victory(rng):
+	"""O Guardião caiu: acorde de metal que sobe (fundamental, quinta, oitava) e segura, sinos de jade por cima."""
+	out = zeros(2.6)
+	f = rng.uniform(146, 150)
+	for k, (m, at) in enumerate(((1.0, 0.0), (1.5, 0.16), (2.0, 0.32))):
+		add(out, lowpass(tone(2.0 - at, f * m, kind="saw", decay=1.3, attack=0.03), 1800), at, 0.28)
+	add(out, lowpass(tone(2.2, f * 0.5, decay=1.4, attack=0.05), 400), 0.0, 0.3)
+	_drum_hit(out, rng, 60, 0.0, 0.8, ring=0.6)
+	_jade(out, 0.45, [12, 16, 19, 24], 0.09, 0.15, decay=2.5)
+	return out
+
+
+def s_rift_marks(rng):
+	"""Marcas da Fenda na bolsa: moedas de pedra tilintando e um brilho de jade."""
+	out = zeros(1.2)
+	for k in range(6):
+		at = k * rng.uniform(0.05, 0.09)
+		f = rng.uniform(2200, 3400)
+		add(out, tone(0.25, f, decay=22, harm=[(2.76, 0.3)]), at, 0.3)
+		add(out, highpass(noise(0.02, rng, decay=120, attack=0.0005), 3000), at, 0.3)
+	_jade(out, 0.35, [19, 24], 0.08, 0.12, decay=4.5)
+	return out
+
+
+def s_ancestral_buy(rng):
+	"""Compra no Mestre das Fendas: moeda que cai e um acorde de jade (a raridade Ancestral)."""
+	out = zeros(1.4)
+	add(out, tone(0.3, 2600, decay=18, harm=[(2.76, 0.3)]), 0.0, 0.3)
+	_jade(out, 0.08, [0, 4, 7, 12], 0.05, 0.22, decay=2.8)
+	add(out, swell(lowpass(tone(1.1, NOTE(-12), decay=0.8, attack=0.05), 700), 0.2), 0.08, 0.15)
+	return out
+
+
+def s_ancestral_forge(rng):
+	"""Aprimorar a peça Ancestral: duas marteladas na pedra de jade e a escada que sobe."""
+	out = zeros(1.5)
+	for at, g, f in [(0.0, 0.7, 700.0), (0.17, 1.0, 760.0)]:
+		add(out, bell(0.6, f, decay=7.0), at, g * 0.45)
+		add(out, lowpass(noise(0.08, rng, decay=40, attack=0.0005), 1800), at, g * 0.6)
+	_jade(out, 0.34, [7, 12, 16, 19, 24], 0.06, 0.2, decay=3.0)
+	return out
+
+
 SYNTH = {
 	"ice": (s_ice, 3), "lightning": (s_lightning, 3), "holy": (s_holy, 3), "shadow": (s_shadow, 2),
 	"poison": (s_poison, 3), "nature": (s_nature, 2), "wind": (s_wind, 2), "earth": (s_earth, 2),
@@ -1581,6 +1678,9 @@ SYNTH = {
 	# Ato V (O Tributo, WP12): altar rachado, tambor e trompa do Tributo, cão de brasa, grito do Votivo (forge_hammer já existia)
 	"altar_break": (s_altar_break, 2), "tribute_drum": (s_tribute_drum, 2), "tribute_horn": (s_tribute_horn, 1),
 	"hound_howl": (s_hound_howl, 3), "votive_cry": (s_votive_cry, 4),
+	# Fendas do 60 (E6): entrar, eco, missão, selo, vitória, Marcas, Mestre das Fendas
+	"rift_open": (s_rift_open, 2), "echo_chime": (s_echo_chime, 2), "rift_quest": (s_rift_quest, 2), "rift_seal": (s_rift_seal, 1),
+	"rift_victory": (s_rift_victory, 1), "rift_marks": (s_rift_marks, 2), "ancestral_buy": (s_ancestral_buy, 2), "ancestral_forge": (s_ancestral_forge, 2),
 }
 
 
