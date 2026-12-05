@@ -55,7 +55,20 @@ Quem chega: o navio do Capitão Bren sai do cais leste do Bastião depois de "De
 | A Mãe das Marés (Pérolas) | Iara | Chefe de campo no meio da praia (grupo). **A mergulhadora Naia aparece na praia.** Peça + Moeda. |
 | Coisa Brilhante / Um Tambor para a Feira (Nikki) | Nikki (aldeia, depois de C4) | 8 Insígnias; 1 Couro do Tambor de Guerra. **Tum-Tum, o tamborileiro, toca na aldeia.** |
 
-Repetíveis: o **Quadro de Caçadas** da Taverna da Âncora tem as caçadas geradas de todo monstro comum da Costa e das Grutas.
+## Caça em volta do Porto (2026-12-04)
+
+Fora da paliçada há quatro áreas de caça (o Porto deixou de ser só cidade: bots também caçam lá). A vanguarda da Horda forrageia
+em volta da colônia e as nagas sobem a praia. Monstros são variantes dos da Costa (mesmo modelo, skills e saque; carta do monstro de origem).
+
+| Área | Onde | Monstros (nível) |
+|---|---|---|
+| Praia do Farolete | leste do cais, entre a trilha da praia e o farolete | Naga da Arrebentação (30), Goblin Catador de Destroços (30) |
+| Hortas do Oeste | hortas dos colonos, saída oeste | Goblin Ladrão de Horta (31), Goblin Espeta-Cerca (32, Empalar) |
+| Bosque Leste | bosque além da trilha da vigia | Ginete do Bosque (32, Bote), Forrageiro Orc (33, Talho) |
+| Mata do Norte | mata além da bifurcação do portão norte, junto da garganta dos ginetes | Saqueador da Mata (34, rede), Lenhador Orc (34) |
+
+Caçadas: cada um desses monstros tem caçada repetível (Q2-R34..R41) no **Quadro de Caçadas** da estátua da praça.
+As caçadas dos monstros da Costa e das Grutas ficam no Santuário Afogado, ao lado da chegada na Costa.
 Entregas (2026-12-04): Q2-R28 Porto: Prova de Abate (10 Dentes de Goblin, no mesmo quadro) · Q2-R29 Escamas da Maré (8 Escamas
 de Naga, Alquimista Odila).
 

@@ -950,6 +950,7 @@ func _npc_role_label() -> String:
 		"hunt": return "Intendente das Caçadas"
 		"guard": return "Guarda"
 		"villager": return "Morador"
+		"rift": return "Fendas"
 	return "NPC"
 
 ## Monta/desmonta: cavalo embaixo, boneco sobe para a sela com a pose de cavalgar.

@@ -58,6 +58,7 @@ var gvg: Dictionary = {}           # Guerra de Guildas (GvgSystem): a partida em
 var gvg_meta: Dictionary = {}      # Guerra de Guildas: recorde, por guilda, loja comprada (vai no save)
 var loot_shout_world := -1e9       # último grito de moeda lendária de bot no canal global (LootSystem.loot_shout_ok)
 var gbank: Dictionary = {}         # Banco da Guilda (GuildBankSystem): itens, ouro, Contribuição, encomendas, pedidos
+var rift_run: Dictionary = {}      # Fenda do 60 aberta (RiftSystem; {} = nenhuma; fora do save)
 # Casa de Leilões (AuctionSystem; design/gdd/casa-de-leiloes.md): liga com roster_start; sorteios só no auction_rng
 var auction_on := false
 var auction: Dictionary = {}       # anúncios, caixa, histórico, enxurrada, orçamento, relógio (vai no save: campo market)
@@ -173,6 +174,7 @@ func reset_world() -> void:
 	world_boss.clear()
 	chains.clear()
 	world_marks.clear()
+	rift_run = {}
 
 # ----------------------------------------------------------------------------
 # MAPAS
@@ -180,6 +182,8 @@ func reset_world() -> void:
 func load_map(def: MapDef) -> Dictionary:
 	if maps.has(def.id):
 		return maps[def.id]
+	if def.instance and RiftSystem.is_rift(def.id) and (rift_run.is_empty() or str(rift_run["map"]) != def.id):
+		return {}                                  # Fenda: o mapa só existe aberto pelo RiftSystem (mundo carregado inteiro não a cria)
 	var m := {"def": def, "entities": [], "projectiles": [], "loot": [], "spawners": [], "grid": {}, "colliders": [], "traps": [], "hazards": [],
 		"kills": {}, "elites": {}}         # abates por monstro e o Rei vivo de cada um (Balance.ELITE_*)
 	maps[def.id] = m
@@ -281,6 +285,8 @@ func spawn_monster(mdef: MonsterDef, map_id: String, pos: Vector3, spawner = nul
 	e.brain = MonsterBrain.new()
 	if spawner != null:
 		e.field_mob = MobSystem.is_field(mdef)     # monstro comum do mapa: Balance.FIELD_MOB_* (vida, dano, XP)
+	if maps[map_id].has("rift"):
+		RiftSystem.prepare(self, e, maps[map_id])     # Fenda do 60: eco do nível 60 com a escala do nível L (por entidade)
 	e.recompute_stats()
 	e.heal_full()
 	_register(e, map_id)
@@ -694,6 +700,8 @@ func tick(dt: float) -> void:
 	player_cmd.ultimate = false
 	PortalSystem.process_map_changes(self)
 	PartySystem.party_catchup(self, dt)
+	if not rift_run.is_empty():
+		RiftSystem.tick(self, dt)            # Fenda do 60: o jogador saiu = fim (apaga o mapa); bot de fora vai embora
 	if tiers_on:
 		_tier_t += dt
 		if _tier_t >= Balance.TIER_REFRESH_S:
@@ -2409,6 +2417,8 @@ func _kill(e: SimEntity, killer: SimEntity) -> void:
 		if roster_on:
 			RosterSystem.on_kill(self, e, killer)      # salvou (algoz), grupo/corrida/notícia do rival no chefe
 		LootSystem.on_monster_killed(self, e, killer)
+		if not rift_run.is_empty():
+			RiftSystem.on_kill(self, e)                # Fenda do 60: o Guardião caiu = vitória (Marcas, próximo nível)
 		ClassTalentSystem.on_kill(self, killer, e)
 		_mana_on_kill(killer)
 		ElementalSystem.on_monster_killed(self, e)
@@ -3514,3 +3524,16 @@ func paragon_reset(e: SimEntity) -> int:
 	return ParagonSystem.reset(self, e)
 func paragon_info(e: SimEntity) -> Dictionary:
 	return ParagonSystem.info(e)
+
+# --- Fendas do 60 (RiftSystem; GDD fim-de-jogo-60 §2/§3, pacote E2) ---
+## Abre a Fenda `rift_id` no nível `level` (perto da Pedra). "" = abriu e o grupo foi para a entrada; senão o motivo.
+func rift_open(e: SimEntity, rift_id: String, level: int) -> String:
+	return RiftSystem.open(self, e, rift_id, level)
+func rift_open_error(e: SimEntity, rift_id: String, level: int) -> String:
+	return RiftSystem.open_error(self, e, rift_id, level)
+## Estado da janela da Pedra (RiftSystem.info).
+func rift_info(e: SimEntity) -> Dictionary:
+	return RiftSystem.info(self, e)
+## Sai da Fenda (volta para a frente da Pedra; a Fenda se fecha). false = não está numa.
+func rift_leave(e: SimEntity) -> bool:
+	return RiftSystem.leave(self, e)

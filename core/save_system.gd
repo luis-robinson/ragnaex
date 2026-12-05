@@ -250,7 +250,7 @@ func save_player(p: SimEntity) -> void:
 	for slot in p.equipment:
 		if p.equipment[slot] != null:
 			eq[str(int(slot))] = p.equipment[slot].id
-	var place := ArenaSystem.save_place(Sim, p)     # dentro do Campo de Caça grava o lugar de onde entrou
+	var place := RiftSystem.save_place(p) if RiftSystem.is_rift(p.map_id) else ArenaSystem.save_place(Sim, p)     # Fenda: a frente da Pedra; Campo de Caça: o lugar de onde entrou
 	if p.gvg_side != "" and not Sim.gvg.is_empty():
 		place = GvgSystem.save_place(Sim, p)       # Guerra de Guildas: a guerra não vai no save (volta para onde estava)
 	var data := {
@@ -270,6 +270,7 @@ func save_player(p: SimEntity) -> void:
 		"cards": p.cards.duplicate(), "bestiary": p.bestiary.duplicate(),     # Cartas de Monstro (campos opcionais)
 		"game_end_seen": p.game_end_seen,     # tela "Fim do Jogo" vista até o fim (Ato V §8.5; save antigo sem o campo = false)
 		"paragon": ParagonSystem.to_save(p),     # Maestria do 60 (campo opcional; save antigo = 0)
+		"rift": RiftSystem.to_save(p),           # Fendas do 60: maior nível aberto por Fenda (campo opcional; a Fenda em andamento não vai)
 	}
 	data.merge(MvpSystem.to_save(p))                  # Prêmios de MVP: insígnias, lutas, coleção, correio e mount_look (opcionais)
 	if p == Sim.player and Sim.roster_on:            # Bots com Memória (campos opcionais; save antigo sorteia o elenco)
@@ -427,6 +428,7 @@ func apply_to(p: SimEntity, d: Dictionary) -> void:
 	ElementalSystem.from_save(p, d)            # save antigo (< 5): experiência 0, forma = a do último elemental
 	HuntPotionSystem.from_save(p, d)           # Poções de Caça: save sem o campo = sem poção
 	CardSystem.from_save(p, d)                 # Cartas de Monstro: save sem os campos = vazio
+	RiftSystem.from_save(p, d)                 # Fendas do 60: save sem o campo = só o nível 1
 	ParagonSystem.from_save(p, d)              # Maestria do 60: save sem o campo = 0 (os stats entram no recompute de baixo)
 	p.game_end_seen = bool(d.get("game_end_seen", false))     # Fim do Jogo (Ato V): save antigo = ainda não viu
 	if p == Sim.player:

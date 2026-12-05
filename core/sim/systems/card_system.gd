@@ -51,7 +51,7 @@ static func on_kill(sim: WorldSim, sharers: Array, mob: SimEntity, force: int = 
 	var card_id := card_for_mob(mob)
 	for c: SimEntity in sharers:
 		if c == sim.player and md != null:
-			var mid := md.elite_of if md.elite_of != "" else (str(CardsCatalog.ECHOES.get(md.id, md.id)))
+			var mid := md.elite_of if md.elite_of != "" else (str(CardsCatalog.ECHOES.get(md.id, CardsCatalog.VARIANTS.get(md.id, md.id))))
 			c.bestiary[mid] = int(c.bestiary.get(mid, 0)) | SEEN
 		if not c.card_fx.is_empty() and float(c.card_fx.get("kill_heal", 0.0)) > 0.0 and c.is_alive():
 			c.hp = minf(c.stats.max_hp, c.hp + c.stats.max_hp * float(c.card_fx["kill_heal"]) / 100.0)
@@ -275,6 +275,8 @@ static func maps_of(monster_id: String) -> Array:
 	var out: Array = []
 	for mid in GameData.maps:
 		var md: MapDef = GameData.maps[mid]
+		if md.instance:          # Fenda/campo da guilda: eco do monstro, não é onde ele vive
+			continue
 		for sp in md.spawners:
 			if str(sp.get("monster_id", "")) == monster_id and not (mid in out):
 				out.append(mid)

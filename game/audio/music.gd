@@ -41,7 +41,9 @@ const MAP_THEME := {"city_aldara": "aldara", "field_hollow": "campo", "field_cra
 	# ("votive_arena" = o tema "arena" do GDD) e o fim épico na raide do Trono; "fim" toca na tela do Fim do Jogo (GameEndScreen)
 	"city_concordia": "concordia", "field_ash": "ash", "field_forge": "forge",
 	"dg_arena": "votive_arena", "dg_foundry": "votive_arena", "throne_citadel": "citadel", "throne_heart": "throne",
-	"guild_grounds": "arena", "gvg_field": "guerra"}
+	"guild_grounds": "arena", "gvg_field": "guerra",
+	# Fendas do 60 (E2): o tema da masmorra de origem até o E6 dar faixa própria
+	"rift_velthar": "masmorra"}
 ## Tema por estágio (só lê `quests_completed` do jogador): mapa -> [missão, tema depois dela]. Manhã em Lumeria (L4, GDD ato3 §2.3).
 ## Forte Semeadura em S4 (hx4_epilogue): a colheita volta, a mesma família calma (GDD ato4 §10.1).
 ## Concórdia: tensa em S0 (cerco), calma depois da Linha de Estacas (hx5_line, S1; GDD ato5 §10.1/§2.3).

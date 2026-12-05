@@ -17,7 +17,7 @@ static func _mk(d: Dictionary) -> QuestDef:
 
 const HUNT_GIVERS := {"city_aldara": "board", "field_hollow": "hollow_brena", "field_grove": "grove_warden", "field_forest": "stone_druid", "field_ruins": "dawn_board", "elf_city": "moon_altar",
 	"fort_ghoul": "dawn_board", "fort_bones": "dawn_board", "fort_frost": "dawn_board", "lich_citadel": "dawn_board",
-	"field_coast": "ptav_board", "city_port": "ptav_board",
+	"field_coast": "drowned_altar", "city_port": "ptav_board",     # caçadas da Costa no Santuário Afogado, ao lado da chegada do Porto (pedido 2026-12-04)
 	"field_steppe": "wind_totem", "fort_trolls": "wind_totem", "fort_fire": "wind_totem", "fort_war": "wind_totem",
 	"field_kharzun": "kharzun_board", "dg_slayers": "kharzun_board", "kharzun_citadel": "kharzun_board",
 	"city_lumeria": "lumeria_board", "field_perfume": "lumeria_board", "field_parade": "lumeria_board",

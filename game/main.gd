@@ -339,7 +339,8 @@ func _spawn_player(cls: ClassDef, char_name: String, load_save: bool, look: Dict
 	if load_save and data.size() > 0:
 		SaveSystem.apply_to(p, data)
 		var pos: Array = data.get("pos", [0, 0] if map_id != p.map_id else [0, 8])
-		Sim.place_loaded(p, map_id, Vector3(float(pos[0]), 0, float(pos[1])))
+		var place := RiftSystem.loaded_place(map_id, Vector3(float(pos[0]), 0, float(pos[1])))     # Fenda não vai no save: volta à Concórdia
+		Sim.place_loaded(p, str(place[0]), place[1])
 	elif preset > 1:
 		Sim.apply_start_preset(p, preset)        # começo rápido (criação de personagem, MVP)
 	if not (load_save and data.size() > 0):

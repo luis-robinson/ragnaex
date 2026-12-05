@@ -5,7 +5,7 @@ var hud
 var win: PanelContainer = null
 var npc_id := ""
 var npc: Dictionary = {}
-var mode := "dialog"   # dialog | shop | craft | enhance | storage | relic | trainer | hunt | auction
+var mode := "dialog"   # dialog | shop | craft | enhance | storage | relic | trainer | hunt | auction | rift
 var craft_panel: CraftPanel       # forja/caldeirão (game/ui/craft_panel.gd)
 var refine_panel: RefinePanel     # refino (game/ui/refine_panel.gd)
 var hold_refresh := false         # lote da forja/refino: reconstrói uma vez só no fim
@@ -110,6 +110,7 @@ func _rebuild() -> void:
 		"trainer": _trainer(body)
 		"hunt": MvpUi.hunt_panel(self, body)
 		"auction": AuctionUi.build(self, body)
+		"rift": RiftUi.build(self, body)
 	win.reset_size()
 	win.position = (get_viewport_rect().size - win.size) * 0.5
 	if compact:
@@ -470,6 +471,8 @@ func _dialog(body: VBoxContainer) -> void:
 			actions.add_child(UiKit.button("Abrir o depósito", func(): mode = "storage"; _rebuild(), 160))
 		"auction":                                # Leiloeiro (casa-de-leiloes.md)
 			actions.add_child(UiKit.button("Abrir o leilão", func(): mode = "auction"; AuctionUi.msg = ""; _rebuild(), 160))
+		"rift":                                   # Pedra das Fendas (fim-de-jogo-60 §2)
+			actions.add_child(UiKit.button("Ver as Fendas", func(): mode = "rift"; RiftUi.msg = ""; _rebuild(), 150))
 		"hunt":                                   # Intendente das Caçadas (mvp-premios.md §3.6)
 			var nm := p.mvp_mail.size()
 			actions.add_child(UiKit.button("Loja de insígnias (%d)" % p.mvp_coins, func(): mode = "hunt"; _rebuild(), 190))

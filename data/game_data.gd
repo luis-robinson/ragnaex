@@ -98,6 +98,12 @@ func load_all() -> void:
 	for echo in CardsCatalog.ECHOES:
 		if card_of.has(CardsCatalog.ECHOES[echo]):
 			card_of[echo] = card_of[CardsCatalog.ECHOES[echo]]
+	for v in CardsCatalog.VARIANTS:                  # variante: carta e família do monstro de origem
+		var base: String = CardsCatalog.VARIANTS[v]
+		if card_of.has(base):
+			card_of[v] = card_of[base]
+		if card_family.has(base):
+			card_family[v] = card_family[base]
 	for l in MonstersCatalog.build_loot():
 		loot_tables[l.id] = l
 	for q in QuestsCatalog.build():

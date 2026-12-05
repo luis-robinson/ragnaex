@@ -248,6 +248,11 @@ ZONES = {
                   "hall": {"focus": (10, 58), "lamps": ring_lamps((10, 50), 13.2, skip=(5, 6)) + [(7, 58, 1.0), (13, 58, 1.0)]},
                   "boss": {"id": "crypt_lord", "clip": "buff_focus", "frame": 10, "fwd": 2.5, "turn": -26, "foot": 0.6},
                   "cam": {"at": (10, 54), "h": 1.5, "az": 0, "dist": 27.5, "elev": 10, "pitch": 8, "fov": 40}},
+    # Fenda do 60 (E2): cenário provisório = o da Cripta (o .jpg é cópia do dg_cripta até o E3/E6)
+    "rift_velthar": {"name": "Fenda de Vel'Thar", "ground": (0.3, 0.28, 0.32), "mood": "dungeon", "ambient": (0.66, 0.58, 0.82),
+                  "hall": {"focus": (10, 58), "lamps": ring_lamps((10, 50), 13.2, skip=(5, 6)) + [(7, 58, 1.0), (13, 58, 1.0)]},
+                  "boss": {"id": "crypt_lord", "clip": "buff_focus", "frame": 10, "fwd": 2.5, "turn": -26, "foot": 0.6},
+                  "cam": {"at": (10, 54), "h": 1.5, "az": 0, "dist": 27.5, "elev": 10, "pitch": 8, "fov": 40}},
     # Campo de Caça da Guilda (arena de hordas, build_guild_grounds.py): pátio de treino ao entardecer, visto do sul
     "guild_grounds": {"name": "Campo de Caça da Guilda", "ground": (0.5, 0.66, 0.4), "mood": "steppe",
                       "cam": {"at": (0, 2), "az": -24, "dist": 62, "elev": 30, "pitch": 22, "fov": 46}},

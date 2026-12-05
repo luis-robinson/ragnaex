@@ -132,6 +132,9 @@ static func build() -> Array:
 		# ---------------- materiais ----------------
 		{"id": "legend_coin", "name": "Moeda Lendária", "type": MAT, "price": 0, "stack_max": 999, "icon_color": Color(1.0, 0.62, 0.18),
 		 "description": "Troque com Iara, a Relicária (praça de Aldara), por uma peça lendária: nível 5 = 1 moeda, nível 10 = 2, nível 15 = 3..."},
+		# Fendas do 60 (fim-de-jogo-60 §4, D7): moeda das Fendas; o mercador não compra (preço 0). Gasta no Mestre das Fendas (E5).
+		{"id": "rift_mark", "name": "Marca da Fenda", "type": MAT, "price": 0, "stack_max": Balance.RIFT_MARK_MAX, "rarity": 4, "icon_color": Color(0.25, 1.0, 0.6),
+		 "description": "Eco de um inimigo derrotado de novo numa Fenda. Ganha ao vencer uma Fenda (Pedra das Fendas, Concórdia); o Mestre das Fendas troca por Sets Ancestrais."},
 		# Prêmios de MVP (mvp-premios.md §3.2/§3.3): pergaminhos de refino (o mercador não compra: preço 0) e o Baú do MVP por faixa
 		{"id": "refine_scroll", "name": "Pergaminho de Refino", "type": MAT, "price": 0, "stack_max": 99, "rarity": 3, "icon_color": Color(0.95, 0.82, 0.45),
 		 "description": "Use em qualquer ferreiro: uma peça de +0 a +4 vira +5, sem ouro nem minério. Nunca quebra."},

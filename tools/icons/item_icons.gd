@@ -35,7 +35,7 @@ const SLOT_ART := {ItemDef.Slot.HEAD: "head", ItemDef.Slot.BODY: "body", ItemDef
 	ItemDef.Slot.BOOTS: "boots", ItemDef.Slot.CAPE: "cape", ItemDef.Slot.AMULET: "amulet", ItemDef.Slot.RING: "ring",
 	ItemDef.Slot.RING2: "ring", ItemDef.Slot.ACCESSORY: "ring"}
 ## material: palavra no id -> arte (o primeiro que bater)
-const MATERIAL_ART := [["mvp_chest", "chest"], ["hargo_flag", "flag"], ["_chain", "chain"], ["lanista_mask", "mask"], ["founder_mold", "mold"], ["champion_sword", "trophy_sword"], ["herald_horn", "horn"], ["throne_crown", "crown_split"], ["petal", "petal"], ["chitin", "chitin"], ["gland", "gland"], ["valve", "valve"], ["_lobe", "gland"], ["sickle", "tusk"], ["nest_heart", "core"], ["refine_scroll", "scroll"], ["goblet", "goblet"], ["frame", "frame"], ["baton", "baton"], ["_fan", "fan"], ["grapes", "grapes"], ["legend_coin", "legend_coin"], ["honey", "sap"], ["stinger", "tusk"], ["shell", "shell"], ["mushroom", "mushroom"], ["relic", "relic"], ["basket", "basket"],
+const MATERIAL_ART := [["mvp_chest", "chest"], ["hargo_flag", "flag"], ["_chain", "chain"], ["lanista_mask", "mask"], ["founder_mold", "mold"], ["champion_sword", "trophy_sword"], ["herald_horn", "horn"], ["throne_crown", "crown_split"], ["petal", "petal"], ["chitin", "chitin"], ["gland", "gland"], ["valve", "valve"], ["_lobe", "gland"], ["sickle", "tusk"], ["nest_heart", "core"], ["refine_scroll", "scroll"], ["goblet", "goblet"], ["frame", "frame"], ["baton", "baton"], ["_fan", "fan"], ["grapes", "grapes"], ["legend_coin", "legend_coin"], ["rift_mark", "rift_mark"], ["honey", "sap"], ["stinger", "tusk"], ["shell", "shell"], ["mushroom", "mushroom"], ["relic", "relic"], ["basket", "basket"],
 	["letter", "letter"], ["report", "letter"], ["orders", "letter"], ["oath_seal", "badge"], ["standard", "silk"], ["banner_scrap", "silk"], ["star_ore", "star"], ["goods", "basket"], ["gel", "gel"], ["pelt", "pelt"], ["hide", "pelt"], ["tusk", "tusk"], ["fang", "tusk"], ["herb", "herb"],
 	["ore", "ore"], ["silk", "silk"], ["bark", "bark"], ["badge", "badge"], ["bone", "bone"], ["dust", "dust"],
 	["essence", "essence"], ["core", "core"], ["scale", "scale"], ["feather", "feather"], ["steel", "ingot"], ["sap", "sap"], ["heartwood", "bark"], ["_log", "bark"], ["ribbon", "silk"], ["porcelain", "shell"], ["crown", "crown"], ["skin", "pelt"], ["bog_heart", "core"], ["ledger", "ledger"], ["vel_ink", "gel"], ["_page", "letter"]]
@@ -112,7 +112,7 @@ func _ready() -> void:
 		var it: ItemDef = GameData.items[iid]
 		if it.icon != "":
 			continue
-		var coin := it.id == "legend_coin"
+		var coin := it.id == "legend_coin" or it.id == "rift_mark"     # moedas: moldura lendária e brilho
 		_queue.append({"file": "art_" + it.id, "key": art_key(it), "tint": it.icon_color, "rarity": 4 if coin else it.rarity, "id": it.id, "glow": it.is_equipment() or coin})
 	_vp = _make_vp()
 	_sil_vp = _make_vp()
@@ -1134,6 +1134,17 @@ func _a_legend_coin() -> void:
 		var ang := TAU * k / 16.0
 		_dot(cos(ang) * 0.72, sin(ang) * 0.72, 0.03, PAL["gold"][0] as Color)
 	_shine(-0.3, -0.4, 0.16, 0.09, 0.8)
+
+## Marca da Fenda: lasca de pedra escura com a rachadura acesa em jade (a cor do item).
+func _a_rift_mark() -> void:
+	var a: Array = [0.0, -0.92, 0.62, -0.5, 0.72, 0.22, 0.24, 0.9, -0.36, 0.78, -0.74, 0.18, -0.6, -0.48]
+	_poly(a, "stone", 0.06, 0.18)
+	_poly([0.06, -0.7, 0.44, -0.36, 0.5, 0.14, 0.14, 0.62, -0.28, 0.54, -0.52, 0.12, -0.4, -0.36], "dark", 0.0, 0.1)
+	if not _sil:
+		for i in range(4):
+			_cv.draw_circle(Vector2(0, 0.0), 0.62 - i * 0.12, Color(_tint, 0.07))
+	_poly([-0.04, -0.66, 0.06, -0.22, -0.12, -0.08, 0.08, 0.26, -0.06, 0.6, 0.05, 0.6, 0.21, 0.26, 0.03, -0.08, 0.19, -0.22, 0.07, -0.66], "tint", 0.02, 0.2)     # rachadura (faixa em zigue-zague)
+	_shine(-0.32, -0.42, 0.14, 0.08, 0.7)
 
 func _a_gel() -> void:
 	var a: Array = []

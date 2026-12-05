@@ -45,6 +45,7 @@ signal item_removed(entity_id: int, item_id: String, count: int)
 signal loot_dropped(map_id: String, position: Vector3, item_id: String, count: int)
 signal equipment_changed(entity_id: int)
 signal paragon_changed(entity_id: int)     # Maestria do 60: nível ou pontos mudaram (ParagonSystem)
+signal rift_changed(map_id: String, state: String)     # Fendas do 60 (RiftSystem): "open" | "won" | "closed"
 signal cards_changed(entity_id: int)       # Cartas de Monstro: encaixe mudou (CardSystem)
 signal card_found(entity_id: int, card_id: String)     # carta caiu para alguém no mapa do jogador (baú brilhante)
 signal quest_accepted(entity_id: int, quest_id: String)

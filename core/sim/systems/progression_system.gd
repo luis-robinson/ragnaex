@@ -403,6 +403,8 @@ static func _chain_before(qid: String) -> Array:
 
 static func respawn_character(sim: WorldSim, e: SimEntity) -> void:
 	var home := PortalSystem.home_of(e, sim)
+	if RiftSystem.holds(sim, e):              # Fenda do 60: renasce na entrada dela, não na cidade (GDD fim-de-jogo-60 §2)
+		home = {"map": e.map_id, "pos": RiftSystem.entry_point(sim, e.map_id)}
 	e.hp = e.stats.max_hp * Balance.RESPAWN_SHARE
 	e.mp = e.stats.max_mp * Balance.RESPAWN_SHARE
 	e.set_state(SimEntity.State.IDLE)

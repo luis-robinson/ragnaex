@@ -406,6 +406,9 @@ func after_start() -> void:
 	if DevArgs.flag("--auction_shot"):  # --auction_shot=<pasta>: Leiloeiro (ícone, diálogo, abas Comprar/Vender/Meus anúncios/Caixa, aviso de venda); sai
 		_smoke_test = false
 		_auction_shot(DevArgs.value("--auction_shot"))
+	if DevArgs.flag("--rift_shot"):     # --rift_shot=<pasta> [--rift_level=N]: Pedra das Fendas (janela) e a Fenda por dentro no nível N; sai
+		_smoke_test = false
+		_rift_shot(DevArgs.value("--rift_shot"))
 	if DevArgs.flag("--gbank_shot"):    # --gbank_shot=<pasta> [--gbank_rank=<id>]: banco da guilda (abas, aviso de volta, aba Missões); sai
 		_smoke_test = false
 		_gbank_shot(DevArgs.value("--gbank_shot"))
@@ -1900,6 +1903,77 @@ func _auction_shot(dir: String) -> void:
 	await shot.call("h_notice")
 	var st: Dictionary = Sim.auction_status(p)
 	print("AUCTION_SHOT ok listings=%d mine=%d mail=%d" % [Sim.auction_search().size(), (st["listings"] as Array).size(), (st["mail"] as Array).size()])
+	get_tree().quit()
+
+## --rift_shot=<pasta> [--rift_level=N] (fim-de-jogo-60 §2, E2): jogador 60 com o epílogo do Ato V na frente da Pedra das Fendas;
+## a_stone (Pedra e ícone), b_dialog, c_window (janela com o nível N escolhido), d_entry (entrada da Fenda), e_pack (perto de
+## um bando, alvo no eco), f_guardian (o Guardião) e g_won (vitória: aviso das Marcas). Imprime RIFT_SHOT.
+func _rift_shot(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var p := Sim.player
+	var hud = main.hud
+	var rid := "rift_velthar"
+	var lv := maxi(1, int(DevArgs.value("--rift_level"))) if DevArgs.flag("--rift_level") else 1
+	await get_tree().create_timer(2.0).timeout
+	Sim.sync()
+	p.level = Balance.MAX_LEVEL
+	if not (MapsCatalog.ACT5_END_QUEST in p.quests_completed):
+		p.quests_completed.append(MapsCatalog.ACT5_END_QUEST)
+	p.rift_best[rid] = maxi(lv, 3)
+	p.recompute_stats()
+	p.heal_full()
+	var ex := MapsCatalog.rift_exit_place()
+	if p.map_id != str(ex[0]):
+		PortalSystem.change_map(Sim, p, str(ex[0]), ex[1])
+	p.position = ex[1] + Vector3(0, 0, -1.0)
+	Events.flush(Sim)
+	main.camera.distance = 11.0
+	var shot := func(n: String) -> void:
+		await get_tree().create_timer(0.8).timeout
+		get_viewport().get_texture().get_image().save_png(dir.path_join(n + ".png"))
+		print("RIFT_SHOT %s" % n)
+	await get_tree().create_timer(2.5).timeout
+	await shot.call("a_stone")
+	var ui = hud.npc_ui
+	ui.open("rift_stone_" + str(ex[0]))
+	await shot.call("b_dialog")
+	ui.mode = "rift"
+	RiftUi.pick[rid] = lv
+	ui._rebuild()
+	await shot.call("c_window")
+	ui.close()
+	Sim.sync()
+	print("RIFT_SHOT open=%s level=%d" % [Sim.rift_open(p, rid, lv), lv])
+	Events.flush(Sim)
+	await get_tree().create_timer(3.0).timeout
+	await shot.call("d_entry")
+	Sim.sync()
+	var mobs: Array = Sim.map_entities(rid).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER and not x.monster_def.is_boss)
+	mobs.sort_custom(func(a: SimEntity, b: SimEntity): return a.position.distance_to(p.position) < b.position.distance_to(p.position))
+	if not mobs.is_empty():
+		var m0: SimEntity = mobs[0]
+		p.position = MapGeometry.random_walkable(Sim, GameData.maps[rid], m0.position + Vector3(4, 0, 4), 1.0)
+		print("RIFT_SHOT mob %s lv=%d hp=%d atk=%.1f rift_level=%d" % [m0.name, m0.level, int(m0.stats.max_hp), m0.stats.patk, m0.rift_level])
+	Events.flush(Sim)
+	await get_tree().create_timer(2.0).timeout
+	await shot.call("e_pack")
+	Sim.sync()
+	var g: SimEntity = null
+	for x: SimEntity in Sim.map_entities(rid):
+		if x.monster_def != null and x.monster_def.id == str(MapsCatalog.RIFTS[rid]["guardian"]):
+			g = x
+	if g != null:
+		p.position = MapGeometry.random_walkable(Sim, GameData.maps[rid], g.position + Vector3(0, 0, 7), 1.0)
+		print("RIFT_SHOT guardian %s lv=%d hp=%d atk=%.1f" % [g.name, g.level, int(g.stats.max_hp), g.stats.patk])
+	Events.flush(Sim)
+	await get_tree().create_timer(2.0).timeout
+	await shot.call("f_guardian")
+	Sim.sync()
+	if g != null:
+		Sim._kill(g, p)
+	Events.flush(Sim)
+	await shot.call("g_won")
+	print("RIFT_SHOT ok best=%d marks=%d" % [RiftSystem.best(p, rid), int(p.inventory.get("rift_mark", 0))])
 	get_tree().quit()
 
 ## --gbank_shot=<pasta>: Banco da Guilda com a sim de verdade (Sim.dev_gbank_demo: guilda aceita, patente --gbank_rank,

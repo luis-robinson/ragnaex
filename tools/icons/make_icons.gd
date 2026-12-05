@@ -112,7 +112,8 @@ const STATUS_ICONS := {"burn": ["fire", "flame"], "poison": ["poison", "drop"], 
 const SERVICE_ICONS := {"merchant": ["holy", "coin"], "smith": ["fire", "anvil"], "alchemy": ["poison", "flask"], "storage": ["earth", "chest"],
 	"trainer": ["lunar", "book"], "relic": ["shadow", "gem"], "crystal": ["ice", "crystal"], "board": ["physical", "scroll"], "mount": ["earth", "horse"],
 	"hunt": ["blood", "flag"],     # Intendente das Caçadas (mvp-premios.md §3.6)
-	"auction": ["holy", "gavel"]}  # Leiloeiro (casa-de-leiloes.md §3.1)
+	"auction": ["holy", "gavel"],  # Leiloeiro (casa-de-leiloes.md §3.1)
+	"rift": ["nature", "portal"]}  # Pedra das Fendas (fim-de-jogo-60 §2, D8)
 const ACTION_ICONS := {"mount": ["earth", "horse"], "mount_dire_wolf": ["earth", "wolf"], "recall": ["lunar", "portal"], "dash": ["wind", "dash"],
 	# montarias dos Chefes de Mundo (mvp-premios.md §3.4; ActionBar.mount_icon)
 	"mount_war_boar": ["earth", "boar"], "mount_forest_elk": ["nature", "elk"], "mount_ruins_lizard": ["earth", "lizard"],

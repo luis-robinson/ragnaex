@@ -562,4 +562,12 @@ const CODES := {
 	"hx5_rd_stakes": "Q5-R06",
 	"hx5_rd_forge": "Q5-R07",
 	"hx5_rd_citadel": "Q5-R08",
+	"h_naga_surf": "Q2-R34",
+	"h_goblin_wrecker": "Q2-R35",
+	"h_goblin_gleaner": "Q2-R36",
+	"h_goblin_fencer": "Q2-R37",
+	"h_wolf_grove_rider": "Q2-R38",
+	"h_orc_forager": "Q2-R39",
+	"h_wolf_marauder": "Q2-R40",
+	"h_orc_woodcutter": "Q2-R41",
 }

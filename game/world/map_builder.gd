@@ -307,7 +307,7 @@ const DUNGEON_FOG := 0.007
 const TORCH_COLOR := Color(1.0, 0.72, 0.42)
 
 static func is_dungeon(def: MapDef) -> bool:
-	return def.parent_map != "" and not def.interior
+	return (def.parent_map != "" or RiftSystem.is_rift(def.id)) and not def.interior     # Fenda: cenário de masmorra (sem zona-mãe)
 
 ## Céu procedural (luz ambiente e reflexo vêm dele), AO + luz indireta em tela, brilho suave,
 ## névoa de profundidade e correção de cor. Cores derivam do `ambient` do mapa.

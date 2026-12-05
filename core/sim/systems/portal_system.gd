@@ -360,6 +360,8 @@ static func change_map(sim: WorldSim, e: SimEntity, map_id: String, pos: Vector3
 		if def == null:
 			return
 		sim.load_map(def)
+		if not sim.maps.has(map_id):
+			return                         # Fenda fechada (RiftSystem): o mapa não existe mais
 	if sim.maps.has(e.map_id):
 		sim.maps[e.map_id]["entities"].erase(e)
 		if sim.maps[e.map_id].has("chars"):

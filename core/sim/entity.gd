@@ -150,6 +150,9 @@ var taunt_left: float = 0.0          # s preso no alvo atual
 var phase: int = 0                   # fases de chefe já iniciadas
 var dmg_mult: float = 1.0            # fúria de chefe (enrage_mult × berserk)
 var field_mob := false               # monstro comum do mapa (spawner/escolta): vida/dano × Balance.FIELD_MOB_* (MobSystem.is_field)
+var rift_level := 0                  # monstro de Fenda: nível L (0 = fora de Fenda; RiftSystem.prepare); XP × RiftSystem.xp_mult
+var rift_hp_mult := 1.0              # Fenda: vida × (RIFT_HP_BASE × RIFT_HP_GROWTH^(L−1)), por entidade (o MonsterDef não muda)
+var rift_atk_mult := 1.0             # Fenda: ataque × (RIFT_ATK_BASE × RIFT_ATK_GROWTH^(L−1))
 var enrage_mult: float = 1.0         # chefe: fúria da fase (MonsterDef.phases[].enrage)
 var fight_time: float = 0.0          # chefe: s em combate nesta luta (MonsterDef.berserk_after)
 var berserk := false                 # chefe: passou do tempo da luta e enlouqueceu
@@ -187,6 +190,7 @@ var paragon_xp: int = 0
 var paragon_level: int = 0
 var paragon_alloc: Dictionary = {}   # stat (Balance.PARAGON_STEP) -> pontos
 var paragon_bonus: Dictionary = {}   # soma em formato de buff (ParagonSystem.refresh), entra no recompute_stats
+var rift_best: Dictionary = {}       # Fendas do 60: id da Fenda -> maior nível aberto (save "rift"; RiftSystem)
 var ct: Dictionary = {}              # ganchos dos talentos de classe escolhidos (ClassTalentSystem.refresh)
 var ct_ready_at: float = 0.0         # Sim.time em que "recusa a morrer"/Intercessão volta
 var immortal_left: float = 0.0       # s em que nenhum golpe passa de 1 HP (talento de classe)
@@ -383,6 +387,10 @@ func recompute_stats() -> void:
 			stats.max_hp *= Balance.FIELD_MOB_HP_MULT
 			stats.patk *= Balance.FIELD_MOB_DMG_MULT
 			stats.matk *= Balance.FIELD_MOB_DMG_MULT
+		if rift_level > 0:                   # eco da Fenda (RiftSystem): vida/ataque do nível L
+			stats.max_hp *= rift_hp_mult
+			stats.patk *= rift_atk_mult
+			stats.matk *= rift_atk_mult
 		stats.patk *= dmg_mult
 		stats.matk *= dmg_mult
 		for b in buffs:                      # aura/desânimo de facção (AuraSystem.mob_aura): só os marcados mexem no monstro

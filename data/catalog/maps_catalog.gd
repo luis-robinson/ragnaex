@@ -57,6 +57,8 @@ static func build() -> Array:
 		out.append(_dungeon(did))
 	out.append(_guild_grounds())             # Campo de Caça da Guilda (instância só do grupo do jogador)
 	out.append(_gvg_field())                 # Guerra de Guildas: dois castelos (instância da guerra)
+	for rid in RIFTS:
+		out.append(_rift(rid))                   # Fendas do 60 (instância só do grupo; RiftSystem cria/apaga o mapa na sim)
 	var doors := {}
 	for host in interior_hosts():
 		doors.merge(_interior_doors(load_zone(host), host))
@@ -2010,7 +2012,17 @@ const CATALOG_SPAWNERS := {
 		["echo_death_knight", -74.0, 8.0, 2.0, 1, Balance.DAWN_ECHO_RESPAWN, "dw_bones_boss"]],
 	"fort_frost": [["rest_thaw_wraith", 30.0, -60.0, 7.0, 3, 24.0, "dw_frost_boss"], ["rest_lost_adept", 22.0, -54.0, 6.0, 2, 22.0, "dw_frost_boss"],
 		["echo_frost_mage", 20.0, -72.0, 2.0, 1, Balance.DAWN_ECHO_RESPAWN, "dw_frost_boss"]],
+	# Caça em volta do Porto (pedido do jogador 2026-12-04; MonstersCatalog._port_hunt): 4 áreas fora da paliçada, longe das rotas do
+	# Cerco Vivo, dos batedores e da chegada; nível sobe com a distância do navio. Praia do farolete (30), hortas do oeste (31-32),
+	# bosque leste (32-33), mata do norte junto da garganta dos ginetes (34). Caçadas no Quadro de Caçadas da praça (HUNT_GIVERS).
+	"city_port": [["naga_surf", 66.0, 58.0, 7.0, 3, 20.0, ""], ["goblin_wrecker", 62.0, 46.0, 6.0, 2, 20.0, ""],
+		["goblin_gleaner", -82.0, 16.0, 7.0, 3, 20.0, ""], ["goblin_fencer", -78.0, 30.0, 6.0, 2, 22.0, ""],
+		["wolf_grove_rider", 74.0, 6.0, 8.0, 3, 22.0, ""], ["orc_forager", 78.0, 20.0, 6.0, 2, 22.0, ""],
+		["wolf_marauder", -10.0, -70.0, 8.0, 2, 24.0, ""], ["orc_woodcutter", 8.0, -74.0, 8.0, 3, 24.0, ""]],
 }
+## Áreas de caça do Porto (nome, centro, raio) para o check e o roteiro: os spawners de cima caem dentro delas.
+const PORT_HUNT_AREAS := [["Praia do Farolete", [64.0, 52.0], 14.0], ["Hortas do Oeste", [-80.0, 23.0], 16.0],
+	["Bosque Leste", [76.0, 13.0], 16.0], ["Mata do Norte", [-1.0, -72.0], 18.0]]
 
 ## Ato IV, creche da Ninhada I (cartas-ato4.md, opção P): a carta é por ninhada e a Ninhada I some dos Campos no S1/S2
 ## (e o Esporeiro I nunca teve spawner). No Celeiro Inchado ela fica para sempre: Saltador e Esporeiro no porão (sala sem
@@ -3266,6 +3278,65 @@ static func _rift_garden() -> MapDef:
 	return _mk(z)
 
 # ---------------------------------------------------------------------------
+## Fendas do 60 (design/gdd/fim-de-jogo-60.md §2; RiftSystem, pacote E2). Uma instância por Fenda (`MapDef.instance`): o mapa só
+## existe na sim enquanto o grupo do jogador está dentro (RiftSystem.open cria do zero, a saída apaga). Entrada pela Pedra das
+## Fendas (papel Balance.RIFT_NPC_ROLE) na praça da Concórdia; a saída é o portal `rift_exit`, de volta para a frente da Pedra.
+## id -> name (nome do mapa), short (nome na Pedra), source (masmorra cujo cenário/colisão/spawners o eco usa), guardian (chefe
+## cuja queda vence a Fenda), act. PROVISÓRIO (E2): o cenário é o da masmorra de origem; o pacote E3 troca pelos 5 mapas próprios
+## (build_dungeons) e o E4 põe as missões de dentro e o 2º chefe (selo `door`).
+const RIFTS := {
+	"rift_velthar": {"name": "Fenda de Vel'Thar", "short": "Cripta de Vel'Thar", "source": "dg_cripta", "guardian": "crypt_lord", "act": 1},
+}
+## Pedra das Fendas: [nome, x, z, facing, modelo] (chão livre da praça, ao norte do cristal; fora da rua do portão norte).
+const RIFT_STONES := {
+	"city_concordia": ["Pedra das Fendas", 3.0, 12.5, 194.0, "prop_pillar"],
+}
+const RIFT_STONE_COLOR := Color(0.25, 1.0, 0.6)      # jade da raridade Ancestral (D6)
+const RIFT_STONE_LINES := ["A pedra está rachada por dentro. Em cada fenda, um eco do que já caiu: mais forte a cada vez que alguém desce.",
+	"Toque a pedra, escolha a Fenda e o nível. Vencer o Guardião abre o próximo."]
+const RIFT_EXIT_GAP := 2.2              # m da Pedra até onde quem sai da Fenda chega (lado da praça)
+const RIFT_ENTRY_GAP := 5.0             # m do portal de saída até a entrada da Fenda (para dentro)
+
+## A Pedra das Fendas do hub `map_id` (lista vazia se não tem).
+static func rift_stone_npc(map_id: String) -> Array:
+	if not RIFT_STONES.has(map_id):
+		return []
+	var t: Array = RIFT_STONES[map_id]
+	var d := _npc("rift_stone_" + map_id, t[0], float(t[1]), float(t[2]), Balance.RIFT_NPC_ROLE, RIFT_STONE_COLOR, RIFT_STONE_LINES, float(t[3]))
+	d["model"] = str(t[4])
+	return [d]
+
+## Onde quem sai de uma Fenda chega: [mapa, ponto na frente da Pedra, virado para a praça].
+static func rift_exit_place() -> Array:
+	var hub: String = RIFT_STONES.keys()[0]
+	var t: Array = RIFT_STONES[hub]
+	var stone := Vector3(float(t[1]), 0.0, float(t[2]))
+	var dir := Vector3(-stone.x, 0.0, -stone.z).normalized()
+	return [hub, stone + dir * RIFT_EXIT_GAP]
+
+## MapDef da Fenda `rid`: a masmorra de origem com id/nome próprios, instância, sem NPC, e um portal de saída no lugar do dela.
+static func _rift(rid: String) -> MapDef:
+	var r: Dictionary = RIFTS[rid]
+	var src: MapDef = _dungeon(str(r["source"]))
+	var ex := rift_exit_place()
+	var out_pos: Vector3 = src.portals[0]["pos"] if not src.portals.is_empty() else src.spawn_point
+	var inward := Vector3(-out_pos.x, 0.0, -out_pos.z)
+	var entry := out_pos + (inward.normalized() * RIFT_ENTRY_GAP if inward.length() > 0.5 else Vector3(0, 0, RIFT_ENTRY_GAP))
+	var exit := _portal("rift_exit", out_pos.x, out_pos.z, str(ex[0]), (ex[1] as Vector3).x, (ex[1] as Vector3).z, "Sair da Fenda")
+	src.id = rid
+	src.name = str(r["name"])
+	src.instance = true
+	src.parent_map = ""                     # não é masmorra de zona: bots de fora não acham caminho (instância)
+	src.level_range = Vector2i(Balance.RIFT_LEVEL, Balance.RIFT_LEVEL)
+	src.portals = [exit]
+	src.npcs = []
+	src.bot_hangouts = []
+	src.bot_population = 0
+	src.spawn_point = entry
+	src.model = "map_" + str(r["source"])   # E3: o cenário próprio da Fenda substitui este
+	return src
+
+# ---------------------------------------------------------------------------
 ## Campo de Caça da Guilda (design/gdd/arena-da-guilda.md; ArenaSystem): arena redonda (~40 m) com 4 portões a 20 m do centro,
 ## pilares baixos entre 8 e 12 m e o ponto de saída perto do portão sul. Instância (`MapDef.instance`): sem portal, só o grupo
 ## que entrou pela janela da Guilda. Visual do Blender (`map_guild_grounds.glb` + `data/zones/guild_grounds.json`); sem o JSON,
@@ -3951,6 +4022,7 @@ static func _concordia() -> MapDef:
 	npcs.append_array(trainer_npc("city_concordia"))
 	npcs.append_array(intendant_npc("city_concordia"))
 	npcs.append_array(auction_npc("city_concordia"))
+	npcs.append_array(rift_stone_npc("city_concordia"))       # Pedra das Fendas (fim de jogo do 60, RiftSystem)
 	npcs.append_array(living_npcs(LIVING_NPCS["city_concordia"]))
 	_act3_finish(z, "city_concordia", npcs, raw)
 	_act5_free_back(z)

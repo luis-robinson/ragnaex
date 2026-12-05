@@ -476,6 +476,7 @@ static func build() -> Array:
 		 "radius": 0.4, "scale": 0.9, "color": Color(0.8, 0.95, 0.85), "shape": "capsule", "loot_table": "", "gold_min": 0, "gold_max": 0, "model": "mob_skeleton"},
 	]
 	L.append_array(_horde())
+	L.append_array(_port_hunt())
 	L.append_array(_kharzun())
 	L.append_array(_kharzun_bosses())
 	L.append_array(_act3())
@@ -519,6 +520,46 @@ static func _f2(d: Dictionary) -> Dictionary:
 		d["matk"] = snappedf(float(d["atk"]) * float(d["matk_mult"]), 0.1)
 		d.erase("matk_mult")
 	return d
+
+## Caça em volta do Porto Esperança (pedido do jogador 2026-12-04): a vanguarda da Horda forrageia em volta da colônia
+## (saqueia destroços na praia do farolete, rouba as hortas do oeste, caça no bosque leste e corta lenha para o cerco na mata
+## do norte, junto da garganta dos ginetes) e nagas sobem a praia. Variantes com modelo/skills/saque dos monstros da Costa
+## (ids próprios: a caçada repetível fica no Quadro de Caçadas do Porto; a carta é a do monstro de origem, CardsCatalog.VARIANTS).
+## Spawners em MapsCatalog.CATALOG_SPAWNERS["city_port"]. Níveis 30 (praia, perto do navio) -> 34 (mata do norte).
+static func _port_hunt() -> Array:
+	var H := "horde"
+	return [
+		{"id": "naga_surf", "name": "Naga da Arrebentação", "level": 30, "stat_role": "comum", "unit_mods": {"hp": 1.25, "atk": 1.2}, "matk_mult": 1.0,
+		 "move_speed": 4.6, "attack_range": 2.2, "attack_cooldown": 1.2, "attack_startup": 0.35, "xp": 250, "aggro_range": 9.0,
+		 "radius": 0.45, "scale": 0.95, "color": Color(0.36, 0.78, 0.74), "shape": "capsule", "loot_table": "lt_naga", "gold_min": 18, "gold_max": 36, "model": "mob_naga_tide",
+		 "skill_ids": ["mob_tide_pull"] as Array[String]},
+		{"id": "goblin_wrecker", "name": "Goblin Catador de Destroços", "level": 30, "stat_role": "comum", "unit_mods": {"hp": 1.05, "atk": 1.15}, "faction": H,
+		 "move_speed": 5.0, "attack_range": 2.2, "attack_cooldown": 1.1, "attack_startup": 0.3, "xp": 230, "aggro_range": 9.0,
+		 "radius": 0.4, "scale": 0.8, "color": Color(0.56, 0.6, 0.36), "shape": "capsule", "loot_table": "lt_goblin", "gold_min": 18, "gold_max": 36, "model": "mob_goblin_lancer"},
+		{"id": "goblin_gleaner", "name": "Goblin Ladrão de Horta", "level": 31, "stat_role": "comum", "unit_mods": {"hp": 1.1, "atk": 1.2}, "faction": H,
+		 "move_speed": 5.0, "attack_range": 2.2, "attack_cooldown": 1.1, "attack_startup": 0.3, "xp": 260, "aggro_range": 9.0,
+		 "radius": 0.4, "scale": 0.8, "color": Color(0.52, 0.64, 0.28), "shape": "capsule", "loot_table": "lt_goblin", "gold_min": 20, "gold_max": 38, "model": "mob_goblin_lancer"},
+		{"id": "goblin_fencer", "name": "Goblin Espeta-Cerca", "level": 32, "stat_role": "comum", "unit_mods": {"hp": 1.3, "atk": 1.15}, "faction": H,
+		 "move_speed": 4.8, "attack_range": 2.4, "attack_cooldown": 1.2, "attack_startup": 0.35, "xp": 300, "aggro_range": 9.0, "leash_range": 22.0,
+		 "radius": 0.42, "scale": 0.88, "color": Color(0.5, 0.52, 0.3), "shape": "capsule", "loot_table": "lt_goblin", "gold_min": 22, "gold_max": 42, "model": "mob_goblin_impaler",
+		 "skill_ids": ["mob_impale"] as Array[String]},
+		{"id": "wolf_grove_rider", "name": "Ginete do Bosque", "level": 32, "stat_role": "comum", "unit_mods": {"hp": 1.5}, "faction": H,
+		 "move_speed": 6.2, "attack_range": 2.0, "attack_cooldown": 1.0, "attack_startup": 0.25, "xp": 320, "aggro_range": 10.0, "leash_range": 24.0,
+		 "radius": 0.6, "scale": 1.0, "color": Color(0.46, 0.44, 0.4), "shape": "box", "loot_table": "lt_wolf_rider", "gold_min": 22, "gold_max": 42, "model": "mob_wolf_rider",
+		 "skill_ids": ["mob_pounce"] as Array[String]},
+		{"id": "orc_forager", "name": "Forrageiro Orc", "level": 33, "stat_role": "bruto", "unit_mods": {"hp": 1.1, "atk": 1.35}, "faction": H,
+		 "move_speed": 4.4, "attack_range": 2.0, "attack_cooldown": 1.3, "attack_startup": 0.4, "xp": 380, "aggro_range": 8.0,
+		 "radius": 0.55, "scale": 1.15, "color": Color(0.5, 0.56, 0.36), "shape": "capsule", "loot_table": "lt_orc", "gold_min": 24, "gold_max": 48, "model": "mob_orc_recruit",
+		 "skill_ids": ["mob_orc_chop"] as Array[String]},
+		{"id": "wolf_marauder", "name": "Saqueador da Mata", "level": 34, "stat_role": "comum", "unit_mods": {"hp": 1.85, "atk": 1.05}, "faction": H,
+		 "move_speed": 6.0, "attack_range": 2.0, "attack_cooldown": 1.1, "attack_startup": 0.3, "xp": 420, "aggro_range": 10.0, "leash_range": 24.0,
+		 "radius": 0.62, "scale": 1.05, "color": Color(0.4, 0.4, 0.36), "shape": "box", "loot_table": "lt_wolf_rider", "gold_min": 26, "gold_max": 52, "model": "mob_wolf_raider",
+		 "skill_ids": ["mob_net_throw", "mob_pounce"] as Array[String]},
+		{"id": "orc_woodcutter", "name": "Lenhador Orc", "level": 34, "stat_role": "bruto", "unit_mods": {"hp": 1.2, "atk": 1.35}, "faction": H,
+		 "move_speed": 4.4, "attack_range": 2.0, "attack_cooldown": 1.3, "attack_startup": 0.4, "xp": 420, "aggro_range": 8.0, "leash_range": 22.0,
+		 "radius": 0.57, "scale": 1.2, "color": Color(0.44, 0.5, 0.34), "shape": "capsule", "loot_table": "lt_orc", "gold_min": 26, "gold_max": 52, "model": "mob_orc_recruit",
+		 "skill_ids": ["mob_orc_chop"] as Array[String]},
+	]
 
 ## Ato II, faixa 30-35 (design/gdd/ato2-horda.md R3): linhas da Horda e nagas da Costa Partida. Estágio de cima lidera
 ## os de baixo (`escort`); números pela F2 (`stat_role` + `unit_mods`). Spawners ficam com o pacote das zonas.

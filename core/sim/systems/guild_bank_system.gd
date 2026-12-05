@@ -463,7 +463,7 @@ static func _away_trip(sim: WorldSim, r: Dictionary, minutes: float) -> void:
 		var md: MonsterDef = mobs[sim.rng.randi() % mobs.size()]
 		var drops: Dictionary = (GameData.loot_tables[md.loot_table] as LootTable).roll(sim.rng)
 		for iid in drops:
-			if GameData.items.has(iid):
+			if GameData.items.has(iid) and not _quest_drop(iid):     # longe não faz missão: item de coleta de missão não vai à bolsa
 				e.add_item(iid, int(drops[iid]))
 		e.gold += sim.rng.randi_range(md.gold_min, md.gold_max)
 		var cid := str(GameData.card_of.get(md.id, ""))
@@ -485,6 +485,16 @@ static func _away_trip(sim: WorldSim, r: Dictionary, minutes: float) -> void:
 		var n := int(e.inventory[iid]) - (Balance.GUILD_BANK_STASH_CONS_KEEP if it.type == ItemDef.Type.CONSUMABLE else 0)
 		if n > 0 and e.remove_item(iid, n):
 			e.gold += it.price * n
+
+## Item sem preço que só serve a uma missão de coleta (ex.: Ordem de Escavação): o mercador não compra e o banco não guarda.
+static func _quest_drop(iid: String) -> bool:
+	var it: ItemDef = GameData.items.get(iid)
+	if it == null or it.price > 0 or it.type == ItemDef.Type.CARD:
+		return false
+	for q: QuestDef in GameData.quests.values():
+		if q.type == QuestDef.Type.COLLECT and q.target_id == iid:
+			return true
+	return false
 
 ## Unidades da pilha de bots de `iid` no banco (livre, não do jogador).
 static func _bot_stack(sim: WorldSim, iid: String) -> int:
@@ -847,7 +857,7 @@ static func _mission_map(sim: WorldSim, kind: String, target: String, level: int
 	ids.sort()
 	for mid in ids:
 		var md: MapDef = GameData.maps[mid]
-		if not md.is_town and not md.interior and md.parent_map == "" and level >= md.level_range.x and level <= md.level_range.y:
+		if not md.is_town and not md.interior and not md.instance and md.parent_map == "" and level >= md.level_range.x and level <= md.level_range.y:
 			return str(mid)
 	return GameData.town_map_id()
 

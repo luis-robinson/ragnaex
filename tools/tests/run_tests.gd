@@ -3232,7 +3232,7 @@ func _check_cards(gd, sim, save) -> void:
 	var want: Array = []
 	for mid in gd.monsters:
 		var md: MonsterDef = gd.monsters[mid]
-		if md.xp <= 0 or md.level > Balance.MAX_LEVEL or md.dummy or forms.has(mid) or CardsCatalog.ECHOES.has(mid) or md.elite_of != "" or md.is_boss and md.level > 55 and md.faction != Balance.TRIBUTE_FACTION:
+		if md.xp <= 0 or md.level > Balance.MAX_LEVEL or md.dummy or forms.has(mid) or CardsCatalog.ECHOES.has(mid) or CardsCatalog.VARIANTS.has(mid) or md.elite_of != "" or md.is_boss and md.level > 55 and md.faction != Balance.TRIBUTE_FACTION:
 			continue
 		var ok := true
 		for m in CardSystem.maps_of(mid):
@@ -3250,6 +3250,10 @@ func _check_cards(gd, sim, save) -> void:
 	check(gd.cards.size() == want.size(), "cards: %d cartas = %d elegíveis" % [gd.cards.size(), want.size()])
 	for e in CardsCatalog.ECHOES:
 		check(gd.card_of.get(e, "") == "card_" + CardsCatalog.ECHOES[e], "cards: Eco %s dá a carta do chefe" % e)
+	for v in CardsCatalog.VARIANTS:       # variante (caça do Porto): carta/família do monstro de origem, chance de comum
+		var vb: String = CardsCatalog.VARIANTS[v]
+		check(gd.monsters.has(v) and gd.card_of.get(v, "") == "card_" + vb and gd.card_family.get(v, "") == gd.card_family.get(vb, "-")
+			and not gd.cards["card_" + vb].core and not gd.cards["card_" + vb].boss, "cards: variante %s dá a carta comum de %s" % [v, vb])
 	# 2) grupos, núcleos e números
 	var groups := {}
 	var n_common := 0
@@ -4348,6 +4352,8 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_cards(gd, sim, save)
 	_reseed(sim, "_check_paragon")
 	_check_paragon(gd, sim, save)
+	_reseed(sim, "_check_rift")
+	_check_rift(gd, sim, save)
 	_reseed(sim, "_check_vfx_v3v5")
 	_check_vfx_v3v5()
 	_reseed(sim, "_check_loading_steps")
@@ -6103,6 +6109,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_status_and_drag(gd, sim)
 	_check_buff_visuals(gd, sim)
 	_check_hunts(gd, sim)
+	_check_port_hunts(gd, sim)
 	_check_looks(gd, sim)
 	_check_craft_class(gd, sim)
 	_check_away_maps(gd, sim)
@@ -6978,6 +6985,62 @@ func _look_shown(k: KitModel) -> Array:
 	var out: Array = _look_nodes(k).filter(func(n): return k._vis.get(n, false))
 	out.sort()
 	return out
+
+## Caça em volta do Porto (pedido do jogador 2026-12-04): >= 3 áreas fora da paliçada, níveis 30-34, longe do Cerco Vivo,
+## do navio e dos portais, chão andável; as caçadas das variantes saem do Quadro de Caçadas da praça (ptav_board).
+func _check_port_hunts(gd, sim) -> void:
+	var port: MapDef = gd.maps["city_port"]
+	var areas: Array = MapsCatalog.PORT_HUNT_AREAS
+	check(areas.size() >= 3 and port.has_hunting(), "porto: %d áreas de caça e o mapa tem caça" % areas.size())
+	var per_area := {}
+	var lv_min := 99
+	var lv_max := 0
+	var bad: Array = []
+	var paths: Array = []          # rotas do cerco e dos batedores (polilinhas)
+	for r in RaidSystem.routes(port):
+		paths.append([r["from"]] + (r["route"] as Array) + [r["target"]])
+	for sp in port.spawners:
+		if sp.has("route"):
+			paths.append(sp["route"])
+	for sp in port.spawners:
+		if sp.has("route") or sp.get("horn", false):
+			continue
+		var md: MonsterDef = gd.monsters[sp["monster_id"]]
+		var p: Vector3 = sp["pos"]
+		var area := ""
+		for a in areas:
+			if Vector2(p.x - float(a[1][0]), p.z - float(a[1][1])).length() + float(sp["radius"]) <= float(a[2]):
+				area = a[0]
+		if area == "":
+			bad.append("%s fora das áreas" % md.id)
+			continue
+		per_area[area] = (per_area.get(area, []) as Array) + [md.id]
+		lv_min = mini(lv_min, md.level)
+		lv_max = maxi(lv_max, md.level)
+		if Vector2(p.x - port.town_center.x, p.z - port.town_center.z).length() - float(sp["radius"]) < port.town_radius + 12.0:
+			bad.append("%s a menos de 12 m da paliçada" % md.id)
+		if p.distance_to(port.spawn_point) < 30.0 or port.portals.any(func(pt): return p.distance_to(pt["pos"]) < float(sp["radius"]) + 15.0):
+			bad.append("%s perto do navio/portal" % md.id)
+		if port.bot_hangouts.any(func(h): return p.distance_to(h) < float(sp["radius"]) + 12.0):
+			bad.append("%s perto de ponto de bot" % md.id)
+		for path in paths:
+			for i in range(maxi(1, path.size() - 1)):
+				var q: Vector3 = Geometry3D.get_closest_point_to_segment(p, path[i], path[mini(i + 1, path.size() - 1)])
+				if q.distance_to(p) < float(sp["radius"]) + md.aggro_range:
+					bad.append("%s alcança rota do cerco/batedores" % md.id)
+		var ok := 0
+		for k in 12:                   # centro + anel a meio raio: chão andável
+			var a2 := TAU * k / 12.0
+			if MapGeometry.is_walkable(sim, p + Vector3(cos(a2), 0, sin(a2)) * float(sp["radius"]) * 0.5, port):
+				ok += 1
+		if not MapGeometry.is_walkable(sim, p, port) or ok < 9:
+			bad.append("%s em chão bloqueado (%d/12)" % [md.id, ok])
+		var h: QuestDef = gd.quests.get("h_" + md.id)
+		if h == null or h.giver_npc != "ptav_board" or h.level_req < 30 or not port.npcs.any(func(n): return n["id"] == "ptav_board"):
+			bad.append("%s sem caçada no Quadro do Porto" % md.id)
+	check(bad.is_empty(), "porto: spawners de caça nas áreas, fora da paliçada, longe do cerco/navio/bots, andáveis, com caçada no quadro (%s)" % [bad])
+	check(per_area.size() == areas.size() and per_area.values().all(func(l): return (l as Array).size() >= 2), "porto: toda área tem 2+ tipos de monstro (%s)" % [per_area])
+	check(lv_min == 30 and lv_max <= 34, "porto: caça do 30 (praia, ao lado do navio) ao 34 (%d-%d)" % [lv_min, lv_max])
 
 func _check_hunts(gd, sim) -> void:
 	var hunts: Array = gd.quests.values().filter(func(q): return q.id.begins_with("h_"))
@@ -10209,7 +10272,10 @@ func _check_paladin_weapon_roles(gd, sim) -> void:
 		sim._deal_damage(foe, pal, 5, false, false, "physical")
 	var mx := int(dp["max"])
 	check(pal.buff_stacks(dbuf) == mx, "Determinação: teto de %d cargas (%d)" % [mx, pal.buff_stacks(dbuf)])
-	check(absf(pal.stats.patk / patk0 - (1.0 + float(dp["dmg"]) * mx / 100.0)) < 0.01, "Determinação: +%.1f%% de ATK por carga (x%.3f)" % [float(dp["dmg"]), pal.stats.patk / patk0])
+	# o bot sorteia talentos/teia com ATK% próprio, que soma no mesmo bolo: confere a carga no buff e que o ATK subiu
+	var dbs: Dictionary = pal.buffs.filter(func(b): return b.get("id") == dbuf)[0]
+	check(absf(float(dbs.get("atk_pct", 0.0)) - float(dp["dmg"]) * mx) < 0.001 and pal.stats.patk > patk0 * (1.0 + float(dp["dmg"]) * mx / 200.0),
+		"Determinação: +%.1f%% de ATK por carga (buff %.1f%%, x%.3f)" % [float(dp["dmg"]), float(dbs.get("atk_pct", 0.0)), pal.stats.patk / patk0])
 	check(absf(pal.heal_factor() / hf0 - (1.0 + float(dp["heal"]) * mx / 100.0)) < 0.001, "Determinação: +%.1f%% de cura recebida por carga (x%.3f)" % [float(dp["heal"]), pal.heal_factor() / hf0])
 	var hp_before: float = pal.stats.max_hp * 0.5
 	pal.hp = hp_before
@@ -24282,7 +24348,8 @@ func _check_bot_portal_route(gd, sim) -> void:
 	var first_bad := ""
 	for fid in gd.maps:
 		var fd: MapDef = gd.maps[fid]
-		if not fd.has_hunting() or fd.parent_map != "":
+		# instância (Fenda, campo da guilda) não é destino de viagem de bot
+		if not fd.has_hunting() or fd.parent_map != "" or fd.instance:
 			continue
 		for mid in gd.maps:
 			var md: MapDef = gd.maps[mid]
@@ -26448,7 +26515,7 @@ func _check_act2_maps(gd, sim) -> void:
 	var coast: MapDef = gd.maps["field_coast"]
 	var picks := func(lv: int) -> bool: return lv >= coast.level_range.x - 1 and lv <= coast.level_range.y + 3   # regra de BotBrain._plan_trip
 	check(coast.has_hunting() and coast.parent_map == "" and picks.call(32) and not picks.call(28), "AC-02: Costa é campo de caça do 32, não do 28")
-	check(not port.has_hunting(), "Porto: hub sem caça (bots caçam na Costa)")
+	check(port.has_hunting() and port.hub, "Porto: hub com caça em volta da paliçada (pedido do jogador 2026-12-04; antes só a Costa)")
 	# mar: sólido, contorno liso; a praia na beira é andável
 	for md in [coast, port]:
 		sim.load_map(md)
@@ -26464,7 +26531,7 @@ func _check_act2_maps(gd, sim) -> void:
 	# porto: tudo alcançável a pé da chegada do navio
 	var seen := _reach(sim, port, port.spawn_point)
 	for n in port.npcs:
-		if n["role"] != "crystal" and not n.has("perch"):
+		if n["role"] != "crystal" and not n.has("perch") and str(n.get("model", "")) != "none":     # quadro na estátua da praça: preso ao cenário
 			check(sim.is_walkable(n["pos"], port, 0.3), "Porto: %s em chão livre" % n["id"])
 			check(_reached(seen, n["pos"]), "Porto: %s alcançável a pé" % n["id"])
 	for pt in port.portals:
@@ -26614,9 +26681,9 @@ func _check_act2_quests(gd, sim) -> void:
 		check(not gd.quests.values().any(func(o): return o.giver_npc == id), "Ato II: %s já dá missão, tire de PENDING_GIVERS" % id)
 	var tavern_hunts := 0
 	for qid in gd.quests:
-		if str(qid).begins_with("h_") and gd.quests[qid].giver_npc == "ptav_board":
+		if str(qid).begins_with("h_") and gd.quests[qid].giver_npc == "drowned_altar":
 			tavern_hunts += 1
-	check(tavern_hunts >= 5, "Ato II: quadro de caçadas da taverna tem as caçadas da Costa (%d)" % tavern_hunts)
+	check(tavern_hunts >= 5, "Ato II: o Santuário Afogado (na Costa, ao lado da chegada do Porto) tem as caçadas da Costa (%d)" % tavern_hunts)
 	# ascensões: uma por classe, mestre próprio no porto, nível 35, só a classe do mestre aceita
 	for cid in gd.classes:
 		var aid: String = "hx_asc_" + cid
@@ -29632,7 +29699,7 @@ func _check_living_act2(gd, sim) -> void:
 			for b in n.get("barks", []):
 				if str(b).strip_edges() == "" or str(b).length() > 60:
 					bad.append("%s bark '%s'" % [n["id"], b])
-			if n.has("model") and not ResourceLoader.exists("res://assets/models/%s.glb" % n["model"]):
+			if n.has("model") and str(n["model"]) != "none" and not ResourceLoader.exists("res://assets/models/%s.glb" % n["model"]):     # "none" = preso ao cenário
 				bad.append("%s modelo %s" % [n["id"], n["model"]])
 			if LIVING_MIN.has(mid) and n.has("wander") and not sim.is_walkable(n["pos"], def, 0.3):
 				bad.append("%s/%s casa (%.0f, %.0f) em sólido" % [mid, n["id"], n["pos"].x, n["pos"].z])
@@ -31551,6 +31618,8 @@ func _check_dawn_rests(gd, _sim) -> void:
 	# spawners do catálogo: no mapa, com `if` do chefe, em chão livre, longe da guarnição, das chegadas e dos portais
 	var ws := WorldSim.new()
 	for mid in MapsCatalog.CATALOG_SPAWNERS:
+		if MapsCatalog.CATALOG_SPAWNERS[mid].all(func(r): return str(r[6]) == ""):     # caça do Porto (sem `if`): _check_port_hunts
+			continue
 		var def: MapDef = gd.maps[mid]
 		var m: Dictionary = ws.load_map(def)
 		var mine: Array = def.spawners.filter(func(sp): return DAWN_REST_IDS.has(sp["monster_id"]) or str(sp["monster_id"]).begins_with("echo_"))
@@ -39085,10 +39154,13 @@ func _check_guild_bank_bot_stash(gd, sim, save) -> void:
 			left_mats += int(e2.inventory[k])
 		elif gd.items[k].type == ItemDef.Type.CONSUMABLE and int(e2.inventory[k]) > Balance.GUILD_BANK_STASH_CONS_KEEP:
 			left_mats += int(e2.inventory[k])
+	var left_ids: Array = e2.inventory.keys().filter(func(k): return gd.items[k].type != ItemDef.Type.CONSUMABLE or int(e2.inventory[k]) > Balance.GUILD_BANK_STASH_CONS_KEEP)
 	check(not mine.is_empty() and mine.size() == (b["items"] as Array).size() and left_mats == 0 and e2.gold > 0,
-		"bank_stash: membro num mapa congelado caça longe, põe parte no banco e vende o resto (bolsa não enche; %d pilhas, ouro do bot %d)" % [mine.size(), e2.gold])
+		"bank_stash: membro num mapa congelado caça longe, põe parte no banco e vende o resto (bolsa não enche; %d pilhas, ouro do bot %d, mapa %s, sobrou %s)" % [mine.size(), e2.gold, e2.map_id, str(left_ids)])
 	m2["frozen"] = keep_frozen
 	sim.tiers_on = keep_tiers
+	check(GuildBankSystem._quest_drop("digger_orders") and not GuildBankSystem._quest_drop("legend_coin") and not GuildBankSystem._quest_drop("rift_mark") and not GuildBankSystem._quest_drop("iron_ore"),
+		"bank_stash: caça longe não guarda item de coleta de missão sem preço (Ordem de Escavação), só esse tipo")
 	# tirada: só com crédito, e a peça vai para o corpo do bot
 	var r1: Dictionary = ms[1]
 	var e1: SimEntity = RosterSystem.entity_of(sim, r1)
@@ -44939,3 +45011,166 @@ func _paragon_hit_ratio(sim, ele: SimEntity, mob: SimEntity, s: SkillDef) -> flo
 	ParagonSystem.refresh(ele)
 	ele.recompute_stats()
 	return float(out[1]) / maxf(1.0, float(out[0]))
+
+## Fendas do 60 (RiftSystem; GDD design/gdd/fim-de-jogo-60.md §2/§3/§8/§13, pacote E2; `--only=rift`): catálogo, fórmulas
+## (AC3), acesso (AC1), instância só do grupo (AC2), vitória e avanço (AC4), saída apaga o mapa, renascer na entrada, save.
+func _check_rift(gd, sim, save) -> void:
+	var rid := "rift_velthar"
+	# 0) dados
+	var md: MapDef = gd.maps.get(rid)
+	check(md != null and md.instance and md.parent_map == "" and md.npcs.is_empty() and md.portals.size() == 1
+		and str(md.portals[0]["target_map"]) == "city_concordia" and md.no_mount(), "rift: Fenda de Vel'Thar é instância com um portal de saída para a Concórdia")
+	var g_id := str(MapsCatalog.RIFTS[rid]["guardian"])
+	check(md != null and md.spawners.any(func(s): return str(s["monster_id"]) == g_id) and gd.monsters.has(g_id) and gd.monsters[g_id].is_boss,
+		"rift: o Guardião (%s) é chefe e tem spawner na Fenda" % g_id)
+	check(Music.theme_for(rid) != "" and ResourceLoader.exists(LoadingScreen.ART_PATH % rid), "rift: Fenda tem música e foto de carregamento")
+	var stone: Dictionary = {}
+	for n in gd.maps["city_concordia"].npcs:
+		if str(n.get("role", "")) == Balance.RIFT_NPC_ROLE:
+			stone = n
+	check(not stone.is_empty() and NpcServices.service_of(stone) == "rift" and NpcServices.icon("rift") != null, "rift: Pedra das Fendas na Concórdia, serviço 'rift' com ícone")
+	var mark: ItemDef = gd.items.get("rift_mark")
+	check(mark != null and mark.type == ItemDef.Type.MATERIAL and mark.stack_max == 9999 and mark.price == 0 and not npc_ui_sellable(mark),
+		"rift: Marca da Fenda é material, pilha 9999, não vende")
+	check(Balance.RIFT_HP_BASE == 1.3 and Balance.RIFT_HP_GROWTH == 1.17 and Balance.RIFT_ATK_BASE == 1.1 and Balance.RIFT_ATK_GROWTH == 1.08
+		and Balance.RIFT_COINS_BASE == 8 and Balance.RIFT_COINS_PER_LEVEL == 2 and Balance.RIFT_QUEST_COINS == 3 and Balance.RIFT_XP_MULT_PER_LEVEL == 0.1,
+		"rift: constantes do GDD §3/§9")
+	# 1) fórmulas (AC3/AC4)
+	for lv in [1, 10, 25]:
+		check(is_equal_approx(RiftSystem.hp_mult(lv), 1.3 * pow(1.17, lv - 1)) and is_equal_approx(RiftSystem.atk_mult(lv), 1.1 * pow(1.08, lv - 1)),
+			"rift: HP × 1,3·1,17^(L−1) e ATK × 1,1·1,08^(L−1) no nível %d" % lv)
+	check(absf(RiftSystem.hp_mult(10) - 5.34) < 0.05 and absf(RiftSystem.atk_mult(10) - 2.2) < 0.05, "rift: nível 10 = vida ×5,3, dano ×2,2 (%.2f, %.2f)" % [RiftSystem.hp_mult(10), RiftSystem.atk_mult(10)])
+	check(RiftSystem.coins(1) == 10 and RiftSystem.coins(10) == 28 and RiftSystem.coins(10, 3) == 37, "rift: Marcas = 8 + 2L + 3 por missão (L10 com 3 = 37)")
+	check(RiftSystem.next_level(4) == 5 and RiftSystem.next_level(4, 3) == 6, "rift: vencer abre L+1; com as 3 missões, L+2")
+	# 2) o mundo carregado inteiro não cria a Fenda
+	if not RiftSystem.run_of(sim).is_empty():
+		RiftSystem.close(sim, "reset")
+	check(sim.load_map(md).is_empty() and not sim.maps.has(rid), "rift: load_map não cria a Fenda fora do RiftSystem")
+	# 3) acesso (AC1)
+	var keep_player: SimEntity = sim.player
+	if not sim.maps.has("city_concordia"):
+		sim.load_map(gd.maps["city_concordia"])
+	var at := Vector3(float(MapsCatalog.RIFT_STONES["city_concordia"][1]), 0, float(MapsCatalog.RIFT_STONES["city_concordia"][2])) + Vector3(0, 0, -1.6)
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Fendeiro", "city_concordia", at)
+	sim.player = e
+	e.level = Balance.MAX_LEVEL - 1
+	e.recompute_stats()
+	e.heal_full()
+	check(RiftSystem.open_error(sim, e, rid, 1).contains("nível 60"), "rift: abaixo do 60 a Pedra recusa (%s)" % RiftSystem.open_error(sim, e, rid, 1))
+	e.level = Balance.MAX_LEVEL
+	e.recompute_stats()
+	e.heal_full()
+	check(RiftSystem.open_error(sim, e, rid, 1).contains("Concórdia"), "rift: sem a missão final a Pedra recusa (%s)" % RiftSystem.open_error(sim, e, rid, 1))
+	e.quests_completed.append(MapsCatalog.ACT5_END_QUEST)
+	check(RiftSystem.open_error(sim, e, rid, 1) == "", "rift: 60 + missão final + perto da Pedra = nível 1 aberto (%s)" % RiftSystem.open_error(sim, e, rid, 1))
+	check(RiftSystem.open_error(sim, e, rid, 3).contains("Abra o nível 2"), "rift: nível acima do aberto recusa 'abra o nível N antes' (%s)" % RiftSystem.open_error(sim, e, rid, 3))
+	e.position = at + Vector3(30, 0, 0)
+	check(RiftSystem.open_error(sim, e, rid, 1).contains("Pedra"), "rift: longe da Pedra recusa")
+	e.position = at
+	check(sim.rift_info(e)["error"] == "" and (sim.rift_info(e)["rifts"] as Array).size() == MapsCatalog.RIFTS.size(), "rift: a janela lista as Fendas (acesso liberado)")
+	# grupo: 1 bot do jogador; 1 bot de fora na praça
+	var b: SimEntity = sim.spawn_bot(gd.classes["bishop"], "Amigo", "city_concordia", at + Vector3(1.5, 0, 0), Balance.MAX_LEVEL)
+	var o: SimEntity = sim.spawn_bot(gd.classes["ranger"], "Estranho", "city_concordia", at + Vector3(-1.5, 0, 0), Balance.MAX_LEVEL)
+	ArenaSystem._form_party(sim, e, [b])
+	# 4) entrar (AC2): mapa novo só do grupo, monstros no eco
+	check(sim.rift_open(e, rid, 1) == "", "rift: entrar no nível 1")
+	sim.tick(1.0 / 60.0)
+	var m: Dictionary = sim.maps.get(rid, {})
+	check(not m.is_empty() and e.map_id == rid and b.map_id == rid and o.map_id == "city_concordia", "rift: jogador e grupo entram; o bot de fora fica (%s, %s, %s)" % [e.map_id, b.map_id, o.map_id])
+	check(e.position.distance_to(md.spawn_point) < 1.0, "rift: chega na entrada da Fenda")
+	var mobs: Array = (m.get("entities", []) as Array).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER)
+	var want := 0
+	for sp in md.spawners:
+		want += int(sp["count"])
+	check(mobs.size() == want and mobs.all(func(x: SimEntity): return x.rift_level == 1 and x.level == Balance.RIFT_LEVEL),
+		"rift: spawners cheios de uma vez, todos ecos do 60 no nível 1 (%d de %d)" % [mobs.size(), want])
+	var ok_hp := true
+	for x: SimEntity in mobs:
+		var base: float = x.monster_def.hp * (Balance.FIELD_MOB_HP_MULT if x.field_mob else 1.0)
+		ok_hp = ok_hp and absf(x.stats.max_hp - base * RiftSystem.hp_mult(1)) < 1.0 and absf(x.stats.patk - x.monster_def.atk * (Balance.FIELD_MOB_DMG_MULT if x.field_mob else 1.0) * RiftSystem.atk_mult(1)) < 0.01
+	check(ok_hp, "rift: vida/ataque de cada monstro = eco(60) × fórmula do nível 1 (AC3)")
+	check(gd.monsters[g_id].level == 29 and gd.monsters[g_id].hp == 88000.0, "rift: o MonsterDef do catálogo não muda")
+	var guard: SimEntity = null
+	for x: SimEntity in mobs:
+		if x.monster_def.id == g_id:
+			guard = x
+	check(guard != null and is_equal_approx(guard.monster_def.hp, roundf(Balance.horde_stat("chefe", "hp", Balance.RIFT_LEVEL))), "rift: Guardião com a vida do chefe F2 do 60")
+	var some_mob: SimEntity = mobs[0] if not mobs.is_empty() else null
+	check(some_mob != null and is_equal_approx(RiftSystem.xp_mult(some_mob), 1.1), "rift: XP × 1,1 no nível 1")
+	# bots de fora nunca ficam: forçado para dentro, a Fenda o manda embora
+	sim._pending_map_changes.append({"e": o, "map": rid, "pos": md.spawn_point + Vector3(2, 0, 0)})
+	for i in 4:
+		sim.tick(1.0 / 60.0)
+	check(o.map_id != rid and b.map_id == rid, "rift: bot de fora que entra é mandado embora; o do grupo fica (%s)" % o.map_id)
+	for i in 120:
+		sim.tick(1.0 / 60.0)
+	var strays: Array = (sim.maps[rid]["entities"] as Array).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.BOT and not sim.same_party(x, e))
+	check(strays.is_empty() and sim.maps.has(rid), "rift: 2 s de jogo e nenhum bot de fora na Fenda")
+	# 5) morte: renasce na entrada
+	e.position = md.spawn_point + Vector3(0, 0, -20)
+	e.hp = 0.0
+	e.set_state(SimEntity.State.DEAD)
+	ProgressionSystem.respawn_character(sim, e)
+	check(e.map_id == rid and e.position.distance_to(md.spawn_point) < 0.5 and sim.maps.has(rid), "rift: morrer dentro renasce na entrada da Fenda")
+	e.heal_full()
+	# 6) vitória (AC4): Guardião cai = 8 + 2L Marcas e L+1 aberto
+	var marks0 := int(e.inventory.get("rift_mark", 0))
+	if guard != null:
+		sim._kill(guard, e)
+	check(int(e.inventory.get("rift_mark", 0)) - marks0 == RiftSystem.coins(1) and RiftSystem.best(e, rid) == 2 and bool(RiftSystem.run_of(sim)["done"]),
+		"rift: Guardião caiu = +%d Marcas e nível 2 aberto (%d, best %d)" % [RiftSystem.coins(1), int(e.inventory.get("rift_mark", 0)) - marks0, RiftSystem.best(e, rid)])
+	var ids: Array = mobs.map(func(x: SimEntity): return x.id)
+	# 7) sair: o mapa some, o grupo vem junto
+	check(sim.rift_leave(e), "rift: sair da Fenda")
+	sim.tick(1.0 / 60.0)
+	sim.tick(1.0 / 60.0)
+	check(not sim.maps.has(rid) and RiftSystem.run_of(sim).is_empty() and e.map_id == "city_concordia" and b.map_id == "city_concordia",
+		"rift: sair apaga o mapa e traz o grupo (%s, %s)" % [e.map_id, b.map_id])
+	check(ids.all(func(i): return not sim.entities.has(i)), "rift: os monstros da Fenda somem com ela")
+	check(e.position.distance_to(MapsCatalog.rift_exit_place()[1]) < 0.5, "rift: sai na frente da Pedra")
+	check(RiftSystem.open_error(sim, e, rid, 2) == "" and RiftSystem.open_error(sim, e, rid, 3) != "", "rift: depois da vitória o nível 2 abre e o 3 não")
+	# 8) AC3 nos níveis 10 e 25 (abertura direta, sem conferir acesso)
+	for lv in [10, 25]:
+		e.position = at
+		RiftSystem.start(sim, e, rid, lv)
+		var mm: Dictionary = sim.maps.get(rid, {})
+		var ok := not mm.is_empty()
+		for x: SimEntity in (mm.get("entities", []) as Array):
+			if x.kind == SimEntity.Kind.MONSTER:
+				var hb: float = x.monster_def.hp * (Balance.FIELD_MOB_HP_MULT if x.field_mob else 1.0)
+				var ab: float = x.monster_def.atk * (Balance.FIELD_MOB_DMG_MULT if x.field_mob else 1.0)
+				ok = ok and x.rift_level == lv and absf(x.stats.max_hp / hb - RiftSystem.hp_mult(lv)) < 1e-4 and absf(x.stats.patk / ab - RiftSystem.atk_mult(lv)) < 1e-4
+		check(ok, "rift: nível %d: HP ×%.2f e ATK ×%.2f em todo monstro (AC3)" % [lv, RiftSystem.hp_mult(lv), RiftSystem.atk_mult(lv)])
+		# 9) save dentro da Fenda: grava a Concórdia e o recorde; nunca a Fenda
+		if lv == 10:
+			var keep_slot: int = save.slot
+			save.slot = TEST_SLOT
+			e.rift_best[rid] = 7
+			save.save_player(e)
+			var d: Dictionary = save.load_data()
+			check(str(d.get("map", "")) == "city_concordia" and int(((d.get("rift", {}) as Dictionary).get("best", {}) as Dictionary).get(rid, 0)) == 7,
+				"rift: save dentro da Fenda grava a Concórdia e o maior nível (%s)" % d.get("map", ""))
+			var back: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Volta", "city_concordia", at + Vector3(0, 0, -2))
+			save.apply_to(back, d)
+			check(RiftSystem.best(back, rid) == 7, "rift: save ida e volta do campo rift")
+			var old := d.duplicate(true)
+			old.erase("rift")
+			save.apply_to(back, old)
+			check(back.rift_best.is_empty() and RiftSystem.best(back, rid) == 1, "rift: save antigo sem o campo = só o nível 1")
+			var lp := RiftSystem.loaded_place(rid, Vector3(3, 0, 3))
+			check(str(lp[0]) == "city_concordia", "rift: save que aponta para a Fenda carrega na Concórdia")
+			save.delete_slot(TEST_SLOT)
+			save.slot = keep_slot
+			sim.despawn(back)
+		e.position = md.spawn_point
+		sim._pending_map_changes.append({"e": e, "map": "city_concordia", "pos": at})     # troca de mapa = sair
+		sim.tick(1.0 / 60.0)
+		sim.tick(1.0 / 60.0)
+		check(not sim.maps.has(rid), "rift: trocar de mapa fecha a Fenda do nível %d" % lv)
+	sim.player = keep_player
+	for x in [e, b, o]:
+		sim.despawn(x)
+
+## O mercador compra este item? (mesma regra de npc_ui._sellable)
+static func npc_ui_sellable(it: ItemDef) -> bool:
+	return it.price > 0 and it.type != ItemDef.Type.QUEST

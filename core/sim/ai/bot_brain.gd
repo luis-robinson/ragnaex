@@ -120,7 +120,7 @@ func think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 		cmd.dash = false           # a própria Suprema em andamento: o dash cortaria a mira ou os saltos
 	# andando fora de combate: às vezes monta (atacar desmonta sozinho, na sim)
 	if not e.mounted and e.mount_left <= 0.0 and e.combat_timer <= 0.0 and cmd.move.length_squared() > 0.25 and not cmd.has_action() and sim.rng.randf() < Balance.BOT_MOUNT_CHANCE \
-			and m["def"].parent_map == "" and war.is_empty():
+			and m["def"].parent_map == "" and not RiftSystem.is_rift(m["def"].id) and war.is_empty():
 		cmd.mount = true
 	return cmd
 
@@ -164,7 +164,7 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 	# --- grupo: quem não é líder segue o líder; o líder também cura, provoca e segura o chefe solto ---
 	if e.party_id >= 0:
 		var leader: SimEntity = sim.party_leader(e)
-		if leader and leader != e and (leader.is_alive() or not def.instance):
+		if leader and leader != e and (leader.is_alive() or not def.instance or RiftSystem.is_rift(def.id)):     # Fenda: segue como numa masmorra
 			return _follow(e, sim, m, leader, cmd, dt)
 		if not in_town:
 			var members: Array = sim.party_members(e)
@@ -182,7 +182,7 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 			return _fight(e, sim, m, web, cmd)
 
 	# --- Campo de Caça da Guilda (instância): luta com a leva, entre levas espera no centro ---
-	if def.instance:
+	if def.instance and not RiftSystem.is_rift(def.id):
 		return _arena(e, sim, m, cmd)
 
 	# --- investida no mapa: defende o portão do povoado ---
@@ -1512,13 +1512,13 @@ func _plan_trip(e: SimEntity, sim) -> void:
 	var fields: Array = []
 	for mid in GameData.maps:
 		var md: MapDef = GameData.maps[mid]
-		if not md.has_hunting() or md.parent_map != "":
+		if not md.has_hunting() or md.parent_map != "" or md.instance:     # instância (Fenda): só o grupo do jogador
 			continue
 		if e.level >= md.level_range.x - 1 and e.level <= md.level_range.y + 3:
 			fields.append(mid)
 	if fields.is_empty():
 		for mid in GameData.maps:
-			if GameData.maps[mid].has_hunting() and GameData.maps[mid].parent_map == "":
+			if GameData.maps[mid].has_hunting() and GameData.maps[mid].parent_map == "" and not GameData.maps[mid].instance:
 				fields.append(mid)
 	dest_map = fields[rng.randi() % fields.size()]
 	state = S.TRAVEL

@@ -3477,3 +3477,26 @@ const PARAGON_BOT_ORDER := {
 	"caster": ["matk_pct", "crit", "crit_dmg_pct", "cdr", "aoe_pct", "main"],
 	"ranged": ["atk_pct", "crit", "crit_dmg_pct", "aspd_pct", "main"],
 }
+
+# --- Fendas do 60 (GDD design/gdd/fim-de-jogo-60.md §3/§4/§9, pacote E2; RiftSystem) ---
+## L = nível da Fenda (1, 2, 3...; sem teto). Cada monstro da Fenda vira o "eco" do nível 60 (F2 do papel no 60, Balance.horde_stat)
+## e ganha por entidade (SimEntity.rift_hp_mult/rift_atk_mult; o MonsterDef não muda):
+##   HP(L)  = HP_base(60)  × RIFT_HP_BASE  × RIFT_HP_GROWTH^(L−1)   (L10: ×5,3; L20: ×25)
+##   ATK(L) = ATK_base(60) × RIFT_ATK_BASE × RIFT_ATK_GROWTH^(L−1)  (L10: ×2,2; L20: ×4,8)
+## L1 = o mesmo × do votivo (VOTIVE_UNIT_MOD). Calibração (E6): nível 1 em 8–12 min com 5 bots no lendário 60.
+const RIFT_HP_BASE := 1.3
+const RIFT_HP_GROWTH := 1.17
+const RIFT_ATK_BASE := 1.1
+const RIFT_ATK_GROWTH := 1.08
+## Marcas da Fenda por vitória (Guardião caiu): RIFT_COINS_BASE + RIFT_COINS_PER_LEVEL × L (8 + 2L) + RIFT_QUEST_COINS por missão de
+## dentro feita (missões = pacote E4; hoje 0). Ex.: L10 com 3 missões = 8 + 20 + 9 = 37.
+const RIFT_COINS_BASE := 8
+const RIFT_COINS_PER_LEVEL := 2
+const RIFT_QUEST_COINS := 3
+const RIFT_QUESTS_FOR_BONUS := 3            # missões de dentro feitas que abrem L+2 em vez de L+1 (E4)
+## XP de abate na Fenda × (1 + RIFT_XP_MULT_PER_LEVEL × L) (no 60 vai para a Maestria). L10 = ×2.
+const RIFT_XP_MULT_PER_LEVEL := 0.1
+const RIFT_LEVEL := 60                      # nível do eco (e o nível pedido para entrar)
+const RIFT_NPC_ROLE := "rift"               # papel da Pedra das Fendas (NpcServices "rift")
+const RIFT_STONE_NEAR := 6.0                # m da Pedra para abrir uma Fenda (a janela fecha longe)
+const RIFT_MARK_MAX := 9999                 # pilha da Marca da Fenda

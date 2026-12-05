@@ -580,6 +580,8 @@ static func update_spawners(sim: WorldSim, m: Dictionary, dt: float) -> void:
 		if sp.get("dirty", true):
 			sp["dirty"] = false
 			sp["alive"] = sp["alive"].filter(func(id): return sim.entities.has(id))
+		if sp.get("spent", false):
+			continue                             # Fenda do 60 (RiftSystem._fill): encheu uma vez, não repõe
 		if not sp.has("escort") and sp["alive"].size() >= int(sdef.get("count", 1)):
 			continue                             # cheio e sem escolta: nada a fazer (o caso comum)
 		if not WorldState.active(sim, sdef):    # fortaleza retomada (if/unless): o spawner fica calado

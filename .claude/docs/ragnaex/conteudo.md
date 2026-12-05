@@ -282,6 +282,21 @@
   Save: campo opcional `paragon` = {xp, level, alloc} (save antigo = 0; ponto acima do teto/stat que saiu volta livre). Janela `ParagonUi` (game/ui/paragon_ui.gd, ação `ui_paragon`,
   padrão N); no 60 a barra de XP mostra a Maestria (`ActionBar.set_paragon_xp`). Check `_check_paragon` (`--only=paragon`); revisar
   `-- --autostart=<c> --level=60 --bag_shot=<png> --wins=paragon --paragon=160 [--paragon_tab=attributes|attack|defense|utility] [--paragon_spend]`.
+- **Fendas do 60** (GDD `design/gdd/fim-de-jogo-60.md` §2-§4/§8/§13, pacote E2): regra em `RiftSystem` (core/sim/systems/rift_system.gd, contrato no topo);
+  catálogo `MapsCatalog.RIFTS` (id → nome, masmorra de origem, Guardião, ato; hoje só `rift_velthar`, cenário PROVISÓRIO = `dg_cripta` até o E3) e
+  `MapsCatalog._rift` (MapDef `instance`, sem NPC, portal `rift_exit` para a frente da Pedra). O mapa só existe na sim com a Fenda aberta: `RiftSystem.open`
+  cria do zero (spawners cheios de uma vez e `spent`: não repõem; `WorldSim.load_map` recusa a Fenda fora disso) e o jogador sair (portal, G, troca de mapa)
+  fecha no tick seguinte (`RiftSystem.tick` → `close`: bots do grupo saem junto, o resto some, `sim.maps.erase`). Só o grupo do jogador (o jogador vira o
+  líder; `RiftSystem.admits` no `party_catchup`; bot de fora no mapa é mandado para casa; `BotBrain._plan_trip` ignora `instance`). Escala por entidade
+  (`SimEntity.rift_level/rift_hp_mult/rift_atk_mult`, aplicada no `recompute_stats`; o MonsterDef do catálogo não muda): todo monstro vira o eco do 60
+  (`RiftSystem.echo_def`: F2 do papel no 60) × `RIFT_HP_BASE·RIFT_HP_GROWTH^(L−1)` / `RIFT_ATK_BASE·RIFT_ATK_GROWTH^(L−1)`; XP × `1 + RIFT_XP_MULT_PER_LEVEL·L`.
+  Sem relógio (D5). O Guardião cai = `rift_mark` (Marca da Fenda, pilha 9999, não vende) `RIFT_COINS_BASE + RIFT_COINS_PER_LEVEL·L` (+`RIFT_QUEST_COINS` por
+  missão de dentro, E4) e `SimEntity.rift_best[<fenda>]` = L+1 (L+2 com as missões, E4). Morrer dentro renasce na entrada (`ProgressionSystem.respawn_character`).
+  Acesso: nível 60 + `MapsCatalog.ACT5_END_QUEST` + perto da Pedra; nível ≤ maior aberto. Números SÓ em `Balance.RIFT_*`. Pedra das Fendas = `MapsCatalog.RIFT_STONES`
+  (papel `Balance.RIFT_NPC_ROLE`, serviço `rift` em `NpcServices`), janela `RiftUi` (game/ui/rift_ui.gd, modo `rift` do `npc_ui`). API `Sim.rift_open/rift_open_error/
+  rift_info/rift_leave`; evento `Events.rift_changed`. Save: campo opcional `rift` = {"best": {...}}; a Fenda em andamento nunca vai no save (`RiftSystem.save_place`/
+  `loaded_place` = frente da Pedra). Fenda nova: linha em `RIFTS` + `Music.MAP_THEME` + `.jpg` em `assets/ui/loading` + entrada em `loading_art.ZONES`.
+  Check `_check_rift` (`--only=rift`); fotos `-- --autostart=<c> --rift_shot=<pasta> [--rift_level=N]` (Pedra, janela, entrada, bando, Guardião, vitória).
 - **Casa de Leilões** (2026-11-27, GDD `design/gdd/casa-de-leiloes.md`): regra em `AuctionSystem` (`Sim.auction_*`; números `Balance.AUCTION_*`), Leiloeiro por `MapsCatalog.auction_npc(<mapa>)`,
   janela `AuctionUi` (game/ui/auction_ui.gd, modo `auction` do `npc_ui`; `static var src` = sim falsa nos testes). Campo de texto da janela: o pulso do mercado (`Events.auction_changed`) não
   reconstrói com foco num `LineEdit` (`AuctionUi.defer_refresh` + `npc_ui._process`); SpinBox novo liga o `text_changed` do `get_line_edit()` (`AuctionUi._typed`). Checks `--only=auction,auction_ui`;
