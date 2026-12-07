@@ -4,15 +4,31 @@ extends RefCounted
 ## Estado no lançador: SimEntity.hop = {skill, power, left, next_at, every, radius, iframe, prefer, last, fx, fury_end}.
 ## A cada `every` s some e reaparece ao lado de um inimigo a `radius` m (outro que o anterior, se houver; nunca através
 ## de parede) e bate com o poder do lançamento. Sem inimigo no raio = acaba na hora. Dash corta o resto.
-## d = {"count", "every", "radius", "iframe": "all"|s, "prefer": ""|"unbled", "effects": {...}, "fury_end": n}
+## d = {"count", "every", "radius", "iframe": "all"|s, "prefer": ""|"unbled", "effects": {...}, "fury_end": n,
+##      "only": ""|"sunder", "consume": {per}, "execute": {below, mult, boss_mult}}
+## "only": "sunder" (Veredito do Carrasco): só salta em quem tem a rachadura, mais cargas primeiro; cada golpe gasta as
+## cargas do alvo (`consume`, como Executar) e vale mais abaixo do limiar (`execute`). Sem rachado no raio = acaba.
 
 ## Começa a sequência (o 1º salto sai neste tique).
 static func start(sim: WorldSim, e: SimEntity, s: SkillDef, power: float, d: Dictionary) -> void:
 	e.hop = {"skill": s.id, "power": power, "left": int(d.get("count", 3)), "next_at": sim.time,
 		"every": maxf(0.05, float(d.get("every", 0.2))), "radius": float(d.get("radius", 8.0)), "iframe": d.get("iframe", 0.0),
 		"prefer": str(d.get("prefer", "")), "last": -1, "fx": d.get("effects", {}), "fury_end": int(d.get("fury_end", 0)),
+		"only": str(d.get("only", "")), "consume": d.get("consume", {}), "execute": d.get("execute", {}),
 		"home": _home(sim, e, s, float(d.get("radius", 8.0)))}
 	tick(sim, e, sim.maps[e.map_id])
+
+## Há inimigo rachado a `radius` m de `e`, com caminho livre? (o R do Veredito recusa sem nenhum)
+static func has_marked(sim: WorldSim, e: SimEntity, radius: float) -> bool:
+	if not sim.maps.has(e.map_id):
+		return false
+	var m: Dictionary = sim.maps[e.map_id]
+	for o: SimEntity in m["entities"]:
+		if o.position.distance_to(e.position) > radius + o.radius or not o.is_alive() or not e.is_hostile_to(o):
+			continue
+		if SunderSystem.stacks(o) > 0 and MapGeometry.line_walkable(sim, m, e.position, o.position, o.radius + e.radius):
+			return true
+	return false
 
 ## Dash do lançador: o resto da sequência se perde.
 static func cancel(e: SimEntity) -> void:
@@ -34,6 +50,8 @@ static func tick(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 			return
 		if not _jump(sim, e, t, m, s):
 			h["last"] = t.id                          # sem chão andável ao lado dele: pula este alvo (nunca bate de longe)
+			if str(h["only"]) != "":
+				h["skipped"] = (h.get("skipped", []) as Array) + [t.id]     # rachado sem chão ao lado: não volta a ele
 			h["skip"] = int(h.get("skip", 0)) + 1
 			if int(h["skip"]) > 3:
 				_finish(sim, e)
@@ -41,7 +59,12 @@ static func tick(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 			continue
 		if not (h["iframe"] is String) and float(h["iframe"]) > 0.0:
 			e.iframe_left = maxf(e.iframe_left, float(h["iframe"]))
-		sim._strike(e, t, s, float(h["power"]), s.kind, e.position)
+		var p := float(h["power"])
+		if not (h["consume"] as Dictionary).is_empty():
+			p *= SunderSystem.consume(t, h["consume"])        # gasta a rachadura deste alvo
+		if not (h["execute"] as Dictionary).is_empty():
+			p *= UltEffects.execute_mult(t, h["execute"])
+		sim._strike(e, t, s, p, s.kind, e.position)
 		if not (h["fx"] as Dictionary).is_empty():
 			sim._apply_effects(e, t, h["fx"], float(h["power"]))
 		h["last"] = t.id
@@ -86,9 +109,12 @@ static func _pick(sim: WorldSim, e: SimEntity, m: Dictionary, h: Dictionary) -> 
 		var d := o.position.distance_to(e.position)
 		if d > r + o.radius or not o.is_alive() or not e.is_hostile_to(o) or o.stealth_left > 0.0:
 			continue
+		var marks := SunderSystem.stacks(o) if str(h.get("only", "")) == "sunder" else 0
+		if str(h.get("only", "")) == "sunder" and (marks <= 0 or (h.get("skipped", []) as Array).has(o.id)):
+			continue
 		if not MapGeometry.line_walkable(sim, m, e.position, o.position, o.radius + e.radius):
 			continue
-		var sc := -d
+		var sc := -d + marks * 1000.0                 # rachados: mais cargas primeiro, entre iguais o mais perto
 		if o.id != int(h["last"]):
 			sc += 100.0
 		if str(h["prefer"]) == "unbled" and not _bleeding(e, o):

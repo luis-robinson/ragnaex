@@ -22,7 +22,7 @@ const EFFECT_KEYS := ["dot", "slow", "stun", "root", "buff", "shield", "dash", "
 	"zone", "sunder", "sunder_consume", "seed", "sacrifice",
 	"wound_heal", "wound_extend", "riposte", "momentum_spend",
 	"storm", "hop_strikes", "intercept", "dot_amp", "curse_spread", "pet_revive",
-	"oath_fill", "leap_iframe", "sunder_fill", "ult_execute", "grace_dome", "ally_heal", "force_form",
+	"oath_fill", "leap_iframe", "grace_dome", "ally_heal", "force_form",
 	"sure_crit", "pierce_rest", "channel_end", "hit_heal", "cd_reset",     # onda B2
 	"lay_eggs", "lobe_channel", "tide_half",     # Ato IV (chefes do Enxame, WP8)
 	"hunt", "duel"]     # Ato V (Caçada da Matilheira, Desafio do Lanista; WP8)
@@ -214,6 +214,8 @@ const FORM_LABELS := {"wolf": "lobo", "bear": "urso", "phantom": "fantasma", "de
 ## "hop_strikes": {"count", "every", "radius", "iframe": "all"|s, "prefer": ""|"unbled", "lock": bool, "effects": {...},
 ##     "fury_end": n}  → (HopSystem) salta entre inimigos a `radius` m: a cada `every` s some e reaparece ao lado de um
 ##     (outro que o anterior se houver; não atravessa parede), golpe de poder do lançamento. Sem alvo = acaba. Dash corta.
+##     "only": "sunder" + "consume"/"execute" = Veredito do Carrasco: só rachados (mais cargas primeiro), cada golpe gasta
+##     as cargas do alvo e vale × mult abaixo de `below` da vida (chefe × boss_mult); sem rachado perto o R recusa.
 ## "intercept": {"radius", "pct", "duration", "stop_below"}  → Proteção (InterceptSystem): aliados a `radius` m levam
 ##     -pct% e essa parte vai para quem lançou (passa pelo escudo/aparar dele); acaba abaixo de stop_below% da vida. Fora do
 ##     DR_CAP; duas não somam (vale a do protetor mais perto); quem protege não é protegido.
@@ -226,8 +228,6 @@ const FORM_LABELS := {"wolf": "lobo", "bear": "urso", "phantom": "fantasma", "de
 ## Onda B1 (Paladino, Berserker, Bispo, Druida):
 ## "oath_fill": true  → Juramento cheio na hora (Bastião da Aurora). "leap_iframe": s → intocável ao saltar (Juízo da Alvorada).
 ##     Com "strikes", o "dash" sai só no 1º golpe e `strikes.last_effects` entra só no último (atordoar no golpe final).
-## "sunder_fill": {"stacks", "radius"}  → antes do golpe, rachadura em `stacks` cargas no alvo e em quem está a `radius` m dele.
-## "ult_execute": {"below", "mult", "boss_mult"}  → golpe × mult no alvo abaixo de below da vida (chefe × boss_mult).
 ## "grace_dome": {"duration", "dr"}  → (GROUND) cúpula PARADA no ponto (ChoirSystem.place_dome): -dr% de dano no grupo dentro;
 ##     com a Barreira Sagrada em cima vale a maior (não somam). A skill segue (a cura de K_HEAL sai nos de dentro).
 ## "ally_heal": {"radius", "power"}  → cura (x cura) você e os aliados a `radius` m (Avatar da Fé).

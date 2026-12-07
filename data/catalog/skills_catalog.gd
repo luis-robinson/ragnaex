@@ -2047,15 +2047,15 @@ static func _ultimates_b1() -> Dictionary:
 				 "icon_color": Color(0.95, 0.25, 0.25),
 				 "buff": {"id": "blood_feast", "duration": float(fea["duration"]), "aspd_pct": float(fea["aspd_pct"]), "lifesteal": float(fea["lifesteal"]),
 					"hit_poison": float(fea["bleed_dps"]), "wound_hold": true, "end_cast": "ber_ult_blood_feast_end"}}),
-			_s("ber_ult_headsman_verdict", "Veredito do Carrasco", Balance.ULT_LEVEL, "executor", ["two_handed"], T_TARGET, K_PHYS, float(ver["power"]), 0, 0.0,
-				"Suprema (R): salta no alvo (até %dm), racha a armadura dele e de quem está a %.1fm (%d cargas) e desce um golpe de %.1f de poder que consome a rachadura do alvo (+%d%%). Abaixo de %d%% da vida o golpe vale x%.1f (chefe x%.2f). Os vizinhos ficam rachados para o grupo." % [
-					int(ver["range"]), float(ver["radius"]), int(ver["stacks"]), float(ver["power"]), roundi(float(Balance.SUNDER_CONSUME["per"]) * int(ver["stacks"]) * 100.0),
+			_s("ber_ult_headsman_verdict", "Veredito do Carrasco", Balance.ULT_LEVEL, "executor", ["two_handed"], T_SELF, K_PHYS, float(ver["power"]), 0, 0.0,
+				"Suprema (R): salta sozinho de inimigo rachado em inimigo rachado a %dm (mais cargas primeiro, até %d), intocável, e desce em cada um um golpe de %.1f de poder que gasta a rachadura dele (+%d%% por carga). Abaixo de %d%% da vida o golpe vale x%.1f (chefe x%.2f). Sem nenhum inimigo rachado por perto, não sai." % [
+					int(ver["radius"]), int(ver["count"]), float(ver["power"]), roundi(float(Balance.SUNDER_CONSUME["per"]) * 100.0),
 					roundi(float(ver["below"]) * 100.0), float(ver["exec_mult"]), float(ver["boss_mult"])],
-				{"ultimate": true, "ult_bot": "boss", "vfx": "blood", "clip": "atk_leap", "range": float(ver["range"]), "startup": 0.25, "active": 0.08, "recovery": 0.35,
+				{"ultimate": true, "ult_bot": "boss", "vfx": "blood", "clip": "atk_leap", "startup": 0.25, "active": 0.08, "recovery": 0.35,
 				 "cancel_after": 0.12, "hit_stop_frames": 7, "icon_color": Color(0.85, 0.2, 0.2),
-				 "dash": float(ver["range"]), "dash_to_aim": true,
-				 "sunder_fill": {"stacks": int(ver["stacks"]), "radius": float(ver["radius"])}, "sunder_consume": Balance.SUNDER_CONSUME,
-				 "ult_execute": {"below": float(ver["below"]), "mult": float(ver["exec_mult"]), "boss_mult": float(ver["boss_mult"])}}),
+				 "hop_strikes": {"count": int(ver["count"]), "every": float(ver["every"]), "radius": float(ver["radius"]), "iframe": "all",
+					"only": "sunder", "consume": Balance.SUNDER_CONSUME,
+					"execute": {"below": float(ver["below"]), "mult": float(ver["exec_mult"]), "boss_mult": float(ver["boss_mult"])}}}),
 			_s("ber_ult_seven_winds", "Sete Ventos", Balance.ULT_LEVEL, "punhos", ["dual_claw"], T_TARGET, K_PHYS, float(win["power"]), 0, 0.0,
 				"Suprema (R): some e reaparece em %d golpes em %.1fs (%.1f de poder cada), saltando entre os inimigos a %dm (um alvo só leva todos). Intocável durante; termina com a Fúria do Punho cheia." % [
 					int(win["count"]), float(win["every"]) * int(win["count"]), float(win["power"]), int(win["radius"])],

@@ -600,7 +600,8 @@ Proposta aprovada: `design/gdd/ato2-proposals-2026-11-11.md` §2 opção A. O li
   `strikes.last_effects` só no último), Céu de Martelos (`orbit` com `oath_lock` e `effects` por batida; o relógio do orbit é
   `AURA_TICK` 0,5 s, então 0,42 × 20 batidas ≈ 8,4 no lugar de "0,5 a cada 0,6 s"), Festim de Sangue (buff `wound_hold`: suas
   feridas não fecham, `WoundSystem.hold`; fecha com a skill de apoio sem classe `ber_ult_blood_feast_end`), Veredito do Carrasco
-  (`sunder_fill` antes do golpe + `ult_execute`), Sete Ventos e Garras da Lua Rubra (`hop_strikes`; o limite de pulos sem chão
+  (2026-12-07: `hop_strikes` com `only: "sunder"`: salta sozinho de rachado em rachado, mais cargas primeiro, um golpe por alvo
+  que gasta as cargas dele, ×1,5 abaixo de 30% da vida; sem rachado a 9 m o R recusa e a carga fica), Sete Ventos e Garras da Lua Rubra (`hop_strikes`; o limite de pulos sem chão
   agora vale por salto), Cúpula da Graça (`grace_dome` → `ChoirSystem.place_dome`: cúpula parada; com a Barreira Sagrada vale a
   maior redução, `ChoirSystem.dr_of`), Sol do Julgamento (zona com `mend_pct`), Avatar da Fé (`ally_heal` + stat `phys_mend`),
   Colosso Primevo (`force_form` urso, recusa Ent/outras formas; buff `keep_hp`: a vida ganha entra cheia e no fim a % fica;

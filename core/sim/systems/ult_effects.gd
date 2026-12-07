@@ -160,16 +160,7 @@ static func drop_form_bound(e: SimEntity, was: String) -> float:
 			Events.post(&"buff_applied", e.id, str(b.get("id", "")), 0.0)
 	return pct
 
-## Veredito do Carrasco: rachadura em `stacks` cargas nos inimigos a `radius` m do ponto mirado (o alvo incluso).
-static func sunder_fill(sim: WorldSim, e: SimEntity, aim: Vector3, d: Dictionary, m: Dictionary) -> void:
-	var r := float(d.get("radius", 3.5))
-	var sd: Dictionary = Balance.SUNDER.duplicate()
-	sd["add"] = int(d.get("stacks", 5))
-	for o: SimEntity in m["entities"]:
-		if o.is_alive() and e.is_hostile_to(o) and Vector2(o.position.x - aim.x, o.position.z - aim.z).length() <= r + o.radius:
-			SunderSystem.apply(e, o, sd)
-
-## Veredito do Carrasco: multiplicador no alvo abaixo do limiar (chefe: boss_mult).
+## Veredito do Carrasco (HopSystem, "execute"): multiplicador no alvo abaixo do limiar (chefe: boss_mult).
 static func execute_mult(t: SimEntity, d: Dictionary) -> float:
 	if t.stats == null or t.hp >= t.stats.max_hp * float(d.get("below", 0.3)):
 		return 1.0

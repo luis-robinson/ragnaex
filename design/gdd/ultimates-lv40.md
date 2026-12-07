@@ -166,10 +166,13 @@ o Rei elite leva cheio). Tudo é PvE (não há PvP; nada atinge jogador/bot alia
 - Reusa: buff (`aspd_pct`, `lifesteal`, `hit_poison` no papel de sangramento), `WoundSystem`. **Novo**: chave `end_cast`
   (skill grátis quando o buff acaba; pequena).
 
-**5. Executor — Veredito do Carrasco** (`ber_ult_headsman_verdict`, TARGET 7 m, `ult_bot: boss`)
-- Salta no alvo; põe rachadura máxima (5 cargas) no alvo e em quem estiver a 3,5 m; golpe de poder 11,5 (era 5,0) que consome a
-  rachadura (+50% → 17,3) e vale ×1,5 se o alvo estiver abaixo de 30% (chefe ×1,25).
-- Os vizinhos ficam com 5 cargas: o grupo e o próximo Executar/Decapitar colhem.
+**5. Executor — Veredito do Carrasco** (`ber_ult_headsman_verdict`, SELF, `ult_bot: boss`; refeita 2026-12-07 por decisão do usuário)
+- Salta sozinho (`hop_strikes`, `only: "sunder"`, intocável) de inimigo rachado em inimigo rachado a 9 m, o de mais cargas
+  primeiro, até 8 saltos a cada 0,3 s; em cada um desce um golpe de poder 11,5 que gasta a rachadura DELE (+10%/carga → 17,3
+  com 5) e vale ×1,5 abaixo de 30% da vida (chefe ×1,25). Quem não está rachado não leva nada.
+- Sem nenhum inimigo rachado a 9 m (com caminho livre) o R recusa ("nenhum inimigo rachado por perto") e a carga fica; o bot
+  também só solta com rachado perto (`cast_block`). A Suprema colhe o que o Fender Armadura plantou no bando.
+- Versão antiga (até 2026-12-07): salto no alvo mirado + rachadura cheia em volta (`sunder_fill`) + golpe único (`ult_execute`).
 - Reusa: `dash`, `sunder`, `sunder_consume`, limiar de execução. **Novo**: nenhum. Clipe `atk_leap` → `atk_finisher`.
 
 **6. Punhos de Fúria — Sete Ventos** (`ber_ult_seven_winds`, TARGET 8 m, `ult_bot: boss`)

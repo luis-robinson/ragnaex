@@ -1982,9 +1982,6 @@ func _ult_b1_fx(skill_id: String, origin: Vector3, aim: Vector3) -> void:
 		"ber_ult_blood_feast":             # explosão de sangue em pé (nada vermelho no chão: o chão vermelho é aviso de chefe)
 			SkillFx.burst(self, origin + Vector3(0, 1.0, 0), "blood", 40, Vector3.UP, 0.6, 1.4)
 			_pillar(origin, 0.55, Color(0.95, 0.2, 0.2), 0.7)
-		"ber_ult_headsman_verdict":        # a rachadura se abre em volta do alvo
-			SkillFx.circle(self, aim, float(U[skill_id]["radius"]), "earth", 0.7)
-			SkillFx.burst(self, aim + Vector3(0, 0.6, 0), "blood", 30, Vector3.UP, 0.5, 1.3)
 		"dru_ult_elder_heart":             # a árvore ancestral brota no ponto e fica o tempo da zona
 			_elder_tree(aim, float(U[skill_id]["duration"]))
 
@@ -2068,7 +2065,9 @@ func _custom_fx(s: SkillDef, th: String, origin: Vector3, aim: Vector3, radius: 
 			_offering_fx(aim, radius)
 
 const HOP_CUT_STEP_DEG := 51.0         # cada salto gira o crescente: os 7 cortes abrem um leque em volta do alvo
-const HOP_TARGET_AHEAD := 1.0          # m: o alvo fica logo à frente de onde o lançador reaparece (HopSystem._jump)
+const VERDICT_CRACK_R := 1.8           # m: rachadura no chão de cada golpe do Veredito
+const VERDICT_SHAKE := 0.1
+const HOP_TARGET_AHEAD := 1.0         # m: o alvo fica logo à frente de onde o lançador reaparece (HopSystem._jump)
 
 ## Um salto (HopSystem posta origem = de onde saiu, aim = onde reapareceu). Vento: rastro, crescente e espiral no 1º,
 ## aro e clarão no último. Lunar (Lua Rubra): lua carmim no ar no 1º, crescente dessaturado no chão, sangue e as garras.
@@ -2093,6 +2092,12 @@ func _hop_fx(s: SkillDef, th: String, origin: Vector3, aim: Vector3) -> void:
 		SkillFx.crescent(self, hit, dir.rotated(Vector3.UP, 0.6 * k), 1.3, 220.0, SkillFx.BLOOD_MOON_MARK, 0.4, 0.9, 0.06)
 		SkillFx.burst(self, hit + Vector3(0, 0.8, 0), "blood", 12, Vector3.UP, 0.3)
 		arcs.swing(s.id, s, th, aim, dir)            # garras do lobo onde pousou (WeaponArcs, forma)
+		return
+	if str(hs.get("only", "")) == "sunder":         # Veredito: o machado cai em cada rachado, o chão racha sob ele
+		SkillFx.streak(self, origin, dir, origin.distance_to(aim), "blood")
+		SkillFx.circle(self, hit, VERDICT_CRACK_R, "earth", 0.6)
+		SkillFx.burst(self, hit + Vector3(0, 0.6, 0), "blood", 22, Vector3.UP, 0.45, 1.2)
+		camera.add_shake(VERDICT_SHAKE)
 		return
 	SkillFx.streak(self, origin, dir, origin.distance_to(aim), th)
 	SkillFx.crescent(self, hit, dir.rotated(Vector3.UP, deg_to_rad(HOP_CUT_STEP_DEG * k)), 1.6, 200.0, SkillFx.ring(th), 0.85, 0.32, 0.9)

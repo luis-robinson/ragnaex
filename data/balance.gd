@@ -890,7 +890,9 @@ const ULT_NUMBERS := {
 	"ber_ult_blood_feast": {"duration": 10.0, "aspd_pct": 45.0, "lifesteal": 10.0, "bleed_dps": 100.0, "end_radius": 4.5, "end_power": 7.0,
 		"end_heal_pct": 6.0, "end_heal_max": 5},
 	# Berserker Executor: Veredito do Carrasco (rachadura cheia em volta, golpe que consome; execução abaixo de 30%)
-	"ber_ult_headsman_verdict": {"range": 7.0, "radius": 3.5, "stacks": 5, "power": 11.5, "below": 0.3, "exec_mult": 1.5, "boss_mult": 1.25},
+	# (2026-12-07, decisão do usuário: salta sozinho de rachado em rachado, mais cargas primeiro; cada golpe gasta as cargas
+	#  do alvo; sem rachado a `radius` m o R recusa e a carga fica. Poder 11,5 = 17,3 com 5 cargas, como o golpe único antigo)
+	"ber_ult_headsman_verdict": {"radius": 9.0, "count": 8, "every": 0.3, "power": 11.5, "below": 0.3, "exec_mult": 1.5, "boss_mult": 1.25},
 	# Berserker Punhos: Sete Ventos (hop_strikes intocável, Fúria cheia no fim)
 	"ber_ult_seven_winds": {"range": 8.0, "count": 7, "every": 0.2, "radius": 8.0, "power": 2.7, "fury": 5},
 	# Bispo Sacerdote: Cúpula da Graça (cúpula parada; não soma com a Barreira Sagrada: vale a maior)

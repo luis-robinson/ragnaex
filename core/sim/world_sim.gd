@@ -1452,8 +1452,6 @@ func _apply_skill_body(e: SimEntity, s: SkillDef, m: Dictionary) -> void:
 		UltEffects.force_form(self, e, str(effects["force_form"]))
 	if effects.get("oath_fill", false):            # Bastião da Aurora: Juramento cheio
 		UltEffects.oath_lock(e)
-	if effects.get("sunder_fill") is Dictionary:   # Veredito do Carrasco: rachadura cheia no alvo e em volta antes do golpe
-		UltEffects.sunder_fill(self, e, aim, effects["sunder_fill"], m)
 	if effects.get("grace_dome") is Dictionary:    # Cúpula da Graça: cúpula parada (a cura da skill segue abaixo)
 		ChoirSystem.place_dome(self, e, s, aim, m, effects["grace_dome"])
 	if effects.get("ally_heal") is Dictionary:     # Avatar da Fé: cura o grupo em volta
@@ -1611,8 +1609,6 @@ func _apply_skill_body(e: SimEntity, s: SkillDef, m: Dictionary) -> void:
 					wounded += 1                                        # Sangria: conta quem sangrava antes do giro
 				if effects.get("sunder_consume") is Dictionary and e.is_hostile_to(t):
 					hit_power *= SunderSystem.consume(t, effects["sunder_consume"])     # finalizador do Executor: gasta a rachadura
-				if effects.get("ult_execute") is Dictionary and e.is_hostile_to(t):
-					hit_power *= UltEffects.execute_mult(t, effects["ult_execute"])      # Veredito: alvo abaixo do limiar
 				var r := _strike(e, t, s, hit_power, s.kind if s.kind != SkillDef.Kind.SUMMON else SkillDef.Kind.MAGICAL, from, sure_crit)
 				any_hit = true
 				TitanSystem.on_hit(self, e, t, s)

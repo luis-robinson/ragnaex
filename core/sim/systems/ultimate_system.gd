@@ -193,6 +193,9 @@ static func cast_block(sim: WorldSim, e: SimEntity) -> String:
 		return "%s: só na forma de %s" % [s.name, SkillDef.FORM_LABELS.get(s.requires_form, s.requires_form)]
 	if e.has_debuff("root") and (s.effects.has("dash") or s.effects.has("hop_strikes")):
 		return "Preso: %s não sai" % s.name
+	var hs: Variant = s.effects.get("hop_strikes")
+	if hs is Dictionary and str(hs.get("only", "")) == "sunder" and not HopSystem.has_marked(sim, e, float(hs.get("radius", 8.0))):
+		return "%s: nenhum inimigo rachado por perto" % s.name     # a carga fica
 	return ""
 
 ## R: começa a Suprema (mesmo pipeline de skill: startup/active/recovery). A carga só é gasta quando ela sai (on_fire).
@@ -245,6 +248,10 @@ static func bot_release(sim: WorldSim, e: SimEntity, mob: SimEntity) -> bool:
 			return _foes_near(e, m, e.position, r) >= Balance.BOT_ULT_PACK or e.hp < e.stats.max_hp * Balance.BOT_ULT_SELF_HP / 100.0
 	if mob == null or not mob.is_alive():
 		return false
+	var hs: Variant = s.effects.get("hop_strikes")
+	if hs is Dictionary and str(hs.get("only", "")) == "sunder" and SunderSystem.stacks(mob) < Balance.BOT_SUNDER_MIN \
+			and mob.hp > mob.stats.max_hp * Balance.BOT_SUNDER_LOW_HP:
+		return false                              # Veredito: espera o alvo da luta rachado (como os finalizadores)
 	var big: bool = mob.monster_def != null and (mob.monster_def.is_boss or mob.monster_def.elite_of != "")     # chefe ou elite (Rei)
 	var around := _anchor(s, e, mob)            # Suprema em volta de si (SELF/segue o lançador): conta em volta do lançador
 	if around == e.position and mob.position.distance_to(e.position) > r + mob.radius:
