@@ -9027,6 +9027,16 @@ func _check_titan_grip(gd, sim) -> void:
 	check(is_equal_approx(pm, 1.0 + Balance.TITAN_OFFHAND_MULT), "golpe duplo: básico x%.2f com dois machados iguais" % pm)
 	check(absf(pm * b.stats.titan_speed - 1.0875) < 0.0001, "golpe duplo x velocidade = F7 no básico (%.4f)" % (pm * b.stats.titan_speed))
 	check(is_equal_approx(TitanSystem.power_mult(b, gd.skills["ber_glad_fire"]), pm) and is_equal_approx(TitanSystem.power_mult(b, gd.skills["ber_overhead"]), 1.0), "Lâmina bate com as duas armas; skill comum não")
+	# a janela mostra o golpe duplo (relato do jogador 2026-12-07: o ATK da ficha C não muda com a 2ª arma)
+	var W = load("res://game/ui/windows.gd")
+	check(W.titan_text(b.stats) == "+45% no básico e nas skills de Titã; básico 25% mais lento", "ficha C: linha do golpe duplo (%s)" % W.titan_text(b.stats))
+	var glad: SkillDef = gd.skills["ber_glad_fire"]
+	var sheet_rows: Array = SkillSheet.rows(b, glad)
+	check(sheet_rows.any(func(rw): return rw[0] == "Golpe duplo") and not SkillSheet.rows(b, gd.skills["ber_overhead"]).any(func(rw): return rw[0] == "Golpe duplo"),
+		"ficha J: skill de Titã tem a linha Golpe duplo, skill comum não")
+	var r_glad := SkillSheet.resolved(b, glad)
+	check(is_equal_approx(SkillSheet.power_of(b, r_glad), r_glad.power_at(b.mastery_of(r_glad.id)) * b.stats.skill_power_mult(r_glad.id) * b.stats.element_mult(r_glad.elements) * ShieldSystem.shield_power(sim, b, r_glad) * pm),
+		"ficha J: o Dano da skill de Titã já conta a 2ª arma")
 	# 2ª arma mais fraca: golpe duplo proporcional ao ATK dela
 	b.add_item("axe_iron", 1)
 	check(sim.equip(b, "axe_iron", true) and absf(b.stats.titan_hit - Balance.TITAN_OFFHAND_MULT * gd.items["axe_iron"].atk / gd.items["axe_golem"].atk) < 0.001, "2ª arma mais fraca: golpe duplo menor (%.3f)" % b.stats.titan_hit)
@@ -30416,6 +30426,23 @@ func _check_kharzun_rewards(gd, sim) -> void:
 				if md and md.level >= 30 and md.level <= 36 and lt and lt.entries.any(func(en): return en["item"] == mat) and not (mid in where):
 					where.append(mid)
 		check(not where.is_empty(), "Kharzun: material do lendário 35 (%s) cai em monstro 30-35 dos mapas do Ato II (%s)" % [mat, where])
+	# Rinoceronte de Guerra (chefe de mundo 30-40, relato do jogador 2026-12-07): saque e baú do MVP pagam os materiais do lendário 35
+	var lv35_mats := [Balance.PLUS_HORDE_BADGE, Balance.PLUS_HORDE_STEEL]
+	var rhino_lt: LootTable = gd.loot_tables.get(gd.monsters["war_rhino"].loot_table)
+	var rhino_mats: Array = []
+	for en in rhino_lt.entries:
+		if en["item"] != "legend_coin" and gd.items.has(en["item"]) and gd.items[en["item"]].type == ItemDef.Type.MATERIAL:
+			rhino_mats.append(en["item"])
+	check(not rhino_mats.is_empty() and rhino_mats.all(func(m): return m in lv35_mats) and lv35_mats.all(func(m): return m in rhino_mats),
+		"Kharzun: Rinoceronte de Guerra só solta materiais do lendário 35, os dois (%s)" % [rhino_mats])
+	var band := MvpSystem.band_of("war_rhino")
+	var chest_mats: Array = []
+	for pack in Balance.MVP_CHEST[band]:
+		for m in pack["items"]:
+			if not (m in chest_mats):
+				chest_mats.append(m)
+	check(chest_mats.all(func(m): return m in lv35_mats) and lv35_mats.all(func(m): return m in chest_mats),
+		"Kharzun: baú do MVP do Rinoceronte (faixa %d) paga só os materiais do lendário 35 (%s)" % [band, chest_mats])
 	var l45ids: Array = gd.legendary_pool(cls, 45)
 	check(not l45ids.is_empty() and sim.enhance_cost(gd.items[l45ids[0]], 0)["item"] == "dwarf_steel", "Kharzun: lendário 45 também usa Aço Anão")
 	var steel := 0
@@ -32156,7 +32183,29 @@ func _check_anim_wave1(gd, sim) -> void:
 	var exe: SkillDef = gd.basic_skill_for_class(gd.classes["berserker"], "axe2h", "", "executor")
 	check(EntityView.clip_for_skill(exe, "axe2h", "", 0) == "atk_sweep_2h" and EntityView.clip_for_skill(exe, "axe2h", "", 1) == "atk_finisher",
 		"anim onda 1: Executor alterna talho de duas mãos e golpe de cima")
-	check(EntityView.clip_for_skill(exe, "axe2h", "axe2h", 1) == "atk_sweep", "anim onda 1: Empunhadura de Titã segue no atk_sweep")
+	# Empunhadura de Titã (relato do jogador 2026-12-07: no atk_sweep o 2º machado ficava em cima do 1º): clipes próprios do par
+	check(EntityView.clip_for_skill(exe, "axe2h", "axe2h", 0) == "atk_titan_a" and EntityView.clip_for_skill(exe, "axe2h", "axe2h", 1) == "atk_titan_b",
+		"Titã: básico do par alterna atk_titan_a/atk_titan_b")
+	for c in ["atk_titan_a", "atk_titan_b", "atk_titan_x", "atk_titan_slam"]:
+		check(EntityView.CLASS_ONLY_CLIPS.get(c, "") == "berserker" and EntityView.IMPACT_FRAME.has(c) and EntityView.COIL_FRAME.has(c)
+			and not WeaponArcs.arc_entry(c, "axe2h").is_empty(), "Titã: %s só no kit do Berserker, com impacto, preparo e arco" % c)
+	check(EntityView.fallback_clip("atk_titan_a") == "atk_sweep" and EntityView.fallback_clip("atk_titan_slam") == "atk_finisher", "Titã: kit antigo cai no talho / golpe de cima")
+	var t_fire: SkillDef = gd.skills["ber_glad_fire"]
+	var t_fin: SkillDef = gd.skills["ber_glad_finale"]
+	check(EntityView.clip_for_skill(t_fire, "axe2h", "axe2h", 0) == "atk_titan_x" and EntityView.clip_for_skill(t_fin, "axe2h", "axe2h", 0) == "atk_titan_slam",
+		"Titã: leque = tesoura dos dois machados, golpe de cima = os dois de cima")
+	check(EntityView.clip_for_skill(t_fire, "axe2h", "", 0) != "atk_titan_x" and EntityView.clip_for_skill(t_fin, "axe2h", "", 0) == "atk_finisher", "Titã: sem o par os clipes de sempre")
+	check(not WeaponArcs.dual_entry("atk_titan_x", "axe2h", 1).is_empty(), "Titã: tesoura dá a lasca do machado esquerdo")
+	var tk := KitModel.create("male", Color.WHITE, 0.025, "berserker")
+	add_child(tk)
+	check(tk.anim != null and tk.anim.has_animation("idle_titan") and tk.anim.has_animation("run_titan"), "Titã: kit do Berserker tem idle_titan/run_titan")
+	for c in ["atk_titan_a", "atk_titan_b", "atk_titan_x", "atk_titan_slam"]:
+		check(tk.resolve(c) != "", "Titã: kit do Berserker tem %s" % c)
+	tk.titan_pair = true
+	check(tk.titan_clip("idle") == "idle_titan" and tk.run_clip() == "run_titan", "Titã: guarda e corrida do par")
+	tk.titan_pair = false
+	check(tk.titan_clip("idle") == "" and tk.run_clip() == "run", "Titã: sem o par, idle/run comuns")
+	tk.free()
 	check(EntityView.fallback_clip("atk_sweep_2h") == "atk_sweep" and EntityView.IMPACT_FRAME.get("atk_sweep_2h", 0) == EntityView.IMPACT_FRAME["atk_sweep"],
 		"anim onda 1: atk_sweep_2h (onda 2) cai no atk_sweep com o mesmo impacto até o clipe chegar")
 	# onda 2: machado de uma mão / dois machados = talhos de cima alternados (só no kit do Berserker; o resto cai no golpe de duas armas)

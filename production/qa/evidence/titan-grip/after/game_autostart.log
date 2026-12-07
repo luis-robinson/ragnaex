@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+BOOT start_enter 10611
+BOOT main_enter 13701
+BOOT main_nodes 1150
+BOOT sim_maps 508 wall=508 mapas=71
+BOOT bots 4588 wall=4590 entidades=717
+BOOT player 18
+WARNING: Adding 'Z_city_aldara_moinho_pas' as child to 'Z_city_aldara_moinho_pas_pivo' will make owner 'RagnaEx_city_aldara' inconsistent. Consider unsetting the owner beforehand.
+   at: add_child (scene/main/node.cpp:1728)
+   GDScript backtrace (most recent call first):
+       [0] _make_spinners (res://game/world/map_builder.gd:126)
+       [1] build (res://game/world/map_builder.gd:50)
+       [2] _show_map (res://game/main.gd:537)
+       [3] start_game (res://game/main.gd:326)
+       [4] _enter_sync (res://game/main.gd:143)
+       [5] _ready (res://game/main.gd:131)
+BOOT map_build 1826 views=55 fila=0
+BOOT world_total 6951
+SMOKE party: 2 membros, líder=Smoke
+screenshot: C:/Users/luisf/Desktop/projects/ragnaex/production/qa/evidence/titan-grip/after/game_autostart.png
+SMOKE OK: map=city_aldara hp=684 entities=841 views=179
+SMOKE SOM: blood=1, dash_ready=1, die_monster=1, dodge=1, equip=1, hit_chop=1, hurt=2, potion=1, swing=5, ui_open=5, whoosh=2
+SMOKE MUSICA: atual=aldara tocadas={ "aldara": 1 }

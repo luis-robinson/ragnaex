@@ -1,0 +1,34 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+--- _check_form_clips
+--- _check_anim_review
+--- _check_weapon_arcs
+--- _check_weapon_arcs_wave1
+--- _check_weapon_arcs_wave3
+--- _check_weapon_arcs_wave2
+--- _check_weapon_arcs_wave4
+--- _check_weapon_arcs_wave5
+--- _check_weapon_arcs_wave6
+--- _check_clip_routing
+--- _check_axe_kit
+--- _check_kit_geo_cache
+--- _check_skill_clips
+--- _check_titan_grip
+--- _check_kit_addon
+--- _check_boss_kit
+--- _check_tank_kit
+--- _check_anim_wave1
+ERROR: FAIL: anim onda 1: Empunhadura de Titã segue no atk_sweep
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/tests/run_tests.gd:30)
+       [1] _check_anim_wave1 (res://tools/tests/run_tests.gd:32186)
+       [2] run_only (res://tools/tests/run_tests.gd:3791)
+       [3] _ready (res://tools/tests/run_tests.gd:42)
+FAIL: anim onda 1: Empunhadura de Titã segue no atk_sweep
+--- _check_anim_wave5
+--- _check_anim_wave3_forms
+--- _check_anim_wave3
+--only: 21 grupos
+
+=== 22020 passed, 1 failed ===

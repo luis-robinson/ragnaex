@@ -3132,7 +3132,7 @@ const MVP_CHEST := [
 	[{"items": {"iron_ore": 5}, "gold": 0}, {"items": {"star_ore": 2}, "gold": 0}, {"items": {"iron_ore": 2}, "gold": 300}],
 	[{"items": {"iron_ore": 8}, "gold": 0}, {"items": {"star_ore": 3}, "gold": 0}, {"items": {"elf_steel": 3}, "gold": 0}],
 	[{"items": {"star_ore": 3}, "gold": 0}, {"items": {"holy_silver": 3}, "gold": 0}, {"items": {"dawn_shard": 2}, "gold": 0}],
-	[{"items": {"star_ore": 4}, "gold": 0}, {"items": {"holy_silver": 4}, "gold": 0}, {"items": {"dawn_shard": 3}, "gold": 0}],
+	[{"items": {"horde_badge": 6}, "gold": 0}, {"items": {"troll_tusk": 3}, "gold": 0}, {"items": {"horde_badge": 3}, "gold": 450}],     # 30-40 (Rinoceronte): materiais do lendário 35 (PLUS_HORDE_*; relato do jogador 2026-12-07)
 	[{"items": {"dwarf_steel": 5}, "gold": 0}, {"items": {"kharzun_ember_core": 2}, "gold": 0}, {"items": {"star_ore": 4}, "gold": 600}],
 	[{"items": {"living_chitin": 8}, "gold": 0}, {"items": {"synapse_gland": 3}, "gold": 0}, {"items": {"living_chitin": 4}, "gold": 900}],     # Ato IV (Coro Faminto)
 	[{"items": {"votive_bronze": 8}, "gold": 0}, {"items": {"votive_ember": 3}, "gold": 0}, {"items": {"votive_bronze": 4}, "gold": 1100}],     # Ato V (Arauto do Tributo)

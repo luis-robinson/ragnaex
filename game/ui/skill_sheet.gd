@@ -17,7 +17,7 @@ static func resolved(p: SimEntity, s: SkillDef) -> SkillDef:
 ## Poder final do golpe (sem sorteio): rank × bônus de skill/conjunto × elemento × escudo.
 static func power_of(p: SimEntity, r: SkillDef) -> float:
 	var lv := p.mastery_of(r.id)
-	return r.power_at(lv) * p.stats.skill_power_mult(r.id) * p.stats.element_mult(r.elements) * ShieldSystem.shield_power(Sim, p, r)
+	return r.power_at(lv) * p.stats.skill_power_mult(r.id) * p.stats.element_mult(r.elements) * ShieldSystem.shield_power(Sim, p, r) 		* TitanSystem.power_mult(p, r)          # Empunhadura de Titã: golpe duplo (mesma conta do _apply_skill)
 
 ## Dano médio por acerto contra alvo sem defesa (o boneco de treino): {avg, lo, hi, crit, crit_pct, hits}.
 static func damage_of(p: SimEntity, r: SkillDef) -> Dictionary:
@@ -97,6 +97,10 @@ static func _area(r: SkillDef) -> String:
 static func _effect_rows(p: SimEntity, r: SkillDef, longer: float) -> Array:
 	var out: Array = []
 	var fx: Dictionary = r.effects
+	if TitanSystem.double_hit(p, r):           # Empunhadura de Titã: o Dano acima já conta a 2ª arma
+		out.append(["Golpe duplo", "as duas armas batem: +%.0f%% (já no Dano)" % (p.stats.titan_hit * 100.0)])
+	elif p.stats.titan_pair and r.kind != SkillDef.Kind.BUFF and TitanSystem.refined(p, Balance.SECOND_AXE_FLAG):
+		out.append(["Segundo Machado", "alvo abaixo de %.0f%% da vida: +%.0f%%" % [Balance.SECOND_AXE_BELOW * 100.0, p.stats.titan_hit * 100.0]])
 	if fx.get("storm") is Dictionary:          # Suprema: tempestade (StormSystem)
 		var st: Dictionary = fx["storm"]
 		var n := int(float(st.get("duration", 8.0)) / maxf(0.05, float(st.get("every", 1.0))))

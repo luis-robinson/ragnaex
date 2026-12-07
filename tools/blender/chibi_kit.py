@@ -1393,6 +1393,87 @@ def animate_wave5(rig, sex, class_id=None):
             _pose_action(rig, name, [(f, dict(pose), hips) for f, pose, hips in keys], end)
 
 
+# Empunhadura de Titã (Berserker ascendido: machado de duas mãos em CADA mão; no jogo o da esquerda é o da direita espelhado
+# no osso hand.L, KitModel._ensure_off_twohand). Antes o par tocava o atk_sweep, em que a mão esquerda segura o MESMO cabo: o
+# 2º machado ficava em cima do 1º ou atrás das costas. Clipes só do kit do Berserker, de titan_clips_solve.py ->
+# titan_clips_data.py (desenho das chaves lá): atk_titan_a (talho largo do machado direito), atk_titan_b (espelho, o esquerdo),
+# atk_titan_x (tesoura: os dois abrem e cruzam na frente; golpes em leque das skills), atk_titan_slam (os dois de cima; no
+# lugar do atk_finisher) e a guarda do par parado/correndo (idle_titan, run_titan: um machado de cada lado, lâminas para
+# fora). Todos começam e acabam na guarda do par (não na READY). EntityView.titan_clip escolhe; impactos = IMPACT_FRAME.
+TITAN_IMPACT = {"atk_titan_a": 8, "atk_titan_b": 8, "atk_titan_x": 8, "atk_titan_slam": 10}
+TITAN_CLASSES = ("berserker",)
+TITAN_ARMS = ("upper_arm.R", "forearm.R", "hand.R", "upper_arm.L", "forearm.L", "hand.L")
+TITAN_RUN_SWING = 5.0           # graus que cada braço balança na corrida (machado pesado: quase parado)
+IMPACT.update(TITAN_IMPACT)
+
+
+def animate_titan(rig, sex, class_id=None):
+    """Golpes e guarda do par de machados de duas mãos (Empunhadura de Titã). Fora do animate_v3: só o kit do Berserker."""
+    if class_id not in TITAN_CLASSES:
+        return
+    import titan_clips_data
+    solved = titan_clips_data.SOLVED[sex]
+    for name in TITAN_IMPACT:
+        end, keys = solved[name]
+        _pose_action(rig, name, [(f, dict(pose), hips) for f, pose, hips in keys], end)
+    carry_i = solved["idle_titan"][1][0][1]
+    carry_r = solved["run_titan"][1][0][1]
+
+    def idle(ph):
+        p, h = _idle_pose(ph)
+        for b in TITAN_ARMS:
+            p[b] = carry_i[b]
+        p["upper_arm.R"] = _add(carry_i["upper_arm.R"], (2.0 * math.sin(ph + 0.9), 0, 0))
+        p["upper_arm.L"] = _add(carry_i["upper_arm.L"], (2.0 * math.sin(ph + 1.4), 0, 0))
+        return p, h
+    _cycle(rig, "idle_titan", 48, idle, step=3)
+
+    def run(ph):
+        p, h = _run_pose(ph)
+        s = math.sin(ph)
+        for b in TITAN_ARMS:
+            p[b] = carry_r[b]
+        p["upper_arm.R"] = _add(carry_r["upper_arm.R"], (TITAN_RUN_SWING * s, 0, 0))
+        p["upper_arm.L"] = _add(carry_r["upper_arm.L"], (-TITAN_RUN_SWING * s, 0, 0))
+        return p, h
+    _cycle(rig, "run_titan", 16, run, step=1)
+
+
+def mirrored_left(rig, src, name):
+    """Cópia espelhada (X do rig) de uma arma da mão direita, presa em hand.L: o machado esquerdo da Empunhadura de Titã como
+    o jogo o monta. Só para medir/ver (folga do chão, folhas de revisão): quem chama apaga antes do export."""
+    me = src.data.copy()
+    o = bpy.data.objects.new(name, me)
+    src.users_collection[0].objects.link(o)
+    bpy.context.view_layer.update()
+    m = rig.matrix_world.inverted() @ src.matrix_world
+    for v in me.vertices:
+        c = m @ v.co
+        v.co = (-c.x, c.y, c.z)
+    me.flip_normals()
+    o.matrix_world = rig.matrix_world.copy()
+    o.vertex_groups.clear()                  # os grupos vêm junto com a malha copiada (hand.R)
+    skin_rigid(o, rig, "hand.L")
+    return o
+
+
+def clear_titan(rig, class_id=None):
+    """Folga do chão do machado ESQUERDO nos golpes do par (o kit não traz a malha: espelha cada wpn_main_axe2h*, mede e apaga)."""
+    if class_id not in TITAN_CLASSES:
+        return {}
+    clips = [n for n in _tracks(rig) if n in TITAN_IMPACT]
+    src = [o for o in rig.children if o.type == "MESH" and o.name.startswith("wpn_main_axe2h")]
+    if not clips or not src:
+        return {}
+    tmp = [mirrored_left(rig, o, "tmp_titan_%d" % i) for i, o in enumerate(src)]
+    out = clear_ground(rig, [("hand.L", tmp, "turn")], clips)
+    for o in tmp:
+        me = o.data
+        bpy.data.objects.remove(o, do_unlink=True)
+        bpy.data.meshes.remove(me)
+    return out
+
+
 # Postura por classe (auditoria 4.4, opção B de production/qa/evidence/anim-wave3/code/stance-layer-proposal.md; onda 5): antes
 # todo kit tocava golpes byte a byte iguais (um Berserker batia como um Bispo). Aqui cada classe ganha um DELTA de pose
 # somado aos clipes de golpe/skill do kit dela, depois de todos os animate_* e ANTES da folga do chão (clear_weapons):
@@ -2525,7 +2606,7 @@ CLIP_WIELDS = {"atk_axe_": ("axe",), "atk_claw_": ("claw",), "atk_bow": ("bow",)
 # O mesmo, só no kit de uma classe (onda 5): com a postura da classe (STANCE) a mão desce uns centímetros e a arma mais
 # comprida do kit, que nunca toca o golpe de duas armas, passava a girar a mão nele (Druida: cajado/malho no atk_dual_b,
 # 5 quadros a 100° por quadro; Berserker: machado de duas mãos).
-CLASS_CLIP_WIELDS = {"druid": {"atk_dual_": ("mace",)}, "berserker": {"atk_dual_": ("axe", "claw")}}
+CLASS_CLIP_WIELDS = {"druid": {"atk_dual_": ("mace",)}, "berserker": {"atk_dual_": ("axe", "claw"), "atk_titan_": ("axe2h",)}}
 
 
 # ---------------------------------------------------------------------------
@@ -3518,8 +3599,10 @@ def build_kit(sex, out_dir=None, class_id=None):
     animate_wave2(base["rig"], sex, class_id)        # onda 2 da auditoria de golpes (arco, machados, duas mãos)
     animate_wave3(base["rig"], sex, class_id)        # onda 3: giro, morte, coice do mosquete, ceifada curta, martelada no chão
     animate_wave5(base["rig"], sex, class_id)        # onda 5: soco-rasgo das garras (Berserker Punhos)
+    animate_titan(base["rig"], sex, class_id)        # Empunhadura de Titã: golpes e guarda do par de machados de 2 mãos (Berserker)
     apply_stance(base["rig"], class_id)             # onda 5: postura da classe nos golpes (STANCE), antes da folga do chão
     clear_weapons(base["rig"], class_id)  # golpes de cima cravavam a ponta no chão (espada -0,2 m, montante -0,5 m, lança -0,9 m)
+    clear_titan(base["rig"], class_id)    # ... e o machado esquerdo do par (espelho do direito, só medido)
     # Godot não aceita "." em nome de nó
     for o in bpy.context.scene.objects:
         if "." in o.name:

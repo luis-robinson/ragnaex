@@ -3420,6 +3420,11 @@ func _bag_shot(path: String) -> void:
 		if DevArgs.has("--asc_empty"):  # teia de ascensão sem nada comprado (como quem acabou de ascender)
 			ProgressionSystem.asc_reset(Sim, ap)
 			ap.recompute_stats()
+		if DevArgs.has("--titan"):      # Berserker ascendido: machado de 2 mãos nas duas mãos (revisar a linha "Golpe duplo" da ficha C)
+			var tid: String = DevArgs.value("--titan") if DevArgs.flag("--titan") else "axe_golem"
+			ap.add_item(tid, 2)
+			Sim.equip(ap, tid)
+			Sim.equip(ap, tid, true)
 		ap.elem_stage = int(DevArgs.value("--elem_stage", "0"))
 		ap.elem_xp = int(DevArgs.value("--elem_xp", "0"))
 		ap.mp = ap.stats.max_mp

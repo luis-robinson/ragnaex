@@ -56,6 +56,7 @@ var _prepared: Dictionary = {}       # nome -> true quando os materiais toon já
 var _outline := 0.025
 var _cols := {}                      # cores do visual guardadas para peças que aparecem depois (hair, beard, iris, m_skin, mark)
 var legs: LegOverlay = null          # pernas correndo por cima do golpe
+var titan_pair := false              # Empunhadura de Titã (machado de 2 mãos nas duas mãos): guarda e corrida próprias
 var tall_shield := false             # escudo alto na mão esquerda (apply_equipment): corrida e guarda próprias
 var shield_ground: ShieldGround = null     # a ponta do escudo encolhe em vez de furar o chão (kits com o osso da ponta)
 var fade: PoseFade = null            # troca de clipe sem tranco (desliza da pose da tela)
@@ -316,9 +317,16 @@ func resolve(clip: String) -> String:
 func tall_clip(clip: String) -> String:
 	return resolve(TALL_CLIPS.get(clip, "")) if tall_shield else ""
 
-## Corrida de quem está com este equipamento ("run", ou a do escudo alto).
+## Variante do clipe para o par de machados de 2 mãos ("" = toca o comum: sem o par, clipe sem variante ou kit antigo).
+const TITAN_CLIPS := {"idle": "idle_titan", "run": "run_titan"}
+func titan_clip(clip: String) -> String:
+	return resolve(TITAN_CLIPS.get(clip, "")) if titan_pair else ""
+
+## Corrida de quem está com este equipamento ("run", ou a do escudo alto / do par de Titã).
 func run_clip() -> String:
 	var t := tall_clip("run")
+	if t == "":
+		t = titan_clip("run")
 	return t if t != "" else resolve("run")
 
 ## Guarda de escudo de quem está com este equipamento ("block_shield", ou a do escudo alto).
@@ -621,6 +629,7 @@ func apply_equipment(eq: Dictionary, bare_body: Color = Color(0.55, 0.42, 0.3), 
 	var main: ItemDef = eq.get(ItemDef.Slot.WEAPON)
 	var off: ItemDef = eq.get(ItemDef.Slot.OFFHAND)
 	tall_shield = is_tall_shield(off)
+	titan_pair = main != null and off != null and main.weapon_type in Balance.TITAN_WEAPONS and off.weapon_type in Balance.TITAN_WEAPONS
 	for w: ItemDef in [main, off]:          # arma que só existe no kit extra (Ato III: armas do 50 no _a3; sem ela, main_node/off_node_of caem na do Ato II/30)
 		if w and w.weapon_style != "" and not _addon_tried.has(addon_suffix_of(w.weapon_style)) and GearCatalog.act2_fallback_style(w.weapon_style) != "" \
 				and not _nodes.has("wpn_%s_%s_%s" % ["main" if w == main else "off", w.weapon_type, w.weapon_style]):

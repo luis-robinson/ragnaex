@@ -49,7 +49,7 @@ refino daquela faixa numa quantidade que vale ~1-2 passos de refino. Exemplos (c
 | 1-10 | 5 Minério de Ferro | 2 Minério Estelar | 300 ouro + 2 Minério de Ferro |
 | 10-20 | 8 Minério de Ferro | 3 Minério Estelar | material élfico ×3 |
 | 20-30 | 3 Minério Estelar | Prata Consagrada ×3 | Fragmento da Aurora ×2 |
-| 30-40 | 4 Minério Estelar | Prata Consagrada ×4 | Fragmento da Aurora ×3 |
+| 30-40 | Insígnia da Horda ×6 | Presa de Troll ×3 | Insígnia da Horda ×3 + 450 ouro |
 | 40-45 / 45-50 | Aço Anão ×5 | Brasa de Kharzun ×2 | 4 Minério Estelar + ouro |
 
 O pacote mais raro (o "minério de ouro" de cada faixa: Estelar, Fragmento, Brasa) vem em quantidade menor. Pode guardar o

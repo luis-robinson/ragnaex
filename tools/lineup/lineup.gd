@@ -143,6 +143,8 @@ func _build_block_film() -> void:
 ## Clipe que o boneco toca com o equipamento dele: a variante do escudo alto se houver (--plain = sempre o comum).
 func _worn_clip(k: KitModel, clip: String) -> String:
 	var tall := "" if DevArgs.has("--plain") else k.tall_clip(clip)
+	if tall == "" and not DevArgs.has("--plain"):
+		tall = k.titan_clip(clip)              # --titan: idle/run do par de machados de 2 mãos
 	return tall if tall != "" else k.resolve(clip)
 
 ## --shields --styles=a,b: um boneco por estilo de escudo, no kit da classe dona, de perto.

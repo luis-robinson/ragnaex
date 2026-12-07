@@ -70,6 +70,12 @@ func _process(_delta: float) -> void:
 func is_open(name: String = "") -> bool:
 	return wins.has(name) if name != "" else not wins.is_empty()
 
+## Linha da Empunhadura/Garras de Titã na ficha C: quanto o golpe duplo soma e quanto o básico perde de velocidade.
+## Ex.: "+45% no básico e nas skills de Titã; básico 22% mais lento".
+static func titan_text(s: Stats) -> String:
+	var who := "no básico e nas skills de Titã" if s.titan_pair else "no básico"
+	return "+%.0f%% %s; básico %.0f%% mais lento" % [s.titan_hit * 100.0, who, (1.0 - s.titan_speed) * 100.0]
+
 ## Por que a janela `name` ainda está fechada na introdução e como abrir (aviso quando a tecla é apertada).
 ## Ex.: "Grupo: abre no nível 6 com a missão de Capitão Bran (ou sozinho no nível 8)."
 static func locked_hint(p: SimEntity, name: String) -> String:
@@ -697,6 +703,8 @@ func _char_status(p: SimEntity, side: VBoxContainer) -> void:
 			[s.threat_pct, "Ameaça", "+%.0f%%"], [s.vit_dmg_pct, "Dano pela VIT", "+%.0f%%"]]:
 		if float(e[0]) > 0.0:
 			atk_extra.append([e[1], e[2] % float(e[0])])
+	if s.titan_pair or s.titan_claws:          # Empunhadura/Garras de Titã: a 2ª arma vai no golpe duplo, não no ATK (TitanSystem)
+		atk_extra.append(["Golpe duplo" if s.titan_pair else "Garras de Titã", titan_text(s)])
 	_char_group(side, "Ataque", [["ATK", "%.0f" % s.patk], ["MATK", "%.0f" % s.matk],
 		["Crít.", "%.1f%%" % s.crit_phys], ["Crít. mág.", "%.1f%%" % s.crit_mag]], atk_extra)
 	var def_extra: Array = []

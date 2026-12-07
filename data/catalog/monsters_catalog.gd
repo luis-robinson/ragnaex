@@ -2358,7 +2358,7 @@ static func _world_boss_loot() -> Array:
 		_lt("lt_ancestral_boar", [{"item": "boar_tusk", "chance": 1.0, "min": 5, "max": 8}, {"item": "iron_ore", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 0.6}]),
 		_lt("lt_ancient_elk", [{"item": "heartwood", "chance": 1.0, "min": 2, "max": 4}, {"item": "elf_steel", "chance": 1.0, "min": 4, "max": 6}, {"item": "elixir_might", "chance": 1.0}]),
 		_lt("lt_ruins_basilisk", [{"item": "dawn_shard", "chance": 1.0, "min": 2, "max": 3}, {"item": "holy_silver", "chance": 1.0, "min": 6, "max": 9}, {"item": "elixir_might", "chance": 1.0}]),
-		_lt("lt_war_rhino", [{"item": "orc_steel", "chance": 1.0, "min": 6, "max": 9}, {"item": "troll_tusk", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.3}]),
+		_lt("lt_war_rhino", [{"item": "horde_badge", "chance": 1.0, "min": 6, "max": 9}, {"item": "troll_tusk", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.3}]),
 		_lt("lt_iron_wolf_king", [{"item": "dire_pelt", "chance": 1.0, "min": 4, "max": 6}, {"item": "ghar_badge", "chance": 1.0, "min": 2, "max": 4}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.4}]),
 		_lt("lt_porcelain_stag", [{"item": "weeping_porcelain", "chance": 1.0, "min": 3, "max": 4}, {"item": "festim_ribbon", "chance": 1.0, "min": 5, "max": 7}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.5}]),
 	]

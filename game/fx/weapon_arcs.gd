@@ -166,6 +166,10 @@ const CLIP_ARC := {
 	"atk_sweep_2h|*": [1.0, "F"], "atk_sweep_2h|axe2h": [1.0, "F"],
 	# talhos de machado de uma mão (onda 2): de cima, com inclinação diagonal (tabela: dx +1,38 / -1,14)
 	"atk_axe_a|axe": [0.0, "S"], "atk_axe_b|axe": [0.0, "S"],
+	# Empunhadura de Titã (par de machados de 2 mãos, clipes só do kit do Berserker; medido com arc_measure.gd, ver
+	# production/qa/evidence/titan-grip/): a = talho do direito para +X, b = do esquerdo para -X, x = tesoura (o direito
+	# para +X; o esquerdo ganha a lasca em DUAL_ARC), slam = os dois de cima
+	"atk_titan_a|axe2h": [1.0, "F"], "atk_titan_b|axe2h": [-1.0, "F"], "atk_titan_x|axe2h": [1.0, "F"], "atk_titan_slam|axe2h": [0.0, "S"],
 	# 2º golpe do básico da lança (onda 4 da animação): estocada do alto; tabela (kit_ranger, papel "other"): tipo de cima
 	"atk_staff|spear": [0.0, "S"],
 }
@@ -197,6 +201,7 @@ const DUAL_ARC := {
 	"atk_sweep|axe": [[1.0, "F"], []], "atk_sweep|mace": [[1.0, "F"], [-1.0, "F"]], "atk_sweep|sword": [[1.0, "F"], [-1.0, "F"]],
 	"atk_sweep|dagger": [[1.0, "F"], [1.0, "F"]], "atk_sweep|claw": [[], [1.0, "F"]],
 	"atk_sweep|axe2h": [[], [1.0, "F"]],
+	"atk_titan_x|axe2h": [[], [-1.0, "F"]],     # tesoura da Titã: o machado esquerdo fecha para -X (a/b/slam: só o arco da linha de CLIP_ARC)
 	"atk_axe_a|axe": [[0.0, "S"], []], "atk_claw_a|claw": [[1.0, "W"], []], "atk_claw_b|claw": [[], [-1.0, "W"]], "atk_axe_b|axe": [[], [0.0, "S"]],     # talho de machado (onda 2): só a mão que bate
 	# onda 5: de cima em par = um crescente em pé (da principal) + a lasca da mão de trás quando ela corre de lado (tabela);
 	# estocada em par = cunha (+ a da mão de trás quando ela também estoca)
