@@ -26,6 +26,11 @@ static func enhance_cost(sim: WorldSim, it: ItemDef, current: int) -> Dictionary
 		var kh_mat: String = Balance.PLUS_KHARZUN_EMBER if nxt >= Balance.PLUS_STAR_FROM else Balance.PLUS_KHARZUN_STEEL
 		var kh_n := (nxt - Balance.PLUS_STAR_FROM + 1) if nxt >= Balance.PLUS_STAR_FROM else int((nxt + 1) / 2.0) + 1
 		return {"gold": int(Balance.PLUS_GOLD_BASE * (tier + 1) * pow(nxt, 1.5) * Balance.PLUS_KHARZUN_GOLD_MULT), "item": kh_mat, "count": kh_n}
+	if it.is_legendary() and it.level_req >= Balance.PLUS_HORDE_LEVEL:
+		# lendário 35 (Ato II, mapas 30-35): Insígnia da Horda e, do +6 em diante, Presa de Troll; qualquer ferreiro
+		var hd_mat: String = Balance.PLUS_HORDE_STEEL if nxt >= Balance.PLUS_STAR_FROM else Balance.PLUS_HORDE_BADGE
+		var hd_n := (nxt - Balance.PLUS_STAR_FROM + 1) if nxt >= Balance.PLUS_STAR_FROM else int((nxt + 1) / 2.0) + 1
+		return {"gold": int(Balance.PLUS_GOLD_BASE * (tier + 1) * pow(nxt, 1.5) * Balance.PLUS_HORDE_GOLD_MULT), "item": hd_mat, "count": hd_n}
 	if it.is_legendary() and it.level_req >= Balance.PLUS_DAWN_LEVEL:
 		# lendários 25/30 (terceiro andar): Prata Consagrada e, do +6 em diante, Fragmento da Aurora
 		var dawn_mat := "dawn_shard" if nxt >= Balance.PLUS_STAR_FROM else "holy_silver"

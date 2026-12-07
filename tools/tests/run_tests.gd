@@ -30352,7 +30352,20 @@ func _check_kharzun_rewards(gd, sim) -> void:
 	var c1: Dictionary = sim.enhance_cost(l40, 0)
 	var c6: Dictionary = sim.enhance_cost(l40, Balance.PLUS_STAR_FROM - 1)
 	check(c1["item"] == "dwarf_steel" and c6["item"] == "kharzun_ember_core", "Kharzun: lendário 40 aprimora com Aço Anão e, do +6, Brasa (%s, %s)" % [c1["item"], c6["item"]])
-	check(sim.enhance_cost(l35, 0)["item"] == "holy_silver", "Kharzun: lendário 35 continua na Prata Consagrada")
+	# lendário 35 (decisão do jogador 2026-12-07): materiais que caem nos mapas 30-35, não mais os do 21-30
+	var c35a: Dictionary = sim.enhance_cost(l35, 0)
+	var c35b: Dictionary = sim.enhance_cost(l35, Balance.PLUS_STAR_FROM - 1)
+	check(c35a["item"] == Balance.PLUS_HORDE_BADGE and c35b["item"] == Balance.PLUS_HORDE_STEEL,
+		"Kharzun: lendário 35 aprimora com Insígnia da Horda e, do +6, Presa de Troll (%s, %s)" % [c35a["item"], c35b["item"]])
+	for mat in [Balance.PLUS_HORDE_BADGE, Balance.PLUS_HORDE_STEEL]:
+		var where: Array = []
+		for mid in ["field_coast", "city_port", "field_steppe", "fort_trolls", "fort_war"]:
+			for sp in gd.maps[mid].spawners:
+				var md: MonsterDef = gd.monsters.get(str(sp.get("monster_id", "")))
+				var lt: LootTable = gd.loot_tables.get(md.loot_table) if md else null
+				if md and md.level >= 30 and md.level <= 36 and lt and lt.entries.any(func(en): return en["item"] == mat) and not (mid in where):
+					where.append(mid)
+		check(not where.is_empty(), "Kharzun: material do lendário 35 (%s) cai em monstro 30-35 dos mapas do Ato II (%s)" % [mat, where])
 	var l45ids: Array = gd.legendary_pool(cls, 45)
 	check(not l45ids.is_empty() and sim.enhance_cost(gd.items[l45ids[0]], 0)["item"] == "dwarf_steel", "Kharzun: lendário 45 também usa Aço Anão")
 	var steel := 0
