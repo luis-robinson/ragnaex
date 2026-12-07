@@ -87,6 +87,10 @@ static func _angel_power(owner: SimEntity, power: float) -> float:
 	var m := float(s.mastery_entry(owner.mastery_of(ANGEL_SKILL)).get("power_mult", 1.0)) if s != null and owner.is_character() else 1.0
 	return power * m * (1.0 + (Balance.ANGEL_STRONG_PCT / 100.0 if _flag(owner, FLAG_ANGEL_STRONG) else 0.0))
 
+## Poder de uma cura do anjo de `owner` (o mesmo de _angel_power; a ficha J mostra a cura de agora).
+static func angel_power(owner: SimEntity, power: float) -> float:
+	return _angel_power(owner, power)
+
 ## Luz de Partida: o tempo do anjo acabou; cura em área os aliados em volta dele.
 static func _parting_light(sim: WorldSim, angel: SimEntity, owner: SimEntity) -> void:
 	for o in sim.maps[angel.map_id]["entities"]:

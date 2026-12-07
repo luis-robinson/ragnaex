@@ -12,6 +12,7 @@ extends Node3D
 ##   --strip=<classe>: filme de um clipe — 8 cópias da classe, cada uma num instante do clipe, vistas de lado
 ##     ([--frames=N] bonecos; [--f0=<quadro> --fstep=1] = um boneco por quadro de 24 fps a partir desse)
 ##     [--titan[=<item>]]: Berserker com machado de 2 mãos nas duas mãos (Empunhadura de Titã)
+##   --mounted --titan [--plain] [--ride_anim=<clipe>]: quatro Berserkers com o par na sela (--plain = o "ride" comum)
 ##   --body=<male|female>: troca o corpo da classe nos filmes e fileiras (revisar o kit do outro sexo)
 ## Salva a screenshot e sai.
 
@@ -280,6 +281,9 @@ func _build_mounted() -> void:
 		cls_ids.clear()
 		for g in guard:
 			cls_ids.append("paladin")
+	var titan := DevArgs.has("--titan")       # --mounted --titan [--plain] [--ride_anim=<clipe>]: Berserkers com o par de Titã na sela
+	if titan:
+		cls_ids = ["berserker", "berserker", "berserker", "berserker"]
 	for i in range(cls_ids.size()):
 		var cls: ClassDef = GameData.classes[cls_ids[i]]
 		var root := Node3D.new()
@@ -296,6 +300,12 @@ func _build_mounted() -> void:
 			eq[GameData.items[iid].slot] = GameData.items[iid]
 		if not guard.is_empty() and GameData.items.has(guard[i]):
 			eq[ItemDef.Slot.OFFHAND] = GameData.items[guard[i]]
+		if titan:
+			for iid in GameData.legendary_pool(cls, 35, "executor"):
+				var it: ItemDef = GameData.items[iid]
+				if not eq.has(it.slot) or it.slot == ItemDef.Slot.WEAPON:
+					eq[it.slot] = it
+			eq[ItemDef.Slot.OFFHAND] = eq[ItemDef.Slot.WEAPON]
 		k.apply_equipment(eq)
 		var h := FormModel.create_from("res://assets/models/mob_horse.glb")
 		h.scale = Vector3.ONE * EntityView.HORSE_SCALE
@@ -306,6 +316,16 @@ func _build_mounted() -> void:
 		k.position.y = EntityView.SADDLE_Y
 		RidePose.ensure_clip(k.anim, k.skeleton)
 		var clip := k.resolve("ride")
+		if titan and RidePose.ensure_titan_clip(k.anim, k.skeleton):
+			clip = _worn_clip(k, "ride")
+			var strike := DevArgs.value("--ride_anim")       # golpe da sela: o clipe do golpe + pernas na sela (RideLegs), no impacto
+			if strike != "" and k.resolve(strike) != "":
+				clip = strike
+				var rl := RideLegs.new()
+				rl.setup(k.skeleton)
+				k.skeleton.add_child(rl)
+				rl.active = true
+			print("LINEUP montado titan clipe=%s" % clip)
 		if not guard.is_empty() and RidePose.ensure_guard_clip(k.anim, k.skeleton):      # como no jogo: guarda montada + pernas na sela
 			clip = _worn_clip(k, RidePose.GUARD_CLIP)
 			var legs := RideLegs.new()
@@ -315,7 +335,7 @@ func _build_mounted() -> void:
 			print("LINEUP montado %s clipe=%s" % [guard[i], clip])
 		if clip != "":
 			k.anim.play(clip)
-			k.anim.seek(0.2, true)
+			k.anim.seek(float(EntityView.IMPACT_FRAME[clip] - 1) / 24.0 if EntityView.IMPACT_FRAME.has(clip) else 0.2, true)
 			k.anim.pause()
 		if h.anim and h.anim.has_animation(_anim):     # cada cavalo numa fase do clipe (0, 1/4, 2/4, 3/4)
 			h.anim.play(_anim)

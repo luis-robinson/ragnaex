@@ -3,6 +3,8 @@ extends Node
 ## Bancada de skills (revisão em loop). Roda dentro do jogo, com as views/efeitos/câmera de verdade:
 ##   godot --path . -- --showcase=<classe> [--skill=<id>] --out=<pasta>      folha de 8 quadros por skill
 ##   godot --headless --path . -- --showcase=all --check                     lança todas as skills, sem fotos
+##   [--build=<id>]: skill geral (e de ascensão) com as armas dessa build (ex.: Execução com espada + pistola do Corsário)
+## Skill de ascensão: o jogador ganha a ascensão (missão) e a skill vai na vaga 7 (try_cast recusa ascensão em 1-6).
 ## Para cada skill: veste as armas da build dela, põe 3 bonecos de treino na frente, lança via Sim.try_cast mirando
 ## certo, e fotografa 8 quadros do começo da preparação até o fim da recuperação (quadro do impacto anotado no índice).
 
@@ -117,8 +119,15 @@ func _next(p: SimEntity) -> void:
 		p.ult_charge = Balance.ULT_MAX
 		p.ult_gap_until = 0.0
 		p.form = s.requires_form if s.requires_form != "" else str(s.effects.get("force_form", ""))
+	if s.ascension:                      # ascensão: missão feita e a skill na vaga 7 (1-6 recusam ascensão)
+		if not p.quests_completed.has("hx_asc_" + cid):
+			p.quests_completed.append("hx_asc_" + cid)
+		if p.skills.size() <= Balance.SKILL_SLOTS:
+			p.skills.resize(Balance.SKILL_SLOTS + Balance.ASC_SLOTS)
 	p.learned[sid] = true
 	p.skills[0] = s
+	if s.ascension:
+		p.skills[Balance.SKILL_SLOTS] = s
 	p.cooldowns.clear()
 	p.recompute_stats()
 	p.heal_full()
@@ -148,6 +157,8 @@ func _next(p: SimEntity) -> void:
 ## Armas da build da skill (comuns, tier 0): principal + secundária; skills gerais usam a 1ª build.
 func _gear(p: SimEntity, s: SkillDef) -> void:
 	var build := p.class_def.build_by_id(s.build)
+	if build.is_empty():
+		build = p.class_def.build_by_id(DevArgs.value("--build"))     # --build=<id>: armas dessa build na skill geral
 	if build.is_empty():
 		build = p.class_def.builds[0]
 	var main_t: String = build["main"][0]
@@ -210,7 +221,8 @@ func _fire(p: SimEntity) -> void:
 	p.mp = p.stats.max_mp
 	if s.ultimate:
 		p.ult_charge = Balance.ULT_MAX      # fora de luta a carga esvazia no preparo da bancada
-	var ok: bool = UltimateSystem.try_cast(Sim, p, _aim(p, s), Sim.maps[p.map_id]) if s.ultimate else Sim.try_cast(p, 0, _aim(p, s), Sim.maps[p.map_id])
+	var slot := Balance.SKILL_SLOTS if s.ascension else 0
+	var ok: bool = UltimateSystem.try_cast(Sim, p, _aim(p, s), Sim.maps[p.map_id]) if s.ultimate else Sim.try_cast(p, slot, _aim(p, s), Sim.maps[p.map_id])
 	if not ok:
 		printerr("SHOWCASE: %s não saiu (%s)" % [s.id, UltimateSystem.cast_block(Sim, p) if s.ultimate else Sim.requires_text(s.requires)])
 		_errors += 1

@@ -1046,6 +1046,7 @@ func _swap_mount() -> void:
 	horse.process_mode = Node.PROCESS_MODE_INHERIT
 	kit.position.y = SADDLE_Y / maxf(_base_scale, 0.01)
 	RidePose.ensure_clip(kit.anim, kit.skeleton)
+	RidePose.ensure_titan_clip(kit.anim, kit.skeleton)
 	RidePose.ensure_guard_clip(kit.anim, kit.skeleton)
 	if _ride_legs == null and kit.skeleton:
 		_ride_legs = RideLegs.new()
@@ -2071,14 +2072,17 @@ const IMPACT_FRAME := {"hatch": 13, "cast_heal_nature": 8, "cast_curse": 8, "cas
 	"basic_a": 5, "basic_b": 5, "heavy": 9,
 	"atk_scythe_a": 7, "atk_scythe_b": 7, "atk_hammer_ground": 8,
 	"atk_claw_a": 5, "atk_claw_b": 5,
-	"atk_titan_a": 8, "atk_titan_b": 8, "atk_titan_x": 8, "atk_titan_slam": 10}     # Empunhadura de Titã: golpes do par de machados de 2 mãos (kit do Berserker)     # onda 5: estocada das garras (Punhos)     # onda 3: ceifada do básico (Necromante), martelo no chão (Templário)     # golpes A/B e pesado das formas de bicho (onda 3)     # talhos de machado de uma mão (onda 2, só no kit do Berserker)     # sequência de duas mãos do Golpe do Cruzado (só no kit do Paladino)
+	"atk_titan_a": 8, "atk_titan_b": 8, "atk_titan_x": 8, "atk_titan_slam": 10,
+	"atk_titan_leap": 12, "atk_titan_charge": 5, "atk_titan_spin": 8, "atk_titan_flurry": 5, "atk_titan_claw": 6, "atk_titan_throw": 7, "shout_titan": 7, "buff_power_titan": 7}     # onda 2 do par: o impacto do clipe comum de cada um     # Empunhadura de Titã: golpes do par de machados de 2 mãos (kit do Berserker)     # onda 5: estocada das garras (Punhos)     # onda 3: ceifada do básico (Necromante), martelo no chão (Templário)     # golpes A/B e pesado das formas de bicho (onda 3)     # talhos de machado de uma mão (onda 2, só no kit do Berserker)     # sequência de duas mãos do Golpe do Cruzado (só no kit do Paladino)
 ## clipes só de modelo de monstro (não existem nos kits): wall_counter = contragolpe da Muralha (mob_ghar)
 const MOB_ONLY_CLIPS := {"wall_counter": "mob_ghar", "hatch": "mob_hive_egg", "rise": "mob_red_throne", "idle_throne": "mob_red_throne"}     # Trono Rubro: dorme e se levanta     # hatch: o Ovo da Avó-Casulo abre (Eclosão, Ato IV)
 ## clipes que só o kit de uma classe tem (chibi_kit.CHAIN_CLASSES): os kits genéricos e os das outras classes não levam
 const CLASS_ONLY_CLIPS := {"atk_2h_chain_a": "paladin", "atk_2h_chain_b": "paladin", "atk_2h_chain_c": "paladin",
 	"atk_axe_a": "berserker", "atk_axe_b": "berserker", "atk_scythe_a": "necromancer", "atk_scythe_b": "necromancer",
 	"atk_hammer_ground": "paladin", "atk_claw_a": "berserker", "atk_claw_b": "berserker",
-	"atk_titan_a": "berserker", "atk_titan_b": "berserker", "atk_titan_x": "berserker", "atk_titan_slam": "berserker"}     # o Bispo também tem atk_hammer_ground (onda 5)
+	"atk_titan_a": "berserker", "atk_titan_b": "berserker", "atk_titan_x": "berserker", "atk_titan_slam": "berserker",
+	"atk_titan_leap": "berserker", "atk_titan_charge": "berserker", "atk_titan_spin": "berserker", "atk_titan_flurry": "berserker",
+	"atk_titan_claw": "berserker", "atk_titan_throw": "berserker", "shout_titan": "berserker", "buff_power_titan": "berserker"}     # o Bispo também tem atk_hammer_ground (onda 5)
 const RUN_REF_SPEED := 5.2            # m/s em que o ciclo "run" do kit casa com o chão
 const TWO_HANDED_MELEE := ["sword2h", "mace2h", "axe2h", "scythe"]
 const BIG_TWO_HANDED := ["sword2h", "mace2h", "axe2h"]     # golpe em cone com as duas mãos no cabo: atk_sweep_2h (onda 2; sem ele, atk_sweep)
@@ -2143,7 +2147,7 @@ func _sig_base(base: String) -> String:
 ## canalizada, no alvo, invocação, leque de flechas), depois pela família da arma empunhada.
 ## Gestos de fase ativa longa (giro, canalização, pisão): repetem até a fase ativa acabar em vez de parar na pose final.
 const RECALL_ANIM_SPEED := 0.75      # conjuração da volta à cidade: gesto calmo, em laço
-const ACTIVE_LOOP := ["atk_spin", "cast_channel", "cast_shadow", "slam", "atk_thrust", "atk_scythe_reap"]     # atk_thrust: Lança Incansável (estocadas em canal)
+const ACTIVE_LOOP := ["atk_spin", "atk_titan_spin", "cast_channel", "cast_shadow", "slam", "atk_thrust", "atk_scythe_reap"]     # atk_thrust: Lança Incansável (estocadas em canal)
 ## Sequência de golpes (efeito "strikes", Golpe do Cruzado): um clipe por golpe (`strikes.clips`), cada impacto no tick
 ## do golpe dele. Os clipes atk_2h_chain_a/b/c (chibi_kit.animate_crusader) têm o impacto nos quadros 5/6/7 = os preparos
 ## que saem daqui (0,16 / 0,21 / 0,24 s), então tocam a ~1x; mudou `at` ou STRIKE_NEXT_AT: refaça os clipes. O próximo clipe entra depois desta fração do intervalo entre os golpes (o resto é a preparação dele).
@@ -2247,7 +2251,9 @@ const CLIP_FALLBACK := {"cast_heal_nature": "cast_nature", "cast_curse": "cast_s
 	"atk_scythe_reap": "cast_shadow", "shout_rally": "shout", "atk_sweep_2h": "atk_sweep",
 	"atk_axe_a": "atk_dual_a", "atk_axe_b": "atk_dual_b", "atk_scythe_a": "atk_staff", "atk_scythe_b": "atk_staff", "atk_hammer_ground": "cast_holy",
 	"atk_claw_a": "atk_dual_a", "atk_claw_b": "atk_dual_b",
-	"atk_titan_a": "atk_sweep", "atk_titan_b": "atk_sweep", "atk_titan_x": "atk_sweep", "atk_titan_slam": "atk_finisher"}     # talho de machado (onda 2): kit sem o clipe faz o golpe de duas armas     # atk_sweep_2h: onda 2 (Blender), duas mãos no cabo
+	"atk_titan_a": "atk_sweep", "atk_titan_b": "atk_sweep", "atk_titan_x": "atk_sweep", "atk_titan_slam": "atk_finisher",
+	"atk_titan_leap": "atk_leap", "atk_titan_charge": "atk_charge", "atk_titan_spin": "atk_spin", "atk_titan_flurry": "atk_flurry",
+	"atk_titan_claw": "atk_claw", "atk_titan_throw": "atk_throw", "shout_titan": "shout", "buff_power_titan": "buff_power"}     # talho de machado (onda 2): kit sem o clipe faz o golpe de duas armas     # atk_sweep_2h: onda 2 (Blender), duas mãos no cabo
 ## Antecipação sem atraso (pacote V2): quadro (24 fps, base 1) da 1ª pose de preparação de cada clipe = a primeira chave
 ## depois do repouso em chibi_kit (_pose_action). A skill começa o clipe ali (o 1º quadro já é a pose armada) em vez de
 ## correr os quadros neutros; o impacto continua no tick do dano (windup_timing). Clipe fora da tabela: sem salto.
@@ -2256,6 +2262,7 @@ const COIL_FRAME := {"cast_heal_nature": 3, "cast_curse": 3, "cast_wind": 4, "su
 	"atk_bow": 3, "atk_staff": 3, "cast": 3, "cast_buff": 3, "cast_ground": 5, "cast_channel": 4, "cast_target": 5, "atk_leap": 4,
 	"atk_charge": 3, "atk_throw": 4, "atk_shoot_multi": 4, "summon": 6, "atk_pistol": 3, "atk_slash_shot": 3, "atk_sweep": 5, "atk_sweep_2h": 5, "atk_axe_a": 3, "atk_axe_b": 3, "atk_scythe_a": 3, "atk_scythe_b": 3, "atk_hammer_ground": 4, "atk_claw_a": 3, "atk_claw_b": 3,
 	"atk_titan_a": 5, "atk_titan_b": 5, "atk_titan_x": 5, "atk_titan_slam": 5,
+	"atk_titan_leap": 4, "atk_titan_charge": 3, "atk_titan_flurry": 3, "atk_titan_claw": 4, "atk_titan_throw": 4, "shout_titan": 4, "buff_power_titan": 4,
 	"atk_finisher": 5, "atk_flurry": 3, "atk_claw": 4, "shout": 4, "cast_fire": 5, "cast_ice": 5, "cast_bolt": 5, "cast_holy": 4,
 	"cast_shadow": 3, "cast_nature": 5, "buff_power": 4, "buff_guard": 3, "buff_focus": 5, "atk_rifle": 3}
 const COIL_MIN_SPEED := 1.0         # pular para a pose armada nunca deixa o preparo abaixo de 1x (não vira câmera lenta)
@@ -2347,7 +2354,11 @@ static func clip_for_skill(s: SkillDef, weapon := "", offhand := "", combo := 0,
 ## Empunhadura de Titã (um machado de 2 mãos em cada mão, Balance.TITAN_WEAPONS): os golpes em que a esquerda seguraria o
 ## cabo da direita viram os do par (kit do Berserker, chibi_kit.animate_titan; sem eles, CLIP_FALLBACK). Básico = talho do
 ## machado direito / do esquerdo alternados; leque de skill = tesoura dos dois; golpe de cima = os dois de cima.
-const TITAN_SKILL_CLIP := {"atk_sweep": "atk_titan_x", "atk_sweep_2h": "atk_titan_x", "atk_finisher": "atk_titan_slam"}
+## Onda 2 (2026-12-07): salto, investida, giro, rajada, rasgar, arremesso, brado e força também têm o gesto do par (o corpo
+## do clipe comum com um machado em cada mão; mesmo impacto). Reações e movimento: KitModel.TITAN_CLIPS.
+const TITAN_SKILL_CLIP := {"atk_sweep": "atk_titan_x", "atk_sweep_2h": "atk_titan_x", "atk_finisher": "atk_titan_slam",
+	"atk_leap": "atk_titan_leap", "atk_charge": "atk_titan_charge", "atk_spin": "atk_titan_spin", "atk_flurry": "atk_titan_flurry",
+	"atk_claw": "atk_titan_claw", "atk_throw": "atk_titan_throw", "shout": "shout_titan", "buff_power": "buff_power_titan"}
 static func titan_clip(clip: String, s: SkillDef, weapon: String, offhand: String, combo: int, form := false) -> String:
 	if form or s == null or not (weapon in Balance.TITAN_WEAPONS and offhand in Balance.TITAN_WEAPONS):
 		return clip
@@ -2488,6 +2499,8 @@ const FORM_CLIP := {"atk_claw": "maul", "atk_flurry": "maul", "atk_finisher": "m
 	"cast_shadow": "roar", "cast_heal_nature": "roar", "cast_curse": "roar", "cast_wind": "roar", "summon_rise": "roar",
 	"summon_call": "roar", "shout_rally": "roar", "atk_scythe_reap": "maul", "atk_sweep_2h": "maul", "atk_axe_a": "maul", "atk_axe_b": "maul", "atk_scythe_a": "maul", "atk_scythe_b": "maul", "atk_hammer_ground": "slam", "atk_claw_a": "maul", "atk_claw_b": "maul",
 	"atk_titan_a": "maul", "atk_titan_b": "maul", "atk_titan_x": "maul", "atk_titan_slam": "maul",
+	"atk_titan_leap": "pounce", "atk_titan_charge": "pounce", "atk_titan_spin": "slam", "atk_titan_flurry": "maul", "atk_titan_claw": "maul",
+	"atk_titan_throw": "maul", "shout_titan": "roar", "buff_power_titan": "roar",
 	"basic_a": "attack", "basic_b": "attack", "heavy": "maul"}     # forma sem os golpes da onda 3 (pássaro, demônio, lich)
 ## Skills pesadas das formas de bicho (onda 3 da animação): tocam o clipe "heavy" do lobo/urso/Alfa/Ent.
 const FORM_HEAVY := ["dru_maul", "dru_savage", "dru_maim", "dru_lacerate"]
@@ -2646,9 +2659,10 @@ func _animate_glb(st: int) -> void:
 		if _ride_legs:
 			_ride_legs.active = ride_strike
 		if not ride_strike:
-			if anim.has_animation("ride") and anim.current_animation != "ride":
+			var rc_ride := kit.ride_clip() if kit else "ride"     # com o par de Titã: guarda do par na sela (ride_titan)
+			if rc_ride != "" and anim.has_animation(rc_ride) and anim.current_animation != rc_ride:
 				anim.speed_scale = 1.0
-				anim.play("ride", 0.15)
+				anim.play(rc_ride, 0.15)
 			_act_skill = null
 			return
 	elif _ride_legs and _ride_legs.active:
@@ -2805,7 +2819,7 @@ func _animate_glb(st: int) -> void:
 	if kit and form_view == null and kit.tall_clip(base) != "":
 		want = kit.tall_clip(base)           # escudo alto: corrida de braço quieto e guarda mais baixa (KitModel.TALL_CLIPS)
 	if kit and form_view == null and not horse and kit.titan_clip(base) != "":
-		want = kit.titan_clip(base)          # Empunhadura de Titã: um machado de cada lado parado e correndo (KitModel.TITAN_CLIPS)
+		want = kit.titan_clip(base)          # Empunhadura de Titã: guarda, corrida, reações e movimento do par (KitModel.TITAN_CLIPS)
 	# idle próprio da arma: arco baixo na mão esquerda, cajado/varinha/foice em pé
 	if base == "idle":
 		var w := entity.stats.weapon_type if entity.stats else ""

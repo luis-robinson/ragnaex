@@ -170,6 +170,9 @@ const CLIP_ARC := {
 	# production/qa/evidence/titan-grip/): a = talho do direito para +X, b = do esquerdo para -X, x = tesoura (o direito
 	# para +X; o esquerdo ganha a lasca em DUAL_ARC), slam = os dois de cima
 	"atk_titan_a|axe2h": [1.0, "F"], "atk_titan_b|axe2h": [-1.0, "F"], "atk_titan_x|axe2h": [1.0, "F"], "atk_titan_slam|axe2h": [0.0, "S"],
+	# onda 2 do par: o mesmo arco do clipe comum de cada um (giro = aro horário, o corpo gira igual; salto, rajada e rasgar =
+	# de cima; medido em production/qa/evidence/titan-grip/wave2/). Investida, arremesso, brado e força: sem arco, como os comuns
+	"atk_titan_spin|axe2h": [-1.0, "R"], "atk_titan_leap|axe2h": [0.0, "S"], "atk_titan_flurry|axe2h": [0.0, "S"], "atk_titan_claw|axe2h": [0.0, "S"],
 	# 2º golpe do básico da lança (onda 4 da animação): estocada do alto; tabela (kit_ranger, papel "other"): tipo de cima
 	"atk_staff|spear": [0.0, "S"],
 }

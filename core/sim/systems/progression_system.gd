@@ -242,6 +242,11 @@ static func bot_spend_asc_rest(sim: WorldSim, e: SimEntity, tr: Dictionary) -> v
 		if best == "" or not _asc_allocate(sim, e, best):
 			break
 
+## O nó serve na arma de agora? (`requires` do nó sem STATE_REQS; vazio = qualquer arma)
+static func asc_weapon_fits(e: SimEntity, n: Dictionary) -> bool:
+	var weap: Array = (n.get("requires", []) as Array).filter(func(r): return not (r in STATE_REQS))
+	return weap.is_empty() or e.stats == null or e.stats.meets(weap)
+
 ## Caminho (nós a comprar) do início/do comprado até `target` na teia de ascensão (BFS, sem maestria nem acima do nível).
 static func _asc_path_to(e: SimEntity, tr: Dictionary, target: String) -> Array:
 	var nodes: Dictionary = tr["nodes"]
@@ -490,16 +495,37 @@ static func resolve_talents(sim: WorldSim, e: SimEntity, s: SkillDef) -> SkillDe
 			out.talent_effects[k] = fx[k]
 	return out if out else s
 
-## Texto pt-BR de uma exigência de arma ("escudo", "duas espadas"...).
-## Fichas de `requires` que são estado (postura/carga), não arma: a janela diz "Arma: qualquer uma" e o estado à parte.
-const STATE_REQS := ["gladiator", "glory_full"]
+## Fichas de `requires` que são estado (postura/carga, montaria, forma, invocações, forma do elemental, falcão), não arma:
+## a janela diz "Arma: qualquer uma" e o estado à parte ("Só com: ...").
+const STATE_REQS := ["gladiator", "glory_full", "summons", "lich", "elem_fire", "elem_frost", "elem_storm",
+	"mounted", "arcane", "form_ent", "form_alpha", "form_bird", "falcon"]
 
+## Estado de STATE_REQS cumprido agora por `e` (a janela marca ✔). Ex.: `state_met(p, "mounted")` = está montado.
+static func state_met(e: SimEntity, r: String) -> bool:
+	match r:
+		"gladiator", "glory_full":
+			return e.stats != null and e.stats.meets([r])
+		"mounted":
+			return e.mounted
+		"arcane":
+			return MountedCombat.arcane_on(e)
+		"falcon":
+			return e.falcon
+		"lich":
+			return e.form == NecroAscension.LICH
+	return r.begins_with("form_") and e.form == r.substr(5)
+
+## Texto pt-BR de uma exigência de arma ("escudo", "duas espadas"...).
 static func requires_text(req: Array) -> String:
 	var names := {"shield": "escudo", "orb": "orbe", "dual": "duas armas de 1 mão", "two_handed": "arma de duas mãos",
 		"sword": "espada", "sword2h": "montante", "mace": "maça", "mace2h": "martelo de duas mãos", "axe": "machadinha",
 		"axe2h": "machado de duas mãos", "dagger": "adaga", "claw": "garra", "bow": "arco", "staff": "cajado", "wand": "varinha", "scythe": "foice", "scepter": "cetro", "rifle": "mosquete", "spear": "lança", "pistol": "pistola",
 		"titan": "dois machados de duas mãos (Empunhadura de Titã)", "gladiator": "Modo Gladiador ligado",
-		"glory_full": "Modo Gladiador com %d de Glória" % Balance.GLORY_MAX}
+		"glory_full": "Modo Gladiador com %d de Glória" % Balance.GLORY_MAX, "summons": "invocações vivas (esqueletos, cães, lich, Rei Esqueleto)",
+		"lich": "Forma de Lich (skill de ascensão do nível %d)" % Balance.ASC_ACT2_MAX_LEVEL, "elem_fire": "o elemental na forma de fogo",
+		"elem_frost": "o elemental na forma de gelo", "elem_storm": "o elemental na forma de raio",
+		"mounted": "montado (Combate Montado)", "arcane": "Modo Arcano ligado",
+		"form_ent": "Forma de Ent", "form_alpha": "forma de Lobo Alfa", "form_bird": "forma de Pássaro Arcano", "falcon": "falcão chamado (Chamado do Falcão)"}
 	var plural := {"sword": "duas espadas", "mace": "duas maças", "axe": "dois machados", "dagger": "duas adagas", "claw": "duas garras"}
 	var parts: Array = []
 	for r in req:

@@ -7,7 +7,8 @@ extends Node3D
 ##  - armas:    wpn_main_<tipo> / wpn_off_<tipo>
 ##  - material "tint" = cor do item · "hair" = cor do cabelo · elmo/capuz escondem o cabelo
 
-const LOOPS := ["idle", "idle_bow", "idle_staff", "run", "block", "block_shield", "fall", "run_shield_tall", "block_shield_tall", "block_ride_tall"]
+const LOOPS := ["idle", "idle_bow", "idle_staff", "run", "block", "block_shield", "fall", "run_shield_tall", "block_shield_tall", "block_ride_tall",
+	"idle_titan", "run_titan", "fall_titan", "block_titan"]
 ## Escudos altos (espelho de shield_kit.TALL, tools/blender): a placa de 1,1 m+ só fica rente ao antebraço com a guarda
 ## mais baixa e a corrida de braço quieto. A montagem deles é medida nesses clipes, então quem empunha um sempre os toca.
 const TALL_SHIELDS := ["presa", "perdao", "serpente", "pal_t20", "bis_s30", "pal_t30", "relicario", "veredito", "asa_negra",
@@ -318,7 +319,9 @@ func tall_clip(clip: String) -> String:
 	return resolve(TALL_CLIPS.get(clip, "")) if tall_shield else ""
 
 ## Variante do clipe para o par de machados de 2 mãos ("" = toca o comum: sem o par, clipe sem variante ou kit antigo).
-const TITAN_CLIPS := {"idle": "idle_titan", "run": "run_titan"}
+## Onda 2: tranco, pulo, queda, pouso, dash, guarda (os dois cruzados), morte e a sela (ride_titan, criado pelo RidePose).
+const TITAN_CLIPS := {"idle": "idle_titan", "run": "run_titan", "hit": "hit_titan", "jump": "jump_titan", "fall": "fall_titan", "land": "land_titan",
+	"dash": "dash_titan", "block": "block_titan", "die": "die_titan", "ride": "ride_titan"}
 func titan_clip(clip: String) -> String:
 	return resolve(TITAN_CLIPS.get(clip, "")) if titan_pair else ""
 
@@ -328,6 +331,11 @@ func run_clip() -> String:
 	if t == "":
 		t = titan_clip("run")
 	return t if t != "" else resolve("run")
+
+## Clipe de quem está montado com este equipamento ("ride", ou a guarda do par de Titã na sela: RidePose.ensure_titan_clip).
+func ride_clip() -> String:
+	var t := titan_clip("ride")
+	return t if t != "" else resolve("ride")
 
 ## Guarda de escudo de quem está com este equipamento ("block_shield", ou a do escudo alto).
 func guard_clip() -> String:

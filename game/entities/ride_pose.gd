@@ -20,7 +20,11 @@ static func ensure_clip(anim: AnimationPlayer, sk: Skeleton3D) -> bool:
 		return true
 	if not anim.has_animation("idle"):
 		return false
-	var src: Animation = anim.get_animation("idle")
+	return _seated(anim, sk, "ride", "idle", POSE.keys())
+
+## Clipe `clip` = o `source` em laço com os ossos `bones` parados na pose da sela (POSE).
+static func _seated(anim: AnimationPlayer, sk: Skeleton3D, clip: String, source: String, bones: Array) -> bool:
+	var src: Animation = anim.get_animation(source)
 	var a: Animation = src.duplicate(true)
 	a.loop_mode = Animation.LOOP_LINEAR
 	var prefix := ""
@@ -29,7 +33,7 @@ static func ensure_clip(anim: AnimationPlayer, sk: Skeleton3D) -> bool:
 		if ":" in path:
 			prefix = path.get_slice(":", 0)
 			break
-	for bname in POSE:
+	for bname in bones:
 		var idx := sk.find_bone(bname)
 		if idx < 0:
 			continue
@@ -47,8 +51,23 @@ static func ensure_clip(anim: AnimationPlayer, sk: Skeleton3D) -> bool:
 	if lib == null:
 		lib = AnimationLibrary.new()
 		anim.add_animation_library("", lib)
-	lib.add_animation("ride", a)
+	lib.add_animation(clip, a)
 	return true
+
+## Par de Titã montado (um machado de 2 mãos em cada mão): as rédeas punham os dois machados atravessados no pescoço do
+## cavalo. O clipe "ride_titan" sai do "idle_titan" do kit do Berserker (guarda do par: uma mão de cada lado do quadril,
+## machados em pé abertos em V) e só as pernas vão para a sela. Kit sem "idle_titan": não cria (toca o "ride").
+const TITAN_CLIP := "ride_titan"
+const TITAN_SOURCE := "idle_titan"
+const LEG_BONES := ["thigh.L", "thigh.R", "shin.L", "shin.R", "foot.L", "foot.R"]
+static func ensure_titan_clip(anim: AnimationPlayer, sk: Skeleton3D) -> bool:
+	if anim == null or sk == null:
+		return false
+	if anim.has_animation(TITAN_CLIP):
+		return true
+	if not anim.has_animation(TITAN_SOURCE):
+		return false
+	return _seated(anim, sk, TITAN_CLIP, TITAN_SOURCE, LEG_BONES)
 
 ## Guarda montada (Muralha a Cavalo): a guarda de escudo a pé deixa o escudo na altura do peito, atrás do pescoço do
 ## cavalo. Na sela o braço do escudo sobe e vai à frente (giro somado no eixo do osso em repouso), o tronco fica ereto.

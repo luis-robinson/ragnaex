@@ -29,6 +29,7 @@ armas de uma mão acabava antes e parava.
 Convenções: personagem olha para -Y, direita dele = -X. Tronco: `yaw` + = vira para a ESQUERDA dele. az(phi, el): phi 0 =
 frente, + = direita dele.
 """
+import math
 import os
 import sys
 
@@ -156,6 +157,154 @@ RUN_T = T((20, 0), (4, 0), (-12, 0))
 RUN_R = A("sw", (-0.15, 0.04, -0.34), az(152, 20), lead=(-0.75, 0.2, 0.62))
 
 
+# ---------------------------------------------------------------------------
+# Onda 2 do par: reações, movimento e golpes de skill. O CORPO (tronco, quadril, pernas, pés) vem do clipe comum do kit, lido
+# quadro a quadro das curvas dele (mesmos quadros-chave, mesmo impacto, mesma duração: o tempo do dano não muda); aqui só se
+# desenham os BRAÇOS do par em cima. `src` = clipe comum; `arms` = {quadro: (direita, esquerda)}; "hold" = braços das outras
+# chaves do clipe comum. Quadro fora das chaves do comum vira chave nova (corpo interpolado das curvas).
+# ---------------------------------------------------------------------------
+ARM_BONES = ("upper_arm", "forearm", "hand")
+BODY = [b for b in ck.POSE_BONES if b.split(".")[0] not in ARM_BONES]
+
+
+def D(src, arms, **kw):
+    return dict(src=src, arms=arms, tame=False, wr="axe2h", wl="axe2h", **kw)
+
+
+def build_sources(rig, sex):
+    """Clipes comuns do kit do Berserker como o build_kit os monta (antes da postura e da folga do chão)."""
+    ck.animate(rig, "all")
+    ck.animate_combat(rig)
+    ck.animate_v3(rig)
+    for fn in (ck.animate_archetypes, ck.animate_wave2, ck.animate_wave3, ck.animate_wave5):
+        fn(rig, sex, "berserker")
+
+
+def source(rig, clip):
+    """(quadro final, quadros-chave, f -> (pose do corpo em graus, quadril)) de um clipe comum."""
+    act = next(t for t in rig.animation_data.nla_tracks if t.name == clip).strips[0].action
+    rot, loc = {}, {}
+    for fc in ck._fcurves(act):
+        bone = fc.data_path.split('"')[1]
+        if fc.data_path.endswith("rotation_euler"):
+            rot[(bone, fc.array_index)] = fc
+        elif fc.data_path.endswith("location") and bone == "hips":
+            loc[fc.array_index] = fc
+    frames = sorted({int(round(k.co.x)) for k in rot[("spine", 0)].keyframe_points})
+
+    def at(f):
+        pose = {b: tuple(round(math.degrees(rot[(b, i)].evaluate(f)), 2) for i in range(3)) for b in BODY if (b, 0) in rot}
+        return pose, tuple(round(loc[i].evaluate(f), 4) if i in loc else 0.0 for i in range(3))
+    return int(round(act.frame_range[1])), frames, at
+
+
+def derive(S, spec):
+    """Chaves K de um clipe derivado: corpo do comum + alvos dos braços do par."""
+    end, frames, at = source(S["base"]["rig"], spec["src"])
+    arms = spec["arms"]
+    hold = arms.get("hold")
+    keys = []
+    for f in sorted(set(frames) | {k for k in arms if k != "hold"}):
+        r_l = arms.get(f, hold)
+        if r_l is None or f > end:
+            continue
+        pose, hips = at(f)
+        keys.append(K(f, raw=pose, hips=hips, R=r_l[0], L=r_l[1]))
+    return dict(spec, end=end, keys=keys)
+
+
+GG = (G_R, G_L)
+RUN_ARMS = (RUN_R, mirror_spec(RUN_R))
+OUT = az(70, -30)                       # fio para fora e para baixo (o da guarda)
+
+
+def _reaction_clips():
+    """hit, jump, fall, land, dash, block, die com o par (KitModel.TITAN_CLIPS)."""
+    flung = both(A("sw", (-0.3, 0.04, 0.02), az(105, 48), lead=az(60, -30)))          # tranco: os dois abrem para fora e para trás
+    mid = both(A("sw", (-0.3, -0.04, -0.08), az(88, 56), lead=OUT))
+    up = both(A("sw", (-0.3, -0.02, 0.14), az(92, 64), lead=OUT))                     # impulso do pulo: machados sobem em V
+    tuck = both(A("sw", (-0.33, 0.0, 0.0), az(98, 42), lead=OUT))
+    fall_a = both(A("sw", (-0.34, 0.0, 0.04), az(95, 46), lead=OUT))
+    fall_b = both(A("sw", (-0.32, 0.0, 0.12), az(92, 56), lead=OUT))
+    low = both(A("sw", (-0.3, -0.08, -0.1), az(78, 34), lead=OUT))                    # pouso: mãos baixas, cabeças para fora e para cima
+    trail = both(A("sw", (-0.2, 0.14, -0.2), az(158, 22), lead=(-0.75, 0.2, 0.62)))   # dash: os dois arrastados atrás
+    trail_b = both(A("sw", (-0.22, 0.12, -0.16), az(150, 30), lead=(-0.75, 0.2, 0.62)))
+    # guarda: os dois cruzados em X na frente do peito (o direito na frente), fios para fora
+    cross = (A("sw", (0.1, -0.31, -0.12), az(-32, 50), lead=az(-80, 0)), A("sw", (-0.1, -0.23, -0.16), az(32, 50), lead=az(80, 0)))
+    drop = both(A("sw", (-0.3, -0.04, -0.06), az(92, 26), lead=OUT))                  # joelhos cedem: os machados tombam para os lados
+    # deitado de costas (root -76°: a frente do corpo aponta para cima): braços abertos, machados deitados para os lados, lâmina chata
+    lie = both(A("sw", (-0.33, -0.05, 0.02), (-1, -0.1, 0.12), bend=(-60, -2), lead=(0, 0, -1)))
+    lie_b = both(A("sw", (-0.33, -0.08, 0.02), (-1, -0.2, 0.12), bend=(-60, -2), lead=(0, 0, -1)))
+    return {
+        "hit_titan": D("hit", {1: GG, 2: flung, 3: flung, 6: mid, 8: GG, 11: GG}),
+        "jump_titan": D("jump", {1: GG, 3: up, 8: tuck, 12: tuck}),
+        "fall_titan": D("fall", {1: fall_a, 7: fall_b, 13: fall_a}),
+        "land_titan": D("land", {1: low, 3: low, 6: mid, 8: GG}),
+        "dash_titan": D("dash", {1: RUN_ARMS, 3: trail, 5: trail_b, 7: trail, 10: RUN_ARMS}),
+        "block_titan": D("block", {"hold": cross}),
+        "die_titan": D("die", {1: GG, 3: flung, 5: flung, 11: drop, 19: lie, 22: lie_b, 26: lie, 30: lie}),
+    }
+
+
+def _skill_clips():
+    """Golpes de skill do Berserker que ainda tocavam o clipe comum com o par (EntityView.TITAN_SKILL_CLIP)."""
+    high = both(A("sw", (-0.14, -0.04, 0.3), (-0.34, 0.36, 0.87), bend=(-70, -2), lead=(-0.2, -0.9, 0.4)))     # os dois no alto, por fora da cabeça
+    back = both(A("sw", (-0.26, 0.1, -0.12), az(140, 30), lead=az(50, 0)))                                # recolhidos atrás, baixos
+    rec = both(A("sw", (-0.04, -0.26, -0.18), az(14, 42), lead=az(60, -20)))                              # volta pela frente
+    # --- salto (atk_leap, impacto 12): agacha com os dois atrás, sobe com os dois no alto, crava os dois abertos em V ---
+    crash = both(A("sw", (-0.08, -0.36, -0.08), az(24, -8), bend=(-40, -2), lead=az(24, -98)))
+    crash_b = both(A("sw", (-0.08, -0.34, -0.12), az(28, -10), bend=(-50, -2), lead=az(28, -100)))
+    leap = D("atk_leap", {1: GG, 4: back, 7: high, 10: high, 12: crash, 16: crash_b, 22: GG})
+    # --- investida (atk_charge, impacto 5): os dois apontados para a frente como chifres, fios para fora ---
+    horn_in = both(A("sw", (-0.2, -0.12, -0.1), az(40, 16), lead=az(100, 0)))
+    horn = both(A("sw", (-0.1, -0.35, -0.02), az(10, 8), bend=(-40, -2), lead=az(100, 0)))
+    horn_b = both(A("sw", (-0.14, -0.33, -0.04), az(26, 6), bend=(-40, -2), lead=az(110, 0)))
+    wide = both(A("sw", (-0.32, -0.06, -0.06), az(104, 22), lead=OUT))
+    charge = D("atk_charge", {1: GG, 3: horn_in, 5: horn, 7: horn_b, 10: wide, 14: mid_guard(), 18: GG})
+    # --- giro (atk_spin, impacto 8): o recolhimento e os braços esticados do giro comum, com os machados de 2 mãos ---
+    def out(r_az, l_az, el=4):
+        return (A("sw", az(r_az, el) * 0.37, az(r_az, el + 2), bend=(-30, -2), lead=az(r_az + 90, 0)),
+                A("sw", az(l_az, el) * 0.37, az(l_az, el + 2), bend=(-30, -2), lead=az(l_az + 90, 0)))
+    coil = (A("s", (0.2, -0.22, 0.04), az(-78, 46), lead=az(10, 0)), A("sw", (0.16, 0.14, -0.02), az(-160, 34), bend=(-60, -2), lead=az(-70, 0)))
+    spin = D("atk_spin", {1: GG, 3: coil, 5: out(56, -124), "hold": out(80, -100), 11: out(88, -92), 13: out(120, -64, 2), 16: GG})
+    # --- rajada (atk_flurry, impacto 5): três machadadas de cima alternadas (direito, esquerdo, direito) ---
+    chop = A("sw", (-0.02, -0.36, -0.04), az(6, -6), bend=(-40, -2), lead=az(6, -96))
+    cock = A("sw", (-0.22, 0.02, 0.2), (-0.4, 0.4, 0.82), bend=(-70, -2), lead=(-0.2, -0.9, 0.4))
+    rest = A("sw", (-0.3, 0.06, -0.02), az(118, 30), lead=az(40, 0))                 # o outro abre para o lado (contrapeso)
+    ready = A("sw", (-0.26, -0.1, -0.12), az(70, 50), lead=OUT)
+    M = mirror_spec
+    flurry = D("atk_flurry", {1: GG, 3: (cock, M(ready)), 5: (chop, M(rest)), 7: (rest, M(cock)), 9: (rest, M(chop)), 11: (cock, M(rest)),
+                              13: (chop, M(rest)), 17: (rec[0], M(ready)), 21: GG})
+    # --- rasgar (atk_claw, impacto 6): os dois no alto abertos e descem cruzando em X ---
+    rear = both(A("sw", (-0.2, -0.02, 0.26), (-0.5, 0.2, 0.84), bend=(-70, -2), lead=(-0.3, -0.8, 0.5)))
+    rake = (A("sw", (0.08, -0.34, -0.1), az(-30, -10), bend=(-40, -2), lead=az(-110, -30)),
+            A("sw", (-0.08, -0.3, -0.2), az(30, -14), bend=(-40, -2), lead=az(110, -30)))
+    rake_b = (A("sw", (0.2, -0.28, -0.12), az(-62, -8), lead=az(-150, -20)), A("sw", (-0.2, -0.24, -0.22), az(62, -12), lead=az(150, -20)))
+    claw = D("atk_claw", {1: GG, 4: rear, 6: rake, 10: rake_b, 15: rec, 19: GG})
+    # --- arremesso (atk_throw, impacto 7): o direito vai atrás no alto e desce à frente; o esquerdo aponta e abre ---
+    t_cock = A("sw", (-0.16, 0.1, 0.24), (-0.3, 0.6, 0.74), bend=(-80, -2), lead=(-0.2, -0.9, 0.4))
+    t_aim = A("sw", (0.16, -0.26, -0.02), az(-20, 30), lead=az(-70, -20))
+    t_mid = A("sw", (-0.14, -0.2, 0.2), az(10, 50), bend=(-60, -2), lead=az(10, -40))
+    t_rel = A("sw", (-0.02, -0.36, -0.02), az(4, -10), bend=(-40, -2), lead=az(4, -100))
+    t_fol = A("sw", (0.1, -0.3, -0.14), az(-30, -14), lead=az(-30, -104))
+    throw = D("atk_throw", {1: GG, 4: (t_cock, t_aim), 6: (t_mid, t_aim), 7: (t_rel, M(rest)), 11: (t_fol, M(rest)), 16: GG})
+    # --- brado (shout, impacto 7): encolhe com os dois baixos e abre os dois no alto, peito para fora ---
+    hunch = both(A("sw", (-0.16, -0.2, -0.14), az(60, 20), lead=OUT))
+    roar = both(A("sw", (-0.32, 0.02, 0.1), az(100, 55), lead=az(40, -20)))
+    roar_b = both(A("sw", (-0.32, 0.02, 0.13), az(100, 62), lead=az(40, -20)))
+    shout = D("shout", {1: GG, 4: hunch, 7: roar, 10: roar_b, 13: roar, 16: mid_guard(), 21: GG})
+    # --- força (buff_power, impacto 7): cruza os dois no peito e ergue os dois para o céu ---
+    cross = (A("sw", (0.12, -0.3, -0.02), az(-30, 60), lead=az(-80, 0)), A("sw", (-0.12, -0.22, -0.06), az(30, 60), lead=az(80, 0)))
+    sky = both(A("sw", (-0.16, -0.02, 0.3), (-0.4, 0.1, 0.91), bend=(-70, -2), lead=(-0.9, -0.3, 0.2)))
+    power = D("buff_power", {1: GG, 4: cross, 7: sky, 12: sky, 16: mid_guard(), 20: GG})
+    return {"atk_titan_leap": leap, "atk_titan_charge": charge, "atk_titan_spin": spin, "atk_titan_flurry": flurry, "atk_titan_claw": claw,
+            "atk_titan_throw": throw, "shout_titan": shout, "buff_power_titan": power}
+
+
+def mid_guard():
+    return both(A("sw", (-0.3, -0.04, -0.08), az(88, 56), lead=OUT))
+
+
 def build_clips():
     ka = _cleave_keys()
     two = dict(wr="axe2h", wl="axe2h")
@@ -164,7 +313,8 @@ def build_clips():
             "atk_titan_x": dict(end=22, keys=_cross_keys(), **two),
             "atk_titan_slam": dict(end=24, keys=_slam_keys(), **two),
             "idle_titan": dict(end=1, keys=[G(1)], tame=False, **two),
-            "run_titan": dict(end=1, keys=[K(1, RUN_T, (0, -0.012, 0), RUN_R, mirror_spec(RUN_R))], tame=False, **two)}
+            "run_titan": dict(end=1, keys=[K(1, RUN_T, (0, -0.012, 0), RUN_R, mirror_spec(RUN_R))], tame=False, **two),
+            **_reaction_clips(), **_skill_clips()}
 
 
 CLIPS = build_clips()
@@ -179,6 +329,7 @@ def setup(sex):
     ck.kit_weapon(base, "axe2h", "main", mats)
     ck.mirrored_left(base["rig"], bpy.data.objects["wpn_main_axe2h"], "wpn_off_axe2h")
     w3.WPN["axe2h"] = w2.WPN["axe2h"]
+    build_sources(base["rig"], sex)
     return S
 
 
@@ -221,6 +372,8 @@ def run():
         for clip, spec in CLIPS.items():
             if only and clip not in only:
                 continue
+            if "src" in spec:
+                spec = derive(S, spec)
             data[sex][clip] = (spec["end"], w3.solve_clip(S, clip, spec))
     if arg("--shots"):
         shots(S, data[sexes[-1]], arg("--shots"), only)

@@ -1400,7 +1400,13 @@ def animate_wave5(rig, sex, class_id=None):
 # atk_titan_x (tesoura: os dois abrem e cruzam na frente; golpes em leque das skills), atk_titan_slam (os dois de cima; no
 # lugar do atk_finisher) e a guarda do par parado/correndo (idle_titan, run_titan: um machado de cada lado, lâminas para
 # fora). Todos começam e acabam na guarda do par (não na READY). EntityView.titan_clip escolhe; impactos = IMPACT_FRAME.
-TITAN_IMPACT = {"atk_titan_a": 8, "atk_titan_b": 8, "atk_titan_x": 8, "atk_titan_slam": 10}
+# Onda 2 do par (2026-12-07): reações/movimento (TITAN_REACT: o corpo do clipe comum com os braços do par; KitModel.TITAN_CLIPS)
+# e os golpes de skill que ainda tocavam o clipe comum (salto, investida, giro, rajada, rasgar, arremesso, brado, força;
+# EntityView.TITAN_SKILL_CLIP). Mesmos quadros-chave, duração e impacto do clipe comum de cada um.
+TITAN_IMPACT = {"atk_titan_a": 8, "atk_titan_b": 8, "atk_titan_x": 8, "atk_titan_slam": 10,
+                "atk_titan_leap": 12, "atk_titan_charge": 5, "atk_titan_spin": 8, "atk_titan_flurry": 5, "atk_titan_claw": 6,
+                "atk_titan_throw": 7, "shout_titan": 7, "buff_power_titan": 7}
+TITAN_REACT = ("hit_titan", "jump_titan", "fall_titan", "land_titan", "dash_titan", "block_titan", "die_titan")
 TITAN_CLASSES = ("berserker",)
 TITAN_ARMS = ("upper_arm.R", "forearm.R", "hand.R", "upper_arm.L", "forearm.L", "hand.L")
 TITAN_RUN_SWING = 5.0           # graus que cada braço balança na corrida (machado pesado: quase parado)
@@ -1413,7 +1419,7 @@ def animate_titan(rig, sex, class_id=None):
         return
     import titan_clips_data
     solved = titan_clips_data.SOLVED[sex]
-    for name in TITAN_IMPACT:
+    for name in tuple(TITAN_IMPACT) + TITAN_REACT:
         end, keys = solved[name]
         _pose_action(rig, name, [(f, dict(pose), hips) for f, pose, hips in keys], end)
     carry_i = solved["idle_titan"][1][0][1]
@@ -1461,7 +1467,7 @@ def clear_titan(rig, class_id=None):
     """Folga do chão do machado ESQUERDO nos golpes do par (o kit não traz a malha: espelha cada wpn_main_axe2h*, mede e apaga)."""
     if class_id not in TITAN_CLASSES:
         return {}
-    clips = [n for n in _tracks(rig) if n in TITAN_IMPACT]
+    clips = [n for n in _tracks(rig) if (n in TITAN_IMPACT or n in TITAN_REACT) and not n.startswith(GROUND_SKIP)]
     src = [o for o in rig.children if o.type == "MESH" and o.name.startswith("wpn_main_axe2h")]
     if not clips or not src:
         return {}
@@ -2607,6 +2613,8 @@ CLIP_WIELDS = {"atk_axe_": ("axe",), "atk_claw_": ("claw",), "atk_bow": ("bow",)
 # comprida do kit, que nunca toca o golpe de duas armas, passava a girar a mão nele (Druida: cajado/malho no atk_dual_b,
 # 5 quadros a 100° por quadro; Berserker: machado de duas mãos).
 CLASS_CLIP_WIELDS = {"druid": {"atk_dual_": ("mace",)}, "berserker": {"atk_dual_": ("axe", "claw"), "atk_titan_": ("axe2h",)}}
+# clipes do par sem o prefixo atk_titan_ (reações e brados): também só o machado de 2 mãos manda na folga
+CLASS_CLIP_WIELDS["berserker"].update({n: ("axe2h",) for n in tuple(TITAN_IMPACT) + TITAN_REACT if not n.startswith("atk_titan_")})
 
 
 # ---------------------------------------------------------------------------

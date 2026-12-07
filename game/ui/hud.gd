@@ -273,13 +273,22 @@ func _update_elem_frame(p: SimEntity) -> void:
 	elem_xp_bar.tooltip_text = ("Experiência do elemental: %d / %d" % [prog[0], prog[1]]) if int(prog[1]) > 0 else "Estágio máximo"
 	if st + 1 < Balance.ELEM_STAGE_LEVEL.size() and p.level < int(Balance.ELEM_STAGE_LEVEL[st + 1]) and int(prog[0]) >= int(prog[1]):
 		elem_xp_bar.tooltip_text += " (próximo estágio no nível %d)" % int(Balance.ELEM_STAGE_LEVEL[st + 1])
+	elif int(prog[0]) >= int(prog[1]) and SkillSheet.elem_gate_hint(p) != "":
+		elem_xp_bar.tooltip_text += "\nAncestral: " + SkillSheet.elem_gate_hint(p)     # experiência cheia, falta o nó da teia
 	for k in elem_buttons:
 		var b: Button = elem_buttons[k]
 		var parts: PackedStringArray = str(k).split(":")
 		var lit: bool = (parts[1] == form) if parts[0] == "form" else (parts[1] == p.elem_mode)
 		b.modulate = Color(1.0, 0.85, 0.4) if lit else Color(0.75, 0.75, 0.8)
 		if parts[0] == "form":
-			b.tooltip_text = "Forma de %s (troca: recarga %ds; mantém estágio e %% de vida)" % [SkillsCatalog.ELEM_FORM_LABELS[parts[1]], int(Balance.ELEM_SWAP_CD)]
+			b.tooltip_text = elem_form_tip(p, parts[1])
+
+## Dica do botão de forma do elemental: troca, e o refino da forma (Salamandra / Golem de Gelo / Silfo) se comprado.
+static func elem_form_tip(p: SimEntity, form: String) -> String:
+	var t := "Forma de %s (troca: recarga %ds; mantém estágio e %% de vida)" % [SkillsCatalog.ELEM_FORM_LABELS[form], int(Balance.ELEM_SWAP_CD)]
+	if ElementalSystem.form_refined(p, form):
+		t += "\nRefinada na teia de ascensão: +%d%% de ataque e de vida" % roundi(float(Balance.ELEM_FORM_REFINE["atk"]) * 100.0)
+	return t
 
 ## Faixa de baixo: [chat] [hotbar centralizado] [dicas]. Containers garantem que nada se sobrepõe.
 func _build_bottom_row() -> void:

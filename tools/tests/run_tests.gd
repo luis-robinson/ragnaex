@@ -6011,6 +6011,9 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_ascension_web(gd, sim, save_ref)
 	_check_asc_web_fill(gd, sim)
 	_check_asc_requirements(gd, sim)
+	_check_asc_audit_aen(gd, sim)
+	_check_asc_audit_nodes(gd, sim)
+	_check_asc_audit_sheet(gd, sim)
 	_check_asc60_points(gd, sim)
 	_check_asc60_nodes(gd, sim)
 	_check_asc60_behaviours(gd, sim)
@@ -8192,6 +8195,295 @@ func _check_asc_requirements(gd, sim) -> void:
 	var plan2: Array = Sim.recommend_asc(e)
 	check(Sim.apply_plan(e, plan2) == plan2.size() and ProgressionSystem.asc_points(e) >= 0 and ProgressionSystem.asc_points(e) <= left, "Recomendado depois de compra à mão cabe nos %d pontos livres" % left)
 	sim.despawn(e)
+
+## Auditoria da ascensão (35-45) do Assassino, Elementalista e Necromante (pedido do usuário 2026-12-07, "confira nós e
+## animações das outras classes"): todo nó de atributo chega ao Stats; nó que só vale com arma, forma, invocações ou forma do
+## elemental diz isso na dica da teia ("Arma: ... ✖" / "Só com: ..."); a ficha J mostra o que os nós mudam nas skills de
+## ascensão (clone, Execução, Pacto, Miasma, Marca, Lich, elemental); bots não compram nó de arma que não usam. `--only=asc_audit`
+func _check_asc_audit_aen(gd, sim) -> void:
+	var at := Vector3(62, 0, -62)
+	var snap := func(e: SimEntity) -> Array:
+		var st: Stats = e.stats
+		return [st.patk, st.matk, st.pdef, st.max_hp, st.max_mp, st.crit_phys, st.crit_mag, st.evasion, st.backstab, st.fire_pct, st.frost_pct,
+			st.storm_pct, st.shadow_time, st.shadow_share, st.execute_pct, st.move_speed, st.attack_speed]
+	# 1) nó de atributo: comprar muda o Stats (o elemento no teto conta como "chegou")
+	for cid in ["assassin", "elementalist", "necromancer"]:
+		var nodes: Dictionary = gd.asc_trees[cid]["nodes"]
+		var e: SimEntity = _refine_bot(gd, sim, cid, gd.classes[cid].builds[0]["id"], at)
+		var kept: Dictionary = e.asc_tree.duplicate()
+		var dead: Array = []
+		for nid in nodes:
+			var n: Dictionary = nodes[nid]
+			if n["kind"] != "notable" or (n.get("stats", {}) as Dictionary).is_empty():
+				continue
+			e.asc_tree = kept.duplicate()
+			e.asc_tree.erase(nid)
+			ProgressionSystem.recompute_tree_bonus(sim, e)
+			var before: Array = snap.call(e)
+			e.asc_tree[nid] = true
+			ProgressionSystem.recompute_tree_bonus(sim, e)
+			var capped: bool = (n["stats"] as Dictionary).keys().all(func(k): return k in ["fire_pct", "frost_pct", "storm_pct"] and e.stats.get(k) >= Balance.ELEMENT_CAP)
+			if snap.call(e) == before and not capped:
+				dead.append(nid)
+		e.asc_tree = kept
+		ProgressionSystem.recompute_tree_bonus(sim, e)
+		check(dead.is_empty(), "ascensão %s: todo nó de atributo muda o Stats ao ser comprado (sem efeito: %s)" % [cid, dead])
+		sim.despawn(e)
+	# 2) o que cada nó exige (arma/estado), com nome para o jogador
+	var want := {"assassin_a_x_lam_stealth": ["dual"], "necromancer_a_x_army": ["summons"], "necromancer_a_x_command": ["summons"],
+		"necromancer_a_x_bond": ["summons"], "necromancer_a_x_blood_pact": ["summons"], "necromancer_a_x_lich_reaper": ["lich"],
+		"necromancer_a_x_lich_plague": ["lich"], "elementalist_a_x_fire_refine": ["elem_fire"], "elementalist_a_x_frost_refine": ["elem_frost"],
+		"elementalist_a_x_storm_refine": ["elem_storm"]}
+	for nid in want:
+		var cid: String = nid.split("_a_")[0]
+		var n: Dictionary = gd.asc_trees[cid]["nodes"].get(nid, {})
+		check((n.get("requires", []) as Array) == want[nid], "ascensão: %s diz o que exige %s (tem %s)" % [nid, want[nid], n.get("requires", [])])
+	for tok in ["summons", "lich", "elem_fire", "elem_frost", "elem_storm"]:
+		check(tok in ProgressionSystem.STATE_REQS and not Sim.requires_text([tok]).contains("_"), "ficha de estado %s: 'Só com' com nome (%s)" % [tok, Sim.requires_text([tok])])
+	var w = load("res://game/ui/windows.gd").new()
+	w._web_asc = true
+	var cor: SimEntity = _refine_bot(gd, sim, "assassin", "corsario", at)
+	var lam: SimEntity = _refine_bot(gd, sim, "assassin", "laminas", at + Vector3(2, 0, 0))
+	var stealth: Dictionary = gd.asc_trees["assassin"]["nodes"]["assassin_a_x_lam_stealth"]
+	var tip_cor: String = w._asc_fit(cor, stealth)
+	check(tip_cor.contains("✖") and tip_cor.contains("duas armas de 1 mão"), "Sombra Furtiva: no Corsário (espada + pistola) a dica diz que a arma não serve (%s)" % tip_cor)
+	check(w._asc_fit(lam, stealth).contains("✔"), "Sombra Furtiva: nas Lâminas (duas adagas) a dica diz que serve")
+	var lich_tip: String = w._asc_fit(lam, gd.asc_trees["necromancer"]["nodes"]["necromancer_a_x_lich_plague"])
+	check(lich_tip.contains("Só com: Forma de Lich"), "Praga do Lich: a dica diz 'Só com: Forma de Lich' (%s)" % lich_tip)
+	# 3) bots: nó de arma que a arma deles não cumpre (estado fica: é a skill deles) só por último, como caminho, depois de
+	# todo nó da teia (35-45) que serve; o Corsário no 41 ainda não tem Sombra Furtiva (Sumir pede duas armas de 1 mão)
+	for cid in ["assassin", "elementalist", "necromancer"]:
+		var nodes: Dictionary = gd.asc_trees[cid]["nodes"]
+		for b in gd.classes[cid].builds:
+			for lv in [41, Balance.ASC_ACT2_MAX_LEVEL]:
+				var bot: SimEntity = _refine_bot(gd, sim, cid, b["id"], at + Vector3(4, 0, 0))
+				bot.level = lv
+				ProgressionSystem.bot_spend_asc(sim, bot)
+				var unfit: Array = bot.asc_tree.keys().filter(func(nid): return not ProgressionSystem.asc_weapon_fits(bot, nodes.get(nid, {})))
+				var left: Array = []
+				for nid in nodes:
+					var nd: Dictionary = nodes[nid]
+					if nd["kind"] == "notable" and not nd.has("a5") and int(nd["level"]) <= lv and not bot.asc_tree.has(nid) and ProgressionSystem.asc_weapon_fits(bot, nd):
+						left.append(nid)
+				check(unfit.is_empty() or left.is_empty(), "bot %s/%s no %d: nó de arma que não usa (%s) só depois dos que servem (faltam %s)" % [cid, b["id"], lv, unfit, left])
+				if b["id"] == "corsario" and lv == 41:
+					check(not bot.asc_tree.has("assassin_a_x_lam_stealth"), "bot Corsário no 41 não gasta ponto na Sombra Furtiva (%s)" % [bot.asc_tree.keys()])
+				sim.despawn(bot)
+	# 4) ficha J: o que os nós mudam
+	var rows_of := func(e: SimEntity, sid: String) -> String:
+		return " | ".join(SkillSheet.rows(e, gd.skills[sid]).map(func(r): return "%s: %s" % r))
+	lam.asc_tree["assassin_a_x_long_shadow"] = true
+	lam.asc_tree["assassin_a_x_sharp_shadow"] = true
+	ProgressionSystem.recompute_tree_bonus(sim, lam)
+	var clone_row: String = rows_of.call(lam, Balance.SHADOW_SKILL)
+	check(clone_row.contains("Clone: %s" % SkillSheet._secs(ShadowSystem.clone_time(lam))) and clone_row.contains("%d%% do dano" % roundi(ShadowSystem.share(sim, lam) * 100.0))
+		and ShadowSystem.clone_time(lam) > Balance.SHADOW_TIME, "ficha J: Sombra Gêmea mostra o clone com os nós (%s)" % clone_row)
+	var ex_row: String = rows_of.call(lam, Balance.EXECUTION_SKILL)
+	check(ex_row.contains("Execução: alvo abaixo de %d%%" % roundi(Balance.EXECUTION_BELOW * 100.0)), "ficha J: Execução mostra o golpe cheio e o fraco (%s)" % ex_row)
+	sim.despawn(cor)
+	sim.despawn(lam)
+	var nec: SimEntity = _refine_bot(gd, sim, "necromancer", "invocador", at)
+	for id in ["bond", "fog", "deep_grave", "army", "blood_pact", "lich_reaper", "lich_plague"]:
+		nec.asc_tree["necromancer_a_x_" + id] = true
+	ProgressionSystem.recompute_tree_bonus(sim, nec)
+	var pact: String = rows_of.call(nec, "nec_asc_pact")
+	check(pact.contains("Pacto:") and pact.contains("por %s" % SkillSheet._secs(Balance.LORD_PACT_TIME + Balance.LORD_BOND_TIME))
+		and pact.contains("%d%% do dano delas cura" % roundi(Balance.LORD_PACT_LEECH_PCT * Balance.LORD_BLOOD_PACT_MULT)), "ficha J: Pacto com Vínculo Sombrio e Pacto de Sangue (%s)" % pact)
+	var mia: String = rows_of.call(nec, "nec_asc_miasma")
+	check(mia.contains("Nuvem: por %s" % SkillSheet._secs(Balance.LORD_MIASMA_TIME + Balance.LORD_FOG_TIME)), "ficha J: Miasma com Névoa Espessa (%s)" % mia)
+	var grave: String = rows_of.call(nec, "nec_asc_grave_mark")
+	check(grave.contains("esqueleto por %s" % SkillSheet._secs(Balance.LORD_GRAVE_RAISE_TIME + Balance.LORD_DEEP_GRAVE_TIME)), "ficha J: Marca da Cova com Cova Funda (%s)" % grave)
+	var lich: String = rows_of.call(nec, "nec_asc_lich_form")
+	check(lich.contains("Lich por %s" % SkillSheet._secs(Balance.LORD_LICH_TIME + Balance.LORD_LICH_REAPER_TIME)) and lich.contains(SkillSheet._m(Balance.LORD_LICH_SPREAD * Balance.LORD_LICH_PLAGUE_MULT)),
+		"ficha J: Forma de Lich com Ceifa e Praga do Lich (%s)" % lich)
+	var raise: SkillDef = gd.skills["nec_raise"]
+	var inv: String = rows_of.call(nec, "nec_raise")
+	var cap := int(raise.effects["summon"]["max"]) + ClassTalentSystem.summon_extra(nec, "nec_raise") + Balance.LORD_SUMMON_EXTRA + Balance.LORD_ARMY_EXTRA
+	check(inv.contains("até %d de pé" % cap) and inv.contains("por %s" % SkillSheet._secs(nec.stats.summon_time_of(float(raise.effects["summon"]["duration"]) * Balance.LORD_SUMMON_TIME_MULT * ClassTalentSystem.summon_time(nec)))),
+		"ficha J: Erguer Mortos com a ascensão (x%.1f) e o Exército (+%d por tipo) (%s)" % [Balance.LORD_SUMMON_TIME_MULT, Balance.LORD_ARMY_EXTRA, inv])
+	sim.despawn(nec)
+	var mage: SimEntity = _refine_bot(gd, sim, "elementalist", "fogo", at)
+	var fus: SkillDef = gd.skills["ele_asc_fusion"]
+	var rf := SkillSheet.resolved(mage, fus)
+	var want_pow := rf.power_at(mage.mastery_of(rf.id)) * mage.stats.skill_power_mult(rf.id) * mage.stats.element_mult(rf.elements) * ElementalSystem.fusion_power_mult(mage, rf)
+	check(is_equal_approx(SkillSheet.power_of(mage, rf), want_pow), "ficha J: Fusão Elemental com o elemento da forma (poder %.2f, era %.2f sem)" % [want_pow, want_pow / ElementalSystem.fusion_power_mult(mage, rf)])
+	mage.elem_form = "fire"
+	var cmd: String = rows_of.call(mage, "ele_asc_command")
+	check(cmd.contains("Elemental:") and cmd.contains("refinado"), "ficha J: Comando Elemental diz o estágio e o refino da forma (%s)" % cmd)
+	check(Hud.elem_form_tip(mage, "fire").contains("Refinada") and not Hud.elem_form_tip(mage, "storm").contains("Refinada"), "HUD: só a forma refinada diz que é refinada")
+	mage.asc_tree.erase("elementalist_a_x_ancestral")
+	mage.elem_stage = 1
+	mage.elem_xp = int(Balance.ELEM_STAGE_XP[2])
+	check(SkillSheet.elem_gate_hint(mage).contains("Chamado Ancestral") and ElementalSystem.stage_of(mage) == 1, "elemental com experiência cheia e sem o Chamado Ancestral: a dica diz que falta o nó")
+	sim.despawn(mage)
+	w.free()
+
+## Auditoria da ascensão do Paladino, Bispo, Druida e Caçador (pedido do usuário 2026-12-07, "confira os nós das outras classes"):
+## todo nó de catálogo com `stats` muda o stat que promete ao ser comprado; todo `flag` é um que a regra da classe lê;
+## nó que só vale com arma/escudo/forma/montaria/falcão diz isso em `requires`, a arma dele cabe na build do ramo (o bot
+## da build cumpre) e as fichas de estado têm nome; o texto mostra os números de Balance. `--only=asc_audit`
+func _check_asc_audit_nodes(gd, sim) -> void:
+	var getter := {"def_pct": func(s: Stats): return s.pdef, "hp_pct": func(s: Stats): return s.max_hp, "dr_pct": func(s: Stats): return s.dr_pct,
+		"threat_pct": func(s: Stats): return s.threat_pct, "atk_pct": func(s: Stats): return s.patk, "crit": func(s: Stats): return s.crit_phys,
+		"mp_pct": func(s: Stats): return s.max_mp, "matk_pct": func(s: Stats): return s.matk, "heal_pct": func(s: Stats): return s.heal_power,
+		"aspd_pct": func(s: Stats): return s.attack_speed, "falcon_pct": func(s: Stats): return s.falcon_pct, "pet_pct": func(s: Stats): return s.pet_power}
+	# portões que a regra de cada classe lê (MountedCombat, ChoirSystem, DruidAscension, RangerAscension, FalconSystem; o do Templário 45 é só do bot)
+	var read_flags := [Balance.ARCANE_GUARD_FLAG, Balance.MOUNT_WALL_FLAG, Balance.MOUNT_LANCE_FLAG, Balance.ARCANE_WARD_FLAG, Balance.MOUNT_BANNER_FLAG,
+		Balance.TEM_DAWN_FLAG, ChoirSystem.FLAG_HOLD, ChoirSystem.FLAG_ANGEL_STRONG, ChoirSystem.FLAG_TWO_ANGELS, ChoirSystem.FLAG_BURN, ChoirSystem.FLAG_MARCH,
+		ChoirSystem.FLAG_RES_SHIELD, Balance.DOUBLE_JUMP_FLAG, Balance.SHOUT_COMBO_FLAG, Balance.FALCON_FLAG_ROYAL, Balance.FALCON_FLAG_FLOCK]
+	read_flags.append_array(Balance.TURRET_REFINE_FLAGS)
+	for f in Balance.ANC_REFINE_FLAGS:
+		read_flags.append_array(Balance.ANC_REFINE_FLAGS[f])
+	# o que cada nó exige (arma + estado); vazio = vale com qualquer arma, em qualquer estado
+	var need := {"paladin": {"gua_wings": ["shield", "arcane"], "gua_mounted": ["shield", "mounted"], "cru_lance": ["mounted"], "tem_wings": ["arcane"], "tem_banner": ["mounted"]},
+		"druid": {"ent_refine": ["mace2h", "form_ent"], "ent_elder": ["mace2h", "form_ent"], "alpha_refine": ["dual_mace", "form_alpha"], "alpha_elder": ["dual_mace", "form_alpha"],
+			"bird_refine": ["staff", "form_bird"], "bird_elder": ["staff", "form_bird"]},
+		"ranger": {"double_jump": ["spear"], "shout_combo": ["spear"], "turret_firm": ["rifle"], "turret_vet": ["rifle"], "falcon_talons_1": ["bow", "falcon"],
+			"falcon_bond": ["bow"], "falcon_talons_2": ["bow", "falcon"], "falcon_royal": ["bow", "falcon"], "falcon_talons_3": ["bow", "falcon"], "falcon_flock": ["bow", "falcon"]},
+		"bishop": {}}
+	for cid in ["paladin", "bishop", "druid", "ranger"]:
+		var tr: Dictionary = gd.asc_trees[cid]
+		for b in gd.classes[cid].builds:
+			var e: SimEntity = sim.spawn_character(SimEntity.Kind.BOT, gd.classes[cid], "Audit_" + b["id"], "city_aldara", Vector3(60, 0, -60), Balance.ASC_ACT2_MAX_LEVEL)
+			e.build_id = b["id"]
+			e.quests_completed.append("hx_asc_" + cid)
+			sim._gear_bot(e)
+			e.brain = null
+			for n: Dictionary in AscensionCatalog.NODES[cid]:
+				var nid := "%s_a_x_%s" % [cid, n["id"]]
+				var br := str(n.get("branch", ""))
+				if not (br in ["", b["id"]]):
+					continue
+				var node: Dictionary = tr["nodes"][nid]
+				var req: Array = node.get("requires", [])
+				var want: Array = need[cid].get(n["id"], [])
+				if b["id"] == br or (br == "" and b == gd.classes[cid].builds[0]):
+					check(req == want, "ascensão %s: %s exige %s (tem %s)" % [cid, n["id"], want, req])
+					var weap: Array = req.filter(func(r): return not (r in ProgressionSystem.STATE_REQS))
+					check(weap.is_empty() or e.stats.meets(weap), "ascensão %s: a arma de %s (%s) é a da build %s (o bot cumpre)" % [cid, n["id"], weap, b["id"]])
+					for r in req.filter(func(r): return r in ProgressionSystem.STATE_REQS):
+						check(not Sim.requires_text([r]).contains("_") and Sim.requires_text([r]) != r, "ascensão %s: estado %s tem nome (%s)" % [cid, r, Sim.requires_text([r])])
+					if n.has("flag"):
+						check(str(n["flag"]) in read_flags, "ascensão %s: o portão %s de %s é lido por uma regra" % [cid, n["flag"], n["id"]])
+				if (n.get("stats", {}) as Dictionary).is_empty():
+					continue
+				# compra o caminho sem o nó, depois o nó: cada stat prometido sobe
+				ProgressionSystem.asc_reset(sim, e)
+				e.asc_tree = {}
+				ProgressionSystem.recompute_tree_bonus(sim, e)
+				for pid in ProgressionSystem._asc_path_to(e, tr, nid):
+					if pid != nid:
+						ProgressionSystem._asc_allocate(sim, e, pid)
+				e.recompute_stats()
+				var before := {}
+				for k in n["stats"]:
+					before[k] = float(e.stats.attrs[k.substr(5)]) if k.begins_with("attr_") else float(getter[k].call(e.stats)) if getter.has(k) else NAN
+				var ok := ProgressionSystem._asc_allocate(sim, e, nid)
+				e.recompute_stats()
+				for k in n["stats"]:
+					var now := float(e.stats.attrs[k.substr(5)]) if k.begins_with("attr_") else float(getter[k].call(e.stats)) if getter.has(k) else NAN
+					check(ok and now > float(before[k]), "ascensão %s/%s: %s sobe %s (%.1f -> %.1f)" % [cid, b["id"], n["id"], k, float(before[k]), now])
+			sim.despawn(e)
+	# textos com os números de Balance
+	var desc := func(cid: String, id: String) -> String:
+		return str(gd.asc_trees[cid]["nodes"]["%s_a_x_%s" % [cid, id]]["desc"])
+	check(("+%d%%" % Balance.ARCANE_GUARD_BLOCK) in desc.call("paladin", "gua_wings"), "Asas com Bloqueio diz o bloqueio de Balance")
+	check(("%d m" % roundi(Balance.MOUNT_CHARGE_DIST * Balance.MOUNT_LANCE_MULT)) in desc.call("paladin", "cru_lance"), "Lança Pesada diz o alcance novo da Carga (%s)" % desc.call("paladin", "cru_lance"))
+	check(("%d%%" % roundi(Balance.ANC_REFINE_POWER * 100.0)) in desc.call("druid", "ent_refine") and ("%d%%" % roundi(Balance.ANC_REFINE_TIME * 100.0)) in desc.call("druid", "ent_refine"), "Ent Ancestral diz poder e duração de Balance")
+	check(("%d s" % roundi(Balance.TURRET_REFINE_TIME)) in desc.call("ranger", "turret_firm"), "Torreta Firme diz o tempo de Balance")
+	check("sozinho" in desc.call("ranger", "falcon_talons_1"), "Garras Afiadas: o bônus é do mergulho sozinho do falcão, não da skill Mergulho")
+	# textos das skills de ascensão com os números de agora (Presa, Olhos do Céu e matilha tinham números antigos)
+	var fd: String = gd.skills["ran_falcon"].description
+	check(("+%d%% de dano" % roundi(Balance.FALCON_TAKEN)) in fd and ("cada %d s" % roundi(Balance.FALCON_DIVE_CD)) in fd, "Chamado do Falcão: Presa de Balance (%s)" % fd)
+	var se: String = gd.skills["ran_sky_eyes"].description
+	check(("+%d de crítico" % roundi(Balance.FALCON_EYES_CRIT)) in se, "Olhos do Céu: crítico de Balance (%s)" % se)
+	var pk: String = gd.skills["dru_alpha_pack"].description
+	check(("por %d s" % roundi(Balance.ANC_PACK_TIME)) in pk and ("%d lobos" % Balance.ANC_PACK_COUNT) in pk, "Chamar a Matilha: tempo de Balance (%s)" % pk)
+	# o bônus das garras vale no mergulho sozinho (FalconSystem.dive), não na skill Mergulho: o texto diz qual
+	var hunter: SimEntity = sim.spawn_character(SimEntity.Kind.BOT, gd.classes["ranger"], "Garras", "city_aldara", Vector3(60, 0, -60), Balance.ASC_ACT2_MAX_LEVEL)
+	hunter.build_id = "cacador"
+	hunter.brain = null
+	sim._gear_bot(hunter)
+	hunter.recompute_stats()
+	var dive_skill: SkillDef = gd.skills["ran_dive"]
+	var p0: float = SkillSheet.power_of(hunter, dive_skill)
+	hunter.stats.falcon_pct = 45.0
+	check(is_equal_approx(SkillSheet.power_of(hunter, dive_skill), p0), "skill Mergulho não leva o falcon_pct (só o mergulho sozinho)")
+	sim.despawn(hunter)
+
+## Ficha J da ascensão (mesma auditoria): o que os nós mudam aparece nos números (Lança Pesada no avanço da Carga, refinos
+## do Druida nas durações, torreta, anjo, cúpula, falcão, asas) e a ficha C mostra o bônus do mergulho do falcão.
+func _check_asc_audit_sheet(gd, sim) -> void:
+	var mk := func(cid: String, bid: String, lv: int) -> SimEntity:
+		var e: SimEntity = sim.spawn_character(SimEntity.Kind.BOT, gd.classes[cid], "Sheet_" + bid, "city_aldara", Vector3(60, 0, -60), lv)
+		e.build_id = bid
+		e.quests_completed.append("hx_asc_" + cid)
+		sim._gear_bot(e)
+		sim._skill_bot(e)
+		e.brain = null
+		e.recompute_stats()
+		return e
+	var text := func(e: SimEntity, sid: String) -> String:
+		return " | ".join(SkillSheet.rows(e, gd.skills[sid]).map(func(r): return "%s: %s" % r))
+	# Lança Pesada: a ficha da Carga Montada avança o alcance novo (a skill resolvida guarda o avanço em talent_effects)
+	var cru: SimEntity = mk.call("paladin", "cruzado", Balance.ASC_ACT2_MAX_LEVEL)
+	var far := SkillSheet._m(Balance.MOUNT_CHARGE_DIST * Balance.MOUNT_LANCE_MULT)
+	var ch: String = text.call(cru, Balance.MOUNT_CHARGE_SKILL)
+	check(ProgressionSystem.asc_flag(cru, Balance.MOUNT_LANCE_FLAG) and ("avança " + far) in ch, "ficha J: Carga Montada com Lança Pesada avança %s (%s)" % [far, ch])
+	var am: String = text.call(cru, "pal_arcane_mode")
+	check("MP por s" in am, "ficha J: Modo Arcano mostra o gasto de MP (%s)" % am)
+	sim.despawn(cru)
+	var gua: SimEntity = mk.call("paladin", "guardiao", Balance.ASC_ACT2_MAX_LEVEL)
+	var gw: String = text.call(gua, "pal_arcane_mode")
+	check(ProgressionSystem.asc_flag(gua, Balance.ARCANE_GUARD_FLAG) and "Asas com Bloqueio" in gw and ("+%d%%" % Balance.ARCANE_GUARD_BLOCK) in gw, "ficha J: Modo Arcano do Guardião mostra o bloqueio das asas (%s)" % gw)
+	sim.despawn(gua)
+	var tem: SimEntity = mk.call("paladin", "templario", Balance.ASC_ACT2_MAX_LEVEL)
+	var tw: String = text.call(tem, "pal_arcane_mode")
+	check(ProgressionSystem.asc_flag(tem, Balance.ARCANE_WARD_FLAG) and "Asas Protetoras" in tw, "ficha J: Modo Arcano do Templário mostra as Asas Protetoras (%s)" % tw)
+	sim.despawn(tem)
+	# Bispo: anjo (cura de agora + Anjo Forte + quantos), cúpula (redução + refinos), Retorno (+ escudo)
+	var sac: SimEntity = mk.call("bishop", "sacerdote", Balance.ASC_ACT2_MAX_LEVEL)
+	var an: String = text.call(sac, "bis_choir_angel")
+	var heal := roundi(sac.stats.matk * ChoirSystem.angel_power(sac, Balance.ANGEL_HEAL) * sac.stats.heal_power)
+	check(ProgressionSystem.asc_flag(sac, ChoirSystem.FLAG_ANGEL_STRONG) and ("cura %d" % heal) in an and "Anjo Forte" in an and ("até %d" % ChoirSystem.angel_max(sac)) in an,
+		"ficha J: Anjo Guardião mostra a cura (%d), o Anjo Forte e os anjos (%s)" % [heal, an])
+	var ba: String = text.call(sac, "bis_choir_barrier")
+	check(("-%d%%" % roundi(Balance.BARRIER_DR)) in ba and ("1 de vida" in ba) == ProgressionSystem.asc_flag(sac, ChoirSystem.FLAG_HOLD), "ficha J: Barreira Sagrada mostra a redução e o Santuário (%s)" % ba)
+	sim.despawn(sac)
+	var bat: SimEntity = mk.call("bishop", "batalha", Balance.ASC_ACT2_MAX_LEVEL)
+	check("Em Marcha" in text.call(bat, "bis_choir_barrier") and "Retorno Blindado" in text.call(bat, "bis_choir_return"), "ficha J: Clérigo de Batalha vê Barreira em Marcha e Retorno Blindado (%s / %s)" % [text.call(bat, "bis_choir_barrier"), text.call(bat, "bis_choir_return")])
+	sim.despawn(bat)
+	var inq: SimEntity = mk.call("bishop", "inquisidor", Balance.ASC_ACT2_MAX_LEVEL)
+	check("Queima" in text.call(inq, "bis_choir_barrier"), "ficha J: Iluminado vê a Barreira que Fere (%s)" % text.call(inq, "bis_choir_barrier"))
+	sim.despawn(inq)
+	# Druida: refinos da forma fora dela (anunciados) e dentro (nas durações da ficha)
+	var ent: SimEntity = mk.call("druid", "guardiao_verde", Balance.ASC_ACT2_MAX_LEVEL)
+	var rt: SkillDef = gd.skills["dru_ent_roots"]
+	var out_of_form: String = text.call(ent, "dru_ent_roots")
+	check(DruidAscension.refines_for(ent, "ent") == 2 and "Refinos da forma" in out_of_form, "ficha J: Raízes Ancestrais fora da forma anunciam os 2 refinos (%s)" % out_of_form)
+	ent.form = "ent"
+	var long_root := SkillSheet._secs(float(rt.effects["root"]["duration"]) * (1.0 + 2.0 * Balance.ANC_REFINE_TIME))
+	var in_form: String = text.call(ent, "dru_ent_roots")
+	check(("prende por " + long_root) in in_form, "ficha J: Raízes Ancestrais como Ent prendem %s com os refinos (%s)" % [long_root, in_form])
+	ent.form = ""
+	sim.despawn(ent)
+	# Caçador: torreta com os refinos, falcão (mergulho sozinho com as garras), Revoada
+	var gun: SimEntity = mk.call("ranger", "atirador", Balance.ASC_ACT2_MAX_LEVEL)
+	var tu: String = text.call(gun, "ran_turret")
+	var tsec := SkillSheet._secs(gun.stats.summon_time_of(Balance.TURRET_TIME + Balance.TURRET_REFINE_TIME * RangerAscension.turret_refines(gun) + PieceEffects.cap(gun, "turret_time")))
+	check(RangerAscension.turret_refines(gun) == 2 and ("atira por " + tsec) in tu, "ficha J: torreta atira por %s com Firme + Veterana (%s)" % [tsec, tu])
+	sim.despawn(gun)
+	var hun: SimEntity = mk.call("ranger", "cacador", Balance.ASC_ACT2_MAX_LEVEL)
+	var fc: String = text.call(hun, "ran_falcon")
+	check(hun.stats.falcon_pct > 0.0 and ("+%d%%" % roundi(hun.stats.falcon_pct)) in fc and "a cada" in fc, "ficha J: Chamado do Falcão mostra o mergulho sozinho com as garras (%s)" % fc)
+	check(("Revoada" in text.call(hun, "ran_sky_eyes")) == ProgressionSystem.asc_flag(hun, Balance.FALCON_FLAG_FLOCK), "ficha J: Olhos do Céu mostra a Revoada quando comprada (%s)" % text.call(hun, "ran_sky_eyes"))
+	var W = load("res://game/ui/windows.gd")
+	var extra: Array = W.char_atk_extra(hun.stats)
+	check(extra.any(func(r): return str(r[0]) == "Mergulho do falcão"), "ficha C: mostra o bônus do mergulho do falcão (%s)" % [extra])
+	sim.despawn(hun)
+	var lan: SimEntity = mk.call("ranger", "lanceiro", Balance.ASC_ACT2_MAX_LEVEL)
+	check("Salto Duplo" in text.call(lan, "ran_dragon_jump") and "Brado Combinado" in text.call(lan, "ran_shout_flame"), "ficha J: Lanceiro vê Salto Duplo e Brado Combinado (%s)" % text.call(lan, "ran_dragon_jump"))
+	sim.despawn(lan)
 
 ## Refinos de ascensão que esperavam mecânica (GDD ato2-horda R6.1; eram ClassTalentsCatalog.ASC_REFINES_PENDING): agora
 ## são portões da teia (AscensionCatalog.NODES, `flag`) e cada um faz o que o texto diz; sem o portão, nada muda.
@@ -32205,6 +32497,63 @@ func _check_anim_wave1(gd, sim) -> void:
 	check(tk.titan_clip("idle") == "idle_titan" and tk.run_clip() == "run_titan", "Titã: guarda e corrida do par")
 	tk.titan_pair = false
 	check(tk.titan_clip("idle") == "" and tk.run_clip() == "run", "Titã: sem o par, idle/run comuns")
+	# onda 2 do par (2026-12-07): golpes de skill que ainda tocavam o clipe comum (TITAN_SKILL_CLIP) e reações (KitModel.TITAN_CLIPS)
+	var t2 := {"atk_titan_leap": "atk_leap", "atk_titan_charge": "atk_charge", "atk_titan_spin": "atk_spin", "atk_titan_flurry": "atk_flurry",
+		"atk_titan_claw": "atk_claw", "atk_titan_throw": "atk_throw", "shout_titan": "shout", "buff_power_titan": "buff_power"}
+	for c in t2:
+		var src: String = t2[c]
+		check(EntityView.CLASS_ONLY_CLIPS.get(c, "") == "berserker" and EntityView.fallback_clip(c) == src and EntityView.TITAN_SKILL_CLIP.get(src, "") == c,
+			"Titã 2: %s só no kit do Berserker, no lugar do %s (kit antigo cai nele)" % [c, src])
+		check(EntityView.IMPACT_FRAME.get(c, 0) == EntityView.IMPACT_FRAME[src] and EntityView.COIL_FRAME.get(c, 0) == EntityView.COIL_FRAME.get(src, 0),
+			"Titã 2: %s com o impacto e o preparo do %s (o tempo do dano não muda)" % [c, src])
+		check(tk.resolve(c) != "" and tk.resolve(src) != "" and absf(tk.anim.get_animation(c).length - tk.anim.get_animation(src).length) < 0.001,
+			"Titã 2: kit do Berserker tem %s, do tamanho do %s" % [c, src])
+		check(WeaponArcs.arc_entry(c, "axe2h") == WeaponArcs.arc_entry(src, "axe2h"), "Titã 2: %s desenha o arco do %s (%s)" % [c, src, str(WeaponArcs.arc_entry(c, "axe2h"))])
+		check((c in EntityView.ACTIVE_LOOP) == (src in EntityView.ACTIVE_LOOP) and EntityView.FORM_CLIP.get(c, "") == EntityView.FORM_CLIP.get(src, ""), "Titã 2: %s repete e vira bicho como o %s" % [c, src])
+	for row in [["ber_leap", "atk_titan_leap"], ["ber_blade_rush", "atk_titan_charge"], ["ber_whirlwind", "atk_titan_spin"], ["ber_titan_cyclone", "atk_titan_spin"],
+			["ber_hack", "atk_titan_flurry"], ["ber_rend", "atk_titan_claw"], ["ber_throw_axe", "atk_titan_throw"], ["ber_warcry", "shout_titan"],
+			["ber_fury", "buff_power_titan"], ["ber_ult_headsman_verdict", "atk_titan_leap"]]:
+		var sk2: SkillDef = gd.skills[row[0]]
+		check(EntityView.clip_for_skill(sk2, "axe2h", "axe2h", 0) == row[1] and EntityView.clip_for_skill(sk2, "axe2h", "axe2h", 1) == row[1], "Titã 2: %s com o par toca %s" % row)
+		check(EntityView.clip_for_skill(sk2, "axe2h", "", 0) == t2[row[1]] and EntityView.clip_for_skill(sk2, "axe", "axe", 0) != row[1]
+			and not EntityView.clip_for_skill(sk2, "axe2h", "axe2h", 0, true, true).contains("titan"), "Titã 2: %s sem o par (ou em forma) toca o clipe de sempre" % row[0])
+	# nenhum golpe de classe do Berserker fica no clipe comum com o par (fora os de garra, que o par não lança)
+	for sid in Array(gd.classes["berserker"].skill_ids) + gd.ultimates["berserker"].values():
+		var sk3: SkillDef = gd.skills[sid]
+		if "dual_claw" in sk3.requires and not ("dual" in sk3.requires):
+			continue
+		for cb in 2:
+			check(EntityView.clip_for_skill(sk3, "axe2h", "axe2h", cb).contains("titan"), "Titã 2: %s com o par tem clipe do par (%s)" % [sid, EntityView.clip_for_skill(sk3, "axe2h", "axe2h", cb)])
+	for base in ["hit", "jump", "fall", "land", "dash", "block", "die"]:
+		tk.titan_pair = true
+		var tc: String = tk.titan_clip(base)
+		check(tc == base + "_titan" and absf(tk.anim.get_animation(tc).length - tk.anim.get_animation(base).length) < 0.001, "Titã 2: %s do par = %s_titan, do tamanho do comum (%s)" % [base, base, tc])
+		tk.titan_pair = false
+		check(tk.titan_clip(base) == "", "Titã 2: sem o par, %s comum" % base)
+	for c in ["idle_titan", "run_titan", "fall_titan", "block_titan"]:
+		check(tk.anim.has_animation(c) and tk.anim.get_animation(c).loop_mode == Animation.LOOP_LINEAR, "Titã 2: %s repete (KitModel.LOOPS)" % c)
+	# montado: pernas da sela + braços da guarda do par (antes: rédeas, os dois machados atravessando o pescoço do cavalo)
+	check(RidePose.ensure_clip(tk.anim, tk.skeleton) and RidePose.ensure_titan_clip(tk.anim, tk.skeleton) and tk.anim.has_animation("ride_titan"), "Titã 2: clipe ride_titan criado do idle_titan")
+	tk.titan_pair = true
+	check(tk.titan_clip("ride") == "ride_titan" and tk.ride_clip() == "ride_titan", "Titã 2: montado com o par toca ride_titan")
+	tk.titan_pair = false
+	check(tk.titan_clip("ride") == "" and tk.ride_clip() == "ride", "Titã 2: montado sem o par toca ride")
+	if tk.anim.has_animation("ride_titan"):
+		var rt: Animation = tk.anim.get_animation("ride_titan")
+		var same := func(a: Animation, b: Animation, bone: String) -> bool:
+			var ta := -1
+			var tb := -1
+			for i in a.get_track_count():
+				if String(a.track_get_path(i)).ends_with(":" + bone) and a.track_get_type(i) == Animation.TYPE_ROTATION_3D:
+					ta = i
+			for i in b.get_track_count():
+				if String(b.track_get_path(i)).ends_with(":" + bone) and b.track_get_type(i) == Animation.TYPE_ROTATION_3D:
+					tb = i
+			return ta >= 0 and tb >= 0 and (a.track_get_key_value(ta, 0) as Quaternion).is_equal_approx(b.track_get_key_value(tb, 0) as Quaternion)
+		check(same.call(rt, tk.anim.get_animation("idle_titan"), "upper_arm.L") and same.call(rt, tk.anim.get_animation("idle_titan"), "hand.R")
+			and same.call(rt, tk.anim.get_animation("ride"), "thigh.L") and same.call(rt, tk.anim.get_animation("ride"), "shin.R")
+			and not same.call(rt, tk.anim.get_animation("ride"), "upper_arm.L") and rt.loop_mode == Animation.LOOP_LINEAR,
+			"Titã 2: ride_titan = braços do idle_titan + pernas do ride, em laço")
 	tk.free()
 	check(EntityView.fallback_clip("atk_sweep_2h") == "atk_sweep" and EntityView.IMPACT_FRAME.get("atk_sweep_2h", 0) == EntityView.IMPACT_FRAME["atk_sweep"],
 		"anim onda 1: atk_sweep_2h (onda 2) cai no atk_sweep com o mesmo impacto até o clipe chegar")
@@ -46144,3 +46493,4 @@ func _rift_do_quest(sim, e: SimEntity, m: Dictionary, qi: int) -> void:
 ## O mercador compra este item? (mesma regra de npc_ui._sellable)
 static func npc_ui_sellable(it: ItemDef) -> bool:
 	return it.price > 0 and it.type != ItemDef.Type.QUEST
+

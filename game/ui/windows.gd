@@ -679,6 +679,20 @@ func _char_group(parent: VBoxContainer, title: String, pairs: Array, extra: Arra
 			_tip_on(k, tips[pr[0]])
 			_tip_on(v, tips[pr[0]])
 
+## Linhas extras do grupo "Ataque" da ficha C ([rótulo, valor]; só o que é > 0). Ex.: [["Ameaça", "+10%"]].
+static func char_atk_extra(s: Stats) -> Array:
+	var atk_extra: Array = []
+	for e in [[s.attack_speed, "Veloc. de ataque", "+%.0f%%"], [s.lifesteal, "Roubo de vida", "%.1f%%"], [s.cdr, "Recarga", "-%.0f%%"],
+			[s.backstab, "Pelas costas", "+%.0f%%"], [s.fire_pct, "Dano de fogo", "+%.0f%%"], [s.frost_pct, "Dano de gelo", "+%.0f%%"],
+			[s.storm_pct, "Dano de raio", "+%.0f%%"], [s.echo_chance, "Eco do golpe", "%.0f%%"], [s.hit_poison, "Veneno na lâmina", "%.0f/s"],
+			[s.threat_pct, "Ameaça", "+%.0f%%"], [s.vit_dmg_pct, "Dano pela VIT", "+%.0f%%"],
+			[s.falcon_pct, "Mergulho do falcão", "+%.0f%%"]]:     # garras da teia de ascensão (só o mergulho sozinho)
+		if float(e[0]) > 0.0:
+			atk_extra.append([e[1], e[2] % float(e[0])])
+	if s.titan_pair or s.titan_claws:          # Empunhadura/Garras de Titã: a 2ª arma vai no golpe duplo, não no ATK (TitanSystem)
+		atk_extra.append(["Golpe duplo" if s.titan_pair else "Garras de Titã", titan_text(s)])
+	return atk_extra
+
 func _char_status(p: SimEntity, side: VBoxContainer) -> void:
 	var s := p.stats
 	var attr_pairs: Array = []
@@ -696,15 +710,7 @@ func _char_status(p: SimEntity, side: VBoxContainer) -> void:
 				extra += "\n[color=#9c6]+%d vindos de %s pela forma.[/color]" % [int(cv["n"]), str(src)]
 		attr_tips[a] = "[b]%s[/b]\n%s%s\n[color=#aaa]Vem do equipamento e dos nós de atributo da teia.[/color]" % [UiKit.attr_name(a), ATTR_DESC.get(a, ""), extra]
 	_char_group(side, "Atributos", attr_pairs, [], attr_tips)
-	var atk_extra: Array = []
-	for e in [[s.attack_speed, "Veloc. de ataque", "+%.0f%%"], [s.lifesteal, "Roubo de vida", "%.1f%%"], [s.cdr, "Recarga", "-%.0f%%"],
-			[s.backstab, "Pelas costas", "+%.0f%%"], [s.fire_pct, "Dano de fogo", "+%.0f%%"], [s.frost_pct, "Dano de gelo", "+%.0f%%"],
-			[s.storm_pct, "Dano de raio", "+%.0f%%"], [s.echo_chance, "Eco do golpe", "%.0f%%"], [s.hit_poison, "Veneno na lâmina", "%.0f/s"],
-			[s.threat_pct, "Ameaça", "+%.0f%%"], [s.vit_dmg_pct, "Dano pela VIT", "+%.0f%%"]]:
-		if float(e[0]) > 0.0:
-			atk_extra.append([e[1], e[2] % float(e[0])])
-	if s.titan_pair or s.titan_claws:          # Empunhadura/Garras de Titã: a 2ª arma vai no golpe duplo, não no ATK (TitanSystem)
-		atk_extra.append(["Golpe duplo" if s.titan_pair else "Garras de Titã", titan_text(s)])
+	var atk_extra: Array = char_atk_extra(s)
 	_char_group(side, "Ataque", [["ATK", "%.0f" % s.patk], ["MATK", "%.0f" % s.matk],
 		["Crít.", "%.1f%%" % s.crit_phys], ["Crít. mág.", "%.1f%%" % s.crit_mag]], atk_extra)
 	var def_extra: Array = []
@@ -1638,7 +1644,8 @@ func _asc_fit(p: SimEntity, n: Dictionary) -> String:
 	if weap.is_empty():
 		t += "[color=#9f9]Arma: qualquer uma[/color]\n"
 	if not state.is_empty():
-		t += "[color=#ffd27f]Só com: %s[/color]\n" % Sim.requires_text(state)
+		var now: bool = state.all(func(r): return ProgressionSystem.state_met(p, r))
+		t += "[color=#ffd27f]Só com: %s%s[/color]\n" % [Sim.requires_text(state), " ✔ (agora)" if now else ""]
 	if weap.is_empty():
 		return t
 	var ok := p.stats.meets(weap)

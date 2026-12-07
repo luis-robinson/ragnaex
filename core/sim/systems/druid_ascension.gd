@@ -54,10 +54,14 @@ static func asc_power(build: String, level: int) -> float:
 
 ## Refinos comprados (0-2) da forma ancestral em que `e` está: nós da teia de ascensão com portão de nível 40 e 45.
 static func refines(e: SimEntity) -> int:
-	if not is_ancestral(e.form) or not e.is_character() or e.asc_tree.is_empty():
+	return refines_for(e, e.form)
+
+## Refinos comprados (0-2) da forma ancestral `form`, esteja `e` nela ou não (a ficha J anuncia fora da forma).
+static func refines_for(e: SimEntity, form: String) -> int:
+	if not is_ancestral(form) or not e.is_character() or e.asc_tree.is_empty():
 		return 0
 	var n := 0
-	for flag in Balance.ANC_REFINE_FLAGS.get(e.form, []):
+	for flag in Balance.ANC_REFINE_FLAGS.get(form, []):
 		if ProgressionSystem.asc_flag(e, flag):
 			n += 1
 	return n
@@ -65,10 +69,14 @@ static func refines(e: SimEntity) -> int:
 ## Poder somado dos refinos comprados da forma ancestral de `e` (ANC_REFINE_POWER por nó; o do 45 pode ter
 ## peso próprio em ANC_REFINE_POWER_NODE, F5 no 45 sem mexer no 35/40).
 static func refine_power(e: SimEntity) -> float:
-	if not is_ancestral(e.form) or not e.is_character() or e.asc_tree.is_empty():
+	return refine_power_for(e, e.form)
+
+## Poder somado dos refinos comprados da forma ancestral `form` (como refine_power, sem estar nela).
+static func refine_power_for(e: SimEntity, form: String) -> float:
+	if not is_ancestral(form) or not e.is_character() or e.asc_tree.is_empty():
 		return 0.0
 	var p := 0.0
-	for flag in Balance.ANC_REFINE_FLAGS.get(e.form, []):
+	for flag in Balance.ANC_REFINE_FLAGS.get(form, []):
 		if ProgressionSystem.asc_flag(e, flag):
 			p += float(Balance.ANC_REFINE_POWER_NODE.get(flag, Balance.ANC_REFINE_POWER))
 	return p
