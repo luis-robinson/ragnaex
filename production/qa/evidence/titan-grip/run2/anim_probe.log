@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+model;clip;len;loop;seam;peak;peak_bone;travel;hand_peak;hand_frame;hold;head_min;head_rest
+kit_berserker_male;dash_titan;0.38;-;10.3;18;thigh.L;921;1.33;1;0.00;0.78;0.99
+kit_berserker_male;idle;2.00;L;0.1;0;head;133;0.11;26;2.00;0.97;0.99
+kit_berserker_male;idle_titan;2.00;-;0.0;0;head;87;0.09;24;2.00;0.97;0.99
+kit_berserker_male;run;0.67;L;0.0;13;shin.R;1554;1.43;1;0.00;0.92;0.99
+kit_berserker_male;run_titan;0.67;-;0.0;13;shin.R;1172;0.83;11;0.00;0.86;0.99
+kit_berserker_female;dash_titan;0.38;-;10.3;18;thigh.L;921;1.33;1;0.00;0.78;0.99
+kit_berserker_female;idle;2.00;L;0.0;0;head;132;0.11;26;2.00;0.97;0.99
+kit_berserker_female;idle_titan;2.00;-;0.0;0;head;87;0.09;24;2.00;0.97;0.99
+kit_berserker_female;run;0.67;L;0.0;13;shin.R;1554;1.40;8;0.00;0.92;0.99
+kit_berserker_female;run_titan;0.67;-;0.0;13;shin.R;1172;0.81;11;0.00;0.86;0.99

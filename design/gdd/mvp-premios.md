@@ -95,11 +95,14 @@ com a montaria nova (vitrine para o jogador: "onde você achou esse javali?").
 
 | Faixa | Insígnias por luta | Pergaminho na loja | Lutas por pergaminho (só loja) |
 |---|---|---|---|
-| 1-10 | 2 | 12 | 6 |
-| 10-20 | 3 | 12 | 4 |
-| 20-30 | 3 | 12 | 4 |
-| 30-40 | 4 | 12 | 3 |
-| 40-45 / 45-50 | 5 | 12 (Superior 40) | 2-3 (Superior 8) |
+| 1-10 | 4 | 12 | 3 |
+| 10-20 | 6 | 12 | 2 |
+| 20-30 | 6 | 12 | 2 |
+| 30-40 | 8 | 12 | 1-2 |
+| 40-45 / 45-50 | 10 | 12 (Superior 40) | 1-2 (Superior 4) |
+| 50-55 / 55-60 | 12 / 14 | 12 (Superior 40) | 1 (Superior 3-4) |
+
+Valores dobrados a pedido do usuário em 2026-12-07 (antes 2/3/3/4/5/6/7; `MVP_DUP_COINS` 6 → 12).
 
 - Pergaminho por luta (sorteio + loja), faixa 20-30: 0,25 + 3/12 = **~0,5 por luta** → 1 por ~80 min de jogo (MVP a cada 40).
 - Valor de um +0→+5 hoje (tier médio): soma do `enhance_cost` +1..+5 ≈ 5 × 155 ouro + 20 minérios. O pergaminho poupa

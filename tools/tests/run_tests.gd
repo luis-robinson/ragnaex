@@ -6003,6 +6003,8 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_act2_steppe(gd, sim)
 	_check_kharzun_map(gd, sim)
 	_check_kharzun_quests(gd, sim)
+	_reseed(sim, "_check_reach_turnin_offer")
+	_check_reach_turnin_offer(gd, sim)
 	_check_kharzun_citadel(gd, sim)
 	_check_kharzun_rewards(gd, sim)
 	_check_act2_quests(gd, sim)
@@ -30446,6 +30448,32 @@ func _check_act2_playtest(gd, sim, save) -> void:
 ## com volta livre, estágios K0-K4 só por quests da lista, Contra-ataque de duas frentes, Ofensiva do aríete, guarnição.
 ## Missões de Kharzun (WP9): linha K0-K4 completável na ordem do plano, givers nos mapas, ids de estágio cobertos,
 ## cadeias das cabanas, Prova 45 (0 XP), epílogo e a festa do fim do Ato II.
+## Chegou ao lugar sem pegar a missão de chegada (REACH): quem a recebe também oferece e ela fecha na hora
+## (pedido do usuário 2026-12-07: chegou a Kharzun no 40 sem "A Ponta de Lança" e a história toda travou).
+func _check_reach_turnin_offer(gd, sim) -> void:
+	var q: QuestDef = gd.quests["hx_kh_arrival"]
+	check(q.type == QuestDef.Type.REACH and q.turnin_npc == "kharzun_commander" and q.giver_npc != q.turnin_npc, "chegada: A Ponta de Lança é REACH entregue à Isolda")
+	var p: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["berserker"], "Chegou40", "field_kharzun", Vector3(0, 0, 0))
+	p.level = 40
+	p.quests_completed.append(q.prereq_quest)
+	var at_isolda: Array = QuestSystem.available_from_npc(p, "kharzun_commander")
+	check(q in at_isolda, "chegada: em Kharzun sem a missão, a Isolda oferece A Ponta de Lança")
+	check(QuestSystem.npc_marker(p, "kharzun_commander") == "!", "chegada: a Isolda mostra \"!\" (%s)" % QuestSystem.npc_marker(p, "kharzun_commander"))
+	check(q in QuestSystem.available_from_npc(p, q.giver_npc), "chegada: o Capitão Otávio continua oferecendo")
+	QuestSystem.accept(p, q)
+	check(QuestSystem.is_complete(p, q), "chegada: aceita com a Isolda, já conta como chegada")
+	check(q in QuestSystem.turnins_at(p, "kharzun_commander"), "chegada: e entrega na hora com ela")
+	QuestSystem.complete(p, q, sim)
+	check(not (q in QuestSystem.available_from_npc(p, "kharzun_commander")) and gd.quests["hx_kh_scouts"] in QuestSystem.available_from_npc(p, "kharzun_commander"),
+		"chegada: depois dela a Isolda segue com Olhos no Escuro")
+	# longe do lugar, só quem dá a missão oferece
+	var far: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["berserker"], "Longe40", "field_steppe", Vector3(0, 0, 0))
+	far.level = 40
+	far.quests_completed.append(q.prereq_quest)
+	check(not (q in QuestSystem.available_from_npc(far, "kharzun_commander")), "chegada: fora de Kharzun a Isolda não oferece")
+	sim.despawn(p)
+	sim.despawn(far)
+
 func _check_kharzun_quests(gd, sim) -> void:
 	var npc_map := {}
 	for mid in gd.maps:
@@ -45522,7 +45550,7 @@ func _check_act5_bosses(gd, sim) -> void:
 	# Arauto: Chefe de Mundo, MVP faixa 6
 	check(MonstersCatalog.WORLD_BOSSES.has("herald") and WorldBossSystem.act_of_boss("herald") == 5 and Balance.WORLD_BOSS_ACT_TOPS == [30, 45, 50, 55],
 		"Ato V: Arauto é Chefe de Mundo do ato 5")
-	check(Balance.MVP_BAND_STARTS.size() == 7 and int(Balance.MVP_BAND_STARTS[6]) == 55 and int(Balance.MVP_COINS[6]) == 7 and Balance.MVP_CHEST.size() == 7
+	check(Balance.MVP_BAND_STARTS.size() == 7 and int(Balance.MVP_BAND_STARTS[6]) == 55 and int(Balance.MVP_COINS[6]) == 14 and Balance.MVP_CHEST.size() == 7
 		and MvpSystem.band_of("herald") == 6 and gd.items.has("mvp_chest_6") and ResourceLoader.exists("res://assets/icons/art_mvp_chest_6.png"), "Ato V: MVP faixa 6 (55, 7 insígnias, baú 6)")
 	check(MomentsCatalog.WORLD_BOSS_LINES.has("herald"), "Ato V: falas do Arauto no chat")
 	check(EntityView.MOB_ONLY_CLIPS.get("rise", "") == "mob_red_throne" and EntityView.MOB_ONLY_CLIPS.get("idle_throne", "") == "mob_red_throne", "Ato V: o Trono dorme e se levanta (rise)")

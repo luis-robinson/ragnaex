@@ -1398,8 +1398,8 @@ def animate_wave5(rig, sex, class_id=None):
 # 2º machado ficava em cima do 1º ou atrás das costas. Clipes só do kit do Berserker, de titan_clips_solve.py ->
 # titan_clips_data.py (desenho das chaves lá): atk_titan_a (talho largo do machado direito), atk_titan_b (espelho, o esquerdo),
 # atk_titan_x (tesoura: os dois abrem e cruzam na frente; golpes em leque das skills), atk_titan_slam (os dois de cima; no
-# lugar do atk_finisher) e a guarda do par parado/correndo (idle_titan, run_titan: um machado de cada lado, lâminas para
-# fora). Todos começam e acabam na guarda do par (não na READY). EntityView.titan_clip escolhe; impactos = IMPACT_FRAME.
+# lugar do atk_finisher), a guarda do par parado (idle_titan: um machado de cada lado, em pé, lâminas para fora) e a corrida
+# (run_titan, 2026-12-07 a pedido do jogador: carga com os DOIS machados à frente do peito, titan_run_pose). Todos começam e acabam na guarda do par (não na READY). EntityView.titan_clip escolhe; impactos = IMPACT_FRAME.
 # Onda 2 do par (2026-12-07): reações/movimento (TITAN_REACT: o corpo do clipe comum com os braços do par; KitModel.TITAN_CLIPS)
 # e os golpes de skill que ainda tocavam o clipe comum (salto, investida, giro, rajada, rasgar, arremesso, brado, força;
 # EntityView.TITAN_SKILL_CLIP). Mesmos quadros-chave, duração e impacto do clipe comum de cada um.
@@ -1409,7 +1409,14 @@ TITAN_IMPACT = {"atk_titan_a": 8, "atk_titan_b": 8, "atk_titan_x": 8, "atk_titan
 TITAN_REACT = ("hit_titan", "jump_titan", "fall_titan", "land_titan", "dash_titan", "block_titan", "die_titan")
 TITAN_CLASSES = ("berserker",)
 TITAN_ARMS = ("upper_arm.R", "forearm.R", "hand.R", "upper_arm.L", "forearm.L", "hand.L")
-TITAN_RUN_SWING = 5.0           # graus que cada braço balança na corrida (machado pesado: quase parado)
+TITAN_RUN_SWING = 3.0           # graus que cada braço balança alternado na corrida (machado pesado: quase parado)
+TITAN_RUN_PUMP = 5.0            # graus que os DOIS braços sobem e descem juntos a cada passada
+TITAN_RUN_LAG = 0.7             # atraso (rad) do soco dos braços em relação ao tranco do quadril
+TITAN_RUN_LEAN = 8.0            # graus a mais de tronco deitado que a corrida comum
+TITAN_RUN_TWIST = 0.3           # torção do tronco/quadril x a da corrida comum
+TITAN_RUN_SPREAD = 7.0          # graus que cada coxa abre para o lado
+TITAN_RUN_BOB = 0.04            # tranco vertical do quadril (m; a corrida comum tem 0,03)
+TITAN_RUN_DROP = 0.025          # quadril mais baixo (m)
 IMPACT.update(TITAN_IMPACT)
 
 
@@ -1424,25 +1431,41 @@ def animate_titan(rig, sex, class_id=None):
         _pose_action(rig, name, [(f, dict(pose), hips) for f, pose, hips in keys], end)
     carry_i = solved["idle_titan"][1][0][1]
     carry_r = solved["run_titan"][1][0][1]
+    _cycle(rig, "idle_titan", 48, lambda ph: titan_idle_pose(carry_i, ph), step=3)
+    _cycle(rig, "run_titan", 16, lambda ph: titan_run_pose(carry_r, ph), step=1)
 
-    def idle(ph):
-        p, h = _idle_pose(ph)
-        for b in TITAN_ARMS:
-            p[b] = carry_i[b]
-        p["upper_arm.R"] = _add(carry_i["upper_arm.R"], (2.0 * math.sin(ph + 0.9), 0, 0))
-        p["upper_arm.L"] = _add(carry_i["upper_arm.L"], (2.0 * math.sin(ph + 1.4), 0, 0))
-        return p, h
-    _cycle(rig, "idle_titan", 48, idle, step=3)
 
-    def run(ph):
-        p, h = _run_pose(ph)
-        s = math.sin(ph)
-        for b in TITAN_ARMS:
-            p[b] = carry_r[b]
-        p["upper_arm.R"] = _add(carry_r["upper_arm.R"], (TITAN_RUN_SWING * s, 0, 0))
-        p["upper_arm.L"] = _add(carry_r["upper_arm.L"], (-TITAN_RUN_SWING * s, 0, 0))
-        return p, h
-    _cycle(rig, "run_titan", 16, run, step=1)
+def titan_idle_pose(carry, ph):
+    """Guarda do par parado: o idle do kit com os braços da chave resolvida (respiração leve nos ombros)."""
+    p, h = _idle_pose(ph)
+    for b in TITAN_ARMS:
+        p[b] = carry[b]
+    p["upper_arm.R"] = _add(carry["upper_arm.R"], (2.0 * math.sin(ph + 0.9), 0, 0))
+    p["upper_arm.L"] = _add(carry["upper_arm.L"], (2.0 * math.sin(ph + 1.4), 0, 0))
+    return p, h
+
+
+def titan_run_pose(carry, ph):
+    """Corrida do par (carga do Berserker): os dois machados À FRENTE do peito, cabeças para a frente e para cima. Corpo pesado:
+    tronco mais deitado e quase sem torção (os machados não varrem de lado), quadril mais baixo com tranco maior a cada passo,
+    pernas abertas; os dois braços socam juntos a cada passada (2x por ciclo, um pouco atrasados: o peso dos machados)."""
+    p, h = _run_pose(ph)
+    s, c = math.sin(ph), math.cos(ph)
+    k = TITAN_RUN_TWIST
+    p["hips"] = (0, 9 * k * s, 3 * c)
+    p["spine"] = (20 + TITAN_RUN_LEAN, -15 * k * s, 0)
+    p["chest"] = (4, -7 * k * s, -2 * c)
+    p["neck"] = (0, 4 * k * s, 0)
+    p["head"] = (-12 - TITAN_RUN_LEAN * 0.7, 14 * k * s, 2 * c)
+    for side, sx in ((".R", -1.0), (".L", 1.0)):
+        th = p["thigh" + side]
+        p["thigh" + side] = (th[0], th[1], sx * TITAN_RUN_SPREAD)
+    pump = TITAN_RUN_PUMP * math.cos(2 * ph - TITAN_RUN_LAG)
+    for b in TITAN_ARMS:
+        p[b] = carry[b]
+    p["upper_arm.R"] = _add(carry["upper_arm.R"], (pump + TITAN_RUN_SWING * s, 0, 0))
+    p["upper_arm.L"] = _add(carry["upper_arm.L"], (pump - TITAN_RUN_SWING * s, 0, 0))
+    return p, (h[0], TITAN_RUN_BOB * math.cos(2 * ph) - 0.012 - TITAN_RUN_DROP, h[2])
 
 
 def mirrored_left(rig, src, name):

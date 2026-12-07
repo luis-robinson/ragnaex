@@ -21,8 +21,12 @@ para baixo/para trás. Aqui cada machado tem o seu trabalho e os dois aparecem d
   atk_titan_x      tesoura: os dois abrem para trás e fecham cruzando na frente (direito por cima). Golpes em leque das skills.
                    Impacto 8, preparo 5.
   atk_titan_slam   os dois sobem por fora da cabeça e descem juntos à frente. No lugar do atk_finisher. Impacto 10, preparo 5.
-  run_titan        corrida: machados baixos, cabeças para trás e para fora, lâminas deitadas (uma chave: os braços; o resto é
-                   a corrida do kit, chibi_kit.animate_titan).
+  run_titan        corrida = CARGA (2026-12-07, pedido do jogador: "deveria correr com os dois machados na frente"; antes os
+                   machados iam baixos para trás, um de cada lado, e a corrida lia como a de um Assassino): mãos à frente
+                   do peito, os dois machados apontados para a frente e um pouco para cima, quase paralelos (9° abertos:
+                   cabeças adiante da cabeça do boneco, uma de cada lado dela na câmera do jogo), fios para fora e para
+                   cima, como chifres. Uma chave: os braços; o corpo pesado
+                   (tronco deitado, pernas abertas, tranco) e o soco dos braços são de chibi_kit.titan_run_pose.
 Recuperação longa (14 quadros depois do impacto): o básico do par é 25% mais lento (Stats.titan_speed) e o clipe de duas
 armas de uma mão acabava antes e parava.
 
@@ -152,9 +156,15 @@ def _slam_keys():
     ]
 
 
-# corrida: tronco da corrida do kit (média), machados baixos apontando para trás e para fora, lâminas deitadas
-RUN_T = T((20, 0), (4, 0), (-12, 0))
-RUN_R = A("sw", (-0.15, 0.04, -0.34), az(152, 20), lead=(-0.75, 0.2, 0.62))
+# corrida (carga): tronco médio de chibi_kit.titan_run_pose, mãos à frente do peito, machados para a frente e um pouco para cima.
+# Medido no kit com todas as armaduras (production/qa/evidence/titan-grip/run2/titan_run_check.py: 0 cruzamentos): mais de 9°
+# de abertura e o pé do cabo entra na armadura do quadril; fio para fora e para BAIXO e a 2ª lâmina do machado comum (duas
+# lâminas) entra nas presas do elmo ber_e35 quando o tronco torce; por isso o fio sobe 25°.
+RUN_T = T((20 + ck.TITAN_RUN_LEAN, 0), (4, 0), (-12 - ck.TITAN_RUN_LEAN * 0.7, 0))
+RUN_HIPS = (0, -0.012 - ck.TITAN_RUN_DROP, 0)
+RUN_R = A("sw", (-0.19, -0.27, -0.2), az(9, 18), bend=(-70, -2), lead=az(100, 25))
+# dash: sai e chega com os machados baixos para trás (a corrida de antes): o arrasto do dash não cruza o corpo
+DASH_R = A("sw", (-0.15, 0.04, -0.34), az(152, 20), lead=(-0.75, 0.2, 0.62))
 
 
 # ---------------------------------------------------------------------------
@@ -214,7 +224,7 @@ def derive(S, spec):
 
 
 GG = (G_R, G_L)
-RUN_ARMS = (RUN_R, mirror_spec(RUN_R))
+DASH_ARMS = (DASH_R, mirror_spec(DASH_R))
 OUT = az(70, -30)                       # fio para fora e para baixo (o da guarda)
 
 
@@ -240,7 +250,7 @@ def _reaction_clips():
         "jump_titan": D("jump", {1: GG, 3: up, 8: tuck, 12: tuck}),
         "fall_titan": D("fall", {1: fall_a, 7: fall_b, 13: fall_a}),
         "land_titan": D("land", {1: low, 3: low, 6: mid, 8: GG}),
-        "dash_titan": D("dash", {1: RUN_ARMS, 3: trail, 5: trail_b, 7: trail, 10: RUN_ARMS}),
+        "dash_titan": D("dash", {1: DASH_ARMS, 3: trail, 5: trail_b, 7: trail, 10: DASH_ARMS}),
         "block_titan": D("block", {"hold": cross}),
         "die_titan": D("die", {1: GG, 3: flung, 5: flung, 11: drop, 19: lie, 22: lie_b, 26: lie, 30: lie}),
     }
@@ -313,7 +323,7 @@ def build_clips():
             "atk_titan_x": dict(end=22, keys=_cross_keys(), **two),
             "atk_titan_slam": dict(end=24, keys=_slam_keys(), **two),
             "idle_titan": dict(end=1, keys=[G(1)], tame=False, **two),
-            "run_titan": dict(end=1, keys=[K(1, RUN_T, (0, -0.012, 0), RUN_R, mirror_spec(RUN_R))], tame=False, **two),
+            "run_titan": dict(end=1, keys=[K(1, RUN_T, RUN_HIPS, RUN_R, mirror_spec(RUN_R))], tame=False, **two),
             **_reaction_clips(), **_skill_clips()}
 
 
@@ -356,6 +366,11 @@ def shots(S, clips, out_dir, only):
     """Folha do wave2 (4 câmeras) com o par. --ground: folga do chão dos DOIS machados (como chibi_kit.clear_weapons/clear_titan)."""
     w2.SHOW = dict(SHOW)
     ck.IMPACT.update(ck.TITAN_IMPACT)
+    clips = dict(clips)
+    for name, n, fn in (("idle_titan", 48, ck.titan_idle_pose), ("run_titan", 16, ck.titan_run_pose)):
+        if name in clips:                 # laços: a folha mostra o ciclo inteiro como o chibi_kit.animate_titan o monta
+            carry = clips[name][1][0][1]
+            clips[name] = (n + 1, [(f, *fn(carry, math.tau * (f - 1) / n)) for f in range(1, n + 2)])
     w2.shots(S, clips, out_dir, only)
 
 

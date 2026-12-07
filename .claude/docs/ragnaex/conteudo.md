@@ -335,6 +335,7 @@
   bot sem cristal volta/renasce no povoado com cristal da faixa (`home_map`, `BOT_HOME_STEP_UP`; no grupo do jogador = casa do jogador, via `PortalSystem.home_of(e, sim)`);
   à toa em povoado de faixa baixa sai para caçar (`below_band`); ponto de encontro com menos gente (`BotBrain._pick_hangout`). Medir: `sim_probe.tscn -- --ticks=18000 --census` (`BAND`/`BANDAVG`); check `_check_bot_band`.
 - **Quest**: `quests_catalog.gd` (KILL/COLLECT/TALK/CRAFT/REACH; NPC giver precisa existir em algum `MapDef.npcs`). `prereq_all` junta ramos, `reward_gear_tier` dá peça vestível, `repeatable` é recompensa de quadro.
+  Chegada (REACH) com `turnin_npc` no lugar: quem chega sem ter pegado a missão também a recebe de quem a entrega, e ela fecha na hora (`QuestSystem.arrival_offer`; ex.: Isolda e "A Ponta de Lança"; check `_check_reach_turnin_offer`).
   Título por repetições de um repetível (Quebra-Altares, Q5-R01 × 10): `Balance.QUEST_COUNT_TITLES` (a missão fica até `count` vezes em `quests_completed`, sem campo novo no save; `QuestSystem.repeat_count`, `SimEntity.honor_title`).
   **Código** (2026-11-27): toda missão tem `QuestDef.code` (`Q1-07`; repetível `Q1-R07`; ato pela seção do catálogo) da tabela congelada
   `data/catalog/quest_codes.gd`, mostrado no rastreador, na janela L e no NPC (`QuestDef.coded_title()`). Missão nova: rode

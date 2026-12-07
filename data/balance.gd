@@ -3116,13 +3116,13 @@ const WORLD_BOSS_HP_MOD_MAX := 30.0      # teto do mod_unidade de vida dos chefe
 ## Prêmios de MVP (design/gdd/mvp-premios.md; MvpSystem). Faixa = índice pelo começo da faixa do chefe (MonstersCatalog.WORLD_BOSSES):
 ## 0 = 1-10, 1 = 10-20, 2 = 20-30, 3 = 30-40, 4 = 40-45 e 45-50.
 const MVP_BAND_STARTS := [1, 10, 20, 30, 40, 50, 55]
-const MVP_COINS := [2, 3, 3, 4, 5, 6, 7]               # Insígnias de Caçada por luta (§4)
+const MVP_COINS := [4, 6, 6, 8, 10, 12, 14]            # Insígnias de Caçada por luta (§4); dobradas a pedido do usuário 2026-12-07
 const MVP_SCROLL_CHANCE := 0.25                     # Pergaminho de Refino (15-35%)
 const MVP_SUPER_SCROLL_CHANCE := 0.08               # Pergaminho Superior (5-12%), só da faixa MVP_SUPER_MIN_BAND em diante
 const MVP_SUPER_MIN_BAND := 4
 const MVP_COSMETIC_CHANCE := 0.05                   # cosmético de montaria do chefe (3-10%)
 const MVP_CARD_CHANCE := 0.02                       # Carta de MVP (1-3%): carta de núcleo do chefe, se existir
-const MVP_DUP_COINS := 6                            # já tem tudo do chefe: vira insígnias
+const MVP_DUP_COINS := 12                           # já tem tudo do chefe: vira insígnias (dobrado 2026-12-07)
 const MVP_SCROLL := "refine_scroll"                 # +0..+4 -> +5 (o mesmo id de GBANK_SCROLLS)
 const MVP_SUPER_SCROLL := "refine_scroll_superior"  # +5..+6 -> +7
 const MVP_SCROLL_TARGET := 5

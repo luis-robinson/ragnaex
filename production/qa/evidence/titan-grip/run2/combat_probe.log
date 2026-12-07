@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PROBE berserker/carniceiro skills=15 latencia_media=0.0 ticks basico=1.50 golpes/s buraco_max=12 ticks parado_na_tela=0.10s
+PROBE berserker/executor skills=13 latencia_media=0.0 ticks basico=1.25 golpes/s buraco_max=16 ticks parado_na_tela=0.00s
+PROBE berserker/punhos skills=13 latencia_media=0.0 ticks basico=1.50 golpes/s buraco_max=14 ticks parado_na_tela=0.10s
+PROBE_END flags=0

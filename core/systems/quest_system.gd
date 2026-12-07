@@ -10,11 +10,16 @@ static func available_from_npc(e: SimEntity, npc_id: String) -> Array:
 	var out: Array = []
 	for qid in GameData.quests:
 		var q: QuestDef = GameData.quests[qid]
-		if q.giver_npc != npc_id:
+		if q.giver_npc != npc_id and not arrival_offer(e, q, npc_id):
 			continue
 		if can_accept(e, q):
 			out.append(q)
 	return out
+
+## Chegada (REACH) que termina neste NPC: quem já está no lugar sem ter pegado a missão recebe dela aqui
+## e ela fecha na hora (ex.: Isolda e "A Ponta de Lança" para quem subiu a Kharzun sem falar com o Capitão Otávio).
+static func arrival_offer(e: SimEntity, q: QuestDef, npc_id: String) -> bool:
+	return q.type == QuestDef.Type.REACH and q.turnin_npc == npc_id and q.giver_npc != npc_id and _arrived(e, q.target_id)
 
 ## Repetível de nível baixo para `e`: nível dele > nível da quest + Balance.QUEST_LOW_LEVEL_GAP (só as repetíveis;
 ## as da história nunca). Ex.: caçada Lv 5 com o personagem no 9 = baixa; no 8 ainda não.

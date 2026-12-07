@@ -1,0 +1,103 @@
+clear_ground ease base_rig dash hand.R fim: 152 -> 43 graus da pose original (menor giro 12), rampa x0.95
+clear_ground base_rig atk_1h_a {'hand.R': (3, 0.0, 54)}
+clear_ground base_rig atk_1h_b {'hand.R': (6, 0.0, 54), 'hand.L': (3, -0.002, 7)}
+clear_ground base_rig atk_dagger {'hand.R': (6, -0.004, 53), 'hand.L': (4, 0.0, 16)}
+clear_ground base_rig atk_thrust {'hand.R': (7, -0.004, 67), 'hand.L': (5, -0.003, 39)}
+clear_ground base_rig dash {'hand.R': (10, -0.0, 48), 'hand.L': (4, 0.0, 24)}
+clear_ground base_rig cast {'hand.R': (3, 0.0, 80), 'hand.L': (4, -0.0, 54)}
+clear_ground base_rig cast_buff {'hand.R': (5, 0.0, 73), 'hand.L': (6, -0.0, 45)}
+clear_ground base_rig cast_ground {'hand.R': (13, -0.002, 56), 'hand.L': (14, -0.004, 67)}
+clear_ground base_rig cast_channel {'hand.R': (5, -0.002, 76), 'hand.L': (6, 0.0, 75)}
+clear_ground base_rig cast_target {'hand.R': (2, -0.003, 51), 'hand.L': (14, -0.003, 15)}
+clear_ground base_rig atk_leap {'hand.R': (14, -0.001, 57), 'hand.L': (13, -0.004, 55)}
+clear_ground base_rig atk_charge {'hand.L': (4, 0.0, 49)}
+clear_ground base_rig atk_throw {'hand.R': (8, -0.003, 87), 'hand.L': (6, 0.0, 54)}
+clear_ground base_rig summon {'hand.R': (8, -0.003, 76), 'hand.L': (15, -0.003, 91)}
+clear_ground base_rig atk_pistol {'hand.R': (14, -0.004, 28)}
+clear_ground base_rig atk_slash_shot {'hand.R': (10, 0.0, 81), 'hand.L': (1, 0.0, 34)}
+clear_ground base_rig atk_sweep {'hand.R': (3, -0.0, 90), 'hand.L': (10, -0.003, 8)}
+clear_ground base_rig atk_finisher {'hand.R': (18, -0.003, 83), 'hand.L': (19, -0.004, 54)}
+clear_ground base_rig atk_flurry {'hand.R': (6, -0.004, 69), 'hand.L': (10, 0.0, 30)}
+clear_ground base_rig atk_claw {'hand.R': (16, -0.003, 90), 'hand.L': (16, -0.002, 56)}
+clear_ground base_rig shout {'hand.R': (5, -0.002, 59), 'hand.L': (4, 0.0, 67)}
+clear_ground base_rig cast_fire {'hand.R': (2, 0.0, 89), 'hand.L': (8, 0.0, 66)}
+clear_ground base_rig cast_bolt {'hand.R': (13, -0.0, 58), 'hand.L': (11, 0.0, 30)}
+clear_ground base_rig cast_holy {'hand.R': (8, -0.003, 54), 'hand.L': (5, -0.001, 94)}
+clear_ground base_rig cast_shadow {'hand.R': (11, -0.003, 66), 'hand.L': (12, -0.004, 59)}
+clear_ground base_rig cast_nature {'hand.R': (4, 0.0, 65), 'hand.L': (6, -0.004, 79)}
+clear_ground base_rig buff_power {'hand.R': (5, 0.0, 52), 'hand.L': (4, 0.0, 67)}
+clear_ground base_rig buff_focus {'hand.R': (3, -0.003, 74)}
+clear_ground base_rig shout_rally {'hand.R': (4, -0.003, 66)}
+clear_ground base_rig atk_sweep_2h {'hand.L': (8, 0.0, 84)}
+clear_ground base_rig atk_2h {'hand.R': (6, -0.004, 44), 'hand.L': (7, -0.003, 70)}
+clear_ground base_rig atk_spin {'hand.R': (2, 0.0, 90), 'hand.L': (3, 0.0, 76)}
+clear_ground base_rig atk_axe_a {'hand.R': (3, -0.003, 75)}
+clear_ground base_rig atk_axe_b {'hand.L': (3, -0.003, 75)}
+clear_ground base_rig atk_claw_b {'hand.R': (4, -0.001, 61)}
+clear_ground base_rig atk_dual_a {'hand.R': (4, 0.0, 20)}
+clear_ground base_rig atk_dual_b {'hand.R': (8, -0.003, 35), 'hand.L': (3, 0.0, 6)}
+clear_ground base_rig atk_titan_x {'hand.R': (2, -0.002, 60)}
+clear_ground base_rig atk_titan_slam {'hand.R': (6, 0.0, 43)}
+clear_ground base_rig atk_titan_leap {'hand.R': (6, -0.003, 38)}
+clear_ground base_rig atk_titan_flurry {'hand.R': (3, 0.0, 56)}
+clear_ground base_rig atk_titan_claw {'hand.R': (2, -0.003, 44)}
+clear_ground base_rig atk_titan_throw {'hand.R': (6, 0.0, 43)}
+clear_ground base_rig atk_titan_x {'hand.L': (3, 0.0, 52)}
+clear_ground base_rig atk_titan_slam {'hand.L': (6, 0.0, 43)}
+clear_ground base_rig atk_titan_leap {'hand.L': (6, -0.002, 39)}
+clear_ground base_rig atk_titan_flurry {'hand.L': (1, 0.0, 54)}
+clear_ground base_rig atk_titan_claw {'hand.L': (6, -0.004, 56)}
+CHECK male run_titan quadros=17 machados=16 corpo=78 chao_min=0.357 cruzam=0 
+clear_ground ease base_rig dash hand.R fim: 152 -> 43 graus da pose original (menor giro 12), rampa x0.95
+clear_ground base_rig atk_1h_a {'hand.R': (3, 0.0, 54)}
+clear_ground base_rig atk_1h_b {'hand.R': (7, 0.0, 54), 'hand.L': (3, -0.004, 6)}
+clear_ground base_rig atk_dagger {'hand.R': (6, -0.003, 53), 'hand.L': (4, -0.0, 16)}
+clear_ground base_rig atk_thrust {'hand.R': (7, 0.0, 75), 'hand.L': (5, -0.003, 39)}
+clear_ground base_rig dash {'hand.R': (10, -0.0, 48), 'hand.L': (4, 0.0, 24)}
+clear_ground base_rig cast {'hand.R': (3, 0.0, 80), 'hand.L': (4, -0.0, 54)}
+clear_ground base_rig cast_buff {'hand.R': (5, 0.0, 73), 'hand.L': (6, -0.0, 45)}
+clear_ground base_rig cast_ground {'hand.R': (13, -0.002, 56), 'hand.L': (14, -0.004, 67)}
+clear_ground base_rig cast_channel {'hand.R': (5, -0.002, 76), 'hand.L': (6, 0.0, 75)}
+clear_ground base_rig cast_target {'hand.R': (2, -0.002, 51), 'hand.L': (14, -0.004, 15)}
+clear_ground base_rig atk_leap {'hand.R': (14, -0.001, 57), 'hand.L': (13, -0.004, 55)}
+clear_ground base_rig atk_charge {'hand.L': (4, 0.0, 49)}
+clear_ground base_rig atk_throw {'hand.R': (8, -0.002, 87), 'hand.L': (6, -0.002, 54)}
+clear_ground base_rig summon {'hand.R': (8, -0.003, 76), 'hand.L': (15, -0.003, 91)}
+clear_ground base_rig atk_pistol {'hand.R': (14, -0.004, 28)}
+clear_ground base_rig atk_slash_shot {'hand.R': (10, 0.0, 81), 'hand.L': (1, 0.0, 34)}
+clear_ground base_rig atk_sweep {'hand.R': (3, -0.001, 90), 'hand.L': (10, -0.002, 9)}
+clear_ground base_rig atk_finisher {'hand.R': (18, -0.003, 83), 'hand.L': (19, -0.004, 54)}
+clear_ground base_rig atk_flurry {'hand.R': (7, -0.004, 69), 'hand.L': (10, 0.0, 30)}
+clear_ground base_rig atk_claw {'hand.R': (16, -0.003, 90), 'hand.L': (16, -0.002, 56)}
+clear_ground base_rig shout {'hand.R': (5, -0.002, 59), 'hand.L': (4, 0.0, 67)}
+clear_ground base_rig cast_fire {'hand.R': (2, 0.0, 89), 'hand.L': (8, 0.0, 66)}
+clear_ground base_rig cast_bolt {'hand.R': (13, -0.0, 58), 'hand.L': (11, 0.0, 30)}
+clear_ground base_rig cast_holy {'hand.R': (8, -0.003, 54), 'hand.L': (5, -0.001, 94)}
+clear_ground base_rig cast_shadow {'hand.R': (11, -0.003, 66), 'hand.L': (12, -0.004, 59)}
+clear_ground base_rig cast_nature {'hand.R': (4, 0.0, 65), 'hand.L': (6, -0.004, 79)}
+clear_ground base_rig buff_power {'hand.R': (5, 0.0, 52), 'hand.L': (4, 0.0, 67)}
+clear_ground base_rig buff_focus {'hand.R': (3, -0.003, 74)}
+clear_ground base_rig shout_rally {'hand.R': (6, -0.004, 84)}
+clear_ground base_rig atk_sweep_2h {'hand.L': (8, -0.003, 84)}
+clear_ground base_rig atk_2h {'hand.R': (5, 0.0, 45), 'hand.L': (5, 0.0, 81)}
+clear_ground base_rig atk_spin {'hand.R': (2, 0.0, 90), 'hand.L': (3, 0.0, 76)}
+clear_ground base_rig atk_axe_a {'hand.R': (3, -0.001, 75)}
+clear_ground base_rig atk_axe_b {'hand.L': (3, 0.0, 75)}
+clear_ground base_rig atk_claw_b {'hand.R': (4, -0.001, 61)}
+clear_ground base_rig atk_dual_a {'hand.R': (3, -0.004, 50)}
+clear_ground base_rig atk_dual_b {'hand.R': (8, -0.002, 26), 'hand.L': (3, 0.0, 6)}
+clear_ground base_rig atk_titan_x {'hand.R': (2, 0.0, 57)}
+clear_ground base_rig atk_titan_slam {'hand.R': (6, 0.0, 38)}
+clear_ground base_rig atk_titan_leap {'hand.R': (6, 0.0, 39)}
+clear_ground base_rig atk_titan_flurry {'hand.R': (3, 0.0, 47)}
+clear_ground base_rig atk_titan_claw {'hand.R': (2, -0.004, 47)}
+clear_ground base_rig atk_titan_throw {'hand.R': (6, -0.002, 41)}
+clear_ground base_rig atk_titan_x {'hand.L': (3, 0.0, 52)}
+clear_ground base_rig atk_titan_slam {'hand.L': (6, 0.0, 38)}
+clear_ground base_rig atk_titan_leap {'hand.L': (6, -0.003, 39)}
+clear_ground base_rig atk_titan_flurry {'hand.L': (1, 0.0, 48)}
+clear_ground base_rig atk_titan_claw {'hand.L': (5, 0.0, 80)}
+CHECK female run_titan quadros=17 machados=16 corpo=78 chao_min=0.357 cruzam=0 
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit
