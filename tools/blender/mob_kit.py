@@ -3146,6 +3146,10 @@ def build_all(out_dir, only=None, list_only=False):
     import votive_bosses
     importlib.reload(votive_bosses)
     builders.update(votive_bosses.BUILDERS)
+    # Estágios do elemental do Elementalista (Salamandra/Ifrit, Golem de Gelo/Ondina, Silfo/Tempestade): mesmo rig e clipes do base (elemental_stages.py)
+    import elemental_stages
+    importlib.reload(elemental_stages)
+    builders.update(elemental_stages.BUILDERS)
     def skinned(name):
         """Humanoide do kit (malha skinned): sai por chibi_kit.export_glb."""
         return name.startswith(("mob_bandit", "mob_loyal_", "mob_skel_")) or name in ("mob_death_knight", "mob_ghoul", "mob_ghoul_giant", "mob_cultist",

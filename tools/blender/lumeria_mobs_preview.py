@@ -114,6 +114,10 @@ def play(rig, clip, frame):
             t.mute = False
     else:
         act = ck._tracks(rig)[clip].strips[0].action
+        for pb in rig.pose.bones:           # osso sem chave neste clipe volta ao repouso (senão herda a pose do clipe anterior, ex. o root do die)
+            pb.rotation_euler = (0, 0, 0)
+            pb.rotation_quaternion = (1, 0, 0, 0)
+            pb.location = (0, 0, 0)
         ad.action = act
         if getattr(ad, "action_slot", None) is None and getattr(act, "slots", None):
             ad.action_slot = act.slots[0]

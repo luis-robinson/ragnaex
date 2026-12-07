@@ -190,12 +190,13 @@ func _build_model() -> void:
 	if entity.class_def and entity.class_def.model != "":
 		model_name = entity.class_def.model
 	elif entity.monster_def and entity.monster_def.model != "":
-		model_name = entity.monster_def.model
+		model_name = elem_model(entity.monster_def.model, entity.elem_stage) if entity.elem_form != "" else entity.monster_def.model
 	elif entity.kind == SimEntity.Kind.NPC:
 		model_name = entity.npc_data.get("model", "npc_villager")
 	if model_name == "none":             # NPC preso a algo do cenário (quadro na estátua do Porto): só nome e ícone, acima de `top`
 		_model_top = float(entity.npc_data.get("top", 2.0))
 		return
+	model_name_shown = model_name
 	var path := "res://assets/models/%s.glb" % model_name
 	if model_name != "" and ResourceLoader.exists(path):
 		var scene: PackedScene = load(path)
@@ -215,6 +216,17 @@ func _build_model() -> void:
 		model_root.scale = Vector3.ONE * _base_scale
 		return
 	_build_placeholder()
+
+## Nome do modelo .glb pedido pelo boneco ("" = kit de personagem/NPC).
+var model_name_shown := ""
+
+## Modelo do elemental do Elementalista no estágio (0 Básico, 1 Maior, 2 Ancestral): `<base>_2` / `<base>_3`
+## (tools/blender/elemental_stages.py: mesmo rig e clipes do base). Sem o GLB do estágio fica o modelo base.
+static func elem_model(base: String, stage: int) -> String:
+	if stage <= 0:
+		return base
+	var staged := "%s_%d" % [base, stage + 1]
+	return staged if ResourceLoader.exists("res://assets/models/%s.glb" % staged) else base
 
 ## Topo do modelo .glb (m, sem a escala da entidade): o nome e a barra sobem acima dele (Ulgra, chefes altos). 0 = kit/placeholder.
 var _model_top := 0.0

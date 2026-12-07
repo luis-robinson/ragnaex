@@ -376,6 +376,9 @@ func after_start() -> void:
 	if DevArgs.flag("--ult_shot"):      # --ult_shot=<pasta>: moldura da Suprema (R) travada, vazia, meia, cheia e na trava + chuva no chão; sai
 		_smoke_test = false
 		_ult_shot(DevArgs.value("--ult_shot"))
+	if DevArgs.flag("--elem_shot"):     # --elem_shot=<pasta>: o elemental de cada forma em cada estágio ao lado do mago (elem_<forma>_<estágio>.png); sai
+		_smoke_test = false
+		_elem_shot(DevArgs.value("--elem_shot"))
 	if DevArgs.flag("--boss_film"):     # --boss_film=<chefe>[,..] --out=<pasta>: cada skill do chefe lançada num grupo parado, 3 quadros por skill
 		_smoke_test = false
 		_boss_film(Array(DevArgs.value("--boss_film").split(",")), DevArgs.value("--out"))
@@ -2856,6 +2859,29 @@ func _ult_shot(dir: String) -> void:
 	await get_tree().create_timer(2.2).timeout
 	get_viewport().get_texture().get_image().save_png(dir.path_join("ult_chuva.png"))
 	print("ULT_SHOT chuva tempestades=%d" % StormSystem.storms_of(Sim, p).size())
+	get_tree().quit()
+
+## --elem_shot=<pasta>: corpo do elemental por estágio (EntityView.elem_model): chama cada forma no Básico, Maior e Ancestral
+## ao lado do mago e grava o recorte do meio da tela em <pasta>/elem_<forma>_<estágio>.png.
+## Use com `-- --autostart=elementalist --ascend --level=40`.
+func _elem_shot(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	await get_tree().create_timer(2.5).timeout
+	var p: SimEntity = Sim.player
+	for stage in range(Balance.ELEM_STAGE_XP.size()):
+		for form: String in SkillsCatalog.ELEM_FORMS:
+			Sim.sync()
+			p.elem_stage = stage
+			var sm := ElementalSystem.summon(Sim, p, form, 1.0, p.position + Vector3(1.8, 0, 0.6))
+			sm.brain = null
+			sm.facing = 0.0
+			await get_tree().create_timer(0.8).timeout
+			await RenderingServer.frame_post_draw
+			var img := get_viewport().get_texture().get_image()
+			var sz := Vector2i(img.get_size())
+			img.get_region(Rect2i(sz.x / 2 - sz.x / 5, sz.y / 2 - sz.y / 4, sz.x * 2 / 5, sz.y / 2)).save_png(dir.path_join("elem_%s_%d.png" % [form, stage + 1]))
+			var v: EntityView = main.views.get(sm.id)
+			print("ELEM_SHOT %s estágio=%d nome=%s modelo=%s escala=%.2f" % [form, stage + 1, sm.name, v.model_name_shown if v else "?", sm.scale])
 	get_tree().quit()
 
 func _demo_shot() -> void:

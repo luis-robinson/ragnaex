@@ -4689,6 +4689,7 @@ func _check_zone(gd, sim) -> void:
 	_check_anim_wave3_forms(gd)
 	_check_anim_wave5(gd)
 	_check_asc_clips(gd)
+	_check_elemental_stage_models(gd)
 	_check_summon_ai(gd, sim)
 	_check_summon_lost(gd, sim)
 	_check_party_invitable(gd, sim)
@@ -32792,6 +32793,86 @@ func _kit_piece_low(kit: KitModel, pattern: String, bone: String, clip: String) 
 				low = minf(low, (g * (v as Vector3)).y)
 		t += 1.0 / 48.0
 	return low
+
+## Estágios do elemental (2026-12-07): Maior e Ancestral têm corpo próprio (`mob_elemental_<forma>_2/_3`, elemental_stages.py),
+## escolhido pelo boneco (EntityView.elem_model; sem o GLB cai no base), com os MESMOS clipes do base: nomes, duração e
+## trilhas dos ossos (o tempo do dano não muda). `--only=elemental`
+func _check_elemental_stage_models(gd) -> void:
+	var seen := {}
+	for form in SkillsCatalog.ELEM_FORMS:
+		var mdef: MonsterDef = gd.monsters[SkillsCatalog.ELEM_FORM_MONSTER[form]]
+		check(EntityView.elem_model(mdef.model, 0) == mdef.model, "estágios: %s Básico usa o modelo base" % form)
+		check(EntityView.elem_model("mob_nao_existe", 2) == "mob_nao_existe", "estágios: sem o GLB do estágio fica o modelo base")
+		var base_inst: Node = (load("res://assets/models/%s.glb" % mdef.model) as PackedScene).instantiate()
+		var base_ap: AnimationPlayer = base_inst.find_children("*", "AnimationPlayer", true, false)[0]
+		for stage in [1, 2]:
+			var model: String = EntityView.elem_model(mdef.model, stage)
+			var nm: String = SkillsCatalog.ELEM_STAGE_NAMES[form][stage]
+			check(model == "%s_%d" % [mdef.model, stage + 1] and not seen.has(model), "estágios: %s tem modelo próprio (%s)" % [nm, model])
+			seen[model] = true
+			var path := "res://assets/models/%s.glb" % model
+			check(ResourceLoader.exists(path), "estágios: %s existe" % path)
+			if model == mdef.model or not ResourceLoader.exists(path):
+				continue
+			var inst: Node = (load(path) as PackedScene).instantiate()
+			var ap: AnimationPlayer = inst.find_children("*", "AnimationPlayer", true, false)[0]
+			var need := ["idle", "run", "attack", "hit", "die"]
+			for st in [1, 2]:
+				for sid in SkillsCatalog.ELEM_STAGE_SKILLS[form][st]:
+					need.append((gd.skills[sid] as SkillDef).clip)
+			for clip: String in need:
+				var ok: bool = ap.has_animation(clip) and base_ap.has_animation(clip)
+				check(ok, "estágios: %s tem o clipe %s" % [model, clip])
+				if not ok:
+					continue
+				var an := ap.get_animation(clip)
+				var bn := base_ap.get_animation(clip)
+				check(is_equal_approx(an.length, bn.length), "estágios: %s %s dura o mesmo que no base (%.3f x %.3f)" % [model, clip, an.length, bn.length])
+				check(not EntityView.IMPACT_FRAME.has(clip) or float(EntityView.IMPACT_FRAME[clip] - 1) / 24.0 < an.length, "estágios: %s %s com o impacto dentro do clipe" % [model, clip])
+				# mesmas chaves de giro do corpo (osso body): o gesto é o do base, quadro a quadro
+				var same := true
+				for bone in ["body", "arm_r"]:
+					var ta := _elem_rot_track(an, bone)
+					var tb := _elem_rot_track(bn, bone)
+					if ta < 0 or tb < 0 or an.track_get_key_count(ta) != bn.track_get_key_count(tb):
+						same = false
+						continue
+					for ki in range(an.track_get_key_count(ta)):
+						if not is_equal_approx(an.track_get_key_time(ta, ki), bn.track_get_key_time(tb, ki)) or absf((an.track_get_key_value(ta, ki) as Quaternion).angle_to(bn.track_get_key_value(tb, ki))) > 0.01:
+							same = false
+				check(same, "estágios: %s %s tem as chaves do base (corpo e braço)" % [model, clip])
+			# o boneco do estágio carrega o modelo dele e toca o clipe da skill do estágio
+			var me := SimEntity.new()
+			me.kind = SimEntity.Kind.MONSTER
+			me.monster_def = mdef
+			me.name = nm
+			me.level = mdef.level
+			me.elem_form = form
+			me.elem_stage = stage
+			me.recompute_stats()
+			var mv := EntityView.new()
+			add_child(mv)
+			mv.setup(me, false)
+			var s: SkillDef = gd.skills[SkillsCatalog.ELEM_STAGE_SKILLS[form][stage][0]]
+			check(mv.model_name_shown == model and mv.anim != null and mv._clip(mv._action_clip(s)) == s.clip, "estágios: o boneco de %s mostra %s e toca %s" % [nm, model, s.clip])
+			var glow := 0
+			for mi in inst.find_children("*", "MeshInstance3D", true, false):
+				for si in range((mi as MeshInstance3D).mesh.get_surface_count()):
+					var g: float = EntityView.mob_glow((mi as MeshInstance3D).mesh.surface_get_material(si))
+					if g > 0.0:
+						glow += 1
+						check(is_equal_approx(fmod(g, EntityView.GLOW_STEP), 0.0) and g <= EntityView.GLOW_MAX, "estágios: %s brilho em degraus (%.2f)" % [model, g])
+			check(glow > 0, "estágios: %s tem peça acesa" % model)
+			mv.free()
+			inst.free()
+		base_inst.free()
+	check(seen.size() == 6, "estágios: 6 modelos de estágio (%d)" % seen.size())
+
+func _elem_rot_track(an: Animation, bone: String) -> int:
+	for ti in range(an.get_track_count()):
+		if an.track_get_type(ti) == Animation.TYPE_ROTATION_3D and String(an.track_get_path(ti)).get_slice(":", 1).begins_with(bone):      # o osso do base pode sair como "body_2" (nome igual ao da malha)
+			return ti
+	return -1
 
 ## Clipes da auditoria da ascensão (2026-12-07; production/qa/evidence/asc-blender/): Torreta de Campo ajoelha e crava
 ## (deploy_turret, só no kit do Ranger; antes o atk_throw arremessava o mosquete), o arco não arrasta no chão no Mergulho
