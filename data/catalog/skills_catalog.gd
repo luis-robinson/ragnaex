@@ -2053,7 +2053,7 @@ static func _ultimates_b1() -> Dictionary:
 					roundi(float(ver["below"]) * 100.0), float(ver["exec_mult"]), float(ver["boss_mult"])],
 				{"ultimate": true, "ult_bot": "boss", "vfx": "blood", "clip": "atk_leap", "startup": 0.25, "active": 0.08, "recovery": 0.35,
 				 "cancel_after": 0.12, "hit_stop_frames": 7, "icon_color": Color(0.85, 0.2, 0.2),
-				 "hop_strikes": {"count": int(ver["count"]), "every": float(ver["every"]), "radius": float(ver["radius"]), "iframe": "all",
+				 "hop_strikes": {"count": int(ver["count"]), "every": float(ver["every"]), "land": float(ver["land"]), "leap": true, "radius": float(ver["radius"]), "iframe": "all",
 					"only": "sunder", "consume": Balance.SUNDER_CONSUME,
 					"execute": {"below": float(ver["below"]), "mult": float(ver["exec_mult"]), "boss_mult": float(ver["boss_mult"])}}}),
 			_s("ber_ult_seven_winds", "Sete Ventos", Balance.ULT_LEVEL, "punhos", ["dual_claw"], T_TARGET, K_PHYS, float(win["power"]), 0, 0.0,

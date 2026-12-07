@@ -5,7 +5,9 @@ extends RefCounted
 ## A cada `every` s some e reaparece ao lado de um inimigo a `radius` m (outro que o anterior, se houver; nunca através
 ## de parede) e bate com o poder do lançamento. Sem inimigo no raio = acaba na hora. Dash corta o resto.
 ## d = {"count", "every", "radius", "iframe": "all"|s, "prefer": ""|"unbled", "effects": {...}, "fury_end": n,
-##      "only": ""|"sunder", "consume": {per}, "execute": {below, mult, boss_mult}}
+##      "only": ""|"sunder", "consume": {per}, "execute": {below, mult, boss_mult}, "land": s, "leap": bool}
+## "land" > 0: salta e o golpe sai `land` s depois, no pouso (o alvo é guardado em "pending"); "leap" = a view desenha
+## o salto em arco e toca o clipe da skill de novo a cada pouso (EntityView.hop_leap).
 ## "only": "sunder" (Veredito do Carrasco): só salta em quem tem a rachadura, mais cargas primeiro; cada golpe gasta as
 ## cargas do alvo (`consume`, como Executar) e vale mais abaixo do limiar (`execute`). Sem rachado no raio = acaba.
 
@@ -15,6 +17,7 @@ static func start(sim: WorldSim, e: SimEntity, s: SkillDef, power: float, d: Dic
 		"every": maxf(0.05, float(d.get("every", 0.2))), "radius": float(d.get("radius", 8.0)), "iframe": d.get("iframe", 0.0),
 		"prefer": str(d.get("prefer", "")), "last": -1, "fx": d.get("effects", {}), "fury_end": int(d.get("fury_end", 0)),
 		"only": str(d.get("only", "")), "consume": d.get("consume", {}), "execute": d.get("execute", {}),
+		"land": maxf(0.0, float(d.get("land", 0.0))), "leap": bool(d.get("leap", false)),
 		"home": _home(sim, e, s, float(d.get("radius", 8.0)))}
 	tick(sim, e, sim.maps[e.map_id])
 
@@ -43,6 +46,15 @@ static func tick(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 	if str(h["iframe"]) == "all":
 		e.iframe_left = maxf(e.iframe_left, 0.1)         # intocável a sequência inteira
 	var s: SkillDef = GameData.skills.get(str(h["skill"]))
+	if h.has("pending"):                               # salto com pouso: o golpe sai quando cai
+		if sim.time < float(h["pending_at"]):
+			return
+		var pt: SimEntity = sim.entities.get(int(h["pending"]))
+		h.erase("pending")
+		if pt != null and pt.is_alive() and s != null:
+			_hit(sim, e, pt, s, h)
+		else:
+			h["left"] = int(h["left"]) - 1              # o alvo caiu no ar: o salto conta
 	while int(h["left"]) > 0 and sim.time >= float(h["next_at"]):
 		var t := _pick(sim, e, m, h)
 		if t == null or s == null:
@@ -59,20 +71,29 @@ static func tick(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 			continue
 		if not (h["iframe"] is String) and float(h["iframe"]) > 0.0:
 			e.iframe_left = maxf(e.iframe_left, float(h["iframe"]))
-		var p := float(h["power"])
-		if not (h["consume"] as Dictionary).is_empty():
-			p *= SunderSystem.consume(t, h["consume"])        # gasta a rachadura deste alvo
-		if not (h["execute"] as Dictionary).is_empty():
-			p *= UltEffects.execute_mult(t, h["execute"])
-		sim._strike(e, t, s, p, s.kind, e.position)
-		if not (h["fx"] as Dictionary).is_empty():
-			sim._apply_effects(e, t, h["fx"], float(h["power"]))
-		h["last"] = t.id
 		h["skip"] = 0                              # pulos sem chão contam por salto (até 3 seguidos), não pela sequência inteira
-		h["left"] = int(h["left"]) - 1
 		h["next_at"] = float(h["next_at"]) + float(h["every"])
+		if float(h["land"]) > 0.0:
+			h["pending"] = t.id
+			h["pending_at"] = float(h["next_at"]) - float(h["every"]) + float(h["land"])
+			h["last"] = t.id
+			return
+		_hit(sim, e, t, s, h)
 	if int(h["left"]) <= 0:
 		_finish(sim, e)
+
+## Um golpe da sequência em `t` (rachadura gasta e execução, se a skill pede).
+static func _hit(sim: WorldSim, e: SimEntity, t: SimEntity, s: SkillDef, h: Dictionary) -> void:
+	var p := float(h["power"])
+	if not (h["consume"] as Dictionary).is_empty():
+		p *= SunderSystem.consume(t, h["consume"])        # gasta a rachadura deste alvo
+	if not (h["execute"] as Dictionary).is_empty():
+		p *= UltEffects.execute_mult(t, h["execute"])
+	sim._strike(e, t, s, p, s.kind, e.position)
+	if not (h["fx"] as Dictionary).is_empty():
+		sim._apply_effects(e, t, h["fx"], float(h["power"]))
+	h["last"] = t.id
+	h["left"] = int(h["left"]) - 1
 
 static func _finish(sim: WorldSim, e: SimEntity) -> void:
 	var n := int(e.hop.get("fury_end", 0))

@@ -168,7 +168,8 @@ o Rei elite leva cheio). Tudo é PvE (não há PvP; nada atinge jogador/bot alia
 
 **5. Executor — Veredito do Carrasco** (`ber_ult_headsman_verdict`, SELF, `ult_bot: boss`; refeita 2026-12-07 por decisão do usuário)
 - Salta sozinho (`hop_strikes`, `only: "sunder"`, intocável) de inimigo rachado em inimigo rachado a 9 m, o de mais cargas
-  primeiro, até 8 saltos a cada 0,3 s; em cada um desce um golpe de poder 11,5 que gasta a rachadura DELE (+10%/carga → 17,3
+  primeiro, até 8 saltos a cada 0,45 s (pulo em arco de 0,25 s, o golpe sai no pouso, `land`, com o clipe de salto de novo
+  a cada pouso: `EntityView.hop_leap`); em cada um desce um golpe de poder 11,5 que gasta a rachadura DELE (+10%/carga → 17,3
   com 5) e vale ×1,5 abaixo de 30% da vida (chefe ×1,25). Quem não está rachado não leva nada.
 - Sem nenhum inimigo rachado a 9 m (com caminho livre) o R recusa ("nenhum inimigo rachado por perto") e a carga fica; o bot
   também só solta com rachado perto (`cast_block`). A Suprema colhe o que o Fender Armadura plantou no bando.

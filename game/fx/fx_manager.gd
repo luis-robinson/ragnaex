@@ -2067,6 +2067,7 @@ func _custom_fx(s: SkillDef, th: String, origin: Vector3, aim: Vector3, radius: 
 const HOP_CUT_STEP_DEG := 51.0         # cada salto gira o crescente: os 7 cortes abrem um leque em volta do alvo
 const VERDICT_CRACK_R := 1.8           # m: rachadura no chão de cada golpe do Veredito
 const VERDICT_SHAKE := 0.1
+const VERDICT_TRAIL_DOTS := 7          # gotas de sangue ao longo do arco do pulo
 const HOP_TARGET_AHEAD := 1.0         # m: o alvo fica logo à frente de onde o lançador reaparece (HopSystem._jump)
 
 ## Um salto (HopSystem posta origem = de onde saiu, aim = onde reapareceu). Vento: rastro, crescente e espiral no 1º,
@@ -2093,11 +2094,15 @@ func _hop_fx(s: SkillDef, th: String, origin: Vector3, aim: Vector3) -> void:
 		SkillFx.burst(self, hit + Vector3(0, 0.8, 0), "blood", 12, Vector3.UP, 0.3)
 		arcs.swing(s.id, s, th, aim, dir)            # garras do lobo onde pousou (WeaponArcs, forma)
 		return
-	if str(hs.get("only", "")) == "sunder":         # Veredito: o machado cai em cada rachado, o chão racha sob ele
-		SkillFx.streak(self, origin, dir, origin.distance_to(aim), "blood")
-		SkillFx.circle(self, hit, VERDICT_CRACK_R, "earth", 0.6)
-		SkillFx.burst(self, hit + Vector3(0, 0.6, 0), "blood", 22, Vector3.UP, 0.45, 1.2)
-		camera.add_shake(VERDICT_SHAKE)
+	if bool(hs.get("leap", false)):                 # Veredito: pulo em arco (rastro de gotas) e o machado cai no pouso
+		var land := float(hs.get("land", 0.25))
+		var hop_len := origin.distance_to(aim)
+		var h_top := minf(2.2, hop_len * 0.35)       # a mesma altura do arco da EntityView
+		for i in range(1, VERDICT_TRAIL_DOTS):
+			var f := float(i) / float(VERDICT_TRAIL_DOTS)
+			var dot_at := origin.lerp(aim, f) + Vector3(0, 0.9 + sin(f * PI) * h_top, 0)
+			get_tree().create_timer(land * f).timeout.connect(_verdict_drop.bind(dot_at))
+		get_tree().create_timer(land).timeout.connect(_verdict_land.bind(hit))
 		return
 	SkillFx.streak(self, origin, dir, origin.distance_to(aim), th)
 	SkillFx.crescent(self, hit, dir.rotated(Vector3.UP, deg_to_rad(HOP_CUT_STEP_DEG * k)), 1.6, 200.0, SkillFx.ring(th), 0.85, 0.32, 0.9)
@@ -2108,6 +2113,16 @@ func _hop_fx(s: SkillDef, th: String, origin: Vector3, aim: Vector3) -> void:
 		SkillFx.circle(self, hit, 3.0, th, 0.5)
 		SkillFx.flash(self, hit + Vector3(0, 1.0, 0), th, 3.0, 6.0)
 		camera.add_shake(0.08)
+
+## Gota do rastro do pulo do Veredito.
+func _verdict_drop(p: Vector3) -> void:
+	SkillFx.burst(self, p, "blood", 3, Vector3.DOWN, 0.08, 0.7)
+
+## Pouso do Veredito: o chão racha sob o golpe, sangue e tranco da câmera.
+func _verdict_land(hit: Vector3) -> void:
+	SkillFx.circle(self, hit, VERDICT_CRACK_R, "earth", 0.6)
+	SkillFx.burst(self, hit + Vector3(0, 0.6, 0), "blood", 22, Vector3.UP, 0.45, 1.2)
+	camera.add_shake(VERDICT_SHAKE)
 
 var _offer_ring_t := -10.0
 const OFFER_RING_WINDOW := 0.2         # s: as explosões de uma mesma Oferenda dividem um aro só

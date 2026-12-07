@@ -37180,11 +37180,21 @@ func _check_verdict_hops(gd, sim, m: Dictionary, at: Vector3) -> void:
 	Events.damage_dealt.connect(cb)
 	sim._apply_skill(x, gd.skills["ber_ult_headsman_verdict"], m)
 	check(x.iframe_left > 0.0, "Veredito: intocável durante os saltos")
-	for i in range(int(vn["count"]) + 4):
+	var jumped := x.position.distance_to(b.position) < 3.0
+	check(jumped and hits.filter(func(hh): return hh[0] == x.id).is_empty() and x.hop.has("pending"),
+		"Veredito: salta no 1º rachado e o golpe espera o pouso (%.2f s)" % float(vn["land"]))
+	var keep_t: float = sim.time
+	sim.time += float(vn["land"])
+	HopSystem.tick(sim, x, m)
+	check(hits.filter(func(hh): return hh[0] == x.id).size() == 1, "Veredito: no pouso o golpe sai")
+	for i in range(2 * int(vn["count"]) + 4):
 		if x.hop.is_empty():
 			break
 		x.hop["next_at"] = sim.time
+		if x.hop.has("pending"):
+			x.hop["pending_at"] = sim.time
 		HopSystem.tick(sim, x, m)
+	sim.time = keep_t
 	Events.damage_dealt.disconnect(cb)
 	var seq: Array = hits.filter(func(hh): return hh[0] == x.id).map(func(hh): return hh[1])
 	check(seq == [b.id, a.id], "Veredito: um golpe em cada rachado, o de mais cargas primeiro (%s; b=%d a=%d)" % [str(seq), b.id, a.id])

@@ -148,6 +148,12 @@ func _next(p: SimEntity) -> void:
 		m.stats.max_hp = 1.0e7
 		m.hp = 1.0e7
 		_dummies.append(m)
+	var hs: Variant = s.effects.get("hop_strikes")
+	if hs is Dictionary and str(hs.get("only", "")) == "sunder":     # Veredito: só sai com rachados (5, 3 e 1 cargas: a ordem aparece)
+		for k in range(_dummies.size()):
+			var sd: Dictionary = Balance.SUNDER.duplicate()
+			sd["add"] = [5, 3, 1][k % 3]
+			SunderSystem.apply(p, _dummies[k], sd)
 	if s.effects.get("sacrifice") is Dictionary:     # Oferenda Sombria: precisa de mortos-vivos perto do alvo
 		for k in range(int(s.effects["sacrifice"].get("max", 4))):
 			Sim.spawn_summon(p, GameData.monsters["skeleton_minion"], _dummies[0].position + Vector3(0.6 * k - 0.9, 0, 0.9), 20.0)

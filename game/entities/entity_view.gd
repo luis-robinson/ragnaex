@@ -108,10 +108,13 @@ var _was_air := false
 var _smooth_pos: Vector3
 var _arc_from := Vector3.ZERO          # salto/teleporte de skill: arco visual de _arc_from até a posição da sim
 var _arc_t := 1.0
+var _arc_dur := 0.28                  # s do arco atual (ARC_TIME; salto do Veredito = "land" do hop)
+var _hop_clip_left := 0.0             # s em que o clipe de salto do hop manda no corpo (depois do fim da skill)
 const ARC_TIME := 0.28
 ## Teleporte (2026-11-23): a sim move o corpo de uma vez (dash); estas somem e reaparecem em vez do arco de pulo.
 ## Estilo = forma do efeito em TeleportFx (shadow / arcane / lightning).
 const TELEPORTS := {"ass_shadowstep": "shadow", "ele_blink": "arcane", "ele_bolt_step": "lightning", "mob_shazka_step": "shadow"}
+const HOP_CLIP_AFTER := 0.18          # s do clipe de salto do hop que ainda passa depois do pouso
 const ARC_MIN_JUMP := 2.5             # m: salto de posição durante a skill que vira arco de desenho
 const TP_VANISH_MIN := 0.05           # s: o sumiço dura pelo menos isto (Piscar tem 0,02 de preparo)
 const TP_APPEAR := 0.16               # s: reaparecer no destino
@@ -1494,6 +1497,25 @@ static func sky_lift(e: SimEntity) -> float:
 static func teleport_style(s: SkillDef) -> String:
 	return str(TELEPORTS.get(s.id, "")) if s != null else ""
 
+## Skill do hop em andamento que salta em arco ("leap": Veredito do Carrasco), ou null.
+static func hop_leap(e: SimEntity) -> SkillDef:
+	if e.hop.is_empty() or not bool(e.hop.get("leap", false)):
+		return null
+	return GameData.skills.get(str(e.hop.get("skill", "")))
+
+## Salto do hop: toca o clipe da skill de novo com o quadro do impacto no pouso (`land` s).
+func _start_hop_clip(s: SkillDef, land: float) -> void:
+	if anim == null or horse != null:
+		return
+	var clip := _clip(_action_clip(s))
+	if clip == "":
+		return
+	var impact := float(IMPACT_FRAME.get(clip, 5) - 1) / 24.0
+	var speed := clampf(impact / land, 0.6, 2.5)
+	_play(clip, 0.04, speed)
+	anim.seek(0.0, true)
+	_hop_clip_left = minf(anim.current_animation_length / speed, land + HOP_CLIP_AFTER)
+
 ## Pura: o salto de `jump` m durante a skill vira arco de pulo? Teleporte nunca (some e reaparece).
 static func draws_arc(s: SkillDef, jump: float) -> bool:
 	return jump > ARC_MIN_JUMP and teleport_style(s) == ""
@@ -1514,10 +1536,17 @@ func _process_view(delta: float) -> void:
 		_update_plate_stack(delta)
 	# posição suavizada (a sim roda a 60Hz; interpola um pouco)
 	# salto de skill (a sim move de uma vez): arco de desenho; teleporte some na origem e reaparece no destino, sem arco
-	if entity.state == SimEntity.State.CASTING and _arc_t >= 1.0 and _smooth_pos.distance_to(entity.position) > ARC_MIN_JUMP:
-		if draws_arc(entity.current_skill, _smooth_pos.distance_to(entity.position)):
+	var hop_s := hop_leap(entity)
+	if (entity.state == SimEntity.State.CASTING or hop_s != null) and _arc_t >= 1.0 and _smooth_pos.distance_to(entity.position) > ARC_MIN_JUMP:
+		if hop_s != null:                # Veredito: cada salto entre alvos é um pulo em arco que cai no golpe
 			_arc_from = _smooth_pos
 			_arc_t = 0.0
+			_arc_dur = maxf(0.08, float(entity.hop.get("land", ARC_TIME)))
+			_start_hop_clip(hop_s, _arc_dur)
+		elif draws_arc(entity.current_skill, _smooth_pos.distance_to(entity.position)):
+			_arc_from = _smooth_pos
+			_arc_t = 0.0
+			_arc_dur = ARC_TIME
 		else:
 			_tp_style = teleport_style(entity.current_skill)
 			TeleportFx.play(entity, _tp_style, _smooth_pos, entity.position)
@@ -1525,7 +1554,7 @@ func _process_view(delta: float) -> void:
 			_tp_t = 0.0
 	var lift := 0.0
 	if _arc_t < 1.0:
-		_arc_t = minf(1.0, _arc_t + delta / ARC_TIME)
+		_arc_t = minf(1.0, _arc_t + delta / _arc_dur)
 		_smooth_pos = _arc_from.lerp(entity.position, _arc_t)
 		lift = sin(_arc_t * PI) * minf(2.2, _arc_from.distance_to(entity.position) * 0.35)
 	else:
@@ -2746,6 +2775,12 @@ func _animate_glb(st: int) -> void:
 	if legs:
 		var going: bool = st in [SimEntity.State.CASTING, SimEntity.State.BLOCKING] and entity.velocity.length() > 0.2
 		legs.drive(_dt, going, entity.velocity.length(), RUN_REF_SPEED)
+	if _hop_clip_left > 0.0:
+		_hop_clip_left -= _dt            # salto do hop: o clipe dele manda até o pouso + um pouco
+		if _hop_clip_left > 0.0:
+			_act_skill = entity.current_skill
+			_act_time = entity.state_time
+			return
 	if st == SimEntity.State.CASTING:
 		var s := entity.current_skill
 		var fresh := s != _act_skill or entity.state_time < _act_time
