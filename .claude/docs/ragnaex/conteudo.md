@@ -267,6 +267,8 @@
   Banco (2026-12-04): bots põem o que acharam, da bolsa/ouro deles, na loja da vila (`GuildBankSystem.bot_stash`, chamado no `BotBrain` antes de `_sell_materials`;
   `Balance.GUILD_BANK_*`); o pulso não cria item (`GUILD_BANK_ROLL_DEPOSITS`), membro em mapa congelado "caça longe" para a própria bolsa e faz a volta (`_away_trip`, `GUILD_BANK_AWAY_KILLS_PER_MIN`); tirar pede crédito (`GUILD_BANK_TAKE_CREDIT`) e a peça vai para o corpo do bot.
   Check `_check_guild_bank_bot_stash` (`--only=guild_bank`); sonda `tools/tests/gbank_probe.tscn -- --minutes=60 --tiers [--map=<id> --party=N] [--rival]`.
+  Teto `GBANK_SLOTS` (2026-12-07): `_trim` só tira o que um BOT pôs (o do jogador nunca some; antes as cartas dele, as mais baratas, saíam primeiro);
+  com as vagas cheias só de itens do jogador, `deposit_error` recusa ("Banco cheio").
   Guilda que cresce (2026-12-01, GDD §3.4b): 1 recruta (bot novo do elenco) a cada `GUILD_RECRUIT_EVERY` níveis, teto `GUILD_MEMBERS_MAX`
   (`GuildSystem.grow`, campo `recruits`), passo de nível (2026-12-03: piso `GUILD_FLOOR_BEHIND` em `keep_pace`, a cada passada/subida de nível/carga/Convidar; XP de abate
   × `GuildSystem.catchup_mult` e avanço sozinho `_trickle` para quem está `GUILD_CATCHUP_FROM`+ atrás, com ou sem corpo; `GUILD_CATCHUP_*`)

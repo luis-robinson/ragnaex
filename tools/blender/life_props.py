@@ -8,6 +8,8 @@ Tamanho real (não é esticado pelo jogo): 1 u = 1 m, origem = onde o boneco pis
                                                         o boneco anda ao lado, à direita do bicho, com o cabresto na mão esquerda
     hen                                                 galinha de Aldara (AmbientLife, um MultiMesh por bando): UMA malha, UM material,
                                                         cor no vértice (COLOR_0, sRGB cru), bico para -Y, pés em z = 0
+    crab                                                caranguejo da costa (AmbientLife), mesma receita da galinha; olhos para -Y,
+                                                        anda de lado (X) no jogo
 """
 import math
 
@@ -343,4 +345,85 @@ def hen(m):
     return [s.to_object("hen", vcol_mat())]
 
 
-BUILDERS = {"carry_crate": carry_crate, "carry_sack": carry_sack, "carry_log": carry_log, "carry_rock": carry_rock, "cart": cart, "cart_draft": cart_draft, "hen": hen}
+# --- caranguejo (bicho de enfeite da costa, AmbientLife) -------------------------------------------------------------------
+# Antes era uma caixa laranja (AmbientLife._crab_mesh) que, andando de lado, lia como "tijolo" (pedido do jogador 2026-12-07).
+CRAB_COL = {"shell": (0.902, 0.420, 0.259), "dark": (0.722, 0.278, 0.180), "belly": (0.961, 0.835, 0.690), "claw": (0.941, 0.502, 0.329),
+            "tip": (0.380, 0.180, 0.140), "eye": (0.10, 0.08, 0.08)}
+
+
+def _blob(s, c, rx, ry, rz, n, col, cols_top=None, rings=4):
+    """Elipsoide facetado (latitude x longitude) em `c`; `cols_top` = cor da metade de cima (casco), se houver."""
+    c = Vector(c)
+    lat = [math.pi * (i / rings - 0.5) for i in range(rings + 1)]
+    pts = []
+    for la in lat:
+        if abs(abs(la) - math.pi * 0.5) < 1e-6:
+            pts.append([c + Vector((0, 0, rz * math.sin(la)))])
+        else:
+            pts.append([c + Vector((rx * math.cos(la) * math.cos(2 * math.pi * k / n), ry * math.cos(la) * math.sin(2 * math.pi * k / n), rz * math.sin(la)))
+                        for k in range(n)])
+    for i in range(rings):
+        a, b = pts[i], pts[i + 1]
+        cc = cols_top if (cols_top and i >= rings // 2) else col
+        for k in range(n):
+            k2 = (k + 1) % n
+            if len(a) == 1:
+                s.face([a[0], b[k], b[k2]], cc, c)
+            elif len(b) == 1:
+                s.face([a[k], a[k2], b[0]], cc, c)
+            else:
+                s.face([a[k], a[k2], b[k2], b[k]], cc, c)
+
+
+def _limb(s, a, b, r0, r1, col):
+    """Segmento de 4 lados de `a` (raio r0) a `b` (raio r1; 0 = ponta)."""
+    a, b = Vector(a), Vector(b)
+    d = (b - a).normalized()
+    side = d.cross(Vector((0, 0, 1)))
+    if side.length < 1e-6:
+        side = Vector((1, 0, 0))
+    side.normalize()
+    up = side.cross(d).normalized()
+    ring = lambda c, r: [c + (side * math.cos(math.radians(45 + 90 * k)) + up * math.sin(math.radians(45 + 90 * k))) * r for k in range(4)]
+    la = ring(a, r0)
+    inside = a.lerp(b, 0.5)
+    if r1 <= 0:
+        for k in range(4):
+            s.face([la[k], la[(k + 1) % 4], b], col, inside)
+        return
+    lb = ring(b, r1)
+    for k in range(4):
+        s.face([la[k], la[(k + 1) % 4], lb[(k + 1) % 4], lb[k]], col, inside)
+
+
+def crab(m):
+    """Caranguejo de ~0,44 x 0,30 x 0,16 m, olhos para -Y (o jogo anda com ele de lado, em X). Lido de cima: casco largo
+    com a borda mais escura, duas pinças grandes à frente, três patas de cada lado e olhos em pé."""
+    C = CRAB_COL
+    s = _Soup()
+    # casco: elipse larga e baixa, barriga clara embaixo, borda da metade de cima mais escura
+    _blob(s, (0, 0.0, 0.085), 0.135, 0.100, 0.060, 10, C["belly"], C["shell"])
+    _blob(s, (0, 0.012, 0.118), 0.100, 0.070, 0.032, 10, C["shell"], C["dark"])       # corcova do casco (dá o tom de cima)
+    half = len(s.f)
+    # patas: três de cada lado, coxa sobe para o joelho, canela desce à ponta no chão
+    for y, out in ((-0.035, 0.0), (0.020, 0.012), (0.070, 0.0)):
+        hip = (0.110, y, 0.075)
+        knee = (0.185 + out, y + 0.015, 0.125)
+        tip = (0.225 + out, y + 0.040, 0.0)
+        _limb(s, hip, knee, 0.016, 0.013, C["shell"])
+        _limb(s, knee, tip, 0.013, 0.0, C["dark"])
+    # pinça: braço da frente do casco até a mão, mão gorda, dedo de cima e dedo de baixo abertos em V
+    sh, wr = (0.080, -0.075, 0.085), (0.120, -0.150, 0.095)
+    _limb(s, sh, wr, 0.020, 0.018, C["shell"])
+    _blob(s, (0.124, -0.172, 0.100), 0.042, 0.050, 0.036, 8, C["claw"], C["claw"], rings=4)
+    _limb(s, (0.130, -0.208, 0.114), (0.110, -0.272, 0.122), 0.022, 0.0, C["tip"])     # dedo de cima
+    _limb(s, (0.110, -0.205, 0.088), (0.090, -0.255, 0.080), 0.017, 0.0, C["tip"])     # dedo de baixo
+    # olho: talo curto e bola escura grande (chibi)
+    _limb(s, (0.030, -0.075, 0.120), (0.040, -0.090, 0.175), 0.009, 0.008, C["shell"])
+    _blob(s, (0.040, -0.092, 0.185), 0.018, 0.018, 0.020, 6, C["eye"], rings=4)
+    s.mirror_x(half)
+    return [s.to_object("crab", vcol_mat())]
+
+
+BUILDERS = {"carry_crate": carry_crate, "carry_sack": carry_sack, "carry_log": carry_log, "carry_rock": carry_rock, "cart": cart, "cart_draft": cart_draft, "hen": hen,
+            "crab": crab}

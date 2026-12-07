@@ -30,7 +30,9 @@ const KINDS := {
 	"dove": {"color": Color(0.78, 0.78, 0.84), "tip": Color(0.5, 0.5, 0.58), "body": Color(0.7, 0.7, 0.76), "span": 0.6, "h": [4.5, 7.5], "w": 0.8, "flap": 3.6, "fly": true,
 		"lit": true, "shadow": true},
 	"butterfly": {"color": Color(1.0, 0.72, 0.8), "span": 0.26, "h": [0.6, 2.0], "w": 0.7, "flap": 7.0, "fly": true},
-	"crab": {"color": Color(0.9, 0.42, 0.26), "span": 0.4, "h": [0.0, 0.0], "w": 0.0, "flap": 0.0, "fly": false},
+	# caranguejo (costa): modelo do Blender (tools/blender/life_props.py `crab`, cor no vértice), anda de lado; sem o GLB volta a caixa
+	"crab": {"color": Color(0.9, 0.42, 0.26), "span": 0.4, "h": [0.0, 0.0], "w": 0.0, "flap": 0.0, "fly": false,
+		"model": "res://assets/models/prop_crab.glb"},
 	# galinha (Aldara: cercado do celeiro e fazenda): modelo do Blender (`model`, cor no vértice; tools/blender/life_props.py
 	# `hen`), anda de frente com saltinho e bica o chão parada; 1 draw por grupo
 	"hen": {"color": Color(0.96, 0.92, 0.82), "span": 0.34, "h": [0.0, 0.0], "w": 0.0, "flap": 0.0, "fly": false,
@@ -303,7 +305,8 @@ func _animate(g: Dictionary, delta: float) -> void:
 				mm.set_instance_transform(i, Transform3D(hb, pos + Vector3(0, hop, 0)))
 				continue
 			var bob := absf(sin(_t * 14.0 + i)) * 0.03 if walking else 0.0
-			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, float(b["ph"])), pos + Vector3(0, 0.06 + bob, 0)))
+			var lift := 0.0 if mm.mesh is ArrayMesh else 0.06      # caixa (sem o GLB) tem o centro no meio; o modelo pisa em y = 0
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, float(b["ph"])), pos + Vector3(0, lift + bob, 0)))
 
 # --- barks ---------------------------------------------------------------------------------------------------------------
 func _update_barks(delta: float) -> void:

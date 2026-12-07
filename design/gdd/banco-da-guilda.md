@@ -44,7 +44,8 @@ que caçou nesse tempo tem chance de depositar 0-2 coisas, escolhidas por **util
 - materiais de refino e de receita da faixa; consumíveis; pergaminhos (`mvp-premios.md`), raramente;
 - **ouro**: um pouco por pulso (`GBANK_GOLD_PER_BOT`), que enche o cofre.
 Os depósitos aparecem no registro do banco ("Rook depositou: Anel do Caçador de Aço") e às vezes no chat da guilda.
-Teto do banco: `GBANK_SLOTS` (60); cheio, o item mais velho e mais barato sai.
+Teto do banco: `GBANK_SLOTS` (60); cheio, sai o item mais barato entre os mais velhos que um BOT pôs. O que o jogador pôs nunca
+sai sozinho (2026-12-07: as cartas do jogador, as mais baratas, sumiam); com as 60 vagas cheias só de itens dele, o depósito recusa.
 
 **3.3 Qualidade.** Tier e raridade do que entra = função da **força da guilda** (média dos níveis dos bots da guilda) e do
 **nível do jogador** (§4). Lendário só entra com patente da guilda alta (§4) e raramente; Ápice e conjuntos do 50 nunca.

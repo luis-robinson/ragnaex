@@ -531,12 +531,17 @@ static func _add(sim: WorldSim, id: String, count: int, by: String, by_player: b
 	items.append(bi)
 	return bi
 
-## Teto GBANK_SLOTS (reservado não conta): sai o mais barato entre os GBANK_EVICT_WINDOW mais velhos.
+## Teto GBANK_SLOTS (reservado não conta): sai o mais barato entre os GBANK_EVICT_WINDOW mais velhos que um BOT pôs.
+## O que o jogador pôs nunca sai sozinho (antes as cartas dele, as mais baratas, sumiam quando os bots enchiam o banco);
+## com o banco cheio só de coisas do jogador, deposit_error recusa.
 static func _trim(sim: WorldSim) -> void:
 	var items: Array = sim.gbank["items"]
 	while true:
 		var free: Array = items.filter(func(x: Dictionary): return int(x["res"]) == 0)
 		if free.size() <= Balance.GBANK_SLOTS:
+			return
+		free = free.filter(func(x: Dictionary): return not bool(x["player"]))
+		if free.is_empty():
 			return
 		free.sort_custom(func(a: Dictionary, b2: Dictionary): return float(a["at"]) < float(b2["at"]) or (float(a["at"]) == float(b2["at"]) and int(a["uid"]) < int(b2["uid"])))
 		var win := free.slice(0, Balance.GBANK_EVICT_WINDOW)
@@ -677,6 +682,10 @@ static func deposit_error(sim: WorldSim, item_id: String, count: int) -> String:
 		return "Você não tem isso na bolsa."
 	if it.type == ItemDef.Type.QUEST:
 		return "Item de missão não vai para o banco."
+	var mine := (sim.gbank["items"] as Array).filter(func(x: Dictionary): return int(x["res"]) == 0 and bool(x["player"])).size()
+	var need := count if it.is_equipment() or it.type == ItemDef.Type.CARD else 1      # peça e carta: uma vaga cada
+	if mine + need > Balance.GBANK_SLOTS:
+		return "Banco cheio de itens seus (%d vagas): tire algo antes." % Balance.GBANK_SLOTS
 	return ""
 
 ## Jogador deposita `count` de `item_id` da bolsa: Contribuição (+50% e afinidade se um bot da guilda usa).

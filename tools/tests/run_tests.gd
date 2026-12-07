@@ -29502,6 +29502,11 @@ func _check_living_kharzun(gd, sim) -> void:
 	var hen_mesh: Mesh = AmbientLife.model_mesh(str(AmbientLife.KINDS["hen"].get("model", "")))
 	var hen_ok: bool = hen_mesh != null and hen_mesh.get_surface_count() == 1 and (hen_mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR) != 0
 	check(hen_ok and hen_mesh.get_aabb().size.z > 0.3 and hen_mesh.get_aabb().size.y < 0.5, "galinha: modelo prop_hen.glb com cor no vértice (%s)" % (str(hen_mesh.get_aabb()) if hen_mesh else "sem modelo"))
+	# caranguejo da costa: modelo do Blender, não a caixa que andava de lado e lia como "tijolo" (pedido do jogador 2026-12-07)
+	var crab_mesh: Mesh = AmbientLife.model_mesh(str(AmbientLife.KINDS["crab"].get("model", "")))
+	var crab_ok: bool = crab_mesh != null and crab_mesh.get_surface_count() == 1 and (crab_mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR) != 0
+	check(crab_ok and crab_mesh.get_aabb().size.x > 0.35 and crab_mesh.get_aabb().size.y < 0.3 and absf(crab_mesh.get_aabb().position.y) < 0.01,
+		"caranguejo: modelo prop_crab.glb com cor no vértice, largo e pisando em y = 0 (%s)" % (str(crab_mesh.get_aabb()) if crab_mesh else "sem modelo"))
 	var embers := 0
 	for g in MapsCatalog.AMBIENT_LIFE["field_kharzun"]:
 		if str(g[0]) == "ember":
@@ -39494,6 +39499,33 @@ func _check_guild_bank_bot_stash(gd, sim, save) -> void:
 		GuildBankSystem._bot_take(sim, r1)
 		check((b["items"] as Array).is_empty() and e1.equipment.get(pick.slot) == pick and int(b["credit"][str(int(r1["rid"]))]) == 0,
 			"bank_stash: com crédito tira e veste a peça (%s), gastando %d de crédito" % [pick.id, Balance.GUILD_BANK_TAKE_CREDIT])
+	# banco cheio (pedido do jogador 2026-12-07: "as cartas que pus sumiram"): o teto tira o que um BOT pôs, nunca o do jogador
+	(b["items"] as Array).clear()
+	GuildBankSystem._add(sim, card_ids[0], 1, pl.name, true, 20, 0)            # carta do jogador: a mais velha e a mais barata
+	var bot_gear: Array = LootSystem.gear_pool(sim, 3).filter(func(it): return not it.is_legendary() and it.price > 0)
+	var bot_n := 0
+	for i in Balance.GBANK_SLOTS + 3:
+		GuildBankSystem._add(sim, (bot_gear[i % bot_gear.size()] as ItemDef).id, 1, "Bot", false, 0, 0)     # peça: uma vaga cada
+		bot_n += 1
+	GuildBankSystem._trim(sim)
+	var free_n: int = (b["items"] as Array).filter(func(x): return int(x["res"]) == 0).size()
+	var card_kept: bool = (b["items"] as Array).any(func(x): return x["id"] == card_ids[0] and bool(x["player"]))
+	check(not bot_gear.is_empty() and card_kept and free_n == Balance.GBANK_SLOTS,
+		"bank_stash: banco cheio de peças de bots tira peça de bot e mantém a carta do jogador (%d de bot, %d vagas usadas, carta %s)" % [bot_n, free_n, str(card_kept)])
+	(b["items"] as Array).clear()
+	for i in Balance.GBANK_SLOTS:
+		GuildBankSystem._add(sim, card_ids[i % card_ids.size()], 1, pl.name, true, 20, 0)
+	var keep_map: String = pl.map_id
+	var keep_pos: Vector3 = pl.position
+	if pl.map_id != gd.town_map_id():
+		sim._change_map(pl, gd.town_map_id(), gd.maps[gd.town_map_id()].spawn_point)
+	pl.add_item(card_ids[0], 1)
+	var full_err: String = GuildBankSystem.deposit_error(sim, card_ids[0], 1)
+	pl.remove_item(card_ids[0], 1)
+	if pl.map_id != keep_map:
+		sim._change_map(pl, keep_map, keep_pos)
+	check(full_err.contains("Banco cheio") and (b["items"] as Array).size() == Balance.GBANK_SLOTS,
+		"bank_stash: com as %d vagas cheias de itens do jogador o depósito recusa em vez de apagar algo (%s)" % [Balance.GBANK_SLOTS, full_err])
 	sim.gbank.clear()
 	_roster_reset(sim, true)
 	pl.level = keep_lv
