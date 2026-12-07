@@ -4688,6 +4688,7 @@ func _check_zone(gd, sim) -> void:
 	_check_anim_wave3(gd, sim)
 	_check_anim_wave3_forms(gd)
 	_check_anim_wave5(gd)
+	_check_asc_clips(gd)
 	_check_summon_ai(gd, sim)
 	_check_summon_lost(gd, sim)
 	_check_party_invitable(gd, sim)
@@ -6489,6 +6490,149 @@ func _check_mounted_combat(gd, sim) -> void:
 		check(k.mount_left > 0.0, "Cidadela de Kharzun: H começa a montar (mounts_ok)")
 		sim.despawn(k)
 	_check_mounted_charge(gd, sim)
+	_check_mounted_gear(gd, sim)
+
+## Visual do Combate Montado (só apresentação): a montaria empina no Pisotear (MountRear, toda montaria de MountLook.MODELS),
+## Estandarte e lança de justa na sela (MountGear), golpes do par de Titã por fora do cavalo (RidePose) e as asas do Modo
+## Arcano legíveis da câmera alta (BuffAura). Tempo e dano não mudam: o impacto de cada clipe fica no mesmo quadro.
+func _check_mounted_gear(gd, sim) -> void:
+	# --- Pisotear: o clipe "rear" em toda montaria; patas de trás plantadas, frente no alto antes do impacto, no chão nele ---
+	var tr: SkillDef = gd.skills[Balance.MOUNT_TRAMPLE_SKILL]
+	var ch: SkillDef = gd.skills[Balance.MOUNT_CHARGE_SKILL]
+	check(MountRear.mount_clip(tr, false, true, true) == MountRear.CLIP and MountRear.mount_clip(ch, true, true, true) == "run"
+		and MountRear.mount_clip(tr, false, true, false) == "run" and MountRear.mount_clip(null, false, false, true) == "idle"
+		and MountRear.mount_clip(null, true, false, true) == "run", "montado: a montaria empina só no Pisotear (senão corre/para como antes)")
+	check(is_equal_approx(MountRear.impact_time() / MountRear.speed(0.0, tr.startup, tr.startup + tr.active + tr.recovery), tr.startup),
+		"montado: as patas batem no fim do startup do Pisotear (%.2f s)" % tr.startup)
+	check(FileAccess.get_file_as_string("res://game/entities/entity_view.gd").contains("MountRear.mount_clip("), "montado: a EntityView escolhe o clipe da montaria pelo MountRear")
+	for kind in MountLook.MODELS:
+		var model: String = MountLook.MODELS[kind]
+		if not ResourceLoader.exists(MountLook.path_of(model)):
+			continue
+		var h := FormModel.create_from(MountLook.path_of(model))
+		add_child(h)
+		var had: bool = h.anim.has_animation(MountRear.CLIP)
+		check(MountRear.ensure_clip(h.anim, h.skeleton) and h.anim.has_animation(MountRear.CLIP), "montado: %s tem o clipe de empinar" % model)
+		var sk: Skeleton3D = h.skeleton
+		var front := sk.find_bone("leg_fr")
+		var hind := sk.find_bone("leg_br")
+		var body := sk.find_bone("body")
+		if not had and front >= 0 and hind >= 0 and body >= 0:
+			var rest_f := sk.get_bone_global_rest(front)
+			var rest_h := sk.get_bone_global_rest(hind)
+			var rest_b := sk.get_bone_global_rest(body)
+			h.anim.play(MountRear.CLIP)
+			var peak := 0.0
+			var hind_off := 0.0
+			var hind_turn := 0.0
+			for f in range(1, MountRear.FRAMES + 1):
+				h.anim.seek(float(f - 1) / MountRear.FPS, true)
+				sk.force_update_all_bone_transforms()
+				peak = maxf(peak, sk.get_bone_global_pose(front).origin.y - rest_f.origin.y)
+				hind_off = maxf(hind_off, sk.get_bone_global_pose(hind).origin.distance_to(rest_h.origin))
+				hind_turn = maxf(hind_turn, sk.get_bone_global_pose(hind).basis.get_rotation_quaternion().angle_to(rest_h.basis.get_rotation_quaternion()))
+			h.anim.seek(MountRear.impact_time(), true)
+			sk.force_update_all_bone_transforms()
+			var down: float = absf(sk.get_bone_global_pose(front).origin.y - rest_f.origin.y)
+			var level: float = sk.get_bone_global_pose(body).basis.get_rotation_quaternion().angle_to(rest_b.basis.get_rotation_quaternion())
+			check(peak > 0.15 and hind_off < 0.01 and hind_turn < 0.02, "montado: %s empina (frente sobe %.2f) com as patas de trás plantadas (%.3f m, %.3f rad)" % [model, peak, hind_off, hind_turn])
+			check(down < 0.01 and level < 0.02, "montado: %s com as patas da frente no chão no quadro do impacto (%.3f m, %.3f rad)" % [model, down, level])
+		h.free()
+	# --- Estandarte e Lança Pesada: só na sela, com o nó; lança em riste só na Carga Montada ---
+	var fmap := "field_forest" if sim.maps.has("field_forest") else "city_aldara"
+	var e := _asc_paladin(gd, sim, fmap, sim.maps[fmap]["def"].spawn_point, "cruzado", ["pal_mounted_charge", "pal_trample"])
+	var flag_node := {}
+	var nodes: Dictionary = ProgressionSystem.asc_tree_of(e)["nodes"]
+	for nid in nodes:
+		flag_node[str(nodes[nid].get("flag", ""))] = nid
+	e.mounted = true
+	check(not MountGear.shows_lance(e) and not MountGear.shows_banner(e), "montado sem os nós: sem lança nem estandarte")
+	_set_gate(e, flag_node, Balance.MOUNT_LANCE_FLAG, true)
+	_set_gate(e, flag_node, Balance.MOUNT_BANNER_FLAG, true)
+	check(MountGear.shows_lance(e) and MountGear.shows_banner(e) and not MountGear.couched(e), "montado com Lança Pesada e Estandarte: lança guardada e estandarte à vista")
+	e.current_skill = ch
+	e.state = SimEntity.State.CASTING
+	check(MountGear.couched(e), "Lança Pesada: em riste durante a Carga Montada")
+	e.current_skill = tr
+	check(not MountGear.couched(e), "Lança Pesada: guardada no Pisotear")
+	e.current_skill = ch
+	e.mounted = false
+	check(not MountGear.shows_lance(e) and not MountGear.shows_banner(e) and not MountGear.couched(e), "a pé: sem lança nem estandarte")
+	e.current_skill = null
+	e.state = SimEntity.State.IDLE
+	var body_it: ItemDef = e.equipment.get(ItemDef.Slot.BODY)
+	var cols: Array = MountGear.colors(e)
+	check(body_it != null and cols.size() == 2 and (cols[0] as Color).is_equal_approx(body_it.icon_color) and not (cols[1] as Color).is_equal_approx(cols[0]),
+		"estandarte/lança na cor do conjunto (tint) com destaque (tint2)")
+	sim.despawn(e)
+	for path in [MountGear.BANNER_MODEL, MountGear.LANCE_MODEL]:
+		var prop := MountGear.make(path, MountGear.BANNER_WAVE)
+		check(prop != null, "montado: prop %s existe (mount_props.py + --import)" % path)
+		if prop == null:
+			continue
+		var mis: Array = prop.find_children("*", "MeshInstance3D", true, false)
+		var names := {}
+		if mis.size() == 1:
+			for i in (mis[0] as MeshInstance3D).get_surface_override_material_count():
+				names[(mis[0] as MeshInstance3D).get_surface_override_material(i).resource_name] = true
+		check(mis.size() == 1 and names.has("tint") and names.has("tint2"), "montado: %s = uma malha com superfícies tint e tint2 (%s)" % [path.get_file(), str(names.keys())])
+		prop.free()
+	var down_dir: Vector3 = MountGear.lance_couched(Vector3(-0.3, 0.6, 0.4)).basis.y.normalized()
+	check(down_dir.z > 0.95 and absf(down_dir.y) < 0.15 and down_dir.x < 0.0, "Lança Pesada em riste: deitada, para a frente e para fora do pescoço da montaria %s" % str(down_dir))
+	var pk := KitModel.create("male", Color.WHITE, 0.025, "paladin")
+	if pk:
+		add_child(pk)
+		var peq := {}
+		for iid in gd.classes["paladin"].starting_equipment:
+			peq[gd.items[iid].slot] = gd.items[iid]
+		pk.apply_equipment(peq)
+		var mn: String = pk.main_node(peq.get(ItemDef.Slot.WEAPON)) if peq.has(ItemDef.Slot.WEAPON) else ""
+		pk.set_main_stowed(true)
+		var hidden: bool = mn != "" and not pk._vis.get(mn, false)
+		pk.set_main_stowed(false)
+		check(hidden and pk._vis.get(mn, false), "Lança Pesada em riste: a arma principal some da mão e volta (%s)" % mn)
+		check(RidePose.strike_clip(pk.anim, "atk_thrust") == "atk_thrust", "golpe montado do Paladino: o clipe de sempre")
+		pk.free()
+	# --- par de Titã na sela: mesmos tempos, braços por fora do cavalo ---
+	var tk := KitModel.create("male", Color.WHITE, 0.025, "berserker")
+	if tk:
+		add_child(tk)
+		check(RidePose.ensure_titan_strikes(tk.anim, tk.skeleton), "Titã montado: golpes da sela criados")
+		for clip in RidePose.TITAN_STRIKES:
+			var rc: String = RidePose.strike_clip(tk.anim, clip)
+			check(rc == clip + RidePose.STRIKE_SUFFIX and tk.anim.has_animation(rc), "Titã montado: %s na sela toca %s" % [clip, rc])
+			if not tk.anim.has_animation(rc) or not tk.anim.has_animation(clip):
+				continue
+			var a: Animation = tk.anim.get_animation(clip)
+			var b: Animation = tk.anim.get_animation(rc)
+			var same_time := is_equal_approx(a.length, b.length) and a.get_track_count() == b.get_track_count()
+			var arm_moved := false
+			var others_same := true
+			for t in a.get_track_count():
+				if not same_time or a.track_get_key_count(t) != b.track_get_key_count(t):
+					same_time = false
+					break
+				var bone := String(a.track_get_path(t)).get_slice(":", 1)
+				for k in a.track_get_key_count(t):
+					if not is_equal_approx(a.track_get_key_time(t, k), b.track_get_key_time(t, k)):
+						same_time = false
+					if a.track_get_type(t) != Animation.TYPE_ROTATION_3D:
+						continue
+					var eq: bool = (a.track_get_key_value(t, k) as Quaternion).is_equal_approx(b.track_get_key_value(t, k) as Quaternion)
+					if RidePose.TITAN_STRIKE_DELTA.has(bone):
+						arm_moved = arm_moved or not eq
+					elif not eq:
+						others_same = false
+			check(same_time and arm_moved and others_same, "Titã montado: %s = %s com as mesmas chaves e tempos, só os braços abertos" % [rc, clip])
+		check(RidePose.strike_clip(tk.anim, "atk_titan_spin") == "atk_titan_spin" and RidePose.strike_clip(null, "atk_titan_x") == "atk_titan_x",
+			"Titã montado: giro e kit sem os clipes ficam no golpe de sempre")
+		tk.free()
+	# --- asas do Modo Arcano: leque torcido (as duas leem da câmera alta) ---
+	var low: Vector3 = BuffAura.wing_feather_dir(0.0)
+	var high: Vector3 = BuffAura.wing_feather_dir(1.0)
+	check(low.z < -0.6 and high.y > 0.7 and absf(high.z) < 0.45 and high.x > 0.3, "asas: penas de baixo varridas para trás %s, as de cima abertas para o lado e para o alto %s" % [str(low), str(high)])
+	check(BuffAura.WING_ROOT.x >= 0.22 and BuffAura.WING_SWEEP + BuffAura.WING_FLAP <= 0.4 and BuffAura.WING_SPAN >= 1.3,
+		"asas: raiz fora do contorno da cabeça, batida que não fecha a asa de trás, envergadura que passa da cabeça")
 
 ## Carga Montada: 11,2 m em linha reta, atropela todos na linha, para na borda/parede.
 func _check_mounted_charge(gd, sim) -> void:
@@ -8079,12 +8223,17 @@ func _check_asc_web_fill(gd, sim) -> void:
 					continue                     # Ato V fora: a conta é a do conteúdo do Ato II
 				cost += int(n["cost"]) * (Balance.MASTERY_MAX if n["kind"] == "mastery" else 1)
 			check(cost >= budget and cost <= budget + 6, "teia de ascensão %s/%s: %d pontos de conteúdo para %d ganhos aos 45" % [cid, b["id"], cost, budget])
-	var moved := {"paladin": ["Lança Pesada"], "ranger": ["Torreta Firme", "Torreta Veterana"], "elementalist": ["Salamandra", "Golem de Gelo", "Silfo"]}
+	var moved := {"paladin": ["Lança Pesada"], "ranger": ["Torreta Firme", "Torreta Veterana"], "elementalist": ["Refino do Fogo", "Refino do Gelo", "Refino do Raio"]}
 	for cid in moved:
 		var pend: Array = ClassTalentsCatalog.ASC_REFINES_PENDING[cid].map(func(x): return x["name"])
 		for nm in moved[cid]:
 			var nd: Array = gd.asc_trees[cid]["nodes"].values().filter(func(n): return n["name"] == nm)
 			check(not pend.has(nm) and nd.size() == 1 and str(nd[0].get("flag", "")) != "" and int(nd[0]["level"]) in [40, 45], "refino %s saiu do PENDING e é portão da teia de ascensão" % nm)
+	var stage_names: Array = []                       # nó da teia com nome de estágio do elemental confundia (decisão do usuário 2026-12-07)
+	for f in SkillsCatalog.ELEM_STAGE_NAMES:
+		stage_names.append_array(SkillsCatalog.ELEM_STAGE_NAMES[f])
+	var clash: Array = gd.asc_trees["elementalist"]["nodes"].values().filter(func(n): return str(n["name"]) in stage_names).map(func(n): return n["name"])
+	check(clash.is_empty(), "Elementalista: nenhum nó da teia de ascensão com nome de estágio do elemental (%s)" % [clash])
 	check(not ClassTalentsCatalog.ASC_REFINES_PENDING["paladin"].any(func(x): return x["name"] == "Corrente que Provoca"), "Paladino: refino da Corrente de Luz (skill que não existe mais) fora da lista")
 	var at := Vector3(60, 0, -60)
 	var mk := func(cid: String, bid: String, lv: int) -> SimEntity:
@@ -8391,7 +8540,7 @@ func _check_asc_audit_nodes(gd, sim) -> void:
 	check(("%d m" % roundi(Balance.MOUNT_CHARGE_DIST * Balance.MOUNT_LANCE_MULT)) in desc.call("paladin", "cru_lance"), "Lança Pesada diz o alcance novo da Carga (%s)" % desc.call("paladin", "cru_lance"))
 	check(("%d%%" % roundi(Balance.ANC_REFINE_POWER * 100.0)) in desc.call("druid", "ent_refine") and ("%d%%" % roundi(Balance.ANC_REFINE_TIME * 100.0)) in desc.call("druid", "ent_refine"), "Ent Ancestral diz poder e duração de Balance")
 	check(("%d s" % roundi(Balance.TURRET_REFINE_TIME)) in desc.call("ranger", "turret_firm"), "Torreta Firme diz o tempo de Balance")
-	check("sozinho" in desc.call("ranger", "falcon_talons_1"), "Garras Afiadas: o bônus é do mergulho sozinho do falcão, não da skill Mergulho")
+	check("Mergulho" in desc.call("ranger", "falcon_talons_1"), "Garras Afiadas: o bônus vale para o mergulho sozinho e para a skill Mergulho (%s)" % desc.call("ranger", "falcon_talons_1"))
 	# textos das skills de ascensão com os números de agora (Presa, Olhos do Céu e matilha tinham números antigos)
 	var fd: String = gd.skills["ran_falcon"].description
 	check(("+%d%% de dano" % roundi(Balance.FALCON_TAKEN)) in fd and ("cada %d s" % roundi(Balance.FALCON_DIVE_CD)) in fd, "Chamado do Falcão: Presa de Balance (%s)" % fd)
@@ -8399,7 +8548,7 @@ func _check_asc_audit_nodes(gd, sim) -> void:
 	check(("+%d de crítico" % roundi(Balance.FALCON_EYES_CRIT)) in se, "Olhos do Céu: crítico de Balance (%s)" % se)
 	var pk: String = gd.skills["dru_alpha_pack"].description
 	check(("por %d s" % roundi(Balance.ANC_PACK_TIME)) in pk and ("%d lobos" % Balance.ANC_PACK_COUNT) in pk, "Chamar a Matilha: tempo de Balance (%s)" % pk)
-	# o bônus das garras vale no mergulho sozinho (FalconSystem.dive), não na skill Mergulho: o texto diz qual
+	# o bônus das garras vale no mergulho sozinho (FalconSystem.dive) e na skill Mergulho (decisão 2026-12-07)
 	var hunter: SimEntity = sim.spawn_character(SimEntity.Kind.BOT, gd.classes["ranger"], "Garras", "city_aldara", Vector3(60, 0, -60), Balance.ASC_ACT2_MAX_LEVEL)
 	hunter.build_id = "cacador"
 	hunter.brain = null
@@ -8408,7 +8557,7 @@ func _check_asc_audit_nodes(gd, sim) -> void:
 	var dive_skill: SkillDef = gd.skills["ran_dive"]
 	var p0: float = SkillSheet.power_of(hunter, dive_skill)
 	hunter.stats.falcon_pct = 45.0
-	check(is_equal_approx(SkillSheet.power_of(hunter, dive_skill), p0), "skill Mergulho não leva o falcon_pct (só o mergulho sozinho)")
+	check(is_equal_approx(SkillSheet.power_of(hunter, dive_skill), p0 * (1.0 + hunter.stats.falcon_pct / 100.0)), "skill Mergulho também leva o falcon_pct das Garras (decisão do usuário 2026-12-07)")
 	sim.despawn(hunter)
 
 ## Ficha J da ascensão (mesma auditoria): o que os nós mudam aparece nos números (Lança Pesada no avanço da Carga, refinos
@@ -9312,7 +9461,8 @@ func _check_titan_grip(gd, sim) -> void:
 	var patk1: float = b.stats.patk
 	var for1: int = b.stats.attrs["FOR"]
 	check(sim.equip(b, "axe_golem", true) and b.stats.titan_pair and b.equipment.get(ItemDef.Slot.WEAPON) != null, "ascendido: machado de 2 mãos nas duas mãos")
-	check(is_equal_approx(b.stats.patk, patk1) and b.stats.attrs["FOR"] == for1, "2ª arma de 2 mãos não soma ATK nem atributos (bate à parte)")
+	var off_for: int = gd.items["axe_golem"].attr("FOR")      # decisão do usuário 2026-12-07: os atributos da 2ª arma contam inteiros
+	check(off_for > 0 and b.stats.attrs["FOR"] == for1 + off_for and b.stats.patk > patk1, "2ª arma de 2 mãos soma os atributos dela (FOR %d -> %d, ATK %.0f -> %.0f)" % [for1, b.stats.attrs["FOR"], patk1, b.stats.patk])
 	check(b.stats.meets(["dual"]) and b.stats.meets(["two_handed"]) and b.stats.meets(["titan"]), "Titã vale para skills de duas armas, de 2 mãos e de Titã")
 	check(absf(b.stats.titan_speed - (1.0 - Balance.TITAN_ASPD_PEN)) < 0.0001 and is_equal_approx(b.stats.basic_cooldown(1.0), 1.0 / ((1.0 + b.stats.attack_speed / 100.0) * 0.75)), "Titã: básico 25% mais lento")
 	var pm := TitanSystem.power_mult(b, b.basic_skill)
@@ -29731,6 +29881,13 @@ func _check_falconer(gd, sim) -> void:
 	h.tree_bonus = {"falcon_pct": Balance.FALCON_WEB_PCT * 3.0}
 	h.recompute_stats()
 	check(is_equal_approx(h.stats.falcon_pct, Balance.FALCON_WEB_PCT * 3.0), "nós Garras: stat falcon_pct (%.0f%%)" % h.stats.falcon_pct)
+	# decisão do usuário 2026-12-07: as Garras também valem para a skill Mergulho (antes só o mergulho sozinho)
+	var dive_r: SkillDef = SkillSheet.resolved(h, gd.skills["ran_dive"])
+	var with_t := SkillSheet.power_of(h, dive_r)
+	h.tree_bonus = {}
+	h.recompute_stats()
+	var no_t := SkillSheet.power_of(h, dive_r)
+	check(no_t > 0.0 and is_equal_approx(with_t / no_t, 1.0 + Balance.FALCON_WEB_PCT * 3.0 / 100.0), "nós Garras: Mergulho (skill) +%.0f%% de poder (%.2f / %.2f)" % [Balance.FALCON_WEB_PCT * 3.0, with_t, no_t])
 	# o dono caiu: o falcão vai embora
 	sim._kill(h, null)
 	check(not h.falcon, "caçador caído: o falcão vai embora (chamar de novo)")
@@ -32598,6 +32755,146 @@ func _check_anim_wave1(gd, sim) -> void:
 ## do clipe (B4), variantes do básico de lança/cajado/arco, número de dano ao lado do golpe e queda pelo golpe que matou.
 ## `--only=anim_wave3`
 ## Onda 5 da animação: garras do Berserker em estocada (atk_claw_a/b), martelo no chão do Bispo, postura por classe no kit.
+## Ponto mais baixo (y, m) das malhas `pattern` do kit ao longo do clipe, contando só os vértices presos no osso `bone`
+## (a flecha soldada no arco pesa na outra mão). O kit tem de estar na árvore.
+func _kit_piece_low(kit: KitModel, pattern: String, bone: String, clip: String) -> float:
+	var sk := kit.skeleton
+	var bi := sk.find_bone(bone)
+	var low := INF
+	var groups := []          # [vértices do osso] por malha
+	for mi in kit.pieces(pattern):
+		var vs := PackedVector3Array()
+		for si in range(mi.mesh.get_surface_count()):
+			var arr: Array = mi.mesh.surface_get_arrays(si)
+			var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+			var wts: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
+			var n := bones.size() / maxi(verts.size(), 1)
+			for i in range(verts.size()):
+				var top := 0
+				for k in range(1, n):
+					if wts[i * n + k] > wts[i * n + top]:
+						top = k
+				var bind: int = bones[i * n + top]
+				var bname: String = mi.skin.get_bind_name(bind) if mi.skin and mi.skin.get_bind_name(bind) != &"" else sk.get_bone_name(mi.skin.get_bind_bone(bind) if mi.skin else bind)
+				if bname == bone:
+					vs.append(verts[i])
+		groups.append(vs)
+	var len := kit.anim.get_animation(clip).length
+	var t := 0.0
+	while t <= len + 0.0001:
+		kit.anim.play(clip)
+		kit.anim.seek(t, true)
+		kit.anim.pause()
+		var g := sk.global_transform * sk.get_bone_global_pose(bi) * sk.get_bone_global_rest(bi).affine_inverse()
+		for vs in groups:
+			for v in vs:
+				low = minf(low, (g * (v as Vector3)).y)
+		t += 1.0 / 48.0
+	return low
+
+## Clipes da auditoria da ascensão (2026-12-07; production/qa/evidence/asc-blender/): Torreta de Campo ajoelha e crava
+## (deploy_turret, só no kit do Ranger; antes o atk_throw arremessava o mosquete), o arco não arrasta no chão no Mergulho
+## (cast_target do kit do Ranger), cada skill de estágio do elemental tem gesto próprio no modelo do elemento e a Forma de
+## Lich tem os clipes de foice do kit do Necromante. `--only=asc_clips`
+func _check_asc_clips(gd) -> void:
+	# --- Torreta de Campo ---
+	var tur: SkillDef = gd.skills["ran_turret"]
+	check(tur.clip == "deploy_turret" and EntityView.clip_for_skill(tur, "rifle") == "deploy_turret", "asc clipes: Torreta de Campo toca deploy_turret (%s)" % tur.clip)
+	check(EntityView.CLASS_ONLY_CLIPS.get("deploy_turret", "") == "ranger" and EntityView.fallback_clip("deploy_turret") == "atk_throw",
+		"asc clipes: deploy_turret só no kit do Ranger, substituto atk_throw")
+	check(EntityView.IMPACT_FRAME.get("deploy_turret", 0) == EntityView.IMPACT_FRAME["atk_throw"] and EntityView.COIL_FRAME.get("deploy_turret", 0) == EntityView.COIL_FRAME["atk_throw"],
+		"asc clipes: deploy_turret com o impacto e o preparo do atk_throw (o tempo da skill não muda)")
+	for body in ["male", "female"]:
+		var rk := KitModel.create(body, Color.WHITE, 0.025, "ranger")
+		add_child(rk)
+		var has: bool = rk.anim.has_animation("deploy_turret")
+		check(has and float(EntityView.IMPACT_FRAME.get("deploy_turret", 99) - 1) / 24.0 < rk.anim.get_animation("deploy_turret").length, "asc clipes: kit_ranger_%s tem deploy_turret com o impacto dentro" % body)
+		if has:
+			# ajoelha: o quadril desce no impacto; a mão do mosquete não sobe para arremessar (fica abaixo da cabeça)
+			var sk := rk.skeleton
+			var drop := 0.0
+			var hand_over := -INF
+			var rest_y := sk.get_bone_global_rest(sk.find_bone("hips")).origin.y
+			var t := 0.0
+			while t <= rk.anim.get_animation("deploy_turret").length:
+				rk.anim.play("deploy_turret")
+				rk.anim.seek(t, true)
+				rk.anim.pause()
+				drop = maxf(drop, rest_y - sk.get_bone_global_pose(sk.find_bone("hips")).origin.y)
+				hand_over = maxf(hand_over, sk.get_bone_global_pose(sk.find_bone("hand.R")).origin.y - sk.get_bone_global_pose(sk.find_bone("head")).origin.y)
+				t += 1.0 / 24.0
+			check(drop >= 0.12, "asc clipes: kit_ranger_%s ajoelha no deploy_turret (quadril desce %.2f m)" % [body, drop])
+			check(hand_over < 0.0, "asc clipes: kit_ranger_%s não ergue a mão do mosquete acima da cabeça (%.2f m)" % [body, hand_over])
+			check(_kit_piece_low(rk, "wpn_main_rifle*", "hand.R", "deploy_turret") >= 0.0, "asc clipes: kit_ranger_%s: mosquete fora do chão ao ajoelhar" % body)
+		# --- Mergulho: nenhum arco do kit toca o chão no cast_target ---
+		var dive: SkillDef = gd.skills["ran_dive"]
+		check(EntityView.clip_for_skill(dive, "bow") == "cast_target", "asc clipes: Mergulho toca cast_target")
+		var low := _kit_piece_low(rk, "wpn_main_bow*", "hand.L", "cast_target")
+		check(rk.pieces("wpn_main_bow*").size() >= 6 and low >= 0.03, "asc clipes: kit_ranger_%s: arcos fora do chão no Mergulho (ponto mais baixo %.3f m)" % [body, low])
+		rk.free()
+	# --- skills de estágio do elemental: um clipe próprio por skill, no modelo do elemento ---
+	var want := {"elem_salamander_spit": "elem_spit", "elem_ifrit_pyre": "elem_pyre", "elem_golem_stomp": "elem_stomp", "elem_undine_tide": "elem_tide",
+		"elem_sylph_arc": "elem_arc", "elem_tempest_chain": "elem_chain"}
+	var seen := {}
+	for form in SkillsCatalog.ELEM_FORMS:
+		var mdef: MonsterDef = gd.monsters[SkillsCatalog.ELEM_FORM_MONSTER[form]]
+		var inst: Node = (load("res://assets/models/%s.glb" % mdef.model) as PackedScene).instantiate()
+		var ap: AnimationPlayer = inst.find_children("*", "AnimationPlayer", true, false)[0]
+		var me := SimEntity.new()          # o boneco de verdade do elemental: o clipe que o jogo toca
+		me.kind = SimEntity.Kind.MONSTER
+		me.monster_def = mdef
+		me.name = mdef.name
+		me.level = mdef.level
+		me.recompute_stats()
+		var mv := EntityView.new()
+		add_child(mv)
+		mv.setup(me, false)
+		for stage in [1, 2]:
+			for sid in SkillsCatalog.ELEM_STAGE_SKILLS[form][stage]:
+				var s: SkillDef = gd.skills[sid]
+				var clip: String = EntityView.clip_for_skill(s)
+				check(mv.anim != null and mv._clip(mv._action_clip(s)) == clip and clip != mv._clip("attack"), "asc clipes: o boneco de %s toca %s em %s (não o ataque comum)" % [mdef.id, clip, sid])
+				check(want.get(sid, "?") == clip and s.clip == clip and not seen.has(clip), "asc clipes: %s toca o clipe próprio %s" % [sid, clip])
+				seen[clip] = true
+				check(EntityView.MOB_ONLY_CLIPS.get(clip, "") == mdef.model, "asc clipes: %s é clipe do modelo %s" % [clip, mdef.model])
+				var ok: bool = ap.has_animation(clip) and EntityView.IMPACT_FRAME.has(clip) and float(EntityView.IMPACT_FRAME[clip] - 1) / 24.0 < ap.get_animation(clip).length
+				check(ok, "asc clipes: %s tem %s com o impacto dentro do clipe" % [mdef.model, clip])
+				if ok:      # todo osso que o idle anima tem trilha no clipe (senão herda a pose do clipe anterior)
+					var an := ap.get_animation(clip)
+					var paths := []
+					for ti in range(an.get_track_count()):
+						paths.append(String(an.track_get_path(ti)))
+					check(["body", "head", "arm_r", "arm_l"].all(func(b): return paths.any(func(p): return p.get_slice(":", 1).begins_with(b))),      # o osso pode sair como "body_2" (nome igual ao da malha)
+						"asc clipes: %s grava corpo, cabeça e braços" % clip)
+		mv.free()
+		inst.free()
+	check(seen.size() == 6, "asc clipes: 6 clipes de estágio (%d)" % seen.size())
+	# --- Forma de Lich: os clipes de foice do kit do Necromante, sem cair no substituto ---
+	var lich := FormModel.create("lich")
+	check(lich != null and lich.anim != null and lich.anim.has_animation("atk_1h_a"), "asc clipes: form_lich carrega (forma humanoide)")
+	if lich and lich.anim:
+		var nec: ClassDef = gd.classes["necromancer"]
+		var nb: SkillDef = gd.basic_skill_for_class(nec, "scythe", "", "")
+		var used := {}
+		for combo in [0, 1]:
+			used[EntityView.clip_for_skill(nb, "scythe", "", combo, true, true)] = "básico"
+		for sid in nec.skill_ids:
+			used[EntityView.clip_for_skill(gd.skills[sid], "scythe", "", 0, true, true)] = sid
+		check(used.has("atk_scythe_a") and used.has("atk_scythe_b") and used.has("atk_scythe_reap") and used.has("cast_curse") and used.has("summon_rise"),
+			"asc clipes: na Forma de Lich as skills pedem a ceifada, a ceifa, a maldição e o erguer (%s)" % [used.keys()])
+		for clip in used:
+			check(lich.anim.has_animation(clip), "asc clipes: form_lich tem %s (%s), sem cair no substituto %s" % [clip, used[clip], EntityView.fallback_clip(clip)])
+			if lich.anim.has_animation(clip) and EntityView.IMPACT_FRAME.has(clip):
+				check(float(EntityView.IMPACT_FRAME[clip] - 1) / 24.0 < lich.anim.get_animation(clip).length, "asc clipes: form_lich: impacto de %s dentro do clipe" % clip)
+		# as mesmas chaves do kit: duração igual à do kit do Necromante
+		var nk := KitModel.create("male", Color.WHITE, 0.025, "necromancer")
+		for clip in ["atk_scythe_a", "atk_scythe_b", "atk_scythe_reap", "cast_curse", "summon_rise"]:
+			check(lich.anim.has_animation(clip) and nk.anim.has_animation(clip) and is_equal_approx(lich.anim.get_animation(clip).length, nk.anim.get_animation(clip).length),
+				"asc clipes: form_lich: %s com a duração do kit" % clip)
+		nk.free()
+		lich.free()
+
 func _check_anim_wave5(gd) -> void:
 	var pb: SkillDef = gd.basic_skill_for_class(gd.classes["berserker"], "claw", "claw", "")
 	check(EntityView.clip_for_skill(pb, "claw", "claw", 0) == "atk_claw_a" and EntityView.clip_for_skill(pb, "claw", "claw", 1) == "atk_claw_b",

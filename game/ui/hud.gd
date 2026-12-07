@@ -283,7 +283,7 @@ func _update_elem_frame(p: SimEntity) -> void:
 		if parts[0] == "form":
 			b.tooltip_text = elem_form_tip(p, parts[1])
 
-## Dica do botão de forma do elemental: troca, e o refino da forma (Salamandra / Golem de Gelo / Silfo) se comprado.
+## Dica do botão de forma do elemental: troca, e o refino da forma (Refino do Fogo / do Gelo / do Raio) se comprado.
 static func elem_form_tip(p: SimEntity, form: String) -> String:
 	var t := "Forma de %s (troca: recarga %ds; mantém estágio e %% de vida)" % [SkillsCatalog.ELEM_FORM_LABELS[form], int(Balance.ELEM_SWAP_CD)]
 	if ElementalSystem.form_refined(p, form):

@@ -2131,7 +2131,7 @@ def _qangle(a, b):
     return 2.0 * math.acos(min(1.0, abs(a.dot(b))))
 
 
-def clear_ground(rig, spec, clips, margin=GROUND_MARGIN, sub=4, step=2.0, limit=120.0, sweeps=40):
+def clear_ground(rig, spec, clips, margin=GROUND_MARGIN, sub=4, step=2.0, limit=120.0, sweeps=40, idle_ref=True):
     """Folga do chão para peças rígidas, sem mexer em duração, impacto ou no resto do corpo.
     spec = [(osso, [malhas presas só nele: peso 1 ou parenteadas], modo)], pai antes de filho. Modos:
       "turn"  gira o osso em volta da própria junta pelo menor giro que livra o chão (arma na mão);
@@ -2139,7 +2139,8 @@ def clear_ground(rig, spec, clips, margin=GROUND_MARGIN, sub=4, step=2.0, limit=
               frente (pata dianteira) e "pitch+" para trás (pata traseira): o outro lado só ganha se pedir 20° a menos;
       "lift"  sobe o osso (corpo que afunda).
     A folga de cada peça é min(margin, altura dela no quadro 1 do "idle"): o que já encosta no chão parado (pata, arco
-    comprido) continua encostando, só não desce mais.
+    comprido) continua encostando, só não desce mais. idle_ref=False = folga `margin` cheia (clear_bows: o arco que parado
+    encosta no chão não pode ARRASTAR nele num gesto em que o braço vai para trás).
     O glTF sai amostrado por quadro e o Godot interpola entre as amostras: a conta é feita nessas amostras (cinemática
     direta própria, `sub` passos por quadro), porque uma arma comprida atravessava o chão ENTRE dois quadros bons. O osso
     corrigido fica com chave em todo quadro do clipe. Devolve {clipe: {osso: (quadros mexidos, pior resto em m, pior giro
@@ -2198,7 +2199,7 @@ def clear_ground(rig, spec, clips, margin=GROUND_MARGIN, sub=4, step=2.0, limit=
     for bone, _objs, _mode in spec:
         m = np.array(rig.pose.bones[bone].matrix)
         z = local[bone] @ m[2, :3] + m[2, 3]
-        ref[bone] = np.array([min(margin, float(z[owner[bone] == i].min())) for i in range(int(owner[bone].max()) + 1)])[owner[bone]]
+        ref[bone] = np.array([min(margin, float(z[owner[bone] == i].min())) if idle_ref else margin for i in range(int(owner[bone].max()) + 1)])[owner[bone]]
     report = {}
     for clip in clips:
         if clip not in tracks:
@@ -2600,6 +2601,50 @@ def clear_weapons(rig, class_id=None):
         if sub and mine:
             out.update(clear_ground(rig, sub, mine))
     return out
+
+
+# Arco que arrasta (auditoria da ascensão, 2026-12-07): os arcos de conjunto do Ranger passam do chão parados (até 0,23 m) e
+# a folga comum respeita isso (idle_ref). No cast_target (Mergulho do falcão, ran_dive) o braço do arco vai para trás e a
+# ponta de baixo riscava o chão do quadro 4 ao fim. Classe -> {clipe: folga cheia (m)}: só a mão do arco muda, só nesses clipes.
+BOW_CLEAR = {"ranger": {"cast_target": 0.08}}
+
+
+def clear_bows(rig, class_id=None):
+    """Passada extra, depois do clear_weapons: nos clipes de BOW_CLEAR nenhum arco do kit desce abaixo da folga pedida."""
+    out = {}
+    spec = [(b, [o for o in objs if o.name.split("_")[2] == "bow"], m) for b, objs, m in kit_weapon_pieces(rig, class_id)]
+    spec = [x for x in spec if x[1]]
+    for clip, margin in BOW_CLEAR.get(class_id, {}).items():
+        if spec and clip in _tracks(rig):
+            out.update(clear_ground(rig, spec, [clip], margin=margin, idle_ref=False))
+    return out
+
+
+# Torreta de Campo (ran_turret, Atirador ascendido; auditoria da ascensão 2026-12-07): a skill tocava o atk_throw e o
+# mosquete, que mora na mão direita, saía "arremessado" como um dardo. deploy_turret: recolhe o mosquete de pé junto ao ombro,
+# leva a mão livre ao cinto, ajoelha e crava a torreta à frente com a esquerda (a torreta nasce no ponto mirado no quadro do
+# impacto). Só no kit do Ranger; impacto e preparo iguais aos do atk_throw (7 e 4): o tempo da skill não muda.
+DEPLOY_IMPACT = {"deploy_turret": 7}
+DEPLOY_CLASSES = ("ranger",)
+IMPACT.update(DEPLOY_IMPACT)
+
+
+def animate_deploy(rig, class_id=None):
+    """Montar a torreta (deploy_turret): ajoelha e crava com a mão esquerda; o mosquete fica de pé na direita."""
+    if class_id not in DEPLOY_CLASSES:
+        return
+    R = READY
+    tuck = {"upper_arm.R": (14, 14, 0), "forearm.R": (-96, 0, 0), "hand.R": (60, 0, -30)}        # mosquete recolhido, cano para cima
+    reach = dict(R, **tuck, **{"spine": (2, 20, 0), "chest": (0, 8, 0), "head": (-2, -16, 0),
+                               "upper_arm.L": (34, 0, -22), "forearm.L": (-70, 0, 0),
+                               "thigh.R": (-22, 0, 0), "shin.R": (30, 0, 0), "thigh.L": (4, 0, 0), "shin.L": (26, 0, 0)})
+    kneel = {"thigh.R": (-78, 0, 0), "shin.R": (88, 0, 0), "thigh.L": (12, 0, 0), "shin.L": (96, 0, 0)}
+    low_l = _blend(_mirror(ARM_LOW_FRONT_R), _mirror(ARM_SIDE_LOW_R), 0.35)      # um pouco para fora: de cima a mão sai de baixo da cabeça
+    plant = dict(R, **tuck, **low_l, **kneel, **{"spine": (20, -24, 0), "chest": (6, -8, 0), "head": (6, 20, 0)})
+    press = dict(plant, **{"spine": (24, -28, 0), "forearm.L": (-4, 0, 0), "head": (10, 22, 0)})
+    rise = _blend(plant, R, 0.6)
+    _pose_action(rig, "deploy_turret", [(1, R, None), (4, reach, (0, -0.04, 0)), (7, plant, (0, -0.16, 0.04)), (9, press, (0, -0.175, 0.05)),
+                                        (13, plant, (0, -0.16, 0.04)), (17, rise, (0, -0.06, 0.01)), (22, R, None)], 22)
 
 
 # Clipes que só tocam com certas armas (prefixo do clipe -> tipos de arma): sem isto o machado de duas mãos do kit do Berserker
@@ -3608,8 +3653,10 @@ def build_kit(sex, out_dir=None, class_id=None):
     animate_wave3(base["rig"], sex, class_id)        # onda 3: giro, morte, coice do mosquete, ceifada curta, martelada no chão
     animate_wave5(base["rig"], sex, class_id)        # onda 5: soco-rasgo das garras (Berserker Punhos)
     animate_titan(base["rig"], sex, class_id)        # Empunhadura de Titã: golpes e guarda do par de machados de 2 mãos (Berserker)
+    animate_deploy(base["rig"], class_id)            # Torreta de Campo: ajoelha e crava (deploy_turret, só o Ranger)
     apply_stance(base["rig"], class_id)             # onda 5: postura da classe nos golpes (STANCE), antes da folga do chão
     clear_weapons(base["rig"], class_id)  # golpes de cima cravavam a ponta no chão (espada -0,2 m, montante -0,5 m, lança -0,9 m)
+    clear_bows(base["rig"], class_id)     # Mergulho (cast_target do Ranger): o arco não arrasta no chão atrás do corpo
     clear_titan(base["rig"], class_id)    # ... e o machado esquerdo do par (espelho do direito, só medido)
     # Godot não aceita "." em nome de nó
     for o in bpy.context.scene.objects:

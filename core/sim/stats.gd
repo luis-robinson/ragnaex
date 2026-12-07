@@ -226,7 +226,7 @@ static func compute(cls: ClassDef, level: int, equipment: Dictionary, buffs: Arr
 			continue
 		var am := 1.0
 		if slot == ItemDef.Slot.OFFHAND and item.weapon_type in ItemDef.TWO_HANDED:
-			am = Balance.TITAN_OFFHAND_ATTR_MULT      # 2ª arma de 2 mãos: o peso dela vai no golpe duplo
+			am = Balance.TITAN_OFFHAND_ATTR_MULT      # 2ª arma de 2 mãos: quanto dos atributos dela conta
 		for a in Balance.ATTRS:
 			s.attrs[a] += int(item.attr(a) * am)
 		if slot == ItemDef.Slot.WEAPON:

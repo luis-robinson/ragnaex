@@ -30,6 +30,7 @@ var _tiers := false
 var _looks := ""
 var _mounted := false            # --mounted: bonecos a cavalo (revisar sela, pose e escala), de lado e de 3/4               # --looks=<male|female>[:<classe>]: uma cabeça por estilo de cabelo/barba/olhos (revisar a criação)             # --tiers (--strip=<classe> --set=<build>): um boneco por nível lendário, de 3/4
 var _trail := false
+var _couched: Array = []        # --lance=hand: [kit, lança] para seguir a mão a cada quadro
 var _shields := false
 var _film := false
 var _film_items: Array = []
@@ -284,6 +285,11 @@ func _build_mounted() -> void:
 	var titan := DevArgs.has("--titan")       # --mounted --titan [--plain] [--ride_anim=<clipe>]: Berserkers com o par de Titã na sela
 	if titan:
 		cls_ids = ["berserker", "berserker", "berserker", "berserker"]
+	var ride_set := DevArgs.value("--ride_set")      # --mounted --ride_set=<classe>:<build>[:<nível>]: quatro da classe com o lendário da build
+	if ride_set != "":
+		cls_ids = [ride_set.get_slice(":", 0), ride_set.get_slice(":", 0), ride_set.get_slice(":", 0), ride_set.get_slice(":", 0)]
+	var turns := DevArgs.has("--turns")              # --turns: cada cavaleiro virado 90° a mais (frente, lado, costas, outro lado)
+	var horse_frames: PackedStringArray = DevArgs.value("--horse_frames").split(",", false)     # --horse_frames=1,4,6,8: quadro do clipe do cavalo por cavaleiro
 	for i in range(cls_ids.size()):
 		var cls: ClassDef = GameData.classes[cls_ids[i]]
 		var root := Node3D.new()
@@ -292,6 +298,8 @@ func _build_mounted() -> void:
 		root.rotation.y = (0.0 if _front else (PI * 0.5 if i % 2 == 0 else 0.6))
 		if not guard.is_empty() and DevArgs.has("--shield_side"):
 			root.rotation.y = -PI * 0.5              # lado do escudo para a câmera
+		if turns:
+			root.rotation.y = PI * 0.5 * i + deg_to_rad(float(DevArgs.value("--yaw", "0")))
 		var k := KitModel.create(DevArgs.value("--body", cls.body_type), cls.hair_color, 0.025, cls.id)
 		root.add_child(k)
 		k.apply_look(LooksCatalog.default_look(cls))
@@ -306,8 +314,26 @@ func _build_mounted() -> void:
 				if not eq.has(it.slot) or it.slot == ItemDef.Slot.WEAPON:
 					eq[it.slot] = it
 			eq[ItemDef.Slot.OFFHAND] = eq[ItemDef.Slot.WEAPON]
+		if ride_set != "":
+			for iid in GameData.legendary_pool(cls, int(ride_set.get_slice(":", 2)) if ride_set.get_slice_count(":") > 2 else 35, ride_set.get_slice(":", 1)):
+				var it: ItemDef = GameData.items[iid]
+				if not eq.has(it.slot) or it.slot != ItemDef.Slot.OFFHAND:
+					eq[it.slot] = it
 		k.apply_equipment(eq)
-		var h := FormModel.create_from("res://assets/models/mob_horse.glb")
+		if DevArgs.has("--banner"):           # --banner: Estandarte do Templário atrás da sela (MountGear)
+			var bn := MountGear.make(MountGear.BANNER_MODEL, MountGear.BANNER_WAVE)
+			bn.transform = MountGear.banner_transform()
+			k.add_child(bn)
+			MountGear.paint(bn, MountGear.colors_of(eq))
+		if DevArgs.has("--lance") or DevArgs.flag("--lance"):     # --lance: lança de justa guardada; --lance=hand: em riste na mão
+			var ln := MountGear.make(MountGear.LANCE_MODEL)
+			MountGear.paint(ln, MountGear.colors_of(eq))
+			k.add_child(ln)
+			ln.transform = MountGear.lance_stowed()
+			if DevArgs.value("--lance") == "hand":
+				k.set_main_stowed(true)
+				_couched.append([k, ln])
+		var h := FormModel.create_from(MountLook.path_of(DevArgs.value("--mount_model", "mob_horse")))     # --mount_model=<modelo>: outro bicho
 		h.scale = Vector3.ONE * EntityView.HORSE_SCALE
 
 		h.paint(EntityView.HORSE_COATS[i % EntityView.HORSE_COATS.size()])
@@ -320,7 +346,8 @@ func _build_mounted() -> void:
 			clip = _worn_clip(k, "ride")
 			var strike := DevArgs.value("--ride_anim")       # golpe da sela: o clipe do golpe + pernas na sela (RideLegs), no impacto
 			if strike != "" and k.resolve(strike) != "":
-				clip = strike
+				RidePose.ensure_titan_strikes(k.anim, k.skeleton)
+				clip = strike if DevArgs.has("--plain") else RidePose.strike_clip(k.anim, strike)     # --plain = o golpe a pé (antes)
 				var rl := RideLegs.new()
 				rl.setup(k.skeleton)
 				k.skeleton.add_child(rl)
@@ -333,19 +360,34 @@ func _build_mounted() -> void:
 			k.skeleton.add_child(legs)
 			legs.active = true
 			print("LINEUP montado %s clipe=%s" % [guard[i], clip])
+		var pal_strike := DevArgs.value("--ride_anim")
+		if not titan and guard.is_empty() and pal_strike != "" and k.resolve(pal_strike) != "":     # golpe da sela de qualquer classe
+			clip = k.resolve(pal_strike)
+			var rl2 := RideLegs.new()
+			rl2.setup(k.skeleton)
+			k.skeleton.add_child(rl2)
+			rl2.active = true
 		if clip != "":
+			var base_clip := clip.trim_suffix(RidePose.STRIKE_SUFFIX)
+			var at_frame := float(DevArgs.value("--ride_frame", "0"))      # --ride_frame=<n>: quadro do golpe (padrão: o do impacto)
 			k.anim.play(clip)
-			k.anim.seek(float(EntityView.IMPACT_FRAME[clip] - 1) / 24.0 if EntityView.IMPACT_FRAME.has(clip) else 0.2, true)
+			k.anim.seek((at_frame - 1.0) / 24.0 if at_frame > 0.0 else (float(EntityView.IMPACT_FRAME[base_clip] - 1) / 24.0 if EntityView.IMPACT_FRAME.has(base_clip) else 0.2), true)
 			k.anim.pause()
+		if _anim == MountRear.CLIP:
+			MountRear.ensure_clip(h.anim, h.skeleton)
 		if h.anim and h.anim.has_animation(_anim):     # cada cavalo numa fase do clipe (0, 1/4, 2/4, 3/4)
 			h.anim.play(_anim)
-			h.anim.seek(h.anim.get_animation(_anim).length * i / cls_ids.size(), true)
+			h.anim.seek((float(horse_frames[i % horse_frames.size()]) - 1.0) / 24.0 if not horse_frames.is_empty() else h.anim.get_animation(_anim).length * i / cls_ids.size(), true)
 			h.anim.pause()
 			k.global_transform = h.bone_delta("body") * root.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, EntityView.SADDLE_Y, 0))
 	var cam := Camera3D.new()
 	cam.fov = 30.0
 	add_child(cam)
 	cam.look_at_from_position(Vector3(0, 3.0, 13.0), Vector3(0, 1.1, 0), Vector3.UP)
+	if DevArgs.value("--view") == "game":      # a câmera do jogo (52°, fov 35) a --cam_dist m
+		var dist := float(DevArgs.value("--cam_dist", "16"))
+		cam.fov = 35.0
+		cam.look_at_from_position(Vector3(0, 1.3 + dist * sin(deg_to_rad(52.0)), dist * cos(deg_to_rad(52.0))), Vector3(0, 1.3, 0), Vector3.UP)
 	_side = true
 
 func _build_looks() -> void:
@@ -567,6 +609,8 @@ func _spawn(cls: ClassDef, eq: Dictionary, pos: Vector3, seed_i: int) -> void:
 	_kits.append(k)
 
 func _process(delta: float) -> void:
+	for c in _couched:
+		c[1].transform = MountGear.lance_couched(MountGear.hand_in_kit(c[0], c[0].skeleton))
 	_time += delta
 	if _film:
 		for it in _film_items:

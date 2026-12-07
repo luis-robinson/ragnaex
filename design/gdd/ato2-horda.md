@@ -225,7 +225,7 @@ descrita; números em `Balance.ASC_*` dentro do orçamento F5. Skills/mecânicas
 - Refinos: Gêmeos — os dois machados giram juntos (Ciclone mais longo) · Executor — execução com o 2º machado abaixo de 20% · Punhos —
   a Fúria não esfria por 6 s depois do Ciclone.
 - Bots: equipam a 2ª arma de 2 mãos se tiverem; Ciclone com 3+ inimigos a 3 m.
-- **Como ficou (fase 1, `TitanSystem`)**: a 2ª arma não soma ATK nem atributos — só o golpe duplo (×0,45) no básico e nas skills
+- **Como ficou (fase 1, `TitanSystem`)**: a 2ª arma não soma ATK de arma (os atributos dela contam desde 2026-12-07, `TITAN_OFFHAND_ATTR_MULT` 1,0) — e dá o golpe duplo (×0,45) no básico e nas skills
   `titan_hit`; os 3 nós `titan_relief` ficam na teia de ascensão; o Ciclone dá 4 giros em 2 s.
 - **Modo Gladiador** (postura liga/desliga; referência de arquétipo: o gladiador de arena dos táticos — golpes elementais na arma,
   investida e plateia —, nomes e regras nossos): enquanto ligado, a **Fúria vira Glória** — cada abate e cada golpe crítico dá 1

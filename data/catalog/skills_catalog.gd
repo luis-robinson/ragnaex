@@ -887,17 +887,18 @@ static func build(classes: Dictionary) -> Array:
 		 "effects": {"mark": {"mode": "spread", "count": Balance.ACT3_CANON_COUNT, "solo_count": 1, "radius": Balance.ACT3_CANON_RADIUS, "time": Balance.ACT3_CANON_TIME, "touch": Balance.ACT3_CANON_TOUCH, "touch_mult": Balance.ACT3_CANON_TOUCH_MULT, "no_tank": true,
 			"say": "Cânone! Cada voz no seu lugar... ou as vozes se somam."}}},
 		# ---- elemental que evolui (ascensão do Elementalista): Maior (1) e Ancestral (2) por forma; área x ELEM_STAGE_MULT ----
-		{"id": "elem_salamander_spit", "name": "Cuspe da Salamandra", "vfx": "fire", "target": T_CONE, "kind": K_MAG, "power": 1.5, "cooldown": 5.0, "radius": _elem_area(5.0, 1), "cone_angle_deg": 60, "startup": 0.35, "active": 0.15, "recovery": 0.4, "hit_stop_frames": 3, "icon_color": Color(1, 0.45, 0.15),
+		# `clip` = gesto próprio no modelo do elemento (mob_kit.elemental_stage_clips, EntityView.MOB_ONLY_CLIPS)
+		{"id": "elem_salamander_spit", "clip": "elem_spit", "name": "Cuspe da Salamandra", "vfx": "fire", "target": T_CONE, "kind": K_MAG, "power": 1.5, "cooldown": 5.0, "radius": _elem_area(5.0, 1), "cone_angle_deg": 60, "startup": 0.35, "active": 0.15, "recovery": 0.4, "hit_stop_frames": 3, "icon_color": Color(1, 0.45, 0.15),
 		 "effects": {"dot": {"dps": 8, "duration": 3}}},
-		{"id": "elem_golem_stomp", "name": "Pisão do Golem", "vfx": "ice", "target": T_SELF, "kind": K_MAG, "power": 1.2, "cooldown": 7.0, "radius": _elem_area(3.0, 1), "startup": 0.4, "active": 0.1, "recovery": 0.45, "hit_stop_frames": 4, "icon_color": Color(0.55, 0.85, 1.0),
+		{"id": "elem_golem_stomp", "clip": "elem_stomp", "name": "Pisão do Golem", "vfx": "ice", "target": T_SELF, "kind": K_MAG, "power": 1.2, "cooldown": 7.0, "radius": _elem_area(3.0, 1), "startup": 0.4, "active": 0.1, "recovery": 0.45, "hit_stop_frames": 4, "icon_color": Color(0.55, 0.85, 1.0),
 		 "effects": {"slow": {"pct": 40, "duration": 2.5}, "taunt": {"duration": 2.0}}},
-		{"id": "elem_sylph_arc", "name": "Arco do Silfo", "vfx": "lightning", "target": T_TARGET, "kind": K_MAG, "power": 1.3, "cooldown": 5.0, "range": 8.0, "radius": _elem_area(3.0, 1), "max_targets": 4, "startup": 0.3, "active": 0.1, "recovery": 0.35, "hit_stop_frames": 3, "icon_color": Color(0.8, 0.8, 1.0),
+		{"id": "elem_sylph_arc", "clip": "elem_arc", "name": "Arco do Silfo", "vfx": "lightning", "target": T_TARGET, "kind": K_MAG, "power": 1.3, "cooldown": 5.0, "range": 8.0, "radius": _elem_area(3.0, 1), "max_targets": 4, "startup": 0.3, "active": 0.1, "recovery": 0.35, "hit_stop_frames": 3, "icon_color": Color(0.8, 0.8, 1.0),
 		 "effects": {"stun": {"duration": 0.3}}},
-		{"id": "elem_ifrit_pyre", "name": "Pira do Ifrit", "vfx": "fire", "target": T_SELF, "kind": K_MAG, "power": 1.8, "cooldown": 9.0, "radius": _elem_area(3.5, 2), "startup": 0.5, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 5, "icon_color": Color(1, 0.35, 0.1),
+		{"id": "elem_ifrit_pyre", "clip": "elem_pyre", "name": "Pira do Ifrit", "vfx": "fire", "target": T_SELF, "kind": K_MAG, "power": 1.8, "cooldown": 9.0, "radius": _elem_area(3.5, 2), "startup": 0.5, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 5, "icon_color": Color(1, 0.35, 0.1),
 		 "effects": {"dot": {"dps": 12, "duration": 4}}},
-		{"id": "elem_undine_tide", "name": "Maré da Ondina", "description": "Escudo de água nos aliados do dono em volta.", "vfx": "ice", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 14.0, "radius": _elem_area(8.0, 2), "startup": 0.5, "active": 0.1, "recovery": 0.4, "icon_color": Color(0.5, 0.8, 1.0),
+		{"id": "elem_undine_tide", "clip": "elem_tide", "name": "Maré da Ondina", "description": "Escudo de água nos aliados do dono em volta.", "vfx": "ice", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 14.0, "radius": _elem_area(8.0, 2), "startup": 0.5, "active": 0.1, "recovery": 0.4, "icon_color": Color(0.5, 0.8, 1.0),
 		 "effects": {"shield": {"amount_pct_hp": 10, "duration": 6}}},
-		{"id": "elem_tempest_chain", "name": "Corrente da Tempestade", "vfx": "lightning", "target": T_TARGET, "kind": K_MAG, "power": 1.6, "cooldown": 6.0, "range": 9.0, "radius": _elem_area(4.0, 2), "max_targets": 6, "startup": 0.3, "active": 0.1, "recovery": 0.35, "hit_stop_frames": 3, "icon_color": Color(0.75, 0.75, 1.0),
+		{"id": "elem_tempest_chain", "clip": "elem_chain", "name": "Corrente da Tempestade", "vfx": "lightning", "target": T_TARGET, "kind": K_MAG, "power": 1.6, "cooldown": 6.0, "range": 9.0, "radius": _elem_area(4.0, 2), "max_targets": 6, "startup": 0.3, "active": 0.1, "recovery": 0.35, "hit_stop_frames": 3, "icon_color": Color(0.75, 0.75, 1.0),
 		 "effects": {"stun": {"duration": 0.4}}},
 	] + _world_boss_skills():
 		d["mp_cost"] = 0
@@ -1489,7 +1490,7 @@ static func _more() -> Dictionary:
 		_s("ran_turret", "Torreta de Campo", Balance.ASC_LEVEL, "atirador", ["rifle"], T_GROUND, K_SUMMON, 0.0, 24, 18,
 			"Monta uma torreta no ponto mirado: ela fica ali e atira sozinha no inimigo mais perto (11 m) por 15 s, com parte da sua vida e do seu ataque. Uma por vez.",
 			{"range": 8.0, "radius": Balance.TURRET_AREA, "startup": 0.2, "recovery": 0.25, "cancel_after": 0.1,
-			 "turret": {"monster_id": Balance.TURRET_MONSTER}, "clip": "atk_throw", "vfx": "earth", "ascension": true}),
+			 "turret": {"monster_id": Balance.TURRET_MONSTER}, "clip": "deploy_turret", "vfx": "earth", "ascension": true}),     # ajoelha e crava (era atk_throw: o mosquete saía arremessado)
 		_s("ran_dragon_jump", "Salto Dracônico", Balance.ASC_LEVEL, "lanceiro", ["spear"], T_GROUND, K_PHYS, Balance.DRAGON_JUMP_POWER, 18, 14,
 			"Salta alto e some do chão por 1,2 s (golpes, projéteis e chuva não o pegam; quem o mirava volta para o tanque) e cai no ponto mirado com a lança: dano forte no centro (1,5 m) e menor na borda (3 m). Com um Brado ativo, a queda leva o elemento.",
 			{"range": 9.0, "radius": 3.0, "startup": 0.12, "active": Balance.DRAGON_JUMP_AIR, "recovery": 0.25, "cancel_after": 0.05,

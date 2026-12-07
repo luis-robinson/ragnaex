@@ -69,6 +69,54 @@ static func ensure_titan_clip(anim: AnimationPlayer, sk: Skeleton3D) -> bool:
 		return false
 	return _seated(anim, sk, TITAN_CLIP, TITAN_SOURCE, LEG_BONES)
 
+## Golpes do par de Titã na sela: os clipes do par passam os machados na altura do pescoço/cabeça do cavalo. A versão
+## montada `<clipe>_ride` é o mesmo clipe (mesmas chaves e tempos: o quadro do impacto não muda) com os braços abertos
+## para fora e um pouco mais altos, para cada machado descer do seu lado do cavalo. Giro em graus no espaço do
+## esqueleto (X = sobe/desce, Y = abre/fecha; o boneco olha para +Z, a mão direita fica em -X), somado a cada chave.
+const STRIKE_SUFFIX := "_ride"
+const TITAN_STRIKES := ["atk_titan_a", "atk_titan_b", "atk_titan_x", "atk_titan_slam", "atk_titan_flurry", "atk_titan_claw", "atk_titan_charge"]
+const TITAN_STRIKE_DELTA := {"upper_arm.R": Vector3(-14, -38, 0), "upper_arm.L": Vector3(-14, 38, 0)}
+
+## Cria (uma vez por AnimationPlayer) os golpes montados do par. Devolve se algum existe.
+static func ensure_titan_strikes(anim: AnimationPlayer, sk: Skeleton3D) -> bool:
+	if anim == null or sk == null:
+		return false
+	var any := false
+	for clip in TITAN_STRIKES:
+		if _strike_from(anim, sk, clip + STRIKE_SUFFIX, clip, TITAN_STRIKE_DELTA):
+			any = true
+	return any
+
+## Clipe de golpe de quem está na sela: a versão montada se existir, senão o próprio.
+static func strike_clip(anim: AnimationPlayer, clip: String) -> String:
+	if anim != null and clip in TITAN_STRIKES and anim.has_animation(clip + STRIKE_SUFFIX):
+		return clip + STRIKE_SUFFIX
+	return clip
+
+static func _strike_from(anim: AnimationPlayer, sk: Skeleton3D, clip: String, source: String, delta: Dictionary) -> bool:
+	if anim.has_animation(clip):
+		return true
+	if not anim.has_animation(source):
+		return false
+	var a: Animation = anim.get_animation(source).duplicate(true)
+	for t in range(a.get_track_count()):
+		if a.track_get_type(t) != Animation.TYPE_ROTATION_3D:
+			continue
+		var bname := String(a.track_get_path(t)).get_slice(":", 1)
+		if not delta.has(bname):
+			continue
+		var idx := sk.find_bone(bname)
+		if idx < 0:
+			continue
+		var e: Vector3 = delta[bname]
+		var par := sk.get_bone_parent(idx)
+		var pb: Basis = sk.get_bone_global_rest(par).basis.orthonormalized() if par >= 0 else Basis.IDENTITY
+		var turn := Quaternion(pb.inverse() * Basis.from_euler(Vector3(deg_to_rad(e.x), deg_to_rad(e.y), deg_to_rad(e.z)), EULER_ORDER_YXZ) * pb)
+		for k in range(a.track_get_key_count(t)):
+			a.track_set_key_value(t, k, turn * (a.track_get_key_value(t, k) as Quaternion))
+	anim.get_animation_library("").add_animation(clip, a)
+	return true
+
 ## Guarda montada (Muralha a Cavalo): a guarda de escudo a pé deixa o escudo na altura do peito, atrás do pescoço do
 ## cavalo. Na sela o braço do escudo sobe e vai à frente (giro somado no eixo do osso em repouso), o tronco fica ereto.
 ## Graus por osso, somados a cada chave do "block_shield"; vira o clipe GUARD_CLIP.

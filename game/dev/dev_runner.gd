@@ -1104,6 +1104,14 @@ func _ride_shot(dir: String) -> void:
 	if DevArgs.flag("--mount_kind"):      # --mount_kind=dire_wolf: o cavaleiro monta o lobo atroz
 		r.quests_completed.append(str(Balance.MOUNT_KINDS.get(DevArgs.value("--mount_kind"), {}).get("quest", "")))
 		Sim.set_mount_kind(r, DevArgs.value("--mount_kind"))
+	if DevArgs.flag("--ride_build"):      # --ride_build=<build>: equipamento da build (cores do Estandarte/lança)
+		r.build_id = DevArgs.value("--ride_build")
+		Sim._gear_bot(r)
+	var asc_nodes: Dictionary = ProgressionSystem.asc_tree_of(r).get("nodes", {})
+	for want in DevArgs.value("--ride_nodes").split(",", false):     # --ride_nodes=cru_lance,tem_banner: nós da teia de ascensão (id, fim do id ou flag)
+		for nid: String in asc_nodes:
+			if nid == want or nid.ends_with(want) or str(asc_nodes[nid].get("flag", "")) == want:
+				r.asc_tree[nid] = true
 	for sid in ProgressionSystem.ascension_skills(r):
 		r.learned[sid] = true
 	r.ensure_slots()
@@ -1112,34 +1120,60 @@ func _ride_shot(dir: String) -> void:
 	r.recompute_stats()
 	r.heal_full()
 	r.mounted = true
-	var dummy: SimEntity = Sim.spawn_monster(GameData.monsters["slime"], p.map_id, r.position + Vector3(2.4, 0, 0.6))
+	var ride_lift := float(DevArgs.value("--ride_lift", "0"))               # --ride_lift=<m>: sobe o centro do recorte (estandarte, lança em pé)
+	var ride_turn := deg_to_rad(float(DevArgs.value("--ride_yaw", "0")))     # --ride_yaw=<graus>: gira o alvo em volta do cavaleiro (para onde ele olha)
+	var dummy: SimEntity = Sim.spawn_monster(GameData.monsters["slime"], p.map_id, r.position + Vector3(2.4, 0, 0.6).rotated(Vector3.UP, ride_turn))
 	dummy.brain = null
 	dummy.stats.max_hp = 1.0e9
 	dummy.hp = 1.0e9
 	r.face_towards(dummy.position)
+	if DevArgs.has("--ride_clean"):       # --ride_clean: sem nome/barra sobre o cavaleiro e o alvo (ver estandarte e lança)
+		await get_tree().create_timer(0.3).timeout
+		for ce: SimEntity in [r, dummy]:
+			if main.views.has(ce.id):
+				main.views[ce.id].hide_name_dev()
 	var home: Vector3 = r.position
 	await get_tree().create_timer(1.0).timeout
 	var shots: Array = []
-	for step in [["basico", -1], ["pisotear", 1], ["carga", 0], ["asas", 2]]:
+	var steps: Array = [["basico", -1], ["pisotear", 1], ["carga", 0], ["asas", 2]]
+	if DevArgs.flag("--ride_steps"):      # --ride_steps=parado,pisotear,...: só estes passos ("parado" = na sela, sem golpe)
+		steps = []
+		for sn in DevArgs.value("--ride_steps").split(",", false):
+			steps.append([sn, {"basico": -1, "pisotear": 1, "carga": 0, "asas": 2}.get(sn, -2)])
+	for step in steps:
 		Sim.sync()
 		r.set_state(SimEntity.State.IDLE)
 		r.current_skill = null
 		r.cooldowns.clear()
 		r.mp = r.stats.max_mp
 		r.position = home
-		dummy.position = home + (Vector3(7.0, 0, 0.6) if step[0] == "carga" else Vector3(2.4, 0, 0.6))
+		dummy.position = home + (Vector3(7.0, 0, 0.6) if step[0] == "carga" else Vector3(2.4, 0, 0.6)).rotated(Vector3.UP, ride_turn)
 		r.face_towards(dummy.position)
 		var startup := 0.15
-		if int(step[1]) < 0:
+		if int(step[1]) < -1:
+			startup = 0.5
+		elif int(step[1]) < 0:
 			var bs: SkillDef = MountedCombat.mounted_basic(Sim, r.basic_skill)
 			Sim._start_skill(r, bs, -1, dummy.position)
 			startup = bs.startup
 		else:
 			Sim.try_cast(r, Balance.SKILL_SLOTS + int(step[1]), dummy.position, Sim.maps[r.map_id])
 			startup = r.current_skill.startup if r.current_skill else 0.15
-		await get_tree().create_timer(maxf(0.05, startup * 0.9) if step[0] != "asas" else 0.9).timeout
+		if step[0] == "carga":            # a Carga em 4 tempos (preparo, impacto, corrida, fim): montado_carga_0..3.png
+			await get_tree().create_timer(startup * 0.5).timeout
+			for ci in 4:
+				await RenderingServer.frame_post_draw
+				_buff_crop((main.views[r.id].global_position if main.views.has(r.id) else r.position) + Vector3(0, ride_lift, 0)).save_png(dir.path_join("montado_carga_%d.png" % ci))
+				await get_tree().create_timer(startup * 0.5 if ci == 0 else 0.07).timeout
+		elif step[0] == "pisotear":         # a montaria no alto (antes das patas baterem) e depois o impacto
+			await get_tree().create_timer(startup * 0.5).timeout
+			await RenderingServer.frame_post_draw
+			_buff_crop(r.position + Vector3(0, ride_lift, 0)).save_png(dir.path_join("montado_pisotear_alto.png"))
+			await get_tree().create_timer(startup * 0.4).timeout
+		else:
+			await get_tree().create_timer(maxf(0.05, startup * 0.9) if step[0] != "asas" else 0.9).timeout
 		await RenderingServer.frame_post_draw
-		var img := _buff_crop(r.position)
+		var img := _buff_crop(r.position + Vector3(0, ride_lift, 0))
 		img.save_png(dir.path_join("montado_%s.png" % step[0]))
 		shots.append(img)
 		print("RIDE_SHOT %s montado=%s asas=%s pos=%s img=%dx%d" % [step[0], str(r.mounted), str(Sim.arcane_on(r)), str(r.position), img.get_width(), img.get_height()])
@@ -1167,7 +1201,7 @@ func _ride_shot(dir: String) -> void:
 	r.set_state(SimEntity.State.BLOCKING)
 	await get_tree().create_timer(0.8).timeout
 	await RenderingServer.frame_post_draw
-	var bimg := _buff_crop(r.position)
+	var bimg := _buff_crop(r.position + Vector3(0, ride_lift, 0))
 	bimg.save_png(dir.path_join("montado_escudo.png"))
 	shots.append(bimg)
 	print("RIDE_SHOT escudo montado=%s bloqueando=%s escudo=%s" % [str(r.mounted), str(r.is_blocking), str(r.stats.has_shield)])

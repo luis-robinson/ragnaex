@@ -4,7 +4,7 @@ extends RefCounted
 ## também na mão secundária. O básico (e as skills com "titan_hit") batem com as duas armas: dano × (1 + Stats.titan_hit),
 ## e o básico fica mais lento (Stats.titan_speed; os nós "titan_relief" da teia devolvem parte).
 ## Punhos de Fúria ascendido: Garras de Titã — as duas garras viram arma pesada (básico +TITAN_CLAW_POWER, empurra,
-## −TITAN_CLAW_ASPD_PEN de velocidade). A 2ª arma não soma ATK nem atributos (Balance.TITAN_OFFHAND_ATTR_MULT).
+## −TITAN_CLAW_ASPD_PEN de velocidade). A 2ª arma não soma ATK de arma; os atributos dela contam × Balance.TITAN_OFFHAND_ATTR_MULT.
 
 ## Por que `e` não pode pôr `item` (2 mãos) na mão secundária ("" = pode).
 static func offhand_error(e: SimEntity, item: ItemDef) -> String:

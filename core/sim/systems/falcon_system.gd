@@ -64,13 +64,21 @@ static func can_dive(e: SimEntity, t: SimEntity) -> bool:
 ## Mergulho do falcão em `t`: dano com o ATK do caçador (vem de cima e por trás: guarda de frente não pega) e Presa.
 static func dive(sim: WorldSim, e: SimEntity, t: SimEntity, power: float) -> void:
 	var from := t.position - t.forward() * (t.radius + 0.5)
-	var p := power * (1.0 + e.stats.falcon_pct / 100.0) * RangerAscension.asc_power(BUILD, e.level)
+	var p := power * talon_bonus(e) * RangerAscension.asc_power(BUILD, e.level)
 	var r := Combat.calc_damage(e, t, p, SkillDef.Kind.PHYSICAL, sim.rng, from)
 	sim._deal_damage(e, t, r["amount"], r["crit"], r["blocked"], "physical", from)
 	if t.is_alive():
 		mark(e, t)
 		AscBehaviours.on_dive(sim, e, t)          # Ato V: Caça em Par (o lince vai junto)
 	show_dive(sim, e, t.position)
+
+## Garras da teia de ascensão (stat falcon_pct): multiplicador do mergulho sozinho.
+static func talon_bonus(e: SimEntity) -> float:
+	return 1.0 + e.stats.falcon_pct / 100.0
+
+## Garras também na skill Mergulho (efeito falcon_dive; decisão do usuário 2026-12-07). 1.0 nas outras skills.
+static func talon_mult(e: SimEntity, s: SkillDef) -> float:
+	return talon_bonus(e) if s.effects.has("falcon_dive") else 1.0
 
 ## Presa: maldição-marca do caçador `src` em `t` (renova; cada caçador tem a sua, o teto MARK_TAKEN_CAP segura a soma).
 static func mark(src: SimEntity, t: SimEntity) -> void:

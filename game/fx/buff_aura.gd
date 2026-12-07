@@ -56,11 +56,16 @@ static var _crystal_mesh: Mesh = null
 static var _halo_mesh: Mesh = null
 static var _wing_mesh: Mesh = null
 ## Asas: penas em leque saindo do ombro (m, unidades do boneco de 1,9 m). Batem devagar (WING_FLAP rad, WING_RATE Hz).
-const WING_FEATHERS := 7
-const WING_SPAN := 1.2
-const WING_ROOT := Vector3(0.16, 1.18, -0.3)
-const WING_FLAP := 0.32
+## Câmera a 52°: uma asa plana some de perfil e a de trás fica escondida pela cabeça. Por isso a asa é um leque TORCIDO
+## (penas de baixo varridas para trás, WING_TRAIL_DEG; as de cima abertas para os lados e acima da cabeça), a raiz fica
+## fora do contorno da cabeça e a batida abre pouco (WING_SWEEP + WING_FLAP): as duas leem de frente, de lado e de costas.
+const WING_FEATHERS := 9
+const WING_SPAN := 1.4
+const WING_ROOT := Vector3(0.24, 1.22, -0.3)
+const WING_SWEEP := 0.14
+const WING_FLAP := 0.2
 const WING_RATE := 0.9
+const WING_TRAIL_DEG := 62.0
 static var _pmats: Dictionary = {}      # "preset:tema" -> ParticleProcessMaterial
 static var _pmeshes: Dictionary = {}    # "malha:add" -> Mesh com material
 
@@ -346,8 +351,8 @@ func _blend_wings(delta: float) -> void:
 	var open := lerpf(0.15, 1.0, _wings)
 	_wing_l.scale = Vector3.ONE * open
 	_wing_r.scale = Vector3(-1, 1, 1) * open
-	_wing_l.rotation = Vector3(0, -0.35 - flap, 0)
-	_wing_r.rotation = Vector3(0, 0.35 + flap, 0)
+	_wing_l.rotation = Vector3(0, -WING_SWEEP - flap, 0)
+	_wing_r.rotation = Vector3(0, WING_SWEEP + flap, 0)
 	var amt := _wings * 0.85 + _pop * 0.4
 	_wing_l.set_instance_shader_parameter("glow_amount", amt)
 	_wing_r.set_instance_shader_parameter("glow_amount", amt)
@@ -374,23 +379,30 @@ func _make_wings() -> void:
 			_wing_r = mi
 
 ## Uma asa (lado +X; o outro lado é a mesma malha espelhada): penas em losango, em leque do ombro para fora e
-## para cima, as de fora mais longas. Plano levemente inclinado para trás (lê de cima e de lado).
+## para cima, as de fora mais longas. Leque torcido: a pena mais baixa sai varrida para trás (WING_TRAIL_DEG) e a
+## mais alta aberta para o lado, então sempre há penas de frente para a câmera alta.
 static func _build_wing_mesh() -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in WING_FEATHERS:
 		var u := float(i) / float(WING_FEATHERS - 1)
-		var ang := lerpf(deg_to_rad(-15.0), deg_to_rad(55.0), u)       # de um pouco abaixo da horizontal (fora) até o alto
+		var d := wing_feather_dir(u)
+		var ang := lerpf(deg_to_rad(-15.0), deg_to_rad(62.0), u)
 		var length := WING_SPAN * lerpf(0.6, 1.0, sin(u * PI * 0.5 + 0.3))    # as do meio/de cima mais longas: lê como asa
-		var dir := Vector3(cos(ang), sin(ang), -0.25).normalized()
-		var side := Vector3(-sin(ang), cos(ang), 0.0).normalized() * length * 0.16
-		var base := dir * 0.05
-		var tip := dir * length
-		var mid := dir * length * 0.55
+		var side := Vector3(-sin(ang), cos(ang), 0.0).normalized() * length * 0.17
+		var base := d * 0.05
+		var tip := d * length
+		var mid := d * length * 0.55
 		for tri in [[base, mid + side, tip], [base, tip, mid - side]]:
 			for v in tri:
 				st.add_vertex(v)
 	return st.commit()
+
+## Direção da pena `u` (0 = a mais baixa, 1 = a mais alta) na asa do lado +X.
+static func wing_feather_dir(u: float) -> Vector3:
+	var ang := lerpf(deg_to_rad(-15.0), deg_to_rad(62.0), u)       # de um pouco abaixo da horizontal (fora) até o alto
+	var trail := deg_to_rad(WING_TRAIL_DEG) * (1.0 - u)             # quanto a pena vai para trás em vez de para o lado
+	return Vector3(cos(ang) * cos(trail), sin(ang), -cos(ang) * sin(trail) - 0.2).normalized()
 
 # --- recursos compartilhados ------------------------------------------------------------------------------------
 func _make_shell() -> MeshInstance3D:

@@ -102,7 +102,7 @@ Números em `Balance.FIST_*`; save antigo do Arremessador vira as peças do mesm
 `Balance.ASC_LEVEL` + missão `hx_asc_berserker`), vale nas 3 builds. As skills de ascensão (`SkillDef.ascension`) ficam FORA da teia comum
 (vão para a teia de ascensão, com pontos próprios) e na barra só nas vagas extras 7-0 (`Balance.ASC_SLOTS`). **Empunhadura de Titã**
 (`TitanSystem`): Executor/Gêmeos põem machado de 2 mãos também na secundária (sem ascensão: "Requer Empunhadura de Titã"; principal de 1 mão
-devolve o de 2 mãos à bolsa). A 2ª arma não soma ATK nem atributos: o básico e as skills com `titan_hit` batem com as duas (× 1 + 0,45 × ATK
+devolve o de 2 mãos à bolsa). A 2ª arma não soma ATK de arma, mas os atributos dela contam inteiros (`TITAN_OFFHAND_ATTR_MULT` 1,0, decisão do usuário 2026-12-07): o básico e as skills com `titan_hit` batem com as duas (× 1 + 0,45 × ATK
 dela ÷ ATK da principal) e o básico fica 25% mais lento; cada nó "titan_relief" (3, teia de ascensão) devolve 3% (F7: 1,0875 → 1,218). Valem as
 skills de duas armas e de 2 mãos. **Garras de Titã** (Punhos ascendido): básico +90% (F5 2026-11-12: com +45% o Punhos dava ×0,98, porque no Modo Gladiador a Fúria vira Glória), empurra, −10% de velocidade. **Modo Gladiador**
 (`GladiatorSystem`, liga/desliga): +7% de dano, −5% de defesa (a sonda pediu menos que os 10% do GDD; recalibrado no F5 de 2026-11-11); na postura crítico e abate dão
@@ -219,7 +219,7 @@ Gelo/Ondina, Silfo/Tempestade; HP/ATK/área × `ELEM_STAGE_MULT` (ATK depois do 
 Trocar de forma (skill da outra forma, quadro do HUD ou `InputCommand.elem_form`) mantém estágio e % de vida, recarga `ELEM_SWAP_CD`.
 Morrer tira `ELEM_DEATH_LOSS` da experiência (estágio nunca cai) e a volta espera a mesma recarga; o Ifrit explode. Modos (Comando
 Elemental, HUD, `elem_mode`): atacar (segue `last_target_id` do mago), proteger (provoca quem bate no mago, +DEF), apoiar (fogo ATK,
-gelo escudo, raio velocidade no grupo). Fusão Elemental (40 s): golpe com o efeito da forma + buff `elem_fusion` (`ELEM_FUSION_*_PCT` 8% de MATK e do elemento × estágio; peso por forma em `ELEM_FUSION_FORM`: fogo 0,85, gelo 1,0, raio 0,4, vale no golpe e no buff). Refino do 40 por elemento (Salamandra / Golem de Gelo / Silfo, portões `elem_refine_<forma>`): o elemental naquela forma com +15% de ataque e vida. Bots: forma do
+gelo escudo, raio velocidade no grupo). Fusão Elemental (40 s): golpe com o efeito da forma + buff `elem_fusion` (`ELEM_FUSION_*_PCT` 8% de MATK e do elemento × estágio; peso por forma em `ELEM_FUSION_FORM`: fogo 0,85, gelo 1,0, raio 0,4, vale no golpe e no buff). Refino do 40 por elemento (Refino do Fogo / do Gelo / do Raio, portões `elem_refine_<forma>`): o elemental naquela forma com +15% de ataque e vida. Bots: forma do
 elemento da build, proteger se o chefe está neles, Fusão numa vaga extra (7+). Skills de ascensão têm `SkillDef.ascension`: ficam
 fora da teia normal (teia de ascensão e barra 7-0: ver "Teia e barra de ascensão"; o estágio Ancestral pede o nó Chamado Ancestral, 40). Save v5: campo `elemental` (antigo: 0 de experiência, forma da barra).
 **Dano no tempo** (2026-11-17, "impossível tancar"): todo dano no tempo (veneno, queimadura, sangramento, maldição) bate em **pulsos** de

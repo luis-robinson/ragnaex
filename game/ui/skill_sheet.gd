@@ -18,7 +18,7 @@ static func resolved(p: SimEntity, s: SkillDef) -> SkillDef:
 static func power_of(p: SimEntity, r: SkillDef) -> float:
 	var lv := p.mastery_of(r.id)
 	var fusion := ElementalSystem.fusion_power_mult(p, r) if r.effects.has("elem_fusion") else 1.0     # Fusão: o elemento da forma do elemental
-	return r.power_at(lv) * p.stats.skill_power_mult(r.id) * p.stats.element_mult(r.elements) * ShieldSystem.shield_power(Sim, p, r) 		* TitanSystem.power_mult(p, r) * fusion          # Empunhadura de Titã: golpe duplo (mesma conta do _apply_skill)
+	return r.power_at(lv) * p.stats.skill_power_mult(r.id) * p.stats.element_mult(r.elements) * ShieldSystem.shield_power(Sim, p, r) 		* TitanSystem.power_mult(p, r) * FalconSystem.talon_mult(p, r) * fusion          # golpe duplo, Garras do falcão (mesma conta do _apply_skill)
 
 ## Dano médio por acerto contra alvo sem defesa (o boneco de treino): {avg, lo, hi, crit, crit_pct, hits}.
 static func damage_of(p: SimEntity, r: SkillDef) -> Dictionary:
@@ -136,7 +136,7 @@ static func _asc_rows_pbdr(p: SimEntity, r: SkillDef, fx: Dictionary) -> Array:
 		var t := p.stats.summon_time_of(Balance.TURRET_TIME + Balance.TURRET_REFINE_TIME * n + PieceEffects.cap(p, "turret_time"))
 		out.append(["Torreta", "atira por %s%s" % [_secs(t), (" (%d refino%s)" % [n, "s" if n > 1 else ""]) if n > 0 else ""]])
 	if fx.get("falcon_call", false):           # falcão: o mergulho sozinho com as garras da teia
-		var dive := p.stats.patk * Balance.FALCON_DIVE_POWER * (1.0 + p.stats.falcon_pct / 100.0) * RangerAscension.asc_power(FalconSystem.BUILD, p.level)
+		var dive := p.stats.patk * Balance.FALCON_DIVE_POWER * FalconSystem.talon_bonus(p) * RangerAscension.asc_power(FalconSystem.BUILD, p.level)
 		out.append(["Falcão", "mergulha sozinho a cada %s: %d de dano%s" % [_secs(Balance.FALCON_DIVE_CD), roundi(dive), (" (+%d%% das garras)" % roundi(p.stats.falcon_pct)) if p.stats.falcon_pct > 0.0 else ""]])
 		out.append(["Presa", "+%d%% de dano recebido de todos por %s" % [roundi(Balance.FALCON_TAKEN), _secs(Balance.FALCON_PREY_TIME)]])
 		if flag.call(Balance.FALCON_FLAG_ROYAL):

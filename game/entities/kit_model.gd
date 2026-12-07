@@ -279,6 +279,19 @@ func set_offhand_thrown(on: bool) -> void:
 			_show(n, true)
 		_thrown.clear()
 
+## Lança em riste (MountGear, Carga Montada com a Lança Pesada): a arma principal some da mão enquanto a lança está nela.
+var _stowed: Array = []
+func set_main_stowed(on: bool) -> void:
+	if on and _stowed.is_empty():
+		for n in _nodes:
+			if String(n).begins_with("wpn_main") and _vis.get(n, false):
+				_stowed.append(n)
+				_show(n, false)
+	elif not on and not _stowed.is_empty():
+		for n in _stowed:
+			_show(n, true)
+		_stowed.clear()
+
 func set_gathering(kind: String) -> void:
 	if kind != "" and _hidden_wpns.is_empty():
 		for n in _nodes:

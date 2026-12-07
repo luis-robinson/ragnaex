@@ -82,7 +82,7 @@ static func prepare(owner: SimEntity, sm: SimEntity, form: String) -> void:
 		if s and not (s in sm.skills):
 			sm.skills.append(s)
 	sm.summon_hp = sm.stats.max_hp * float(Balance.ELEM_STAGE_MULT[st]["hp"])
-	if form_refined(owner, form):            # Salamandra / Golem de Gelo / Silfo: a forma daquele elemento mais forte
+	if form_refined(owner, form):            # Refino do Fogo / do Gelo / do Raio: a forma daquele elemento mais forte
 		sm.summon_hp *= 1.0 + float(Balance.ELEM_FORM_REFINE["hp"])
 		sm.summon_patk *= 1.0 + float(Balance.ELEM_FORM_REFINE["atk"])
 	refresh_stats(sm, owner)

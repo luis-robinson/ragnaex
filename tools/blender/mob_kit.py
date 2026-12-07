@@ -1012,7 +1012,69 @@ def elemental(cid, kind):
         parts.append((o_, "head"))
     finish(arm, parts)
     bm.mob_actions(arm, floating=True)
+    elemental_stage_clips(arm, kind)
     return arm
+
+
+# Estágios do elemental (Maior/Ancestral, ElementalSystem): um gesto por skill de estágio, só no modelo do elemento.
+# Quadro do impacto (24 fps, base 1) = EntityView.IMPACT_FRAME; nomes só destes modelos (EntityView.MOB_ONLY_CLIPS).
+ELEM_STAGE_IMPACT = {"elem_spit": 8, "elem_pyre": 10, "elem_stomp": 8, "elem_tide": 8, "elem_arc": 7, "elem_chain": 8}
+ELEM_STAGE_CLIPS = {"fire": ("elem_spit", "elem_pyre"), "frost": ("elem_stomp", "elem_tide"), "storm": ("elem_arc", "elem_chain")}
+
+
+def elemental_stage_clips(arm, kind):
+    """Clipes das skills de estágio. Eixos do rig (build_monsters.combat_actions): corpo loc Y = cima, Z = frente; corpo/cabeça
+    +X = inclina para a frente, Y = gira de pé; braço -X = levanta para a frente, Z = abre. Todo clipe grava os 4 ossos.
+    A cabeça (coroa de chamas/cristais/raios) gira num pivô 0,5 m à frente do corpo: mais de ~14 graus e ela descola dele."""
+    z = (0, 0, 0)
+    r = lambda x=0.0, y=0.0, zz=0.0: (x, y, zz)
+    p = lambda up=0.0, fwd=0.0: (0, up, fwd)
+
+    def arms(keys):                       # (quadro, x, abre): os dois braços iguais, abrindo cada um para o seu lado
+        return ([(f, r(x, 0, -o), z) for f, x, o in keys], [(f, r(x, 0, o), z) for f, x, o in keys])
+
+    def add(name, end, body, head, arm_r, arm_l):
+        lp.add_action(arm, name, {"body": body, "head": [(f, rot, z) for f, rot in head], "arm_r": arm_r, "arm_l": arm_l}, end, loop=False)
+
+    if kind == "fire":
+        # Cuspe da Salamandra (cone): recua enchendo o peito, braços erguidos, e joga a cabeça para a frente; braços para trás
+        ar, al = arms([(1, 0, 0), (4, -70, 15), (6, -85, 20), (8, 55, 30), (11, 45, 26), (15, 10, 6), (20, 0, 0)])
+        add("elem_spit", 20,
+            [(1, z, z), (4, r(-16), p(0.08, -0.12)), (6, r(-22), p(0.10, -0.18)), (8, r(24), p(-0.04, 0.30)), (11, r(20, 0, 3), p(-0.03, 0.26)),
+             (15, r(6), p(0, 0.07)), (20, z, z)],
+            [(1, z), (4, r(-10)), (6, r(-14)), (8, r(14)), (11, r(10, 0, -4)), (15, r(3)), (20, z)], ar, al)
+        # Pira do Ifrit (em volta): encolhe juntando o fogo e sobe girando com os braços no alto
+        ar, al = arms([(1, 0, 0), (4, 20, -8), (7, 35, -12), (10, -150, 25), (13, -140, 35), (18, -30, 10), (24, 0, 0)])
+        add("elem_pyre", 24,
+            [(1, z, z), (4, r(14), p(-0.14, 0)), (7, r(18), p(-0.20, 0)), (10, r(-12, 180), p(0.32, 0)), (13, r(-8, 360), p(0.26, 0)),
+             (18, r(4, 360), p(0.04, 0)), (24, r(0, 360), z)],
+            [(1, z), (4, r(8)), (7, r(12)), (10, r(-12)), (13, r(-8)), (18, r(2)), (24, z)], ar, al)
+    elif kind == "frost":
+        # Pisão do Golem (em volta): sobe com os punhos no alto e desce batendo no chão
+        ar, al = arms([(1, 0, 0), (3, -100, 10), (6, -150, 15), (8, 25, 30), (10, 18, 24), (14, 6, 8), (20, 0, 0)])
+        add("elem_stomp", 20,
+            [(1, z, z), (3, r(-10), p(0.22, -0.04)), (6, r(-14), p(0.36, -0.06)), (8, r(8), p(-0.44, 0.06)), (10, r(6), p(-0.34, 0.05)),
+             (14, r(2), p(-0.06, 0.02)), (20, z, z)],
+            [(1, z), (3, r(-8)), (6, r(-12)), (8, r(12)), (10, r(8)), (14, r(2)), (20, z)], ar, al)
+        # Maré da Ondina (escudo nos aliados): afunda de braços cruzados e sobe abrindo os dois, como uma onda
+        ar, al = arms([(1, 0, 0), (4, -50, -35), (8, -95, 70), (12, -105, 75), (16, -60, 40), (22, 0, 0)])
+        add("elem_tide", 22,
+            [(1, z, z), (4, r(12), p(-0.12, 0)), (8, r(-10), p(0.20, 0)), (12, r(-8, 0, 4), p(0.24, 0)), (16, r(-4, 0, -3), p(0.14, 0)), (22, z, z)],
+            [(1, z), (4, r(8)), (8, r(-12)), (12, r(-10, 0, 4)), (16, r(-5, 0, -3)), (22, z)], ar, al)
+    else:
+        # Arco do Silfo (no alvo): torce para trás e estica um braço só, com o corpo indo junto
+        add("elem_arc", 16,
+            [(1, z, z), (3, r(-8, -30), p(0.05, -0.06)), (5, r(-10, -38), p(0.06, -0.08)), (7, r(14, 24), p(0, 0.16)), (10, r(10, 18), p(0, 0.12)),
+             (13, r(3, 4), p(0, 0.03)), (16, z, z)],
+            [(1, z), (3, r(-8)), (5, r(-10)), (7, r(10)), (10, r(6)), (13, r(2)), (16, z)],
+            [(1, z, z), (3, r(40, 0, -20), z), (5, r(55, 0, -25), z), (7, r(-95), z), (10, r(-88), z), (13, r(-30), z), (16, z, z)],
+            [(1, z, z), (3, r(-30, 0, 10), z), (5, r(-36, 0, 12), z), (7, r(30, 0, 20), z), (10, r(24, 0, 16), z), (13, r(8), z), (16, z, z)])
+        # Corrente da Tempestade (no alvo, salta): sobe girando uma volta e solta com os dois braços
+        ar, al = arms([(1, 0, 0), (3, -120, 20), (6, -160, 25), (8, -90, 0), (11, -84, 0), (15, -25, 0), (20, 0, 0)])
+        add("elem_chain", 20,
+            [(1, z, z), (3, r(-10, 100), p(0.12, -0.05)), (6, r(-14, 260), p(0.26, -0.08)), (8, r(16, 360), p(0.10, 0.18)), (11, r(12, 360), p(0.08, 0.14)),
+             (15, r(3, 360), p(0.02, 0.03)), (20, r(0, 360), z)],
+            [(1, z), (3, r(-8)), (6, r(-12)), (8, r(10)), (11, r(6)), (15, r(2)), (20, z)], ar, al)
 
 
 def ent(cid="mob_ent"):
@@ -2539,6 +2601,8 @@ def humanoid(cid, style, cloth, weapon, skin=None, eye=None, offhand=None, hide_
         ck.animate(base["rig"], "all")    # forma do jogador (demônio): o mesmo jogo de clipes do kit, não só os do monstro
         ck.animate_combat(base["rig"])
         ck.animate_v3(base["rig"])
+        if cid in FORM_CLASS_CLIPS:
+            form_class_clips(base["rig"], sex, FORM_CLASS_CLIPS[cid])
     else:
         # clipes do kit + os das ondas 2/3 da auditoria de golpes (morte com tranco, giro, arco, duas mãos, machado): mob_wave.py
         mob_wave.mob_clips(base["rig"], weapon, offhand, attack, boss=cid in BOSS_HUMANOIDS, extra_keep=keep, sex=sex)
@@ -2552,6 +2616,22 @@ def humanoid(cid, style, cloth, weapon, skin=None, eye=None, offhand=None, hide_
         if offhand == "shield" and "atk_spin" in ck._tracks(base["rig"]):
             act2_bosses.clear_ground(base["rig"], {"atk_spin": 0.02}, "forearm.L", ("wpn_off_shield",))
     return base["rig"]
+
+
+# Forma humanoide de uma classe: clipes próprios do kit dela que a forma também toca. Sem eles a EntityView cai no
+# CLIP_FALLBACK (o básico da foice na Forma de Lich virava o atk_staff, a ceifa o cast_shadow). Mesmas chaves do kit
+# (archetype_clips_data / wave3_clips_data), mesmo impacto; a folga do chão vale só para estes clipes (os outros não mudam).
+FORM_CLASS_CLIPS = {"form_lich": ("atk_scythe_a", "atk_scythe_b", "atk_scythe_reap", "cast_curse", "summon_rise")}
+
+
+def form_class_clips(rig, sex, names):
+    import archetype_clips_data
+    import wave3_clips_data
+    for data in (archetype_clips_data, wave3_clips_data):
+        for name, (end, keys) in data.SOLVED[sex].items():
+            if name in names:
+                ck._pose_action(rig, name, [(f, dict(pose), hips) for f, pose, hips in keys], end)
+    ck.clear_ground(rig, ck.kit_weapon_pieces(rig), [n for n in names if n in ck._tracks(rig)])
 
 
 def demon_parts(base, mats):

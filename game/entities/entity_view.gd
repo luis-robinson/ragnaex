@@ -17,6 +17,7 @@ var horse: FormModel = null              # montado: o cavalo (o boneco senta na 
 var _horse_kept: FormModel = null        # o mesmo cavalo volta a cada montada (criar um é caro)
 var _horse_kind := ""                     # tipo|cor|armadura do bicho guardado (_mount_key)
 var _shown_mount := false
+var _rear_time := 0.0                     # state_time do último quadro do Pisotear (ação nova = o clipe recomeça)
 var _ride_legs: RideLegs = null           # pernas presas na sela enquanto golpeia montado (Combate Montado)
 const HORSE_SCALE := 1.75
 const SADDLE_Y := 1.06                   # quanto o boneco sobe (sela do cavalo escalado − quadril do boneco)
@@ -1047,11 +1048,53 @@ func _swap_mount() -> void:
 	kit.position.y = SADDLE_Y / maxf(_base_scale, 0.01)
 	RidePose.ensure_clip(kit.anim, kit.skeleton)
 	RidePose.ensure_titan_clip(kit.anim, kit.skeleton)
+	RidePose.ensure_titan_strikes(kit.anim, kit.skeleton)
 	RidePose.ensure_guard_clip(kit.anim, kit.skeleton)
 	if _ride_legs == null and kit.skeleton:
 		_ride_legs = RideLegs.new()
 		_ride_legs.setup(kit.skeleton)
 		kit.skeleton.add_child(_ride_legs)      # depois do LegOverlay: a sela vence a corrida
+
+## Estandarte (Templário) e lança de justa (Cruzado) de quem luta montado: aparecem com o nó da teia de ascensão,
+## somem ao descer. A lança fica em pé ao lado da sela e vai para a mão (no lugar da arma) durante a Carga Montada.
+var _banner: Node3D = null
+var _lance: Node3D = null
+var _lance_couched := false
+var _gear_cols: Array = []
+func _update_mount_gear() -> void:
+	var on := horse != null and form_view == null
+	var want_banner := on and MountGear.shows_banner(entity)
+	var want_lance := on and MountGear.shows_lance(entity)
+	var cols: Array = MountGear.colors(entity) if want_banner or want_lance else _gear_cols
+	var repaint := cols != _gear_cols
+	_gear_cols = cols
+	if want_banner and _banner == null:
+		_banner = MountGear.make(MountGear.BANNER_MODEL, MountGear.BANNER_WAVE)
+		if _banner:
+			_banner.name = "MountBanner"
+			_banner.transform = MountGear.banner_transform()
+			kit.add_child(_banner)
+			repaint = true
+	if _banner:
+		_banner.visible = want_banner
+	if want_lance and _lance == null and kit.skeleton:
+		_lance = MountGear.make(MountGear.LANCE_MODEL)
+		if _lance:
+			_lance.name = "MountLance"
+			kit.add_child(_lance)
+			repaint = true
+	if _lance:
+		_lance.visible = want_lance
+		var couched := want_lance and MountGear.couched(entity)
+		_lance.transform = MountGear.lance_couched(MountGear.hand_in_kit(kit, kit.skeleton)) if couched else MountGear.lance_stowed()
+		if couched != _lance_couched:
+			_lance_couched = couched
+			kit.set_main_stowed(couched)
+	if repaint and not cols.is_empty():
+		if _banner:
+			MountGear.paint(_banner, cols)
+		if _lance:
+			MountGear.paint(_lance, cols)
 
 ## Tipo + cor + armadura da montaria (troca = refaz o bicho guardado).
 func _mount_key() -> String:
@@ -1512,6 +1555,8 @@ func _process_view(delta: float) -> void:
 		_swap_monster_model()          # metamorfose: morto fica com o corpo da forma
 	if kit and (entity.mounted != _shown_mount or (_shown_mount and _horse_kind != _mount_key())):
 		_swap_mount()                      # montou/desceu, ou trocou tipo/cor/armadura na aba Montaria
+	if kit and (entity.mounted or _banner != null or _lance != null):
+		_update_mount_gear()               # Estandarte e Lança Pesada (MountGear): só existem na sela
 	var want_alpha := 0.7 if entity.stealth_left > 0.0 else 0.0     # furtivo quase some
 	if (entity.stealth_left > 0.0) != _stealth_shown or not is_equal_approx(want_alpha, _alpha_shown):
 		_stealth_shown = entity.stealth_left > 0.0
@@ -2072,14 +2117,18 @@ const IMPACT_FRAME := {"hatch": 13, "cast_heal_nature": 8, "cast_curse": 8, "cas
 	"basic_a": 5, "basic_b": 5, "heavy": 9,
 	"atk_scythe_a": 7, "atk_scythe_b": 7, "atk_hammer_ground": 8,
 	"atk_claw_a": 5, "atk_claw_b": 5,
+	"deploy_turret": 7,     # Torreta de Campo (kit do Ranger): o mesmo quadro do atk_throw que ela tocava
+	"elem_spit": 8, "elem_pyre": 10, "elem_stomp": 8, "elem_tide": 8, "elem_arc": 7, "elem_chain": 8,     # skills de estágio do elemental (mob_kit.ELEM_STAGE_IMPACT)
 	"atk_titan_a": 8, "atk_titan_b": 8, "atk_titan_x": 8, "atk_titan_slam": 10,
 	"atk_titan_leap": 12, "atk_titan_charge": 5, "atk_titan_spin": 8, "atk_titan_flurry": 5, "atk_titan_claw": 6, "atk_titan_throw": 7, "shout_titan": 7, "buff_power_titan": 7}     # onda 2 do par: o impacto do clipe comum de cada um     # Empunhadura de Titã: golpes do par de machados de 2 mãos (kit do Berserker)     # onda 5: estocada das garras (Punhos)     # onda 3: ceifada do básico (Necromante), martelo no chão (Templário)     # golpes A/B e pesado das formas de bicho (onda 3)     # talhos de machado de uma mão (onda 2, só no kit do Berserker)     # sequência de duas mãos do Golpe do Cruzado (só no kit do Paladino)
 ## clipes só de modelo de monstro (não existem nos kits): wall_counter = contragolpe da Muralha (mob_ghar)
-const MOB_ONLY_CLIPS := {"wall_counter": "mob_ghar", "hatch": "mob_hive_egg", "rise": "mob_red_throne", "idle_throne": "mob_red_throne"}     # Trono Rubro: dorme e se levanta     # hatch: o Ovo da Avó-Casulo abre (Eclosão, Ato IV)
+const MOB_ONLY_CLIPS := {"wall_counter": "mob_ghar", "hatch": "mob_hive_egg", "rise": "mob_red_throne", "idle_throne": "mob_red_throne",
+	"elem_spit": "mob_elemental_fire", "elem_pyre": "mob_elemental_fire", "elem_stomp": "mob_elemental_frost", "elem_tide": "mob_elemental_frost",
+	"elem_arc": "mob_elemental_storm", "elem_chain": "mob_elemental_storm"}     # elem_*: um gesto por skill de estágio do elemental (Maior/Ancestral; modelo sem o clipe cai no "attack")     # Trono Rubro: dorme e se levanta     # hatch: o Ovo da Avó-Casulo abre (Eclosão, Ato IV)
 ## clipes que só o kit de uma classe tem (chibi_kit.CHAIN_CLASSES): os kits genéricos e os das outras classes não levam
 const CLASS_ONLY_CLIPS := {"atk_2h_chain_a": "paladin", "atk_2h_chain_b": "paladin", "atk_2h_chain_c": "paladin",
 	"atk_axe_a": "berserker", "atk_axe_b": "berserker", "atk_scythe_a": "necromancer", "atk_scythe_b": "necromancer",
-	"atk_hammer_ground": "paladin", "atk_claw_a": "berserker", "atk_claw_b": "berserker",
+	"atk_hammer_ground": "paladin", "atk_claw_a": "berserker", "atk_claw_b": "berserker", "deploy_turret": "ranger",
 	"atk_titan_a": "berserker", "atk_titan_b": "berserker", "atk_titan_x": "berserker", "atk_titan_slam": "berserker",
 	"atk_titan_leap": "berserker", "atk_titan_charge": "berserker", "atk_titan_spin": "berserker", "atk_titan_flurry": "berserker",
 	"atk_titan_claw": "berserker", "atk_titan_throw": "berserker", "shout_titan": "berserker", "buff_power_titan": "berserker"}     # o Bispo também tem atk_hammer_ground (onda 5)
@@ -2250,7 +2299,7 @@ const CLIP_FALLBACK := {"cast_heal_nature": "cast_nature", "cast_curse": "cast_s
 	"summon_call": "summon", "atk_bow_charge": "atk_bow", "atk_pistol_pair": "atk_pistol", "atk_pistol_fan": "atk_pistol",
 	"atk_scythe_reap": "cast_shadow", "shout_rally": "shout", "atk_sweep_2h": "atk_sweep",
 	"atk_axe_a": "atk_dual_a", "atk_axe_b": "atk_dual_b", "atk_scythe_a": "atk_staff", "atk_scythe_b": "atk_staff", "atk_hammer_ground": "cast_holy",
-	"atk_claw_a": "atk_dual_a", "atk_claw_b": "atk_dual_b",
+	"atk_claw_a": "atk_dual_a", "atk_claw_b": "atk_dual_b", "deploy_turret": "atk_throw",
 	"atk_titan_a": "atk_sweep", "atk_titan_b": "atk_sweep", "atk_titan_x": "atk_sweep", "atk_titan_slam": "atk_finisher",
 	"atk_titan_leap": "atk_leap", "atk_titan_charge": "atk_charge", "atk_titan_spin": "atk_spin", "atk_titan_flurry": "atk_flurry",
 	"atk_titan_claw": "atk_claw", "atk_titan_throw": "atk_throw", "shout_titan": "shout", "buff_power_titan": "buff_power"}     # talho de machado (onda 2): kit sem o clipe faz o golpe de duas armas     # atk_sweep_2h: onda 2 (Blender), duas mãos no cabo
@@ -2260,7 +2309,7 @@ const CLIP_FALLBACK := {"cast_heal_nature": "cast_nature", "cast_curse": "cast_s
 const COIL_FRAME := {"cast_heal_nature": 3, "cast_curse": 3, "cast_wind": 4, "summon_rise": 4, "summon_call": 3, "atk_bow_charge": 3, "atk_pistol_pair": 3, "atk_pistol_fan": 3, "atk_scythe_reap": 3, "shout_rally": 4,
 	"atk_1h_a": 4, "atk_1h_b": 4, "atk_2h": 7, "atk_dual_a": 3, "atk_dual_b": 3, "atk_dagger": 3, "atk_thrust": 3,
 	"atk_bow": 3, "atk_staff": 3, "cast": 3, "cast_buff": 3, "cast_ground": 5, "cast_channel": 4, "cast_target": 5, "atk_leap": 4,
-	"atk_charge": 3, "atk_throw": 4, "atk_shoot_multi": 4, "summon": 6, "atk_pistol": 3, "atk_slash_shot": 3, "atk_sweep": 5, "atk_sweep_2h": 5, "atk_axe_a": 3, "atk_axe_b": 3, "atk_scythe_a": 3, "atk_scythe_b": 3, "atk_hammer_ground": 4, "atk_claw_a": 3, "atk_claw_b": 3,
+	"atk_charge": 3, "atk_throw": 4, "atk_shoot_multi": 4, "summon": 6, "atk_pistol": 3, "atk_slash_shot": 3, "atk_sweep": 5, "atk_sweep_2h": 5, "atk_axe_a": 3, "atk_axe_b": 3, "atk_scythe_a": 3, "atk_scythe_b": 3, "atk_hammer_ground": 4, "atk_claw_a": 3, "atk_claw_b": 3, "deploy_turret": 4,
 	"atk_titan_a": 5, "atk_titan_b": 5, "atk_titan_x": 5, "atk_titan_slam": 5,
 	"atk_titan_leap": 4, "atk_titan_charge": 3, "atk_titan_flurry": 3, "atk_titan_claw": 4, "atk_titan_throw": 4, "shout_titan": 4, "buff_power_titan": 4,
 	"atk_finisher": 5, "atk_flurry": 3, "atk_claw": 4, "shout": 4, "cast_fire": 5, "cast_ice": 5, "cast_bolt": 5, "cast_holy": 4,
@@ -2497,7 +2546,7 @@ const FORM_CLIP := {"atk_claw": "maul", "atk_flurry": "maul", "atk_finisher": "m
 	"buff_power": "roar", "buff_focus": "roar", "summon": "roar", "buff_guard": "brace",
 	"atk_throw": "maul", "cast_fire": "roar", "cast_ice": "roar", "cast_bolt": "roar", "cast_holy": "roar",
 	"cast_shadow": "roar", "cast_heal_nature": "roar", "cast_curse": "roar", "cast_wind": "roar", "summon_rise": "roar",
-	"summon_call": "roar", "shout_rally": "roar", "atk_scythe_reap": "maul", "atk_sweep_2h": "maul", "atk_axe_a": "maul", "atk_axe_b": "maul", "atk_scythe_a": "maul", "atk_scythe_b": "maul", "atk_hammer_ground": "slam", "atk_claw_a": "maul", "atk_claw_b": "maul",
+	"summon_call": "roar", "shout_rally": "roar", "atk_scythe_reap": "maul", "atk_sweep_2h": "maul", "atk_axe_a": "maul", "atk_axe_b": "maul", "atk_scythe_a": "maul", "atk_scythe_b": "maul", "atk_hammer_ground": "slam", "atk_claw_a": "maul", "atk_claw_b": "maul", "deploy_turret": "maul",
 	"atk_titan_a": "maul", "atk_titan_b": "maul", "atk_titan_x": "maul", "atk_titan_slam": "maul",
 	"atk_titan_leap": "pounce", "atk_titan_charge": "pounce", "atk_titan_spin": "slam", "atk_titan_flurry": "maul", "atk_titan_claw": "maul",
 	"atk_titan_throw": "maul", "shout_titan": "roar", "buff_power_titan": "roar",
@@ -2650,11 +2699,19 @@ func _animate_glb(st: int) -> void:
 	if horse:                       # montado: boneco no clipe "ride", cavalo corre/para pela velocidade
 		var moving := entity.velocity.length() > 0.2
 		ride_strike = (st == SimEntity.State.CASTING and entity.current_skill != null) or st == SimEntity.State.BLOCKING     # Combate Montado: golpeia (e bloqueia, Muralha a Cavalo) da sela
-		var hc := "run" if moving or ride_strike else "idle"
-		if horse.anim and horse.anim.has_animation(hc) and horse.anim.current_animation != hc:
-			horse.anim.play(hc, 0.15)
-		if horse.anim:
-			horse.anim.speed_scale = clampf(entity.velocity.length() / 6.0, 0.6, 1.8) if moving else 1.0
+		var cs: SkillDef = entity.current_skill if st == SimEntity.State.CASTING else null
+		var hc := MountRear.mount_clip(cs, moving, ride_strike, MountRear.rears(cs) and MountRear.ensure_clip(horse.anim, horse.skeleton))
+		if hc == MountRear.CLIP:        # Pisotear: a montaria empina e bate as patas no tick do dano
+			if horse.anim.assigned_animation != hc or entity.state_time < _rear_time:
+				horse.anim.play(hc, 0.06)
+				horse.anim.seek(0.0, true)
+			_rear_time = entity.state_time
+			horse.anim.speed_scale = MountRear.speed(entity.state_time, cs.startup, entity.state_duration)
+		else:
+			if horse.anim and horse.anim.has_animation(hc) and horse.anim.current_animation != hc:
+				horse.anim.play(hc, 0.15)
+			if horse.anim:
+				horse.anim.speed_scale = clampf(entity.velocity.length() / 6.0, 0.6, 1.8) if moving else 1.0
 		_ride_saddle()
 		if _ride_legs:
 			_ride_legs.active = ride_strike
@@ -2736,7 +2793,7 @@ func _animate_glb(st: int) -> void:
 				_slash_clip = clip if clip == _clip("atk_slash_shot") else ""
 				_slash_done = _slash_clip == ""
 				_form_hook = WeaponArcs.form_hook_frame(clip, entity.form) if form_view and WeaponArcs.draws_arc(entity, s) else 0
-				_play(clip, 0.06, wt.y)
+				_play(RidePose.strike_clip(anim, clip) if horse else clip, 0.06, wt.y)     # par de Titã na sela: braços por fora do cavalo (mesmos tempos)
 				anim.seek(wt.x, true)
 				_combo += 1
 				_strike_shown = 0

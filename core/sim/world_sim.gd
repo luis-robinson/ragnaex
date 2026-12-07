@@ -1247,6 +1247,7 @@ func _apply_skill_body(e: SimEntity, s: SkillDef, m: Dictionary) -> void:
 	var lv := e.mastery_of(s.id) if s.id in e.mastery else 0
 	var power := s.power_at(lv) * e.stats.skill_power_mult(s.id) * e.stats.element_mult(s.elements) * ShieldSystem.shield_power(self, e, s) * power_scale
 	power *= TitanSystem.power_mult(e, s)          # Empunhadura/Garras de Titã: golpe duplo
+	power *= FalconSystem.talon_mult(e, s)         # Garras do falcão (teia de ascensão) também na skill Mergulho
 	if e.stats.aoe_pct > 0.0 and Combat.is_area_skill(e, s):
 		power *= 1.0 + e.stats.aoe_pct / 100.0       # dano em área (Maestria do 60)
 	if s.effects.has("elem_fusion"):

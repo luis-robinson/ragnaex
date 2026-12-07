@@ -1211,7 +1211,7 @@ const TITAN_OFFHAND_MULT := 0.45          # (H) dano da 2ª arma de 2 mãos (× 
 const TITAN_ASPD_PEN := 0.25              # perda de velocidade do básico com as duas armas
 const TITAN_WEB_RELIEF := 0.03            # quanto cada nó "titan_relief" da teia devolve
 const TITAN_RELIEF_NODES := 3             # nós de alívio na teia (o 4º não conta)
-const TITAN_OFFHAND_ATTR_MULT := 0.0      # (H) atributos da 2ª arma de 2 mãos que contam (o peso dela vai no golpe duplo)
+const TITAN_OFFHAND_ATTR_MULT := 1.0      # atributos da 2ª arma de 2 mãos que contam (decisão do usuário 2026-12-07: inteiros; antes 0, o peso ia só no golpe duplo)
 const TITAN_WEAPONS := ["axe2h"]          # o que vai na mão secundária com a Empunhadura de Titã
 const TITAN_BUILDS := ["executor"]       # bots desta build empunham dois machados de 2 mãos ascendidos (os Gêmeos ficam com
                                           # as machadinhas: trocar o par de 1 mão pelo de 2 mãos não compensa sem a teia de Titã)

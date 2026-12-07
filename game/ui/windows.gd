@@ -686,7 +686,7 @@ static func char_atk_extra(s: Stats) -> Array:
 			[s.backstab, "Pelas costas", "+%.0f%%"], [s.fire_pct, "Dano de fogo", "+%.0f%%"], [s.frost_pct, "Dano de gelo", "+%.0f%%"],
 			[s.storm_pct, "Dano de raio", "+%.0f%%"], [s.echo_chance, "Eco do golpe", "%.0f%%"], [s.hit_poison, "Veneno na lâmina", "%.0f/s"],
 			[s.threat_pct, "Ameaça", "+%.0f%%"], [s.vit_dmg_pct, "Dano pela VIT", "+%.0f%%"],
-			[s.falcon_pct, "Mergulho do falcão", "+%.0f%%"]]:     # garras da teia de ascensão (só o mergulho sozinho)
+			[s.falcon_pct, "Mergulho do falcão", "+%.0f%%"]]:     # garras da teia de ascensão (mergulho sozinho e a skill Mergulho)
 		if float(e[0]) > 0.0:
 			atk_extra.append([e[1], e[2] % float(e[0])])
 	if s.titan_pair or s.titan_claws:          # Empunhadura/Garras de Titã: a 2ª arma vai no golpe duplo, não no ATK (TitanSystem)
