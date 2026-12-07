@@ -1027,7 +1027,7 @@ func _rec_preview() -> void:
 	if p == null:
 		return
 	rec_tab = _skills_tab
-	rec_plan = Sim.recommend_picks(p) if _skills_tab == "picks" else Sim.recommend_web(p)
+	rec_plan = Sim.recommend_picks(p) if _skills_tab == "picks" else (Sim.recommend_asc(p) if _skills_tab == "asc" else Sim.recommend_web(p))
 	if rec_plan.is_empty():
 		Events.notification.emit("Nada a recomendar agora: sem pontos livres ou sem escolha aberta.")
 	_rebuild("skills")
@@ -1575,7 +1575,7 @@ func _tree_tip(p: SimEntity, n: Dictionary, owned: bool, why: String) -> String:
 	var kinds := {"skill": "Skill", "skill_up": "Aprimoramento", "skill_quick": "Aprimoramento", "skill_charge": "Aprimoramento", "talent": "Evolução", "stat": "Passivo", "notable": "Notável", "mastery": "Maestria", "start": "Início"}
 	var t := "[b][color=#ffd966]%s[/color][/b]  [color=#aaa](%s)[/color]\n" % [n["name"], kinds.get(n["kind"], "")]
 	if n["kind"] == "skill":
-		t += UiKit.skill_tooltip(p, GameData.skills[n["ref"]]) + "\n"
+		t += UiKit.skill_tooltip(p, GameData.skills[n["ref"]], not _web_asc) + "\n"
 	elif n["kind"] == "mastery":
 		t += "%s\n[color=#ffd966]Maestria atual: %d/%d[/color]\n" % [n["desc"], p.mastery_of(n["ref"]), Balance.MASTERY_MAX]
 	elif n["kind"] in ["skill_up", "skill_quick", "skill_charge"]:
@@ -1587,6 +1587,8 @@ func _tree_tip(p: SimEntity, n: Dictionary, owned: bool, why: String) -> String:
 			t += "[color=#aaa]A skill chega sozinha no nível %d.[/color]\n" % sk.unlock_level
 	else:
 		t += "%s\n" % n["desc"]
+	if _web_asc and n["kind"] != "start":
+		t += _asc_fit(p, n)
 	t += "[color=#aaa]Nível %d · custo %d ponto(s)[/color]\n" % [int(n["level"]), int(n["cost"])]
 	if not owned and n["kind"] != "start" and p.level < int(n["level"]):
 		# cadeado: o nível vem primeiro (a sim pode dizer antes "precisa de vizinho"); o outro motivo vai embaixo
@@ -1599,6 +1601,42 @@ func _tree_tip(p: SimEntity, n: Dictionary, owned: bool, why: String) -> String:
 		t += "[color=#9f9]Clique para comprar[/color]"
 	else:
 		t += "[color=#f99]%s[/color]" % why.capitalize()
+	return t
+
+## Teia de ascensão (pedido do jogador 2026-12-07: "não sei o que comprar"): para qual build o nó é e com que arma vale,
+## verde = serve no que você usa agora, vermelho = não serve (com a dica de como passar a servir).
+func _asc_fit(p: SimEntity, n: Dictionary) -> String:
+	var t := ""
+	var br := str(n.get("branch", ""))
+	var my_build: String = Sim.main_build(p)
+	if br == "" or br == "ring":
+		t += "[color=#9cf]Para: todas as builds[/color]\n"
+	else:
+		for b in p.class_def.builds:
+			if str(b["id"]) == br:
+				var weap: String = Sim.requires_text(b["main"]) if not (b["main"] as Array).is_empty() else "qualquer arma"
+				var mine := br == my_build
+				t += "[color=%s]Para: build %s (%s)%s[/color]\n" % ["#9cf" if mine else "#bbb", b["name"], weap, " · a sua" if mine else " · não é a sua build"]
+	var req: Array = []
+	var ref := str(n.get("for_skill", n.get("ref", "")))
+	if n.has("for_skill") and GameData.skills.has(ref):
+		t += "[color=#bbb]Caminho para: %s[/color]\n" % GameData.skills[ref].name
+	if n["kind"] in ["skill", "mastery", "stat"] and GameData.skills.has(ref):
+		req = GameData.skills[ref].requires
+	elif n.has("requires"):
+		req = n["requires"]
+	var state: Array = req.filter(func(r): return r in ProgressionSystem.STATE_REQS)
+	var weap: Array = req.filter(func(r): return not (r in ProgressionSystem.STATE_REQS))
+	if weap.is_empty():
+		t += "[color=#9f9]Arma: qualquer uma[/color]\n"
+	if not state.is_empty():
+		t += "[color=#ffd27f]Só com: %s[/color]\n" % Sim.requires_text(state)
+	if weap.is_empty():
+		return t
+	var ok := p.stats.meets(weap)
+	t += "[color=%s]Arma: %s %s[/color]\n" % ["#9f9" if ok else "#f88", Sim.requires_text(weap), "✔" if ok else "✖ (não vale com a arma de agora)"]
+	if not ok and weap.has("titan"):
+		t += "[color=#ffd27f]Empunhadura de Titã: com a ascensão, ponha um 2º machado de duas mãos na mão secundária.[/color]\n"
 	return t
 
 ## Coluna direita: barra 1-6 e skills conhecidas (clique num número = põe a skill nesse slot; só na cidade).

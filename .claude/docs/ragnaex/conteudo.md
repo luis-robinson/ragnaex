@@ -30,7 +30,7 @@
   (`data/catalog/ascension_catalog.gd`: `NODES[<classe>]` passivos/portões por ramo de build, ids `<classe>_a_*`, `flag` lido pela regra via
   `ProgressionSystem.asc_flag`; pontos próprios `Balance.ASC_POINTS_PER_LEVEL`/`ASC_QUEST_POINTS` = 6/21/36). A barra ganha `Balance.ASC_SLOTS` vagas
   (7, 8, 9, 0) só para skills de ascensão; 1-6 recusam ascensão. Bots: `AscensionCatalog.BOT_ORDER` (+ `BOT_NO_SLOT`), `ProgressionSystem.bot_spend_asc`.
-  Peso F5 por build em `Balance.ASC_BUILD_POWER`. Checks `_check_ascensions`, `_check_asc_web_fill`, `_check_ascension_bots`. Revisar: `-- --autostart=<c> --ascend --level=40`
+  Peso F5 por build em `Balance.ASC_BUILD_POWER`. Checks `_check_ascensions`, `_check_asc_web_fill`, `_check_ascension_bots`. Exigência no nó (2026-12-07): nó de `NODES` que só vale com uma arma leva `requires` (fichas de `SkillDef.requires`; estado como `gladiator` fica em `ProgressionSystem.STATE_REQS`); a dica da teia (`windows._asc_fit`) diz "Para: build X", "Arma: ... ✔/✖" ou "Arma: qualquer uma" e "Só com: ..."; entradas `_a_in_` apontam a skill (`for_skill`). "Recomendado" na aba Ascensão = `Sim.recommend_asc` (bot_spend_asc numa sombra, cortado nos pontos livres). Check `_check_asc_requirements`; foto `--bag_shot=<png> --wins=skills --asc_tab --ascend --asc_empty --level=36 [--asc_tip=<nó>] [--rec_preview]`. Revisar: `-- --autostart=<c> --ascend --level=40`
   e `--bag_shot=<png> --wins=skills --asc_tab --ascend --level=45`.
   **Suprema do 40** (tecla R, GDD `design/gdd/ultimates-lv40.md`): uma por build em `SkillsCatalog._ultimates()` com `_s(...)` +
   `"ultimate": true`, `"ult_bot": "boss"|"save"|"self"`, nível `Balance.ULT_LEVEL`, custo 0, recarga 0, startup ≤ 0,3 s e id

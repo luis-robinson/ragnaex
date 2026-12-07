@@ -554,7 +554,8 @@ static func legend_effect_text(le: Dictionary) -> String:
 	return ("%s — %s" % [nm, body]) if nm != "" else body
 
 ## Tooltip de skill: números com a maestria atual (+ próximo nível) e exigência de arma.
-static func skill_tooltip(p: SimEntity, sk: SkillDef) -> String:
+## `with_req` false: sem a linha "Exige:" (a teia de ascensão escreve arma e estado à parte).
+static func skill_tooltip(p: SimEntity, sk: SkillDef, with_req: bool = true) -> String:
 	var lv := p.mastery_of(sk.id)
 	var t := "[b]%s[/b]  [color=#aaa]Lv %d[/color]\n%s" % [sk.name, sk.unlock_level, sk.description]
 	var pw := ("Poder %.0f%% · " % (sk.power_at(lv) * 100.0)) if sk.power > 0.0 else ""      # forma/bônus: sem poder
@@ -562,7 +563,7 @@ static func skill_tooltip(p: SimEntity, sk: SkillDef) -> String:
 	if p.knows(sk.id) and lv < Balance.MASTERY_MAX:
 		var nxt := ("Poder %.0f%% · " % (sk.power_at(lv + 1) * 100.0)) if sk.power > 0.0 else ""
 		t += "\n[color=#888]Maestria %d: %sMP %.0f · CD %.1fs[/color]" % [lv + 1, nxt, sk.mp_cost_at(lv + 1), sk.cooldown_at(lv + 1)]
-	if sk.requires.size() > 0:
+	if with_req and sk.requires.size() > 0:
 		t += "\n[color=%s]Exige: %s[/color]" % ["#9f9" if p.stats.meets(sk.requires) else "#f88", Sim.requires_text(sk.requires)]
 	var bonus := float(p.stats.skill_dmg_pct.get(sk.id, 0.0))
 	if bonus > 0.0:

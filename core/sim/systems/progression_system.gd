@@ -491,11 +491,15 @@ static func resolve_talents(sim: WorldSim, e: SimEntity, s: SkillDef) -> SkillDe
 	return out if out else s
 
 ## Texto pt-BR de uma exigência de arma ("escudo", "duas espadas"...).
+## Fichas de `requires` que são estado (postura/carga), não arma: a janela diz "Arma: qualquer uma" e o estado à parte.
+const STATE_REQS := ["gladiator", "glory_full"]
+
 static func requires_text(req: Array) -> String:
 	var names := {"shield": "escudo", "orb": "orbe", "dual": "duas armas de 1 mão", "two_handed": "arma de duas mãos",
 		"sword": "espada", "sword2h": "montante", "mace": "maça", "mace2h": "martelo de duas mãos", "axe": "machadinha",
 		"axe2h": "machado de duas mãos", "dagger": "adaga", "claw": "garra", "bow": "arco", "staff": "cajado", "wand": "varinha", "scythe": "foice", "scepter": "cetro", "rifle": "mosquete", "spear": "lança", "pistol": "pistola",
-		"titan": "Empunhadura de Titã", "gladiator": "Modo Gladiador", "glory_full": "%d de Glória" % Balance.GLORY_MAX}
+		"titan": "dois machados de duas mãos (Empunhadura de Titã)", "gladiator": "Modo Gladiador ligado",
+		"glory_full": "Modo Gladiador com %d de Glória" % Balance.GLORY_MAX}
 	var plural := {"sword": "duas espadas", "mace": "duas maças", "axe": "dois machados", "dagger": "duas adagas", "claw": "duas garras"}
 	var parts: Array = []
 	for r in req:
@@ -1090,6 +1094,40 @@ static func recommend_web(sim: WorldSim, e: SimEntity, build_id: String = "") ->
 		if not e.tree.has(nid):
 			out.append(nid)
 	return out
+
+## "Recomendado" da aba Ascensão (pedido do jogador 2026-12-07): os nós de ascensão, em ordem de compra, que o bot da
+## build compraria (bot_spend_asc numa sombra), menos os que `e` já tem; maestria entra uma vez por nível a subir.
+## Não mexe em `e` nem no rng. Ex.: `Sim.apply_plan(p, recommend_asc(sim, p))`.
+static func recommend_asc(sim: WorldSim, e: SimEntity, build_id: String = "") -> Array:
+	var out: Array = []
+	if e.class_def == null or asc_tree_of(e).is_empty() or asc_points(e) <= 0:
+		return out
+	var sh := shadow_of(sim, e, build_id)
+	sh.quests_completed = e.quests_completed.duplicate()
+	var st: int = sim.rng.state
+	bot_spend_asc(sim, sh)
+	sim.rng.state = st
+	var nodes: Dictionary = asc_tree_of(e)["nodes"]
+	for nid in sh.asc_tree:
+		if e.asc_tree.has(nid):
+			continue
+		if str(nodes.get(nid, {}).get("kind", "")) == "mastery":
+			continue
+		out.append(nid)
+	for nid in sh.asc_tree:
+		var nd: Dictionary = nodes.get(nid, {})
+		if str(nd.get("kind", "")) == "mastery":
+			for i in maxi(0, sh.mastery_of(nd["ref"]) - e.mastery_of(nd["ref"])):
+				out.append(nid)
+	# a sombra refaz a teia do zero: corta o que não cabe nos pontos livres de `e` (prova numa 2ª sombra, na ordem)
+	var tryer := shadow_of(sim, e, build_id)
+	tryer.quests_completed = e.quests_completed.duplicate()
+	var fit: Array = []
+	for nid in out:
+		if not _asc_allocate(sim, tryer, nid):
+			break
+		fit.append(nid)
+	return fit
 
 ## Cópia de `e` só com o que a teia usa (id -1: os avisos da sim não chegam à tela). `build_id` "" = main_build.
 static func shadow_of(sim: WorldSim, e: SimEntity, build_id: String = "") -> SimEntity:

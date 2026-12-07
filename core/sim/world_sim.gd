@@ -3216,6 +3216,8 @@ func recommend_web(e: SimEntity, build_id: String = "") -> Array:
 func recommend_picks(e: SimEntity, build_id: String = "") -> Array:
 	return ClassTalentSystem.recommend_picks(self, e, build_id)
 ## Confirmar o "Recomendado": compra os nós na ordem; para no primeiro que a sim recusa. Devolve quantos comprou.
+func recommend_asc(e: SimEntity, build_id: String = "") -> Array:
+	return ProgressionSystem.recommend_asc(self, e, build_id)
 func apply_plan(e: SimEntity, plan: Array) -> int:
 	var n := 0
 	for nid in plan:

@@ -6,27 +6,28 @@ extends RefCounted
 ## Classe sem skill de ascensão nem nó aqui = sem teia (sem aba na janela K).
 ##
 ## NODES[<classe>]: {id, name, level, desc, branch ("" = Geral, ou id da build), stats (Stats.STAT_KEYS / attr_*),
-##   flag (portão lido pela regra da classe: ProgressionSystem.asc_flag), cost (padrão 1)}. Na teia, cada ramo é uma
+##   flag (portão lido pela regra da classe: ProgressionSystem.asc_flag), cost (padrão 1), requires (arma em que o nó vale, fichas de
+##   SkillDef.requires; vazio = qualquer arma; só para a janela dizer "Exige: ..." e se serve na arma de agora)}. Na teia, cada ramo é uma
 ##   espinha que sai do início: entradas das skills e estes nós em ordem de nível.
 const NODES := {
 	"berserker": [
-		{"id": "titan_grip", "name": "Empunhadura Firme", "level": 35, "stats": {"titan_relief": 1},
+		{"id": "titan_grip", "name": "Empunhadura Firme", "level": 35, "stats": {"titan_relief": 1}, "requires": ["titan"],
 			"desc": "Empunhadura de Titã: o básico com dois machados de 2 mãos perde 3% a menos de velocidade."},
-		{"id": "titan_pulse", "name": "Pulso de Titã", "level": 38, "stats": {"titan_relief": 1},
+		{"id": "titan_pulse", "name": "Pulso de Titã", "level": 38, "stats": {"titan_relief": 1}, "requires": ["titan"],
 			"desc": "Empunhadura de Titã: mais 3% de velocidade do básico devolvida."},
-		{"id": "titan_shoulders", "name": "Ombros de Titã", "level": 41, "stats": {"titan_relief": 1},
+		{"id": "titan_shoulders", "name": "Ombros de Titã", "level": 41, "stats": {"titan_relief": 1}, "requires": ["titan"],
 			"desc": "Empunhadura de Titã: mais 3% de velocidade do básico devolvida (o máximo da teia)."},
 		# refinos 40/45 por build (GDD R6.1), portões lidos por TitanSystem/GladiatorSystem
-		{"id": "twin_spin", "name": "Giro dos Dois Machados", "level": 40, "branch": "carniceiro", "cost": 3, "flag": Balance.CYCLONE_LONG_FLAG,
+		{"id": "twin_spin", "name": "Giro dos Dois Machados", "level": 40, "branch": "carniceiro", "cost": 3, "flag": Balance.CYCLONE_LONG_FLAG, "requires": ["titan", "dual"],
 			"desc": "Ciclone de Titã: os dois machados giram juntos — 6 giros em 3 s (eram 4 em 2 s)."},
 		# Gêmeos 45 (decisão do autor 2026-11-13: a build não tinha refino no 45 e dava F5 x1,078 contra Kragmar)
-		{"id": "twin_fury", "name": "Fúria Gêmea", "level": 45, "branch": "carniceiro", "cost": 3, "flag": Balance.TWIN_FURY_FLAG, "stats": {"atk_pct": Balance.TWIN_FURY_ATK},
+		{"id": "twin_fury", "name": "Fúria Gêmea", "level": 45, "branch": "carniceiro", "cost": 3, "flag": Balance.TWIN_FURY_FLAG, "stats": {"atk_pct": Balance.TWIN_FURY_ATK}, "requires": ["titan", "dual"],
 			"desc": "Os dois machados não param: +%d%% de dano." % Balance.TWIN_FURY_ATK},
-		{"id": "second_axe", "name": "Segundo Machado", "level": 40, "branch": "executor", "cost": 3, "flag": Balance.SECOND_AXE_FLAG,
+		{"id": "second_axe", "name": "Segundo Machado", "level": 40, "branch": "executor", "cost": 3, "flag": Balance.SECOND_AXE_FLAG, "requires": ["titan"],
 			"desc": "Com dois machados de 2 mãos: em alvo abaixo de 20% da vida toda skill bate também com o 2º machado (golpe duplo)."},
 		{"id": "arena_finale", "name": "Golpe Final da Arena", "level": 45, "branch": "executor", "cost": 3, "flag": Balance.ARENA_FINALE_FLAG, "stats": {"atk_pct": Balance.ARENA_FINALE_ATK},
 			"desc": "+%d%% de dano. Golpe Final (gasta 5 de Glória): +%d%% de poder e atordoa 1 s quem atinge." % [Balance.ARENA_FINALE_ATK, (Balance.ARENA_FINALE["power"] - 1.0) * 100.0 + 0.5]},
-		{"id": "fury_lit", "name": "Fúria Acesa", "level": 40, "branch": "punhos", "cost": 3, "flag": Balance.FURY_LIT_FLAG,
+		{"id": "fury_lit", "name": "Fúria Acesa", "level": 40, "branch": "punhos", "cost": 3, "flag": Balance.FURY_LIT_FLAG, "requires": ["dual_claw"],
 			"desc": "Ao lançar o Ciclone de Titã, a Fúria do Punho (e a Glória, na postura) demora 6 s a mais para esfriar."},
 		{"id": "glory_keep", "name": "Glória que Não Esfria", "level": 45, "branch": "punhos", "cost": 3, "flag": Balance.GLORY_KEEP_FLAG,
 			"desc": "A Glória demora 6 s a mais para esfriar (18 s), também depois de sair da postura."},
@@ -340,6 +341,7 @@ static func _class_web(cls: ClassDef, skills: Dictionary) -> Dictionary:
 				nodes[eid] = TreeCatalog._node(eid, "stat", "", TreeCatalog.stat_text(st), "Passivo: %s." % TreeCatalog.stat_text(st), Balance.ASC_LEVEL, 1, at)
 				nodes[eid]["stats"] = st
 				nodes[eid]["branch"] = br["id"]
+				nodes[eid]["for_skill"] = s.id          # entrada da skill: a janela mostra a arma que ela pede
 				TreeCatalog._link(nodes, prev, eid)
 				var sc := at + side * ARM_R * flip
 				var nid := "%s_a_s_%s" % [cls.id, s.id]
@@ -364,6 +366,7 @@ static func _class_web(cls: ClassDef, skills: Dictionary) -> Dictionary:
 				nodes[xid]["branch"] = br["id"]
 				if n.has("flag"):
 					nodes[xid]["flag"] = n["flag"]
+				nodes[xid]["requires"] = (n.get("requires", []) as Array).duplicate()
 				TreeCatalog._link(nodes, prev, xid)
 				prevs[sp] = xid
 		_hang_late(cls, br, late, nodes, start if items.is_empty() else prevs[(items.size() - 1) % n_sp], ang,

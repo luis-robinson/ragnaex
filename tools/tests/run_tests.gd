@@ -6010,6 +6010,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_elemental_evolution(gd, sim, save_ref)
 	_check_ascension_web(gd, sim, save_ref)
 	_check_asc_web_fill(gd, sim)
+	_check_asc_requirements(gd, sim)
 	_check_asc60_points(gd, sim)
 	_check_asc60_nodes(gd, sim)
 	_check_asc60_behaviours(gd, sim)
@@ -8142,6 +8143,55 @@ func _check_asc_web_fill(gd, sim) -> void:
 			sim.despawn(o)
 	for e in [cru, cru35, gun, gun35, mage]:
 		sim.despawn(e)
+
+## Teia de ascensão diz o que cada nó exige (pedido do jogador 2026-12-07, Berserker 36 "não sei o que comprar"):
+## nós de catálogo com `requires` (arma) e entradas de skill com `for_skill`, todas as fichas com nome em pt-BR, e o
+## "Recomendado" da aba Ascensão (Sim.recommend_asc) propõe só o que cabe nos pontos livres, sem mexer no personagem.
+func _check_asc_requirements(gd, sim) -> void:
+	var nodes: Dictionary = gd.asc_trees["berserker"]["nodes"]
+	for id in ["titan_grip", "titan_pulse", "titan_shoulders", "twin_spin", "twin_fury", "second_axe", "fury_lit"]:
+		var n: Dictionary = nodes.get("berserker_a_x_" + id, {})
+		check(not (n.get("requires", []) as Array).is_empty(), "ascensão do Berserker: %s diz a arma que exige" % id)
+	check((nodes["berserker_a_x_titan_grip"]["requires"] as Array) == ["titan"], "Empunhadura Firme exige os dois machados de duas mãos")
+	check(Sim.requires_text(["titan"]).contains("machados de duas mãos"), "ficha titan fala em machados de duas mãos (%s)" % Sim.requires_text(["titan"]))
+	var tokens := {}
+	for cid in gd.asc_trees:
+		for nid in gd.asc_trees[cid]["nodes"]:
+			var n: Dictionary = gd.asc_trees[cid]["nodes"][nid]
+			if nid.contains("_a_in_"):
+				check(gd.skills.has(str(n.get("for_skill", ""))), "entrada %s aponta a skill dela (for_skill)" % nid)
+			for r in n.get("requires", []):
+				tokens[r] = true
+			if n["kind"] == "skill":
+				for r in gd.skills[n["ref"]].requires:
+					tokens[r] = true
+	for r in tokens:
+		var t: String = Sim.requires_text([r])
+		check(t != r and not t.contains("_"), "ficha de arma %s tem nome para o jogador (%s)" % [r, t])
+	# Recomendado: Executor 36 ascendido, teia vazia
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.BOT, gd.classes["berserker"], "AscRec", "city_aldara", Vector3(60, 0, -60), 36)
+	e.build_id = "executor"
+	e.brain = null
+	e.quests_completed.append("hx_asc_berserker")
+	e.asc_tree = {}
+	var free: int = ProgressionSystem.asc_points(e)
+	var plan: Array = Sim.recommend_asc(e)
+	check(free > 0 and not plan.is_empty() and e.asc_tree.is_empty(), "Recomendado da ascensão: propõe %d nós com %d pontos e não compra nada" % [plan.size(), free])
+	check(plan.has("berserker_a_s_ber_gladiator"), "Recomendado da ascensão do Executor traz o Modo Gladiador")
+	check(Sim.apply_plan(e, plan) == plan.size() and ProgressionSystem.asc_points(e) >= 0, "Recomendado da ascensão: o plano inteiro cabe (sobram %d)" % ProgressionSystem.asc_points(e))
+	# com parte gasta à mão: o plano novo só usa o que sobrou
+	e.asc_tree = {}
+	ProgressionSystem.asc_reset(sim, e)
+	e.level = Balance.ASC_ACT2_MAX_LEVEL      # no 45 o ramo dos Punhos abre: o Executor compra à mão o caminho até a Fúria Acesa
+	var path: Array = ProgressionSystem._asc_path_to(e, gd.asc_trees["berserker"], "berserker_a_x_fury_lit")
+	var bought := not path.is_empty()
+	for nid in path:
+		bought = bought and ProgressionSystem._asc_allocate(sim, e, nid)
+	check(bought, "compra à mão do caminho até um nó de outra build (%d nós)" % path.size())
+	var left: int = ProgressionSystem.asc_points(e)
+	var plan2: Array = Sim.recommend_asc(e)
+	check(Sim.apply_plan(e, plan2) == plan2.size() and ProgressionSystem.asc_points(e) >= 0 and ProgressionSystem.asc_points(e) <= left, "Recomendado depois de compra à mão cabe nos %d pontos livres" % left)
+	sim.despawn(e)
 
 ## Refinos de ascensão que esperavam mecânica (GDD ato2-horda R6.1; eram ClassTalentsCatalog.ASC_REFINES_PENDING): agora
 ## são portões da teia (AscensionCatalog.NODES, `flag`) e cada um faz o que o texto diz; sem o portão, nada muda.

@@ -3417,6 +3417,9 @@ func _bag_shot(path: String) -> void:
 		_ascend_player()
 		if DevArgs.has("--asc_tab"):    # janela K na aba Ascensão (com --wins=skills)
 			main.hud.windows_script._skills_tab = "asc"
+		if DevArgs.has("--asc_empty"):  # teia de ascensão sem nada comprado (como quem acabou de ascender)
+			ProgressionSystem.asc_reset(Sim, ap)
+			ap.recompute_stats()
 		ap.elem_stage = int(DevArgs.value("--elem_stage", "0"))
 		ap.elem_xp = int(DevArgs.value("--elem_xp", "0"))
 		ap.mp = ap.stats.max_mp
@@ -3452,6 +3455,11 @@ func _bag_shot(path: String) -> void:
 			main.hud.windows_script.toggle(w)
 	if DevArgs.has("--rec_preview"):          # janela K com a prévia do "Recomendado" acesa (introdução dos sistemas)
 		main.hud.windows_script._rec_preview()
+	if DevArgs.flag("--asc_tip"):             # dica de um nó da teia de ascensão: --asc_tip=<id do nó>, p.ex. berserker_a_x_second_axe
+		var ws = main.hud.windows_script
+		var an: Dictionary = GameData.asc_trees[Sim.player.class_def.id]["nodes"].get(DevArgs.value("--asc_tip"), {})
+		if not an.is_empty():
+			ws.show_tip(ws._tree_tip(Sim.player, an, ws._web_owned(Sim.player, an["id"]), Sim.tree_block_reason(Sim.player, an["id"])))
 	if DevArgs.has("--hotbar_drag_check"):    # mouse simulado: poção da bolsa -> F3, skill da janela K -> slot 6
 		await _hotbar_drag_check()
 	if DevArgs.has("--ui_click_check"):       # mouse real (Input.parse_input_event): clique em janela/barra não ataca, no mundo ataca
