@@ -2621,7 +2621,8 @@ def humanoid(cid, style, cloth, weapon, skin=None, eye=None, offhand=None, hide_
 # Forma humanoide de uma classe: clipes próprios do kit dela que a forma também toca. Sem eles a EntityView cai no
 # CLIP_FALLBACK (o básico da foice na Forma de Lich virava o atk_staff, a ceifa o cast_shadow). Mesmas chaves do kit
 # (archetype_clips_data / wave3_clips_data), mesmo impacto; a folga do chão vale só para estes clipes (os outros não mudam).
-FORM_CLASS_CLIPS = {"form_lich": ("atk_scythe_a", "atk_scythe_b", "atk_scythe_reap", "cast_curse", "summon_rise")}
+_NEC_SCYTHE_CLIPS = ("atk_scythe_a", "atk_scythe_b", "atk_scythe_reap", "cast_curse", "summon_rise")
+FORM_CLASS_CLIPS = {"form_lich": _NEC_SCYTHE_CLIPS, "form_demon": _NEC_SCYTHE_CLIPS}     # Demoníaca: pedido do usuário 2026-12-07
 
 
 def form_class_clips(rig, sex, names):

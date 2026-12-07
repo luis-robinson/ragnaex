@@ -32870,30 +32870,31 @@ func _check_asc_clips(gd) -> void:
 		mv.free()
 		inst.free()
 	check(seen.size() == 6, "asc clipes: 6 clipes de estágio (%d)" % seen.size())
-	# --- Forma de Lich: os clipes de foice do kit do Necromante, sem cair no substituto ---
-	var lich := FormModel.create("lich")
-	check(lich != null and lich.anim != null and lich.anim.has_animation("atk_1h_a"), "asc clipes: form_lich carrega (forma humanoide)")
-	if lich and lich.anim:
-		var nec: ClassDef = gd.classes["necromancer"]
-		var nb: SkillDef = gd.basic_skill_for_class(nec, "scythe", "", "")
-		var used := {}
-		for combo in [0, 1]:
-			used[EntityView.clip_for_skill(nb, "scythe", "", combo, true, true)] = "básico"
-		for sid in nec.skill_ids:
-			used[EntityView.clip_for_skill(gd.skills[sid], "scythe", "", 0, true, true)] = sid
-		check(used.has("atk_scythe_a") and used.has("atk_scythe_b") and used.has("atk_scythe_reap") and used.has("cast_curse") and used.has("summon_rise"),
-			"asc clipes: na Forma de Lich as skills pedem a ceifada, a ceifa, a maldição e o erguer (%s)" % [used.keys()])
-		for clip in used:
-			check(lich.anim.has_animation(clip), "asc clipes: form_lich tem %s (%s), sem cair no substituto %s" % [clip, used[clip], EntityView.fallback_clip(clip)])
-			if lich.anim.has_animation(clip) and EntityView.IMPACT_FRAME.has(clip):
-				check(float(EntityView.IMPACT_FRAME[clip] - 1) / 24.0 < lich.anim.get_animation(clip).length, "asc clipes: form_lich: impacto de %s dentro do clipe" % clip)
-		# as mesmas chaves do kit: duração igual à do kit do Necromante
-		var nk := KitModel.create("male", Color.WHITE, 0.025, "necromancer")
-		for clip in ["atk_scythe_a", "atk_scythe_b", "atk_scythe_reap", "cast_curse", "summon_rise"]:
-			check(lich.anim.has_animation(clip) and nk.anim.has_animation(clip) and is_equal_approx(lich.anim.get_animation(clip).length, nk.anim.get_animation(clip).length),
-				"asc clipes: form_lich: %s com a duração do kit" % clip)
-		nk.free()
-		lich.free()
+	# --- Formas humanoides do Necromante (Lich; Demoníaca desde 2026-12-07, pedido do usuário): os clipes de foice do kit, sem cair no substituto ---
+	for fid in ["lich", "demon"]:
+		var fm := FormModel.create(fid)
+		check(fm != null and fm.anim != null and fm.anim.has_animation("atk_1h_a"), "asc clipes: form_" + fid + " carrega (forma humanoide)")
+		if fm and fm.anim:
+			var nec: ClassDef = gd.classes["necromancer"]
+			var nb: SkillDef = gd.basic_skill_for_class(nec, "scythe", "", "")
+			var used := {}
+			for combo in [0, 1]:
+				used[EntityView.clip_for_skill(nb, "scythe", "", combo, true, true)] = "básico"
+			for sid in nec.skill_ids:
+				used[EntityView.clip_for_skill(gd.skills[sid], "scythe", "", 0, true, true)] = sid
+			check(used.has("atk_scythe_a") and used.has("atk_scythe_b") and used.has("atk_scythe_reap") and used.has("cast_curse") and used.has("summon_rise"),
+				"asc clipes: na forma " + fid + " as skills pedem a ceifada, a ceifa, a maldição e o erguer (%s)" % [used.keys()])
+			for clip in used:
+				check(fm.anim.has_animation(clip), "asc clipes: form_" + fid + " tem %s (%s), sem cair no substituto %s" % [clip, used[clip], EntityView.fallback_clip(clip)])
+				if fm.anim.has_animation(clip) and EntityView.IMPACT_FRAME.has(clip):
+					check(float(EntityView.IMPACT_FRAME[clip] - 1) / 24.0 < fm.anim.get_animation(clip).length, "asc clipes: form_" + fid + ": impacto de %s dentro do clipe" % clip)
+			# as mesmas chaves do kit: duração igual à do kit do Necromante
+			var nk := KitModel.create("male", Color.WHITE, 0.025, "necromancer")
+			for clip in ["atk_scythe_a", "atk_scythe_b", "atk_scythe_reap", "cast_curse", "summon_rise"]:
+				check(fm.anim.has_animation(clip) and nk.anim.has_animation(clip) and is_equal_approx(fm.anim.get_animation(clip).length, nk.anim.get_animation(clip).length),
+					"asc clipes: form_" + fid + ": %s com a duração do kit" % clip)
+			nk.free()
+			fm.free()
 
 func _check_anim_wave5(gd) -> void:
 	var pb: SkillDef = gd.basic_skill_for_class(gd.classes["berserker"], "claw", "claw", "")
