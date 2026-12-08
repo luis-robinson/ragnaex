@@ -30,7 +30,7 @@ static func portal_block_reason(sim: WorldSim, e: SimEntity, pt: Dictionary) -> 
 	if g.is_empty() or e.kind != SimEntity.Kind.PLAYER or e.gates_open.has(pt["id"]):
 		return ""
 	if e.level < int(g.get("level", 1)):
-		return "%s: precisa de nível %d." % [pt["label"], int(g["level"])]
+		return "%s: precisa de nível %d." % [pt["label"], int(g.get("level", 1))]
 	var q: String = g.get("quest", "")
 	if q != "" and not (q in e.quests_completed):
 		return g.get("text", "%s: ainda fechado." % pt["label"])
@@ -53,8 +53,8 @@ static func grandfather_gates(sim: WorldSim, e: SimEntity, map_id: String) -> vo
 	for mid in GameData.maps:
 		for pt in GameData.maps[mid].portals:
 			var g: Dictionary = pt.get("gate", {})
-			if g.is_empty() or g.has("bosses"):
-				continue
+			if g.is_empty() or g.has("bosses") or not g.has("level"):
+				continue                  # portão só de missão (ex. raide do 50) pede a missão mesmo no save antigo
 			if e.level >= int(g.get("level", 1)) or map_within(sim, map_id, pt["target_map"]):
 				e.gates_open[pt["id"]] = true
 

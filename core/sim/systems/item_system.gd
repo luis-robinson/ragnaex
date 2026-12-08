@@ -21,6 +21,12 @@ static func enhance_cost(sim: WorldSim, it: ItemDef, current: int) -> Dictionary
 		var elf_mat := "mother_sap" if nxt >= Balance.PLUS_STAR_FROM else "elf_steel"
 		var elf_n := (nxt - Balance.PLUS_STAR_FROM + 1) if nxt >= Balance.PLUS_STAR_FROM else int((nxt + 1) / 2.0) + 1
 		return {"gold": int(Balance.PLUS_GOLD_BASE * (tier + 1) * pow(nxt, 1.5) * Balance.PLUS_ELF_GOLD_MULT), "item": elf_mat, "count": elf_n}
+	var act := act_plus_mats(it)
+	if not act.is_empty():
+		# lendários 50/55/60: materiais do próprio ato (Balance.PLUS_ACT_MATS); qualquer ferreiro
+		var a_mat: String = str(act["high"]) if nxt >= Balance.PLUS_STAR_FROM else str(act["low"])
+		var a_n := (nxt - Balance.PLUS_STAR_FROM + 1) if nxt >= Balance.PLUS_STAR_FROM else int((nxt + 1) / 2.0) + 1
+		return {"gold": int(Balance.PLUS_GOLD_BASE * (tier + 1) * pow(nxt, 1.5) * Balance.PLUS_ACT_GOLD_MULT), "item": a_mat, "count": a_n}
 	if kharzun_tier(it):
 		# lendários 40/45 (Monte Kharzun, D11): Aço Anão e, do +6 em diante, Brasa de Kharzun; só no Ferreiro Anão
 		var kh_mat: String = Balance.PLUS_KHARZUN_EMBER if nxt >= Balance.PLUS_STAR_FROM else Balance.PLUS_KHARZUN_STEEL
@@ -40,9 +46,18 @@ static func enhance_cost(sim: WorldSim, it: ItemDef, current: int) -> Dictionary
 	var n := (nxt - Balance.PLUS_STAR_FROM + 1) + tier if nxt >= Balance.PLUS_STAR_FROM else nxt + 1 + tier
 	return {"gold": int(Balance.PLUS_GOLD_BASE * (tier + 1) * pow(nxt, 1.5)), "item": mat, "count": n}
 
-## Lendário 40+ (Monte Kharzun): aprimora só no Ferreiro Anão, com Aço Anão e Brasa de Kharzun.
+## Lendário 40/45 (Monte Kharzun): aprimora só no Ferreiro Anão, com Aço Anão e Brasa de Kharzun (50+ usa o ato dele).
 static func kharzun_tier(it: ItemDef) -> bool:
-	return it != null and it.is_legendary() and it.level_req >= Balance.PLUS_KHARZUN_LEVEL
+	return it != null and it.is_legendary() and it.level_req >= Balance.PLUS_KHARZUN_LEVEL and act_plus_mats(it).is_empty()
+
+## Linha de Balance.PLUS_ACT_MATS do lendário 50+ ({} = não é dessa faixa). Ex.: lendário 50 -> {low: festim_ribbon, ...}.
+static func act_plus_mats(it: ItemDef) -> Dictionary:
+	if it == null or not it.is_legendary() or it.is_ancestral():
+		return {}
+	for row: Dictionary in Balance.PLUS_ACT_MATS:
+		if it.level_req >= int(row["level"]):
+			return row
+	return {}
 
 ## Por que não dá para aprimorar ("" = dá). slot >= 0: a peça vestida nesse slot; senão uma cópia da bolsa.
 ## smith = id do NPC ferreiro (a janela passa o dela); lendário 40+ só em Balance.PLUS_KHARZUN_SMITHS.

@@ -175,6 +175,11 @@ static func _arrived(e: SimEntity, target: String) -> bool:
 	return false
 
 ## Quests ativas que podem ser entregues neste NPC
+## Missão de ascensão de outra classe nunca vale para `e` (o mestre do Porto não fica com cadeado para as outras 7 classes).
+static func _for_class(e: SimEntity, qid: String) -> bool:
+	var cls := QuestsCatalog.class_of(qid)
+	return cls == "" or (e.class_def != null and cls == e.class_def.id)
+
 static func turnins_at(e: SimEntity, npc_id: String) -> Array:
 	var out: Array = []
 	for qid in e.quests_active.keys():
@@ -200,7 +205,7 @@ static func npc_marker(e: SimEntity, npc_id: String) -> String:
 		return REPEAT               # só repetíveis: marcador próprio (azul), diferente do "!" de história
 	for qid in GameData.quests:
 		var q: QuestDef = GameData.quests[qid]
-		if q.giver_npc == npc_id and not q.repeatable and not e.quests_active.has(qid) and not (qid in e.quests_completed) and not shut_out(e, q) and not QuestsCatalog.is_intro(qid):
+		if q.giver_npc == npc_id and not q.repeatable and not e.quests_active.has(qid) and not (qid in e.quests_completed) and not shut_out(e, q) and not QuestsCatalog.is_intro(qid) and _for_class(e, qid):
 			return LOCKED
 	return ""
 

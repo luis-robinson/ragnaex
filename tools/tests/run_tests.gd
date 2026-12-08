@@ -11472,6 +11472,17 @@ func _check_quest_marks(gd, sim) -> void:
 	check(QuestSystem.npc_marker(p, q.giver_npc) == "!", "! dourado aparece ao atingir o nível")
 	p.quests_completed.append(q.id)
 	check(QuestSystem.npc_marker(p, q.giver_npc) == "", "sem quests restantes não há marcador")
+	# relato 2026-12-08 (Berserker 49 no Porto): mestre de ascensão de outra classe não mostra cadeado; o da própria classe mostra
+	var asc_p: SimEntity = SimEntity.new()
+	asc_p.kind = SimEntity.Kind.PLAYER
+	asc_p.class_def = gd.classes["berserker"]
+	asc_p.level = 49
+	for c in QuestsCatalog.ASC_MASTERS:
+		var mk := QuestSystem.npc_marker(asc_p, QuestsCatalog.ASC_MASTERS[c])
+		if c == "berserker":
+			check(mk == "!", "mestre do Berserker oferece a ascensão ao Berserker 49 (%s)" % mk)
+		else:
+			check(mk == "", "mestre de %s sem marcador para o Berserker (%s)" % [c, mk])
 	sim.despawn(p)
 
 ## Cristal de retorno no Posto dos Caçadores: vincular muda o G e o renascer; dentro do Posto dá para trocar skills;
@@ -30983,6 +30994,36 @@ func _check_kharzun_rewards(gd, sim) -> void:
 			break
 		cur = nx
 	check(cur.plus == Balance.PLUS_MAX and int(p.inventory.get("dwarf_steel", 0)) == 0 and int(p.inventory.get("kharzun_ember_core", 0)) == 0, "Kharzun: Thrain leva o lendário 40 a +9 (+%d)" % cur.plus)
+	# lendários 50/55/60 (decisão do jogador 2026-12-08): materiais dos monstros do próprio ato, em qualquer ferreiro
+	for row: Dictionary in Balance.PLUS_ACT_MATS:
+		var lv := int(row["level"])
+		var ids: Array = gd.legendary_pool(cls, lv)
+		check(not ids.is_empty(), "lendário %d existe no Berserker" % lv)
+		if ids.is_empty():
+			continue
+		var la: ItemDef = gd.items[ids[0]]
+		var ca: Dictionary = sim.enhance_cost(la, 0)
+		var cb: Dictionary = sim.enhance_cost(la, Balance.PLUS_STAR_FROM - 1)
+		check(ca["item"] == row["low"] and cb["item"] == row["high"] and not ItemSystem.kharzun_tier(la),
+			"lendário %d aprimora com %s e, do +6, %s (%s, %s)" % [lv, row["low"], row["high"], ca["item"], cb["item"]])
+		for mat in [row["low"], row["high"]]:
+			var src: Dictionary = GuildBankSystem.material_sources().get(mat, {})
+			check(not src.is_empty() and int(src["level"]) >= lv - 6 and int(src["level"]) <= lv + 5, "material do lendário %d (%s) cai de monstro da faixa (Nv %d)" % [lv, mat, int(src.get("level", 0))])
+		var need := {}
+		for i in range(Balance.PLUS_MAX):
+			var c: Dictionary = sim.enhance_cost(la, i)
+			need[c["item"]] = int(need.get(c["item"], 0)) + int(c["count"])
+		for mat in need:
+			p.add_item(str(mat), int(need[mat]))
+		p.add_item(la.id, 1)
+		check(ws.enhance_error(p, la.id, -1, "kharzun_smith") == "", "lendário %d: qualquer ferreiro aprimora (%s)" % [lv, ws.enhance_error(p, la.id, -1, "kharzun_smith")])
+		var ca9: ItemDef = la
+		for i in range(Balance.PLUS_MAX):
+			var nx: ItemDef = ws.enhance(p, ca9.id, -1, "kharzun_smith")
+			if nx == null:
+				break
+			ca9 = nx
+		check(ca9.plus == Balance.PLUS_MAX and need.keys().all(func(m): return int(p.inventory.get(m, 0)) == 0), "lendário %d vai a +9 com %s" % [lv, need])
 	var thrain: Dictionary = {}
 	var keeper: Dictionary = {}
 	for n in gd.maps["field_kharzun"].npcs:
@@ -31871,7 +31912,7 @@ func _check_act3_wp6_maps(gd, sim) -> void:
 		["city_lumeria", "dg_mirrors", "to_dg_mirrors", 48, [MapsCatalog.Q3_BELLS], "boss_countess"],
 		["field_parade", "dg_conservatory", "to_dg_conservatory", 48, ["hx3_choir_open"], "boss_ressoa"],
 		["field_parade", "rift_garden", "to_rift_garden", 49, [MapsCatalog.Q3_MIRRORS, MapsCatalog.Q3_VEIL_OPEN], "vessaline"],
-		["rift_garden", "rift_heart", "to_rift_heart", 50, [MapsCatalog.Q3_VEIL], "boss_sylvare_echo"]]
+		["rift_garden", "rift_heart", "to_rift_heart", 0, [MapsCatalog.Q3_VEIL], "boss_sylvare_echo"]]     # raide: só a missão (2026-12-08)
 	var ws := WorldSim.new()
 	for mid in ["field_perfume", "city_lumeria", "field_parade"] + MapsCatalog.ACT3_WP6_MAPS:
 		ws.load_map(gd.maps[mid])
@@ -31891,13 +31932,20 @@ func _check_act3_wp6_maps(gd, sim) -> void:
 		check(ws.is_walkable(go[0]["target_pos"], b, 0.45) and ws.is_walkable(back[0]["target_pos"], a, 0.45), "%s <-> %s: chegadas andáveis" % [a.id, b.id])
 		var d: float = (back[0]["target_pos"] as Vector3).distance_to(go[0]["pos"])
 		check(d > 3.0 and d < 25.0, "%s -> %s: a volta aparece diante da saída (%.1f m)" % [a.id, b.id, d])
-		pl.level = int(r[3]) - 1
+		pl.level = int(r[3]) - 1 if int(r[3]) > 0 else 40
 		pl.quests_completed.clear()
 		pl.gates_open.clear()
 		for q in r[4]:
 			pl.quests_completed.append(q)
-		check(PortalSystem.portal_block_reason(ws, pl, go[0]) != "", "%s: nível %d não passa" % [r[2], int(r[3]) - 1])
-		pl.level = int(r[3])
+		if int(r[3]) > 0:
+			check(PortalSystem.portal_block_reason(ws, pl, go[0]) != "", "%s: nível %d não passa" % [r[2], int(r[3]) - 1])
+		else:
+			check(PortalSystem.portal_block_reason(ws, pl, go[0]) == "", "%s: com a missão passa em qualquer nível (Nv %d)" % [r[2], pl.level])
+			pl.gates_open.clear()
+			pl.quests_completed.clear()
+			PortalSystem.grandfather_gates(ws, pl, "rift_garden")
+			check(not pl.gates_open.has(r[2]), "%s: save antigo não abre portão só de missão" % r[2])
+		pl.level = int(r[3]) if int(r[3]) > 0 else 40
 		pl.quests_completed.clear()
 		check(PortalSystem.portal_block_reason(ws, pl, go[0]) != "", "%s: sem as missões não passa" % r[2])
 		for q in r[4]:
@@ -40146,7 +40194,19 @@ func _check_mvp(gd, sim, save) -> void:
 	for boss in MonstersCatalog.WORLD_BOSSES:
 		bands[boss] = MvpSystem.band_of(boss)
 	check(bands.get("ancestral_boar") == 0 and bands.get("ancient_elk") == 1 and bands.get("ruins_basilisk") == 2 and bands.get("war_rhino") == 3
-		and bands.get("iron_wolf_king") == 4 and bands.get("porcelain_stag") == 4 and MvpSystem.band_of("slime") == -1, "mvp: faixa de cada chefe (%s)" % bands)
+		and bands.get("iron_wolf_king") == 4 and bands.get("porcelain_stag") == 7 and MvpSystem.band_of("slime") == -1, "mvp: faixa de cada chefe (%s)" % bands)
+	# 2026-12-08: o baú do Gamo de Porcelana (45-50) paga os materiais do lendário 50 (Balance.PLUS_ACT_MATS), não mais Aço Anão/Brasa
+	var row50: Dictionary = Balance.PLUS_ACT_MATS.filter(func(r): return int(r["level"]) == 50)[0]
+	var stag_mats: Array = []
+	for pk in Balance.MVP_CHEST[MvpSystem.band_of("porcelain_stag")]:
+		for m in pk["items"]:
+			if not (m in stag_mats):
+				stag_mats.append(m)
+	check(stag_mats.size() == 2 and row50["low"] in stag_mats and row50["high"] in stag_mats, "mvp: baú do Gamo paga Fita e Porcelana (%s)" % [stag_mats])
+	var wolf_mats: Array = []
+	for pk in Balance.MVP_CHEST[MvpSystem.band_of("iron_wolf_king")]:
+		wolf_mats.append_array((pk["items"] as Dictionary).keys())
+	check(Balance.PLUS_KHARZUN_STEEL in wolf_mats, "mvp: baú do Rei Lobo de Ferro (40-45) segue com Aço Anão")
 	# Intendente das Caçadas nas 4 capitais
 	for mid in ["city_aldara", "field_ruins", "field_kharzun", "city_lumeria"]:
 		var it_npc: Dictionary = {}
@@ -45686,7 +45746,7 @@ func _check_act5_bosses(gd, sim) -> void:
 	# Arauto: Chefe de Mundo, MVP faixa 6
 	check(MonstersCatalog.WORLD_BOSSES.has("herald") and WorldBossSystem.act_of_boss("herald") == 5 and Balance.WORLD_BOSS_ACT_TOPS == [30, 45, 50, 55],
 		"Ato V: Arauto é Chefe de Mundo do ato 5")
-	check(Balance.MVP_BAND_STARTS.size() == 7 and int(Balance.MVP_BAND_STARTS[6]) == 55 and int(Balance.MVP_COINS[6]) == 14 and Balance.MVP_CHEST.size() == 7
+	check(Balance.MVP_BAND_STARTS.size() >= 7 and int(Balance.MVP_BAND_STARTS[6]) == 55 and int(Balance.MVP_COINS[6]) == 14 and Balance.MVP_CHEST.size() == Balance.MVP_BAND_STARTS.size()
 		and MvpSystem.band_of("herald") == 6 and gd.items.has("mvp_chest_6") and ResourceLoader.exists("res://assets/icons/art_mvp_chest_6.png"), "Ato V: MVP faixa 6 (55, 7 insígnias, baú 6)")
 	check(MomentsCatalog.WORLD_BOSS_LINES.has("herald"), "Ato V: falas do Arauto no chat")
 	check(EntityView.MOB_ONLY_CLIPS.get("rise", "") == "mob_red_throne" and EntityView.MOB_ONLY_CLIPS.get("idle_throne", "") == "mob_red_throne", "Ato V: o Trono dorme e se levanta (rise)")

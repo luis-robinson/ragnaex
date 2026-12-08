@@ -18,8 +18,8 @@ static func band_of(boss_id: String) -> int:
 		return -1
 	var lo := int(wb["band"][0])
 	var out := 0
-	for i in range(Balance.MVP_BAND_STARTS.size()):
-		if lo >= int(Balance.MVP_BAND_STARTS[i]):
+	for i in range(Balance.MVP_BAND_STARTS.size()):         # o maior início <= lo (a lista não está em ordem: o 45 veio por último)
+		if lo >= int(Balance.MVP_BAND_STARTS[i]) and int(Balance.MVP_BAND_STARTS[i]) >= int(Balance.MVP_BAND_STARTS[out]):
 			out = i
 	return out
 

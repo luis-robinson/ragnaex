@@ -1878,6 +1878,15 @@ const PLUS_KHARZUN_LEVEL := 40              # lendário 40+ (Monte Kharzun, D11)
 const PLUS_KHARZUN_GOLD_MULT := 0.6
 const PLUS_KHARZUN_STEEL := "dwarf_steel"
 const PLUS_KHARZUN_EMBER := "kharzun_ember_core"
+## Lendários 50/55/60 aprimoram com os materiais dos monstros do próprio ato, em qualquer ferreiro (decisão do jogador
+## 2026-12-08: "só caem a fita e a porcelana"). Do maior nível para o menor: a 1ª linha com level <= nível da peça vale.
+## low = +1..+5, high = +6..+9; ouro × PLUS_ACT_GOLD_MULT. O Aço Anão/Brasa fica só para o 40/45 (PLUS_KHARZUN_*).
+const PLUS_ACT_MATS := [
+	{"level": 60, "low": "votive_bronze", "high": "votive_ember"},         # Ato V, Votivos
+	{"level": 55, "low": "living_chitin", "high": "synapse_gland"},        # Ato IV, Enxame
+	{"level": 50, "low": "festim_ribbon", "high": "weeping_porcelain"},    # Ato III, Lumeria
+]
+const PLUS_ACT_GOLD_MULT := 0.6
 ## Telas da forja e do refino (GDD design/gdd/forja-e-refino-ui.md §7/§9): só apresentação.
 const CRAFT_BAND_BELOW := 10                 # "Minha faixa": receitas de nível (seu nível - N) até o seu
 const CRAFT_BATCH_MAX := 20                  # teto do "Criar xN"
@@ -3134,8 +3143,8 @@ const WORLD_BOSS_HP_MOD_MAX := 30.0      # teto do mod_unidade de vida dos chefe
 
 ## Prêmios de MVP (design/gdd/mvp-premios.md; MvpSystem). Faixa = índice pelo começo da faixa do chefe (MonstersCatalog.WORLD_BOSSES):
 ## 0 = 1-10, 1 = 10-20, 2 = 20-30, 3 = 30-40, 4 = 40-45 e 45-50.
-const MVP_BAND_STARTS := [1, 10, 20, 30, 40, 50, 55]
-const MVP_COINS := [4, 6, 6, 8, 10, 12, 14]            # Insígnias de Caçada por luta (§4); dobradas a pedido do usuário 2026-12-07
+const MVP_BAND_STARTS := [1, 10, 20, 30, 40, 50, 55, 45]     # índice = baú mvp_chest_N; o 45 (Gamo de Porcelana) entrou por último em 2026-12-08 (vale o maior início <= faixa)
+const MVP_COINS := [4, 6, 6, 8, 10, 12, 14, 10]            # Insígnias de Caçada por luta (§4); dobradas a pedido do usuário 2026-12-07
 const MVP_SCROLL_CHANCE := 0.25                     # Pergaminho de Refino (15-35%)
 const MVP_SUPER_SCROLL_CHANCE := 0.08               # Pergaminho Superior (5-12%), só da faixa MVP_SUPER_MIN_BAND em diante
 const MVP_SUPER_MIN_BAND := 4
@@ -3155,6 +3164,7 @@ const MVP_CHEST := [
 	[{"items": {"dwarf_steel": 5}, "gold": 0}, {"items": {"kharzun_ember_core": 2}, "gold": 0}, {"items": {"star_ore": 4}, "gold": 600}],
 	[{"items": {"living_chitin": 8}, "gold": 0}, {"items": {"synapse_gland": 3}, "gold": 0}, {"items": {"living_chitin": 4}, "gold": 900}],     # Ato IV (Coro Faminto)
 	[{"items": {"votive_bronze": 8}, "gold": 0}, {"items": {"votive_ember": 3}, "gold": 0}, {"items": {"votive_bronze": 4}, "gold": 1100}],     # Ato V (Arauto do Tributo)
+	[{"items": {"festim_ribbon": 8}, "gold": 0}, {"items": {"weeping_porcelain": 3}, "gold": 0}, {"items": {"festim_ribbon": 4}, "gold": 750}],     # 45-50 (Gamo de Porcelana): materiais do lendário 50 (PLUS_ACT_MATS, 2026-12-08)
 ]
 ## Loja do Intendente das Caçadas (§3.6): preços em insígnias
 const MVP_SHOP_SCROLL := 12

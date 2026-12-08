@@ -2299,7 +2299,8 @@ const PORTAL_GATES := {
 	"to_dg_mirrors": {"level": 48, "quest": "hx3_bells", "text": "As portas da Ópera tremem com os sinos. Enquanto o campanário tocar, o Palácio não abre."},
 	"to_dg_conservatory": {"level": 48, "quest": "hx3_choir_open", "text": "O Conservatório só abre para quem tem a batuta do Maestro do Coro. Fale com o Ponto, na tenda."},
 	"to_rift_garden": {"level": 49, "quests": ["hx3_mirrors", "hx3_veil_open"], "text": "O Véu ainda não se rasgou. Derrube a Condessa Refletida e leve a procissão dos Lúcidos até o Palco Grande."},
-	"to_rift_heart": {"level": 50, "quest": "hx3_veil", "text": "A Porta do Coração está selada enquanto a Anfitriã reinar no Pavilhão."},
+	"to_rift_heart": {"quest": "hx3_veil",     # nível 50 só sugerido (decisão do jogador 2026-12-08)
+		 "text": "A Porta do Coração está selada enquanto a Anfitriã reinar no Pavilhão."},
 	# Salão do Duque (porta lateral do Palácio, casa que abre): o Duque reabre o salão em hx3_duke_hall
 	# Viveiro de Seiva (Brejo das Teias): só nível, sem quest (o Brejo e o Viveiro são opcionais)
 	"to_dg_viveiro": {"level": 17, "text": "A raiz se fecha como um punho. A seiva lá dentro queima quem ainda é fraco: volte no nível 17."},
@@ -3094,7 +3095,8 @@ const LUMERIA_NPCS := {
 	"lumeria_relic": ["Irmão Teodósio, o Relicário", "relic", Color(0.95, 0.72, 0.36), ["Moeda lendária vira peça de lenda, aqui como em toda parte.", "Ouro compra moeda, se a pressa apertar. A festa lá fora não espera."], {}],
 	"lumeria_masters_herald": ["Arauto dos Mestres", "quest", Color(0.95, 0.85, 0.55), ["A Ordem mandou eu seguir quem ascendeu. Seguir, não salvar.", "Os sinos calaram. Agora dá para ouvir o que os mestres ensinam."], {}],
 	"lumeria_dwarf_smith": ["Ferreiro Anão Balin", "smith", Color(0.72, 0.5, 0.34), ["Thrain ficou na montanha. Eu vim com o aço que ele mandou.",
-		"Lendário de nível 40 ou mais? Aço Anão até o +5, Brasa de Kharzun daí em diante. Martelo anão não liga para música.",
+		"Lendário de nível 40 ou 45? Aço Anão até o +5, Brasa de Kharzun daí em diante. Martelo anão não liga para música.",
+		"O do 50 é feito daqui: Fita do Festim até o +5, Porcelana Chorosa daí em diante. Qualquer bigorna serve.",
 		"Trouxe uma carga de Aço Anão e Brasa da montanha. Pague o frete e é seu."], {"shop": "dwarf"}],     # 2026-12-08: desde o L0, vende os materiais do lendário 40+
 	"duke_lumeria": ["Duque Leopoldo de Lumeria", "quest", Color(0.86, 0.78, 0.92), ["Eu dei a primeira festa. Eu achei que seria uma noite só.", "Meu reflexo governou por mim quarenta anos. E governou melhor. É isso que mais dói."], {"pos": [60.0, 2.0, 270.0]}],   # longe da porta da Ópera (>= 6 m do portal)
 }
@@ -3264,7 +3266,7 @@ const RIFT_NPCS := {
 }
 
 ## O Roseiral Sem Fim (49-50, mapa próprio do Blender): Posto da Aurora (cristal em L4), Pavilhão da Anfitriã ao norte
-## (Vessaline, spawner do JSON), Porta do Coração (rift_heart, nível 50 + hx3_veil). Montaria vale (é campo, não masmorra).
+## (Vessaline, spawner do JSON), Porta do Coração (rift_heart, só hx3_veil; nível 50 sugerido). Montaria vale (é campo, não masmorra).
 static func _rift_garden() -> MapDef:
 	var z := load_zone("rift_garden")
 	var raw := act3_zone_data("rift_garden")
