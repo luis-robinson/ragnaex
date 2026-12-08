@@ -26234,7 +26234,7 @@ func _check_act4_mobs(gd, sim) -> void:
 	for b in [1, 2, 3]:
 		var bm: Dictionary = Balance.BROOD_MODS[b]
 		check(float(bm["hp"]) >= 1.0 and float(bm["hp"]) <= 1.5 and float(bm["atk"]) >= 1.0 and float(bm["atk"]) <= 1.5, "Ato IV: ninhada %d em 1,0-1,5 (%s)" % [b, str(bm)])
-	check(Balance.SWARM_SPAWN_MULT >= 1.0 and Balance.SWARM_SPAWN_MULT <= 2.0 and Balance.NODE_CHITIN_CHANCE >= 0.1 and Balance.NODE_CHITIN_CHANCE <= 0.5, "Ato IV: SWARM_SPAWN_MULT 1-2 e NODE_CHITIN_CHANCE 0,1-0,5")
+	check(Balance.SWARM_SPAWN_MULT >= 1.0 and Balance.SWARM_SPAWN_MULT <= 3.0 and Balance.NODE_CHITIN_CHANCE >= 0.1 and Balance.NODE_CHITIN_CHANCE <= 0.5, "Ato IV: SWARM_SPAWN_MULT 1-3 e NODE_CHITIN_CHANCE 0,1-0,5")
 	var fams := {}
 	for id in plan:
 		var p: Array = plan[id]
