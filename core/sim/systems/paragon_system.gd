@@ -15,9 +15,9 @@ const TABS := [
 	["utility", ["speed_pct", "mp_regen_pct", "mp_cost_pct", "gold_find_pct", "cdr"]],
 ]
 
-## XP para subir do nível de Maestria `n` para n+1. Ex.: xp_for(0) = xp_for_level(59) × 0,5.
+## XP para subir do nível de Maestria `n` para n+1. Ex.: xp_for(0) = xp_for_level(59) × 0,5 (sem o XP_LATE_MULT do 45-60).
 static func xp_for(n: int) -> int:
-	return int(round(Balance.xp_for_level(Balance.MAX_LEVEL - 1) * Balance.PARAGON_XP_MULT * (1.0 + Balance.PARAGON_XP_GROWTH * maxi(0, n))))
+	return int(round(Balance.xp_base_for_level(Balance.MAX_LEVEL - 1) * Balance.XP_LEVEL_MULT * Balance.PARAGON_XP_MULT * (1.0 + Balance.PARAGON_XP_GROWTH * maxi(0, n))))
 
 ## A Maestria está aberta para `e` (nível 60)?
 static func unlocked(e: SimEntity) -> bool:

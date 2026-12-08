@@ -209,6 +209,10 @@ const DMG_VARIANCE := 0.1
 ## 2026-11-24 (pedido do usuário: os mapas já têm opcionais bastante): subir de nível exige XP_LEVEL_MULT × a curva base;
 ## as recompensas continuam na curva base (quests ~45% da faixa BASE = ~22% da exigida; o resto vem do opcional).
 const XP_LEVEL_MULT := 2.0
+## 2026-12-08 (pedido do jogador: "triplique a XP de 45 a 60"): do nível XP_LATE_FROM em diante a exigida é × XP_LATE_MULT
+## por cima do XP_LEVEL_MULT; recompensas e a Maestria do 60 (Paragon) seguem na curva sem este ×.
+const XP_LATE_FROM := 45
+const XP_LATE_MULT := 3.0
 const XP_MIN_BASE := 6.5
 const XP_MIN_PER_LEVEL := 1.75
 const XP_KILLS_PER_MIN := 3.0            # solo, contando o caminho entre um e outro
@@ -1426,7 +1430,11 @@ const BOT_SIG_LOOKAHEAD := 1.5              # s: faixa/anel que cai até isto de
 const BOT_DODGE_MIN_RADIUS := 1.2          # telegrafia menor que isto (golpe curto) não dá para fugir: bloqueia ou aguenta (investida: sempre foge da linha)
 const PARTY_SEEK_MAX := 3                  # /party: quantos bots do mapa oferecem grupo (um convite por vez)
 const PARTY_SEEK_COOLDOWN := 20.0          # s entre dois /party
-const STORAGE_SLOTS := 48                  # tipos de item no depósito (cada um empilha)
+const STORAGE_SLOTS := 250                 # tipos de item no depósito (cada um empilha); era 48 (pedido do jogador 2026-12-08)
+## Vagas compradas no Guarda-volumes (estilo baú do Diablo): cada compra soma STORAGE_EXPANSION_SLOTS; preço da N-ésima
+## compra = STORAGE_EXPANSION_PRICES[N-1] (ouro); a lista diz quantas existem (250 -> 500).
+const STORAGE_EXPANSION_SLOTS := 50
+const STORAGE_EXPANSION_PRICES := [25000, 50000, 100000, 200000, 400000]
 const NPC_WALK_SPEED := 1.9                # m/s dos moradores que passeiam
 const NPC_WAIT_MIN := 3.0                  # s parado entre um passeio e outro
 const NPC_WAIT_MAX := 10.0
@@ -1907,6 +1915,8 @@ const LUMERIA_JEWEL_RIBBON := 10              # Fitas do Festim por receita
 const LUMERIA_JEWEL_PORCELAIN := 6            # Porcelanas Chorosas por receita
 ## Vinho Claro (alquimia, cadeia da Destiladora; GDD ato3 §5): poção forte de MP
 const CLEAR_WINE_MANA_PCT := 0.6
+## Balin (Lumeria) vende os materiais do lendário 40+ com frete (2026-12-08: no 45 o jogador chega sem eles): × preço do item
+const SHOP_FREIGHT_MULT := {"dwarf_steel": 5.0, "kharzun_ember_core": 5.0}
 const PLUS_KHARZUN_SMITHS := ["dwarf_smith", "lumeria_dwarf_smith"]   # só os Ferreiros Anões (Thrain no Kharzun, Balin em Lumeria, D13) aprimoram o lendário 40+
 const LEGENDARY_COINS_BOSS := 2              # chefe (e Rei) solta 2 moedas lendárias; monstro comum, 1
 ## O lendário cai como Moeda Lendária; a Relicária troca: peça do tier i (LEGENDARY_LEVELS) custa i+1 moedas
@@ -2594,7 +2604,7 @@ static func points_at(level: int) -> int:
 
 ## XP exigida para subir do nível `level` = curva base × XP_LEVEL_MULT (o que a barra mostra e o que sobe de nível).
 static func xp_for_level(level: int) -> int:
-	return int(round(xp_base_for_level(level) * XP_LEVEL_MULT))
+	return int(round(xp_base_for_level(level) * XP_LEVEL_MULT * (XP_LATE_MULT if level >= XP_LATE_FROM else 1.0)))
 
 ## Curva base (tempo de jogo planejado, GDD F1): calibra as RECOMPENSAS (XP das quests por faixa, eventos de estrada).
 static func xp_base_for_level(level: int) -> int:

@@ -3048,6 +3048,14 @@ func storage_deposit(e: SimEntity, item_id: String, count: int = 1) -> bool:
 	return ItemSystem.storage_deposit(self, e, item_id, count)
 func storage_withdraw(e: SimEntity, item_id: String, count: int = 1) -> bool:
 	return ItemSystem.storage_withdraw(self, e, item_id, count)
+func storage_capacity(e: SimEntity) -> int:
+	return ItemSystem.storage_capacity(e)
+func storage_expand_cost(e: SimEntity) -> int:
+	return ItemSystem.storage_expand_cost(e)
+func storage_expand_error(e: SimEntity) -> String:
+	return ItemSystem.storage_expand_error(self, e)
+func storage_expand(e: SimEntity) -> bool:
+	return ItemSystem.storage_expand(self, e)
 # PortalSystem
 func _check_portals(e: SimEntity, m: Dictionary) -> void:
 	PortalSystem.check_portals(self, e, m)
@@ -3387,11 +3395,15 @@ func chain_start(chain_id: String, point: int = -1) -> Dictionary:
 
 ## Preço de loja de `item` para `e` agora (Feira: desconto no mapa da cadeia).
 func shop_price(e: SimEntity, it: ItemDef) -> int:
-	return maxi(1, roundi(it.price * ChainSystem.shop_mult(self, e.map_id))) if it.price > 0 else it.price
+	return maxi(1, roundi(it.price * _shop_mult(e, it.id))) if it.price > 0 else it.price
 
 ## Compra na loja com o preço de agora (shop_price).
 func shop_buy(e: SimEntity, item_id: String, count: int = 1) -> bool:
-	return CraftSystem.buy(e, item_id, count, ChainSystem.shop_mult(self, e.map_id))
+	return CraftSystem.buy(e, item_id, count, _shop_mult(e, item_id))
+
+## Feira da cadeia × frete do item (Balance.SHOP_FREIGHT_MULT: material do Kharzun vendido longe da montanha).
+func _shop_mult(e: SimEntity, item_id: String) -> float:
+	return ChainSystem.shop_mult(self, e.map_id) * float(Balance.SHOP_FREIGHT_MULT.get(item_id, 1.0))
 
 # --- Guerra de Guildas (GvgSystem; design/gdd/guerra-de-guildas.md; contrato wave6 §3) ---
 ## Dados da aba "Guerra" da janela da Guilda: {guilds, record, can_start, why, insignias}.

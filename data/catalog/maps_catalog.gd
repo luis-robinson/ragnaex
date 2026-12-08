@@ -3094,7 +3094,8 @@ const LUMERIA_NPCS := {
 	"lumeria_relic": ["Irmão Teodósio, o Relicário", "relic", Color(0.95, 0.72, 0.36), ["Moeda lendária vira peça de lenda, aqui como em toda parte.", "Ouro compra moeda, se a pressa apertar. A festa lá fora não espera."], {}],
 	"lumeria_masters_herald": ["Arauto dos Mestres", "quest", Color(0.95, 0.85, 0.55), ["A Ordem mandou eu seguir quem ascendeu. Seguir, não salvar.", "Os sinos calaram. Agora dá para ouvir o que os mestres ensinam."], {}],
 	"lumeria_dwarf_smith": ["Ferreiro Anão Balin", "smith", Color(0.72, 0.5, 0.34), ["Thrain ficou na montanha. Eu vim com o aço que ele mandou.",
-		"Lendário de nível 40 ou mais? Aço Anão até o +5, Brasa de Kharzun daí em diante. Martelo anão não liga para música."], {}],
+		"Lendário de nível 40 ou mais? Aço Anão até o +5, Brasa de Kharzun daí em diante. Martelo anão não liga para música.",
+		"Trouxe uma carga de Aço Anão e Brasa da montanha. Pague o frete e é seu."], {"shop": "dwarf"}],     # 2026-12-08: desde o L0, vende os materiais do lendário 40+
 	"duke_lumeria": ["Duque Leopoldo de Lumeria", "quest", Color(0.86, 0.78, 0.92), ["Eu dei a primeira festa. Eu achei que seria uma noite só.", "Meu reflexo governou por mim quarenta anos. E governou melhor. É isso que mais dói."], {"pos": [60.0, 2.0, 270.0]}],   # longe da porta da Ópera (>= 6 m do portal)
 }
 
@@ -3155,6 +3156,8 @@ static func _act3_npcs(table: Dictionary, npc_pos: Dictionary, seed0: int) -> Ar
 			shop = MERCHANT_SHOP + GearCatalog.shop_ids() + GearCatalog.starter_weapon_ids(GameData.items)
 		elif ex.get("shop", "") == "healer":
 			shop = HEALER_SHOP
+		elif ex.get("shop", "") == "dwarf":          # Ferreiro Anão longe do Kharzun: materiais do lendário 40+
+			shop = [Balance.PLUS_KHARZUN_STEEL, Balance.PLUS_KHARZUN_EMBER]
 		var d := _npc(nid, n[0], float(p[0]), float(p[1]), n[1], n[2], n[3], float(p[2]), shop)
 		for k in ["model", "if", "unless", "dialog_after"]:
 			if ex.has(k):

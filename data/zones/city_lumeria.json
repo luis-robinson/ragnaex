@@ -20365,9 +20365,6 @@
   }
  ],
  "stage_npcs": {
-  "lumeria_dwarf_smith": {
-   "if": "hx3_bells"
-  },
   "lumeria_masters_herald": {
    "if": "hx3_bells"
   },

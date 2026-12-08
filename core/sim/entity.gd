@@ -215,6 +215,7 @@ var shot_ready_at: float = 0.0     # Bala na Agulha (Corsário): quando a pistol
 var combo_spent: int = 0           # Bravata gasta no último finalizador (Tiro Entre os Olhos), para o FX e os testes
 var lost_leader_t: float = 0.0     # s em outro mapa que o líder do grupo (bots: reaparecem ao lado dele)
 var storage: Dictionary = {}         # depósito (NPC Guarda-volumes): item_id -> count; salvo com o personagem
+var storage_extra: int = 0           # expansões do depósito compradas (× Balance.STORAGE_EXPANSION_SLOTS vagas); save `storage_extra`
 var equipment: Dictionary = {}       # ItemDef.Slot -> ItemDef
 var potion_slots: Array[String] = ["", "", ""]
 ## Auto-poção do jogador (ItemSystem.auto_potion; GDD auto-pocao): vazio = padrões, tudo desligado. Vai no save.

@@ -329,8 +329,27 @@ func _storage(body: VBoxContainer) -> void:
 	row.add_theme_constant_override("separation", 18)
 	body.add_child(row)
 	row.add_child(_store_side("Bolsa", p.inventory, true))
-	row.add_child(_store_side("Depósito (%d/%d)" % [p.storage.size(), Balance.STORAGE_SLOTS], p.storage, false))
+	row.add_child(_store_side("Depósito (%d/%d)" % [p.storage.size(), Sim.storage_capacity(p)], p.storage, false))
 	body.add_child(UiKit.para("Clique: leva a pilha toda  ·  Shift+clique: leva 1  ·  equipado não entra (tire no boneco primeiro)", 11, UiKit.MUTED))
+	body.add_child(storage_expand_row(p))
+
+## Linha "Comprar +N vagas" do depósito (ou o aviso de tamanho máximo).
+func storage_expand_row(p: SimEntity) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	var cost := Sim.storage_expand_cost(p)
+	if cost < 0:
+		h.add_child(UiKit.label("Depósito no tamanho máximo (%d vagas)." % Sim.storage_capacity(p), 12, UiKit.MUTED))
+		return h
+	var b := UiKit.button("Comprar +%d vagas (%d ouro)" % [Balance.STORAGE_EXPANSION_SLOTS, cost], _on_storage_expand, 260)
+	b.disabled = Sim.storage_expand_error(p) != ""
+	h.add_child(b)
+	h.add_child(UiKit.label("Ampliações: %d/%d" % [p.storage_extra, Balance.STORAGE_EXPANSION_PRICES.size()], 12, UiKit.MUTED))
+	return h
+
+func _on_storage_expand() -> void:
+	if Sim.storage_expand(Sim.player):
+		_rebuild()
 
 func _store_side(title: String, items: Dictionary, from_bag: bool) -> Control:
 	var v := VBoxContainer.new()
@@ -466,6 +485,8 @@ func _dialog(body: VBoxContainer) -> void:
 		"smith":
 			actions.add_child(UiKit.button("Usar a forja", func(): mode = "craft"; _rebuild(), 140))
 			actions.add_child(UiKit.button("Aprimorar (+1 a +9)", func(): mode = "enhance"; _rebuild(), 170))
+			if not (npc.get("shop", []) as Array).is_empty():     # Balin (Lumeria): Aço Anão e Brasa com frete
+				actions.add_child(UiKit.button("Comprar materiais", func(): mode = "shop"; shop_tab = "all"; _rebuild(), 170))
 		"alchemy":
 			actions.add_child(UiKit.button("Usar o caldeirão", func(): mode = "craft"; _rebuild(), 140))
 		"trainer":

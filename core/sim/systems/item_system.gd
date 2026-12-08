@@ -621,13 +621,42 @@ static func near_station(sim: WorldSim, e: SimEntity, role: String) -> bool:
 			return true
 	return false
 
-## Guarda `count` do item da bolsa no depósito (equipado não entra; tipos limitados a STORAGE_SLOTS).
+## Vagas do depósito (tipos de item): base + expansões compradas.
+static func storage_capacity(e: SimEntity) -> int:
+	return Balance.STORAGE_SLOTS + Balance.STORAGE_EXPANSION_SLOTS * clampi(e.storage_extra, 0, Balance.STORAGE_EXPANSION_PRICES.size())
+
+## Ouro da próxima expansão do depósito (-1 = já comprou todas).
+static func storage_expand_cost(e: SimEntity) -> int:
+	return int(Balance.STORAGE_EXPANSION_PRICES[e.storage_extra]) if e.storage_extra >= 0 and e.storage_extra < Balance.STORAGE_EXPANSION_PRICES.size() else -1
+
+## Por que não dá para comprar mais vagas ("" = dá). Só perto do Guarda-volumes.
+static func storage_expand_error(sim: WorldSim, e: SimEntity) -> String:
+	var cost := storage_expand_cost(e)
+	if cost < 0:
+		return "O depósito já está no tamanho máximo (%d vagas)." % storage_capacity(e)
+	if not near_station(sim, e, "storage"):
+		return "Só no Guarda-volumes."
+	if e.gold < cost:
+		return "Ouro insuficiente (%d)." % cost
+	return ""
+
+## Compra +STORAGE_EXPANSION_SLOTS vagas no depósito.
+static func storage_expand(sim: WorldSim, e: SimEntity) -> bool:
+	if storage_expand_error(sim, e) != "":
+		return false
+	e.gold -= storage_expand_cost(e)
+	e.storage_extra += 1
+	if e == sim.player:
+		Events.post(&"notification", "Depósito ampliado: %d vagas." % storage_capacity(e))
+	return true
+
+## Guarda `count` do item da bolsa no depósito (equipado não entra; tipos limitados a storage_capacity).
 static func storage_deposit(sim: WorldSim, e: SimEntity, item_id: String, count: int = 1) -> bool:
 	if count <= 0 or not e.has_item(item_id, count) or not near_station(sim, e, "storage"):
 		return false
-	if not e.storage.has(item_id) and e.storage.size() >= Balance.STORAGE_SLOTS:
+	if not e.storage.has(item_id) and e.storage.size() >= storage_capacity(e):
 		if e == sim.player:
-			Events.post(&"notification", "Depósito cheio (%d tipos de item)." % Balance.STORAGE_SLOTS)
+			Events.post(&"notification", "Depósito cheio (%d tipos de item)." % storage_capacity(e))
 		return false
 	e.remove_item(item_id, count)
 	e.storage[item_id] = int(e.storage.get(item_id, 0)) + count

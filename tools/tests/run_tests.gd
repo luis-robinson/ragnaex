@@ -7445,12 +7445,41 @@ func _check_party_seek_storage(gd, sim, save) -> void:
 	check(sim.storage_deposit(me, "iron_ore", 3) and int(me.inventory.get("iron_ore", 0)) == 2 and int(me.storage.get("iron_ore", 0)) == 3, "depósito guarda")
 	check(not sim.storage_deposit(me, "iron_ore", 5), "não guarda mais do que tem")
 	check(sim.storage_withdraw(me, "iron_ore", 3) and not me.storage.has("iron_ore") and int(me.inventory["iron_ore"]) == 5, "depósito devolve")
+	# 2026-12-08 (pedido do jogador): 250 vagas e ampliações compradas no Guarda-volumes (estilo baú do Diablo)
+	me.storage_extra = 0
+	check(Balance.STORAGE_SLOTS == 250 and sim.storage_capacity(me) == 250, "depósito: 250 vagas de base")
+	var gold0 := me.gold
+	me.gold = 0
+	check(sim.storage_expand_error(me).begins_with("Ouro insuficiente") and not sim.storage_expand(me), "depósito: ampliar sem ouro recusa")
+	me.gold = 10000000
+	var paid := 0
+	for i in range(Balance.STORAGE_EXPANSION_PRICES.size()):
+		paid += sim.storage_expand_cost(me)
+		check(sim.storage_expand(me), "depósito: ampliação %d" % (i + 1))
+	check(sim.storage_capacity(me) == 250 + Balance.STORAGE_EXPANSION_SLOTS * Balance.STORAGE_EXPANSION_PRICES.size() and me.gold == 10000000 - paid,
+		"depósito: %d vagas depois de todas as ampliações, ouro cobrado (%d)" % [sim.storage_capacity(me), paid])
+	check(sim.storage_expand_cost(me) == -1 and not sim.storage_expand(me), "depósito: não passa do máximo")
+	me.storage = {}
+	for iid in gd.items.keys():
+		if me.storage.size() >= sim.storage_capacity(me):
+			break
+		if iid != "iron_ore":
+			me.storage[iid] = 1
+	me.inventory["iron_ore"] = 1
+	check(me.storage.size() == sim.storage_capacity(me) and not sim.storage_deposit(me, "iron_ore", 1), "depósito cheio recusa tipo novo")
+	me.inventory = {"iron_ore": 5}
 	me.position = town + Vector3(20, 0, 20)
 	check(not sim.storage_deposit(me, "iron_ore", 1), "longe do NPC não guarda")
+	me.gold = 1000000
+	me.storage_extra = 0
+	check(sim.storage_expand_error(me) == "Só no Guarda-volumes." and not sim.storage_expand(me), "depósito: só amplia perto do Guarda-volumes")
+	me.gold = gold0
+	me.storage_extra = 2
 	me.storage = {"wolf_pelt": 4}
 	save.save_player(me)
 	var d: Dictionary = save.load_data()
-	check(int(d.get("storage", {}).get("wolf_pelt", 0)) == 4, "save guarda o depósito")
+	check(int(d.get("storage", {}).get("wolf_pelt", 0)) == 4 and int(d.get("storage_extra", 0)) == 2, "save guarda o depósito e as ampliações")
+	me.storage_extra = 0
 	save.delete_slot(TEST_SLOT)
 	sim.despawn(me)
 	# cor: Slime Azul fica azul; o Slime (dono do modelo) não muda; olho não muda
@@ -14467,7 +14496,7 @@ func _check_act4_progression(gd, sim) -> void:
 	check(Balance.MAX_LEVEL >= 55 and Balance.ASC_ACT2_MAX_LEVEL == 45, "Ato IV: teto 55+ (Ato V: 60), ascensão parada no 45 (%d, %d)" % [Balance.MAX_LEVEL, Balance.ASC_ACT2_MAX_LEVEL])
 	var f1 := {50: 182080, 51: 187540, 52: 193100, 53: 198720, 54: 204400}
 	for l in f1:
-		check(absi(Balance.xp_for_level(l) - int(f1[l])) <= 20, "F1 Ato IV: XP exigida %d -> %d ≈ %d (%d)" % [l, l + 1, f1[l], Balance.xp_for_level(l)])
+		check(absi(Balance.xp_for_level(l) - int(f1[l] * Balance.XP_LATE_MULT)) <= 60, "F1 Ato IV: XP exigida %d -> %d ≈ %d × %.0f (%d)" % [l, l + 1, f1[l], Balance.XP_LATE_MULT, Balance.xp_for_level(l)])
 	check((Balance.xp_for_level(55) == 0) == (Balance.MAX_LEVEL == 55) and Balance.XP_BANDS.has([50, 55]) and is_equal_approx(Balance.quest_share(50), 0.5), "XP no 55 só acima do teto; faixa 50-55 com 50% de missão")
 	var h := 0.0
 	for l in range(50, 55):
@@ -14630,7 +14659,7 @@ func _check_act5_progression(gd, sim) -> void:
 	check(Balance.MAX_LEVEL == 60 and Balance.ASC_MAX_LEVEL == 60 and Balance.ASC_ACT2_MAX_LEVEL == 45, "Ato V: teto 60, ascensão até o 60 (opção A; Ato II até o 45) (%d, %d)" % [Balance.MAX_LEVEL, Balance.ASC_MAX_LEVEL])
 	var f1 := {55: 210180, 56: 216020, 57: 221940, 58: 227920, 59: 233980}
 	for l in f1:
-		check(absi(Balance.xp_for_level(l) - int(f1[l])) <= 20, "F1 Ato V: XP exigida %d -> %d ≈ %d (%d)" % [l, l + 1, f1[l], Balance.xp_for_level(l)])
+		check(absi(Balance.xp_for_level(l) - int(f1[l] * Balance.XP_LATE_MULT)) <= 60, "F1 Ato V: XP exigida %d -> %d ≈ %d × %.0f (%d)" % [l, l + 1, f1[l], Balance.XP_LATE_MULT, Balance.xp_for_level(l)])
 	check(Balance.xp_for_level(60) == 0 and Balance.XP_BANDS[-1] == [55, 60] and is_equal_approx(Balance.quest_share(55), 0.5), "sem XP no 60; faixa 55-60 com 50% de missão")
 	check(absi(Balance.band_xp_base(55, 60) - 555020) <= 50, "faixa 55-60: curva base ≈ 555 020 (%d)" % Balance.band_xp_base(55, 60))
 	var h := 0.0
@@ -16274,8 +16303,12 @@ func _check_xp_budget(gd) -> void:
 	var kills_l25: float = Balance.xp_base_for_level(25) * (1.0 - Balance.XP_QUEST_SHARE) / gd.monsters["skeleton"].xp
 	check(kills_l25 > 100 and kills_l25 < 400, "nível 25: ~%d abates de esqueleto (não milhares)" % int(kills_l25))
 	# 2026-11-24 (pedido do usuário): subir exige XP_LEVEL_MULT x a curva base; as recompensas ficam na base
-	for lv in [1, 10, 25, 30, 44, 49]:
+	for lv in [1, 10, 25, 30, 44]:
 		check(Balance.xp_for_level(lv) == int(round(Balance.xp_base_for_level(lv) * Balance.XP_LEVEL_MULT)), "XP exigida no %d = %.1fx a base (%d)" % [lv, Balance.XP_LEVEL_MULT, Balance.xp_for_level(lv)])
+	# 2026-12-08 (pedido do jogador): do 45 ao 59 a exigida é × XP_LATE_MULT por cima (triplicada); recompensas na base
+	check(is_equal_approx(Balance.XP_LATE_MULT, 3.0) and Balance.XP_LATE_FROM == 45, "XP 45-60: triplicada a partir do 45")
+	for lv in [45, 49, 50, 55, 59]:
+		check(Balance.xp_for_level(lv) == int(round(Balance.xp_base_for_level(lv) * Balance.XP_LEVEL_MULT * Balance.XP_LATE_MULT)), "XP exigida no %d = %.0fx a base (%d)" % [lv, Balance.XP_LEVEL_MULT * Balance.XP_LATE_MULT, Balance.xp_for_level(lv)])
 	check(is_equal_approx(Balance.XP_LEVEL_MULT, 2.0) and Balance.band_xp(1, 10) == Balance.band_xp_base(1, 10) * 2, "XP exigida dobrada (faixa 1-10: %d)" % Balance.band_xp(1, 10))
 
 ## Teia no 30 (design/gdd/progression.md): a média das builds dá ~x1,4 de ATK e ~x1,2 de HP (Balance.WEB_GAIN_*);
@@ -31473,7 +31506,8 @@ func _check_act3_quests(gd, sim) -> void:
 		var h: QuestDef = gd.quests.get("h_" + mid)
 		if gd.monsters[mid].move_speed > 0.0 and MapsCatalog.ACT3_MAPS.any(func(m): return gd.maps[m].spawners.any(func(sp): return sp["monster_id"] == mid)):
 			check(h != null and h.giver_npc == "lumeria_board" and h.repeatable, "Ato III: caçada de %s no Quadro dos Lúcidos" % mid)
-	# L1: hx3_bells liga o Ferreiro Anão do Bairro (estágio do JSON)
+	# 2026-12-08 (relato do jogador: no 45 em Lumeria não aprimorava o lendário 40/45): o Ferreiro Anão está no Bairro desde o L0
+	# e vende Aço Anão e Brasa com frete (Balance.SHOP_FREIGHT_MULT)
 	var w := WorldSim.new()
 	w.load_map(gd.maps["city_lumeria"])
 	var p: SimEntity = w.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Sinos", "city_lumeria", Vector3(-75, 0, 2))
@@ -31482,9 +31516,24 @@ func _check_act3_quests(gd, sim) -> void:
 	for n in gd.maps["city_lumeria"].npcs:
 		if n["id"] == "lumeria_dwarf_smith":
 			smith = n
-	check(not smith.is_empty() and not WorldState.active(w, smith), "L0: Ferreiro Anão ainda não chegou")
+	check(not smith.is_empty() and WorldState.active(w, smith), "L0: Ferreiro Anão já está no Bairro")
+	var dshop: Array = smith.get("shop", [])
+	check(dshop.has(Balance.PLUS_KHARZUN_STEEL) and dshop.has(Balance.PLUS_KHARZUN_EMBER), "Ferreiro Anão de Lumeria vende Aço Anão e Brasa")
+	var steel_it: ItemDef = gd.items[Balance.PLUS_KHARZUN_STEEL]
+	check(w.shop_price(p, steel_it) == roundi(steel_it.price * float(Balance.SHOP_FREIGHT_MULT[steel_it.id])) and w.shop_price(p, steel_it) > steel_it.price, "Aço Anão em Lumeria custa o frete (%d)" % w.shop_price(p, steel_it))
+	var l45: ItemDef = null
+	for lid in GameData.legendary_pool(p.class_def, 45):
+		var lit: ItemDef = gd.items.get(str(lid))
+		if lit != null and lit.is_equipment() and lit.slot == ItemDef.Slot.HEAD:
+			l45 = lit
+	check(l45 != null, "lendário 45 de cabeça do paladino existe")
+	if l45 != null:
+		p.add_item(l45.id, 1)
+		p.gold = 1000000
+		p.add_item(Balance.PLUS_KHARZUN_STEEL, 10)
+		check(w.enhance_error(p, l45.id, -1, "lumeria_dwarf_smith") == "" and w.enhance_error(p, l45.id, -1, "lumeria_smith") != "", "lendário 45: Balin aprimora em Lumeria (a Ferreira Brites não)")
 	p.quests_completed.append(MapsCatalog.Q3_BELLS)
-	check(WorldState.active(w, smith), "L1: hx3_bells traz o Ferreiro Anão")
+	check(WorldState.active(w, smith), "L1: o Ferreiro Anão continua no Bairro")
 	# chegada: REACH Lumeria se cumpre no mapa e entrega na Irmã Clara
 	var arr: QuestDef = gd.quests["hx3_arrival"]
 	p.quests_active[arr.id] = 0
@@ -31759,8 +31808,9 @@ func _check_act3_maps(gd, sim) -> void:
 		ids[n["id"]] = n
 	for nid in ["sister_celeste", "lumeria_smith", "lumeria_alchemist", "lumeria_merchant", "lumeria_storage", "lumeria_board", "lumeria_relic", "crystal_city_lumeria", "trainer_city_lumeria"]:
 		check(ids.has(nid) and lum.in_hub(ids[nid]["pos"]) and not ids[nid].has("if"), "Lumeria: %s no Bairro desde L0" % nid)
-	for nid in ["lumeria_dwarf_smith", "lumeria_masters_herald"]:
+	for nid in ["lumeria_masters_herald"]:
 		check(ids.has(nid) and ids[nid].get("if", "") == MapsCatalog.Q3_BELLS, "Lumeria: %s chega em L1 (hx3_bells)" % nid)
+	check(ids.has("lumeria_dwarf_smith") and not ids["lumeria_dwarf_smith"].has("if"), "Lumeria: Ferreiro Anão no Bairro desde L0 (2026-12-08)")
 	check(ids.has("duke_lumeria") and ids["duke_lumeria"].get("if", "") == MapsCatalog.Q3_MIRRORS, "Lumeria: o Duque aparece em L3 (hx3_mirrors)")
 	check("lumeria_dwarf_smith" in Balance.PLUS_KHARZUN_SMITHS, "D13: o Ferreiro Anão de Lumeria aprimora o lendário 40+")
 	check(lum.npcs.filter(func(n): return n.has("fighter")).size() >= 4, "Lumeria: guarnição nas portas do Bairro")
@@ -46127,7 +46177,7 @@ func _check_paragon(gd, sim, save) -> void:
 		check(Balance.PARAGON_BOT_ORDER.has(role), "paragon: ordem de gasto para o papel %s" % role)
 	check(InputMap.has_action("ui_paragon") and KeyBindings.actions().has("ui_paragon"), "paragon: ação ui_paragon no InputMap e trocável (KeyBindings)")
 	# 1) fórmula do XP por nível
-	var x59 := Balance.xp_for_level(Balance.MAX_LEVEL - 1)
+	var x59 := Balance.xp_base_for_level(Balance.MAX_LEVEL - 1) * Balance.XP_LEVEL_MULT     # a Maestria fica fora do × do 45-60
 	check(ParagonSystem.xp_for(0) == int(round(x59 * 0.5)) and ParagonSystem.xp_for(100) == int(round(x59 * 0.5 * 3.0)),
 		"paragon: XP(n) = xp_for_level(59) × 0,5 × (1 + 0,02n) (%d, %d)" % [ParagonSystem.xp_for(0), ParagonSystem.xp_for(100)])
 	var at := ALDARA_FIELD + Vector3(0, 0, 30)

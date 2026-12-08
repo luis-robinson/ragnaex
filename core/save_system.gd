@@ -256,7 +256,7 @@ func save_player(p: SimEntity) -> void:
 	var data := {
 		"name": p.name, "class": p.class_def.id, "look": p.look, "level": p.level, "xp": p.xp, "gold": p.gold,
 		"hp": p.hp, "mp": p.mp, "map": place["map"], "pos": place["pos"],
-		"inventory": p.inventory, "storage": p.storage, "equipment": eq, "mastery": p.mastery, "mastery_points": p.mastery_points, "tree": p.tree.keys(), "asc_tree": p.asc_tree.keys(),
+		"inventory": p.inventory, "storage": p.storage, "storage_extra": p.storage_extra, "equipment": eq, "mastery": p.mastery, "mastery_points": p.mastery_points, "tree": p.tree.keys(), "asc_tree": p.asc_tree.keys(),
 		"potion_slots": p.potion_slots,
 		"learned": p.learned.keys(), "talents": p.talents.keys(),
 		"loadout": p.skills.map(func(s): return s.id if s else ""),
@@ -319,6 +319,7 @@ func apply_to(p: SimEntity, d: Dictionary) -> void:
 	p.level = int(d.get("level", 1))
 	p.xp = int(d.get("xp", 0))
 	p.storage = {}
+	p.storage_extra = clampi(int(d.get("storage_extra", 0)), 0, Balance.STORAGE_EXPANSION_PRICES.size())     # campo opcional (save antigo = 0)
 	var st: Dictionary = d.get("storage", {})
 	for iid in st:
 		var sid := migrate_item_id(str(iid))          # peça de build que saiu do jogo vira a equivalente

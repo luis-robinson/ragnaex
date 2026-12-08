@@ -1123,7 +1123,8 @@ def build(export=False):
         {"tag": "l0_palacio_fechado", "unless": Q_BELLS}, {"tag": "l1_forja_ana", "if": Q_BELLS},
         {"tag": "l3_duque", "if": Q_MIRRORS}, {"tag": "l0_confete", "unless": Q_VEIL}, {"tag": "l4_manha", "if": Q_VEIL},
     ]
-    z.data["stage_npcs"] = {"lumeria_dwarf_smith": {"if": Q_BELLS}, "lumeria_masters_herald": {"if": Q_BELLS}, "duke_lumeria": {"if": Q_MIRRORS}}
+    # Ferreiro Anão desde o L0 (2026-12-08: no 45 o jogador chega com lendário 40/45 e só ele aprimora)
+    z.data["stage_npcs"] = {"lumeria_masters_herald": {"if": Q_BELLS}, "duke_lumeria": {"if": Q_MIRRORS}}
     z.data["crystal_hint"] = list(crystal)
     z.data["trainer_hint"] = list(trainer)
     z.data["town"]["centerpiece"] = {"kind": "sino_abafado", "bell": list(BC), "max_height": 3.7, "plaza_r": B_PLAZA_R, "crystal": list(crystal),
