@@ -3049,7 +3049,10 @@ const ARENA_CHAT_CHANCE := 0.7           # bot comenta o fim da corrida no chat 
 const GBANK_TICK := 10.0                 # min de jogo entre pulsos de depósito dos bots
 const GBANK_FIRST_PULSE := 60.0          # s até o 1º pulso (boas-vindas) depois de entrar na guilda
 const GBANK_WELCOME := Vector2i(3, 5)    # itens de boas-vindas no 1º pulso (guilda nova / save antigo)
-const GBANK_SLOTS := 60                  # teto de itens livres (reservado de encomenda não conta)
+const GBANK_SLOTS := 60                  # teto de itens livres que os BOTS puseram (reservado de encomenda não conta)
+## Vagas do jogador no banco, à parte das dos bots (2026-12-08: com as 60 vagas cheias de itens do jogador, tudo o que
+## um bot punha saía no mesmo instante e parecia que os bots só tiravam).
+const GBANK_PLAYER_SLOTS := 120
 const GBANK_EVICT_WINDOW := 10           # cheio: sai o mais barato entre os N mais velhos
 const GBANK_LOG_MAX := 40
 const GBANK_DEPOSIT_WEIGHTS := [0.4, 0.4, 0.2]     # cada bot no pulso deposita 0 / 1 / 2 coisas
@@ -3095,7 +3098,11 @@ const GBANK_MISSION_TIMES := [30, 60, 120]     # min de jogo: curta / média / l
 const GBANK_MISSION_BOTS := 3
 const GBANK_MISSION_FEE := 100           # taxa = isto × horas × bots × max(1, nível/10)
 const GBANK_MAT_PER_BOT_H := 6.0         # material por bot-hora no nível da faixa (2 bots do 32, 1 h, Minério Estelar ~12)
-const GBANK_MISSION_LEVEL_CAP := 1.5     # teto do fator nível dos bots / nível da faixa
+const GBANK_MISSION_LEVEL_CAP := 1.5     # teto do fator nível dos bots / nível do material
+## Encomenda de qualquer material (2026-12-08): material raro rende menos. Fator = unidades por abate do monstro que o solta
+## ÷ GBANK_MAT_REF_DROP, entre GBANK_MAT_RARE_MIN e 1 (Brasa de Kharzun 0,08/abate -> 0,15; Minério de Ferro comum -> 1).
+const GBANK_MAT_REF_DROP := 0.5
+const GBANK_MAT_RARE_MIN := 0.15
 const GBANK_CARD_CHANCE_PER_H := 0.35    # chance de carta por bot = min(MAX, horas × isto × fator de nível)
 const GBANK_CARD_CHANCE_MAX := 0.9
 const GBANK_CARD_FACTOR := Vector2(0.3, 1.5)     # fator de nível (bots / monstro), limites

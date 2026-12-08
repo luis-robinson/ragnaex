@@ -11,7 +11,7 @@ static var gold_amount := 100
 
 const SUBS := [["gear", "Equipamento"], ["card", "Cartas"], ["material", "Materiais"], ["consumable", "Consumíveis"], ["gold", "Ouro"]]
 const CELL := 48
-const COLS := 9
+const COLS := 12
 
 static func _api(m: String, args: Array = [], fb: Variant = null) -> Variant:
 	return GuildUi.api(m, args, fb)
@@ -67,8 +67,11 @@ static func build(w: Control, body: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 3)
 	body.add_child(row)
+	var all_items: Array = v.get("items", [])
 	for s in SUBS:
-		var b := UiKit.button(str(s[1]), func(): sub = str(s[0]); msg = ""; _refresh(w))
+		var nt := all_items.filter(func(x: Dictionary): return x.get("tab", "") == s[0]).size()
+		var lbl := str(s[1]) if s[0] == "gold" or nt == 0 else "%s (%d)" % [s[1], nt]
+		var b := UiKit.button(lbl, func(): sub = str(s[0]); msg = ""; _refresh(w))
 		b.name = "bank_" + str(s[0])
 		b.toggle_mode = true
 		b.button_pressed = sub == s[0]
@@ -81,14 +84,36 @@ static func build(w: Control, body: VBoxContainer) -> void:
 	body.add_child(UiKit.hsep(4))
 	body.add_child(UiKit.label("Registro", 12, UiKit.MUTED))
 	var lg: Array = v.get("log", [])
-	for i in mini(lg.size(), 6):
+	for i in mini(lg.size(), 10):
 		body.add_child(UiKit.label("• %s  (%s)" % [lg[i].get("text", ""), GuildUi.ago(float(lg[i].get("at", 0.0)))], 11, UiKit.TEXT))
 
+## Itens do banco da aba, separados: [dos bots, seus] (reservado de encomenda conta como seu), cada um por nome.
+static func split_items(items: Array, tab: String) -> Array:
+	var bots: Array = []
+	var mine: Array = []
+	for x: Dictionary in items:
+		if x.get("tab", "") != tab:
+			continue
+		(mine if bool(x.get("player", false)) or int(x.get("res", 0)) != 0 else bots).append(x)
+	var by_name := func(a: Dictionary, c: Dictionary): return str(a.get("name", "")) < str(c.get("name", ""))
+	bots.sort_custom(by_name)
+	mine.sort_custom(by_name)
+	return [bots, mine]
+
 static func _items(w: Control, body: VBoxContainer, v: Dictionary) -> void:
-	var items: Array = (v.get("items", []) as Array).filter(func(x: Dictionary): return x.get("tab", "") == sub)
-	body.add_child(UiKit.label("No banco  %d   (clique para tirar)" % items.size(), 12, UiKit.MUTED))
+	var all_items: Array = v.get("items", [])
+	var n_bot := all_items.filter(func(x: Dictionary): return not bool(x.get("player", false)) and int(x.get("res", 0)) == 0).size()
+	var n_mine := all_items.filter(func(x: Dictionary): return bool(x.get("player", false)) and int(x.get("res", 0)) == 0).size()
+	var parts := split_items(all_items, sub)
+	body.add_child(UiKit.label("Dos bots  %d   ·   vagas dos bots %d/%d   (clique para tirar)" % [(parts[0] as Array).size(), n_bot, Balance.GBANK_SLOTS], 12, UiKit.MUTED))
+	_bank_grid(w, body, parts[0], "BankGrid")
+	body.add_child(UiKit.label("Seus  %d   ·   suas vagas %d/%d" % [(parts[1] as Array).size(), n_mine, Balance.GBANK_PLAYER_SLOTS], 12, UiKit.MUTED))
+	_bank_grid(w, body, parts[1], "MineGrid")
+	_bag(w, body)
+
+static func _bank_grid(w: Control, body: VBoxContainer, items: Array, gname: String) -> void:
 	var g := UiKit.grid(COLS, 4)
-	g.name = "BankGrid"
+	g.name = gname
 	body.add_child(g)
 	for bi: Dictionary in items:
 		var it: ItemDef = GameData.items.get(str(bi.get("id", "")))
@@ -106,7 +131,9 @@ static func _items(w: Control, body: VBoxContainer, v: Dictionary) -> void:
 		g.add_child(cell)
 	for i in maxi(0, COLS - items.size()):
 		g.add_child(UiKit.empty_slot(CELL))
-	# bolsa: o que dá para depositar nesta aba
+
+## Bolsa: o que dá para depositar nesta aba.
+static func _bag(w: Control, body: VBoxContainer) -> void:
 	body.add_child(UiKit.label("Da sua bolsa  (clique para depositar; número = Contribuição)", 12, UiKit.MUTED))
 	var g2 := UiKit.grid(COLS, 4)
 	g2.name = "BagGrid"

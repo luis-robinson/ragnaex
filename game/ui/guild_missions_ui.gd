@@ -10,6 +10,8 @@ static var m_kind := "material"        # encomenda: o que buscar
 static var m_target := ""
 static var m_rids: Array = []
 static var m_time := 1
+static var m_band := -1                # filtro de nível dos materiais: índice em Balance.XP_BANDS (-1 = todos)
+static var m_search := ""              # filtro por nome (material/carta)
 
 const TIME_LABELS := ["Curta", "Média", "Longa"]
 const BACK_BORDER := Color(1.0, 0.82, 0.4)
@@ -130,11 +132,63 @@ static func _away(body: VBoxContainer, v: Dictionary) -> void:
 		body.add_child(l)
 
 # --- mandar ------------------------------------------------------------------
+## Alvos da lista depois dos filtros de nível (só material) e de nome. Ex.: filtered(["iron_ore"], "material", -1, "ferro").
+static func filtered(opts: Array, kind: String, band: int, search: String) -> Array:
+	var q := search.strip_edges().to_lower()
+	var out: Array = []
+	for iid in opts:
+		var it: ItemDef = GameData.items.get(str(iid))
+		if it == null:
+			continue
+		if kind == "material" and band >= 0 and band < Balance.XP_BANDS.size():
+			var lv := GuildBankSystem.material_level(str(iid))
+			if lv < int(Balance.XP_BANDS[band][0]) or lv > int(Balance.XP_BANDS[band][1]):
+				continue
+		if q != "" and not it.name.to_lower().contains(q):
+			continue
+		out.append(str(iid))
+	return out
+
+static func _target_label(kind: String, iid: String) -> String:
+	var it: ItemDef = GameData.items.get(iid)
+	var nm := it.name if it else iid
+	return "%s  ·  Nv %d" % [nm, GuildBankSystem.material_level(iid)] if kind == "material" else nm
+
+static func _fill_targets(ob: OptionButton, opts: Array) -> void:
+	ob.clear()
+	for i in opts.size():
+		ob.add_item(_target_label(m_kind, str(opts[i])), i)
+		if opts[i] == m_target:
+			ob.select(i)
+
 static func _order_form(w: Control, body: VBoxContainer, v: Dictionary) -> void:
 	var tg: Dictionary = v.get("targets", {})
-	var opts: Array = tg.get(m_kind, [])
+	var opts: Array = filtered(tg.get(m_kind, []), m_kind, m_band, m_search)
 	if not (m_target in opts):
 		m_target = str(opts[0]) if not opts.is_empty() else ""
+	# filtros: nível (material) e nome
+	var fh := HBoxContainer.new()
+	fh.add_theme_constant_override("separation", 6)
+	body.add_child(fh)
+	if m_kind == "material":
+		var bb := OptionButton.new()
+		bb.name = "OrderBand"
+		bb.add_item("Todos os níveis", 0)
+		for i in Balance.XP_BANDS.size():
+			bb.add_item("Nv %d-%d" % [int(Balance.XP_BANDS[i][0]), int(Balance.XP_BANDS[i][1])], i + 1)
+		bb.select(m_band + 1)
+		bb.item_selected.connect(func(i: int): m_band = i - 1; m_target = ""; _refresh(w))
+		fh.add_child(bb)
+	var se := LineEdit.new()
+	se.name = "OrderSearch"
+	se.placeholder_text = "Buscar pelo nome (Enter)"
+	se.text = m_search
+	se.custom_minimum_size = Vector2(220, 0)
+	se.text_submitted.connect(func(t: String): m_search = t; m_target = ""; _refresh(w))
+	fh.add_child(se)
+	if m_search != "":
+		fh.add_child(UiKit.button("Limpar", func(): m_search = ""; m_target = ""; _refresh(w), 80))
+	fh.add_child(UiKit.label("%d opções" % opts.size(), 11, UiKit.MUTED))
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	body.add_child(h)
@@ -147,13 +201,9 @@ static func _order_form(w: Control, body: VBoxContainer, v: Dictionary) -> void:
 	h.add_child(kb)
 	var ob := OptionButton.new()
 	ob.name = "OrderTarget"
-	for i in opts.size():
-		var it: ItemDef = GameData.items.get(str(opts[i]))
-		ob.add_item(it.name if it else str(opts[i]), i)
-		if opts[i] == m_target:
-			ob.select(i)
-	ob.item_selected.connect(func(i: int): m_target = str(opts[i]))
-	ob.custom_minimum_size = Vector2(200, 0)
+	_fill_targets(ob, opts)
+	ob.item_selected.connect(func(i: int): m_target = str(opts[i]); _refresh(w))
+	ob.custom_minimum_size = Vector2(260, 0)
 	h.add_child(ob)
 	var tb := OptionButton.new()
 	tb.name = "OrderTime"
@@ -163,7 +213,7 @@ static func _order_form(w: Control, body: VBoxContainer, v: Dictionary) -> void:
 	tb.item_selected.connect(func(i: int): m_time = i; _refresh(w))
 	h.add_child(tb)
 	if opts.is_empty():
-		body.add_child(UiKit.para("Nada para buscar ainda (cartas: monstros que você já viu).", 11, UiKit.MUTED))
+		body.add_child(UiKit.para("Nada para buscar com esses filtros (cartas: monstros que você já viu).", 11, UiKit.MUTED))
 	# bots
 	var g: Dictionary = GuildUi.player_guild()
 	var bots := HFlowContainer.new()
@@ -186,6 +236,15 @@ static func _order_form(w: Control, body: VBoxContainer, v: Dictionary) -> void:
 		bots.add_child(b)
 	var hours := float(Balance.GBANK_MISSION_TIMES[m_time]) / 60.0
 	var cost := int(_api("guild_mission_fee", [hours, maxi(1, m_rids.size())], 0))
+	var pv: Dictionary = _api("guild_mission_preview", [m_kind, m_target, m_rids, m_time], {})
+	if not pv.is_empty():
+		var tit: ItemDef = GameData.items.get(m_target)
+		var line := "Vão a %s" % GuildUi.map_name(str(pv.get("map", "")))
+		if m_kind == "material" and tit:
+			line += "  ·  trazem ~%d %s (material de Nv %d)" % [int(pv.get("n", 0)), tit.name, int(pv.get("level", 0))]
+		var pl := UiKit.label(line, 12, Color(0.75, 0.9, 1.0))
+		pl.name = "OrderPreview"
+		body.add_child(pl)
 	var h2 := HBoxContainer.new()
 	h2.add_theme_constant_override("separation", 8)
 	body.add_child(h2)

@@ -3331,6 +3331,9 @@ func guild_mission_error(kind: String, target: String, rids: Array, time_i: int)
 	return GuildBankSystem.mission_error(self, kind, target, rids, time_i)
 func guild_mission_fee(hours: float, n_bots: int) -> int:
 	return GuildBankSystem.fee(self, hours, n_bots)
+## Prévia da encomenda: {map, n, level} (n = unidades de material).
+func guild_mission_preview(kind: String, target: String, rids: Array, time_i: int) -> Dictionary:
+	return GuildBankSystem.mission_preview(self, kind, target, rids, time_i)
 ## Bot do elenco fora numa encomenda: segundos que faltam (0 = está no mundo). Guerra/arena: "fora numa encomenda".
 func guild_mission_away(rid: int) -> float:
 	return GuildBankSystem.away_left(self, rid)

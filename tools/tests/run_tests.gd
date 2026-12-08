@@ -40484,11 +40484,17 @@ func _check_guild_bank_bot_stash(gd, sim, save) -> void:
 	GuildBankSystem._trim(sim)
 	var free_n: int = (b["items"] as Array).filter(func(x): return int(x["res"]) == 0).size()
 	var card_kept: bool = (b["items"] as Array).any(func(x): return x["id"] == card_ids[0] and bool(x["player"]))
-	check(not bot_gear.is_empty() and card_kept and free_n == Balance.GBANK_SLOTS,
+	check(not bot_gear.is_empty() and card_kept and free_n == Balance.GBANK_SLOTS + 1,
 		"bank_stash: banco cheio de peças de bots tira peça de bot e mantém a carta do jogador (%d de bot, %d vagas usadas, carta %s)" % [bot_n, free_n, str(card_kept)])
 	(b["items"] as Array).clear()
-	for i in Balance.GBANK_SLOTS:
+	for i in Balance.GBANK_PLAYER_SLOTS:
 		GuildBankSystem._add(sim, card_ids[i % card_ids.size()], 1, pl.name, true, 20, 0)
+	# 2026-12-08 (relato: "os bots só tiram"): banco cheio de itens do jogador não apaga mais o que o bot acabou de pôr
+	if not bot_gear.is_empty():
+		GuildBankSystem._add(sim, (bot_gear[0] as ItemDef).id, 1, "Bot", false, 0, 0)
+		GuildBankSystem._trim(sim)
+		check((b["items"] as Array).any(func(x): return not bool(x["player"])), "bank_stash: com as vagas do jogador cheias, o depósito do bot fica no banco")
+		(b["items"] as Array).pop_back()
 	var keep_map: String = pl.map_id
 	var keep_pos: Vector3 = pl.position
 	if pl.map_id != gd.town_map_id():
@@ -40498,8 +40504,8 @@ func _check_guild_bank_bot_stash(gd, sim, save) -> void:
 	pl.remove_item(card_ids[0], 1)
 	if pl.map_id != keep_map:
 		sim._change_map(pl, keep_map, keep_pos)
-	check(full_err.contains("Banco cheio") and (b["items"] as Array).size() == Balance.GBANK_SLOTS,
-		"bank_stash: com as %d vagas cheias de itens do jogador o depósito recusa em vez de apagar algo (%s)" % [Balance.GBANK_SLOTS, full_err])
+	check(full_err.contains("Banco cheio") and (b["items"] as Array).size() == Balance.GBANK_PLAYER_SLOTS,
+		"bank_stash: com as %d vagas cheias de itens do jogador o depósito recusa em vez de apagar algo (%s)" % [Balance.GBANK_PLAYER_SLOTS, full_err])
 	sim.gbank.clear()
 	_roster_reset(sim, true)
 	pl.level = keep_lv
@@ -40736,8 +40742,33 @@ func _check_guild_bank(gd, sim, save) -> void:
 		pl.add_item(qid, 1)
 		check(sim.guild_bank_deposit(qid, 1) != "" and pl.has_item(qid), "guild_bank: item de missão não vai para o banco")
 		pl.remove_item(qid, 1)
-	# --- 4. Veterano libera encomenda; 1 h com 2 bots: somem e o material volta reservado
+	# --- 4a. (2026-12-08, pedido do jogador) encomenda de QUALQUER material que cai de monstro, de qualquer nível
 	var tg: Dictionary = GuildBankSystem.mission_targets(sim)
+	var mats: Array = tg["material"]
+	var srcs: Dictionary = GuildBankSystem.material_sources()
+	check(srcs.size() >= 40 and srcs.keys().all(func(i): return mats.has(i)), "guild_bank: encomenda lista todo material que cai de monstro (%d de %d)" % [mats.size(), srcs.size()])
+	var lows := mats.map(func(i): return GuildBankSystem.material_level(str(i)))
+	var sorted_ok := true
+	for i in range(1, lows.size()):
+		sorted_ok = sorted_ok and int(lows[i]) >= int(lows[i - 1])
+	check(sorted_ok and int(lows[0]) <= 10 and int(lows[-1]) >= 50, "guild_bank: materiais do Nv %d ao %d, em ordem de nível" % [int(lows[0]), int(lows[-1])])
+	for t in Balance.COMMON_TIER_LEVELS.size():
+		check(GuildBankSystem.band_materials(t).all(func(i): return mats.has(i)), "guild_bank: materiais de receita do tier %d encomendáveis" % t)
+	check(srcs.has("dwarf_steel") and srcs.has("kharzun_ember_core"), "guild_bank: Aço Anão e Brasa de Kharzun encomendáveis")
+	if srcs.has("kharzun_ember_core") and srcs.has("dwarf_steel"):
+		var em: Dictionary = srcs["kharzun_ember_core"]
+		var emap: MapDef = gd.maps[em["map"]]
+		check(emap.spawners.any(func(sp): return (sp.get("monster_ids", [sp.get("monster_id", "")]) as Array).any(func(m): return gd.monsters.has(m) and gd.loot_tables.has(gd.monsters[m].loot_table) and (gd.loot_tables[gd.monsters[m].loot_table] as LootTable).entries.any(func(en): return en.get("item", "") == "kharzun_ember_core"))),
+			"guild_bank: a encomenda de Brasa vai a um mapa onde ela cai (%s)" % em["map"])
+		check(GuildBankSystem.material_amount("kharzun_ember_core", 1.0, 2, 45.0) < GuildBankSystem.material_amount("dwarf_steel", 1.0, 2, 45.0),
+			"guild_bank: material raro rende menos (Brasa %d < Aço Anão %d)" % [GuildBankSystem.material_amount("kharzun_ember_core", 1.0, 2, 45.0), GuildBankSystem.material_amount("dwarf_steel", 1.0, 2, 45.0)])
+		check(GuildBankSystem.material_amount("dwarf_steel", 1.0, 2, 20.0) < GuildBankSystem.material_amount("dwarf_steel", 1.0, 2, 45.0), "guild_bank: bots abaixo do nível do material trazem menos")
+	var b45: int = Balance.XP_BANDS.find([40, 45])
+	var f45 := GuildMissionsUi.filtered(mats, "material", b45, "")
+	check(not f45.is_empty() and f45.all(func(i): return GuildBankSystem.material_level(str(i)) >= 40 and GuildBankSystem.material_level(str(i)) <= 45), "guild_bank UI: filtro de nível 40-45 (%d)" % f45.size())
+	var fs := GuildMissionsUi.filtered(mats, "material", -1, "aço anão")
+	check(fs == ["dwarf_steel"], "guild_bank UI: busca pelo nome acha o Aço Anão (%s)" % str(fs))
+	# --- 4. Veterano libera encomenda; 1 h com 2 bots: somem e o material volta reservado
 	var target: String = tg["material"][0]
 	# bots vivos: o elenco adota bots do mundo, e a suíte pode ter deixado um morto esperando renascer
 	var alive: Array = members.filter(func(r): return RosterSystem.entity_of(sim, r) != null and RosterSystem.entity_of(sim, r).is_alive())
@@ -40763,8 +40794,7 @@ func _check_guild_bank(gd, sim, save) -> void:
 		RosterSystem.tick(sim, 10.0)
 	var mid: int = int(sim.gbank["missions"][0]["id"]) if not (sim.gbank["missions"] as Array).is_empty() else -1
 	var res: Array = (sim.gbank["items"] as Array).filter(func(x): return int(x["res"]) == mid)
-	var band_lv := float(Balance.COMMON_TIER_LEVELS[GuildBankSystem._mat_tier(target)])
-	var qty := maxi(1, int(round(Balance.GBANK_MAT_PER_BOT_H * 1.0 * 2 * minf(avg / maxf(1.0, band_lv), Balance.GBANK_MISSION_LEVEL_CAP))))
+	var qty := GuildBankSystem.material_amount(target, 1.0, 2, avg)
 	check(res.size() == 1 and res[0]["id"] == target and int(res[0]["count"]) == qty, "guild_bank: volta com %d %s reservado no banco" % [qty, target])
 	check(rids.all(func(rid): return RosterSystem.entity_of(sim, RosterSystem.entry(sim, rid)) != null), "guild_bank: os bots voltam ao mundo")
 	var ns: Array = sim.guild_mission_notices()

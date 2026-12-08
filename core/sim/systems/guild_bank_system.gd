@@ -531,17 +531,13 @@ static func _add(sim: WorldSim, id: String, count: int, by: String, by_player: b
 	items.append(bi)
 	return bi
 
-## Teto GBANK_SLOTS (reservado não conta): sai o mais barato entre os GBANK_EVICT_WINDOW mais velhos que um BOT pôs.
-## O que o jogador pôs nunca sai sozinho (antes as cartas dele, as mais baratas, sumiam quando os bots enchiam o banco);
-## com o banco cheio só de coisas do jogador, deposit_error recusa.
+## Teto GBANK_SLOTS para o que os BOTS puseram (reservado não conta): sai o mais barato entre os GBANK_EVICT_WINDOW
+## mais velhos. O que o jogador pôs tem vagas próprias (GBANK_PLAYER_SLOTS, deposit_error) e nunca sai sozinho.
 static func _trim(sim: WorldSim) -> void:
 	var items: Array = sim.gbank["items"]
 	while true:
-		var free: Array = items.filter(func(x: Dictionary): return int(x["res"]) == 0)
+		var free: Array = items.filter(func(x: Dictionary): return int(x["res"]) == 0 and not bool(x["player"]))
 		if free.size() <= Balance.GBANK_SLOTS:
-			return
-		free = free.filter(func(x: Dictionary): return not bool(x["player"]))
-		if free.is_empty():
 			return
 		free.sort_custom(func(a: Dictionary, b2: Dictionary): return float(a["at"]) < float(b2["at"]) or (float(a["at"]) == float(b2["at"]) and int(a["uid"]) < int(b2["uid"])))
 		var win := free.slice(0, Balance.GBANK_EVICT_WINDOW)
@@ -684,8 +680,8 @@ static func deposit_error(sim: WorldSim, item_id: String, count: int) -> String:
 		return "Item de missão não vai para o banco."
 	var mine := (sim.gbank["items"] as Array).filter(func(x: Dictionary): return int(x["res"]) == 0 and bool(x["player"])).size()
 	var need := count if it.is_equipment() or it.type == ItemDef.Type.CARD else 1      # peça e carta: uma vaga cada
-	if mine + need > Balance.GBANK_SLOTS:
-		return "Banco cheio de itens seus (%d vagas): tire algo antes." % Balance.GBANK_SLOTS
+	if mine + need > Balance.GBANK_PLAYER_SLOTS:
+		return "Banco cheio de itens seus (%d vagas): tire algo antes." % Balance.GBANK_PLAYER_SLOTS
 	return ""
 
 ## Jogador deposita `count` de `item_id` da bolsa: Contribuição (+50% e afinidade se um bot da guilda usa).
@@ -776,7 +772,8 @@ static func away_left(sim: WorldSim, rid: int) -> float:
 static func is_away(sim: WorldSim, rid: int) -> bool:
 	return away_left(sim, rid) > 0.0
 
-## O que dá para encomendar: cartas de monstro que o jogador já viu e materiais da faixa dele.
+## O que dá para encomendar: cartas de monstro que o jogador já viu e QUALQUER material que cai de monstro comum em algum
+## mapa (2026-12-08, pedido do jogador; antes só os da faixa dele), mais os de receita de todos os tiers; em ordem de nível.
 static func mission_targets(sim: WorldSim) -> Dictionary:
 	var cards: Array = []
 	for mid in sim.player.bestiary:
@@ -784,7 +781,76 @@ static func mission_targets(sim: WorldSim) -> Dictionary:
 		if cid != "" and GameData.cards.has(cid) and not (GameData.cards[cid] as CardDef).boss and not (cid in cards):
 			cards.append(cid)
 	cards.sort()
-	return {"card": cards, "material": band_materials(tier_of(sim.player.level))}
+	return {"card": cards, "material": material_list()}
+
+## Cache de dados (derivado só do GameData, igual em todo mundo): material -> {level, map, drop} do monstro comum de
+## menor nível que o solta (drop = unidades esperadas por abate). Ex.: material_sources()["iron_ore"]["map"].
+static var _mat_src: Dictionary = {}
+static var _mat_list: Array = []
+
+static func material_sources() -> Dictionary:
+	if not _mat_src.is_empty():
+		return _mat_src
+	var maps: Array = GameData.maps.keys()
+	maps.sort()
+	for map_id in maps:
+		var md: MapDef = GameData.maps[map_id]
+		if md.instance or md.interior or RiftSystem.is_rift(str(map_id)):
+			continue
+		for sp: Dictionary in md.spawners:
+			var mids: Array = sp.get("monster_ids", [sp.get("monster_id", "")])
+			for mid in mids:
+				var mon: MonsterDef = GameData.monsters.get(str(mid))
+				if mon == null or mon.is_boss or mon.dummy or mon.xp <= 0 or not GameData.loot_tables.has(mon.loot_table):
+					continue
+				for en: Dictionary in (GameData.loot_tables[mon.loot_table] as LootTable).entries:
+					var iid := str(en.get("item", ""))
+					var it: ItemDef = GameData.items.get(iid)
+					if it == null or tab_of(it) != "material" or _quest_drop(iid):
+						continue
+					var drop := float(en.get("chance", 1.0)) * (int(en.get("min", 1)) + int(en.get("max", en.get("min", 1)))) / 2.0
+					var cur: Dictionary = _mat_src.get(iid, {})
+					if cur.is_empty() or mon.level < int(cur["level"]) or (mon.level == int(cur["level"]) and drop > float(cur["drop"])):
+						_mat_src[iid] = {"level": mon.level, "map": str(map_id), "drop": drop}
+	return _mat_src
+
+## Materiais encomendáveis em ordem de nível (e nome): os que caem de monstro + os de receita de cada tier.
+static func material_list() -> Array:
+	if not _mat_list.is_empty():
+		return _mat_list
+	var seen := {}
+	for iid in material_sources():
+		seen[iid] = true
+	for t in Balance.COMMON_TIER_LEVELS.size():
+		for iid in band_materials(t):
+			seen[str(iid)] = true
+	_mat_list = seen.keys()
+	_mat_list.sort_custom(func(a: String, c: String): return [material_level(a), GameData.items[a].name] < [material_level(c), GameData.items[c].name])
+	return _mat_list
+
+## Nível do material: o do monstro comum de menor nível que o solta; receita sem monstro = nível do tier.
+static func material_level(iid: String) -> int:
+	var src: Dictionary = material_sources().get(iid, {})
+	return int(src["level"]) if not src.is_empty() else int(Balance.COMMON_TIER_LEVELS[_mat_tier(iid)])
+
+## Quantas unidades a encomenda de material traz (mesma conta do _resolve): bot-hora × fator nível × fator raridade.
+static func material_amount(iid: String, hours: float, n_bots: int, avg_level: float) -> int:
+	var ratio := minf(avg_level / maxf(1.0, float(material_level(iid))), Balance.GBANK_MISSION_LEVEL_CAP)
+	var src: Dictionary = material_sources().get(iid, {})
+	var rare := clampf(float(src["drop"]) / Balance.GBANK_MAT_REF_DROP, Balance.GBANK_MAT_RARE_MIN, 1.0) if not src.is_empty() else 1.0
+	return maxi(1, int(round(Balance.GBANK_MAT_PER_BOT_H * hours * n_bots * ratio * rare)))
+
+## Prévia da encomenda para a janela: {map, n} (n = unidades de material; carta = 0). {} = alvo inválido.
+static func mission_preview(sim: WorldSim, kind: String, target: String, rids: Array, time_i: int) -> Dictionary:
+	if time_i < 0 or time_i >= Balance.GBANK_MISSION_TIMES.size() or target == "":
+		return {}
+	var lv := 0.0
+	for rid in rids:
+		lv += float(RosterSystem.entry(sim, int(rid)).get("level", sim.player.level))
+	lv = lv / rids.size() if not rids.is_empty() else float(sim.player.level)
+	var h := float(Balance.GBANK_MISSION_TIMES[time_i]) / 60.0
+	var n := material_amount(target, h, maxi(1, rids.size()), lv) if kind == "material" else 0
+	return {"map": _mission_map(sim, kind, target, int(round(lv))), "n": n, "level": material_level(target) if kind == "material" else 0}
 
 static func fee(sim: WorldSim, hours: float, n_bots: int) -> int:
 	return int(round(Balance.GBANK_MISSION_FEE * hours * n_bots * maxf(1.0, sim.player.level / 10.0)))
@@ -854,8 +920,10 @@ static func mission_start(sim: WorldSim, kind: String, target: String, rids: Arr
 	Events.post(&"guild_bank_changed")
 	return ""
 
-## Mapa para onde a encomenda vai: o do monstro da carta; material = zona de caça da faixa.
+## Mapa para onde a encomenda vai: o do monstro da carta; material = mapa do monstro que o solta (senão zona da faixa).
 static func _mission_map(sim: WorldSim, kind: String, target: String, level: int) -> String:
+	if kind == "material" and material_sources().has(target):
+		return str(material_sources()[target]["map"])
 	if kind == "card":
 		var cd: CardDef = GameData.cards.get(target)
 		var maps: Array = CardSystem.maps_of(cd.monster_id) if cd else []
@@ -924,9 +992,7 @@ static func _resolve(sim: WorldSim, m: Dictionary) -> void:
 	var key := "back_material"
 	var it: ItemDef = GameData.items.get(m["target"])
 	if m["kind"] == "material":
-		var band_lv := float(Balance.COMMON_TIER_LEVELS[_mat_tier(str(m["target"]))])
-		var ratio := minf(avg / maxf(1.0, band_lv), Balance.GBANK_MISSION_LEVEL_CAP)
-		items.append([m["target"], maxi(1, int(round(Balance.GBANK_MAT_PER_BOT_H * h * n * ratio)))])
+		items.append([m["target"], material_amount(str(m["target"]), h, n, avg)])
 	else:
 		var cd: CardDef = GameData.cards.get(m["target"])
 		var md: MonsterDef = GameData.monsters.get(cd.monster_id) if cd else null
