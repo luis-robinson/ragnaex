@@ -5,7 +5,7 @@ Barda = nós de malha `barding_iron_<parte>` e `barding_<kind>_<parte>` (o jogo 
 
 Dois blocos independentes (cada um só usa os próprios nomes):
   parte A (prefixos _ma_/_wb_/_fe_/_rl_): mob_mount_war_boar, mob_mount_forest_elk, mob_mount_ruins_lizard + barda do cavalo
-  parte B: mob_mount_armored_rhino, mob_mount_iron_wolf, mob_mount_porcelain_stag
+  parte B: mob_mount_armored_rhino, mob_mount_iron_wolf, mob_mount_porcelain_stag, mob_mount_mirror_stag (raide do 50)
 
     import mob_kit; mob_kit.build_all(out, only=["mob_mount_war_boar", ...])
 """
@@ -669,10 +669,215 @@ def _ps2_mount(cid="mob_mount_porcelain_stag"):
     return arm
 
 
+# ---------------------------------------------------------------------------
+# Cervo de Espelhos (prêmio único da raide do 50, O Coração do Jardim): rig, clipes e sela do cavalo, como o Gamo de
+# Porcelana. Corpo em painéis facetados de espelho escuro (`tint`) sobre vidro claro (as frestas e os chanfros leem como
+# borda clara), máscara de porcelana com filete de ouro e lágrima acesa, galhada de cacos de espelho com fitas de seda
+# (`tint2`), miolo rosa-ouro aceso no peito (`glow_ms_core`), sela com manta e lapelas de seda (`tint2`). Sem barda.
+# ---------------------------------------------------------------------------
+MS_COAT = (0.34, 0.31, 0.5)             # espelho escuro, violeta-prata (o jogo pinta: Balance.MOUNT_DYES)
+MS_SILK = (0.86, 0.42, 0.56)            # seda rosa do baile (fitas, manta)
+MS_GLASS = (0.8, 0.82, 0.94)            # vidro claro: bordas dos painéis e cacos da galhada
+MS_GOLD = (0.86, 0.66, 0.3)
+MS_PORC = (0.98, 0.97, 0.94)
+MS_INK = (0.1, 0.08, 0.12)
+MS_LEATHER = (0.3, 0.17, 0.24)
+MS_CORE = (1.0, 0.62, 0.52)             # rosa-ouro (nunca vermelho de aviso)
+MS_GLOW = 1.3
+
+
+def _ms_glass_mat(name, color):
+    """Vidro de espelho como o do Reflexo Vaidoso (lumeria_revelers._mirror_mat): metálico e liso; o toon do jogo lê a cor."""
+    m = _mb_mat(name, color, 0.1)
+    next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Metallic"].default_value = 1.0
+    return m
+
+
+def _ms_flat(obj):
+    """Facetas: cada face fica com os próprios vértices (mk.finish alisa tudo; assim o alisado não arredonda o vidro)."""
+    b = _mb_bmesh.new()
+    b.from_mesh(obj.data)
+    _mb_bmesh.ops.split_edges(b, edges=b.edges[:])
+    b.to_mesh(obj.data)
+    b.free()
+    return obj
+
+
+def _ms_hull(name, rings, segs, material, rot=0.5):
+    """Tronco facetado fechado: anéis [(centro, rx, rz)] ao longo de um eixo no plano YZ (rx = meia largura em X)."""
+    V = _mbV
+    cs = [V(c) for c, _a, _b in rings]
+    n = len(cs) - 1
+    b = _mb_bmesh.new()
+    loops = []
+    for i, (_c, rx, rz) in enumerate(rings):
+        t = (cs[min(i + 1, n)] - cs[max(i - 1, 0)]).normalized()
+        w = t.cross(V((1, 0, 0))).normalized()
+        loops.append([b.verts.new(cs[i] + V((1, 0, 0)) * (rx * _mb_math.cos(_mb_math.tau * (j + rot) / segs)) + w * (rz * _mb_math.sin(_mb_math.tau * (j + rot) / segs)))
+                      for j in range(segs)])
+    for i in range(n):
+        for j in range(segs):
+            b.faces.new((loops[i][j], loops[i][(j + 1) % segs], loops[i + 1][(j + 1) % segs], loops[i + 1][j]))
+    b.faces.new(list(reversed(loops[0])))
+    b.faces.new(loops[n])
+    _mb_bmesh.ops.recalc_face_normals(b, faces=b.faces[:])
+    return _ms_flat(_mb_ck.mesh_from(name, b, material))
+
+
+def _ms_panels(name, src, material, edge, off=0.014, inset=0.16, pick=None):
+    """Painéis de espelho: cada face de `src` vira uma placa recuada nas bordas e levantada `off`; o chanfro sai em `edge`."""
+    s = _mb_bmesh.new()
+    s.from_mesh(src.data)
+    s.normal_update()
+    b = _mb_bmesh.new()
+    sides = []
+    for f in s.faces:
+        c, nr = f.calc_center_median(), f.normal.copy()
+        if pick is not None and not pick(c, nr):
+            continue
+        top = [b.verts.new(c + (v.co - c) * (1.0 - inset) + nr * off) for v in f.verts]
+        b.faces.new(top)
+        for i in range(len(top)):
+            k = (i + 1) % len(top)
+            lo = [b.verts.new(c + (f.verts[q].co - c) * (1.0 - inset * 0.3) - nr * 0.006) for q in (i, k)]
+            sides.append(b.faces.new((b.verts.new(top[i].co), lo[0], lo[1], b.verts.new(top[k].co))))
+    s.free()
+    b.faces.index_update()
+    idx = {f.index for f in sides}
+    obj = _mb_ck.mesh_from(name, b, material)
+    obj.data.materials.append(edge)
+    for p in obj.data.polygons:
+        if p.index in idx:
+            p.material_index = 1
+    return obj
+
+
+def _ms_beam(hc, sx):
+    return [hc + _mbV(q) for q in ((sx * 0.05, 0.03, 0.07), (sx * 0.17, 0.05, 0.22), (sx * 0.33, 0.03, 0.33), (sx * 0.46, -0.05, 0.47))]
+
+
+# cacos da galhada: (ponto da haste, direção, comprimento, largura). Tudo fica em y <= cabeça + 0,13: longe do cavaleiro.
+MS_TINES = ((1, (0.1, -0.55, 0.85), 0.24, 0.1), (2, (0.45, -0.3, 0.85), 0.29, 0.115), (2, (0.2, 0.45, 0.85), 0.22, 0.095), (3, (0.35, 0.05, 1.0), 0.25, 0.105))
+MS_RIBBONS = ((3, 0.36, 0.045), (2, 0.27, 0.04))        # (ponto da haste, quanto pende, largura)
+
+
+def _ms_mount(cid="mob_mount_mirror_stag"):
+    """Cervo de Espelhos: cervo de painéis de espelho escuro (`tint`), máscara de porcelana, galhada de cacos com fitas
+    (`tint2`), miolo rosa-ouro no peito. Ossos, clipes (idle/walk/run) e sela do cavalo: EntityView.SADDLE_Y serve."""
+    mk, ck, wb, V = _mb_mk, _mb_ck, _mb_wb, _mbV
+    import lumeria_kit as lk
+    blob = _mb_blob
+    h = mk.HIP
+    arm = _mb_lp.make_armature("rig_" + cid, mk.horse_bones())
+    coat = _mb_mat("tint", MS_COAT, 0.3)
+    silk = _mb_mat("tint2", MS_SILK, 0.8)
+    glass = _ms_glass_mat("m_ms_glass", MS_GLASS)
+    gold = _mb_mat("m_ms_gold", MS_GOLD, 0.4)
+    porc = _mb_mat("m_ms_porcelain", MS_PORC, 0.35)
+    ink = _mb_mat("m_ms_ink", MS_INK, 0.6)
+    leather = _mb_mat("m_ms_leather", MS_LEATHER, 0.7)
+    core = _mb_mat("glow_ms_core", MS_CORE, 0.4, MS_GLOW)
+    parts = []
+    add = lambda bone, *objs: parts.extend((o, bone) for q in objs for o in (q if isinstance(q, (list, tuple)) else [q]))
+
+    def mirror(name, rings, segs, bone, pick=None, off=0.014, inset=0.16):
+        hull = _ms_hull(name, rings, segs, glass)
+        add(bone, _ms_panels(name + "_pan", hull, coat, glass, off, inset, pick), hull)
+        return hull
+
+    def facet(name, r, c, sc, bone):                    # ombro/anca: pedra lapidada (painéis sobre miolo claro)
+        src = blob(name, r, c, glass, sc, 1)
+        add(bone, _ms_panels(name + "_pan", src, coat, glass, 0.012, 0.14), _ms_flat(src))
+
+    # tronco: barril estreito do cavalo em 8 gomos (topo chato: a manta assenta), peito e garupa em cunha
+    mirror("ms_barrel", [((0, -0.53, h + 0.09), 0.055, 0.085), ((0, -0.42, h + 0.09), 0.132, 0.165), ((0, -0.24, h + 0.1), 0.15, 0.172),
+                         ((0, 0.1, h + 0.1), 0.14, 0.168), ((0, 0.4, h + 0.12), 0.148, 0.172), ((0, 0.53, h + 0.14), 0.065, 0.085)], 8, "body")
+    # miolo aceso no peito: gema rosa-ouro em aro de ouro, quatro cacos em volta (rosa de espelho)
+    cc = V((0, -0.545, h + 0.1))
+    add("body", wb._stud("ms_core", cc, 0.062, core, (1.0, 0.7, 1.15), 1), _mb_band("ms_core_ring", cc + V((0, 0.014, 0)), 0.07, 0.08, 0.012, gold, -180, 180, 8, 4))
+    for k in range(4):
+        a = _mb_math.tau * (k + 0.5) / 4
+        d = V((_mb_math.cos(a), 0, _mb_math.sin(a)))
+        add("body", ck.blade("ms_core_petal%d" % k, cc + d * 0.06 + V((0, 0.02, 0)), cc + d * 0.175 + V((0, 0.075, 0)), 0.075, 0.02, glass, d.cross(V((0, 1, 0))), 0.4))
+    # pescoço fino e alto em 6 gomos, crina de cacos baixos, gola de seda com guizo
+    n0, n1 = V((0, -0.42, h + 0.16)), V((0, -0.56, h + 0.54))
+    ax = (n1 - n0).normalized()
+    mirror("ms_neck", [(n0 - ax * 0.06, 0.1, 0.115), (n0.lerp(n1, 0.45), 0.088, 0.094), (n1 + ax * 0.02, 0.066, 0.07)], 6, "neck", off=0.012)
+    for k in range(4):
+        t = 0.46 + k * 0.15                             # só na metade de cima do pescoço: longe das mãos do cavaleiro
+        p = n0.lerp(n1, t) + V((0, 0.085 - 0.03 * t, 0.03))
+        sd = 1 if k % 2 else -1
+        add("neck", ck.blade("ms_mane%d" % k, p, p + V((sd * 0.025, 0.05, 0.11 + 0.02 * (k % 2))), 0.075, 0.02, glass, (sd * 0.45, 1, -0.4), 0.4))
+    c = n0.lerp(n1, 0.14)
+    add("neck", ck.tube("ms_collar", c - ax * 0.024, c + ax * 0.024, 0.126, 0.118, silk, 8))
+    for sx in (-1, 1):                                  # laço da gola na nuca: duas pontas curtas de fita para os lados
+        add("neck", lk.silk(ck, "ms_collar_tie%d" % sx, c + V((sx * 0.03, 0.115, 0.0)), c + V((sx * 0.15, 0.1, -0.1)), (0, 0.5, 1), 0.05, 0.03, silk, (0, 0.012, 0.012), 3, 0.014))
+    # cabeça: crânio e focinho lapidados; a máscara de porcelana deita sobre a testa e o focinho (lê de cima)
+    hc = V((0, -0.66, h + 0.6))
+    add("head", _ms_flat(blob("ms_skull", 0.105, hc, coat, (0.88, 1.0, 0.95), 1)),
+        _ms_flat(ck.tube("ms_snout", hc + V((0, -0.05, -0.03)), hc + V((0, -0.27, -0.085)), 0.078, 0.046, coat, 5)),
+        wb._stud("ms_nose", hc + V((0, -0.275, -0.085)), 0.03, gold, (1.1, 0.8, 0.8), 1))
+    M = {"porc": porc, "gold": gold, "ink": ink, "glow": core}
+    add("head", lk.mask(ck, "ms_mask", hc + V((0, -0.1, 0.055)), 0.155, M, facing=(0, -0.66, 0.75), kind="oval", tears=(1,), wide=0.74, tear_len=0.42, eye_z=0.3))
+    add("head", wb._stud("ms_mask_gem", hc + V((0, -0.005, 0.125)), 0.02, core, (1, 0.7, 1.3), 1))
+    for sx in (-1, 1):
+        add("head", ck.blade("ms_ear%d" % sx, hc + V((sx * 0.075, 0.06, 0.03)), hc + V((sx * 0.23, 0.12, 0.09)), 0.09, 0.024, coat, (0, 1, 0.5), 0.45))
+        # galhada: haste de três cacos que abre para fora + quatro cacos em pé; aro de ouro na raiz
+        beam = _ms_beam(hc, sx)
+        for i in range(3):
+            a, b_ = beam[i], beam[i + 1]
+            dv = (b_ - a).normalized()
+            add("head", ck.blade("ms_beam%d_%d" % (sx, i), a - (b_ - a) * 0.12, b_ + (b_ - a) * 0.22, 0.12 - 0.015 * i, 0.03, glass, V((-sx * dv.z, 0.7, sx * dv.x)), 0.4))
+        add("head", ck.tube("ms_beamring%d" % sx, beam[0] - V((sx * 0.012, 0, 0.016)), beam[0] + V((sx * 0.012, 0, 0.016)), 0.034, 0.034, gold, 6))
+        for k, (i, d, ln, wd) in enumerate(MS_TINES):
+            d = V((sx * d[0], d[1], d[2])).normalized()
+            wdir = V((sx * 0.75, 0.65 if k % 2 else -0.65, 0))          # cacos alternados: algum sempre mostra a face larga
+            add("head", ck.blade("ms_tine%d_%d" % (sx, k), beam[i] - d * 0.02, beam[i] + d * ln, wd, 0.028, glass, wdir - d * wdir.dot(d), 0.38))
+        # fitas de seda pendendo dos cacos de fora (longe da sela), com guizo na ponta
+        for k, (i, drop, wd) in enumerate(MS_RIBBONS):
+            p0 = beam[i] + V((sx * 0.02, 0.0, 0.0))
+            p1 = p0 + V((sx * (0.05 + 0.03 * k), 0.05, -drop))
+            add("head", lk.silk(ck, "ms_ribbon%d_%d" % (sx, k), p0, p1, (sx * 0.6, 0.8, 0), wd, wd * 0.7, silk, (sx * 0.025, 0.02, 0), 4, 0.014),
+                wb._stud("ms_ribbon_bell%d_%d" % (sx, k), p1 + V((0, 0, -0.012)), 0.018, gold))
+            add("head", ck.tube("ms_ribbon_knot%d_%d" % (sx, k), p0 + V((0, 0, 0.022)), p0 - V((0, 0, 0.022)), 0.03, 0.03, silk, 5))
+    # rabo: toco lapidado, leque de três cacos e uma fita
+    add("tail", _ms_flat(ck.tube("ms_taildock", V((0, 0.5, h + 0.2)), V((0, 0.61, h + 0.09)), 0.045, 0.036, coat, 5)))
+    for k, dx in enumerate((-0.035, 0.0, 0.035)):
+        add("tail2", ck.blade("ms_tail%d" % k, V((dx, 0.59, h + 0.11)), V((dx * 2.6, 0.66 + 0.02 * (k == 1), h - 0.1 - 0.05 * (k == 1))), 0.06, 0.018, glass, (1, 0, 0), 0.35))
+    add("tail2", lk.silk(ck, "ms_tail_ribbon", V((0, 0.615, h + 0.09)), V((0.02, 0.7, h - 0.2)), (1, 0, 0), 0.04, 0.03, silk, (0, 0.02, 0), 3, 0.012))
+    # pernas: coxa lapidada, joelho de ouro, canela de vidro claro, fita no boleto, casco de ouro
+    for bname, (x, yt, yk, zk, yh, front) in mk.HORSE_LEGS.items():
+        top, knee, foot = V((x, yt, h + 0.02)), V((x, yk, zk)), V((x, yh, 0.0))
+        fet = V((x, yh, 0.1))
+        if front:
+            facet("ms_shoulder_" + bname, 0.08, top + V((0, 0.0, -0.04)), (0.8, 1.0, 1.3), bname)
+            add(bname, _ms_flat(ck.tube("ms_arm_" + bname, top, knee, 0.062, 0.04, coat, 5)))
+        else:
+            facet("ms_haunch_" + bname, 0.108, top + V((0, -0.02, -0.06)), (0.75, 1.1, 1.3), bname)
+            add(bname, _ms_flat(ck.tube("ms_gaskin_" + bname, top + V((0, 0.0, -0.08)), knee, 0.068, 0.038, coat, 5)))
+        lo = bname + "_lo"
+        add(lo, wb._stud("ms_knee_" + bname, knee, 0.043, gold, (1, 1, 1), 1), _ms_flat(ck.tube("ms_cannon_" + bname, knee, fet, 0.036, 0.03, glass, 5)),
+            ck.tube("ms_anklet_" + bname, fet + V((0, 0, 0.05)), fet + V((0, 0, 0.005)), 0.036, 0.042, silk, 6),
+            _ms_flat(ck.tube("ms_hoof_" + bname, fet, foot, 0.04, 0.054, gold, 6)))
+    # arreio: sela do cavalo com manta de seda, lapelas de baile atrás da perna do cavaleiro, rédeas de ouro
+    _mb_saddle("ms", parts, silk, leather, gold)
+    for sx in (-1, 1):
+        for k, y in enumerate((0.1, 0.2)):
+            p0, p1 = V((sx * 0.172, y, h + 0.2)), V((sx * 0.2, y + 0.015, h - 0.03 + 0.04 * k))
+            add("body", ck.blade("ms_lappet%d_%d" % (sx, k), p0, p1, 0.1, 0.016, silk, (0, 1, 0), 0.6), wb._stud("ms_lappet_bell%d_%d" % (sx, k), p1, 0.017, gold))
+        add("neck", wb._strap("ms_rein%d" % sx, [n1 + V((sx * 0.075, 0.0, -0.03)), (sx * 0.1, -0.36, h + 0.45), (sx * 0.035, -0.16, h + 0.345)], 0.008, 0.008, gold, 4))
+    _mb_finish(arm, "ms", parts, {})
+    mk.horse_actions(arm)
+    _mb_key_all(arm)
+    _mb_ground(arm, cid)
+    return arm
+
+
 BUILDERS.update({
     "mob_mount_armored_rhino": _ar_mount,
     "mob_mount_iron_wolf": _iw2_mount,
     "mob_mount_porcelain_stag": _ps2_mount,
+    "mob_mount_mirror_stag": _ms_mount,
 })
 
 

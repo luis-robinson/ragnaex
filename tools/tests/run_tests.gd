@@ -3253,7 +3253,7 @@ func _check_cards(gd, sim, save) -> void:
 	for v in CardsCatalog.VARIANTS:       # variante (caça do Porto): carta/família do monstro de origem, chance de comum
 		var vb: String = CardsCatalog.VARIANTS[v]
 		check(gd.monsters.has(v) and gd.card_of.get(v, "") == "card_" + vb and gd.card_family.get(v, "") == gd.card_family.get(vb, "-")
-			and not gd.cards["card_" + vb].core and not gd.cards["card_" + vb].boss, "cards: variante %s dá a carta comum de %s" % [v, vb])
+			and not gd.cards["card_" + vb].boss and (not gd.cards["card_" + vb].core or v.ends_with("_court")), "cards: variante %s dá a carta de %s (comum; elite da Corte da raide = núcleo)" % [v, vb])
 	# 2) grupos, núcleos e números
 	var groups := {}
 	var n_common := 0
@@ -6040,6 +6040,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_dawn_forts_life(gd, sim)
 	_check_act3_maps(gd, sim)
 	_check_act3_wp6_maps(gd, sim)
+	_check_raid50(gd, sim)
 	_check_act3_quests(gd, sim)
 	_check_act3_rewards(gd, sim)
 	_check_living_act2(gd, sim)
@@ -26629,6 +26630,8 @@ func _check_horde_stats(gd) -> void:
 				top = 8.0 if k == "hp" else 2.0
 				if k == "atk" and not md.tribute_altar.is_empty():
 					lo = 0.0
+			if id.ends_with("_court") and Balance.RAID50_COURT_MODS.has(k):     # Corte da raide do 50: elite de Lumeria × o mod da raide (nomeado)
+				top = 2.0 * float(Balance.RAID50_COURT_MODS[k])
 			check(k in ["hp", "atk", "def"] and float(md.unit_mods[k]) >= lo and float(md.unit_mods[k]) <= top, "%s: mod_unidade %s em %s-%s" % [id, k, str(lo), str(top)])
 	check(n >= 10, "F2 cobre os 8 monstros e 2 chefes da faixa 30-35 (%d)" % n)
 
@@ -31514,7 +31517,12 @@ func _check_act3_quests(gd, sim) -> void:
 		match q.type:
 			QuestDef.Type.KILL:
 				for t in [q.target_id] + Array(q.also_counts):
-					check(gd.monsters.has(t) and (MapsCatalog.ACT3_MAPS + MapsCatalog.ACT3_WP6_MAPS).any(func(m): return gd.maps.has(m) and gd.maps[m].spawners.any(func(sp): return sp["monster_id"] == t)),
+					var summoned := false     # lacaio de fase de chefe (pedestais do Eco): conta se o chefe que o chama nasce no Ato III
+					for bid in MonstersCatalog.ACT3_WP6_BOSSES:
+						for ph in gd.monsters[bid].phases:
+							if str((ph.get("summon", {}) as Dictionary).get("id", "")) == t:
+								summoned = true
+					check(gd.monsters.has(t) and (summoned or (MapsCatalog.ACT3_MAPS + MapsCatalog.ACT3_WP6_MAPS).any(func(m): return gd.maps.has(m) and gd.maps[m].spawners.any(func(sp): return sp["monster_id"] == t))),
 						"Ato III %s: alvo %s existe e nasce num mapa do Ato III" % [qid, t])
 			QuestDef.Type.COLLECT:
 				check(gd.items.has(q.target_id) and drop_ok.call(q.target_id), "Ato III %s: %s se colhe ou cai nos mapas do Ato III" % [qid, q.target_id])
@@ -31900,6 +31908,89 @@ func _check_act3_maps(gd, sim) -> void:
 ## Ponto num mapa que não está carregado no `sim` dos testes: carrega antes de medir.
 ## Ato III WP6: Fenda, 3 masmorras e a sala da raide registradas; portões do GDD §2.1/§2.3; ida e volta com chegadas andáveis;
 ## chefes substitutos (TODO WP8b) com spawner; rift_heart é masmorra sem o prefixo dg_ (is_dungeon_id); Posto da Aurora seguro.
+## Raide do 50 por dentro (pedido do jogador 2026-12-08): a Corte no corredor, a Vigia Odete na entrada, 3 repetíveis em corrente
+## (ouro + Fita/Porcelana) e o Cervo de Espelhos na 1ª conclusão da 3ª.
+func _check_raid50(gd, sim) -> void:
+	var rh: MapDef = gd.maps["rift_heart"]
+	var ws := WorldSim.new()
+	ws.load_map(rh)
+	var arrival: Vector3 = rh.spawn_point
+	var hint: Dictionary = MapsCatalog.act3_zone_data("rift_heart").get("boss_hint", {})
+	var boss_at := Vector3(float(hint["pos"][0]), 0, float(hint["pos"][1]))
+	# a Corte: ecos de Lumeria só na raide, mais fortes que a origem, carta da origem, sem escolta
+	var court_ids: Array = MonstersCatalog.RAID50_COURT.keys().map(func(b): return str(b) + "_court")
+	var court_n := 0
+	for sp in rh.spawners:
+		var mid: String = sp["monster_id"]
+		if not (mid in court_ids):
+			continue
+		court_n += int(sp["count"])
+		var md: MonsterDef = gd.monsters[mid]
+		check(ws.is_walkable(sp["pos"], rh, 0.45), "raide 50: bando %s em chão andável (%s)" % [mid, sp["pos"]])
+		check((sp["pos"] as Vector3).distance_to(boss_at) > float(hint["clear_r"]) + float(sp["radius"]), "raide 50: %s fora da arena do Eco" % mid)
+		check((sp["pos"] as Vector3).distance_to(arrival) > md.aggro_range + float(sp["radius"]), "raide 50: %s não puxa quem chega (%.1f m)" % [mid, (sp["pos"] as Vector3).distance_to(arrival)])
+	check(court_n >= 12, "raide 50: a Corte tem ao menos 12 no corredor (%d)" % court_n)
+	for b in MonstersCatalog.RAID50_COURT:
+		var cid: String = str(b) + "_court"
+		var md: MonsterDef = gd.monsters.get(cid)
+		var base: MonsterDef = gd.monsters[b]
+		check(md != null and md.level == Balance.RAID50_COURT_LEVEL and md.hp > base.hp and md.atk > base.atk and md.xp > base.xp and md.model == base.model
+			and md.escort.is_empty() and md.loot_table == "lt_raid50_court" and gd.card_of.get(cid, "") == gd.card_of.get(b, "-"),
+			"raide 50: %s = eco mais forte de %s (modelo, carta, sem escolta)" % [cid, b])
+		var where: Array = []
+		for mid in gd.maps:
+			if gd.maps[mid].spawners.any(func(sp2): return sp2["monster_id"] == cid):
+				where.append(mid)
+		check(where == ["rift_heart"], "raide 50: %s só nasce na raide (%s)" % [cid, where])
+	var lt: LootTable = gd.loot_tables["lt_raid50_court"]
+	check(lt.entries.any(func(en): return en["item"] == "festim_ribbon" and float(en["chance"]) >= 1.0), "raide 50: a Corte sempre deixa Fita do Festim")
+	# a Vigia na entrada
+	var warden: Dictionary = {}
+	for n in rh.npcs:
+		if n["id"] == "raid50_warden":
+			warden = n
+	check(not warden.is_empty() and warden["role"] == "quest" and ws.is_walkable(warden["pos"], rh, 0.45) and (warden["pos"] as Vector3).distance_to(arrival) < 10.0,
+		"raide 50: Vigia Odete na entrada, em chão andável")
+	# as 3 missões: repetíveis em corrente, ouro + materiais do lendário 50
+	var row50: Dictionary = Balance.PLUS_ACT_MATS.filter(func(r): return int(r["level"]) == 50)[0]
+	var chain := ["hx3_raid_court", "hx3_raid_senses", "hx3_raid_echo"]
+	for i in range(chain.size()):
+		var q: QuestDef = gd.quests.get(chain[i])
+		check(q != null and q.repeatable and q.giver_npc == "raid50_warden" and q.reward_gold > 0
+			and q.reward_items.keys().any(func(k): return k == row50["low"] or k == row50["high"]) and q.prereq_quest == ("" if i == 0 else chain[i - 1]),
+			"raide 50: %s repetível da Vigia, ouro + Fita/Porcelana, corrente" % chain[i])
+	# contagem: só a Corte conta (o Reflexo comum de Lumeria não)
+	var p: SimEntity = ws.spawn_player(gd.classes["berserker"], "Raide50", "rift_heart")
+	p.level = 50
+	check(QuestSystem.available_from_npc(p, "raid50_warden").map(func(q): return q.id) == ["hx3_raid_court"], "raide 50: a Vigia abre pela Corte")
+	QuestSystem.accept(p, gd.quests["hx3_raid_court"])
+	QuestSystem.on_kill(p, "vain_reflection")
+	check(int(p.quests_active["hx3_raid_court"]) == 0, "raide 50: Reflexo de fora não conta na Corte")
+	for mid in court_ids:
+		QuestSystem.on_kill(p, mid)
+	check(int(p.quests_active["hx3_raid_court"]) == court_ids.size(), "raide 50: todo membro da Corte conta (%d)" % int(p.quests_active["hx3_raid_court"]))
+	for i in range(gd.quests["hx3_raid_court"].count):
+		QuestSystem.on_kill(p, court_ids[i % court_ids.size()])
+	QuestSystem.complete(p, gd.quests["hx3_raid_court"], ws)
+	check("hx3_raid_court" in p.quests_completed and int(p.inventory.get(row50["low"], 0)) > 0, "raide 50: 12 da Corte fecham a 1ª e pagam Fita")
+	QuestSystem.accept(p, gd.quests["hx3_raid_senses"])
+	for mid in ["sense_sight", "sense_hearing", "sense_smell", "sense_taste"]:
+		QuestSystem.on_kill(p, mid)
+	check(QuestSystem.is_complete(p, gd.quests["hx3_raid_senses"]), "raide 50: os 4 pedestais fecham a 2ª")
+	QuestSystem.complete(p, gd.quests["hx3_raid_senses"], ws)
+	# a 3ª libera (e já escolhe) o Cervo de Espelhos; repetir não quebra nada
+	var mk: Dictionary = Balance.MOUNT_KINDS.get("mirror_stag", {})
+	check(mk.get("quest", "") == "hx3_raid_echo" and str(mk.get("mvp", "x")) == "" and not MountSystem.dyes_of("mirror_stag").is_empty() and not MountSystem.unlocked(p, "mirror_stag"),
+		"raide 50: Cervo de Espelhos travado pela 3ª missão")
+	check(MountLook.MODELS.get("mirror_stag", "") == "mob_mount_mirror_stag" and EntityView.MOUNT_LOOKS.has("mirror_stag")
+		and ResourceLoader.exists("res://assets/icons/%s.png" % ActionBar.mount_icon("mirror_stag")), "raide 50: Cervo tem modelo, aparência e ícone no H")
+	QuestSystem.accept(p, gd.quests["hx3_raid_echo"])
+	QuestSystem.on_kill(p, "boss_sylvare_echo")
+	QuestSystem.complete(p, gd.quests["hx3_raid_echo"], ws)
+	check(MountSystem.unlocked(p, "mirror_stag") and p.mount_kind == "mirror_stag", "raide 50: derrubar o Eco pela Vigia libera e escolhe o Cervo (%s)" % p.mount_kind)
+	check(QuestSystem.can_accept(p, gd.quests["hx3_raid_court"]) and QuestSystem.can_accept(p, gd.quests["hx3_raid_echo"]), "raide 50: as três seguem repetíveis")
+	ws.free()
+
 func _check_act3_wp6_maps(gd, sim) -> void:
 	for mid in MapsCatalog.ACT3_WP6_MAPS:
 		check(gd.maps.has(mid) and FileAccess.file_exists("res://assets/models/map_%s.glb" % mid), "Ato III WP6: mapa %s registrado com GLB" % mid)

@@ -1703,6 +1703,18 @@ Calibração (`boss_probe --asc`, 40 lutas por semente, 1337 e 7; completo = Gua
 | Ressoa | 78/80 (97,5%), 54-65 s, 0,2/0,4 morte | 66/80 (82,5%), 44-48 s | ~40% das marcas dobram (bots espalham mal) |
 Leash 26 → 36 m na Ressoa: com 26 ela resetava no meio da luta (os Tubos nasciam de novo: ~8 lacaios por luta e lutas de 115-225 s).
 
+### Raide do 50 por dentro (2026-12-08, pedido do jogador) — `MapsCatalog.CATALOG_SPAWNERS["rift_heart"]`, `Balance.RAID50_*`
+O Coração do Jardim (`rift_heart`) deixou de ser só a sala do Eco de Amarante. A porta abre só com `hx3_veil` (o 50 é sugestão).
+- **A Corte**: ecos de 5 monstros de Lumeria (`MonstersCatalog.RAID50_COURT`, id `<origem>_court`: Carpideira, Reflexo, Galgo Alfa,
+  Primeiro Bailarino, Maestro), nível 50, vida ×1,5 e ataque ×1,2 sobre a origem, XP ×1,3, sem escolta; 3 bandos no corredor entre a
+  chegada e o gargalo da arena (~14 monstros), renascem em 900 s (a tentativa não reabre o caminho). Saque `lt_raid50_court`
+  (Fita do Festim sempre, Porcelana Chorosa 35%); carta = a do monstro de origem (`CardsCatalog.VARIANTS`).
+- **Vigia Odete, a Lúcida** (`raid50_warden`, na chegada): 3 repetíveis em corrente — `hx3_raid_court` (12 da Corte),
+  `hx3_raid_senses` (os 4 Pedestais dos Sentidos da fase do Eco), `hx3_raid_echo` (o Eco). Ouro (3000/4000/8000) + Fita/Porcelana
+  (materiais do lendário 50, `Balance.PLUS_ACT_MATS`). A 1ª conclusão da 3ª libera o **Cervo de Espelhos** (`MOUNT_KINDS.mirror_stag`,
+  modelo `mob_mount_mirror_stag`), como o Corcel de Bronze na raide do 60. A `hx3_echo` da Irmã Celeste (título) continua à parte.
+- Check `_check_raid50` (`--only=raid50`).
+
 ### Ato IV — chefes do Enxame (WP8, 2026-12-01; GDD `ato4-enxame-50-55` §4)
 Vida/ATK pela F2 de chefe × `MonstersCatalog.ACT4_BOSS_MODS`; números das assinaturas só em `Balance.ACT4_*`; lacaios 0 XP
 (`ACT4_BOSS_ADDS`). Regras novas (todas em `BossSignatures`/`MobSystem`, check `_check_act4_bosses`): `creep_targets` (um círculo por

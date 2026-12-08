@@ -48,7 +48,8 @@ static func scale_xp(quests: Dictionary) -> void:
 ## Ato IV: as caçadas dos mapas do enxame são as do quadro do Forte (QuestsCatalog.act4_swarm, hx4_board_*: por família,
 ## contam todas as ninhadas), por isso nada é gerado nesses mapas.
 ## Ato V: as caçadas dos campos do Tributo saem do quadro da Concórdia (GDD ato5 §5.3, Q5-R02, WP10), não daqui.
-const HUNT_PENDING_MAPS := ["city_semeadura", "field_living", "field_spore", "hive_core", "dg_brood", "dg_digest", "hive_heart",
+const HUNT_PENDING_MAPS := ["rift_heart",     # raide do 50: a Corte tem as missões da Vigia Odete (2026-12-08)
+	"city_semeadura", "field_living", "field_spore", "hive_core", "dg_brood", "dg_digest", "hive_heart",
 	"city_concordia", "field_ash", "field_forge", "dg_arena", "dg_foundry", "throne_citadel", "throne_heart"]
 
 static func hunts(monsters: Dictionary, maps: Dictionary, existing: Dictionary) -> Array:
@@ -1960,6 +1961,29 @@ static func act3_lumeria() -> Array:
 		 "dialog_offer": "A festa acabou, mas alguma coisa ainda canta no fundo do Jardim: um vestido de espelhos sem ninguém dentro. Quatro não bastam. Leve cinco.",
 		 "dialog_progress": "Marca dourada: juntem-se e dividam o golpe. Marca roxa: espalhem-se. Quando os quatro pedestais acenderem, derrubem os pedestais antes do Eco.",
 		 "dialog_complete": "A coroa vazia parou de girar. Fique com ela, se segurar sem sentir sede. Só não esqueça: coroa vazia é coroa de alguém que ainda vai voltar."},
+		# ---- Raide do 50 por dentro (2026-12-08): a Vigia Odete, na entrada do Coração do Jardim; 3 repetíveis em corrente ----
+		# ouro + Fita do Festim / Porcelana Chorosa (materiais do lendário 50, Balance.PLUS_ACT_MATS); a 3ª libera o Cervo de Espelhos
+		{"id": "hx3_raid_court", "title": "A Corte que Não Dorme", "giver_npc": "raid50_warden", "type": KILL, "target_id": "veil_singer_court", "count": 12, "level_req": 49, "repeatable": true,
+		 "also_counts": ["vain_reflection_court", "first_dancer_court", "parade_alpha_court", "choir_maestro_court"],
+		 "reward_xp": 30000, "reward_gold": 3000, "reward_items": {"festim_ribbon": 6}, "map_hint": "O Coração do Jardim: a Corte no corredor até a arena",
+		 "description": "Cale 12 membros da Corte que guarda o corredor do Coração do Jardim. Repetível.",
+		 "dialog_offer": "Ouviu a música? A Corte ainda dança no corredor, à espera de convidados. Doze. Cale doze, e o caminho até o Eco fica limpo.",
+		 "dialog_progress": "Carpideiras e Reflexos na frente, Galgos e o Primeiro Bailarino no meio, o Maestro no gargalo. Puxe um bando de cada vez.",
+		 "dialog_complete": "Silêncio no corredor. Dura pouco: a Corte se levanta de novo. Leve a fita deles; o ferreiro sabe o que fazer com ela."},
+		{"id": "hx3_raid_senses", "title": "Os Cinco Sentidos, Menos Um", "giver_npc": "raid50_warden", "type": KILL, "target_id": "sense_sight", "count": 4, "level_req": 49, "repeatable": true,
+		 "prereq_quest": "hx3_raid_court", "also_counts": ["sense_hearing", "sense_smell", "sense_taste"],
+		 "reward_xp": 35000, "reward_gold": 4000, "reward_items": {"weeping_porcelain": 3, "festim_ribbon": 3}, "map_hint": "O Coração do Jardim: os 4 pedestais acendem na luta contra o Eco",
+		 "description": "Quebre os 4 Pedestais dos Sentidos que o Eco de Amarante acende na luta. Repetível.",
+		 "dialog_offer": "Quando o Eco perde força, acende os pedestais: Visão, Audição, Olfato, Paladar. Ela come através deles. Quebre os quatro.",
+		 "dialog_progress": "Os pedestais acendem um a um conforme ela enfraquece. Enquanto um vive, ela se protege: quebre antes de bater nela.",
+		 "dialog_complete": "Quatro pedestais no chão. Sobrou o tato, e esse ela nunca teve. Os cacos são seus."},
+		{"id": "hx3_raid_echo", "title": "A Última Valsa", "giver_npc": "raid50_warden", "type": KILL, "target_id": "boss_sylvare_echo", "count": 1, "level_req": 49, "repeatable": true,
+		 "prereq_quest": "hx3_raid_senses",
+		 "reward_xp": 40000, "reward_gold": 8000, "reward_items": {"weeping_porcelain": 5, "festim_ribbon": 6, "legend_coin": 2}, "map_hint": "O Coração do Jardim: o Eco de Amarante, no fundo da arena",
+		 "description": "Derrube o Eco de Amarante. Da primeira vez, a Vigia lhe confia o Cervo de Espelhos (montaria, H). Repetível.",
+		 "dialog_offer": "Agora ela. Derrube o Eco e eu lhe dou o que a Corte guardava: o Cervo de Espelhos. Ninguém montou nele em quarenta anos.",
+		 "dialog_progress": "Dourado: juntem-se. Roxo: espalhem-se. Quando ela inverter o chão, corram para as ilhas.",
+		 "dialog_complete": "Ela caiu. O Cervo saiu do espelho sozinho e foi direto até você. Fale com o tratador, ou aperte H: ele é seu."},
 		# ---- O Duque (Palácio, L3): o reflexo ainda manda nos criados ----
 		{"id": "hx3_duke_mirrors", "title": "O Reflexo do Duque", "giver_npc": "duke_lumeria", "type": KILL, "target_id": "vain_reflection", "count": 8, "level_req": 48, "prereq_quest": "hx3_mirrors",
 		 "reward_xp": 5200, "reward_gold": 1400, "reward_items": {"potion_mp_m": 3}, "map_hint": "Lumeria: Reflexos Vaidosos no Jardim das Fontes (sul) e diante do Palácio (leste)",

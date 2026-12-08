@@ -336,6 +336,13 @@ static func _spawner_of(def: MapDef, monster_ids: Array):
 	for s in def.spawners:
 		if s.get("monster_id", "") in monster_ids:
 			return s["pos"]
+	for s in def.spawners:                # lacaio que o chefe chama numa fase (pedestais do Eco): aponta para o chefe
+		var md: MonsterDef = GameData.monsters.get(str(s.get("monster_id", "")))
+		if md == null or md.phases.is_empty():
+			continue
+		for ph in md.phases:
+			if str((ph.get("summon", {}) as Dictionary).get("id", "")) in monster_ids:
+				return s["pos"]
 	return null
 
 ## Monstro que só vem na investida: o povoado atacado (onde a defesa acontece).

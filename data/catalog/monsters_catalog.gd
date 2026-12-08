@@ -495,6 +495,7 @@ static func build() -> Array:
 	L.append_array(_chain_monsters())
 	L.append_array(_dawn_rests())
 	L.append_array(_dawn_echoes(L))
+	L.append_array(_raid50_court(L))
 	var out: Array = []
 	for d in L:
 		out.append(_mk(_f2(d)))
@@ -1876,6 +1877,31 @@ const DAWN_ECHOES := {
 	"death_knight": ["echo_death_knight", "Eco de Vorhag", 27, "Eu jurei. Ainda não sei a quem.", "Malcom... você... ainda reza por mim?"],
 	"frost_mage": ["echo_frost_mage", "Eco de Morvath", 29, "O gelo lembra o que eu esqueci.", "Derretendo... outra vez..."],
 }
+## Corte da raide do 50 (O Coração do Jardim, 2026-12-08): eco de cada monstro de Lumeria daqui, id `<origem>_court`
+## (a voz e a carta vêm da origem: prefixo em Sfx.MOB_VOICE, CardsCatalog.VARIANTS). Nível/vida/ataque/XP em Balance.RAID50_*.
+const RAID50_COURT := {"veil_singer": "Carpideira da Corte", "vain_reflection": "Reflexo da Corte", "first_dancer": "Primeiro Bailarino da Corte",
+	"parade_alpha": "Galgo Alfa da Corte", "choir_maestro": "Maestro da Corte"}
+
+static func _raid50_court(L: Array) -> Array:
+	var out: Array = []
+	for d in L:
+		if not RAID50_COURT.has(d["id"]):
+			continue
+		var c: Dictionary = (d as Dictionary).duplicate(true)
+		c["id"] = str(d["id"]) + "_court"
+		c["name"] = RAID50_COURT[d["id"]]
+		c["level"] = Balance.RAID50_COURT_LEVEL
+		var mods: Dictionary = (c.get("unit_mods", {}) as Dictionary).duplicate()
+		for k in Balance.RAID50_COURT_MODS:
+			mods[k] = snappedf(float(mods.get(k, 1.0)) * float(Balance.RAID50_COURT_MODS[k]), 0.001)
+		c["unit_mods"] = mods
+		c["xp"] = int(round(float(d["xp"]) * Balance.RAID50_COURT_XP))
+		c["loot_table"] = "lt_raid50_court"
+		c.erase("escort")                     # o bando é o spawner (MapsCatalog.CATALOG_SPAWNERS["rift_heart"])
+		c["leash_range"] = minf(float(c.get("leash_range", 24.0)), 18.0)
+		out.append(c)
+	return out
+
 static func _dawn_echoes(L: Array) -> Array:
 	var out: Array = []
 	for d in L:
@@ -2360,6 +2386,7 @@ static func _world_boss_loot() -> Array:
 		_lt("lt_ruins_basilisk", [{"item": "dawn_shard", "chance": 1.0, "min": 2, "max": 3}, {"item": "holy_silver", "chance": 1.0, "min": 6, "max": 9}, {"item": "elixir_might", "chance": 1.0}]),
 		_lt("lt_war_rhino", [{"item": "horde_badge", "chance": 1.0, "min": 6, "max": 9}, {"item": "troll_tusk", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.3}]),
 		_lt("lt_iron_wolf_king", [{"item": "dire_pelt", "chance": 1.0, "min": 4, "max": 6}, {"item": "ghar_badge", "chance": 1.0, "min": 2, "max": 4}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.4}]),
+		_lt("lt_raid50_court", [{"item": "festim_ribbon", "chance": 1.0, "min": 2, "max": 3}, {"item": "weeping_porcelain", "chance": 0.35}, {"item": "elixir_might", "chance": 0.04}, {"item": "legend_coin", "chance": 0.03}]),
 		_lt("lt_porcelain_stag", [{"item": "weeping_porcelain", "chance": 1.0, "min": 3, "max": 4}, {"item": "festim_ribbon", "chance": 1.0, "min": 5, "max": 7}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.5}]),
 	]
 

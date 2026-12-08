@@ -459,7 +459,7 @@ static func _place_npcs(id: String, npc_pos: Dictionary) -> Array:
 	var table: Dictionary = PLACE_NPCS.get(id, {})
 	for nid in table:
 		var n: Array = table[nid]
-		var p: Array = npc_pos.get(nid, [0.0, 0.0, 180.0])
+		var p: Array = npc_pos.get(nid, PLACE_NPC_AT.get(nid, [0.0, 0.0, 180.0]))
 		var d := _npc(nid, n[0], float(p[0]), float(p[1]), n[1], n[2], n[3], float(p[2]))
 		if n.size() > 4:
 			d["model"] = n[4]          # pedra/marco que "fala": prop no lugar do boneco
@@ -2001,6 +2001,13 @@ const ROAD_EVENTS := {
 ## **bolsão** no fundo de cada forte retomado ("a ala que ninguém limpou", >= 35 m da guarnição e dos postos) com o **eco** do chefe
 ## (count 1, Balance.DAWN_ECHO_RESPAWN). mapa -> [[monstro, x, z, raio, quantos, recarga s, quest do `if`]].
 const CATALOG_SPAWNERS := {
+	# Raide do 50 (2026-12-08): a Corte no corredor entre a entrada (z 44) e o gargalo da arena (z 16); o Eco fica em (0, -17,5).
+	# count > 1 dobra pela densidade de masmorra (SPAWN_COUNT_MULT_DUNGEON); o bando 1 fica a ~15 m da chegada (fora do aggro).
+	"rift_heart": [
+		["veil_singer_court", -3.0, 29.0, 3.0, 2, Balance.RAID50_COURT_RESPAWN_S, ""], ["vain_reflection_court", 3.0, 29.5, 3.0, 2, Balance.RAID50_COURT_RESPAWN_S, ""],
+		["parade_alpha_court", -2.5, 23.5, 3.0, 2, Balance.RAID50_COURT_RESPAWN_S, ""], ["first_dancer_court", 3.0, 23.0, 2.0, 1, Balance.RAID50_COURT_RESPAWN_S, ""],
+		["choir_maestro_court", 0.0, 19.5, 2.0, 1, Balance.RAID50_COURT_RESPAWN_S, ""],
+	],
 	"field_ruins": [
 		["rest_ghoul", -87.5, -9.2, 8.0, 3, 22.0, "dw_ghoul_boss"], ["rest_bear", -91.3, -29.7, 8.0, 2, 26.0, "dw_ghoul_boss"], ["rest_ghoul", -83.7, 27.2, 8.0, 2, 22.0, "dw_ghoul_boss"],
 		["rest_bones", -27.2, -83.7, 8.0, 3, 20.0, "dw_bones_boss"], ["rest_bone_archer", -46.0, -78.0, 6.0, 2, 22.0, "dw_bones_boss"],
@@ -2136,7 +2143,14 @@ static func bento_home() -> Variant:
 const PLACE_NPC_COND := {"marsh_bento": {"unless": BENTO_HOME}}
 
 ## NPCs dos lugares (places.py), por zona: nome, papel, cor, falas. A posição vem do JSON.
+## Lugar de NPC de PLACE_NPCS que o JSON da zona não marca ([x, z, olhar]).
+const PLACE_NPC_AT := {"raid50_warden": [-6.0, 47.0, 135.0]}
+
 const PLACE_NPCS := {
+	# Raide do 50 (2026-12-08): a Vigia dá as 3 missões de dentro (Balance.RAID50_*; a 3ª libera o Cervo de Espelhos)
+	"rift_heart": {
+		"raid50_warden": ["Vigia Odete, a Lúcida", "quest", Color(0.86, 0.8, 0.88), ["Fiquei acordada quarenta anos para chegar até aqui. Agora não durmo enquanto aquilo cantar.", "A Corte não morre: dança de novo. Mas dança mais devagar depois de cada vez."]],
+	},
 	# Ato V (GDD ato5 §2.2): tabelas no fim do arquivo; cadeias de missão no WP10 (PENDING_GIVERS_ACT5)
 	"city_concordia": CONCORDIA_PLACE_NPCS, "field_ash": ASH_PLACE_NPCS, "field_forge": FORGE_PLACE_NPCS,
 	# Ato IV (GDD ato4 §2.2): lugares do Forte e dos dois campos; as cadeias de missão são do WP10 (PENDING_GIVERS_ACT4)

@@ -1004,7 +1004,8 @@ const MOUNT_KINDS := {"horse": {"name": "Cavalo", "quest": "", "mvp": ""}, "dire
 	"armored_rhino": {"name": "Rinoceronte Couraçado", "quest": "", "mvp": "war_rhino"},
 	"iron_wolf": {"name": "Lobo de Ferro Couraçado", "quest": "", "mvp": "iron_wolf_king"},
 	"porcelain_stag": {"name": "Gamo de Porcelana", "quest": "", "mvp": "porcelain_stag"},
-	"bronze_steed": {"name": "Corcel de Bronze", "quest": "hx5_throne", "mvp": ""}}     # Ato V (§15 #2, D13 b): 1ª vitória na raide do Trono Rubro
+	"bronze_steed": {"name": "Corcel de Bronze", "quest": "hx5_throne", "mvp": ""},     # Ato V (§15 #2, D13 b): 1ª vitória na raide do Trono Rubro
+	"mirror_stag": {"name": "Cervo de Espelhos", "quest": "hx3_raid_echo", "mvp": ""}}     # Ato III (2026-12-08): 3ª missão da Vigia na raide do Coração do Jardim     # Ato V (§15 #2, D13 b): 1ª vitória na raide do Trono Rubro
 ## Cores por tipo (índice 0 = pelagem padrão; cavalo/lobo: todas livres; tipo de MVP: a 0 vem com o tipo, as outras são prêmio)
 const MOUNT_DYES := {
 	"horse": [Color(0.55, 0.38, 0.24), Color(0.25, 0.18, 0.14), Color(0.9, 0.88, 0.84), Color(0.7, 0.45, 0.25), Color(0.5, 0.5, 0.52), Color(0.85, 0.7, 0.45)],
@@ -1015,6 +1016,7 @@ const MOUNT_DYES := {
 	"armored_rhino": [Color(0.5, 0.48, 0.46), Color(0.38, 0.34, 0.3), Color(0.62, 0.56, 0.46), Color(0.34, 0.36, 0.42)],
 	"iron_wolf": [Color(0.4, 0.4, 0.44), Color(0.28, 0.28, 0.32), Color(0.6, 0.6, 0.64), Color(0.5, 0.42, 0.34)],
 	"porcelain_stag": [Color(0.94, 0.92, 0.88), Color(0.86, 0.8, 0.86), Color(0.8, 0.86, 0.92), Color(0.9, 0.84, 0.72)],
+	"mirror_stag": [Color(0.34, 0.31, 0.5), Color(0.5, 0.3, 0.42), Color(0.24, 0.38, 0.46), Color(0.5, 0.5, 0.56)],     # espelho prata-violeta (= GLB), vinho-rosado, azul-noite, prata fosca (nada de marfim: é o do Gamo de Porcelana)
 	"bronze_steed": [Color(0.64, 0.54, 0.31), Color(0.48, 0.45, 0.3), Color(0.78, 0.66, 0.38), Color(0.46, 0.44, 0.42)],     # bronze/latão (amarelo, não marrom), velho (verdete), latão polido, cinza de brasa
 }
 ## Armaduras de montaria (só aparência; mvp-premios.md §9.1): estilo -> nome. Servem em todo tipo que tem os nós barding_<estilo>_*.
@@ -1022,6 +1024,12 @@ const MOUNT_BARDINGS := {"barding_iron": "Barda de Ferro", "barding_war_boar": "
 	"barding_ruins_lizard": "Barda das Ruínas", "barding_armored_rhino": "Barda do Rinoceronte", "barding_iron_wolf": "Barda do Rei de Ferro",
 	"barding_porcelain_stag": "Barda de Porcelana"}
 const MOUNT_DEFAULT := "horse"
+## Raide do 50 (O Coração do Jardim; pedido do jogador 2026-12-08): a Corte (ecos dos monstros de Lumeria, MonstersCatalog.RAID50_COURT)
+## guarda o corredor até o Eco de Amarante; a Vigia Odete na entrada dá 3 repetíveis (ouro + Fita/Porcelana; a 3ª libera o Cervo de Espelhos).
+const RAID50_COURT_MODS := {"hp": 1.5, "atk": 1.2}   # × os mods do monstro de origem (já com o ×demônio do Ato III), nível RAID50_COURT_LEVEL
+const RAID50_COURT_LEVEL := 50
+const RAID50_COURT_XP := 1.3                          # × XP do monstro de origem
+const RAID50_COURT_RESPAWN_S := 900.0                 # a Corte limpa fica limpa durante a tentativa (× SPAWN_RESPAWN_MULT)
 const MOUNT_KEEPER_NPCS := ["kharzun_wolf_keeper", "concordia_mount_keeper"]     # quem troca a montaria (Tratadora de Lobos, acampamento de Kharzun; Cavalariço da Concórdia, Ato V)
 ## Combate Montado (ascensão do Paladino, GDD ato2-horda F8): montado ele bate e usa skills `mountable`
 const MOUNT_FIGHT_CLASSES := ["paladin"]

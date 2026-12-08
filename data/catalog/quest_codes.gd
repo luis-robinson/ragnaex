@@ -570,4 +570,7 @@ const CODES := {
 	"h_orc_forager": "Q2-R39",
 	"h_wolf_marauder": "Q2-R40",
 	"h_orc_woodcutter": "Q2-R41",
+	"hx3_raid_court": "Q3-R16",
+	"hx3_raid_senses": "Q3-R17",
+	"hx3_raid_echo": "Q3-R18",
 }

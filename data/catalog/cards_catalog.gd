@@ -202,7 +202,10 @@ const ECHOES := {"echo_ghoul_giant": "ghoul_giant", "echo_death_knight": "death_
 ## (não a do Eco), conta no bestiário dele e herda a família. Caça em volta do Porto (2026-12-04, MonstersCatalog._port_hunt).
 const VARIANTS := {"naga_surf": "naga_tide", "goblin_wrecker": "goblin_lancer", "goblin_gleaner": "goblin_lancer",
 	"goblin_fencer": "goblin_impaler", "wolf_grove_rider": "wolf_rider", "orc_forager": "orc_recruit",
-	"wolf_marauder": "wolf_raider", "orc_woodcutter": "orc_recruit"}
+	"wolf_marauder": "wolf_raider", "orc_woodcutter": "orc_recruit",
+	# Corte da raide do 50 (MonstersCatalog.RAID50_COURT): a carta do monstro de Lumeria de origem
+	"veil_singer_court": "veil_singer", "vain_reflection_court": "vain_reflection", "first_dancer_court": "first_dancer",
+	"parade_alpha_court": "parade_alpha", "choir_maestro_court": "choir_maestro"}
 
 ## Família de cada monstro do Ato I (alvo de family_dmg / family_def). Chefes também.
 const FAMILY := {
