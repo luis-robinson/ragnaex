@@ -118,5 +118,8 @@ bailarinos, reflexos, convertidos) e as **Fitas do Festim** (10 fitas: ouro e um
 Entregas (2026-12-04): Q3-R12 O Alambique do Severino (12 Uvas Amargas) · Q3-R13 Porcelana para a Bigorna (5 cacos, Ferreira
 Brites) · Q3-R14 Retalhos para o Cortejo (12 Fitas, Costureira Benedita, Avenida) · Q3-R15 Cacos do Roseiral (6 cacos,
 Intendente Teobaldo, Roseiral).
+Raide por dentro (2026-12-08): na entrada do Coração do Jardim, a **Vigia Odete, a Lúcida** dá 3 repetíveis em corrente:
+Q3-R16 A Corte que Não Dorme (12 da Corte no corredor) · Q3-R17 Os Cinco Sentidos, Menos Um (os 4 pedestais da luta) ·
+Q3-R18 A Última Valsa (o Eco). Ouro + Fita/Porcelana; a 1ª vitória pela Q3-R18 dá o **Cervo de Espelhos** (montaria).
 
 Conferir a faixa: `--headless --path . tools/tests/band_probe.tscn -- --from=45 --to=50 --trials=16`.

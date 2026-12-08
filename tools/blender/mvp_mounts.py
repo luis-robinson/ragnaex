@@ -5,7 +5,9 @@ Barda = nós de malha `barding_iron_<parte>` e `barding_<kind>_<parte>` (o jogo 
 
 Dois blocos independentes (cada um só usa os próprios nomes):
   parte A (prefixos _ma_/_wb_/_fe_/_rl_): mob_mount_war_boar, mob_mount_forest_elk, mob_mount_ruins_lizard + barda do cavalo
-  parte B: mob_mount_armored_rhino, mob_mount_iron_wolf, mob_mount_porcelain_stag, mob_mount_mirror_stag (raide do 50)
+  parte B: mob_mount_armored_rhino, mob_mount_iron_wolf, mob_mount_porcelain_stag, mob_mount_mirror_stag (raide do 50),
+           mob_mount_amber_scarab (raide do 55; prefixo _as_)
+           mob_mount_ember_lion (raide do 60; prefixo _el_/EL_, bloco próprio depois do BUILDERS da parte B)
 
     import mob_kit; mob_kit.build_all(out, only=["mob_mount_war_boar", ...])
 """
@@ -873,12 +875,396 @@ def _ms_mount(cid="mob_mount_mirror_stag"):
     return arm
 
 
+# ---------------------------------------------------------------------------
+# Escaravelho de Âmbar (prêmio da raide do 55, "O Coração do Coro"; Ato IV, o Enxame Vivo): besouro-rinoceronte de seis
+# patas no rig do cavalo. As 4 patas de verdade vão nos ossos leg_* (fêmur aberto para fora, tíbia no _lo); o par do meio
+# é peça rígida do `body`, recolhido debaixo dos élitros. Pronoto (escudo do tórax) no osso `neck`, cabeça com o chifre
+# bifurcado no `head`, ponta do abdômen e a lanterna de âmbar nos ossos do rabo. Carapaça fosca em `tint`, manta e rédeas
+# em `tint2`, bolsas de âmbar acesas `glow_as_amber`/`glow_as_amber_l` (entre os élitros, que abrem em V atrás da sela: é
+# o que se lê de cima; na forquilha do chifre; nos flancos). Sela do cavalo, sem barda.
+# ---------------------------------------------------------------------------
+AS_COAT = (0.36, 0.42, 0.3)             # quitina osso-esverdeada escura (o toon clareia; o jogo pinta: Balance.MOUNT_DYES)
+AS_CLOTH = (0.22, 0.42, 0.4)            # manta e rédeas: verde-petróleo de Semeadura
+AS_DARK = (0.19, 0.21, 0.15)            # quitina do ventre, tíbias e costuras
+AS_BONE = (0.62, 0.61, 0.42)            # frisos, joelhos, mandíbulas (abaixo de 0,7: não estoura no toon)
+AS_MOSS = (0.34, 0.47, 0.23)
+AS_RESIN = (0.62, 0.44, 0.2)            # resina fosca: ferragem da sela
+AS_LEATHER = (0.29, 0.23, 0.15)
+AS_INK = (0.08, 0.08, 0.06)
+AS_AMBER = (0.95, 0.72, 0.28)           # âmbar quente (swarm_mobs.AMBER[1]): nunca vermelho/laranja de aviso
+AS_AMBER_L = (1.0, 0.86, 0.5)
+AS_GLOW = 1.3
+
+
+def _as_cut(obj, co, no):
+    """Corta a malha pelo plano e fecha o corte: some o lado para onde `no` aponta."""
+    b = _mb_bmesh.new()
+    b.from_mesh(obj.data)
+    _mb_bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], dist=0.0001, plane_co=_mbV(co), plane_no=_mbV(no), clear_outer=True)
+    _mb_bmesh.ops.holes_fill(b, edges=[e for e in b.edges if e.is_boundary], sides=0)
+    _mb_bmesh.ops.recalc_face_normals(b, faces=b.faces[:])
+    b.to_mesh(obj.data)
+    b.free()
+    return obj
+
+
+def _as_move(obj, fn):
+    for v in obj.data.vertices:
+        v.co = fn(v.co)
+    return obj
+
+
+AS_ELY = (0.33, 0.37, 0.31)             # meio-eixos do domo dos élitros (x, y, z)
+AS_ELY_RIM = -0.08                      # a borda dos élitros fica abaixo do equador do domo
+AS_ELY_OPEN = 5.0                       # graus que cada élitro abre para fora na dobradiça da frente
+
+
+def _as_mount(cid="mob_mount_amber_scarab"):
+    """Escaravelho de Âmbar: besouro-rinoceronte selado. Ossos, clipes (idle/walk/run) e sela do cavalo: EntityView.SADDLE_Y serve."""
+    mk, ck, wb, V = _mb_mk, _mb_ck, _mb_wb, _mbV
+    from mathutils import Matrix
+    blob = _mb_blob
+    h = mk.HIP
+    arm = _mb_lp.make_armature("rig_" + cid, mk.horse_bones())
+    coat = _mb_mat("tint", AS_COAT, 0.75)
+    cloth = _mb_mat("tint2", AS_CLOTH, 0.85)
+    dark = _mb_mat("m_as_chitin_d", AS_DARK, 0.75)
+    bone = _mb_mat("m_as_bone", AS_BONE, 0.7)
+    moss = _mb_mat("m_as_moss", AS_MOSS, 1.0)
+    resin = _mb_mat("m_as_resin", AS_RESIN, 0.6)
+    leather = _mb_mat("m_as_leather", AS_LEATHER, 0.75)
+    ink = _mb_mat("m_as_ink", AS_INK, 0.4)
+    amber = _mb_mat("glow_as_amber", AS_AMBER, 0.35, AS_GLOW)
+    amber_l = _mb_mat("glow_as_amber_l", AS_AMBER_L, 0.35, AS_GLOW)
+    parts = []
+    add = lambda bname, *objs: parts.extend((o, bname) for q in objs for o in (q if isinstance(q, (list, tuple)) else [q]))
+
+    # --- tronco (osso body): miolo estreito debaixo da sela (as pernas do cavaleiro descem dos lados), tórax e abdômen escuros
+    add("body", blob("as_trunk", 1.0, (0, -0.05, h + 0.04), coat, (0.16, 0.33, 0.21)),
+        blob("as_thorax", 1.0, (0, -0.37, h - 0.07), dark, (0.2, 0.2, 0.2)), blob("as_belly", 1.0, (0, -0.04, h - 0.1), dark, (0.19, 0.3, 0.17)),
+        blob("as_abdomen", 1.0, (0, 0.42, h - 0.1), dark, (0.27, 0.33, 0.2)))
+    for k, y in enumerate((0.34, 0.54)):          # anéis claros do ventre (aparecem de lado e por trás)
+        hw = 0.27 * _mb_math.sqrt(max(0.0, 1.0 - ((y - 0.42) / 0.33) ** 2))
+        add("body", _mb_band("as_sternite%d" % k, (0, y, h - 0.1), hw + 0.004, 0.204, 0.012, bone, 100, 260, 6, 4))
+
+    # --- élitros: dois meios-domos fechados que abrem em V para trás; friso claro na borda e na sutura, estrias escuras
+    rx, ry, rz = AS_ELY
+    ec = V((0, 0.445, h + 0.0))
+    for sx in (-1, 1):
+        rot = Matrix.Translation(ec) @ Matrix.Translation((0, -ry, 0)) @ Matrix.Rotation(_mb_math.radians(-sx * AS_ELY_OPEN), 4, "Z") @ Matrix.Translation((0, ry, 0))
+        put = lambda p, _m=rot: _m @ V(p)
+        ely = blob("as_elytron%d" % sx, 1.0, (0, 0, 0), coat, AS_ELY, 5)
+        _as_cut(ely, (0, 0, 0), (-sx, 0, 0))
+        _as_cut(ely, (0, 0, AS_ELY_RIM), (0, 0, -1))
+        add("body", _as_move(ely, put))
+
+        def on(f, t, lift=1.0):         # ponto do domo: t = posição em Y (-1..1), f = fração para fora (0 = sutura, 1 = equador)
+            s = _mb_math.sqrt(max(0.0, 1.0 - t * t))
+            return put((sx * f * rx * s * lift, ry * t, rz * s * _mb_math.sqrt(max(0.0, 1.0 - f * f)) * lift))
+
+        ts = [-0.93 + 1.86 * i / 9 for i in range(10)]
+        add("body", wb._strap("as_suture%d" % sx, [on(0.035, t) for t in ts], 0.016, 0.014, bone, 3))
+        for k, f in enumerate((0.36, 0.66)):
+            add("body", wb._strap("as_stria%d_%d" % (sx, k), [on(f, -0.8 + 1.6 * i / 5) for i in range(6)], 0.012, 0.009, dark, 3))
+        kz = AS_ELY_RIM / rz
+        rim = []
+        for i in range(11):
+            t = -0.9 + 1.8 * i / 10
+            rim.append(put((sx * rx * _mb_math.sqrt(max(0.0, 1.0 - t * t - kz * kz)), ry * t, AS_ELY_RIM)))
+        add("body", wb._strap("as_rim%d" % sx, rim, 0.02, 0.02, bone, 4))
+        # ombro do élitro: calombo com tufo de musgo (a Colmeia cresce em cima do que monta)
+        add("body", blob("as_humerus%d" % sx, 0.06, on(0.72, -0.6, 0.97), coat, (1.0, 1.1, 0.7), 1),
+            blob("as_moss%d_0" % sx, 0.034, on(0.86, -0.42, 1.02), moss, (1.2, 1.3, 0.6), 1), blob("as_moss%d_1" % sx, 0.026, on(0.8, -0.24, 1.03), moss, (1.1, 1.2, 0.6), 1))
+        # bolsas de âmbar no flanco, entre a pata do meio e a de trás, saindo por baixo da borda
+        for k, (t, r) in enumerate(((0.05, 0.05), (0.42, 0.058))):
+            s = _mb_math.sqrt(1.0 - t * t - kz * kz)
+            p = put((sx * (rx * s - 0.03), ry * t, AS_ELY_RIM - 0.045))
+            add("body", wb._stud("as_flank_sac%d_%d" % (sx, k), p, r, amber, (0.9, 1.15, 0.9), 1))
+    # bolsas de âmbar brotando na fresta entre os élitros, crescendo para trás (atrás da sela: é a marca vista de cima)
+    for k, (t, r) in enumerate(((-0.42, 0.04), (-0.12, 0.052), (0.2, 0.064), (0.52, 0.07), (0.8, 0.058))):
+        s = _mb_math.sqrt(1.0 - t * t)
+        add("body", wb._stud("as_back_sac%d" % k, ec + V((0, ry * t, rz * s - 0.026 - 0.01 * k)), r, amber_l if k % 2 else amber, (1.0, 1.15, 0.8), 2))
+
+    # --- pronoto (osso neck): escudo largo do tórax, dois calombos com âmbar e o chifre curto do tórax
+    prx, pry, prz = 0.285, 0.215, 0.21
+    pc = V((0, -0.39, h + 0.02))
+    pron = blob("as_pronotum", 1.0, (0, 0, 0), coat, (prx, pry, prz), 4)
+    _as_cut(pron, (0, 0, -0.075), (0, 0, -1))
+    add("neck", _as_move(pron, lambda p: p + pc))
+    kz = 0.075 / prz
+    kr = _mb_math.sqrt(1.0 - kz * kz)
+    add("neck", wb._strap("as_pron_rim", [pc + V((prx * kr * _mb_math.sin(_mb_math.tau * i / 14), pry * kr * _mb_math.cos(_mb_math.tau * i / 14), -0.075)) for i in range(15)], 0.02, 0.02, bone, 4))
+    add("neck", wb._strap("as_pron_keel", [pc + V((0, pry * t, prz * _mb_math.sqrt(1 - t * t))) for t in (0.2, 0.0, -0.2, -0.4)], 0.014, 0.018, dark, 4))
+    for sx in (-1, 1):
+        hp = pc + V((sx * 0.165, -0.02, 0.123))
+        add("neck", blob("as_pron_hump%d" % sx, 0.075, hp, coat, (1.0, 1.15, 0.8), 1), wb._stud("as_pron_gem%d" % sx, hp + V((sx * 0.02, 0, 0.052)), 0.03, amber_l, (1, 1.2, 0.7), 1))
+    add("neck", wb._horn("as_pron_horn", [pc + V((0, -0.1, 0.163)), pc + V((0, -0.19, 0.225)), pc + V((0, -0.265, 0.31))], [0.05, 0.036, 0.012], coat, 6),
+        wb._stud("as_pron_horn_tip", pc + V((0, -0.262, 0.307)), 0.02, bone, (1, 1, 1), 1))
+
+    # --- cabeça (osso head): chifre de besouro-rinoceronte curvo para trás, com forquilha e âmbar; mandíbulas; antenas curtas
+    hc = V((0, -0.635, h + 0.03))
+    add("head", blob("as_skull", 0.122, hc, coat, (1.2, 1.0, 0.82)), blob("as_clypeus", 0.075, hc + V((0, -0.11, -0.045)), dark, (1.35, 1.0, 0.42)))
+    add("head", wb._horn("as_horn", [hc + V((0, -0.03, 0.05)), hc + V((0, -0.15, 0.13)), hc + V((0, -0.235, 0.28)), hc + V((0, -0.25, 0.45)), hc + V((0, -0.205, 0.6))],
+                         [0.062, 0.054, 0.045, 0.039, 0.036], coat, 7))
+    ht = hc + V((0, -0.205, 0.6))
+    for sx in (-1, 1):
+        add("head", wb._horn("as_prong%d" % sx, [ht - V((0, 0.006, 0.02)), ht + V((sx * 0.06, 0.035, 0.055)), ht + V((sx * 0.105, 0.085, 0.085))], [0.034, 0.026, 0.01], bone, 6),
+            wb._horn("as_mandible%d" % sx, [hc + V((sx * 0.06, -0.12, -0.05)), hc + V((sx * 0.105, -0.205, -0.055)), hc + V((sx * 0.045, -0.275, -0.06))], [0.03, 0.024, 0.006], bone, 6),
+            wb._stud("as_eye%d" % sx, hc + V((sx * 0.132, -0.04, 0.02)), 0.034, ink, (0.7, 1.0, 1.0), 2))
+        a0, a1 = hc + V((sx * 0.085, -0.075, 0.03)), hc + V((sx * 0.215, -0.15, 0.075))
+        add("head", ck.tube("as_antenna%d" % sx, a0, a1, 0.012, 0.009, dark, 5))
+        for k in range(3):              # clava em leque de três lâminas
+            d = V((sx * (0.5 + 0.25 * k), -0.8 + 0.45 * k, 0.1)).normalized()
+            add("head", ck.blade("as_club%d_%d" % (sx, k), a1 - d * 0.01, a1 + d * 0.085, 0.034, 0.012, bone, (0, 0, 1), 0.5))
+    add("head", wb._stud("as_horn_sac", ht + V((0, 0.02, 0.022)), 0.04, amber, (1.0, 1.0, 1.05), 2),
+        wb._stud("as_horn_bead0", hc + V((0, -0.2, 0.3)), 0.022, amber_l, (1, 0.8, 1.2), 1), wb._stud("as_horn_bead1", hc + V((0, -0.212, 0.41)), 0.019, amber_l, (1, 0.8, 1.2), 1))
+
+    # --- ossos do rabo: ponta do abdômen (pigídio) que abana e a lanterna de âmbar pendurada nela
+    add("tail", wb._horn("as_pygidium", [(0, 0.66, h - 0.08), (0, 0.77, h - 0.1), (0, 0.86, h - 0.145)], [0.11, 0.08, 0.03], dark, 7),
+        _mb_band("as_pyg_ring", (0, 0.74, h - 0.095), 0.092, 0.092, 0.012, bone, -180, 180, 8, 4))
+    add("tail2", wb._stud("as_lantern", (0, 0.86, h - 0.2), 0.058, amber, (1.0, 1.0, 1.2), 2), wb._stud("as_lantern_cap", (0, 0.86, h - 0.145), 0.034, dark, (1.2, 1.2, 0.6), 1))
+
+    # --- patas de verdade: fêmur aberto para fora no osso de cima; joelho, tíbia com espinhos e garra no _lo
+    for bname, (x, yt, yk, zk, yh, front) in mk.HORSE_LEGS.items():
+        sx = 1 if x > 0 else -1
+        hip, knee = V((sx * 0.13, yt + (0.05 if front else -0.05), h - 0.1)), V((sx * 0.335, yk + (-0.03 if front else 0.03), zk + 0.012))
+        fy = yh + (-0.03 if front else 0.04)     # pé adiante (dianteiras) / atrás (traseiras): leitura de besouro vista de cima
+        ank = V((sx * 0.39, fy, 0.075))
+        add(bname, blob("as_coxa_" + bname, 0.075, hip + V((sx * 0.01, 0, 0.03)), dark, (1.0, 1.1, 1.0), 1),
+            ck.tube("as_femur_" + bname, hip, knee, 0.072 if not front else 0.062, 0.048, coat, 6))
+        lo = bname + "_lo"
+        add(lo, wb._stud("as_knee_" + bname, knee, 0.054, bone, (1, 1, 1), 1), ck.tube("as_tibia_" + bname, knee, ank, 0.046, 0.032, dark, 6))
+        for k, t in enumerate((0.38, 0.68)):
+            p = knee.lerp(ank, t)
+            add(lo, mk.cone("as_spur_%s_%d" % (bname, k), p, p + V((sx * 0.075, 0.0, -0.035)), 0.02, bone, 5))
+        add(lo, wb._stud("as_foot_" + bname, (ank.x, fy, 0.0325), 0.05, dark, (1.0, 1.15, 0.65), 1))
+        for k in (-1, 1):
+            add(lo, mk.cone("as_claw_%s_%d" % (bname, k), (ank.x + k * 0.016, fy - 0.02, 0.026), (ank.x + k * 0.04, fy - 0.082, 0.014), 0.014, bone, 5))
+
+    # --- par do meio: peças rígidas do tronco, recolhidas debaixo da frente dos élitros (balançam com o corpo, não pisam)
+    for sx in (-1, 1):
+        hip, knee, tip = V((sx * 0.14, 0.07, h - 0.1)), V((sx * 0.365, 0.075, h - 0.105)), V((sx * 0.43, 0.105, 0.25))
+        add("body", blob("as_midcoxa%d" % sx, 0.06, hip, dark, (1, 1, 1), 1), ck.tube("as_midfemur%d" % sx, hip, knee, 0.048, 0.038, coat, 6),
+            wb._stud("as_midknee%d" % sx, knee, 0.043, bone, (1, 1, 1), 1), ck.tube("as_midtibia%d" % sx, knee, tip, 0.032, 0.02, dark, 6),
+            mk.cone("as_midclaw%d" % sx, tip + V((0, 0, 0.01)), tip + V((sx * 0.02, -0.035, -0.05)), 0.018, bone, 5))
+
+    # --- arreio: sela do cavalo com manta `tint2`, ferragem de resina, rédeas presas nos calombos do pronoto
+    _mb_saddle("as", parts, cloth, leather, resin)
+    for sx in (-1, 1):
+        add("neck", wb._strap("as_rein%d" % sx, [pc + V((sx * 0.15, 0.05, 0.19)), (sx * 0.1, -0.24, h + 0.4), (sx * 0.035, -0.16, h + 0.345)], 0.009, 0.009, cloth, 4))
+    _mb_finish(arm, "as", parts, {})
+    mk.horse_actions(arm)
+    _mb_key_all(arm)
+    _mb_ground(arm, cid)
+    return arm
+
+
 BUILDERS.update({
     "mob_mount_armored_rhino": _ar_mount,
     "mob_mount_iron_wolf": _iw2_mount,
     "mob_mount_porcelain_stag": _ps2_mount,
     "mob_mount_mirror_stag": _ms_mount,
+    "mob_mount_amber_scarab": _as_mount,
 })
+
+
+# ---------------------------------------------------------------------------
+# Leão de Brasa (mob_mount_ember_lion; prêmio da raide do 60, O Trono Rubro): ossos, clipes (idle/walk/run) e sela do
+# mob_horse. Leão de juba grande: pelo fosco (`tint`), juba em camadas de mechas (carvão atrás, cinza na frente) com as
+# pontas em brasa baixa âmbar (`glow_el_ember`, nunca vermelho de aviso), testeira e ombreiras de bronze escurecido com
+# rachas acesas, patas pesadas com garras, rabo grosso com tufo, manta curta de pano cinza de brasa (`tint2`). Sem barda.
+# A juba fica toda em y <= -0,36 (fora do volume do cavaleiro) e as ombreiras atrás dela: de cima leem as duas.
+# ---------------------------------------------------------------------------
+EL_COAT = (0.27, 0.225, 0.21)           # fuligem quente (o jogo pinta: Balance.MOUNT_DYES)
+EL_CLOTH = (0.56, 0.52, 0.49)           # pano cinza de brasa (manta, lapelas)
+EL_CHAR = (0.13, 0.11, 0.115)           # juba de trás: carvão
+EL_ASH = (0.55, 0.5, 0.46)              # juba da frente: cinza
+EL_BRONZE = (0.52, 0.43, 0.2)           # bronze amarelo-oliva (matiz ~43°: o de ~36° lê marrom no toon)
+EL_BRONZE_D = (0.3, 0.26, 0.15)
+EL_HORN = (0.88, 0.82, 0.68)
+EL_IRON = (0.21, 0.195, 0.19)
+EL_LEATHER = (0.26, 0.19, 0.15)
+EL_EMBER = (1.0, 0.66, 0.26)            # brasa baixa: âmbar-ouro
+EL_EMBER_L = (1.0, 0.82, 0.46)
+EL_GLOW = 1.3
+
+
+def _el_hull(name, rings, segs, material):
+    """Tronco liso fechado: anéis [(centro, rx, rz)] ao longo de um eixo no plano YZ."""
+    V = _mbV
+    cs = [V(c) for c, _a, _b in rings]
+    n = len(cs) - 1
+    b = _mb_bmesh.new()
+    loops = []
+    for i, (_c, rx, rz) in enumerate(rings):
+        t = (cs[min(i + 1, n)] - cs[max(i - 1, 0)]).normalized()
+        w = t.cross(V((1, 0, 0))).normalized()
+        loops.append([b.verts.new(cs[i] + V((1, 0, 0)) * (rx * _mb_math.cos(_mb_math.tau * (j + 0.5) / segs)) + w * (rz * _mb_math.sin(_mb_math.tau * (j + 0.5) / segs)))
+                      for j in range(segs)])
+    for i in range(n):
+        for j in range(segs):
+            b.faces.new((loops[i][j], loops[i][(j + 1) % segs], loops[i + 1][(j + 1) % segs], loops[i + 1][j]))
+    b.faces.new(list(reversed(loops[0])))
+    b.faces.new(loops[n])
+    _mb_bmesh.ops.recalc_face_normals(b, faces=b.faces[:])
+    return _mb_ck.mesh_from(name, b, material)
+
+
+def _el_lock(name, root, d, ln, r, base, tip=None, curl=(0, 0, 0), segs=4, glow=0.3):
+    """Mecha da juba: gota curva facetada de 3 gomos (cheia no meio, ponta rombuda); o último gomo (a ponta) sai no material `tip` (brasa)."""
+    V = _mbV
+    root, d, c = V(root), V(d).normalized(), V(curl)
+    pts = [root - d * (ln * 0.15), root + d * (ln * 0.3) + c * (ln * 0.06), root + d * (ln * (1.0 - glow)) + c * (ln * 0.42), root + d * ln + c * ln]
+    o = _mb_wb._horn(name, pts, [r * 0.6, r, r * 0.74, r * 0.14], base, segs)
+    if tip is not None:
+        o.data.materials.append(tip)
+        for p in o.data.polygons:
+            if 2 * segs <= p.index < 3 * segs or p.index == 3 * segs + 1:
+                p.material_index = 1
+    return _ms_flat(o)
+
+
+def _el_on(c, rad, d, lift=0.0):
+    """Ponto na pele de um elipsoide (centro c, raios rad) na direção d, levantado `lift`."""
+    q = _mbV(d).normalized()
+    return _mbV(c) + _mbV((q.x * rad[0], q.y * rad[1], q.z * rad[2])) + q * lift
+
+
+def _el_crack(name, pts, material, r=0.009):
+    """Racha acesa: fio fino em ziguezague rente à chapa."""
+    return _mb_wb._strap(name, pts, r, r * 0.6, material, 4)
+
+
+def _el_mount(cid="mob_mount_ember_lion"):
+    """Leão de Brasa: leão de juba em mechas com pontas acesas, testeira e ombreiras de bronze rachado, manta curta
+    (`tint2`). Ossos, clipes (idle/walk/run) e sela do cavalo: EntityView.SADDLE_Y serve."""
+    mk, ck, wb, V = _mb_mk, _mb_ck, _mb_wb, _mbV
+    blob = _mb_blob
+    h = mk.HIP
+    arm = _mb_lp.make_armature("rig_" + cid, mk.horse_bones())
+    coat = _mb_mat("tint", EL_COAT, 0.9)
+    cloth = _mb_mat("tint2", EL_CLOTH, 0.9)
+    char = _mb_mat("m_el_mane", EL_CHAR, 0.9)
+    ash = _mb_mat("m_el_ash", EL_ASH, 0.9)
+    bronze = _mb_mat("m_el_bronze", EL_BRONZE, 0.5)
+    bronze_d = _mb_mat("m_el_bronze_d", EL_BRONZE_D, 0.6)
+    horn = _mb_mat("m_el_horn", EL_HORN, 0.5)
+    iron = _mb_mat("m_el_iron", EL_IRON, 0.55)
+    leather = _mb_mat("m_el_leather", EL_LEATHER, 0.8)
+    ember = _mb_mat("glow_el_ember", EL_EMBER, 0.5, EL_GLOW)
+    ember_l = _mb_mat("glow_el_ember_l", EL_EMBER_L, 0.5, EL_GLOW)
+    parts = []
+    add = lambda bone, *objs: parts.extend((o, bone) for q in objs for o in (q if isinstance(q, (list, tuple)) else [q]))
+    fl = _ms_flat
+
+    # tronco: peito fundo, cintura recolhida, garupa cheia; o lombo fica na altura do do cavalo (a sela assenta)
+    hull = _el_hull("el_trunk", [((0, -0.57, h + 0.1), 0.07, 0.09), ((0, -0.48, h + 0.09), 0.165, 0.2), ((0, -0.3, h + 0.06), 0.19, 0.245),
+                                 ((0, -0.04, h + 0.09), 0.168, 0.2), ((0, 0.2, h + 0.125), 0.142, 0.158), ((0, 0.4, h + 0.12), 0.162, 0.178),
+                                 ((0, 0.55, h + 0.13), 0.07, 0.085)], 10, coat)
+    add("body", hull)
+    # chapa da garupa (lê de costas e de cima) com uma racha ao longo da espinha
+    add("body", fl(wb._shell("el_croup", hull, lambda c, n: 0.3 < c.y < 0.5 and n.z > 0.35, 0.016, bronze)),
+        _el_crack("el_croup_crack", [(0.0, 0.305, h + 0.312), (0.028, 0.35, h + 0.318), (-0.025, 0.4, h + 0.316), (0.015, 0.45, h + 0.3)], ember))
+    for sx in (-1, 1):
+        add("body", wb._stud("el_croup_rv%d" % sx, (sx * 0.1, 0.33, h + 0.275), 0.014, bronze_d), wb._stud("el_croup_rw%d" % sx, (sx * 0.115, 0.42, h + 0.255), 0.014, bronze_d))
+    # ombreiras: duas lâminas de bronze sobre a espádua (atrás da juba, à frente da perna do cavaleiro), racha acesa
+    for sx in (-1, 1):
+        sc_, rad = V((sx * 0.155, -0.29, h + 0.1)), (0.105, 0.125, 0.135)
+        src = blob("el_pauld_src%d" % sx, 1.0, sc_, bronze, rad, 2)
+        add("body", fl(wb._shell("el_pauld_a%d" % sx, src, lambda c, n: n.x * sx > 0.05 and n.z > 0.15, 0.03, bronze, 0.03)),
+            fl(wb._shell("el_pauld_b%d" % sx, src, lambda c, n: n.x * sx > 0.3 and -0.55 < n.z < 0.35, 0.016, bronze_d, 0.03)))
+        _mb_bpy.data.objects.remove(src, do_unlink=True)
+        add("body", _el_crack("el_pauld_crack%d" % sx, [_el_on(sc_, rad, (sx * 0.35, -0.5, 0.8), 0.034), _el_on(sc_, rad, (sx * 0.65, -0.1, 0.75), 0.034),
+                                                      _el_on(sc_, rad, (sx * 0.7, 0.3, 0.62), 0.034), _el_on(sc_, rad, (sx * 0.95, 0.35, 0.3), 0.034)], ember, 0.01))
+        add("body", wb._stud("el_pauld_boss%d" % sx, _el_on(sc_, rad, (sx * 1.0, 0.0, 0.25), 0.03), 0.024, ember_l, (1, 1, 1), 1))
+    # pescoço grosso + gola de carvão (o miolo da juba); tudo em y <= -0,36
+    n0, n1 = V((0, -0.42, h + 0.16)), V((0, -0.57, h + 0.52))
+    add("neck", ck.tube("el_neck", n0, n1, 0.135, 0.12, coat, 8), blob("el_ruff", 1.0, n0.lerp(n1, 0.5) + V((0, -0.01, 0.0)), char, (0.2, 0.11, 0.24), 2))
+    k = 0
+    for t, ln in ((0.2, 0.2), (0.5, 0.23), (0.8, 0.2)):         # mechas que caem para os lados e uma crista curta em pé
+        p = n0.lerp(n1, t)
+        for sx in (-1, 1):
+            add("neck", _el_lock("el_nlock%d" % k, p + V((sx * 0.13, -0.035, -0.02)), (sx * 0.9, -0.05, -0.4), ln, 0.078, char, ember, (0, -0.1, -0.3)),
+                _el_lock("el_nlock%d" % (k + 1), p + V((sx * 0.11, -0.02, 0.1)), (sx * 0.85, -0.02, 0.45), ln * 0.85, 0.072, ash if t > 0.3 else char, ember, (0, 0.0, -0.25)))
+            k += 2
+        add("neck", _el_lock("el_ncrest%d" % k, p + V((0, 0.02, 0.14)), (0, 0.0, 1.0), 0.14, 0.07, char, ember, (0, 0.06, 0.0)))
+        k += 1
+    # babador: duas fileiras de mechas no peito
+    for i, (x, z, ln) in enumerate(((-0.1, 0.17, 0.2), (0.0, 0.2, 0.24), (0.1, 0.17, 0.2), (-0.055, 0.06, 0.2), (0.055, 0.06, 0.2))):
+        add("body", _el_lock("el_bib%d" % i, (x, -0.52 - 0.03 * (i > 2), h + z), (x * 1.6, -0.5, -1.0), ln, 0.08, char if i < 3 else ash, ember, (0, 0.15, -0.1)))
+    # cabeça: crânio largo, focinho curto, queixo, nariz de ferro, presas, orelhas redondas
+    hc = V((0, -0.675, h + 0.575))
+    skull = blob("el_skull", 1.0, hc, coat, (0.165, 0.16, 0.15), 2)
+    add("head", skull, blob("el_muzzle", 1.0, hc + V((0, -0.165, -0.045)), coat, (0.108, 0.105, 0.078), 2),
+        ck.tube("el_snout", hc + V((0, -0.07, 0.065)), hc + V((0, -0.245, 0.0)), 0.085, 0.062, coat, 6),
+        blob("el_chin", 1.0, hc + V((0, -0.15, -0.115)), ash, (0.08, 0.09, 0.05), 1),
+        wb._stud("el_nose", hc + V((0, -0.265, -0.015)), 0.034, iron, (1.35, 0.7, 0.75), 1))
+    # testeira: chapa na testa, ponte do nariz, sobrancelhas; olhos em fenda de brasa; racha no meio
+    add("head", fl(wb._shell("el_face", skull, lambda c, n: n.z > 0.3 and n.y < 0.3, 0.02, bronze, 0.02)),
+        fl(ck.blade("el_bridge", hc + V((0, -0.08, 0.16)), hc + V((0, -0.262, 0.05)), 0.15, 0.03, bronze, (1, 0, 0), 0.35)),
+        _el_crack("el_face_crack", [hc + V((0.012, 0.03, 0.175)), hc + V((-0.024, -0.03, 0.178)), hc + V((0.02, -0.09, 0.172)), hc + V((-0.014, -0.15, 0.137)), hc + V((0.008, -0.215, 0.098))], ember_l, 0.011))
+    for sx in (-1, 1):
+        add("head", fl(ck.blade("el_brow%d" % sx, hc + V((sx * 0.02, -0.125, 0.118)), hc + V((sx * 0.16, -0.085, 0.092)), 0.05, 0.03, bronze_d, (0, -0.2, 1), 0.5)),
+            blob("el_eye%d" % sx, 1.0, hc + V((sx * 0.088, -0.138, 0.058)), ember_l, (0.036, 0.016, 0.018), 1),
+            fl(ck.blade("el_cheek%d" % sx, hc + V((sx * 0.135, -0.07, 0.07)), hc + V((sx * 0.148, -0.17, -0.06)), 0.08, 0.022, bronze, (0, 1, 0.5), 0.4)),
+            blob("el_ear%d" % sx, 1.0, hc + V((sx * 0.14, -0.005, 0.135)), coat, (0.055, 0.03, 0.055), 1),
+            ck.tube("el_fang%d" % sx, hc + V((sx * 0.055, -0.235, -0.09)), hc + V((sx * 0.058, -0.245, -0.15)), 0.014, 0.003, horn, 4))
+    # juba da cabeça: disco de carvão atrás do rosto + duas coroas de mechas (cinza curta na frente, carvão longa atrás)
+    f = V((0, -1, -0.12)).normalized()
+    upv = (V((0, 0, 1)) - f * f.z).normalized()
+    add("head", blob("el_disc", 1.0, hc + V((0, 0.06, -0.01)), char, (0.225, 0.1, 0.215), 2))
+    for i in range(9):
+        a = _mb_math.radians(-135 + 270 * i / 8)
+        u = V((1, 0, 0)) * _mb_math.sin(a) + upv * _mb_math.cos(a)
+        ln = 0.19 - 0.04 * abs(_mb_math.sin(a * 2.5))
+        add("head", _el_lock("el_hlock_a%d" % i, hc + V((0, 0.025, 0)) + u * 0.14, u - f * 0.3, ln, 0.07, ash, ember, -f * 0.2 + V((0, 0, -0.1)), 5))
+    for i in range(11):
+        a = _mb_math.radians(-165 + 330 * (i + 0.5) / 11)
+        u = V((1, 0, 0)) * _mb_math.sin(a) + upv * _mb_math.cos(a)
+        top = max(0.0, _mb_math.cos(a))
+        ln = 0.235 + 0.035 * (i % 2)
+        add("head", _el_lock("el_hlock_b%d" % i, hc + V((0, 0.075, 0)) + u * 0.15, u - f * (0.38 - 0.16 * top), ln, 0.078, char, ember, -f * (0.2 - 0.12 * top) + V((0, 0, -0.14 * (1 - top))), 5))
+    # rabo grosso, aro de bronze e tufo de mechas acesas
+    t0, t1, t2 = V((0, 0.5, h + 0.2)), V((0, 0.6, h + 0.08)), V((0, 0.66, h - 0.2))
+    add("tail", ck.tube("el_tail_a", t0, t1, 0.05, 0.042, coat, 6))
+    add("tail2", ck.tube("el_tail_b", t1, t2, 0.042, 0.034, coat, 6),
+        fl(ck.tube("el_tail_ring", t2 + V((0, -0.006, 0.03)), t2 + V((0, 0.002, -0.01)), 0.046, 0.046, bronze, 6)),
+        blob("el_tuft", 1.0, t2 + V((0, 0.012, -0.05)), char, (0.055, 0.055, 0.07), 1))
+    for i, d in enumerate(((0, 0.25, -1), (0.55, 0.2, -0.8), (-0.55, 0.2, -0.8), (0.2, 0.75, -0.6), (-0.2, 0.75, -0.6), (0, -0.5, -0.85))):
+        add("tail2", _el_lock("el_tuft%d" % i, t2 + V((0, 0.012, -0.06)), d, 0.14 if i else 0.17, 0.056, char, ember, (0, 0.25, 0.0)))
+    # pernas grossas, braçadeira de bronze com racha, pata pesada de três dedos com garras
+    for bname, (x, yt, yk, zk, yh, front) in mk.HORSE_LEGS.items():
+        sx = 1 if x > 0 else -1
+        top, knee = V((x, yt, h + 0.02)), V((x, yk, zk))
+        wrist = V((x, yh, 0.075))
+        if front:
+            add(bname, blob("el_shoulder_" + bname, 1.0, top + V((sx * 0.015, 0.0, -0.03)), coat, (0.095, 0.12, 0.15), 2), ck.tube("el_arm_" + bname, top, knee, 0.088, 0.066, coat, 8))
+        else:
+            add(bname, blob("el_haunch_" + bname, 1.0, top + V((sx * 0.01, -0.02, -0.06)), coat, (0.108, 0.155, 0.175), 2), ck.tube("el_gaskin_" + bname, top + V((0, 0.0, -0.08)), knee, 0.092, 0.06, coat, 8))
+        lo = bname + "_lo"
+        r0 = 0.07 if front else 0.064
+        add(lo, blob("el_knee_" + bname, r0 + 0.004, knee, coat, (1, 1, 1), 1), ck.tube("el_shin_" + bname, knee, wrist, r0, r0 - 0.004, coat, 8),
+            fl(ck.tube("el_bracer_" + bname, V((x, yh + (yk - yh) * 0.62, 0.205)), V((x, yh + (yk - yh) * 0.2, 0.115)), r0 + 0.013, r0 + 0.009, bronze, 8)),
+            _el_crack("el_bracer_crack_" + bname, [(x + sx * (r0 + 0.012), yh - 0.03, 0.2), (x + sx * (r0 + 0.016), yh, 0.165), (x + sx * (r0 + 0.012), yh - 0.035, 0.125)], ember, 0.009),
+            blob("el_paw_" + bname, 1.0, V((x, yh - 0.005, 0.052)), coat, (0.09, 0.095, 0.052), 2))
+        for i, dx in enumerate((-0.052, 0.0, 0.052)):
+            tc = V((x + dx, yh - 0.082 - 0.01 * (i == 1), 0.042))
+            add(lo, wb._stud("el_toe%d_%s" % (i, bname), tc, 0.036, coat, (0.95, 1.15, 0.95), 1),
+                ck.tube("el_claw%d_%s" % (i, bname), tc + V((0, -0.028, 0.0)), tc + V((0, -0.062, -0.014)), 0.013, 0.003, horn, 4))
+    # arreio: a sela do cavalo com manta de pano cinza de brasa; lapelas curtas atrás da perna do cavaleiro
+    _mb_saddle("el", parts, cloth, leather, bronze)
+    add("body", wb._shell("el_cloth", hull, lambda c, n: -0.22 < c.y < 0.24 and n.z > -0.25, 0.016, cloth, 0.012))
+    for sx in (-1, 1):
+        for i, y in enumerate((-0.13, 0.0, 0.13)):
+            add("body", wb._stud("el_cloth_rv%d_%d" % (sx, i), (sx * 0.178, y - 0.03 + 0.045 * i, h + 0.075), 0.014, bronze))
+    _mb_finish(arm, "elion", parts, {})
+    mk.horse_actions(arm)
+    _mb_key_all(arm)
+    _mb_ground(arm, cid)
+    return arm
+
+
+BUILDERS["mob_mount_ember_lion"] = _el_mount
 
 
 # =====================================================================================================================

@@ -203,9 +203,13 @@ const ECHOES := {"echo_ghoul_giant": "ghoul_giant", "echo_death_knight": "death_
 const VARIANTS := {"naga_surf": "naga_tide", "goblin_wrecker": "goblin_lancer", "goblin_gleaner": "goblin_lancer",
 	"goblin_fencer": "goblin_impaler", "wolf_grove_rider": "wolf_rider", "orc_forager": "orc_recruit",
 	"wolf_marauder": "wolf_raider", "orc_woodcutter": "orc_recruit",
-	# Corte da raide do 50 (MonstersCatalog.RAID50_COURT): a carta do monstro de Lumeria de origem
+	# Corte das raides (MonstersCatalog.RAID_COURTS): a carta do monstro de origem
 	"veil_singer_court": "veil_singer", "vain_reflection_court": "vain_reflection", "first_dancer_court": "first_dancer",
-	"parade_alpha_court": "parade_alpha", "choir_maestro_court": "choir_maestro"}
+	"parade_alpha_court": "parade_alpha", "choir_maestro_court": "choir_maestro",
+	"gnawer_b3_chorus": "gnawer_b3", "leaper_b3_chorus": "leaper_b3", "sporecaster_b3_chorus": "sporecaster_b3",
+	"carapace_b3_chorus": "carapace_b3", "grand_synapse_b3_chorus": "grand_synapse_b3",
+	"votive_blade_g2_guard": "votive_blade_g2", "ember_hound_g2_guard": "ember_hound_g2", "rubro_brute_g2_guard": "rubro_brute_g2",
+	"votive_molten_g2_guard": "votive_molten_g2", "votive_headsman_g2_guard": "votive_headsman_g2", "votive_bearer_g2_guard": "votive_bearer_g2"}
 
 ## Família de cada monstro do Ato I (alvo de family_dmg / family_def). Chefes também.
 const FAMILY := {

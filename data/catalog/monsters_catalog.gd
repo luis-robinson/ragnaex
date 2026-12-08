@@ -495,7 +495,7 @@ static func build() -> Array:
 	L.append_array(_chain_monsters())
 	L.append_array(_dawn_rests())
 	L.append_array(_dawn_echoes(L))
-	L.append_array(_raid50_court(L))
+	L.append_array(_raid_courts(L))
 	var out: Array = []
 	for d in L:
 		out.append(_mk(_f2(d)))
@@ -1877,29 +1877,56 @@ const DAWN_ECHOES := {
 	"death_knight": ["echo_death_knight", "Eco de Vorhag", 27, "Eu jurei. Ainda não sei a quem.", "Malcom... você... ainda reza por mim?"],
 	"frost_mage": ["echo_frost_mage", "Eco de Morvath", 29, "O gelo lembra o que eu esqueci.", "Derretendo... outra vez..."],
 }
-## Corte da raide do 50 (O Coração do Jardim, 2026-12-08): eco de cada monstro de Lumeria daqui, id `<origem>_court`
-## (a voz e a carta vêm da origem: prefixo em Sfx.MOB_VOICE, CardsCatalog.VARIANTS). Nível/vida/ataque/XP em Balance.RAID50_*.
-const RAID50_COURT := {"veil_singer": "Carpideira da Corte", "vain_reflection": "Reflexo da Corte", "first_dancer": "Primeiro Bailarino da Corte",
-	"parade_alpha": "Galgo Alfa da Corte", "choir_maestro": "Maestro da Corte"}
+## Corte das raides (pedido do jogador 2026-12-08): eco dos monstros do ato que guarda o corredor até o chefe, id `<origem><sufixo>`
+## (a voz e a carta vêm da origem: prefixo em Sfx.MOB_VOICE, CardsCatalog.VARIANTS). Nível/vida/ataque/XP/recarga em Balance.RAID_COURT_*.
+## mapa da raide -> {sufixo, saque, nomes {origem: nome}}; os bandos em MapsCatalog.CATALOG_SPAWNERS.
+const RAID_COURTS := {
+	"rift_heart": {"suffix": "_court", "loot": "lt_raid50_court", "names": {"veil_singer": "Carpideira da Corte", "vain_reflection": "Reflexo da Corte",
+		"first_dancer": "Primeiro Bailarino da Corte", "parade_alpha": "Galgo Alfa da Corte", "choir_maestro": "Maestro da Corte"}},
+	"hive_heart": {"suffix": "_chorus", "loot": "lt_raid55_court", "names": {"gnawer_b3": "Roedor do Coro", "leaper_b3": "Saltador do Coro",
+		"sporecaster_b3": "Esporeiro do Coro", "carapace_b3": "Couraça do Coro", "grand_synapse_b3": "Sinapse do Coro"}},
+	"throne_heart": {"suffix": "_guard", "loot": "lt_raid60_court", "names": {"votive_blade_g2": "Lâmina da Guarda Rubra", "ember_hound_g2": "Cão da Guarda Rubra",
+		"rubro_brute_g2": "Bruto da Guarda Rubra", "votive_molten_g2": "Fundido da Guarda Rubra", "votive_headsman_g2": "Carrasco da Guarda Rubra",
+		"votive_bearer_g2": "Estandarte da Guarda Rubra"}},
+}
 
-static func _raid50_court(L: Array) -> Array:
+## Ids da Corte de uma raide (ou de todas, com "").
+static func court_ids(map_id: String = "") -> Array:
 	var out: Array = []
-	for d in L:
-		if not RAID50_COURT.has(d["id"]):
-			continue
-		var c: Dictionary = (d as Dictionary).duplicate(true)
-		c["id"] = str(d["id"]) + "_court"
-		c["name"] = RAID50_COURT[d["id"]]
-		c["level"] = Balance.RAID50_COURT_LEVEL
-		var mods: Dictionary = (c.get("unit_mods", {}) as Dictionary).duplicate()
-		for k in Balance.RAID50_COURT_MODS:
-			mods[k] = snappedf(float(mods.get(k, 1.0)) * float(Balance.RAID50_COURT_MODS[k]), 0.001)
-		c["unit_mods"] = mods
-		c["xp"] = int(round(float(d["xp"]) * Balance.RAID50_COURT_XP))
-		c["loot_table"] = "lt_raid50_court"
-		c.erase("escort")                     # o bando é o spawner (MapsCatalog.CATALOG_SPAWNERS["rift_heart"])
-		c["leash_range"] = minf(float(c.get("leash_range", 24.0)), 18.0)
-		out.append(c)
+	for mid in RAID_COURTS:
+		if map_id == "" or mid == map_id:
+			for b in RAID_COURTS[mid]["names"]:
+				out.append(str(b) + str(RAID_COURTS[mid]["suffix"]))
+	return out
+
+## Monstro de origem de um membro da Corte ("" se não for da Corte).
+static func court_base(id: String) -> String:
+	for mid in RAID_COURTS:
+		var suf: String = RAID_COURTS[mid]["suffix"]
+		if id.ends_with(suf) and RAID_COURTS[mid]["names"].has(id.trim_suffix(suf)):
+			return id.trim_suffix(suf)
+	return ""
+
+static func _raid_courts(L: Array) -> Array:
+	var out: Array = []
+	for mid in RAID_COURTS:
+		var rc: Dictionary = RAID_COURTS[mid]
+		for d in L:
+			if not rc["names"].has(d["id"]):
+				continue
+			var c: Dictionary = (d as Dictionary).duplicate(true)
+			c["id"] = str(d["id"]) + str(rc["suffix"])
+			c["name"] = rc["names"][d["id"]]
+			c["level"] = int(Balance.RAID_COURT_LEVELS[mid])
+			var mods: Dictionary = (c.get("unit_mods", {}) as Dictionary).duplicate()
+			for k in Balance.RAID_COURT_MODS:
+				mods[k] = snappedf(float(mods.get(k, 1.0)) * float(Balance.RAID_COURT_MODS[k]), 0.001)
+			c["unit_mods"] = mods
+			c["xp"] = int(round(float(d["xp"]) * Balance.RAID_COURT_XP))
+			c["loot_table"] = rc["loot"]
+			c.erase("escort")                     # o bando é o spawner (MapsCatalog.CATALOG_SPAWNERS)
+			c["leash_range"] = minf(float(c.get("leash_range", 24.0)), 18.0)
+			out.append(c)
 	return out
 
 static func _dawn_echoes(L: Array) -> Array:
@@ -2386,6 +2413,8 @@ static func _world_boss_loot() -> Array:
 		_lt("lt_ruins_basilisk", [{"item": "dawn_shard", "chance": 1.0, "min": 2, "max": 3}, {"item": "holy_silver", "chance": 1.0, "min": 6, "max": 9}, {"item": "elixir_might", "chance": 1.0}]),
 		_lt("lt_war_rhino", [{"item": "horde_badge", "chance": 1.0, "min": 6, "max": 9}, {"item": "troll_tusk", "chance": 1.0, "min": 3, "max": 5}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.3}]),
 		_lt("lt_iron_wolf_king", [{"item": "dire_pelt", "chance": 1.0, "min": 4, "max": 6}, {"item": "ghar_badge", "chance": 1.0, "min": 2, "max": 4}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.4}]),
+		_lt("lt_raid55_court", [{"item": "living_chitin", "chance": 1.0, "min": 2, "max": 3}, {"item": "synapse_gland", "chance": 0.35}, {"item": "elixir_might", "chance": 0.04}, {"item": "legend_coin", "chance": 0.03}]),
+		_lt("lt_raid60_court", [{"item": "votive_bronze", "chance": 1.0, "min": 2, "max": 3}, {"item": "votive_ember", "chance": 0.35}, {"item": "elixir_might", "chance": 0.04}, {"item": "legend_coin", "chance": 0.03}]),
 		_lt("lt_raid50_court", [{"item": "festim_ribbon", "chance": 1.0, "min": 2, "max": 3}, {"item": "weeping_porcelain", "chance": 0.35}, {"item": "elixir_might", "chance": 0.04}, {"item": "legend_coin", "chance": 0.03}]),
 		_lt("lt_porcelain_stag", [{"item": "weeping_porcelain", "chance": 1.0, "min": 3, "max": 4}, {"item": "festim_ribbon", "chance": 1.0, "min": 5, "max": 7}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.5}]),
 	]

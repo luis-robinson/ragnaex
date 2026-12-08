@@ -103,6 +103,9 @@ Forte: Roedores (15), Saltadores (12), Couraças (6) e, depois da Mata, Esporeir
 Forte: Quebre os Nós (8, depois da Muralha). Quitina Viva (10, Ferreiro Damião): ouro e Glândulas de Sinapse.
 Entregas (2026-12-04): Q4-R07 Erva para a Enfermaria (12 Ervas Verdes, Alquimista Leocádia) · Q4-R08 Glândulas para o
 Micólogo (3 Glândulas de Sinapse, Mata de Esporos) · Q4-R09 Casca para a Trincheira (15 Quitinas Vivas, Capitã Inês, no Ninho).
+Raide por dentro (2026-12-08): na entrada do Coração do Coro, a **Coletora Imara, a Surda** dá 3 repetíveis em corrente:
+Q4-R10 O Coro Desafinado (12 do Coro no corredor) · Q4-R11 Quatro Vozes a Menos (os 4 pedestais da luta) · Q4-R12 Fome Calada
+(o Coração). Ouro + Quitina Viva/Glândula; a 1ª vitória pela Q4-R12 dá o **Escaravelho de Âmbar** (montaria).
 
 ## Mudanças em relação ao GDD (WP10, 2026-12-01)
 

@@ -2001,12 +2001,23 @@ const ROAD_EVENTS := {
 ## **bolsão** no fundo de cada forte retomado ("a ala que ninguém limpou", >= 35 m da guarnição e dos postos) com o **eco** do chefe
 ## (count 1, Balance.DAWN_ECHO_RESPAWN). mapa -> [[monstro, x, z, raio, quantos, recarga s, quest do `if`]].
 const CATALOG_SPAWNERS := {
-	# Raide do 50 (2026-12-08): a Corte no corredor entre a entrada (z 44) e o gargalo da arena (z 16); o Eco fica em (0, -17,5).
-	# count > 1 dobra pela densidade de masmorra (SPAWN_COUNT_MULT_DUNGEON); o bando 1 fica a ~15 m da chegada (fora do aggro).
+	# Raides por dentro (2026-12-08): a Corte no corredor entre a entrada (z 44) e o gargalo da arena (z 16); o chefe fica em (0, -17,5)
+	# (as três salas de raide saem do mesmo desenho do build_dungeons). count > 1 dobra pela densidade de masmorra
+	# (SPAWN_COUNT_MULT_DUNGEON); o bando 1 fica a ~15 m da chegada (fora do aggro).
 	"rift_heart": [
-		["veil_singer_court", -3.0, 29.0, 3.0, 2, Balance.RAID50_COURT_RESPAWN_S, ""], ["vain_reflection_court", 3.0, 29.5, 3.0, 2, Balance.RAID50_COURT_RESPAWN_S, ""],
-		["parade_alpha_court", -2.5, 23.5, 3.0, 2, Balance.RAID50_COURT_RESPAWN_S, ""], ["first_dancer_court", 3.0, 23.0, 2.0, 1, Balance.RAID50_COURT_RESPAWN_S, ""],
-		["choir_maestro_court", 0.0, 19.5, 2.0, 1, Balance.RAID50_COURT_RESPAWN_S, ""],
+		["veil_singer_court", -3.0, 29.0, 3.0, 2, Balance.RAID_COURT_RESPAWN_S, ""], ["vain_reflection_court", 3.0, 29.5, 3.0, 2, Balance.RAID_COURT_RESPAWN_S, ""],
+		["parade_alpha_court", -2.5, 23.5, 3.0, 2, Balance.RAID_COURT_RESPAWN_S, ""], ["first_dancer_court", 3.0, 23.0, 2.0, 1, Balance.RAID_COURT_RESPAWN_S, ""],
+		["choir_maestro_court", 0.0, 19.5, 2.0, 1, Balance.RAID_COURT_RESPAWN_S, ""],
+	],
+	"hive_heart": [
+		["gnawer_b3_chorus", -3.0, 29.0, 3.0, 2, Balance.RAID_COURT_RESPAWN_S, ""], ["leaper_b3_chorus", 3.0, 29.5, 3.0, 2, Balance.RAID_COURT_RESPAWN_S, ""],
+		["sporecaster_b3_chorus", -2.5, 23.5, 3.0, 2, Balance.RAID_COURT_RESPAWN_S, ""], ["carapace_b3_chorus", 3.0, 23.0, 2.0, 1, Balance.RAID_COURT_RESPAWN_S, ""],
+		["grand_synapse_b3_chorus", 0.0, 19.5, 2.0, 1, Balance.RAID_COURT_RESPAWN_S, ""],
+	],
+	"throne_heart": [
+		["votive_blade_g2_guard", -3.0, 29.0, 3.0, 2, Balance.RAID_COURT_RESPAWN_S, ""], ["ember_hound_g2_guard", 3.0, 29.5, 3.0, 2, Balance.RAID_COURT_RESPAWN_S, ""],
+		["votive_molten_g2_guard", -2.5, 23.5, 3.0, 2, Balance.RAID_COURT_RESPAWN_S, ""], ["rubro_brute_g2_guard", 3.0, 23.0, 2.0, 1, Balance.RAID_COURT_RESPAWN_S, ""],
+		["votive_headsman_g2_guard", -2.0, 19.5, 2.0, 1, Balance.RAID_COURT_RESPAWN_S, ""], ["votive_bearer_g2_guard", 2.0, 19.5, 2.0, 1, Balance.RAID_COURT_RESPAWN_S, ""],
 	],
 	"field_ruins": [
 		["rest_ghoul", -87.5, -9.2, 8.0, 3, 22.0, "dw_ghoul_boss"], ["rest_bear", -91.3, -29.7, 8.0, 2, 26.0, "dw_ghoul_boss"], ["rest_ghoul", -83.7, 27.2, 8.0, 2, 22.0, "dw_ghoul_boss"],
@@ -2144,10 +2155,16 @@ const PLACE_NPC_COND := {"marsh_bento": {"unless": BENTO_HOME}}
 
 ## NPCs dos lugares (places.py), por zona: nome, papel, cor, falas. A posição vem do JSON.
 ## Lugar de NPC de PLACE_NPCS que o JSON da zona não marca ([x, z, olhar]).
-const PLACE_NPC_AT := {"raid50_warden": [-6.0, 47.0, 135.0]}
+const PLACE_NPC_AT := {"raid50_warden": [-6.0, 47.0, 135.0], "raid55_warden": [-6.0, 47.0, 135.0], "raid60_warden": [-6.0, 47.0, 135.0]}
 
 const PLACE_NPCS := {
-	# Raide do 50 (2026-12-08): a Vigia dá as 3 missões de dentro (Balance.RAID50_*; a 3ª libera o Cervo de Espelhos)
+	# Raides por dentro (2026-12-08): quem guarda a entrada dá as 3 missões de dentro (Balance.RAID_COURT_*; a 3ª libera a montaria da raide)
+	"hive_heart": {
+		"raid55_warden": ["Coletora Imara, a Surda", "quest", Color(0.7, 0.72, 0.58), ["Fiquei surda no primeiro verão do Coro. Foi o que me salvou: o canto não entra.", "Aqui dentro o enxame canta junto. Cale um, e os outros desafinam."]],
+	},
+	"throne_heart": {
+		"raid60_warden": ["Brann, o Sem-Marca", "quest", Color(0.66, 0.56, 0.46), ["Eu vesti o bronze deles. Raspei a marca do peito com a faca. Sei onde a Guarda Rubra dorme.", "O Trono não perdoa quem foge. Eu também não perdoo ele."]],
+	},
 	"rift_heart": {
 		"raid50_warden": ["Vigia Odete, a Lúcida", "quest", Color(0.86, 0.8, 0.88), ["Fiquei acordada quarenta anos para chegar até aqui. Agora não durmo enquanto aquilo cantar.", "A Corte não morre: dança de novo. Mas dança mais devagar depois de cada vez."]],
 	},

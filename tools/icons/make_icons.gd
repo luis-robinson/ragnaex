@@ -143,7 +143,9 @@ const ACTION_ICONS := {"mount": ["earth", "horse"], "mount_dire_wolf": ["earth",
 	"mount_war_boar": ["earth", "boar"], "mount_forest_elk": ["nature", "elk"], "mount_ruins_lizard": ["earth", "lizard"],
 	"mount_armored_rhino": ["earth", "rhino"], "mount_iron_wolf": ["earth", "iron_wolf"], "mount_porcelain_stag": ["lunar", "stag"],
 	"mount_bronze_steed": ["fire", "steed"],     # Ato V: Corcel de Bronze (raide do Trono Rubro)
-	"mount_mirror_stag": ["shadow", "stag"]}     # Ato III: Cervo de Espelhos (raide do Coração do Jardim)
+	"mount_mirror_stag": ["shadow", "stag"],     # Ato III: Cervo de Espelhos (raide do Coração do Jardim)
+	"mount_amber_scarab": ["poison", "scarab"],     # Ato IV: Escaravelho de Âmbar (raide do Coração do Coro)
+	"mount_ember_lion": ["fire", "lion"]}     # Ato V: Leão de Brasa (raide do Trono Rubro, missões do Desertor)
 ## classe: [tema, símbolo, símbolo de trás (ou "")]
 const CLASS_ICONS := {
 	"paladin": ["holy", "shield", "sword"], "berserker": ["blood", "axe", "axe"], "bishop": ["heal", "cross", ""], "druid": ["nature", "leaf", "paw"],
@@ -1177,6 +1179,43 @@ func _g_stag() -> void:
 	_c(0.9, 0.24, 0.045, INK, 0.0)
 	_p([0.0, -0.2, 0.2, -0.24, 0.1, -0.1], INK, 0.03)
 	_p([0.08, -0.06, 0.14, 0.12, 0.02, 0.12], Color(0.4, 0.7, 1.0), 0.0)            # lágrima
+
+## Escaravelho de Âmbar (raide do Ato IV): besouro de cima, élitros com costura, chifre curvo e bolsa de âmbar.
+func _g_scarab() -> void:
+	var shell := Color(0.42, 0.5, 0.34)
+	var amber := Color(1.0, 0.74, 0.3)
+	for side in [-1.0, 1.0]:
+		for y in [-0.06, 0.26, 0.56]:
+			_l([side * 0.5, y, side * 0.96, y + 0.18, side * 0.98, y + 0.32], INK, 0.07)
+	_p([0.0, -0.26, 0.6, -0.14, 0.72, 0.36, 0.48, 0.9, 0.0, 0.98, -0.48, 0.9, -0.72, 0.36, -0.6, -0.14], shell)
+	_l([0.0, -0.22, 0.0, 0.96], INK, 0.05)
+	_c(0.0, -0.42, 0.26, shell)
+	_p([-0.12, -0.58, 0.12, -0.58, 0.3, -0.86, 0.22, -1.0, 0.08, -0.82], amber, 0.04)
+	_l([-0.16, -0.6, -0.4, -0.92], INK, 0.04)
+	_c(-0.3, 0.42, 0.12, amber, 0.0)
+	_c(0.3, 0.42, 0.12, amber, 0.0)
+
+## Leão de Brasa (raide do Ato V): cabeça de frente, juba em mechas com pontas de brasa e placa de bronze na testa.
+func _g_lion() -> void:
+	var mane := Color(0.56, 0.34, 0.2)
+	var ember := Color(1.0, 0.74, 0.3)
+	var face := Color(0.86, 0.66, 0.42)
+	var bronze := Color(0.7, 0.52, 0.3)
+	for k in range(12):
+		var t := TAU * k / 12.0
+		var tip := Vector2(cos(t), sin(t)) * 0.98
+		var l := Vector2(cos(t - 0.5), sin(t - 0.5)) * 0.62
+		var r := Vector2(cos(t + 0.5), sin(t + 0.5)) * 0.62
+		_p([l.x, l.y, tip.x, tip.y, r.x, r.y], mane, 0.04)
+		_c(tip.x * 0.84, tip.y * 0.84, 0.08, ember, 0.0)
+	_c(0.0, 0.04, 0.56, face)
+	_c(-0.4, -0.42, 0.14, face)
+	_c(0.4, -0.42, 0.14, face)
+	_p([-0.22, -0.4, 0.22, -0.4, 0.12, -0.14, -0.12, -0.14], bronze, 0.03)
+	_c(-0.2, 0.0, 0.06, INK, 0.0)
+	_c(0.2, 0.0, 0.06, INK, 0.0)
+	_p([-0.12, 0.2, 0.12, 0.2, 0.0, 0.32], INK, 0.0)
+	_c(0.0, 0.4, 0.16, face)
 
 ## Corcel de Bronze (raide do Ato V): a cabeça do cavalo em chapa de bronze, crina de lâminas quebradas, olho e narina de brasa.
 func _g_steed() -> void:

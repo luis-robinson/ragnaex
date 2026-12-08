@@ -573,4 +573,10 @@ const CODES := {
 	"hx3_raid_court": "Q3-R16",
 	"hx3_raid_senses": "Q3-R17",
 	"hx3_raid_echo": "Q3-R18",
+	"hx4_raid_court": "Q4-R10",
+	"hx4_raid_synapses": "Q4-R11",
+	"hx4_raid_heart": "Q4-R12",
+	"hx5_raid_guard": "Q5-R09",
+	"hx5_raid_elites": "Q5-R10",
+	"hx5_raid_throne": "Q5-R11",
 }

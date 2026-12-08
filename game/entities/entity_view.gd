@@ -29,7 +29,8 @@ const MOUNT_LOOKS := {"horse": ["mob_horse", HORSE_COATS], "dire_wolf": ["mob_di
 	# Chefes de Mundo (mvp-premios.md; modelo/cor/armadura de verdade em MountLook, que cai no cavalo sem o GLB)
 	"war_boar": ["mob_mount_war_boar", []], "forest_elk": ["mob_mount_forest_elk", []], "ruins_lizard": ["mob_mount_ruins_lizard", []],
 	"armored_rhino": ["mob_mount_armored_rhino", []], "iron_wolf": ["mob_mount_iron_wolf", []], "porcelain_stag": ["mob_mount_porcelain_stag", []],
-	"bronze_steed": ["mob_mount_bronze_steed", []], "mirror_stag": ["mob_mount_mirror_stag", []]}     # Ato V: raide do Trono Rubro (missão hx5_throne)
+	"bronze_steed": ["mob_mount_bronze_steed", []], "mirror_stag": ["mob_mount_mirror_stag", []],
+	"amber_scarab": ["mob_mount_amber_scarab", []], "ember_lion": ["mob_mount_ember_lion", []]}     # Ato V: raide do Trono Rubro (missão hx5_throne)
 const FORM_SCALE := {"wolf": 1.15, "bear": 1.4, "demon": 1.3, "lich": 1.2,     # o bicho do druida é maior que o lobo comum
 	"ent": 1.2, "alpha": 1.4, "bird": 1.3}                         # formas ancestrais (ascensão do Druida)
 var _fly := 0.0                      # Pássaro Arcano: altura do voo no desenho (a sim é plana)

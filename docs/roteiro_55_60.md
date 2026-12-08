@@ -110,6 +110,10 @@ Entregas repetíveis (2026-12-04): Q5-R04 Bronze para a Linha (12 Bronzes Votivo
 Q5-R07 O Malho do Durgan (15 Bronzes, Ferreiro Durgan, Forjas; depois de "Bronze para a Aliança") · Q5-R08 Brasas para o Posto
 (5 Brasas, Intendente Rufino, Cidadela).
 
+Raide por dentro (2026-12-08): na entrada do Trono Rubro, **Brann, o Sem-Marca** dá 3 repetíveis em corrente: Q5-R09 A Guarda Rubra
+(12 da Guarda no corredor) · Q5-R10 Sem Carrasco, Sem Estandarte (4 oficiais da Guarda) · Q5-R11 O Trono Vazio (o Trono Rubro).
+Ouro + Bronze/Brasa Votiva; a 1ª vitória pela Q5-R11 dá o **Leão de Brasa** (montaria).
+
 ## Mudanças em relação ao GDD (WP10, 2026-12-03)
 
 - Uma missão tem um objetivo só: "Bandeiras de Cada Povo" (TALK ×5) virou a fala na Pedra das Cinco Bandeiras + uma cena curta
