@@ -426,6 +426,9 @@ func after_start() -> void:
 	if DevArgs.flag("--vault_shot"):    # --vault_shot=<pasta>: Cofre da Concórdia (M2) em 3/8, aberto com 3 peças e depois de escolher; sai
 		_smoke_test = false
 		_vault_shot(DevArgs.value("--vault_shot"))
+	if DevArgs.flag("--raid60_shot"):   # --raid60_shot=<pasta>: porta da raide do 60 (trancada/aberta), os 10 quadros dentro da Heroica e o /r; sai
+		_smoke_test = false
+		_raid60_shot(DevArgs.value("--raid60_shot"))
 	if DevArgs.flag("--gbank_shot"):    # --gbank_shot=<pasta> [--gbank_rank=<id>]: banco da guilda (abas, aviso de volta, aba Missões); sai
 		_smoke_test = false
 		_gbank_shot(DevArgs.value("--gbank_shot"))
@@ -2596,6 +2599,77 @@ func _vault_shot(dir: String) -> void:
 	print("VAULT_SHOT ok marks=%d open=%s msg=%s" % [int(info["marks"]), info["open"], VaultUi.msg])
 	get_tree().quit()
 
+## --raid60_shot=<pasta> (fim-de-jogo-60-masmorras-raides §5.2/§5.3/§8, M4; RaidDoorUi/RaidFrames): jogador 60 com grupo de 5
+## na porta da Coração da Fenda (Jardim): a_door_locked (Heroica trancada), b_door_open (Normal vencida + um chefe salvo, só foto),
+## c_raid_frames (Entrar: os 10 quadros na instância), d_raid_chat (/r do jogador e respostas no canal "raid"),
+## e_raid_dead (um do 2º grupo caído). Imprime RAID_SHOT.
+func _raid60_shot(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var p := Sim.player
+	var hud = main.hud
+	await get_tree().create_timer(2.0).timeout
+	Sim.sync()
+	p.level = Balance.MAX_LEVEL
+	if p.build_id == "":
+		p.build_id = str(p.class_def.builds[0]["id"])
+	p.recompute_stats()
+	p.heal_full()
+	var raid := "rift_heart"
+	var outside := "rift_garden"
+	var door := Vector3.ZERO
+	for pt: Dictionary in GameData.maps[outside].portals:
+		if str(pt["target_map"]) == raid:
+			door = pt["pos"]
+	var spot := MapGeometry.random_walkable(Sim, GameData.maps[outside], door + Vector3(4, 0, 4), 0.6) if Sim.maps.has(outside) else door + Vector3(4, 0, 4)
+	if p.map_id != outside:
+		PortalSystem.change_map(Sim, p, outside, spot)
+	p.position = spot
+	for b: SimEntity in RaidGroupSystem.pick_second(Sim, p).slice(0, Balance.PARTY_MAX - 1):
+		Sim.party_invite(p, b)
+		PartySystem.party_accept(Sim, b)
+	p.raid = {}
+	Events.flush(Sim)
+	main.camera.distance = 14.0
+	var shot := func(n: String) -> void:
+		await get_tree().create_timer(0.8).timeout
+		get_viewport().get_texture().get_image().save_png(dir.path_join(n + ".png"))
+		print("RAID60_SHOT %s" % n)
+	await get_tree().create_timer(2.5).timeout
+	var ui = hud.npc_ui
+	print("RAID60_SHOT door=%s near=%s party=%d" % [hud.raid_door, RaidDoorUi.door_at(Sim.map_def(p.map_id), p.position), Sim.party_members(p).size()])
+	ui.open_raid_door(raid)
+	await shot.call("a_door_locked")
+	Sim.sync()
+	var fin := RaidLadderSystem.final_boss(raid)
+	p.raid = {"first": ["%s|normal" % fin], raid: {"heroic": [fin]}}      # só foto: mostra um chefe salvo
+	ui._rebuild()
+	await shot.call("b_door_open")
+	Sim.sync()
+	p.raid = {"first": ["%s|normal" % fin]}
+	RaidDoorUi._enter(ui, "heroic")
+	print("RAID60_SHOT enter msg=\"%s\"" % RaidDoorUi.msg)
+	Events.flush(Sim)
+	await get_tree().create_timer(3.0).timeout
+	Sim.sync()
+	var info: Dictionary = Sim.raid_info()
+	print("RAID60_SHOT active=%s members=%d frames=%d" % [info.get("active", false), Sim.raid_members().size(), hud.raid_frames.size()])
+	await shot.call("c_raid_frames")
+	hud._chat_command("/r Tanques no chefe, cura no 2º grupo!")
+	var ms: Array = Sim.raid_members()
+	if ms.size() > 6:
+		Events.chat_message.emit((ms[6] as SimEntity).name, "Pronto aqui no grupo 2.", "raid")
+		Events.chat_message.emit((ms[1] as SimEntity).name, "bora!", "raid")
+	Events.flush(Sim)
+	await shot.call("d_raid_chat")
+	Sim.sync()
+	if ms.size() > 7:
+		var victim: SimEntity = ms[7]
+		victim.hp = 0                     # só foto (dev): estado de morto no quadro
+		Sim._kill(victim, null)
+		Events.flush(Sim)
+	await shot.call("e_raid_dead")
+	get_tree().quit()
+
 ## --gbank_shot=<pasta>: Banco da Guilda com a sim de verdade (Sim.dev_gbank_demo: guilda aceita, patente --gbank_rank,
 ## pulsos, uma encomenda de volta e outra andando): aba Banco em cada sub-aba, o aviso à esquerda do minimapa e a aba
 ## Missões que o clique nele abre. Imprime GBANK_SHOT.
@@ -2729,7 +2803,7 @@ func _raid_shot(path: String) -> void:
 			if st["arrived"] and not st.has("arrived_t"):
 				st["arrived_t"] = st["t"]
 		get_viewport().get_texture().get_image().save_png(path.trim_suffix(".png") + sh[1] + ".png")
-		print("RAID_SHOT %s t=%.0f vivos=%d" % [sh[1], float(RaidSystem.state(m)["t"]), RaidSystem.state(m)["ids"].size()])
+		print("RAID60_SHOT %s t=%.0f vivos=%d" % [sh[1], float(RaidSystem.state(m)["t"]), RaidSystem.state(m)["ids"].size()])
 	get_tree().quit()
 
 ## Fotos do Cerco Vivo em Porto Esperança (estágio = --quests): cais/prancha do navio, as três brechas, casas queimadas,

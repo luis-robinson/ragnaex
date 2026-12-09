@@ -55,11 +55,11 @@ static func best(e: SimEntity, rid: String) -> int:
 
 ## Vida × do nível L (L >= 1). Ex.: hp_mult(10) ≈ 5,34.
 static func hp_mult(level: int) -> float:
-	return Balance.RIFT_HP_BASE * pow(Balance.RIFT_HP_GROWTH, maxi(1, level) - 1)
+	return InstanceSystem.fenda_hp_mult(level)
 
 ## Ataque × do nível L. Ex.: atk_mult(10) ≈ 2,2.
 static func atk_mult(level: int) -> float:
-	return Balance.RIFT_ATK_BASE * pow(Balance.RIFT_ATK_GROWTH, maxi(1, level) - 1)
+	return InstanceSystem.fenda_atk_mult(level)
 
 ## XP × de abate de um monstro da Fenda (1 fora dela).
 static func xp_mult(mob: SimEntity) -> float:
@@ -215,49 +215,17 @@ static func diff_atk_mult(diff: String, level: int, big := false) -> float:
 ## Multiplicador de vida de UM monstro da Fenda no nível L: hp_mult(L) × RIFT_BOSS_HP (chefe) × RIFT_ECHO_HP[id] (raide).
 ## Ex.: hp_mult_for("lich_king", true, 1) = hp_mult(1) × 0,5.
 static func hp_mult_for(monster_id: String, is_boss: bool, level: int) -> float:
-	return hp_mult(level) * echo_hp(monster_id) * (Balance.RIFT_BOSS_HP if is_boss else 1.0)
+	return InstanceSystem.fenda_hp_mult_for(monster_id, is_boss, level)
 
 ## Vida extra do eco de um monstro de raide (Balance.RIFT_ECHO_HP; 1 = como os outros). Ex.: echo_hp("boss_sylvare_echo") = 0,4.
 static func echo_hp(monster_id: String) -> float:
-	return float(Balance.RIFT_ECHO_HP.get(monster_id, 1.0))
+	return InstanceSystem.echo_hp(monster_id)
 
-## Eco do nível 60 de `base` (cópia guardada na corrida; o catálogo não muda): HP/ATK/DEF/MDEF pela F2 do papel no 60
-## (stat_role; sem papel: chefe/elite/comum), MATK na mesma proporção do ATK de origem, XP na proporção do monstro comum.
-## MATK/ATK acima disto = o ATK do catálogo é de enfeite (pedestal com atk 1): a MATK sobe pela curva do papel, não pela razão
-## (pela razão o Pedestal da Audição saía com 420× o ATK do eco: 2600-9100% da vida de um jogador por nota).
-const ECHO_PLACEHOLDER_ATK := 5.0
+## Eco do nível 60 de `base`. Repasse: InstanceSystem.echo_def (perfil da instância aberta; o da Fenda por padrão).
+const ECHO_PLACEHOLDER_ATK := InstanceSystem.ECHO_PLACEHOLDER_ATK
 
 static func echo_def(sim: WorldSim, base: MonsterDef) -> MonsterDef:
-	var cache: Dictionary = sim.rift_run.get("defs", {})
-	if cache.has(base.id):
-		return cache[base.id]
-	var d: MonsterDef = base.duplicate()
-	var role := base.stat_role
-	if role == "" or not Balance.HORDE_ANCHOR30.has(role):
-		role = "chefe" if base.is_boss else ("elite" if base.elite_of != "" else "comum")
-	var lv := Balance.RIFT_LEVEL
-	d.level = lv
-	d.hp = roundf(Balance.horde_stat(role, "hp", lv))
-	d.atk = snappedf(Balance.horde_stat(role, "atk", lv), 0.1)
-	d.matk = snappedf(d.atk * base.matk / base.atk, 0.1) if base.matk > 0.0 and base.atk > 0.0 else base.matk
-	if base.atk > 0.0 and base.matk > base.atk * ECHO_PLACEHOLDER_ATK:    # ATK de enfeite (1) num lançador (pedestal, estandarte, tubo):
-		d.matk = snappedf(base.matk * Balance.horde_stat(role, "atk", lv) / Balance.horde_stat(role, "atk", maxi(1, base.level)), 0.1)
-	d.def = snappedf(Balance.horde_stat(role, "def", lv), 0.1)
-	d.mdef = snappedf(Balance.horde_stat(role, "mdef", lv), 0.1)
-	if base.xp > 0:
-		d.xp = roundi(base.xp * Balance.mob_xp(lv) / Balance.mob_xp(maxi(1, base.level)))
-	# Fúria por tempo (berserk_after) é relógio de raide: com a vida × RIFT_HP_* a luta passa do tempo e o chefe vira ×20/×5
-	# para sempre (Eco de Amarante, Durgash). D5 = sem relógio: na Fenda o tempo × RIFT_BERSERK_TIME_MULT (0 = sem fúria).
-	d.berserk_after = base.berserk_after * Balance.RIFT_BERSERK_TIME_MULT
-	var def: MapDef = GameData.maps.get(str(sim.rift_run.get("map", "")))
-	var shift: Variant = def.rift_layout.get("abs_shift", {}).get(base.id) if def != null else null
-	if shift is Vector3:                    # pontos ABSOLUTOS do mapa de origem (lacaios da Mãe-Ninho): levados ao salão da Fenda
-		d.phases = shift_phases(base.phases, shift)
-	if bool(sim.rift_run.get("big", false)):
-		apply_boss_mods(d, MapsCatalog.rift_boss_mods(str(sim.rift_run["map"])).get(base.id, {}), str(sim.rift_run.get("difficulty", "mythic")) != "normal")
-	cache[base.id] = d
-	sim.rift_run["defs"] = cache
-	return d
+	return InstanceSystem.echo_def(sim, base)
 
 ## Mecânicas a mais de um chefe na masmorra grande. Repasse: InstanceSystem.apply_boss_mods.
 static func apply_boss_mods(d: MonsterDef, mods: Dictionary, heroic: bool) -> void:
@@ -270,7 +238,7 @@ static func shift_phases(phases: Array, shift: Vector3) -> Array:
 ## Abate no mapa da Fenda (WorldSim._kill): o Guardião caiu = vitória.
 static func on_kill(sim: WorldSim, mob: SimEntity) -> void:
 	var run := sim.rift_run
-	if run.is_empty() or mob.map_id != str(run["map"]) or bool(run["done"]) or mob.monster_def == null:
+	if run.is_empty() or mob.map_id != str(run["map"]) or bool(run["done"]) or mob.monster_def == null or RaidLadderSystem.is_raid_run(sim):
 		return
 	var r: Dictionary = MapsCatalog.RIFTS[str(run["map"])]
 	var mid := ShiftSystem.base_def(mob).id if mob.shift_base != null else mob.monster_def.id
@@ -506,7 +474,7 @@ static func leave(sim: WorldSim, e: SimEntity) -> bool:
 ## A cada tick (WorldSim.tick, só com Fenda aberta): o jogador saiu = fim; bot de fora no mapa = vai embora.
 static func tick(sim: WorldSim, _dt: float) -> void:     # _dt: só o evento da masmorra grande usa
 	var run := sim.rift_run
-	if run.is_empty():
+	if run.is_empty() or RaidLadderSystem.is_raid_run(sim):
 		return
 	var rid := str(run["map"])
 	var p: SimEntity = sim.entities.get(int(run["player"]))
@@ -598,7 +566,7 @@ static func info(sim: WorldSim, e: SimEntity) -> Dictionary:
 			"guardian": g.name if g else "", "big": is_big(rid), "normal_done": cleared(e, rid, "normal"), "heroic_done": cleared(e, rid, "heroic"),
 			"difficulties": difficulties(rid)})
 	var run := {}
-	if not sim.rift_run.is_empty():
+	if not sim.rift_run.is_empty() and not RaidLadderSystem.is_raid_run(sim):     # raide Heroica: janela da porta (RaidLadderSystem)
 		run = {"map": str(sim.rift_run["map"]), "level": int(sim.rift_run["level"]), "done": bool(sim.rift_run["done"]),
 			"quests": quest_rows(sim), "quests_done": int(sim.rift_run["quests_done"]), "seal_open": bool(sim.rift_run["seal_open"]),
 			"boss_down": bool(sim.rift_run["boss_down"]), "seal_hint": _seal_hint(sim), "difficulty": str(sim.rift_run.get("difficulty", "mythic")),

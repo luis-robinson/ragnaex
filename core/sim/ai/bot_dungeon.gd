@@ -19,7 +19,7 @@ static func active(m: Dictionary) -> bool:
 ## O bot segue as regras da masmorra: grupo sem o jogador (o jogador lidera = ele decide; trocar aqui liga para todos).
 ## Vale para o grupo de `e`: só bots (o "jogador" da sim também pode ser um bot de sonda, que abre a Fenda no lugar dele).
 static func runs(sim, e: SimEntity) -> bool:
-	return e.party_id >= 0 and (sim.player == null or sim.player.kind == SimEntity.Kind.BOT or not sim.same_party(e, sim.player))
+	return e.party_id >= 0 and (sim.player == null or sim.player.kind == SimEntity.Kind.BOT or not RaidGroupSystem.same_group(sim, e, sim.player))
 
 ## Evento prestes a começar (chefe `after_boss` morto, ainda parado) e o líder na boca do salão (fora do raio que dispara):
 ## true = espera ali até o grupo vivo estar a até BOT_DG_EVENT_TOGETHER m dele (ou BOT_DG_GATHER_MAX_S), para ninguém ficar do

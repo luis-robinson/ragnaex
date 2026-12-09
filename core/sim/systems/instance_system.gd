@@ -12,12 +12,14 @@ extends RefCounted
 ##   leva o grupo (bots vivos) à entrada. O mapa só existe na sim com a instância aberta (WorldSim.load_map recusa fora disso).
 ## - Escala por entidade (`prepare`, no WorldSim.spawn_monster): vida/ATK por dificuldade (`diff_hp_mult`/`diff_atk_mult`: Normal =
 ##   Balance.DG60_NORMAL, Heroica = Normal × DG60_HEROIC, Mítica da masmorra grande sai da Heroica); `apply_boss_mods` = mecânicas
-##   a mais do chefe (MapsCatalog.rift_boss_mods). O perfil "Fenda" (eco do 60 e a fórmula de nível da Fenda pequena) ainda é pedido à
-##   RiftSystem (`echo_def`, `hp_mult_for`, `atk_mult`): é a única volta de dependência; raide Heroica troca isso por perfil próprio.
+##   a mais do chefe (MapsCatalog.rift_boss_mods). Perfil por instância (M4, `run.profile`): "fenda" (padrão: eco do 60 com a fúria
+##   × RIFT_BERSERK_TIME_MULT, vida/ATK pela dificuldade e a fórmula de nível da Fenda pequena, `fenda_hp_mult`/`fenda_atk_mult`) ou
+##   "raid" (raide Heroica, RaidLadderSystem: eco do RAID_HEROIC_LEVEL × Balance.RAID60_HEROIC). Sem volta para a RiftSystem.
 ## - Portas (`gate_closed`/`seal_open`): colisores de estágio (MapGeometry.stage_on); atalho "shortcut:i" abre com o chefe `after_boss`
-##   morto (`boss_down`); portas do evento fecham enquanto ele corre (DungeonEventSystem). Sem instância = fechado.
+##   morto (`boss_down`); portas do evento fecham enquanto ele corre (DungeonEventSystem); "wing:i" = ala i da raide Heroica
+##   (RaidLadderSystem.wing_open). Sem instância = fechado.
 ## - Chefes: `run.bosses` (ordem 1..N, `fork` = bifurcação). `boss_down` marca, abre atalhos, avisa se os da bifurcação caíram
-##   (`fork_done`: quem chamou decide o selo) e `dungeon_drop` dá o saque +N da Normal/Heroica (+ Ancestral na Heroica final).
+##   (`fork_done`: quem chamou decide o selo; `final` = run.final ou o Guardião da Fenda) e `dungeon_drop` dá o saque +N da Normal/Heroica (+ Ancestral na Heroica final).
 ## - Admissão (`admits`): fora de instância sempre; dentro só o jogador e o grupo dele. Bot de fora no mapa é mandado para casa
 ##   (`expel_outsiders`). Fim (`close`): o jogador saiu (`owner_left`) -> quem sobrou sai (grupo para perto do jogador, os outros
 ##   para casa), o mapa é apagado. Morrer dentro renasce na entrada (`holds` + `entry_point`).
@@ -50,11 +52,19 @@ static func holds(sim: WorldSim, e: SimEntity) -> bool:
 
 ## Bot/personagem que pode estar no mapa `map_id` (catchup do grupo): fora de instância sempre; dentro só o jogador e o grupo dele.
 static func admits(sim: WorldSim, map_id: String, e: SimEntity) -> bool:
-	if not is_instance(map_id):
+	if not is_instance(map_id) and not running_on(sim, map_id):
 		return true
 	if sim.rift_run.is_empty() or str(sim.rift_run["map"]) != map_id or sim.player == null:
 		return false
-	return e == sim.player or sim.same_party(e, sim.player)
+	return e == sim.player or sim.same_party(e, sim.player) or RaidGroupSystem.same_group(sim, e, sim.player)
+
+## Há uma instância aberta agora no mapa `map_id` (Fenda ou a raide Heroica, que usa o mapa de uma raide compartilhada).
+static func running_on(sim: WorldSim, map_id: String) -> bool:
+	return not sim.rift_run.is_empty() and str(sim.rift_run["map"]) == map_id
+
+## Perfil da instância aberta: "fenda" (padrão) ou "raid".
+static func profile_of(sim: WorldSim) -> String:
+	return str(sim.rift_run.get("profile", "fenda"))
 
 ## Entrada da instância (renascer, chegada).
 static func entry_point(_sim: WorldSim, map_id: String) -> Vector3:
@@ -182,14 +192,18 @@ static func prepare(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 	if lv <= 0 or sim.rift_run.is_empty():
 		return
 	var src_id := e.monster_def.id
-	var d := RiftSystem.echo_def(sim, e.monster_def)       # perfil Fenda (único pedido de volta; ver contrato)
+	var d := echo_def(sim, e.monster_def)
 	e.monster_def = d
 	e.level = d.level
 	e.rift_level = lv
-	var diff := str(sim.rift_run.get("difficulty", "mythic"))
-	var big := bool(sim.rift_run.get("big", false))
-	e.rift_hp_mult = diff_hp_mult(diff, src_id, d.is_boss, lv, big)
-	e.rift_atk_mult = diff_atk_mult(diff, lv, big)
+	if profile_of(sim) == "raid":              # raide Heroica (M4): números próprios, provisórios
+		e.rift_hp_mult = float(Balance.RAID60_HEROIC["boss_hp" if d.is_boss else "pack_hp"])
+		e.rift_atk_mult = float(Balance.RAID60_HEROIC["atk"])
+	else:
+		var diff := str(sim.rift_run.get("difficulty", "mythic"))
+		var big := bool(sim.rift_run.get("big", false))
+		e.rift_hp_mult = diff_hp_mult(diff, src_id, d.is_boss, lv, big)
+		e.rift_atk_mult = diff_atk_mult(diff, lv, big)
 	sim._add_skills(e, d.skill_ids)            # mecânicas a mais do chefe na masmorra grande (rift_boss_mods); repetidas não entram
 	AffixSystem.prepare(sim, e)                # Mítica (M2): Fortificado/Tirânico/Tributo; orbe do Explosivo
 
@@ -199,7 +213,7 @@ static func prepare(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 ## diff_hp_mult("mythic", "boss_hargo", true, 1, true) = 28 × 1,035 = 29,0.
 static func diff_hp_mult(diff: String, monster_id: String, is_boss: bool, level: int, big := false) -> float:
 	if diff == "mythic" and not big:
-		return RiftSystem.hp_mult_for(monster_id, is_boss, level)
+		return fenda_hp_mult_for(monster_id, is_boss, level)
 	var n := float(Balance.DG60_NORMAL["boss_hp" if is_boss else "pack_hp"])
 	if diff == "mythic":
 		return n * float(Balance.DG60_HEROIC["hp"]) * pow(Balance.RIFT_HP_GROWTH, maxi(1, level))
@@ -209,9 +223,65 @@ static func diff_hp_mult(diff: String, monster_id: String, is_boss: bool, level:
 ## Ex.: diff_atk_mult("normal", 1) = 1,25; diff_atk_mult("heroic", 1) = 1,25; diff_atk_mult("mythic", 1, true) = 1,28.
 static func diff_atk_mult(diff: String, level: int, big := false) -> float:
 	if diff == "mythic" and not big:
-		return RiftSystem.atk_mult(level)
+		return fenda_atk_mult(level)
 	var a := float(Balance.DG60_NORMAL.get("atk", 1.0)) * (float(Balance.DG60_HEROIC["atk"]) if diff != "normal" else 1.0)
 	return a * pow(Balance.RIFT_ATK_GROWTH, maxi(1, level)) if diff == "mythic" else a
+
+## Vida × do nível L da Fenda pequena (L >= 1). Ex.: fenda_hp_mult(10) ≈ 19,1.
+static func fenda_hp_mult(level: int) -> float:
+	return Balance.RIFT_HP_BASE * pow(Balance.RIFT_HP_GROWTH, maxi(1, level) - 1)
+
+## Ataque × do nível L da Fenda pequena. Ex.: fenda_atk_mult(10) ≈ 1,37.
+static func fenda_atk_mult(level: int) -> float:
+	return Balance.RIFT_ATK_BASE * pow(Balance.RIFT_ATK_GROWTH, maxi(1, level) - 1)
+
+## Vida × de UM monstro da Fenda pequena no nível L: fenda_hp_mult(L) × RIFT_BOSS_HP (chefe) × RIFT_ECHO_HP[id] (raide).
+static func fenda_hp_mult_for(monster_id: String, is_boss: bool, level: int) -> float:
+	return fenda_hp_mult(level) * echo_hp(monster_id) * (Balance.RIFT_BOSS_HP if is_boss else 1.0)
+
+## Vida extra do eco de um monstro de raide (Balance.RIFT_ECHO_HP; 1 = como os outros). Ex.: echo_hp("boss_sylvare_echo") = 0,4.
+static func echo_hp(monster_id: String) -> float:
+	return float(Balance.RIFT_ECHO_HP.get(monster_id, 1.0))
+
+## Eco do nível 60 de `base` (cópia guardada na corrida; o catálogo não muda): HP/ATK/DEF/MDEF pela F2 do papel no 60
+## (stat_role; sem papel: chefe/elite/comum), MATK na mesma proporção do ATK de origem, XP na proporção do monstro comum.
+## MATK/ATK acima disto = o ATK do catálogo é de enfeite (pedestal com atk 1): a MATK sobe pela curva do papel, não pela razão
+## (pela razão o Pedestal da Audição saía com 420× o ATK do eco: 2600-9100% da vida de um jogador por nota).
+## Perfil "fenda": fúria por tempo × RIFT_BERSERK_TIME_MULT (D5, sem relógio); "raid": × RAID60_HEROIC.berserk, nível RAID_HEROIC_LEVEL.
+const ECHO_PLACEHOLDER_ATK := 5.0
+
+static func echo_def(sim: WorldSim, base: MonsterDef) -> MonsterDef:
+	var cache: Dictionary = sim.rift_run.get("defs", {})
+	if cache.has(base.id):
+		return cache[base.id]
+	var raid := profile_of(sim) == "raid"
+	var d: MonsterDef = base.duplicate()
+	var role := base.stat_role
+	if role == "" or not Balance.HORDE_ANCHOR30.has(role):
+		role = "chefe" if base.is_boss else ("elite" if base.elite_of != "" else "comum")
+	var lv := Balance.RAID_HEROIC_LEVEL if raid else Balance.RIFT_LEVEL
+	d.level = lv
+	d.hp = roundf(Balance.horde_stat(role, "hp", lv))
+	d.atk = snappedf(Balance.horde_stat(role, "atk", lv), 0.1)
+	d.matk = snappedf(d.atk * base.matk / base.atk, 0.1) if base.matk > 0.0 and base.atk > 0.0 else base.matk
+	if base.atk > 0.0 and base.matk > base.atk * ECHO_PLACEHOLDER_ATK:    # ATK de enfeite (1) num lançador (pedestal, estandarte, tubo):
+		d.matk = snappedf(base.matk * Balance.horde_stat(role, "atk", lv) / Balance.horde_stat(role, "atk", maxi(1, base.level)), 0.1)
+	d.def = snappedf(Balance.horde_stat(role, "def", lv), 0.1)
+	d.mdef = snappedf(Balance.horde_stat(role, "mdef", lv), 0.1)
+	if base.xp > 0:
+		d.xp = roundi(base.xp * Balance.mob_xp(lv) / Balance.mob_xp(maxi(1, base.level)))
+	# Fúria por tempo (berserk_after) é relógio de raide: com a vida × RIFT_HP_* a luta passa do tempo e o chefe vira ×20/×5
+	# para sempre (Eco de Amarante, Durgash). D5 = sem relógio: na Fenda o tempo × RIFT_BERSERK_TIME_MULT (0 = sem fúria).
+	d.berserk_after = base.berserk_after * (float(Balance.RAID60_HEROIC["berserk"]) if raid else Balance.RIFT_BERSERK_TIME_MULT)
+	var def: MapDef = GameData.maps.get(str(sim.rift_run.get("map", "")))
+	var shift: Variant = def.rift_layout.get("abs_shift", {}).get(base.id) if def != null else null
+	if shift is Vector3:                    # pontos ABSOLUTOS do mapa de origem (lacaios da Mãe-Ninho): levados ao salão da Fenda
+		d.phases = shift_phases(base.phases, shift)
+	if bool(sim.rift_run.get("big", false)):
+		apply_boss_mods(d, MapsCatalog.rift_boss_mods(str(sim.rift_run["map"])).get(base.id, {}), str(sim.rift_run.get("difficulty", "mythic")) != "normal")
+	cache[base.id] = d
+	sim.rift_run["defs"] = cache
+	return d
 
 ## Mecânicas a mais de um chefe na masmorra grande (cópia `d`, nunca o catálogo): add_skills/add_phases sempre, heroic_* com `heroic`
 ## (Heroica e Mítica). Fases novas entram na ordem da vida (da maior para a menor).
@@ -253,7 +323,7 @@ static func boss_down(sim: WorldSim, mid: String, name: String) -> Dictionary:
 		return {}
 	row["dead"] = true
 	var rid := str(run["map"])
-	var final := mid == str(MapsCatalog.RIFTS[rid]["guardian"])
+	var final := mid == (str(run["final"]) if run.has("final") else str(MapsCatalog.RIFTS[rid]["guardian"]))
 	Events.post(&"rift_changed", rid, "boss_down")
 	var opened := false
 	for sc: Dictionary in run["shortcuts"]:
@@ -306,6 +376,8 @@ static func gate_closed(sim: WorldSim, tag: String) -> bool:
 		return true
 	if tag == "event":
 		return DungeonEventSystem.doors_closed(sim)
+	if tag.begins_with("wing:"):
+		return not RaidLadderSystem.wing_open(sim, tag.get_slice(":", 1).to_int())
 	if tag.begins_with("shortcut:"):
 		var i := tag.get_slice(":", 1).to_int()
 		var scs: Array = run.get("shortcuts", [])

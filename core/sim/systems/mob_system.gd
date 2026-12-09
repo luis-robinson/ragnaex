@@ -231,7 +231,8 @@ static func berserk_mult(d: MonsterDef) -> float:
 	return d.berserk_mult if d != null and d.berserk_mult > 0.0 else Balance.BOSS_BERSERK_MULT
 
 ## Quantos lutam contra o chefe: personagens vivos a até BOSS_CROWD_RANGE m que já o atingiram (ameaça) e os
-## companheiros de grupo deles (quem só cura conta; quem só passa perto, não). Máximo PARTY_MAX.
+## companheiros de grupo deles (quem só cura conta; quem só passa perto, não). Máximo PARTY_MAX (grupo de raide de 10 na
+## raide Heroica: RAID_HEROIC_SIZE, RaidGroupSystem.crowd_cap; o "grupo" é o de raide, SimEntity.group_key).
 static func crowd_of(sim: WorldSim, boss: SimEntity) -> int:
 	if not sim.maps.has(boss.map_id):
 		return 0
@@ -241,22 +242,25 @@ static func crowd_of(sim: WorldSim, boss: SimEntity) -> int:
 		var o: SimEntity = sim.entities.get(id)
 		if o and o.is_character():
 			hit[id] = true
-			if o.party_id >= 0:
-				parties[o.party_id] = true
+			if o.party_id >= 0 or o.raid_key >= 0:
+				parties[o.group_key()] = true
 	var n := 0
 	var r2 := Balance.BOSS_CROWD_RANGE * Balance.BOSS_CROWD_RANGE
 	for o: SimEntity in sim.maps[boss.map_id]["entities"]:          # 1×/s por chefe: a lista completa (a "chars" é do tick)
 		if o.kind == SimEntity.Kind.MONSTER or o.position.distance_squared_to(boss.position) > r2 or not o.is_character() or not o.is_alive():
 			continue
-		if hit.has(o.id) or (o.party_id >= 0 and parties.has(o.party_id)):
+		if hit.has(o.id) or ((o.party_id >= 0 or o.raid_key >= 0) and parties.has(o.group_key())):
 			n += 1
-	return mini(n, Balance.PARTY_MAX)
+	return mini(n, RaidGroupSystem.crowd_cap(sim, boss))
 
 ## Dano do chefe por quem luta contra ele (Balance.BOSS_CROWD_MULT por número de pessoas). Chefe em BOSS_CROWD_EXTRA
 ## ganha mais × a partir de BOSS_CROWD_EXTRA_FROM pessoas (solo e trio intactos).
 static func crowd_mult(n: int, boss_id: String = "") -> float:
 	if Balance.BOSS_CROWD_RAID.has(boss_id):         # chefe de raide: tabela própria
 		var raid: Array = Balance.BOSS_CROWD_RAID[boss_id]
+		if n >= raid.size():                         # grupo de raide de 10 (M4): a tabela de 5 × o quanto BOSS_CROWD_MULT cresce depois de 5
+			var top := raid.size() - 1
+			return float(raid[top]) * float(Balance.BOSS_CROWD_MULT[clampi(n, 0, Balance.BOSS_CROWD_MULT.size() - 1)]) / float(Balance.BOSS_CROWD_MULT[top])
 		return float(raid[clampi(n, 0, raid.size() - 1)])
 	var k := float(Balance.BOSS_CROWD_MULT[clampi(n, 0, Balance.BOSS_CROWD_MULT.size() - 1)])
 	if n >= Balance.BOSS_CROWD_EXTRA_FROM and Balance.BOSS_CROWD_EXTRA.has(boss_id):

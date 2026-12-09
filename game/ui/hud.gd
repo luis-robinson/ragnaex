@@ -51,6 +51,8 @@ var elem_xp_bar: ProgressBar
 var elem_buttons: Dictionary = {}   # "form:fire" / "mode:attack" -> Button
 var _elem_t := 0.0
 var party_frames: Array = []    # [{id, name, hp, mp, info}]
+var raid_frames: Array = []     # grupo de raide de 10 (RaidFrames): linhas compactas no lugar dos quadros do grupo
+var raid_door := ""             # raide cuja porta está perto (aviso "[F] Porta da raide"; RaidDoorUi.door_at)
 var invite_panel: Control = null
 var invite_from := -1
 var invite_held := -1                    # convite que chegou com o resumo da guerra aberto (gvg_hud.release)
@@ -143,6 +145,7 @@ func _ready() -> void:
 	Events.level_up.connect(_on_level_up)
 	Events.mastery_changed.connect(_on_mastery)
 	Events.party_changed.connect(func(_p): refresh_party())
+	Events.raid_changed.connect(_on_raid_changed)
 	Events.party_invited.connect(_on_party_invited)
 	Events.recall_cast.connect(_on_recall_cast)
 	Events.quest_completed.connect(_on_act_quest)
@@ -1054,6 +1057,14 @@ func _refresh_hotbar_names() -> void:
 		s["root"].tooltip_text = sk.name if sk else ""
 		s["lv"].text = "M%d" % p.mastery_of(sk.id) if sk else ""
 
+## Tecla de interagir perto do portal de entrada de uma raide: abre a porta (antes do PlayerController mandar o interact à sim).
+func _input(event: InputEvent) -> void:
+	if raid_door == "" or not root.visible or Sim.player == null or _chat_focus or npc_ui.is_open():
+		return
+	if event.is_action_pressed("interact") and not event.is_echo():
+		npc_ui.open_raid_door(raid_door)
+		get_viewport().set_input_as_handled()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not root.visible or Sim.player == null:
 		return
@@ -1340,6 +1351,9 @@ func _on_chat(sender: String, text: String, channel: String) -> void:
 	elif channel == "guild":
 		col = GUILD_CHAT_COLOR
 		tag = "[Guilda] "
+	elif channel == "raid":                     # grupo de raide de 10 (/r)
+		chat_log.append_text(RaidFrames.chat_line(sender, text.replace("[", "[lb]")))
+		return
 	elif channel == "war":                      # Guerra de Guildas: fala do inimigo "ouvida do campo" (só no Geral)
 		chat_log.append_text("[color=%s][i][b][Campo] %s:[/b] %s[/i][/color]
 " % [GvgUi.OVERHEARD_COLOR, sender, text.replace("[", "[lb]")])
@@ -1531,6 +1545,10 @@ func _update_gather_prompt(p: SimEntity) -> void:
 		gather_label.text = "%s %s %s" % ["Usando" if p.gather_node.has("rift") else "Colhendo", "▮".repeat(int(k * 10.0)), "▯".repeat(10 - int(k * 10.0))]
 		return
 	var node := Sim.nearest_gather(p)
+	raid_door = Sim.raid_door_near(p) if node.is_empty() and Sim.maps.has(p.map_id) else ""      # a sim decide a porta (RaidLadderSystem)
+	if raid_door != "":
+		gather_label.text = RaidDoorUi.prompt_text(raid_door, KeyBindings.label("interact"))
+		return
 	if not node.is_empty() and node.has("rift"):          # objeto de missão da Fenda (RiftSystem)
 		gather_label.text = "[%s] %s" % [KeyBindings.label("interact"), node["label"]]
 		return
@@ -1793,6 +1811,12 @@ func _chat_command(text: String) -> void:
 				_notify("Você não está em uma guilda.")
 			elif arg != "":
 				GuildUi.say(arg)
+		"/r", "/raide":
+			var why := RaidFrames.say_error(Sim.raid_info(), arg)
+			if why != "":
+				_notify(why)
+			elif not Sim.raid_say(arg):
+				_notify(RaidFrames.NO_RAID)
 		"/p", "/g", "/grupo":
 			if p.party_id < 0:
 				_notify("Você não está em um grupo.")
@@ -1800,7 +1824,7 @@ func _chat_command(text: String) -> void:
 				Events.chat_message.emit(p.name, arg, "party")
 				_party_reply(arg)
 		_:
-			_notify("Comandos: /party · /convidar nome · /sair · /expulsar nome · /lider nome · /p texto · /gu texto (guilda)")
+			_notify("Comandos: /party · /convidar nome · /sair · /expulsar nome · /lider nome · /p texto · /r texto (raide) · /gu texto (guilda)")
 
 ## Jogador ou bot online pelo nome (sem diferenciar maiúsculas).
 func find_character(char_name: String) -> SimEntity:
@@ -1823,8 +1847,15 @@ func refresh_party() -> void:
 	for c in party_box.get_children():
 		c.queue_free()
 	party_frames.clear()
+	raid_frames.clear()
 	var p: SimEntity = Sim.player
-	if p == null or p.party_id < 0:
+	if p == null:
+		return
+	var ri: Dictionary = Sim.raid_info()
+	if RaidFrames.active(ri):                 # grupo de raide: os 10 compactos no lugar dos quadros do grupo
+		raid_frames = RaidFrames.build(party_box, ri)
+		return
+	if p.party_id < 0:
 		return
 	var leader: SimEntity = Sim.party_leader(p)
 	for m in Sim.party_members(p):
@@ -1856,7 +1887,15 @@ func refresh_party() -> void:
 	if leader == p:
 		party_box.add_child(UiKit.label("♛ Você lidera (%s)" % KeyBindings.label("ui_party"), 10, UiKit.MUTED))
 
+func _on_raid_changed(state: String) -> void:
+	if state in ["linked", "unlinked", "open", "closed"]:
+		refresh_party()
+	refresh_quest_tracker()
+
 func _update_party_frames() -> void:
+	if not raid_frames.is_empty():
+		RaidFrames.update(raid_frames)
+		return
 	for f in party_frames:
 		var m: SimEntity = Sim.get_entity(f["id"])
 		if m == null:

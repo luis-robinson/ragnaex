@@ -46,6 +46,7 @@ signal loot_dropped(map_id: String, position: Vector3, item_id: String, count: i
 signal equipment_changed(entity_id: int)
 signal paragon_changed(entity_id: int)     # Maestria do 60: nível ou pontos mudaram (ParagonSystem)
 signal rift_changed(map_id: String, state: String)     # Fendas do 60 (RiftSystem): "open" | "won" | "closed"
+signal raid_changed(state: String)     # raides do 60 (M4; RaidGroupSystem/RaidLadderSystem): linked, unlinked, open, boss_down, wing, won, reset, closed
 signal vault_changed(entity_id: int, state: String)    # Cofre da Concórdia (VaultSystem): "mark" | "open" | "claimed"
 signal cards_changed(entity_id: int)       # Cartas de Monstro: encaixe mudou (CardSystem)
 signal card_found(entity_id: int, card_id: String)     # carta caiu para alguém no mapa do jogador (baú brilhante)

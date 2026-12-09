@@ -5,7 +5,7 @@ var hud
 var win: PanelContainer = null
 var npc_id := ""
 var npc: Dictionary = {}
-var mode := "dialog"   # dialog | shop | craft | enhance | storage | relic | trainer | hunt | auction | rift
+var mode := "dialog"   # dialog | shop | craft | enhance | storage | relic | trainer | hunt | auction | rift | vault | raid_door
 var craft_panel: CraftPanel       # forja/caldeirão (game/ui/craft_panel.gd)
 var refine_panel: RefinePanel     # refino (game/ui/refine_panel.gd)
 var hold_refresh := false         # lote da forja/refino: reconstrói uma vez só no fim
@@ -23,6 +23,7 @@ func _ready() -> void:
 	Events.quest_completed.connect(func(id, _q): _refresh_if_mine(id))
 	Events.mastery_changed.connect(func(id, _s, _l): _refresh_if_mine(id))   # rank subiu (Mestre de Skills)
 	Events.auction_changed.connect(_on_auction_changed)                     # Leiloeiro: pulso/compra/venda mexeu no mercado
+	Events.raid_changed.connect(_on_raid_changed)                           # porta da raide: abriu/caiu chefe/recomeçou
 
 func _process(_delta: float) -> void:
 	if win != null and npc_id != "":
@@ -36,6 +37,10 @@ func is_open() -> bool:
 
 func _refresh_if_mine(entity_id: int) -> void:
 	if Sim.player and entity_id == Sim.player.id:
+		_refresh_if_open()
+
+func _on_raid_changed(_state: String) -> void:
+	if mode == "raid_door":
 		_refresh_if_open()
 
 func _on_auction_changed() -> void:
@@ -61,6 +66,19 @@ func open(id: String) -> void:
 	QuestSystem.on_talk(Sim.player, id)
 	hud.windows_script.close_all()
 	_rebuild()
+
+## Porta da raide (RaidDoorUi): janela sem NPC, aberta pela tecla de interagir perto do portal de entrada (Hud).
+func open_raid_door(raid: String) -> void:
+	npc_id = ""
+	var info := RaidDoorUi.info_of(Sim.player, raid)
+	npc = {"name": "Porta da raide · %s" % str(info.get("name", raid))}
+	mode = "raid_door"
+	RaidDoorUi.raid = raid
+	RaidDoorUi.msg = ""
+	RaidDoorUi.confirm_reset = ""
+	hud.windows_script.close_all()
+	_rebuild()
+	hud._update_blocking()
 
 func close() -> void:
 	if win:
@@ -113,6 +131,7 @@ func _rebuild() -> void:
 		"rift": RiftUi.build(self, body)
 		"ancestral": AncestralUi.build(self, body)
 		"vault": VaultUi.build(self, body)
+		"raid_door": RaidDoorUi.build(self, body)
 	win.reset_size()
 	win.position = (get_viewport_rect().size - win.size) * 0.5
 	if compact:

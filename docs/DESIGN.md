@@ -2382,4 +2382,11 @@ sonda `tools/tests/auction_probe.tscn`; fotos `-- --auction_shot=<pasta>`.
   aggro de outro bando, juntam-se antes do evento, regra de preso (teleporta ao líder). Sonda `tools/tests/dungeon_probe.tscn -- --dg=<fenda>
   --diff=normal|heroic|mythic [--mythic_level=N] [--trials=N]` (linhas `TRIAL`/`DGPROBE`/`EVENT`/`STUCK`).
 - Checks: `--only=dg60_arena,dg60_boss_mods,dg60_events,dg60_gate_view,bot_dungeon,instance_system,mythic_affixes,vault,encounter_journal`.
-  Evidência `production/qa/evidence/dg60/` (m0-m3). Próximo: M4 (grupo de 10, progresso salvo da raide, porta da raide), M5-M7 no GDD §11.
+  Evidência `production/qa/evidence/dg60/` (m0-m3).
+- **M4 — raide Heroica de 10** (2026-12-09; contrato `production/session-state/m4-contract.md`): `RaidGroupSystem` liga 2 grupos de 5 só dentro da
+  instância (o 2º = 1 tanque, 1 cura, 3 dano: elenco/guilda primeiro, depois bots da faixa, sem nome repetido; volta a 2 grupos ao sair); saque,
+  abate, ameaça, cura e `BOSS_CROWD_MULT` (até 10) veem os 10. `RaidLadderSystem`: Heroica = instância (perfil "raid", `RAID60_HEROIC`), ordem
+  R1 Normal → R1 Heroica → R2 → R3, progresso salvo (save `raid`, opcional: chefes mortos ficam mortos até o final ou "Recomeçar raide"),
+  1ª vitória por chefe × dificuldade = peça garantida, marca do Cofre. Porta = portal de entrada (`Sim.raid_door_near`, janela `RaidDoorUi`),
+  quadros `RaidFrames`, chat `/r`. Números provisórios (playtest). Checks `--only=raid_group,raid_lockout,raid_door,raid_frames,raid_door_ui`;
+  sonda `tools/tests/raid10_probe.tscn -- --minutes=12 [--verbose]`. Falta: troca de tanque, montaria/título da Heroica, tabela por chefe (M5).

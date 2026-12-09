@@ -222,6 +222,8 @@ static func top_damager(sim: WorldSim, mob: SimEntity, killer: SimEntity) -> Sim
 static func next_looter(sim: WorldSim, credit: SimEntity, sharers: Array) -> SimEntity:
 	if sharers.size() < 2:
 		return credit
+	if credit.raid_key >= 0 and RaidGroupSystem.active(sim):
+		return RaidGroupSystem.next_looter(sim, credit, sharers)     # raide Heroica: gira entre os 10
 	var p := PartySystem.party_of(sim, credit)
 	var i := int(p.get("loot_next", 0))
 	p["loot_next"] = i + 1

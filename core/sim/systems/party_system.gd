@@ -19,7 +19,8 @@ static func party_catchup(sim: WorldSim, dt: float) -> void:
 			if not o.is_alive() or o.map_id == leader.map_id or (sim.maps.has(leader.map_id) and sim.maps[leader.map_id]["def"].interior):
 				o.lost_leader_t = 0.0      # líder dentro de casa (porta só do jogador): o seguidor espera na porta, não é puxado
 				continue
-			if not (RiftSystem.admits(sim, leader.map_id, o) if RiftSystem.is_rift(leader.map_id) else ArenaSystem.admits(sim, leader.map_id, o)):
+			var inst := RiftSystem.is_rift(leader.map_id) or InstanceSystem.running_on(sim, leader.map_id)     # Fenda ou raide Heroica
+			if not (InstanceSystem.admits(sim, leader.map_id, o) if inst else ArenaSystem.admits(sim, leader.map_id, o)):
 				o.lost_leader_t = 0.0      # Campo de Caça: instância só de quem entrou na corrida
 				continue
 			o.lost_leader_t += dt
@@ -48,12 +49,12 @@ static func party_leader(sim: WorldSim, e: SimEntity) -> SimEntity:
 static func same_party(sim: WorldSim, a: SimEntity, b: SimEntity) -> bool:
 	return a != null and b != null and a.party_id >= 0 and a.party_id == b.party_id
 
-## Quem divide o abate com `killer`: grupo vivo, no mesmo mapa, perto e com nível próximo.
+## Quem divide o abate com `killer`: grupo vivo, no mesmo mapa, perto e com nível próximo (na raide Heroica: os 10, RaidGroupSystem).
 static func kill_sharers(sim: WorldSim, killer: SimEntity, mob: SimEntity) -> Array:
 	var out: Array = [killer]
-	if killer.party_id < 0:
+	if killer.party_id < 0 and killer.raid_key < 0:
 		return out
-	for o in party_members(sim, killer):
+	for o in (RaidGroupSystem.mates(sim, killer) if killer.raid_key >= 0 else party_members(sim, killer)):
 		if o == killer or not o.is_alive() or o.map_id != mob.map_id:
 			continue
 		if o.position.distance_to(mob.position) > Balance.PARTY_SHARE_RANGE:

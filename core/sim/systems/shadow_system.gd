@@ -72,6 +72,7 @@ static func summon_clone(sim: WorldSim, owner: SimEntity, duration: float) -> Si
 		c.level = owner.level
 		c.owner_id = owner.id
 		c.party_id = owner.party_id
+		c.raid_key = owner.raid_key
 		c.radius = owner.radius
 		c.scale = owner.scale
 		c.position = side_spot(sim, owner)

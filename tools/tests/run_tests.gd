@@ -4374,10 +4374,20 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_dg60_gate_view(gd, sim)
 	_reseed(sim, "_check_vault")
 	_check_vault(gd, sim, save)
+	_reseed(sim, "_check_raid_frames")
+	_check_raid_frames(gd, sim, save)
+	_reseed(sim, "_check_raid_door_ui")
+	_check_raid_door_ui(gd, sim, save)
 	_reseed(sim, "_check_mythic_affixes")
 	_check_mythic_affixes(gd, sim, save)
 	_reseed(sim, "_check_instance_system")
 	_check_instance_system(gd, sim, save)
+	_reseed(sim, "_check_raid_group")
+	_check_raid_group(gd, sim, save)
+	_reseed(sim, "_check_raid_lockout")
+	_check_raid_lockout(gd, sim, save)
+	_reseed(sim, "_check_raid_door")
+	_check_raid_door(gd, sim, save)
 	_reseed(sim, "_check_vfx_v3v5")
 	_check_vfx_v3v5()
 	_reseed(sim, "_check_loading_steps")
@@ -22703,7 +22713,7 @@ func _check_bot_form(gd, sim) -> void:
 ## a até BOSS_CROWD_RANGE m; quem só passa perto não conta; solo/dupla iguais; reset volta ao normal.
 func _check_boss_crowd(gd, sim) -> void:
 	check(MobSystem.crowd_mult(1) == 1.0 and MobSystem.crowd_mult(2) == 1.0, "chefe: solo e dupla sem reforço")
-	check(Balance.BOSS_CROWD_MULT.size() == Balance.PARTY_MAX + 1, "BOSS_CROWD_MULT tem uma entrada por tamanho de grupo (0..PARTY_MAX)")
+	check(Balance.BOSS_CROWD_MULT.size() == Balance.RAID_HEROIC_SIZE + 1, "BOSS_CROWD_MULT tem uma entrada por tamanho de grupo (0..RAID_HEROIC_SIZE: grupo de raide de 10, M4)")
 	var grows := true
 	for i in range(1, Balance.BOSS_CROWD_MULT.size()):
 		grows = grows and float(Balance.BOSS_CROWD_MULT[i]) >= float(Balance.BOSS_CROWD_MULT[i - 1])
@@ -25672,7 +25682,7 @@ func _check_horde_lines(gd) -> void:
 		for sid in b.skill_ids:
 			check(gd.skills.has(sid), "%s: skill %s existe" % [bid, sid])
 		check(gd.loot_tables.has(b.loot_table), "%s: tabela de loot %s" % [bid, b.loot_table])
-	check(Balance.BOSS_CROWD_MULT == [1.0, 1.0, 1.0, 2.0, 3.5, 5.0], "Ato II não mexe em BOSS_CROWD_MULT")
+	check(Balance.BOSS_CROWD_MULT.slice(0, Balance.PARTY_MAX + 1) == [1.0, 1.0, 1.0, 2.0, 3.5, 5.0], "Ato II não mexe em BOSS_CROWD_MULT (0..PARTY_MAX)")
 	# loot: materiais 0,3-0,7 nos comuns; chefe garante material
 	for lt in ["lt_goblin", "lt_wolf_rider", "lt_orc", "lt_naga"]:
 		var first: Dictionary = gd.loot_tables[lt].entries[0]
@@ -27072,7 +27082,7 @@ func _check_steppe_horde(gd, sim) -> void:
 		var first: Dictionary = gd.loot_tables[b.loot_table].entries[0]
 		check(float(first["chance"]) == 1.0 and gd.items.has(first["item"]), "%s: chefe garante %s" % [b.loot_table, first["item"]])
 	check(gd.monsters["boss_ghar"].skill_ids.has("mob_ghar_cry") and gd.skills["mob_ghar_cry"].effects.has("rally"), "Ghar: brado de guerra (buff do bando)")
-	check(Balance.BOSS_CROWD_MULT == [1.0, 1.0, 1.0, 2.0, 3.5, 5.0], "Estepes não mexem em BOSS_CROWD_MULT")
+	check(Balance.BOSS_CROWD_MULT.slice(0, Balance.PARTY_MAX + 1) == [1.0, 1.0, 1.0, 2.0, 3.5, 5.0], "Estepes não mexem em BOSS_CROWD_MULT (0..PARTY_MAX)")
 	for lt_id in ["lt_troll", "lt_troll_big", "lt_orc_archer", "lt_orc_warrior", "lt_troll_king", "lt_crossbow_master", "lt_ghar"]:
 		for en in gd.loot_tables[lt_id].entries:
 			check(gd.items.has(en["item"]), "%s: item %s existe" % [lt_id, en["item"]])
@@ -48962,3 +48972,438 @@ func _check_instance_system(gd, sim, _save) -> void:
 	sim.player = keep_player
 	for x in [e, b, o]:
 		sim.despawn(x)
+
+# ---------------------------------------------------------------------------
+# Escada de raides do 60 (M4, GDD fim-de-jogo-60-masmorras-raides §5/§6, AC6/AC7/AC10): RaidGroupSystem + RaidLadderSystem.
+
+## Fecha qualquer instância que sobrou (Fenda ou raide) antes de um check de raide.
+func _raid_clear(sim) -> void:
+	if RaidLadderSystem.is_raid_run(sim):
+		RaidLadderSystem.close(sim, "reset")
+	elif not sim.rift_run.is_empty():
+		RiftSystem.close(sim, "reset")
+	RaidGroupSystem.unlink(sim)
+
+## Posição do portal de `raid` no mapa de fora `out_map` (a porta da raide).
+func _raid_door(gd, out_map: String, raid: String) -> Vector3:
+	for pt: Dictionary in (gd.maps[out_map] as MapDef).portals:
+		if str(pt["target_map"]) == raid:
+			return pt["pos"]
+	return (gd.maps[out_map] as MapDef).spawn_point
+
+## Bot do nível `lv` na build `build`, equipado de novo.
+func _raid_bot(gd, sim, cid: String, build: String, nm: String, map_id: String, pos: Vector3, lv: int) -> SimEntity:
+	var b: SimEntity = sim.spawn_bot(gd.classes[cid], nm, map_id, pos, lv)
+	if b.build_id != build:
+		b.build_id = build
+		sim._gear_bot(b)
+		sim._skill_bot(b)
+	b.heal_full()
+	return b
+
+## Jogador 60 (Paladino Guardião, tanque) na porta da R1 + o grupo de 5 dele (Bispo, Ranger, Elementalista, Assassino).
+func _raid_party(gd, sim, tag: String) -> Array:
+	if not sim.maps.has("rift_garden"):
+		sim.load_map(gd.maps["rift_garden"])
+	var at := _raid_door(gd, "rift_garden", "rift_heart")
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Raideiro" + tag, "rift_garden", at)
+	sim.player = e
+	e.level = Balance.RAID_HEROIC_LEVEL
+	e.build_id = "guardiao"
+	e.recompute_stats()
+	e.heal_full()
+	var mates: Array = []
+	var specs := [["bishop", "sacerdote"], ["ranger", ""], ["elementalist", ""], ["assassin", ""]]
+	for i in specs.size():
+		var cid: String = specs[i][0]
+		var bd: String = specs[i][1] if specs[i][1] != "" else str(gd.classes[cid].builds[0]["id"])
+		mates.append(_raid_bot(gd, sim, cid, bd, "RA%s%d" % [tag, i], "rift_garden", at + Vector3(1.0 + i, 0, 1.0), Balance.RAID_HEROIC_LEVEL))
+	ArenaSystem._form_party(sim, e, mates)
+	return [e] + mates
+
+## Grupo de raide de 10 (§5.3, AC7): só existe dentro da instância, o 2º grupo é 1 tanque + 1 cura + 3 dano (guilda, elenco, faixa),
+## os 10 dividem abate/saque/aliado/contagem do chefe (BOSS_CROWD_MULT até 10), perfil "raid" na escala, e fora voltam os dois grupos de 5.
+func _check_raid_group(gd, sim, _save) -> void:
+	_raid_clear(sim)
+	var keep_player: SimEntity = sim.player
+	var party := _raid_party(gd, sim, "G")
+	var e: SimEntity = party[0]
+	var at := e.position
+	# tabela do chefe até 10 (0..5 iguais) e a de raide além de 5
+	var t: Array = Balance.BOSS_CROWD_MULT
+	var grows := true
+	for i in range(1, t.size()):
+		grows = grows and float(t[i]) >= float(t[i - 1])
+	check(t.size() == Balance.RAID_HEROIC_SIZE + 1 and t.slice(0, 6) == [1.0, 1.0, 1.0, 2.0, 3.5, 5.0] and grows
+		and is_equal_approx(MobSystem.crowd_mult(10), float(t[10])) and MobSystem.crowd_mult(10) > MobSystem.crowd_mult(5)
+		and MobSystem.crowd_mult(10, "boss_sylvare_echo") > MobSystem.crowd_mult(5, "boss_sylvare_echo"),
+		"raid_group: BOSS_CROWD_MULT vai até 10 (0..5 iguais, cresce); chefe de raide com 10 usa a tabela de 5 × o crescimento")
+	# candidatos: guilda primeiro, depois o elenco, depois a faixa; o grupo do jogador fica fora
+	var g := _raid_bot(gd, sim, "ranger", str(gd.classes["ranger"].builds[0]["id"]), "Guildado", "rift_garden", at + Vector3(-4, 0, 0), Balance.RAID_HEROIC_LEVEL)
+	var r := _raid_bot(gd, sim, "assassin", str(gd.classes["assassin"].builds[0]["id"]), "Elencado", "rift_garden", at + Vector3(-5, 0, 0), Balance.RAID_HEROIC_LEVEL)
+	var low := _raid_bot(gd, sim, "druid", str(gd.classes["druid"].builds[0]["id"]), "Baixinho", "rift_garden", at + Vector3(-6, 0, 0), 30)
+	var twin := _raid_bot(gd, sim, "berserker", str(gd.classes["berserker"].builds[0]["id"]), (party[1] as SimEntity).name, "rift_garden", at + Vector3(-3, 0, 2), Balance.RAID_HEROIC_LEVEL)
+	var keep_on: bool = sim.roster_on
+	var keep_roster: Array = sim.roster
+	var keep_social: Dictionary = sim.social
+	sim.roster_on = true
+	sim.roster = [{"rid": 9001, "guild": "g_teste", "rival": false}, {"rid": 9002, "guild": "", "rival": false}]
+	sim.social = {"player_guild": "g_teste"}
+	g.roster_id = 9001
+	r.roster_id = 9002
+	var cands: Array = RaidGroupSystem.candidates(sim, e)
+	check(cands.find(g) == 0 and cands.find(r) == 1 and not cands.has(low) and not cands.has(e) and not party.any(func(x): return cands.has(x)),
+		"raid_group: candidatos do 2º grupo = guilda, elenco, faixa (nível perto); o grupo do jogador e quem está longe de nível ficam fora")
+	var second: Array = RaidGroupSystem.pick_second(sim, e)
+	sim.roster_on = keep_on
+	sim.roster = keep_roster
+	sim.social = keep_social
+	g.roster_id = -1
+	r.roster_id = -1
+	var roles := {"tank": 0, "healer": 0, "dps": 0}
+	for o: SimEntity in second:
+		roles[BotLeaderSystem.group_role(sim.role_of(o))] += 1
+	check(second.size() == Balance.PARTY_MAX and roles == {"tank": 1, "healer": 1, "dps": 3} and second.has(g) and second.has(r),
+		"raid_group: 2º grupo = 1 tanque, 1 cura, 3 dano, com a guilda e o elenco dentro (%s)" % [roles])
+	var all_names := {}
+	for o: SimEntity in party + second:
+		all_names[o.name] = true
+	check(not second.has(twin) and all_names.size() == Balance.RAID_HEROIC_SIZE,
+		"raid_group: o 2º grupo nunca repete um nome que já está na raide (bot xará do grupo do jogador fica de fora)")
+	var spawned: Array = second.filter(func(o): return o != g and o != r)
+	# antes de abrir: nada ligado, os dois lados não são aliados
+	check(not RaidGroupSystem.active(sim) and not e.is_friend(g) and RaidGroupSystem.mates(sim, e).size() == Balance.PARTY_MAX,
+		"raid_group: fora da instância não há grupo de raide (aliados = só o grupo de 5)")
+	e.raid = {}
+	var run: Dictionary = RaidLadderSystem.start(sim, e, "rift_heart", "heroic")
+	sim.tick(1.0 / 60.0)
+	var ms: Array = RaidGroupSystem.members(sim)
+	var key := int(sim.raid_group.get("key", -1))
+	var b_id := int(sim.raid_group.get("b", -1))
+	var b_members: Array = (sim.parties.get(b_id, {"members": []})["members"] as Array).duplicate()
+	check(not run.is_empty() and RaidLadderSystem.is_raid_run(sim) and ms.size() == Balance.RAID_HEROIC_SIZE
+		and ms.all(func(o): return o.map_id == "rift_heart" and o.raid_key == key) and b_members.size() == Balance.PARTY_MAX
+		and e.party_id != b_id and sim.raid_info()["parties"].size() == 2 and sim.raid_members().size() == 10,
+		"raid_group: a Heroica abre com 10 no mapa, dois grupos de 5 ligados pela mesma key (%d membros)" % ms.size())
+	var bo: SimEntity = sim.entities.get(int(b_members[0])) if not b_members.is_empty() else null
+	var boss: SimEntity = null
+	for o: SimEntity in sim.maps.get("rift_heart", {"entities": []})["entities"]:
+		if o.kind == SimEntity.Kind.MONSTER and o.monster_def != null and o.monster_def.id == "boss_sylvare_echo":
+			boss = o
+	check(boss != null and is_equal_approx(boss.rift_hp_mult, float(Balance.RAID60_HEROIC["boss_hp"])) and is_equal_approx(boss.rift_atk_mult, float(Balance.RAID60_HEROIC["atk"]))
+		and boss.monster_def.level == Balance.RAID_HEROIC_LEVEL and InstanceSystem.profile_of(sim) == "raid",
+		"raid_group: perfil \"raid\" da instância: eco do 60 × RAID60_HEROIC")
+	if boss != null and bo != null:
+		for i in ms.size():
+			(ms[i] as SimEntity).position = boss.position + Vector3(cos(i * 0.6) * 6.0, 0, sin(i * 0.6) * 6.0)
+		boss.threat = {e.id: 1.0}
+		var sh: Array = PartySystem.kill_sharers(sim, bo, boss)
+		check(e.is_friend(bo) and bo.is_friend(e) and sh.size() == 10 and MobSystem.crowd_of(sim, boss) == 10 and RaidGroupSystem.crowd_cap(sim, boss) == 10
+			and RaidGroupSystem.leader_of(sim, bo) == e and RaidGroupSystem.same_group(sim, e, bo) and InstanceSystem.admits(sim, "rift_heart", bo),
+			"raid_group: dentro, os 10 são aliados, dividem o abate (%d), contam no chefe (%d) e seguem o jogador" % [sh.size(), MobSystem.crowd_of(sim, boss)])
+		var looted := {}
+		for k in 10:
+			looted[LootSystem.next_looter(sim, e, sh).id] = true
+		check(looted.size() == 10, "raid_group: o saque gira entre os 10 (%d)" % looted.size())
+		var tank_b: SimEntity = null
+		for o: SimEntity in ms:
+			if o.party_id == b_id and BotLeaderSystem.group_role(sim.role_of(o)) == "tank":
+				tank_b = o
+		check(tank_b != null and RaidGroupSystem.is_other_tank(sim, e, tank_b.id) and not RaidGroupSystem.is_other_tank(sim, tank_b, tank_b.id)
+			and RaidGroupSystem.mates(sim, bo)[0].party_id == b_id,
+			"raid_group: dois tanques (o outro não é provocado), cura vê o próprio grupo primeiro")
+		boss.threat = {}
+	var said := [false]
+	var on_chat := func(_n: String, _t: String, ch: String) -> void:
+		said[0] = said[0] or ch == "raid"
+	Events.chat_message.connect(on_chat)
+	check(sim.raid_say("bora") and said[0], "raid_group: /r fala no canal \"raid\"")
+	Events.chat_message.disconnect(on_chat)
+	# sair: os dois grupos de 5 voltam como estavam
+	var a_ids: Array = (PartySystem.party_of(sim, e)["members"] as Array).duplicate()
+	PortalSystem.change_map(sim, e, "rift_garden", at)
+	sim.tick(1.0 / 60.0)
+	sim.tick(1.0 / 60.0)
+	check(sim.rift_run.is_empty() and not RaidGroupSystem.active(sim) and not sim.maps.has("rift_heart")
+		and ms.all(func(o): return o.raid_key < 0 and o.map_id != "rift_heart")
+		and PartySystem.party_of(sim, e)["members"] == a_ids and sim.parties.has(b_id) and sim.parties[b_id]["members"] == b_members
+		and not e.is_friend(bo) and sim.raid_info()["active"] == false,
+		"raid_group: fechou = grupo de raide desfeito, os dois grupos de 5 intactos e fora do mapa")
+	check(RaidGroupSystem.pick_second(sim, e).map(func(o): return o.id) == b_members, "raid_group: reabrir reusa o mesmo 2º grupo inteiro")
+	sim.player = keep_player
+	for x in party + spawned + [g, r, low, twin]:
+		if x != null and sim.entities.has(x.id):
+			sim.despawn(x)
+
+## Progresso salvo (§5.2, AC6/AC10): save ida e volta, save antigo vazio, chefe salvo não nasce ao reabrir, Recomeçar zera,
+## o final zera a dificuldade, 1ª vitória dá a peça garantida uma vez (Heroica = Ancestral +N; Normal = lendário do nível da raide).
+func _check_raid_lockout(gd, sim, _save) -> void:
+	_raid_clear(sim)
+	var keep_player: SimEntity = sim.player
+	var party := _raid_party(gd, sim, "L")
+	var e: SimEntity = party[0]
+	var at := e.position
+	var boss_id := "boss_sylvare_echo"
+	# save
+	e.raid = {"rift_heart": {"heroic": [boss_id]}, "first": [boss_id + "|heroic"]}
+	var back := SimEntity.new()
+	RaidLadderSystem.from_save(back, {"raid": RaidLadderSystem.to_save(e)})
+	var old := SimEntity.new()
+	RaidLadderSystem.from_save(old, {})
+	var junk := SimEntity.new()
+	RaidLadderSystem.from_save(junk, {"raid": {"city_concordia": {"heroic": ["x"]}, "rift_heart": {"heroic": ["nao_existe", boss_id], "mythic": [boss_id]}, "first": ["x|heroic", boss_id + "|normal", 3]}})
+	check(back.raid == e.raid and old.raid.is_empty() and junk.raid == {"rift_heart": {"heroic": [boss_id]}, "first": [boss_id + "|normal"]},
+		"raid_lockout: campo raid vai e volta; save antigo = vazio; raide/chefe/dificuldade desconhecidos saem")
+	# chefe salvo fica morto ao reabrir
+	RaidLadderSystem.start(sim, e, "rift_heart", "heroic")
+	var alive_boss := (sim.maps["rift_heart"]["entities"] as Array).any(func(o): return o.kind == SimEntity.Kind.MONSTER and o.monster_def.id == boss_id)
+	var row: Dictionary = (sim.rift_run["bosses"] as Array)[0]
+	check(not alive_boss and bool(row["dead"]) and str(row["id"]) == boss_id and sim.raid_reset(e, "rift_heart", "heroic") != "",
+		"raid_lockout: chefe salvo nem nasce ao reabrir; Recomeçar é recusado com a raide aberta")
+	PortalSystem.change_map(sim, e, "rift_garden", at)
+	RaidLadderSystem.close(sim, "reset")
+	check(sim.raid_reset(e, "rift_heart", "heroic") == "" and RaidLadderSystem.saved(e, "rift_heart", "heroic").is_empty()
+		and sim.raid_reset(e, "rift_heart", "heroic") != "", "raid_lockout: Recomeçar raide zera os chefes salvos (e a 2ª vez não tem o que zerar)")
+	# 1ª vitória na Heroica: Ancestral +N garantido uma vez; o final zera o progresso; ala = marca do Cofre
+	e.raid = {}
+	e.vault = {}
+	RaidLadderSystem.start(sim, e, "rift_heart", "heroic")
+	var boss: SimEntity = null
+	for o: SimEntity in sim.maps["rift_heart"]["entities"]:
+		if o.kind == SimEntity.Kind.MONSTER and o.monster_def.id == boss_id:
+			boss = o
+	var inv0: Dictionary = e.inventory.duplicate()
+	var marks0 := int(VaultSystem.state(e).get("marks", 0))
+	if boss != null:
+		RaidLadderSystem.on_kill(sim, boss)
+	var got: Array = e.inventory.keys().filter(func(k): return int(e.inventory[k]) > int(inv0.get(k, 0)))
+	var it: ItemDef = gd.items.get(str(got[0])) if got.size() == 1 else null
+	check(boss != null and it != null and it.is_ancestral() and it.plus == int(Balance.RAID60_LOOT_PLUS["rift_heart"])
+		and RaidLadderSystem.first_done(e, boss_id, "heroic") and RaidLadderSystem.heroic_won(e, "rift_heart"),
+		"raid_lockout: 1ª vitória Heroica = 1 peça Ancestral +%d da build (%s)" % [int(Balance.RAID60_LOOT_PLUS["rift_heart"]), got])
+	check(RaidLadderSystem.saved(e, "rift_heart", "heroic").is_empty() and bool(sim.rift_run.get("done", false))
+		and int(VaultSystem.state(e).get("marks", 0)) == marks0 + 1, "raid_lockout: o final zera o progresso da Heroica e a ala dá 1 marca do Cofre")
+	check(RaidLadderSystem.first_kill(sim, e, "rift_heart", boss_id, "heroic") == "", "raid_lockout: a peça garantida só sai na 1ª vez")
+	# chefe que não é o final: fica salvo (sobrevive ao fechar)
+	(sim.rift_run["bosses"] as Array)[0]["dead"] = false
+	sim.rift_run["final"] = "outro_chefe"
+	var row_r: Dictionary = e.raid.get("rift_heart", {})
+	row_r["heroic"] = []
+	if boss != null:
+		RaidLadderSystem.on_kill(sim, boss)
+	PortalSystem.change_map(sim, e, "rift_garden", at)
+	RaidLadderSystem.close(sim, "reset")
+	check(RaidLadderSystem.saved(e, "rift_heart", "heroic") == [boss_id], "raid_lockout: chefe que não é o final fica salvo depois de sair")
+	e.raid["rift_heart"] = {}
+	# Normal (mapa compartilhado): o jogador no abate ganha a 1ª vitória Normal = lendário do nível da raide
+	PortalSystem.change_map(sim, e, "rift_heart", gd.maps["rift_heart"].spawn_point)
+	var nb: SimEntity = sim.spawn_monster(gd.monsters[boss_id], "rift_heart", gd.maps["rift_heart"].spawn_point + Vector3(0, 0, -3), null)
+	nb.damage_by[e.id] = 10.0
+	var inv1: Dictionary = e.inventory.duplicate()
+	RaidLadderSystem.on_normal_kill(sim, nb)
+	var got_n: Array = e.inventory.keys().filter(func(k): return int(e.inventory[k]) > int(inv1.get(k, 0)))
+	var sd: SetDef = gd.sets.get(GameData.set_id_for("paladin", "guardiao", 50))
+	check(RaidLadderSystem.first_done(e, boss_id, "normal") and RaidLadderSystem.normal_won(e, "rift_heart") and got_n.size() == 1
+		and (sd == null or str(got_n[0]) in (sd.pieces + sd.alt_pieces)), "raid_lockout: 1ª vitória Normal = 1 peça do lendário da build (%s)" % [got_n])
+	sim.despawn(nb)
+	PortalSystem.change_map(sim, e, "rift_garden", at)
+	sim.player = keep_player
+	for x in party:
+		if sim.entities.has(x.id):
+			sim.despawn(x)
+
+## Porta da raide (§5.1/§5.2): ordem R1 Normal -> R1 Heroica -> R2 Heroica -> R3 Heroica, nível 60, perto da porta, uma instância
+## por vez, janela da porta (dificuldades, progresso, alas) e porta de ala (tag "wing:i").
+func _check_raid_door(gd, sim, _save) -> void:
+	_raid_clear(sim)
+	var keep_player: SimEntity = sim.player
+	var party := _raid_party(gd, sim, "D")
+	var e: SimEntity = party[0]
+	var at := e.position
+	e.raid = {}
+	e.quests_completed.erase("hx3_echo")
+	e.level = Balance.RAID_HEROIC_LEVEL - 1
+	check(RaidLadderSystem.difficulty_error(e, "rift_heart", "heroic").contains("nível") and RaidLadderSystem.difficulty_error(e, "rift_heart", "normal") == "",
+		"raid_door: Heroica pede o nível %d; a Normal é sempre a porta de sempre" % Balance.RAID_HEROIC_LEVEL)
+	e.level = Balance.RAID_HEROIC_LEVEL
+	check(RaidLadderSystem.difficulty_error(e, "rift_heart", "heroic").contains("Normal") and RaidLadderSystem.difficulty_error(e, "hive_heart", "heroic").contains("Heroica")
+		and RaidLadderSystem.difficulty_error(e, "throne_heart", "heroic") != "", "raid_door: sem a R1 Normal nada da Heroica abre")
+	e.quests_completed.append("hx3_echo")
+	check(RaidLadderSystem.difficulty_error(e, "rift_heart", "heroic") == "" and RaidLadderSystem.difficulty_error(e, "hive_heart", "heroic") != "",
+		"raid_door: R1 Normal vencida (missão de história) abre a R1 Heroica; a R2 continua trancada")
+	e.raid["first"] = ["boss_sylvare_echo|heroic"]
+	check(RaidLadderSystem.difficulty_error(e, "hive_heart", "heroic") == "" and RaidLadderSystem.difficulty_error(e, "throne_heart", "heroic") != "",
+		"raid_door: o final da R1 Heroica abre a R2 Heroica; a R3 continua trancada")
+	e.raid["first"].append("boss_choir_heart|heroic")
+	check(RaidLadderSystem.difficulty_error(e, "throne_heart", "heroic") == "", "raid_door: o final da R2 Heroica abre a R3 Heroica")
+	check(sim.raid_open_error(e, "rift_heart", "normal") != "" and sim.raid_open_error(e, "nao_existe", "heroic") != ""
+		and sim.raid_open_error(e, "rift_heart", "mythic") != "", "raid_door: Normal não abre instância; raide e dificuldade desconhecidas recusam")
+	e.position = at + Vector3(Balance.RAID60_DOOR_NEAR + 5.0, 0, 0)
+	check(sim.raid_open_error(e, "rift_heart", "heroic").contains("porta") and sim.raid_door_near(e) == "", "raid_door: longe da porta recusa (e raid_door_near = \"\")")
+	e.position = at
+	check(sim.raid_door_near(e) == "rift_heart", "raid_door: raid_door_near diz a raide da porta perto")
+	var info: Dictionary = sim.raid_door_info(e, "rift_heart")
+	var hd: Dictionary = (info["difficulties"] as Array)[1]
+	check(sim.raid_open_error(e, "rift_heart", "heroic") == "" and bool(info["near"]) and not bool(info["running"]) and (info["wings"] as Array).size() == 1
+		and str(hd["id"]) == "heroic" and bool(hd["open"]) and int(hd["size"]) == Balance.RAID_HEROIC_SIZE and int(hd["total"]) == 1 and (hd["dead"] as Array).is_empty()
+		and bool((info["difficulties"] as Array)[0]["cleared"]), "raid_door: janela da porta (dificuldades, tamanho 10, progresso, alas)")
+	check(sim.raid_open(e, "rift_heart", "heroic") == "" and RaidLadderSystem.is_raid_run(sim) and sim.raid_open_error(e, "hive_heart", "heroic").contains("instância")
+		and sim.rift_open_error(e, "rift_votive", 1, "mythic") != "" and sim.raid_door_info(e, "rift_heart")["running"] and sim.rift_info(e)["run"].is_empty(),
+		"raid_door: abre pela porta; uma instância por vez (raide ou Fenda); a janela da Pedra não mostra a raide")
+	check(not InstanceSystem.gate_closed(sim, "wing:0") and InstanceSystem.gate_closed(sim, "wing:1"), "raid_door: ala 1 fechada até os chefes da ala 0 caírem")
+	(sim.rift_run["bosses"] as Array)[0]["dead"] = true
+	check(not InstanceSystem.gate_closed(sim, "wing:1"), "raid_door: chefes da ala 0 mortos abrem a ala 1")
+	check(sim.raid_leave(e), "raid_door: raid_leave tira o jogador da raide")
+	sim.tick(1.0 / 60.0)
+	sim.tick(1.0 / 60.0)
+	check(sim.rift_run.is_empty() and e.map_id == "rift_garden" and not sim.raid_leave(e), "raid_door: sair fecha a instância (volta à porta)")
+	sim.player = keep_player
+	for x in party:
+		if sim.entities.has(x.id):
+			sim.despawn(x)
+
+## Quadros do grupo de raide de 10 (game/ui/raid_frames.gd; fim-de-jogo-60-masmorras-raides §5.3/§8, M4): dois blocos (seu grupo
+## primeiro), letra/cor do papel, ♛ líder, ✝ morto e linha apagada, vida, /r fora da raide. Só funções puras + montagem. `--only=raid_frames`
+func _check_raid_frames(_gd, _sim, _save) -> void:
+	var off := {"active": false, "map": "", "leader": -1, "parties": []}
+	check(not RaidFrames.active(off) and RaidFrames.columns(off).is_empty() and RaidFrames.say_error(off, "oi") == RaidFrames.NO_RAID
+		and RaidFrames.NO_RAID == "Você não está num grupo de raide.", "raid_frames: fora da raide = sem quadros e /r recusa com o aviso")
+	var roles := ["tank", "healer", "dps", "dps", "dps"]
+	var mk := func(base: int, main: bool) -> Array:
+		var out: Array = []
+		for i in 5:
+			out.append({"id": base + i, "name": "Membro%d" % (base + i), "class": "paladin", "build": "", "role": roles[i], "level": 60,
+				"hp": 50 if i != 3 else 0, "max_hp": 100, "mp": 10, "max_mp": 10, "alive": i != 3 or main, "player": main and i == 0})
+		return out
+	var info := {"active": true, "map": "rift_heart", "leader": 100, "parties": [
+		{"id": 9, "leader": 200, "main": false, "members": mk.call(200, false)},
+		{"id": 3, "leader": 100, "main": true, "members": mk.call(100, true)}]}
+	var cols := RaidFrames.columns(info)
+	check(RaidFrames.active(info) and cols.size() == 2 and bool(cols[0]["main"]) and str(cols[0]["title"]) == "Seu grupo"
+		and str(cols[1]["title"]) == "Grupo 2", "raid_frames: seu grupo primeiro, depois o 2º (%s)" % [cols.map(func(c): return c["title"])])
+	check(RaidFrames.column_title(cols[1]) == "Grupo 2 4/5" and RaidFrames.column_title(cols[0]) == "Seu grupo 5/5", "raid_frames: título conta vivos/total")
+	check(RaidFrames.role_glyph("tank") == "T" and RaidFrames.role_glyph("healer") == "C" and RaidFrames.role_glyph("dps") == "D"
+		and RaidFrames.role_color("tank") != RaidFrames.role_color("healer") and RaidFrames.role_color("healer") != RaidFrames.role_color("dps")
+		and RaidFrames.role_glyph("???") == "D", "raid_frames: letra e cor por papel (tanque/cura/dano)")
+	var dead: Dictionary = cols[1]["members"][3]
+	check(RaidFrames.name_text(cols[0]["members"][0], 100) == "♛ Membro100" and RaidFrames.name_text(dead, 100) == "✝ Membro203"
+		and RaidFrames.name_text(cols[0]["members"][1], 100) == "Membro101", "raid_frames: ♛ no líder, ✝ no morto")
+	check(is_equal_approx(RaidFrames.hp_frac(cols[0]["members"][1]), 0.5) and RaidFrames.hp_frac({"hp": 5, "max_hp": 0}) == 0.0, "raid_frames: fração da vida")
+	check(RaidFrames.tip_text(cols[0]["members"][0]).contains("(você)") and RaidFrames.tip_text(cols[0]["members"][0]).contains("Tanque"), "raid_frames: dica com você e papel")
+	check(RaidFrames.say_error(info, "  ") != "" and RaidFrames.say_error(info, "bora") == "", "raid_frames: /r com texto sai dentro da raide")
+	var line := RaidFrames.chat_line("Ana", "oi")
+	check(line.contains("[Raide] Ana:") and line.contains(RaidFrames.CHAT_COLOR), "raid_frames: linha do canal raid com etiqueta e cor")
+	check(not RaidFrames.chat_line(RaidFrames.SYSTEM_SENDER, "x").contains(RaidFrames.CHAT_TAG), "raid_frames: aviso da sim sem etiqueta repetida")
+	var box := VBoxContainer.new()
+	var frames := RaidFrames.build(box, info)
+	var nodes := _rui_nodes(box, [])
+	var rows: Array = nodes.filter(func(n): return n.has_meta("raid_member"))
+	var colsn: Array = nodes.filter(func(n): return n.has_meta("raid_column"))
+	var dead_row: Array = rows.filter(func(n): return int(n.get_meta("raid_member")) == 203)
+	check(frames.size() == 10 and rows.size() == 10 and colsn.size() == 2 and bool(colsn[0].get_meta("raid_column")), "raid_frames: monta 10 linhas em 2 blocos (%d/%d)" % [frames.size(), rows.size()])
+	check(dead_row.size() == 1 and is_equal_approx((dead_row[0] as Control).modulate.a, RaidFrames.DEAD_ALPHA)
+		and is_equal_approx(((frames[8]["hp"]) as ProgressBar).value, 0.0) and _rui_has_text(box, "✝ Membro203") and _rui_has_text(box, "Grupo 2 4/5"),
+		"raid_frames: morto apagado, vida zerada e ✝ no nome")
+	check(rows.all(func(n): return (n as Control).tooltip_text != ""), "raid_frames: toda linha tem dica")
+	frames[1]["dead"] = true
+	RaidFrames.retitle(frames)
+	check(_rui_has_text(box, "Seu grupo 4/5") and _rui_has_text(box, "Grupo 2 4/5"), "raid_frames: título do bloco acompanha as mortes")
+	var empty := VBoxContainer.new()
+	check(RaidFrames.build(empty, off).is_empty() and empty.get_child_count() == 0, "raid_frames: fora da raide não monta nada")
+	box.free()
+	empty.free()
+
+class RaidDoorSpy:
+	var player: SimEntity = null
+	var info := {}
+	var open_err := ""
+	var opened: Array = []
+	var resets: Array = []
+	func raid_door_info(_e, _r) -> Dictionary:
+		return info
+	func raid_open_error(_e, _r, _d) -> String:
+		return open_err
+	func raid_open(_e, r, d) -> String:
+		opened.append([r, d])
+		return open_err
+	func raid_reset(_e, r, d) -> String:
+		resets.append([r, d])
+		return ""
+
+## Janela da porta da raide (game/ui/raid_door_ui.gd; fim-de-jogo-60-masmorras-raides §5.2/§8, M4): Heroica trancada com o motivo,
+## aberta com chefes salvos por ala, Entrar chama raid_open e fecha, Recomeçar confirma no 2º clique, travas do Recomeçar,
+## porta achada pelo portal de entrada. Fonte falsa em RaidDoorUi.src. `--only=raid_door_ui`
+func _check_raid_door_ui(gd, _sim, _save) -> void:
+	var garden: MapDef = gd.maps.get("rift_garden")
+	var door := Vector3.INF
+	if garden:
+		for pt: Dictionary in garden.portals:
+			if str(pt["target_map"]) == "rift_heart":
+				door = pt["pos"]
+	check(door != Vector3.INF and RaidDoorUi.door_at(garden, door + Vector3(3, 0, 0)) == "rift_heart"
+		and RaidDoorUi.door_at(garden, door + Vector3(Balance.RAID60_DOOR_NEAR + 2.0, 0, 0)) == "" and RaidDoorUi.door_at(null, Vector3.ZERO) == "",
+		"raid_door_ui: porta = portal de entrada da raide a até RAID60_DOOR_NEAR m")
+	check(RaidDoorUi.prompt_text("rift_heart", "F") == "[F] Porta da raide: Coração da Fenda", "raid_door_ui: aviso no chão")
+	var old_src: Object = RaidDoorUi.src
+	var spy := RaidDoorSpy.new()
+	RaidDoorUi.src = spy
+	RaidDoorUi.raid = "rift_heart"
+	RaidDoorUi.msg = ""
+	RaidDoorUi.confirm_reset = ""
+	var why := "Vença a Coração da Fenda na Normal antes de abrir a Heroica."
+	var mkinfo := func(heroic_open: bool, dead: Array, running: bool) -> Dictionary:
+		return {"raid": "rift_heart", "name": "Coração da Fenda", "short": "R1", "act": 3, "error": "", "near": true, "running": running,
+			"wings": [{"id": "w1", "name": "O Coração do Jardim", "map": "rift_heart", "bosses": [{"id": "boss_x", "name": "Eco de Sylvare", "dead": "boss_x" in dead}]}],
+			"difficulties": [
+				{"id": "normal", "name": "Normal", "open": true, "reason": "", "shared": true, "size": 5, "dead": [], "total": 1, "cleared": heroic_open},
+				{"id": "heroic", "name": "Heroica", "open": heroic_open, "reason": "" if heroic_open else why, "shared": false, "size": 10, "dead": dead, "total": 1, "cleared": false}]}
+	spy.info = mkinfo.call(false, [], false)
+	var host := RiftUiHost.new()
+	var body := VBoxContainer.new()
+	RaidDoorUi.build(host, body)
+	var enter := _rui_button(body, "Entrar")
+	var reset := _rui_button(body, "Recomeçar raide")
+	check(_rui_has_text(body, "R1 · Coração da Fenda") and _rui_has_text(body, "Trancada") and _rui_has_text(body, why)
+		and enter != null and enter.disabled and enter.tooltip_text == why and reset != null and reset.disabled
+		and _rui_has_text(body, "entre pelo portal") == false and _rui_has_text(body, "Entre pelo portal"), "raid_door_ui: Heroica trancada mostra o motivo; Normal = pelo portal")
+	check(_rui_nodes(body, []).filter(func(n): return n is Button and (n as Button).text == "Entrar").size() == 1, "raid_door_ui: Entrar só na Heroica")
+	body.free()
+	spy.info = mkinfo.call(true, ["boss_x"], false)
+	body = VBoxContainer.new()
+	RaidDoorUi.build(host, body)
+	enter = _rui_button(body, "Entrar")
+	reset = _rui_button(body, "Recomeçar raide")
+	check(_rui_has_text(body, "Chefes salvos: 1/1") and _rui_has_text(body, "✝ Eco de Sylvare (morto)") and _rui_has_text(body, "Ala: O Coração do Jardim")
+		and _rui_has_text(body, "Vencida ✔") and enter != null and not enter.disabled and reset != null and not reset.disabled,
+		"raid_door_ui: aberta com chefe salvo por ala, Entrar e Recomeçar acesos")
+	reset.pressed.emit()
+	check(spy.resets.is_empty() and RaidDoorUi.confirm_reset == "heroic" and host.rebuilt == 1, "raid_door_ui: 1º clique em Recomeçar só pede confirmação")
+	body.free()
+	body = VBoxContainer.new()
+	RaidDoorUi.build(host, body)
+	var conf := _rui_button(body, "Confirmar: zerar os chefes?")
+	check(conf != null, "raid_door_ui: botão vira confirmação")
+	if conf:
+		conf.pressed.emit()
+	check(spy.resets == [["rift_heart", "heroic"]] and RaidDoorUi.msg_ok and RaidDoorUi.confirm_reset == "", "raid_door_ui: 2º clique chama raid_reset (%s)" % [spy.resets])
+	enter = _rui_button(body, "Entrar")
+	if enter:
+		enter.pressed.emit()
+	check(spy.opened == [["rift_heart", "heroic"]] and host.closed, "raid_door_ui: Entrar chama raid_open(heroic) e fecha (%s)" % [spy.opened])
+	body.free()
+	spy.open_err = "Vá até a porta da raide."
+	host.closed = false
+	body = VBoxContainer.new()
+	RaidDoorUi.build(host, body)
+	enter = _rui_button(body, "Entrar")
+	check(enter != null and enter.disabled and enter.tooltip_text == spy.open_err and _rui_has_text(body, spy.open_err), "raid_door_ui: erro da sim apaga Entrar e aparece ao lado")
+	body.free()
+	var run: Dictionary = mkinfo.call(true, ["boss_x"], true)
+	var hd: Dictionary = run["difficulties"][1]
+	check(RaidDoorUi.reset_error(run, hd) != "" and RaidDoorUi.reset_error(mkinfo.call(true, [], false), hd.merged({"dead": []}, true)) != ""
+		and RaidDoorUi.reset_error(run, run["difficulties"][0]) != "", "raid_door_ui: Recomeçar trava com a raide aberta, sem chefe salvo e na Normal")
+	check(RaidDoorUi.status_text({"open": false}) == "Trancada" and RaidDoorUi.status_text({"open": true}) == "Aberta"
+		and RaidDoorUi.size_text(hd).contains("10") and RaidDoorUi.size_text(run["difficulties"][0]).contains("compartilhado"), "raid_door_ui: textos de estado e tamanho")
+	RaidDoorUi.src = old_src
+	RaidDoorUi.msg = ""
+	RaidDoorUi.raid = ""

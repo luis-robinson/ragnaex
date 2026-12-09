@@ -183,12 +183,12 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 
 	# --- grupo: quem não é líder segue o líder; o líder também cura, provoca e segura o chefe solto ---
 	if e.party_id >= 0:
-		var leader: SimEntity = sim.party_leader(e)
-		if leader and leader != e and (leader.is_alive() or not def.instance or RiftSystem.is_rift(def.id)):     # Fenda: segue como numa masmorra
+		var leader: SimEntity = RaidGroupSystem.leader_of(sim, e)     # raide Heroica: os 10 seguem o jogador
+		if leader and leader != e and (leader.is_alive() or not def.instance or RiftSystem.is_rift(def.id) or e.raid_key >= 0):     # Fenda: segue como numa masmorra
 			return _follow(e, sim, m, leader, cmd, dt)
 		if not in_town:
-			var members: Array = sim.party_members(e)
-			if _soak_move(e, sim, m, cmd) or _sig_move(e, sim, m, cmd) or _evade_boss(e, sim, m, cmd) or _heal_party(e, sim, members, cmd, dt) or _taunt_party(e, sim, m, members, cmd):
+			var members: Array = RaidGroupSystem.mates(sim, e)
+			if _soak_move(e, sim, m, cmd) or _sig_move(e, sim, m, cmd) or _evade_boss(e, sim, m, cmd) or _heal_group(e, sim, members, cmd, dt) or _taunt_party(e, sim, m, members, cmd):
 				return cmd
 			var loose := _loose_big(e, sim, m, members)
 			if loose:
@@ -1989,7 +1989,7 @@ func _follow(e: SimEntity, sim, m: Dictionary, leader: SimEntity, cmd: InputComm
 			cmd.move = _steer(e, portal["pos"], dt)
 			cmd.aim = portal["pos"]
 		return cmd
-	var members: Array = sim.party_members(e)
+	var members: Array = RaidGroupSystem.mates(sim, e)     # raide Heroica: o próprio grupo primeiro, depois o outro
 	if not in_town and _soak_move(e, sim, m, cmd):      # Machado do Trono: entra no círculo a tempo (passa na frente da cura)
 		return cmd
 	if not in_town and _sig_move(e, sim, m, cmd):    # marca de espalhar em mim: sai do grupo antes de curar
@@ -2005,7 +2005,7 @@ func _follow(e: SimEntity, sim, m: Dictionary, leader: SimEntity, cmd: InputComm
 			cmd.aim = kite
 			engaged = false
 			return cmd
-	if _heal_party(e, sim, members, cmd, dt):
+	if _heal_group(e, sim, members, cmd, dt):
 		return cmd
 	if not in_town and not sim.rift_run.is_empty():
 		var et := BotDungeon.event_task(self, e, sim, m, members, cmd, dt)
@@ -2143,6 +2143,8 @@ func _taunt_party(e: SimEntity, sim, m: Dictionary, members: Array, cmd: InputCo
 				continue
 			if ptank != null and o.aggro_target == ptank.id:
 				continue
+			if tank and RaidGroupSystem.is_other_tank(sim, e, o.aggro_target):
+				continue                   # raide: o outro tanque segura (sem troca de tanque no M4)
 			var mine: bool = o.aggro_target == e.id
 			if (not mine and members.any(func(x): return x.id == o.aggro_target)) or (mine and tank and (_threat_close(e, o, members) or soft_in_danger(o, members))):
 				cmd.skill_slot = i
@@ -2159,6 +2161,12 @@ static func _threat_close(e: SimEntity, o: SimEntity, members: Array) -> bool:
 		if x != e and float(o.threat.get(x.id, 0.0)) >= lim and float(o.threat.get(x.id, 0.0)) > 0.0:
 			return true
 	return false
+
+## Cura do grupo: na raide Heroica (M4) cada curandeiro cuida primeiro do próprio grupo de 5 e só depois do outro; fora, _heal_party.
+func _heal_group(e: SimEntity, sim, members: Array, cmd: InputCommand, dt: float) -> bool:
+	if e.raid_key < 0:
+		return _heal_party(e, sim, members, cmd, dt)
+	return _heal_party(e, sim, sim.party_members(e), cmd, dt) or _heal_party(e, sim, members, cmd, dt)
 
 ## Cura o membro mais ferido (< 60% HP) com a primeira skill de cura pronta; anda até ele se precisar.
 func _heal_party(e: SimEntity, sim, members: Array, cmd: InputCommand, dt: float) -> bool:
@@ -2507,7 +2515,7 @@ func _loose_big(e: SimEntity, sim, m: Dictionary, members: Array) -> SimEntity:
 	for o: SimEntity in m["entities"]:
 		if o.kind != SimEntity.Kind.MONSTER or not o.is_alive() or o.position.distance_to(e.position) > Balance.PARTY_ASSIST_RANGE:
 			continue
-		if _is_big(o) and o.aggro_target >= 0 and o.aggro_target != e.id and ids.has(o.aggro_target):
+		if _is_big(o) and o.aggro_target >= 0 and o.aggro_target != e.id and ids.has(o.aggro_target) and not RaidGroupSystem.is_other_tank(sim, e, o.aggro_target):
 			return o
 	return null
 

@@ -59,6 +59,8 @@ var gvg_meta: Dictionary = {}      # Guerra de Guildas: recorde, por guilda, loj
 var loot_shout_world := -1e9       # último grito de moeda lendária de bot no canal global (LootSystem.loot_shout_ok)
 var gbank: Dictionary = {}         # Banco da Guilda (GuildBankSystem): itens, ouro, Contribuição, encomendas, pedidos
 var rift_run: Dictionary = {}      # Fenda do 60 aberta (RiftSystem; {} = nenhuma; fora do save)
+var raid_group: Dictionary = {}    # grupo de raide de 10 ligado (RaidGroupSystem; só com a raide Heroica aberta; fora do save)
+var raid_last_b: int = -1          # o último 2º grupo da raide (RaidGroupSystem.pick_second reusa)
 # Casa de Leilões (AuctionSystem; design/gdd/casa-de-leiloes.md): liga com roster_start; sorteios só no auction_rng
 var auction_on := false
 var auction: Dictionary = {}       # anúncios, caixa, histórico, enxurrada, orçamento, relógio (vai no save: campo market)
@@ -175,6 +177,8 @@ func reset_world() -> void:
 	chains.clear()
 	world_marks.clear()
 	rift_run = {}
+	raid_group = {}
+	raid_last_b = -1
 
 # ----------------------------------------------------------------------------
 # MAPAS
@@ -314,6 +318,7 @@ func spawn_summon(owner: SimEntity, mdef: MonsterDef, pos: Vector3, duration: fl
 	e.level = owner.level
 	e.owner_id = owner.id
 	e.party_id = owner.party_id
+	e.raid_key = owner.raid_key                  # grupo de raide (RaidGroupSystem)
 	e.player_owned = owner.kind == SimEntity.Kind.PLAYER or owner.player_owned     # boneco de treino aceita
 	e.gvg_side = owner.gvg_side                  # Guerra de Guildas: a invocação luta pelo lado do dono
 	e.position = pos
@@ -701,7 +706,10 @@ func tick(dt: float) -> void:
 	PortalSystem.process_map_changes(self)
 	PartySystem.party_catchup(self, dt)
 	if not rift_run.is_empty():
-		RiftSystem.tick(self, dt)            # Fenda do 60: o jogador saiu = fim (apaga o mapa); bot de fora vai embora
+		if RaidLadderSystem.is_raid_run(self):
+			RaidLadderSystem.tick(self, dt)  # raide Heroica do 60 (M4): mesma instância, regra da escada
+		else:
+			RiftSystem.tick(self, dt)        # Fenda do 60: o jogador saiu = fim (apaga o mapa); bot de fora vai embora
 	if tiers_on:
 		_tier_t += dt
 		if _tier_t >= Balance.TIER_REFRESH_S:
@@ -2425,8 +2433,12 @@ func _kill(e: SimEntity, killer: SimEntity) -> void:
 		if roster_on:
 			RosterSystem.on_kill(self, e, killer)      # salvou (algoz), grupo/corrida/notícia do rival no chefe
 		LootSystem.on_monster_killed(self, e, killer)
-		if not rift_run.is_empty():
+		if RaidLadderSystem.is_raid_run(self):
+			RaidLadderSystem.on_kill(self, e)          # raide Heroica do 60 (M4): progresso salvo, 1ª vitória, ala, final
+		elif not rift_run.is_empty():
 			RiftSystem.on_kill(self, e)                # Fenda do 60: o Guardião caiu = vitória (Marcas, próximo nível)
+		if e.monster_def.is_boss and MapsCatalog.RAID_LADDER.has(e.map_id):
+			RaidLadderSystem.on_normal_kill(self, e)   # raide Normal (mapa compartilhado): 1ª vitória do jogador
 		ClassTalentSystem.on_kill(self, killer, e)
 		_mana_on_kill(killer)
 		ElementalSystem.on_monster_killed(self, e)
@@ -3597,3 +3609,31 @@ func vault_claim_error(e: SimEntity, index: int) -> String:
 ## Pega a escolha `index` do Cofre aberto (devolve o id da peça; "" = nada).
 func vault_claim(e: SimEntity, index: int) -> String:
 	return VaultSystem.claim(self, e, index)
+
+# --- Escada de raides do 60 (M4; RaidGroupSystem + RaidLadderSystem; contrato em production/session-state/m4-contract.md) ---
+## Os 10 do grupo de raide (vazio fora da raide Heroica).
+func raid_members() -> Array:
+	return RaidGroupSystem.members(self)
+## Quadros da raide: {active, map, leader, parties: [{id, leader, main, members: [...]}]}.
+func raid_info() -> Dictionary:
+	return RaidGroupSystem.info(self)
+## O jogador fala no canal da raide (/r). false = fora de uma raide.
+func raid_say(text: String) -> bool:
+	return RaidGroupSystem.say(self, text)
+## Janela da porta da raide: dificuldades (aberta/trancada + motivo), progresso salvo, alas.
+## Raide do 60 cuja porta está perto de `e` ("" = nenhuma); RaidLadderSystem.door_near_any.
+func raid_door_near(e: SimEntity) -> String:
+	return RaidLadderSystem.door_near_any(self, e)
+func raid_door_info(e: SimEntity, raid: String) -> Dictionary:
+	return RaidLadderSystem.door_info(self, e, raid)
+func raid_open_error(e: SimEntity, raid: String, dif: String) -> String:
+	return RaidLadderSystem.open_error(self, e, raid, dif)
+## Abre a Heroica da raide (grupo de raide de 10). "" = abriu; senão o motivo.
+func raid_open(e: SimEntity, raid: String, dif: String) -> String:
+	return RaidLadderSystem.open(self, e, raid, dif)
+## "Recomeçar raide": zera os chefes salvos. "" = feito; senão o motivo.
+func raid_reset(e: SimEntity, raid: String, dif: String) -> String:
+	return RaidLadderSystem.reset(self, e, raid, dif)
+## Sai da raide Heroica (volta à porta; a instância fecha no tick seguinte). false = não está numa.
+func raid_leave(e: SimEntity) -> bool:
+	return RaidLadderSystem.leave(self, e)

@@ -316,8 +316,11 @@ Masmorra 4× maior com bots puxando tudo = morte. Regra nova, molde `BotSwarm`/`
   `sim.rift_run`. A `RiftSystem` ficou com nível L/fórmula da Fenda, `echo_def`, missões de dentro, Marcas, `win`, selo com missões, `rift_best`,
   ganchos de afixos/Cofre, e repassa o resto (API de sempre). Falta: a volta `InstanceSystem.prepare -> RiftSystem.echo_def/hp_mult_for`
   (perfil da Fenda) vira perfil por instância quando a raide Heroica (M4/M5) entrar. Check `_check_instance_system`.
-- **Grupo de raide** (D6 b): `PartySystem` ganha `raid` = 2 grupos ligados, só dentro da instância; `kill_sharers`, `is_friend`,
-  `BOSS_CROWD_MULT` até 10. Fora da instância voltam os dois grupos de 5.
+- **Grupo de raide** (D6 b; decisão do usuário 2026-12-09): sistema próprio `RaidGroupSystem` (não um campo no `PartySystem`),
+  que liga 2 grupos de 5 só dentro da instância (`SimEntity.raid_key` entra no `group_key()`: `kill_sharers`, `is_friend`,
+  `crowd_of`), `BOSS_CROWD_MULT` até 10. O 2º grupo (1 tanque, 1 curandeiro, 3 DPS) é montado pela lógica do bot líder: elenco/guilda
+  primeiro, depois bots da faixa, então a raide sempre enche. Ao fechar, os dois grupos de 5 voltam como estavam.
+  Escada/porta/progresso salvo em `RaidLadderSystem`; contrato da UI em `production/session-state/m4-contract.md`.
 - **Mapa 360 × 360**: `build_dungeons.MAP_SIZE` por masmorra; grade de colisão maior (custo × 3,2 em memória); orçamento
   ≤ 10 ms/tick com a masmorra cheia e 10 bots (raide). Monstros dormindo longe do grupo (como hoje).
 - **Atalhos**: colisor com condição (`MapGeometry.stage_on`, como o selo da Fenda) que abre com o chefe X morto na instância.

@@ -1328,7 +1328,9 @@ const BOSS_BERSERK_MULT := 1.6              # dano do chefe que passou de berser
 ## Chefe escala com quem luta contra ele (MobSystem.crowd_of: quem o atingiu a até BOSS_CROWD_RANGE m + o grupo dessas
 ## pessoas): dano × BOSS_CROWD_MULT[pessoas] (índice 0..PARTY_MAX). Grupo cheio com tanque e cura sente a luta (antes nem a
 ## 4× ninguém ficava abaixo de 35% de vida); solo e dupla não mudam. Medido com boss_probe (8 chefes de grupo × 6).
-const BOSS_CROWD_MULT := [1.0, 1.0, 1.0, 2.0, 3.5, 5.0]
+## Índices 6..RAID_HEROIC_SIZE (M4, GDD fim-de-jogo-60-masmorras-raides §5.3): só o grupo de raide de 10 (RaidGroupSystem) passa de
+## PARTY_MAX; valores PROVISÓRIOS (+1,0 por pessoa, sem sonda de calibração: o usuário equilibra no playtest). 0..5 não mudam.
+const BOSS_CROWD_MULT := [1.0, 1.0, 1.0, 2.0, 3.5, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0]
 ## Chefe que o grupo de 4+ sorteado vence demais (alvo 65-85%) com o contrato solo 20-40% / trio 75-100% certo: × a mais no
 ## dano a partir de BOSS_CROWD_EXTRA_FROM pessoas (MobSystem.crowd_mult). Calibrado com boss_probe --party=4 sorteado.
 const BOSS_CROWD_EXTRA_FROM := 4
@@ -3676,6 +3678,19 @@ const DG60_DIFFICULTIES := ["normal", "heroic", "mythic"]
 ## Saque (§6): chance de cada chefe (fora o final, que sempre solta) dar 1 peça do lendário 60 da build; `+N` sorteado em [min, max].
 const DG60_BOSS_DROP := {"normal": 0.5, "heroic": 0.6}
 const DG60_LOOT_PLUS := {"normal": [0, 1], "heroic": [3, 3]}
+## Escada de raides do 60 (M4, GDD fim-de-jogo-60-masmorras-raides §5/§6; RaidLadderSystem + RaidGroupSystem). A Heroica de cada raide
+## é instância (InstanceSystem, perfil "raid") para o grupo de raide de RAID_HEROIC_SIZE (o grupo do jogador + um 2º grupo de bots).
+const RAID_HEROIC_LEVEL := 60                # nível pedido para abrir a Heroica (e o nível do eco dos monstros)
+const RAID_HEROIC_SIZE := 10                 # grupo de raide (dois grupos de PARTY_MAX)
+## Escala por entidade na Heroica (× o eco do 60): PROVISÓRIO, sem calibração (decisão do usuário 2026-12-08: equilibra no playtest).
+## `berserk` = × no berserk_after do chefe (1 = a fúria por tempo de sempre: corrida de dano é mecânica de raide).
+const RAID60_HEROIC := {"pack_hp": 20.0, "boss_hp": 30.0, "atk": 1.4, "berserk": 1.0}
+const RAID60_DOOR_NEAR := 12.0               # m do portal de entrada da raide (no mapa de fora) para abrir a janela da porta
+const RAID60_LEVEL_GAP := 5                  # 2º grupo: bots a até isto de nível do jogador (elenco/guilda e bots da faixa)
+## 1ª vitória por chefe × dificuldade (§5.2): 1 peça garantida da build. Normal = lendário da build no nível da raide;
+## Heroica = Ancestral da build com +N por raide (§6: R1 +3, R2 +4, R3 +5).
+const RAID60_FIRST_KILL := {"normal": "legendary", "heroic": "ancestral"}
+const RAID60_LOOT_PLUS := {"rift_heart": 3, "hive_heart": 4, "throne_heart": 5}
 ## Cofre da Concórdia (§6, D10 a; VaultSystem): Heroica/Mítica vencida (e ala de raide, M4/M5) = 1 marca; a cada VAULT_EVERY o jogador
 ## escolhe 1 de VAULT_CHOICES peças da build no maior +N das marcas. +N da marca Mítica por nível: [L mínimo, +N] (§6: +3, +4 de L10, +5 de L15);
 ## Heroica = DG60_LOOT_PLUS["heroic"][1]; Mítica L >= RIFT_ANCESTRAL_DROP_FROM dá peça Ancestral.

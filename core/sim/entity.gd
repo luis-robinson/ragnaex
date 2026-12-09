@@ -26,6 +26,7 @@ var xp: int = 0
 var gold: int = 0
 var owner_id: int = -1              # para invocações
 var party_id: int = -1              # grupo (WorldSim.parties); invocações herdam o do dono
+var raid_key: int = -1              # grupo de raide de 10 (RaidGroupSystem; só dentro da instância): key, -1 = fora
 var summon_expires: float = 0.0
 var summon_patk: float = 0.0         # ataque da invocação (vem do dono; sobrevive a recompute_stats)
 var summon_pdef: float = 0.0         # defesa do companheiro (parte da do dono; sobrevive a recompute_stats); 0 = a do monstro
@@ -192,6 +193,7 @@ var paragon_alloc: Dictionary = {}   # stat (Balance.PARAGON_STEP) -> pontos
 var paragon_bonus: Dictionary = {}   # soma em formato de buff (ParagonSystem.refresh), entra no recompute_stats
 var rift_best: Dictionary = {}       # Fendas do 60: id da Fenda -> maior nível aberto (save "rift"; RiftSystem)
 var dungeon60: Dictionary = {}       # masmorra grande do 60: id da Fenda -> {"normal": bool, "heroic": bool} vencidas (save "dungeon60")
+var raid: Dictionary = {}            # raides do 60: {<raide>: {"heroic": [chefes mortos]}, "first": ["<chefe>|<dif>"]} (save "raid"; RaidLadderSystem)
 var vault: Dictionary = {}           # Cofre da Concórdia: {marks, best_plus, source, ancestral, choices, carry} (save "vault"; VaultSystem)
 var ct: Dictionary = {}              # ganchos dos talentos de classe escolhidos (ClassTalentSystem.refresh)
 var ct_ready_at: float = 0.0         # Sim.time em que "recusa a morrer"/Intercessão volta
@@ -315,6 +317,8 @@ func is_hostile_to(other: SimEntity) -> bool:
 
 ## Chave de "time": o grupo, ou a própria entidade (invocações usam a do dono).
 func group_key() -> int:
+	if raid_key >= 0:
+		return raid_key                     # grupo de raide: os dois grupos de 5 são um só lado (RaidGroupSystem)
 	if party_id >= 0:
 		return party_id
 	return -10 - (owner_id if kind == Kind.SUMMON else id)

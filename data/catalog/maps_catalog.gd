@@ -3354,6 +3354,21 @@ const RIFTS := {
 			{"id": "braziers", "type": "use", "shape": "brazier", "count": 4, "text": "Apague os braseiros"},
 			{"id": "herald", "type": "kill", "target": "herald_echo", "count": 1, "text": "Mate o Arauto menor"}]},
 }
+## Escada de raides do 60 (M4, GDD fim-de-jogo-60-masmorras-raides §5; RaidLadderSystem). Ordem = a escada (R1 -> R2 -> R3).
+## `normal_quests` = missão de história que já derrubou o final na Normal (save antigo: vale como Normal vencida).
+## `normal_level` = nível da peça garantida da 1ª vitória Normal. `wings` = alas em ordem (M4: cada raide = 1 ala no mapa de hoje;
+## M5 divide em 3); ala = {id, name, map, bosses: [ids em ordem], loot: {chefe: [slots]} (vazio = qualquer peça)}. Último chefe da
+## última ala = o final (vencer zera o progresso salvo daquela dificuldade).
+const RAID_LADDER := {
+	"rift_heart": {"name": "Coração da Fenda", "short": "R1", "act": 3, "normal_level": 50, "normal_quests": ["hx3_echo"],
+		"wings": [{"id": "w1", "name": "O Coração do Jardim", "map": "rift_heart", "bosses": ["boss_sylvare_echo"], "loot": {}}]},
+	"hive_heart": {"name": "Coração da Colmeia", "short": "R2", "act": 4, "normal_level": 55, "normal_quests": ["hx4_heart"],
+		"wings": [{"id": "w1", "name": "O Coração do Coro", "map": "hive_heart", "bosses": ["boss_choir_heart"], "loot": {}}]},
+	"throne_heart": {"name": "O Trono Rubro", "short": "R3", "act": 5, "normal_level": 60, "normal_quests": ["hx5_throne"],
+		"wings": [{"id": "w1", "name": "O Trono Rubro", "map": "throne_heart", "bosses": ["boss_red_throne"], "loot": {}}]},
+}
+const RAID_ORDER := ["rift_heart", "hive_heart", "throne_heart"]
+
 ## Masmorra grande do 60 (M1, GDD fim-de-jogo-60-masmorras-raides §3.4): mecânicas a mais dos chefes da Fenda `rid`, só nos ecos
 ## da instância com bloco "dungeon" (RiftSystem.echo_def; o MonsterDef do catálogo e os chefes de subir de nível não mudam).
 ## chefe -> {add_skills, add_phases (todas as dificuldades), heroic_skills, heroic_phases (Heroica e Mítica)}. Fase = a do MonsterDef.
