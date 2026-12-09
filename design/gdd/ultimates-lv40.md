@@ -166,15 +166,21 @@ o Rei elite leva cheio). Tudo é PvE (não há PvP; nada atinge jogador/bot alia
 - Reusa: buff (`aspd_pct`, `lifesteal`, `hit_poison` no papel de sangramento), `WoundSystem`. **Novo**: chave `end_cast`
   (skill grátis quando o buff acaba; pequena).
 
-**5. Executor — Veredito do Carrasco** (`ber_ult_headsman_verdict`, SELF, `ult_bot: boss`; refeita 2026-12-07 por decisão do usuário)
-- Salta sozinho (`hop_strikes`, `only: "sunder"`, intocável) de inimigo rachado em inimigo rachado a 9 m, o de mais cargas
-  primeiro, até 8 saltos a cada 0,45 s (pulo em arco de 0,25 s, o golpe sai no pouso, `land`, com o clipe de salto de novo
-  a cada pouso: `EntityView.hop_leap`); em cada um desce um golpe de poder 11,5 que gasta a rachadura DELE (+10%/carga → 17,3
-  com 5) e vale ×1,5 abaixo de 30% da vida (chefe ×1,25). Quem não está rachado não leva nada.
-- Sem nenhum inimigo rachado a 9 m (com caminho livre) o R recusa ("nenhum inimigo rachado por perto") e a carga fica; o bot
-  também só solta com rachado perto (`cast_block`). A Suprema colhe o que o Fender Armadura plantou no bando.
-- Versão antiga (até 2026-12-07): salto no alvo mirado + rachadura cheia em volta (`sunder_fill`) + golpe único (`ult_execute`).
-- Reusa: `dash`, `sunder`, `sunder_consume`, limiar de execução. **Novo**: nenhum. Clipe `atk_leap` → `atk_finisher`.
+**5. Executor — Veredito do Carrasco** (`ber_ult_headsman_verdict`, GROUND 11 m, `ult_bot: boss`; refeita 2026-12-09 a pedido do jogador)
+- Salta até o ponto mirado (até 11 m, `dash` = alcance, intocável 0,35 s no ar, `leap_iframe`; arco e clipe `atk_leap` do caminho
+  normal de salto da `EntityView`) e o machado desaba no pouso: poder 10 em todos a 4 m. O pouso vale ×1,5 abaixo de 30% da vida
+  (chefe ×1,25; efeito `execute_below`) e NÃO gasta a rachadura.
+- 0,3 s depois do pouso descem 4 golpes de poder 1,8 (`hop_strikes` com `after_hit`/`delay`/`power_mult`), um a cada 0,4 s, saltando
+  entre os inimigos a 6 m (pulo em arco de 0,2 s com o golpe no pouso, `land` + `leap`, `EntityView.hop_leap`), intocável durante.
+  Rachadura é bônus: `prefer: "sunder"` vai primeiro nos rachados (mais cargas primeiro) e cada golpe gasta as cargas do alvo
+  (+10%/carga), com a mesma execução ×1,5/×1,25.
+- Não precisa de rachadura: o R só segue as regras de toda Suprema (carga cheia, intervalo, preso não salta). O bot solta com o
+  alvo da luta no alcance do salto (chefe/elite, ou bando de 3+ a 6 m dele) e mira nele.
+- Conta (alvo único): 10 + 4 × 1,8 = 17,2 (18,1 com 5 cargas; medida com crítico ~19-20, faixa 16-22); bando de 8 no pouso ~88.
+- Versões antigas: 2026-12-07 a 12-09, salto sozinho de rachado em rachado (`only: "sunder"`, R recusava sem rachado, 11,5 por
+  salto, até 8); até 2026-12-07, salto no alvo + rachadura cheia em volta (`sunder_fill`) + golpe único (`ult_execute`).
+- Reusa: `dash`, `leap_iframe`, `hop_strikes`, `sunder_consume` (pelo `consume` dos golpes). **Novo**: `execute_below`,
+  `hop_strikes.after_hit`/`delay`/`power_mult`/`prefer: "sunder"`.
 
 **6. Punhos de Fúria — Sete Ventos** (`ber_ult_seven_winds`, TARGET 8 m, `ult_bot: boss`)
 - Some e reaparece em 7 golpes em 1,4 s, saltando entre inimigos a 8 m (um alvo só = 7 no mesmo), poder 2,7 cada (18,9; era 1,3);

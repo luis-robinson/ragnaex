@@ -251,13 +251,15 @@ static func bot_release(sim: WorldSim, e: SimEntity, mob: SimEntity) -> bool:
 	var hs: Variant = s.effects.get("hop_strikes")
 	if hs is Dictionary and str(hs.get("only", "")) == "sunder" and SunderSystem.stacks(mob) < Balance.BOT_SUNDER_MIN \
 			and mob.hp > mob.stats.max_hp * Balance.BOT_SUNDER_LOW_HP:
-		return false                              # Veredito: espera o alvo da luta rachado (como os finalizadores)
+		return false                              # skill "only": "sunder": espera o alvo da luta rachado (como os finalizadores)
 	var big: bool = mob.monster_def != null and (mob.monster_def.is_boss or mob.monster_def.elite_of != "")     # chefe ou elite (Rei)
 	var around := _anchor(s, e, mob)            # Suprema em volta de si (SELF/segue o lançador): conta em volta do lançador
 	if around == e.position and mob.position.distance_to(e.position) > r + mob.radius:
 		return false                              # o alvo está fora da área que sai em volta dele
 	if s.target == SkillDef.Target.TARGET and s.range > 0.0 and mob.position.distance_to(e.position) > s.range + mob.radius:
 		return false                              # golpe no alvo (Toxina Real, Sete Ventos): só com o alvo no alcance
+	if s.target == SkillDef.Target.GROUND and s.effects.has("dash") and s.range > 0.0 and mob.position.distance_to(e.position) > s.range + mob.radius:
+		return false                              # salto no chão (Veredito, Juízo): só com o alvo no alcance do salto (pousa nele)
 	if not big and _foes_near(e, m, around, r) < Balance.BOT_ULT_PACK:
 		return false
 	if not big and sim.player != null and e.party_id >= 0 and e.party_id == sim.player.party_id and sim.time - e.ult_full_at < Balance.BOT_ULT_HOLD:

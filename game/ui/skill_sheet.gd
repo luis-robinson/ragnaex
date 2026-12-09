@@ -189,6 +189,16 @@ static func _effect_rows(p: SimEntity, r: SkillDef, longer: float) -> Array:
 		var where := "presa onde você lançou" if str(st.get("anchor", "")) == "ground" else "segue você"
 		var what := "pulsos em toda a área" if str(st.get("mode", "strikes")) == "pulse" else "golpes de %s m de raio" % _m(float(st.get("strike_radius", 2.0)))
 		out.append(["Tempestade", "%d %s em %s, raio %s m, %s" % [n, what, _secs(float(st.get("duration", 8.0))), _m(float(st.get("radius", 6.0))), where]])
+	if fx.get("hop_strikes") is Dictionary:    # golpes que saltam entre inimigos (HopSystem; mesma conta: lançamento × power_mult)
+		var hs: Dictionary = fx["hop_strikes"]
+		var each := roundi(float(damage_of(p, r)["avg"]) * float(hs.get("power_mult", 1.0)))
+		var after := "depois do pouso, " if bool(hs.get("after_hit", false)) else ""
+		var pref := ", rachados primeiro (gasta as cargas)" if str(hs.get("prefer", "")) == "sunder" or str(hs.get("only", "")) == "sunder" else ""
+		out.append(["Golpes", "%s%d golpes de %d saltando entre inimigos a %s%s" % [after, int(hs.get("count", 3)), each, _m(float(hs.get("radius", 8.0))), pref]])
+	if fx.get("execute_below") is Dictionary:
+		var xb: Dictionary = fx["execute_below"]
+		out.append(["Execução", "alvo abaixo de %d%% da vida: x%s (chefe x%s)" % [roundi(float(xb.get("below", 0.3)) * 100.0),
+			str(snappedf(float(xb.get("mult", 1.5)), 0.01)).replace(".", ","), str(snappedf(float(xb.get("boss_mult", 1.25)), 0.01)).replace(".", ",")]])
 	if fx.get("buff") is Dictionary and not fx.has("summon_pact"):
 		var b: Dictionary = fx["buff"]
 		var parts: Array = []

@@ -1478,7 +1478,7 @@ func _apply_skill_body(e: SimEntity, s: SkillDef, m: Dictionary) -> void:
 		gain_bravado(e, int(effects.get("combo_gain", 0)))     # Chamado da Frota: Bravata cheia
 		Events.post(&"skill_effect", s.id, e.position, aim, 0.0)
 		return
-	if effects.get("hop_strikes") is Dictionary:    # salta entre inimigos batendo (HopSystem)
+	if effects.get("hop_strikes") is Dictionary and not bool(effects["hop_strikes"].get("after_hit", false)):    # salta entre inimigos batendo (HopSystem)
 		HopSystem.start(self, e, s, power, effects["hop_strikes"])
 		if not effects.has("buff"):
 			return
@@ -1619,6 +1619,8 @@ func _apply_skill_body(e: SimEntity, s: SkillDef, m: Dictionary) -> void:
 					wounded += 1                                        # Sangria: conta quem sangrava antes do giro
 				if effects.get("sunder_consume") is Dictionary and e.is_hostile_to(t):
 					hit_power *= SunderSystem.consume(t, effects["sunder_consume"])     # finalizador do Executor: gasta a rachadura
+				if effects.get("execute_below") is Dictionary and e.is_hostile_to(t):
+					hit_power *= UltEffects.execute_mult(t, effects["execute_below"])     # pouso do Veredito: vale mais no alvo baixo
 				var r := _strike(e, t, s, hit_power, s.kind if s.kind != SkillDef.Kind.SUMMON else SkillDef.Kind.MAGICAL, from, sure_crit)
 				any_hit = true
 				TitanSystem.on_hit(self, e, t, s)
@@ -1655,6 +1657,8 @@ func _apply_skill_body(e: SimEntity, s: SkillDef, m: Dictionary) -> void:
 		_chain(e, s, targets, power, effects["chain"], on_foes, m)
 	if effects.get("area_heal") is Dictionary:      # Chuva de Penas de Luz: cura os aliados embaixo
 		DruidAscension.area_heal(self, e, s, aim, effects["area_heal"], m)
+	if effects.get("hop_strikes") is Dictionary and bool(effects["hop_strikes"].get("after_hit", false)):
+		HopSystem.start(self, e, s, power, effects["hop_strikes"])     # Veredito: depois do pouso, os golpes saltando
 	var stop := s.hit_stop_frames
 	if sure_crit:
 		stop = int(effects["strikes"].get("last_stop", stop))     # o golpe final da sequência para mais

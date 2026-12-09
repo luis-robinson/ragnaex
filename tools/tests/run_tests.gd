@@ -37607,61 +37607,71 @@ func _check_ultimate_b1_berserker(gd, sim) -> void:
 	sim.despawn(f)
 	sim.despawn(one)
 
-## Veredito do Carrasco (2026-12-07, decisão do usuário): sem rachado por perto o R recusa e a carga fica; com rachados salta
-## sozinho em cada um (mais cargas primeiro), um golpe por alvo que gasta as cargas; quem não está rachado não leva nada.
+## Veredito do Carrasco (2026-12-09, pedido do jogador): sem precisar de rachadura, salta até o ponto mirado (até `range` m) e o
+## pouso bate em todos a `land_radius` m; `delay` s depois desce `count` golpes saltando entre os inimigos perto do pouso
+## (rachados primeiro, cada golpe gasta as cargas do alvo). O pouso não gasta a rachadura; quem está longe não leva nada.
 func _check_verdict_hops(gd, sim, m: Dictionary, at: Vector3) -> void:
 	var vn: Dictionary = Balance.ULT_NUMBERS["ber_ult_headsman_verdict"]
-	var x := _ult_b2_char(gd, sim, "berserker", "executor", at, "B1VereditoHop")     # com a arma da build: a recusa tem de ser pela rachadura
-	var a := _ult_mob(gd, sim, "golem", at + Vector3(0, 0, 4))
-	var b := _ult_mob(gd, sim, "golem", at + Vector3(4, 0, 0))
-	var c := _ult_mob(gd, sim, "golem", at + Vector3(-4, 0, 0))
-	var out := _ult_mob(gd, sim, "golem", at + Vector3(0, 0, -(float(vn["radius"]) + 4.0)))
+	var vs: SkillDef = gd.skills["ber_ult_headsman_verdict"]
+	check(vs.target == SkillDef.Target.GROUND and is_equal_approx(vs.range, float(vn["range"])) and is_equal_approx(float(vs.effects["dash"]), float(vn["range"])),
+		"Veredito: mira no chão e salta até %dm" % int(vn["range"]))
+	check(vs.effects.get("execute_below") is Dictionary and is_equal_approx(float(vs.effects["execute_below"]["mult"]), float(vn["exec_mult"])),
+		"Veredito: o pouso também vale x%.1f no alvo baixo" % float(vn["exec_mult"]))
+	var x := _ult_b2_char(gd, sim, "berserker", "executor", at, "B1VereditoHop")     # com a arma da build
+	var aim := at + Vector3(0, 0, 7)
+	var a := _ult_mob(gd, sim, "golem", aim + Vector3(1.5, 0, 0))
+	var b := _ult_mob(gd, sim, "golem", aim + Vector3(-1.5, 0, 1.0))
+	var c := _ult_mob(gd, sim, "golem", aim + Vector3(0, 0, -3.5))
+	var out := _ult_mob(gd, sim, "golem", at + Vector3(0, 0, -6))
 	x.ult_charge = Balance.ULT_MAX
 	x.ult_gap_until = 0.0
 	var why := UltimateSystem.cast_block(sim, x)
-	check(why.contains("rachado") and not UltimateSystem.try_cast(sim, x, a.position, m) and x.ult_charge >= Balance.ULT_MAX,
-		"Veredito: sem rachado por perto o R recusa e a carga fica (%s)" % why)
-	SunderSystem.apply(x, out, Balance.SUNDER)
-	check(UltimateSystem.cast_block(sim, x).contains("rachado"), "Veredito: rachado fora dos %dm não conta" % int(vn["radius"]))
+	check(why == "", "Veredito: sem nenhum rachado por perto o R sai mesmo assim (%s)" % why)
 	var s5: Dictionary = Balance.SUNDER.duplicate()
-	s5["add"] = 5
+	s5["add"] = int(Balance.SUNDER["max"])
 	SunderSystem.apply(x, b, s5)
-	SunderSystem.apply(x, a, Balance.SUNDER)
-	why = UltimateSystem.cast_block(sim, x)
-	check(why == "", "Veredito: com rachado perto o R sai (%s)" % why)
+	var full := SunderSystem.stacks(b)
 	var hits: Array = []
 	var cb := func(att: int, tid: int, amt: int, _c: bool, _b: bool, _k: String): hits.append([att, tid, amt])
 	Events.damage_dealt.connect(cb)
-	sim._apply_skill(x, gd.skills["ber_ult_headsman_verdict"], m)
-	check(x.iframe_left > 0.0, "Veredito: intocável durante os saltos")
-	var jumped := x.position.distance_to(b.position) < 3.0
-	check(jumped and hits.filter(func(hh): return hh[0] == x.id).is_empty() and x.hop.has("pending"),
-		"Veredito: salta no 1º rachado e o golpe espera o pouso (%.2f s)" % float(vn["land"]))
-	var keep_t: float = sim.time
-	sim.time += float(vn["land"])
-	HopSystem.tick(sim, x, m)
-	check(hits.filter(func(hh): return hh[0] == x.id).size() == 1, "Veredito: no pouso o golpe sai")
-	for i in range(2 * int(vn["count"]) + 4):
+	x.face_towards(aim)
+	x.skill_aim = aim
+	sim._apply_skill(x, vs, m)
+	var landed: Array = hits.filter(func(hh): return hh[0] == x.id).map(func(hh): return hh[1])
+	check(x.position.distance_to(aim) < 2.5, "Veredito: pousa no ponto mirado (%.2f m dele)" % x.position.distance_to(aim))
+	check(landed.has(a.id) and landed.has(b.id) and landed.has(c.id) and not landed.has(out.id) and landed.size() == 3,
+		"Veredito: o pouso bate em todos a %.1fm e em ninguém longe (%s)" % [float(vn["land_radius"]), str(landed)])
+	check(SunderSystem.stacks(b) == full, "Veredito: o pouso não gasta a rachadura (%d)" % SunderSystem.stacks(b))
+	check(not x.hop.is_empty() and float(x.hop["next_at"]) > sim.time and not x.hop.has("pending"),
+		"Veredito: os golpes saltando começam %.1f s depois do pouso" % float(vn["delay"]))
+	check(x.iframe_left > 0.0, "Veredito: intocável no salto e nos golpes")
+	var b_after_first := -1
+	hits.clear()
+	for i in range(3 * int(vn["count"]) + 4):
 		if x.hop.is_empty():
 			break
 		x.hop["next_at"] = sim.time
 		if x.hop.has("pending"):
 			x.hop["pending_at"] = sim.time
 		HopSystem.tick(sim, x, m)
-	sim.time = keep_t
+		if b_after_first < 0 and not hits.is_empty():
+			b_after_first = SunderSystem.stacks(b)
 	Events.damage_dealt.disconnect(cb)
 	var seq: Array = hits.filter(func(hh): return hh[0] == x.id).map(func(hh): return hh[1])
-	check(seq == [b.id, a.id], "Veredito: um golpe em cada rachado, o de mais cargas primeiro (%s; b=%d a=%d)" % [str(seq), b.id, a.id])
-	check(not seq.has(c.id) and not seq.has(out.id), "Veredito: quem não está rachado (ou está longe) não leva golpe")
-	check(SunderSystem.stacks(a) == 0 and SunderSystem.stacks(b) == 0 and SunderSystem.stacks(out) > 0, "Veredito: cada golpe gasta a rachadura do alvo")
-	check(x.hop.is_empty(), "Veredito: sem mais rachados a sequência acaba")
-	# bot: com o alvo da luta pouco rachado (e com vida) segura a Suprema, mesmo com outro rachado perto
+	check(seq.size() == int(vn["count"]), "Veredito: depois do pouso descem %d golpes (%s)" % [int(vn["count"]), str(seq)])
+	check(not seq.is_empty() and seq[0] == b.id and b_after_first == 0, "Veredito: o 1º golpe vai no rachado e gasta as cargas dele (%s; b=%d, cargas depois %d)" % [str(seq), b.id, b_after_first])
+	check(not seq.has(out.id), "Veredito: quem está longe do pouso não leva golpe")
+	check(x.hop.is_empty(), "Veredito: a sequência acaba")
+	# bot: alvo fora do alcance do salto segura; com um bando no alcance solta (sem esperar rachadura)
+	x.position = at
 	x.ult_charge = Balance.ULT_MAX
 	x.ult_gap_until = 0.0
 	x.iframe_left = 0.0
-	SunderSystem.apply(x, c, Balance.SUNDER)
-	check(UltimateSystem.cast_block(sim, x) == "" and not UltimateSystem.bot_release(sim, x, c),
-		"Veredito (bot): alvo com %d carga(s) < %d: segura" % [SunderSystem.stacks(c), Balance.BOT_SUNDER_MIN])
+	x.state = SimEntity.State.IDLE
+	out.position = at + Vector3(0, 0, -(float(vn["range"]) + 3.0))
+	check(not UltimateSystem.bot_release(sim, x, out), "Veredito (bot): alvo além dos %dm do salto: segura" % int(vn["range"]))
+	out.position = at + Vector3(0, 0, -6)
+	check(UltimateSystem.bot_release(sim, x, a), "Veredito (bot): bando de %d+ no alcance do salto, sem rachadura: solta" % Balance.BOT_ULT_PACK)
 	for o in [x, a, b, c, out]:
 		sim.despawn(o)
 
@@ -38416,7 +38426,7 @@ func _ult_pow_run(gd, sim, m: Dictionary, at: Vector3, bid: String, c: Array, us
 	if c[1] == "laminas":                # Toxina Real: o que ela dobra = os venenos da build (Lâmina Pestilenta + Virulência)
 		sim._apply_effects(e, e, {"buff": gd.skills["ass_plague_blade"].effects["buff"]}, 1.0)
 		sim._apply_effects(e, t, {"dot": (gd.skills["ass_virulence"].effects["dot"] as Dictionary).merged({"skill": "ass_virulence"})}, 1.0)
-	if c[1] == "executor":               # Veredito: só sai com o alvo rachado; o Fender da build deixa as 5 cargas
+	if c[1] == "executor":               # Veredito: rachadura é bônus; o Fender da build deixa as 5 cargas no alvo
 		var s5: Dictionary = Balance.SUNDER.duplicate()
 		s5["add"] = int(Balance.SUNDER["max"])
 		SunderSystem.apply(e, t, s5)

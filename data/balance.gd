@@ -895,10 +895,15 @@ const ULT_NUMBERS := {
 	# Berserker Carniceiro: Festim de Sangue (fecha com a Sangria gigante, skill ber_ult_blood_feast_end)
 	"ber_ult_blood_feast": {"duration": 10.0, "aspd_pct": 45.0, "lifesteal": 10.0, "bleed_dps": 100.0, "end_radius": 4.5, "end_power": 7.0,
 		"end_heal_pct": 6.0, "end_heal_max": 5},
-	# Berserker Executor: Veredito do Carrasco (rachadura cheia em volta, golpe que consome; execução abaixo de 30%)
-	# (2026-12-07, decisão do usuário: salta sozinho de rachado em rachado (golpe no pouso, `land` s depois), mais cargas primeiro; cada golpe gasta as cargas
-	#  do alvo; sem rachado a `radius` m o R recusa e a carga fica. Poder 11,5 = 17,3 com 5 cargas, como o golpe único antigo)
-	"ber_ult_headsman_verdict": {"radius": 9.0, "count": 8, "every": 0.45, "land": 0.25, "power": 11.5, "below": 0.3, "exec_mult": 1.5, "boss_mult": 1.25},
+	# Berserker Executor: Veredito do Carrasco (2026-12-09, pedido do jogador: salta no ponto mirado, sem precisar de rachadura)
+	# Salta até o cursor (`range` m, intocável no ar `iframe` s) e o pouso bate `power` em `land_radius` m; `delay` s depois desce
+	# `count` golpes de `strike_power` saltando entre os inimigos a `radius` m do pouso (intocável, golpe `land` s depois de cada
+	# salto). Rachadura vira bônus: cada golpe da sequência gasta as cargas do alvo (+SUNDER_CONSUME por carga, rachados primeiro);
+	# abaixo de `below` da vida o pouso e os golpes valem x exec_mult (chefe x boss_mult). Conta: alvo único 10 + 4 x 1,8 = 17,2
+	# (18,1 com 5 cargas; ~19-20 medido com crítico, ULT_POWER), perto dos 17,3 do golpe antigo com 5 cargas; bando de 8 no pouso
+	# ~88 (antes 92-138 com os 8 rachados). Com 11 de pouso a medida dava 21,9, no teto da faixa 16-22.
+	"ber_ult_headsman_verdict": {"range": 11.0, "land_radius": 4.0, "power": 10.0, "iframe": 0.35, "delay": 0.3, "radius": 6.0, "count": 4,
+		"every": 0.4, "land": 0.2, "strike_power": 1.8, "below": 0.3, "exec_mult": 1.5, "boss_mult": 1.25},
 	# Berserker Punhos: Sete Ventos (hop_strikes intocável, Fúria cheia no fim)
 	"ber_ult_seven_winds": {"range": 8.0, "count": 7, "every": 0.2, "radius": 8.0, "power": 2.7, "fury": 5},
 	# Bispo Sacerdote: Cúpula da Graça (cúpula parada; não soma com a Barreira Sagrada: vale a maior)

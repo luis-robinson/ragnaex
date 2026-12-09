@@ -5,15 +5,19 @@ extends RefCounted
 ## A cada `every` s some e reaparece ao lado de um inimigo a `radius` m (outro que o anterior, se houver; nunca através
 ## de parede) e bate com o poder do lançamento. Sem inimigo no raio = acaba na hora. Dash corta o resto.
 ## d = {"count", "every", "radius", "iframe": "all"|s, "prefer": ""|"unbled", "effects": {...}, "fury_end": n,
-##      "only": ""|"sunder", "consume": {per}, "execute": {below, mult, boss_mult}, "land": s, "leap": bool}
+##      "only": ""|"sunder", "consume": {per}, "execute": {below, mult, boss_mult}, "land": s, "leap": bool,
+##      "power_mult": x, "after_hit": bool, "delay": s}
 ## "land" > 0: salta e o golpe sai `land` s depois, no pouso (o alvo é guardado em "pending"); "leap" = a view desenha
 ## o salto em arco e toca o clipe da skill de novo a cada pouso (EntityView.hop_leap).
-## "only": "sunder" (Veredito do Carrasco): só salta em quem tem a rachadura, mais cargas primeiro; cada golpe gasta as
-## cargas do alvo (`consume`, como Executar) e vale mais abaixo do limiar (`execute`). Sem rachado no raio = acaba.
+## "only": "sunder": só salta em quem tem a rachadura, mais cargas primeiro (sem rachado no raio = acaba); "prefer": "sunder"
+## (Veredito do Carrasco, 2026-12-09): rachados primeiro, mas qualquer inimigo serve. Cada golpe gasta as cargas do alvo
+## (`consume`, como Executar) e vale mais abaixo do limiar (`execute`). "power_mult": golpe = lançamento × x. "delay": o 1º
+## salto sai `delay` s depois de começar ("after_hit": quem começa é o WorldSim, depois do golpe da própria skill).
 
 ## Começa a sequência (o 1º salto sai neste tique).
 static func start(sim: WorldSim, e: SimEntity, s: SkillDef, power: float, d: Dictionary) -> void:
-	e.hop = {"skill": s.id, "power": power, "left": int(d.get("count", 3)), "next_at": sim.time,
+	e.hop = {"skill": s.id, "power": power * float(d.get("power_mult", 1.0)), "left": int(d.get("count", 3)),
+		"next_at": sim.time + maxf(0.0, float(d.get("delay", 0.0))),
 		"every": maxf(0.05, float(d.get("every", 0.2))), "radius": float(d.get("radius", 8.0)), "iframe": d.get("iframe", 0.0),
 		"prefer": str(d.get("prefer", "")), "last": -1, "fx": d.get("effects", {}), "fury_end": int(d.get("fury_end", 0)),
 		"only": str(d.get("only", "")), "consume": d.get("consume", {}), "execute": d.get("execute", {}),
@@ -21,7 +25,7 @@ static func start(sim: WorldSim, e: SimEntity, s: SkillDef, power: float, d: Dic
 		"home": _home(sim, e, s, float(d.get("radius", 8.0)))}
 	tick(sim, e, sim.maps[e.map_id])
 
-## Há inimigo rachado a `radius` m de `e`, com caminho livre? (o R do Veredito recusa sem nenhum)
+## Há inimigo rachado a `radius` m de `e`, com caminho livre? (o R de uma skill "only": "sunder" recusa sem nenhum)
 static func has_marked(sim: WorldSim, e: SimEntity, radius: float) -> bool:
 	if not sim.maps.has(e.map_id):
 		return false
@@ -130,7 +134,7 @@ static func _pick(sim: WorldSim, e: SimEntity, m: Dictionary, h: Dictionary) -> 
 		var d := o.position.distance_to(e.position)
 		if d > r + o.radius or not o.is_alive() or not e.is_hostile_to(o) or o.stealth_left > 0.0:
 			continue
-		var marks := SunderSystem.stacks(o) if str(h.get("only", "")) == "sunder" else 0
+		var marks := SunderSystem.stacks(o) if str(h.get("only", "")) == "sunder" or str(h["prefer"]) == "sunder" else 0
 		if str(h.get("only", "")) == "sunder" and (marks <= 0 or (h.get("skipped", []) as Array).has(o.id)):
 			continue
 		if not MapGeometry.line_walkable(sim, m, e.position, o.position, o.radius + e.radius):
