@@ -574,6 +574,8 @@ const CREEP_SWARM_FACTION := "swarm"    # facção que a biomassa fortalece
 const SWARM_UNIT_MOD := {"hp": 0.7, "atk": 1.0}
 const BROOD_MODS := {1: {"hp": 1.0, "atk": 1.0}, 2: {"hp": 1.15, "atk": 1.1}, 3: {"hp": 1.3, "atk": 1.2}}
 const SWARM_SPAWN_MULT := 2.5           # spawners do enxame nascem com × isto (WP5 1,5; 2,5 a pedido do jogador 2026-12-08: "falta monstro"; 1,0–3,0)
+## × a mais por mapa, sobre o SWARM_SPAWN_MULT (vale também para spawner de 1): Campos Vivos (50-52) em dobro a pedido do jogador 2026-12-09 ("muito pouco"). 1,0–3,0.
+const SWARM_MAP_SPAWN_MULT := {"field_living": 2.0}
 const MINION_MAP_CAP := 24              # lacaios vivos por mapa de fontes que não são chefe (nós, Boca-de-Raiz; GDD ato4 §11.2)
 const ACT4_ID_BADGE_CHANCE := 0.2       # Placa de Identificação por Tomado abatido (hx4_names_1 pede 5: ~25 Tomados; 0,1–0,35)
 const NODE_CHITIN_CHANCE := 0.25        # Nó da Colmeia: chance de 1 Quitina Viva (0,1–0,5)

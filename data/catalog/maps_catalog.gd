@@ -3946,7 +3946,7 @@ const SEMEADURA_RAIDS := {
 ## - Grande Sinapse do Pilar existe a partir de S2 (a Q4-11, que liga o S3, pede 2 delas junto ao Pilar).
 const PILLAR_SYNAPSE := [-30.0, 62.0]
 
-static func _swarm_spawners(z: Dictionary, raw: Dictionary, mult: bool = true) -> void:
+static func _swarm_spawners(z: Dictionary, raw: Dictionary, mult: bool = true, map_id: String = "") -> void:
 	var radii := {}
 	for n in (raw.get("creep_hint", {}) as Dictionary).get("nodes", []):
 		if n is Array and (n as Array).size() >= 3:
@@ -3960,6 +3960,10 @@ static func _swarm_spawners(z: Dictionary, raw: Dictionary, mult: bool = true) -
 		if mult and swarm and int(sp["count"]) > 1:
 			sp["count"] = int(round(int(sp["count"]) * Balance.SWARM_SPAWN_MULT))
 			sp["radius"] = float(sp["radius"]) * sqrt(Balance.SWARM_SPAWN_MULT)
+		var map_k := float(Balance.SWARM_MAP_SPAWN_MULT.get(map_id, 1.0))
+		if mult and swarm and map_k != 1.0:          # mapa com bando a mais (Balance.SWARM_MAP_SPAWN_MULT): mesma densidade, raio x √k
+			sp["count"] = maxi(1, int(round(int(sp["count"]) * map_k)))
+			sp["radius"] = float(sp["radius"]) * sqrt(map_k)
 		if mid.begins_with("root_maw"):
 			sp["creep_only"] = true
 		if mid == "hive_node":
@@ -4043,7 +4047,7 @@ static func _living_fields() -> MapDef:
 	npcs.append_array(_act4_guards("field_living"))
 	_act3_finish(z, "field_living", npcs, raw)
 	_act4_free_back(z)
-	_swarm_spawners(z, raw)
+	_swarm_spawners(z, raw, true, "field_living")
 	_field_bosses(z, raw)
 	z.merge({"id": "field_living", "name": "Campos Vivos", "is_town": false, "level_range": Vector2i(50, 52),
 		"ground_color": Color(0.68, 0.66, 0.44), "ground_color_alt": Color(0.63, 0.61, 0.41), "ambient": Color(0.98, 0.95, 0.86), "sun_energy": 1.15,
