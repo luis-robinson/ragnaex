@@ -194,6 +194,18 @@ const SIG_WARN := {
 	"mob_lanista_duel": ["active", "sig_warn", "war_drum"], "mob_founder_tide": ["active", "sig_warn", "golem_rumble"], "mob_founder_tide_f3": ["active", "sig_warn", "golem_rumble"],
 	"mob_founder_mold": ["active", "sig_warn", "golem_rumble"], "mob_champ_echoes": ["active", "sig_warn", "war_drum"], "mob_herald_chains": ["active", "sig_warn", "drum_beat"],
 	"mob_throne_wall": ["active", "sig_warn", "war_drum"], "mob_throne_marks": ["active", "sig_warn", "bells"], "mob_throne_tide": ["active", "sig_warn", "nature"],
+	"mob_dg60_hargo_chains": ["active", "sig_warn", "drum_beat"], "mob_dg60_hound_prey": ["active", "sig_warn", "dire_howl"],     # Arena Eterna (M1)
+	"mob_dg60_champ_glory": ["active", "sig_warn", "bells"], "mob_dg60_champ_duel": ["active", "sig_warn", "war_drum"],
+	# Masmorras grandes do 60, as outras quatro (M3): assinaturas novas/heroicas dos chefes
+	"mob_dg60_captain_muster": ["active", "sig_warn", "war_drum"], "mob_dg60_widow_stay": ["active", "sig_warn", "thirst_sigh"], "mob_dg60_vargo_bleed": ["active", "sig_warn", "drum_beat"],
+	"mob_dg60_vargo_feast": ["active", "sig_warn", "gulp"], "mob_dg60_crypt_breath": ["active", "sig_warn", "bells"], "mob_dg60_crypt_embrace": ["active", "sig_warn", "press_creak"],
+	"mob_dg60_lich_phylactery": ["active", "sig_warn", "heavy_egg"], "mob_dg60_lich_winter": ["active", "sig_warn", "golem_rumble"], "mob_dg60_crossbow_siege": ["active", "sig_warn", "war_drum"],
+	"mob_dg60_ulgra_hunt": ["active", "sig_warn", "wolf_howl"], "mob_dg60_kragmar_ingot": ["active", "sig_warn", "forge_hammer"], "mob_dg60_ghar_honor": ["active", "sig_warn", "war_drum"],
+	"mob_dg60_durgash_chains": ["active", "sig_warn", "drum_beat"], "mob_dg60_durgash_quake": ["active", "sig_warn", "golem_rumble"], "mob_dg60_varo_toast": ["active", "sig_warn", "bells"],
+	"mob_dg60_prima_duet": ["active", "sig_warn", "aria"], "mob_dg60_countess_duel": ["active", "sig_warn", "mirror_hum"], "mob_dg60_ressoa_tutti": ["active", "sig_warn", "canon"],
+	"mob_dg60_ressoa_crescendo": ["active", "sig_warn", "unison_voice"], "mob_dg60_echo_last_sip": ["active", "sig_warn", "press_creak"], "mob_dg60_thresher_hunt": ["active", "sig_warn", "root_rise"],
+	"mob_dg60_granny_silk": ["active", "sig_warn", "egg_hatch"], "mob_dg60_valve_bubbles": ["active", "sig_warn", "acid_tide"], "mob_dg60_queen_buzz": ["active", "sig_warn", "heart_pulse"],
+	"mob_dg60_mother_heartbeat": ["active", "sig_warn", "heart_pulse"],
 }
 ## Impacto/quebra das assinaturas (id do skill_effect, inclusive os que não são skill: BossSignatures.*_FX).
 const SIG_EFFECT := {
@@ -216,6 +228,15 @@ const SIG_EFFECT := {
 	"mob_hargo_call": "war_drum", "mob_hm_hunt": "troll_slam", "mob_hm_hunt_f3": "troll_slam", "mob_lanista_duel": "war_drum",
 	"mob_founder_tide": "golem_crumble", "mob_founder_tide_f3": "golem_crumble", "mob_founder_mold": "golem_crumble", "mob_champ_echoes": "war_drum",
 	"mob_herald_chains": "troll_slam", "mob_throne_wall": "troll_slam", "mob_throne_marks": "goblet_break", "mob_throne_tide": "earth",
+	"mob_dg60_hargo_chains": "troll_slam", "mob_dg60_hound_prey": "troll_slam", "mob_dg60_champ_glory": "goblet_break", "mob_dg60_champ_duel": "war_drum",
+	# Masmorras grandes do 60 (M3)
+	"mob_dg60_captain_muster": "troll_slam", "mob_dg60_widow_stay": "war_drum", "mob_dg60_vargo_bleed": "thirst_drain", "mob_dg60_vargo_feast": "goblet_break",
+	"mob_dg60_crypt_breath": "troll_slam", "mob_dg60_crypt_embrace": "press_slam", "mob_dg60_lich_phylactery": "egg_slam", "mob_dg60_lich_winter": "earth",
+	"mob_dg60_crossbow_siege": "troll_slam", "mob_dg60_ulgra_hunt": "troll_slam", "mob_dg60_kragmar_ingot": "golem_crumble", "mob_dg60_ghar_honor": "war_drum",
+	"mob_dg60_durgash_chains": "troll_slam", "mob_dg60_durgash_quake": "earth", "mob_dg60_varo_toast": "toast_clink", "mob_dg60_prima_duet": "shrill_note",
+	"mob_dg60_countess_duel": "mirror_flash", "mob_dg60_ressoa_tutti": "goblet_break", "mob_dg60_ressoa_crescendo": "unison_snap", "mob_dg60_echo_last_sip": "press_slam",
+	"mob_dg60_thresher_hunt": "root_burst", "mob_dg60_granny_silk": "root_burst", "mob_dg60_valve_bubbles": "acid_splash", "mob_dg60_queen_buzz": "earth",
+	"mob_dg60_mother_heartbeat": "vein_burst",
 }
 const AURA_SOUND := {"agitator": "drum_beat", "agitator_boss": "drum_beat", "clan_wolf": "drum_beat", "festim": "festim_bell", "sede": "thirst_sigh", "sense_sight": "drum_beat",
 	# Ato IV (WP12): o elo da sinapse zumbe baixo enquanto liga o bando (o Coro e os pedestais do elo/casca também)

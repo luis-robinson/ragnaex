@@ -2191,6 +2191,49 @@ const PARTY_BIG_ASSIST_RANGE := 22.0
 const BOT_TANK_PULL_BOSS := 20.0           # tanque seguidor abre no chefe a até isto do líder (a pé, fora da vila)
 const BOT_TANK_PULL_ELITE := 12.0          # ... e na elite a até isto (elite de campo: só a que está no caminho)
 const BOT_TANK_PULL_HP := 0.6              # abaixo disto de vida o tanque não abre luta nova
+## Masmorra grande do 60, dificuldade Normal (decisão do usuário 2026-12-08, depois do M0; GDD fim-de-jogo-60-masmorras-raides §4):
+## vida dos monstros × isto por entidade (bando ×15, chefe ×20) e ataque × `atk` (RiftSystem.diff_hp_mult/diff_atk_mult).
+## Calibração 2026-12-08 (decisão do usuário: "×5 HP, 26 bandos", alvo 25–35 min): com ×3/×4 e ATK ×1 a Arena Eterna saía em 9,7 min
+## (dungeon_probe, 5 bots no lendário 60); ×12/×16 = 20 min; ×15/×20 + ATK ×1,25 = 24 min com 22 bandos (bando ~27 s, chefe ~2 min).
+const DG60_NORMAL := {"pack_hp": 15.0, "boss_hp": 20.0, "atk": 1.25}
+## Bots em masmorra grande do 60 (BotDungeon, GDD fim-de-jogo-60-masmorras-raides §7, M0): grupo sem jogador anda a rota
+## dos salões e puxa UM objetivo (bando ou chefe) por vez, na ordem da rota; ninguém pisa no aggro de outro bando quieto.
+const BOT_DG_PULL_DIST := 13.0             # m do centro do bando onde o grupo para antes de puxar (aggro 7 + raio do bando)
+const BOT_DG_REST_HP := 0.8                # vida mínima de cada membro vivo para o tanque puxar o próximo
+const BOT_DG_REST_MP := 0.5                # mana mínima de quem cura para puxar
+const BOT_DG_REST_MAX_S := 40.0            # s no máximo esperando vida/mana no ponto (depois puxa assim mesmo)
+const BOT_DG_GATHER_R := 9.0               # m: membros vivos a até isto do ponto de espera antes de puxar
+const BOT_DG_GATHER_MAX_S := 90.0          # s no máximo esperando o grupo chegar (quem renasceu na entrada volta andando)
+const BOT_DG_STAGE_HOLD := 1.5             # m do ponto de espera = chegou
+const BOT_DG_LOOK := 26.0                  # m: bando visível (linha livre) a até isto sai da rota e vai ao ponto de espera
+const BOT_DG_HALL_REACH := 4.0             # m do centro do salão da rota = passou por ele (ou 40% do raio do salão, o maior)
+const BOT_DG_AGGRO_PAD := 2.5              # m além do aggro de um monstro quieto de outro objetivo que nenhum bot pisa (folga do passeio dele em volta da casa)
+const BOT_DG_GUARD_LOOK := 1.0             # m: passo à frente que a guarda confere (o movimento repete entre pensamentos)
+const BOT_DG_FALLBACK_S := 6.0             # s no máximo que o tanque recua até o grupo depois de puxar o bando
+const BOT_DG_OPEN_S := 1.5                 # s que o dano espera o tanque segurar o bando puxado antes de bater
+const BOT_DG_ASSIST_R := 24.0              # m: o líder entra na briga de monstro preso em alguém do grupo a até isto
+const BOT_DG_CATCHUP_R := 12.0             # m: seguidor mais longe que isto do líder e sem linha até ele anda pela rota dos salões
+## Rede de segurança (GDD masmorras-raides §13): seguidor longe do líder (> CATCHUP_R) que não chega BOT_DG_STUCK_MOVE m mais perto dele em
+## BOT_DG_STUCK_S s vai para perto do líder (com as invocações). Sonda 2026-12-08: um Elementalista preso 30 min num canto
+## esticou uma Normal de 29 para 54 min.
+const BOT_DG_STUCK_S := 10.0
+const BOT_DG_STUCK_MOVE := 1.5
+const BOT_DG_STUCK_LEAD_MOVE := 8.0      # líder andou mais que isto desde a marca = trilha (segue), não bolsão
+const BOT_DG_BODY_PAD := 0.15             # m além do raio do bot no teste de linha livre (o corpo passa, não uma linha fina)
+const BOT_DG_NODE_TRIES := 4               # nós mais perto testados para entrar/sair do grafo de salões e corredores
+const BOT_DG_NODE_REACH := 2.0             # m de um ponto do caminho = chegou nele
+const BOT_DG_REPLAN_S := 3.0               # s até refazer o caminho pelo grafo
+const BOT_DG_REPLAN_MOVE := 3.0            # m que o destino anda antes de refazer o caminho
+const BOT_DG_GRID_CELL := 1.0              # m: casa da grade fina do contorno (quina entre corredor e salão)
+const BOT_DG_DETOUR_PAD := 6.0             # m em volta da caixa bot->ponto que a busca do contorno pode usar
+const BOT_DG_DETOUR_CELLS := 3000          # casas no máximo da janela do contorno (maior = não busca: segue reto)
+const BOT_DG_DETOUR_S := 1.0               # s entre duas buscas de contorno do mesmo bot
+const BOT_DG_EVENT_EDGE := 4.0             # m além do raio do salão do evento em que o líder para e espera o grupo (as portas ficam a ~5 m)
+const BOT_DG_EVENT_TOGETHER := 3.0         # m: todo membro vivo a até isto do líder antes de entrar no salão do evento
+const BOT_DG_EVENT_SLACK := 0.8            # m além do raio do salão do evento onde o líder espera (logo antes de disparar)
+const BOT_DG_ESCORT_KEEP := 4.0            # m: sem atacante, o bot volta para perto do Ferreiro Anão (evento da escolta, M3)
+const BOT_DG_MIRROR_PAD := 0.8             # m além de DG60_EVENT_MIRROR_R que o passo de um bot não entra num espelho errado
+const BOT_DG_PULL_GIVEUP_S := 25.0         # s puxando sem o bando acordar (caminho ruim): desiste e tenta de novo do ponto
 const BOT_PARTY_ACCEPT := 0.8              # chance de um bot aceitar um convite válido
 const BOT_PARTY_FORM_CHANCE := 0.35        # bot que sai para caçar chama outros bots da vila
 const BOT_INVITE_PLAYER_CHANCE := 0.12     # ... ou chama o jogador, se ele estiver por perto e sem grupo
@@ -3624,3 +3667,140 @@ const RIFT_KILL_SPAWN_R := 3.0              # m em volta do ponto em que nascem 
 const RIFT_SEAL_RING_R := 12.0              # mapa provisório: raio do anel do selo em volta do salão do Guardião
 const RIFT_SEAL_SEGMENTS := 24              # caixas do anel do selo
 const RIFT_BOSS_HALL_MIN := 20.0            # mapa provisório: o salão do 1º chefe fica a 20 m+ do Guardião
+## Masmorra grande do 60 (M1; GDD fim-de-jogo-60-masmorras-raides §3/§4/§6): Fenda com bloco "dungeon" no JSON = Normal/Heroica/Mítica.
+## Heroica = Normal (DG60_NORMAL) × isto por entidade (vida/ataque); a Mítica da masmorra grande sai daqui (RiftSystem.diff_hp_mult).
+## 2026-12-08: com a Normal em ×15/×20 + ATK ×1,25, a Heroica ×1,6/×1,3 perdeu 2/2 (80 mortes; a Investida do Hargo leva 175% da vida
+## de quem está atrás) e ×1,4/×1,1 também (44 mortes, Hargo 20-40 min). A Heroica fica dura pela vida e pelas mecânicas heroicas.
+const DG60_HEROIC := {"hp": 1.4, "atk": 1.0}
+const DG60_DIFFICULTIES := ["normal", "heroic", "mythic"]
+## Saque (§6): chance de cada chefe (fora o final, que sempre solta) dar 1 peça do lendário 60 da build; `+N` sorteado em [min, max].
+const DG60_BOSS_DROP := {"normal": 0.5, "heroic": 0.6}
+const DG60_LOOT_PLUS := {"normal": [0, 1], "heroic": [3, 3]}
+## Cofre da Concórdia (§6, D10 a; VaultSystem): Heroica/Mítica vencida (e ala de raide, M4/M5) = 1 marca; a cada VAULT_EVERY o jogador
+## escolhe 1 de VAULT_CHOICES peças da build no maior +N das marcas. +N da marca Mítica por nível: [L mínimo, +N] (§6: +3, +4 de L10, +5 de L15);
+## Heroica = DG60_LOOT_PLUS["heroic"][1]; Mítica L >= RIFT_ANCESTRAL_DROP_FROM dá peça Ancestral.
+const VAULT_EVERY := 8
+const VAULT_CHOICES := 3
+const VAULT_MYTHIC_PLUS := [[1, 3], [10, 4], [15, 5]]
+## O Torneio (evento da Arena Eterna, §3.3): ondas de duelistas no salão do evento; portas fechadas enquanto dura.
+const DG60_EVENT_WAVES := 3
+const DG60_EVENT_WAVE_SIZE := [2, 3, 4]     # monstros votivos por onda (a última ganha o eco de elite a mais)
+const DG60_EVENT_POOL := ["votive_blade_g2", "votive_headsman_g1", "ember_hound_g2"]     # sorteio (rng da sim) por duelista
+const DG60_EVENT_ELITE := "votive_echo_death_knight"   # eco de campeão da última onda
+const DG60_EVENT_SPOT_R := 1.5             # m em volta do ponto da arquibancada onde o duelista nasce
+const DG60_EVENT_WAVE_GAP := 2.0           # s entre uma onda morta e a próxima entrar
+## Eventos das outras masmorras grandes (M3, §3.3; DungeonEventSystem). Todo monstro de evento entra na escala da dificuldade
+## (RiftSystem.prepare) e já briga com o membro vivo mais perto; leva viva no teto DG60_EVENT_MAX_ALIVE (a leva espera).
+const DG60_EVENT_MAX_ALIVE := 8
+## Velas Negras (Vel'Thar, `candles`): F na vela (canal de GATHER_TIME s, o golpe não corta) acende; levas de mortos dos `spots`
+## a cada DG60_EVENT_CANDLE_EVERY s enquanto houver vela apagada. Pronto = todas acesas e a última leva morta.
+const DG60_EVENT_CANDLE_POOL := ["skeleton", "ghoul", "wraith", "skel_archer", "rot_ghoul"]
+const DG60_EVENT_CANDLE_WAVE := 3           # mortos por leva
+const DG60_EVENT_CANDLE_EVERY := 14.0       # s entre levas
+## O Anão Ferreiro (Kharzun, `escort`): NPC que anda a `route` (só com alguém do grupo a até ESCORT_NEAR m); levas dos `spots`
+## vão nele. Morreu = recomeça do início (levas somem, portas como estão). Pronto = chegou ao fim.
+const DG60_EVENT_ESCORT_FIGHTER := "guard_knight"     # atributos (eco do 60) do ferreiro
+const DG60_EVENT_ESCORT_HP := 4.0           # vida = isto × a vida máxima média do grupo vivo na hora em que ele nasce
+const DG60_EVENT_ESCORT_SPEED := 2.4        # m/s andando
+const DG60_EVENT_ESCORT_NEAR := 9.0         # m: alguém do grupo a até isto e ele anda
+const DG60_EVENT_ESCORT_POOL := ["orc_warrior", "wolf_raider", "goblin_assassin", "orc_archer"]
+const DG60_EVENT_ESCORT_WAVE := 3
+const DG60_EVENT_ESCORT_EVERY := 14.0
+## A Dança dos Espelhos (Lumeria, `mirrors`): os 5 espelhos acendem um por vez numa ordem do rng da sim; alguém do grupo pisa (a
+## até MIRROR_R m) no aceso em MIRROR_WINDOW s. Errado (outro espelho ainda não pisado) ou o tempo acabou = leva de castigo e a
+## sequência recomeça (nova ordem). Pronto = MIRROR_SEQS sequências e a leva morta. Cada sequência começa com MIRROR_WAVE convidados.
+const DG60_EVENT_MIRROR_SEQS := 3
+const DG60_EVENT_MIRROR_R := 1.6
+const DG60_EVENT_MIRROR_WINDOW := 9.0
+const DG60_EVENT_MIRROR_GAP := 0.8          # s entre um espelho pisado e o próximo acender
+const DG60_EVENT_MIRROR_RESTART := 3.0      # s depois de um erro até a sequência nova
+const DG60_EVENT_MIRROR_POOL := ["veil_dancer", "seductress", "masked_reveler", "flayer"]
+const DG60_EVENT_MIRROR_WAVE := 2
+const DG60_EVENT_MIRROR_PUNISH := 3         # convidados da leva de castigo
+## Queimar a Biomassa (Colmeia, `nodes`): 3 Nós da Colmeia vivos nos `nodes` (cospem Roedores; a biomassa recua quando caem, CreepSystem)
+## e levas do enxame dos `spots` a cada NODE_EVERY s. Pronto = os 3 nós mortos.
+const DG60_EVENT_NODE_ID := "hive_node"
+const DG60_EVENT_NODE_POOL := ["gnawer_b2", "leaper_b2"]
+const DG60_EVENT_NODE_WAVE := 2
+const DG60_EVENT_NODE_EVERY := 20.0
+## Chefes da Arena Eterna (§3.4): números das mecânicas novas (só na instância; o MonsterDef do catálogo não muda).
+const DG60_HARGO_ASH_POWER := 1.1          # Cinza da Bandeira: círculos sob o grupo
+const DG60_HARGO_CHAINS_POWER := 1.4       # Correntes da Bandeira (Heroica): espalhar
+const DG60_LANISTA_NET_POWER := 1.2        # Rede da Arena: anéis
+const DG60_LANISTA_WARD := 0.6             # Heroica: Lanista Protegido (corte de dano) enquanto um Carrasco vive
+const DG60_LANISTA_WARD_HP := 0.55         # ... a partir desta vida
+const DG60_HOUND_SOAK_POWER := 2.2         # Presa Dividida: golpe total dividido por quem está no círculo
+const DG60_HOUND_LEASH_POWER := 1.0        # Trela de Ferro (Heroica): puxa o mais longe
+const DG60_FOUNDER_WARD := 0.6             # Fundidora Protegida enquanto um Bruto Moldado vive
+const DG60_FOUNDER_WARD_HP := 0.5          # ... a partir desta vida
+const DG60_FOUNDER_RAIN_POWER := 0.8       # Chuva de Bronze (Heroica): poças que ficam
+const DG60_CHAMP_MARK_SOAK := 2.4          # Glória Dividida: juntar (dourado) / espalhar
+const DG60_CHAMP_MARK_SPREAD := 1.2
+const DG60_CHAMP_DUEL_POWER := 0.6         # O Último Duelo (Heroica): quem entra no anel sangra
+## Masmorras grandes do 60, as outras quatro (M3, GDD fim-de-jogo-60-masmorras-raides §3.5): 1 mecânica nova + 1 heroica por chefe,
+## só nos ecos da instância (MapsCatalog.rift_boss_mods). Poder = × ATK do eco (Normal ×1,25); marca "dividir" = total dividido por quem
+## está dentro (BOSS_SOAK_MIN). Sem golpe único acima de ~1,4 em quem fica parado no lugar certo: a ameaça é ficar no lugar errado.
+## Comuns: anéis que pulsam (pisada dupla, o lugar seguro muda), duelo, caçada e marca "precisa de N".
+const DG60_PULSE_RINGS := {"count": 2, "width": 2.5, "inner": 3.0, "spacing": 5.0, "delay": 1.8, "stagger": 0.5, "pulses": 2, "pulse_gap": 1.4, "pulse_shift": 2.5}
+const DG60_HUNT_EVERY := 26.0              # Caçada das masmorras (gap = ACT5_HUNT_GAP, que os bots já seguem)
+const DG60_HUNT_POWER := 1.2
+const DG60_DUEL_EVERY := 32.0              # Duelo das masmorras (anel ACT5_DUEL_R por ACT5_DUEL_TIME; preparo 1,5 s)
+const DG60_DUEL_POWER := 0.5               # tique em quem entra no anel
+const DG60_NEED_POWER := 1.8               # marca "precisa de N" (Filactéria, Lingote): com N dentro divide; sem, cai inteiro + lacaios
+const DG60_NEED_N := 3
+const DG60_SOAK_POWER := 2.2               # marcas de dividir comuns (Fôlego, Virote, Brinde)
+const DG60_SPREAD_POWER := 1.2             # marcas de espalhar comuns
+const DG60_ALT_SOAK := 2.2                 # marca alternada (dourado juntar / roxo espalhar)
+const DG60_ALT_SPREAD := 1.1
+## Cripta de Vel'Thar
+const DG60_VT_CAPTAIN_LINES := 1.1         # Muralha de Lanças (3 faixas paralelas)
+const DG60_VT_WIDOW_RINGS := 1.0           # Lamento em Ondas (2 anéis + lentidão)
+const DG60_VT_VARGO_LINGER := 4.0          # Sangria: a marca deixa sangue no chão por N s (tique 0,15)
+const DG60_VT_VARGO_FEAST := {"time": 4.0, "heal": 0.05, "atk": 20.0, "buff_s": 12.0, "vuln": 15.0, "vuln_s": 6.0}   # Banquete de Sangue (canal)
+const DG60_VT_CRYPT_PRESS := {"power": 1.4, "radius": 6.0, "delay": 2.0, "pull_r": 14.0}     # Abraço da Cripta (puxa e esmaga em volta)
+const DG60_VT_LICH_WINTER := 1.2           # Inverno Eterno (anéis que pulsam + lentidão de gelo)
+## Forja de Kharzun
+const DG60_KZ_CROSSBOW_LINES := 1.0        # Saraivada em Fileiras
+const DG60_KZ_CROSSBOW_SWAP_HP := 0.98     # ... entra (e o Virote Perfurante sai) com 2% da vida tirada: logo no começo
+const DG60_KZ_ULGRA_RINGS := 1.0           # Cerco dos Ginetes
+const DG60_KZ_KRAGMAR_CRACKS := 1.0        # Fendas de Lava (faixas que ficam 5 s)
+const DG60_KZ_GHAR_CHAIN := 0.8            # Corrente do Senhor da Guerra (puxa o mais longe)
+const DG60_KZ_DURGASH_QUAKE := 1.2         # Terremoto do Trono (anéis que pulsam)
+## Baile Sem Fim (Lumeria)
+const DG60_LU_VARO_WARD := 0.6             # Convidados de Honra: Varo Protegido enquanto um convidado vive
+const DG60_LU_VARO_WARD_HP := 0.5
+const DG60_LU_PRIMA_LIGHTS := 1.1          # Holofotes (faixas)
+const DG60_LU_COUNTESS_WALTZ := 1.2        # Valsa Refletida (cortejo de 3 faixas encadeadas)
+const DG60_LU_RESSOA_CRESCENDO := 1.2      # Crescendo (anéis que pulsam)
+const DG60_LU_ECHO_HALL := 1.0             # Corredor de Espelhos (faixas que ficam 3 s)
+const DG60_LU_ECHO_PRESS := {"power": 1.4, "radius": 6.0, "delay": 2.0, "pull_r": 14.0}      # Gole Final
+## Colmeia Profunda
+const DG60_HV_THRESHER_FURROWS := 1.1      # Sulcos (faixas)
+const DG60_HV_GRANNY_SILK := 1.1           # Fios de Seda (espalhar + raiz 1 s)
+const DG60_HV_GRANNY_WEB := 1.0            # Teia que se Fecha (anéis + raiz)
+const DG60_HV_VALVE_RINGS := 1.1           # Contração (anéis a 6-9 e 12-15 m: o corpo a corpo fica seguro)
+const DG60_HV_VALVE_BUBBLES := 1.0         # Bolhas Ácidas (espalhar ×3, ácido que fica 5 s)
+const DG60_HV_QUEEN_JELLY := 0.9           # Geleia Real (círculos que ficam 5 s)
+const DG60_HV_QUEEN_BUZZ := 1.2            # Zumbido da Ninhada (anéis que pulsam)
+const DG60_HV_MOTHER_ROOTS := 1.1          # Raízes em Fileira (faixas + raiz 1 s)
+## Afixos da Mítica (M2, GDD fim-de-jogo-60-masmorras-raides §4, D4 a; AffixSystem). Sorteio FIXO por nível (sem rng): L ímpar
+## Fortificado, L par Tirânico; de MYTHIC_AFFIX_LEVELS[i] em diante entra mais 1 da MYTHIC_AFFIX_POOL (ordem pelo nível, determinística).
+const MYTHIC_AFFIX_LEVELS := [4, 7, 10]
+const MYTHIC_AFFIX_POOL := ["volcanic", "sanguine", "inspiring", "explosive", "tribute"]
+const MYTHIC_AFFIX_FORTIFIED := {"hp": 1.3, "atk": 1.15}      # bandos (tudo que não é chefe)
+const MYTHIC_AFFIX_TYRANNICAL := {"hp": 1.4, "atk": 1.15}     # chefes
+## Vulcânico: a cada `every` s, quem do grupo está a mais de `far` m de todo monstro na briga (e a até `fight` m de um) ganha um
+## círculo avisado nos pés (cai em `delay` s; golpe = `power` × ATK do monstro mais perto; não esquivável). `fx` = efeito de fogo.
+const MYTHIC_AFFIX_VOLCANIC := {"every": 7.0, "far": 7.0, "fight": 30.0, "radius": 2.4, "delay": 1.6, "power": 0.9, "fx": "mob_lava_crack"}
+## Sanguinário: monstro (não chefe, não orbe) morto deixa uma poça de `radius` m por `duration` s; a cada `pulse` s cura os monstros
+## dentro em `heal_pct` % da vida máxima. Teto `max` poças vivas. `pad` = m além da borda até onde o tanque arrasta o bando.
+const MYTHIC_AFFIX_SANGUINE := {"radius": 3.0, "duration": 16.0, "pulse": 1.0, "heal_pct": 5.0, "max": 10, "pad": 3.5}
+## Inspirador: 1 monstro por bando (o 1º vivo do bando com >= 2) dá imunidade a controle aos vizinhos a `radius` m (nunca a chefe).
+const MYTHIC_AFFIX_INSPIRING := {"radius": 8.0, "keep": 1.5, "pulse": 0.5}
+## Explosivo: a cada `every` s de briga nasce um orbe (`monster`, 1 de vida) perto de um monstro na briga; com `fuse` s ainda vivo
+## estoura: `hp_pct` % da vida máxima em todo personagem a até `radius` m. Teto `max` orbes. Bots DPS a até `bot_range` m trocam para ele.
+const MYTHIC_AFFIX_EXPLOSIVE := {"every": 9.0, "fuse": 6.0, "hp_pct": 25.0, "radius": 40.0, "max": 3, "spread": 4.0, "monster": "mythic_orb",
+	"bot_range": 26.0, "fx": "mob_lava_crack"}
+## Tributo: cada morte de alguém do grupo = +`atk_pct` % de ataque em todos os monstros até o fim da corrida (soma).
+## Teto `max_pct` (2026-12-08): sem ele a Mítica L10 da Arena virou espiral (161 mortes = monstros +805% de ataque, dungeon_probe).
+const MYTHIC_AFFIX_TRIBUTE := {"atk_pct": 5.0, "max_pct": 50.0}

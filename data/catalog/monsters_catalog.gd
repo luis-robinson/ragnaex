@@ -496,6 +496,10 @@ static func build() -> Array:
 	L.append_array(_dawn_rests())
 	L.append_array(_dawn_echoes(L))
 	L.append_array(_raid_courts(L))
+	# Afixo Explosivo da Mítica (M2, AffixSystem): orbe parado de 1 de vida que estoura; modelo reaproveitado, sem XP/saque
+	L.append({"id": "mythic_orb", "name": "Orbe Explosivo", "level": 60, "hp": 1, "atk": 1, "def": 0, "mdef": 0, "move_speed": 0.0,
+		"attack_range": 0.5, "attack_cooldown": 999.0, "aggro_range": 60.0, "leash_range": 80.0, "xp": 0, "loot_table": "", "gold_min": 0, "gold_max": 0,
+		"egg": true, "radius": 0.55, "scale": 0.75, "color": Color(1.0, 0.45, 0.15), "shape": "sphere", "model": "mob_hive_egg"})
 	var out: Array = []
 	for d in L:
 		out.append(_mk(_f2(d)))

@@ -1095,6 +1095,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_party"): windows_script.toggle("party")
 	elif event.is_action_pressed("ui_guild"): windows_script.toggle("guild")
 	elif event.is_action_pressed("ui_paragon"): windows_script.toggle("paragon")
+	elif event.is_action_pressed("ui_journal"): windows_script.toggle("journal")
 	_update_blocking()
 
 ## Mapa em tela cheia (M): o minimapa em modo grande, norte para cima, mapa inteiro, portais com nome. M ou Esc fecha.
@@ -1437,7 +1438,7 @@ func refresh_quest_tracker() -> void:
 	if order.has(tracked):
 		order.erase(tracked)
 		order.push_front(tracked)
-	var rift_t := RiftUi.tracker_text(Sim.rift_info(p)["run"])     # Fenda aberta: missões de dentro antes das do diário
+	var rift_t := RiftUi.tracker_text(RiftUi.run_of(p))     # Fenda aberta: missões de dentro antes das do diário
 	if rift_t != "":
 		t = rift_t + t
 	var para := 1 + rift_t.count("

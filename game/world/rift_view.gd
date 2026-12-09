@@ -2,6 +2,7 @@ class_name RiftView
 extends Node3D
 ## Fenda do 60 (RiftSystem, E4), só apresentação: a barreira jade do selo do Guardião (uma placa por colisor `rift_seal` do MapDef,
 ## que some aos poucos quando a sim abre o selo, evento rift_changed "seal") e os fachos dos pontos de "ache/limpe" que faltam.
+## Masmorra grande (MapDef.dungeon): as portas que fecham e os braseiros do Torneio ficam no filho RiftGates.
 
 const JADE := Color(0.25, 1.0, 0.6)
 const FADE_S := 1.2                     # s da barreira sumindo
@@ -42,6 +43,9 @@ func _ready() -> void:
 		add_child(mi)
 		_walls.append(mi)
 	_set_open(RiftSystem.seal_open(Sim), true)
+	if not def.dungeon.is_empty():
+		add_child(RiftGates.create(map_id))      # masmorra grande (M1): grades dos atalhos/Torneio e braseiros do evento
+		add_child(DungeonEventView.create(map_id))     # M3: velas acesas e espelhos da Dança
 	Events.rift_changed.connect(_on_rift)
 	_sync_beams()
 

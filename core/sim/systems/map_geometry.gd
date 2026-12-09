@@ -16,7 +16,7 @@ static func build_collider_grid(sim: WorldSim, m: Dictionary) -> void:
 	for ob in def.obstacles:
 		if not ob.get("solid", true):
 			continue
-		if ob.has("if") or ob.has("unless") or ob.has("mark") or ob.has("no_mark") or ob.has("rift_seal"):      # marca de mundo: válvula do Ato IV; selo da Fenda
+		if ob.has("if") or ob.has("unless") or ob.has("mark") or ob.has("no_mark") or ob.has("rift_seal") or ob.has("rift_gate"):      # marca de mundo: válvula do Ato IV; selo/portas da Fenda
 			stage_obs.append(ob)
 			if not stage_on(sim, ob):
 				continue
@@ -92,6 +92,8 @@ static func stage_signature(sim: WorldSim, stage_obs: Array) -> int:
 static func stage_on(sim: WorldSim, ob: Dictionary) -> bool:
 	if ob.has("rift_seal"):
 		return not RiftSystem.seal_open(sim)
+	if ob.has("rift_gate"):                 # masmorra grande do 60: atalho fechado / portas do evento (RiftSystem)
+		return RiftSystem.gate_closed(sim, str(ob["rift_gate"]))
 	return WorldState.active(sim, ob)
 
 ## Conquista mudou o que é sólido (ex.: a paliçada de Porto Esperança fecha os vãos com `hx_palisade`)? Refaz a grade.

@@ -271,6 +271,8 @@ func save_player(p: SimEntity) -> void:
 		"game_end_seen": p.game_end_seen,     # tela "Fim do Jogo" vista até o fim (Ato V §8.5; save antigo sem o campo = false)
 		"paragon": ParagonSystem.to_save(p),     # Maestria do 60 (campo opcional; save antigo = 0)
 		"rift": RiftSystem.to_save(p),           # Fendas do 60: maior nível aberto por Fenda (campo opcional; a Fenda em andamento não vai)
+		"dungeon60": RiftSystem.dungeon_to_save(p),     # masmorra grande do 60: Normal/Heroica vencidas por Fenda (campo opcional)
+		"vault": VaultSystem.to_save(p),         # Cofre da Concórdia: marcas, +N e escolhas sorteadas (campo opcional)
 	}
 	data.merge(MvpSystem.to_save(p))                  # Prêmios de MVP: insígnias, lutas, coleção, correio e mount_look (opcionais)
 	if p == Sim.player and Sim.roster_on:            # Bots com Memória (campos opcionais; save antigo sorteia o elenco)
@@ -430,6 +432,8 @@ func apply_to(p: SimEntity, d: Dictionary) -> void:
 	HuntPotionSystem.from_save(p, d)           # Poções de Caça: save sem o campo = sem poção
 	CardSystem.from_save(p, d)                 # Cartas de Monstro: save sem os campos = vazio
 	RiftSystem.from_save(p, d)                 # Fendas do 60: save sem o campo = só o nível 1
+	RiftSystem.dungeon_from_save(p, d)         # masmorra grande do 60: save sem o campo = nada vencido
+	VaultSystem.from_save(p, d)                # Cofre da Concórdia: save sem o campo = cofre vazio; escolhas que não resolvem saem
 	ParagonSystem.from_save(p, d)              # Maestria do 60: save sem o campo = 0 (os stats entram no recompute de baixo)
 	p.game_end_seen = bool(d.get("game_end_seen", false))     # Fim do Jogo (Ato V): save antigo = ainda não viu
 	if p == Sim.player:

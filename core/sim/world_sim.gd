@@ -861,6 +861,8 @@ func _apply_command(e: SimEntity, cmd: InputCommand, m: Dictionary, dt: float) -
 	# --- interagir ---
 	if action_cmd.interact and e == player:
 		_interact(e, m)
+	elif action_cmd.interact and e.kind == SimEntity.Kind.BOT:
+		GatherSystem.start_gather(self, e, m)     # bot: só objeto de evento/missão (vela da masmorra grande; BotDungeon.event_task)
 
 	# --- bloqueio ---
 	if e.is_character():
@@ -3551,16 +3553,20 @@ func paragon_info(e: SimEntity) -> Dictionary:
 
 # --- Fendas do 60 (RiftSystem; GDD fim-de-jogo-60 §2/§3, pacote E2) ---
 ## Abre a Fenda `rift_id` no nível `level` (perto da Pedra). "" = abriu e o grupo foi para a entrada; senão o motivo.
-func rift_open(e: SimEntity, rift_id: String, level: int) -> String:
-	return RiftSystem.open(self, e, rift_id, level)
-func rift_open_error(e: SimEntity, rift_id: String, level: int) -> String:
-	return RiftSystem.open_error(self, e, rift_id, level)
+## `difficulty` = "normal" | "heroic" | "mythic" (Normal/Heroica só na masmorra grande, M1; o nível só vale na Mítica).
+func rift_open(e: SimEntity, rift_id: String, level: int, difficulty: String = "mythic") -> String:
+	return RiftSystem.open(self, e, rift_id, level, difficulty)
+func rift_open_error(e: SimEntity, rift_id: String, level: int, difficulty: String = "mythic") -> String:
+	return RiftSystem.open_error(self, e, rift_id, level, difficulty)
 ## Estado da janela da Pedra (RiftSystem.info).
 func rift_info(e: SimEntity) -> Dictionary:
 	return RiftSystem.info(self, e)
 ## Sai da Fenda (volta para a frente da Pedra; a Fenda se fecha). false = não está numa.
 func rift_leave(e: SimEntity) -> bool:
 	return RiftSystem.leave(self, e)
+## Afixos da Mítica no nível `level` (AffixSystem.rows): [{id, name, text}], o mesmo em toda Fenda.
+func rift_affixes(level: int) -> Array:
+	return AffixSystem.rows(level)
 
 # --- Sets Ancestrais / Mestre das Fendas (fim-de-jogo-60 §4/§6, AncestralSystem) ---
 func ancestral_offer(e: SimEntity) -> Array:
@@ -3581,3 +3587,13 @@ func rift_key_buy_error(e: SimEntity) -> String:
 	return AncestralSystem.buy_key_error(self, e)
 func rift_key_buy(e: SimEntity) -> bool:
 	return AncestralSystem.buy_key(self, e)
+
+# --- Cofre da Concórdia (fim-de-jogo-60-masmorras-raides §6, VaultSystem) ---
+## Estado do Cofre de `e` (marcas, +N, origem, escolhas quando aberto).
+func vault_info(e: SimEntity) -> Dictionary:
+	return VaultSystem.info(self, e)
+func vault_claim_error(e: SimEntity, index: int) -> String:
+	return VaultSystem.claim_error(self, e, index)
+## Pega a escolha `index` do Cofre aberto (devolve o id da peça; "" = nada).
+func vault_claim(e: SimEntity, index: int) -> String:
+	return VaultSystem.claim(self, e, index)

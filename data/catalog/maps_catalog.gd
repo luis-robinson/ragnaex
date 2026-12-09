@@ -3323,37 +3323,95 @@ static func _rift_garden() -> MapDef:
 ## collect (peça por abate, Balance.RIFT_COLLECT_DROP) | reach (chegar perto de N pontos). Mapa: data/zones/<id>.json com o bloco
 ## "rift" (E3) quando existe; senão a masmorra de origem com os pontos calculados (`_rift_layout`).
 const RIFTS := {
-	"rift_velthar": {"name": "Fenda de Vel'Thar", "short": "Cripta de Vel'Thar", "source": "dg_cripta", "boss": "count_vargo", "guardian": "lich_king", "act": 1,
+	"rift_velthar": {"name": "Cripta Profunda de Vel'Thar", "short": "Cripta de Vel'Thar", "source": "dg_cripta", "boss": "count_vargo", "guardian": "lich_king", "act": 1,
 		"echo": "Eco da Irmã Odete", "quests": [
 			{"id": "prisoners", "type": "use", "shape": "cage", "count": 3, "text": "Solte os prisioneiros"},
 			{"id": "candles", "type": "use", "shape": "candle", "count": 4, "text": "Apague as velas negras"},
 			{"id": "necromancer", "type": "kill", "target": "cultist", "count": 1, "text": "Mate o Necromante errante"},
 			{"id": "bones", "type": "collect", "count": 10, "text": "Junte ossos rúnicos"}]},
-	"rift_kharzun": {"name": "Fenda de Kharzun", "short": "Forja de Kharzun", "source": "dg_slayers", "boss": "boss_ghar", "guardian": "boss_durgash", "act": 2,
+	"rift_kharzun": {"name": "Forja Profunda de Kharzun", "short": "Forja de Kharzun", "source": "dg_slayers", "boss": "boss_ghar", "guardian": "boss_durgash", "act": 2,
 		"echo": "Eco do Capataz Bráulio", "quests": [
 			{"id": "drums", "type": "use", "shape": "drum", "count": 3, "text": "Quebre os tambores de guerra"},
 			{"id": "shamans", "type": "kill", "target": "shaman_shifter", "count": 2, "text": "Mate os xamãs metamorfos"},
 			{"id": "smith", "type": "use", "shape": "cage", "count": 1, "text": "Salve o anão ferreiro"},
 			{"id": "furnaces", "type": "use", "shape": "brazier", "count": 4, "text": "Apague as fornalhas"}]},
-	"rift_lumeria": {"name": "Fenda de Lumeria", "short": "Baile de Lumeria", "source": "dg_mirrors", "boss": "boss_countess", "guardian": "boss_sylvare_echo", "act": 3,
+	"rift_lumeria": {"name": "Baile Sem Fim", "short": "Baile de Lumeria", "source": "dg_mirrors", "boss": "boss_countess", "guardian": "boss_sylvare_echo", "act": 3,
 		"echo": "Eco do Relojoeiro Otaviano", "quests": [
 			{"id": "mirrors", "type": "use", "shape": "mirror", "count": 5, "text": "Quebre os espelhos"},
 			{"id": "guests", "type": "reach", "count": 3, "text": "Ache os convidados mascarados"},
 			{"id": "incense", "type": "use", "shape": "censer", "count": 1, "text": "Apague o incenso"},
 			{"id": "maestro", "type": "kill", "target": "choir_maestro", "count": 1, "text": "Derrube o Maestro"}]},
-	"rift_hive": {"name": "Fenda da Colmeia", "short": "Colmeia do Enxame", "source": "dg_brood", "boss": "boss_brood_queen", "guardian": "boss_nest_mother", "act": 4,
+	"rift_hive": {"name": "Colmeia Profunda", "short": "Colmeia do Enxame", "source": "dg_brood", "boss": "boss_brood_queen", "guardian": "boss_nest_mother", "act": 4,
 		"echo": "Eco de um Colono de Semeadura", "quests": [
 			{"id": "nodes", "type": "kill", "target": "hive_node", "count": 4, "text": "Queime os nós da colmeia"},
 			{"id": "synapses", "type": "kill", "target": "synapse_b2", "count": 2, "text": "Mate as sinapses"},
 			{"id": "cocoons", "type": "use", "shape": "cocoon", "count": 3, "text": "Salve os casulados"},
 			{"id": "creep", "type": "reach", "count": 3, "text": "Limpe a biomassa dos salões"}]},
-	"rift_votive": {"name": "Fenda Votiva", "short": "Arena Votiva", "source": "dg_arena", "boss": "boss_lanista", "guardian": "boss_eternal_champion", "act": 5,
+	"rift_votive": {"name": "Arena Eterna", "short": "Arena Eterna", "source": "dg_arena", "boss": "boss_lanista", "guardian": "boss_eternal_champion", "act": 5,
 		"echo": "Eco da Capitã Leonora", "quests": [
 			{"id": "altars", "type": "use", "shape": "altar", "count": 3, "text": "Quebre os altares"},
 			{"id": "duels", "type": "kill", "target": "votive_headsman_g1", "count": 2, "text": "Vença os duelos"},
 			{"id": "braziers", "type": "use", "shape": "brazier", "count": 4, "text": "Apague os braseiros"},
 			{"id": "herald", "type": "kill", "target": "herald_echo", "count": 1, "text": "Mate o Arauto menor"}]},
 }
+## Masmorra grande do 60 (M1, GDD fim-de-jogo-60-masmorras-raides §3.4): mecânicas a mais dos chefes da Fenda `rid`, só nos ecos
+## da instância com bloco "dungeon" (RiftSystem.echo_def; o MonsterDef do catálogo e os chefes de subir de nível não mudam).
+## chefe -> {add_skills, add_phases (todas as dificuldades), heroic_skills, heroic_phases (Heroica e Mítica)}. Fase = a do MonsterDef.
+static func rift_boss_mods(rid: String) -> Dictionary:
+	match rid:
+		"rift_votive":
+			return {
+				"boss_hargo": {"add_skills": ["mob_dg60_hargo_ash"], "heroic_skills": ["mob_dg60_hargo_chains"]},
+				"boss_lanista": {"add_skills": ["mob_dg60_lanista_net"], "heroic_phases": [{"hp": Balance.DG60_LANISTA_WARD_HP,
+					"say": "(o Lanista ergue o tridente: \"Carrascos! Protejam o dono da arena!\")", "ward": Balance.DG60_LANISTA_WARD,
+					"ward_of": "lanista_headsman", "summon": {"id": "lanista_headsman", "count": 2, "max": 2, "at": MonstersCatalog.ACT5_HEADSMAN_GATES}}]},
+				"boss_houndmistress": {"add_skills": ["mob_dg60_hound_prey"], "heroic_skills": ["mob_dg60_hound_leash"]},
+				"boss_founder": {"add_phases": [{"hp": Balance.DG60_FOUNDER_WARD_HP, "say": "(dois Brutos saem do molde e guardam o cadinho: enquanto vivem, ela não se fere!)",
+					"ward": Balance.DG60_FOUNDER_WARD, "ward_of": "founder_brute", "summon": {"id": "founder_brute", "count": 2, "max": 3}}],
+					"heroic_skills": ["mob_dg60_founder_rain"]},
+				"boss_eternal_champion": {"add_skills": ["mob_dg60_champ_glory"], "heroic_skills": ["mob_dg60_champ_duel"]},
+			}
+		# M3 (§3.5): as outras quatro. Tudo relativo ao chefe (faixas, anéis, marcas, caçada, duelo): nenhum ponto do mapa
+		"rift_velthar":
+			return {
+				"bone_captain": {"add_skills": ["mob_dg60_captain_spears"], "heroic_skills": ["mob_dg60_captain_muster"]},
+				"wailing_widow": {"add_skills": ["mob_dg60_widow_waves"], "heroic_skills": ["mob_dg60_widow_stay"]},
+				"count_vargo": {"add_skills": ["mob_dg60_vargo_bleed"], "heroic_skills": ["mob_dg60_vargo_feast"]},
+				"crypt_lord": {"add_skills": ["mob_dg60_crypt_breath"], "heroic_skills": ["mob_dg60_crypt_embrace"]},
+				"lich_king": {"add_skills": ["mob_dg60_lich_phylactery"], "heroic_skills": ["mob_dg60_lich_winter"]},
+			}
+		"rift_kharzun":
+			return {
+				# Vorgul: com vida ×20 o kit de chuvas no mais longe (Virote Perfurante sem aviso + Chuva de Flechas de Fogo) matava a retaguarda
+				# sem parar (sonda M3, Normal: 1900 s e 44 mortes; sem a Saraivada 1222/43; trocando os dois por ela 636/18). A mecânica nova
+				# é essa troca: a Saraivada avisada entra e os dois saem logo no começo da luta (fase `drop`)
+				"boss_crossbow_master": {"add_phases": [{"hp": Balance.DG60_KZ_CROSSBOW_SWAP_HP, "say": "Besteiros, em fileiras! Varram o salão!",
+					"skills": ["mob_dg60_crossbow_volley"], "drop": ["mob_bolt_pierce", "mob_fire_rain"]}], "heroic_skills": ["mob_dg60_crossbow_siege"]},
+				"boss_ulgra": {"add_skills": ["mob_dg60_ulgra_circle"], "heroic_skills": ["mob_dg60_ulgra_hunt"]},
+				"boss_kragmar": {"add_skills": ["mob_dg60_kragmar_cracks"], "heroic_skills": ["mob_dg60_kragmar_ingot"]},
+				"boss_ghar": {"add_skills": ["mob_dg60_ghar_chain"], "heroic_skills": ["mob_dg60_ghar_honor"]},
+				"boss_durgash": {"add_skills": ["mob_dg60_durgash_chains"], "heroic_skills": ["mob_dg60_durgash_quake"]},
+			}
+		"rift_lumeria":
+			return {
+				"boss_varo": {"add_skills": ["mob_dg60_varo_toast"], "heroic_phases": [{"hp": Balance.DG60_LU_VARO_WARD_HP,
+					"say": "Convidados de honra! Protejam o anfitrião!", "ward": Balance.DG60_LU_VARO_WARD, "ward_of": "reveler_guest",
+					"summon": {"id": "reveler_guest", "count": 2, "max": 3}}]},
+				"boss_prima_donna": {"add_skills": ["mob_dg60_prima_duet"], "heroic_skills": ["mob_dg60_prima_lights"]},
+				"boss_countess": {"add_skills": ["mob_dg60_countess_waltz"], "heroic_skills": ["mob_dg60_countess_duel"]},
+				"boss_ressoa": {"add_skills": ["mob_dg60_ressoa_tutti"], "heroic_skills": ["mob_dg60_ressoa_crescendo"]},
+				"boss_sylvare_echo": {"add_skills": ["mob_dg60_echo_mirrors"], "heroic_skills": ["mob_dg60_echo_last_sip"]},
+			}
+		"rift_hive":
+			return {
+				"boss_thresher": {"add_skills": ["mob_dg60_thresher_furrows"], "heroic_skills": ["mob_dg60_thresher_hunt"]},
+				"boss_cocoon_grandmother": {"add_skills": ["mob_dg60_granny_silk"], "heroic_skills": ["mob_dg60_granny_web"]},
+				"boss_grand_valve": {"add_skills": ["mob_dg60_valve_squeeze"], "heroic_skills": ["mob_dg60_valve_bubbles"]},
+				"boss_brood_queen": {"add_skills": ["mob_dg60_queen_jelly"], "heroic_skills": ["mob_dg60_queen_buzz"]},
+				"boss_nest_mother": {"add_skills": ["mob_dg60_mother_heartbeat"], "heroic_skills": ["mob_dg60_mother_roots"]},
+			}
+	return {}
+
 const RIFT_ECHO_LINES := ["Eu lembro de quem caiu aqui. Faça o que eu peço e o salão do Guardião se abre.",
 	"Cada missão cumprida vale Marcas a mais quando a Fenda cair. As três juntas abrem dois níveis."]
 ## Pedra das Fendas: [nome, x, z, facing, modelo] (chão livre da praça, ao norte do cristal; fora da rua do portão norte).
@@ -3398,18 +3456,34 @@ static func rift_exit_place() -> Array:
 ## MapDef da Fenda `rid` (instância, sem bots de fora, um portal de saída para a frente da Pedra, o eco na entrada e o selo do
 ## Guardião). Com data/zones/<rid>.json (E3) o mapa é o próprio, pontos do bloco "rift" do JSON; sem ele, a masmorra de origem com
 ## os chefes trocados (1º chefe + Guardião) e os pontos calculados (`_rift_layout`). Nenhum código muda quando o JSON chega.
-static func _rift(rid: String) -> MapDef:
+## Masmorra grande do 60 (M1): `zone` = JSON de onde o mapa sai (padrão: o da própria Fenda; os testes passam um mapa de
+## laboratório, ex. rift_map("rift_votive", "dg60_spike")). Com bloco "dungeon" no JSON: MapDef.dungeon = o bloco como veio,
+## contagem dos spawners crua do JSON (bando como foi desenhado), selo = dungeon.seal e portas de atalho/evento (`rift_gate`).
+static func rift_map(rid: String, zone: String = "") -> MapDef:
+	return _rift(rid, zone)
+
+static func _rift(rid: String, zone: String = "") -> MapDef:
 	var r: Dictionary = RIFTS[rid]
 	var src_id := str(r["source"])
 	var md: MapDef
 	var raw: Dictionary = {}
 	var guard_at := Vector3.INF
-	if FileAccess.file_exists(ZONE_PATH % rid):
-		var z := load_zone(rid)
+	var zid := zone if zone != "" else rid
+	var dg: Dictionary = {}
+	if FileAccess.file_exists(ZONE_PATH % zid):
+		var z := load_zone(zid)
 		z.erase("npc_pos")
-		var full := act3_zone_data(rid)
+		var full := act3_zone_data(zid)
 		var rb: Variant = full.get("rift", {})
 		raw = rb if rb is Dictionary else {}
+		var db: Variant = full.get("dungeon", {})
+		if db is Dictionary and not (db as Dictionary).is_empty():
+			dg = (db as Dictionary).duplicate(true)
+			var sps: Array = z["spawners"]
+			var rs: Array = full.get("spawners", [])
+			for i in mini(sps.size(), rs.size()):          # índices = os de dungeon.packs/bosses: sem SPAWN_COUNT_MULT
+				sps[i]["count"] = int(rs[i]["count"])
+				sps[i]["radius"] = float(rs[i]["radius"])
 		if full.has("creep_hint"):          # Colmeia: raio da biomassa dos nós (CreepSystem cria a grade no load_map)
 			_swarm_spawners(z, full, false)
 		var d: Dictionary = DUNGEON_DEFS[src_id]
@@ -3419,9 +3493,12 @@ static func _rift(rid: String) -> MapDef:
 			"ground_color_alt": col.darkened(0.08), "ambient": _col(hint.get("ambient"), d["ambient"]), "sun_energy": float(hint.get("sun", d["sun"])),
 			"bot_population": 0, "npcs": []})
 		md = _mk(z)
-		md.model = "map_" + rid
+		md.model = "map_" + zid
 		raw = raw.duplicate()
 		raw["boss_hint"] = full.get("boss_hint", [])
+		var ds: Variant = dg.get("seal", {})
+		if ds is Dictionary and (ds as Dictionary).has("pos"):        # masmorra grande: o selo é o da bifurcação (dungeon.seal)
+			raw["seal"] = [float(ds["pos"][0]), float(ds["pos"][1]), float(ds.get("width", 6.0)), float(ds.get("rot", 0.0))]
 	else:
 		md = _dungeon(src_id)
 		md.model = "map_" + src_id          # cenário provisório até o E3
@@ -3458,9 +3535,45 @@ static func _rift(rid: String) -> MapDef:
 	var echo: Array = lay["echo"]
 	var ep: Vector3 = echo[0]
 	md.npcs = [_npc("rift_echo_" + rid, str(r["echo"]), ep.x, ep.z, Balance.RIFT_ECHO_ROLE, RIFT_STONE_COLOR, RIFT_ECHO_LINES, float(echo[1]))]
-	md.obstacles = md.obstacles + rift_seal_obstacles(lay["seal"])
+	md.obstacles = md.obstacles + rift_seal_obstacles(lay["seal"]) + dungeon_gate_obstacles(dg)
 	md.rift_layout = lay
+	md.dungeon = dg
 	return md
+
+## Portas da masmorra grande (M1), colisores de estágio `rift_gate` (RiftSystem.gate_closed, via MapGeometry.stage_on):
+## "shortcut:<i>" = atalho i (fechado até o chefe `after_boss` cair), "event" = portas do evento (fechadas enquanto ele corre).
+## Ponto do atalho: shortcuts[i].choke [x, z, rot, largura]; sem ele, o choke do corredor `shortcut` que liga from/to (M0).
+static func dungeon_gate_obstacles(dg: Dictionary) -> Array:
+	var out: Array = []
+	var scs: Array = dg.get("shortcuts", [])
+	for i in scs.size():
+		var ch := shortcut_choke(dg, scs[i])
+		if ch.size() >= 3:
+			out.append(_gate_wall(ch, "shortcut:%d" % i))
+	var ev: Variant = dg.get("event", {})
+	if ev is Dictionary:
+		for d in (ev as Dictionary).get("doors", []):
+			if (d as Array).size() >= 3:
+				out.append(_gate_wall(d, "event"))
+	return out
+
+## [x, z, rot, largura] da porta de um atalho ([] = sem ponto).
+static func shortcut_choke(dg: Dictionary, sc: Dictionary) -> Array:
+	if sc.has("choke"):
+		return sc["choke"]
+	var ends := [str(sc.get("from", "")), str(sc.get("to", ""))]
+	for c in dg.get("corridors", []):
+		if bool(c.get("shortcut", false)) and str(c["a"]) in ends and str(c["b"]) in ends and c.has("choke"):
+			var q: Array = c["choke"]
+			return [float(q[0]), float(q[1]), float(q[2]) if q.size() > 2 else 0.0, float(c.get("w", 6.0))]
+	return []
+
+static func _gate_wall(q: Array, tag: String) -> Dictionary:
+	var w: float = float(q[3]) if q.size() > 3 else 6.0
+	var o := _ob("wall", float(q[0]), float(q[1]), w + 1.0, 2.6, 1.6, C_STONE, float(q[2]))
+	o["hidden"] = true
+	o["rift_gate"] = tag
+	return o
 
 ## Pontos da Fenda: o bloco "rift" do JSON (E3: entry [x,z], echo_npc [x,z,facing], seal [x,z,largura,rot], boss_hall/guardian_hall
 ## [x,z,r], objects [[x,z]...], exit [x,z]) e, para o que faltar, a conta na masmorra de origem: saída = o portal dela, entrada

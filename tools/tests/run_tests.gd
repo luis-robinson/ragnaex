@@ -4364,6 +4364,20 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_rift_missions(gd, sim, save)
 	_reseed(sim, "_check_rift_points")
 	_check_rift_points(gd, sim)
+	_reseed(sim, "_check_dg60_arena")
+	_check_dg60_arena(gd, sim, save)
+	_reseed(sim, "_check_dg60_events")
+	_check_dg60_events(gd, sim, save)
+	_reseed(sim, "_check_dg60_boss_mods")
+	_check_dg60_boss_mods(gd)
+	_reseed(sim, "_check_dg60_gate_view")
+	_check_dg60_gate_view(gd, sim)
+	_reseed(sim, "_check_vault")
+	_check_vault(gd, sim, save)
+	_reseed(sim, "_check_mythic_affixes")
+	_check_mythic_affixes(gd, sim, save)
+	_reseed(sim, "_check_instance_system")
+	_check_instance_system(gd, sim, save)
 	_reseed(sim, "_check_vfx_v3v5")
 	_check_vfx_v3v5()
 	_reseed(sim, "_check_loading_steps")
@@ -5840,6 +5854,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_bot_stealth(gd, sim)
 	_check_bot_group(gd, sim)
 	_check_tank_pull(gd, sim)
+	_check_bot_dungeon(gd, sim)
 	_check_bot_leader(gd, sim)
 	_check_roster(gd, sim, save_ref)
 	_check_guild_growth(gd, sim, save_ref)
@@ -5849,6 +5864,8 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_mvp(gd, sim, save_ref)
 	_check_auction(gd, sim, save_ref)
 	_check_auction_ui(gd, sim, save_ref)
+	_check_rift_ui(gd, sim, save_ref)
+	_check_encounter_journal(gd)
 	_check_druid_attr_convert(gd)
 	_check_assassin_start_daggers(gd, sim)
 	_check_dash_nodes(gd, sim)
@@ -21187,6 +21204,14 @@ func _check_boss_signatures(gd) -> void:
 			check(sigs.size() == 1 and sigs[0] == SIG_BOSSES[mid], "AC-S1 %s: exatamente 1 assinatura (%s)" % [mid, ", ".join(sigs)])
 		elif not sigs.is_empty():
 			check(md.is_boss, "assinatura só em chefe (%s)" % mid)
+	for rid in MapsCatalog.RIFTS:              # masmorra grande do 60 (M1): assinatura que só o eco do chefe ganha na instância
+		var mods: Dictionary = MapsCatalog.rift_boss_mods(rid)
+		for bid in mods:
+			for pre in ["add", "heroic"]:
+				for id in mods[bid].get(pre + "_skills", []):
+					if gd.skills.has(id) and (gd.skills[id] as SkillDef).boss_signature:
+						check((gd.monsters.get(bid) as MonsterDef).is_boss, "assinatura de instância %s em chefe (%s)" % [id, bid])
+						owners[id] = int(owners.get(id, 0)) + 1
 	for id in gd.skills:
 		var s: SkillDef = gd.skills[id]
 		if not s.boss_signature:
@@ -23190,6 +23215,210 @@ func _check_tank_pull(gd, sim) -> void:
 		sim.party_leave(o)
 	for o in [lead, tank, dps, other]:
 		sim.despawn(o)
+
+## Bots em masmorra grande do 60 (BotDungeon, GDD fim-de-jogo-60-masmorras-raides §7, M0): mapa de laboratório com dois bandos
+## em linha (a 20 m): o tanque não puxa o 2º com o 1º vivo, a guarda não deixa pisar no aggro do 2º, e com o bloco `dungeon`
+## vazio (todo mapa de hoje) nada muda no bot. `--only=bot_dungeon`
+func _check_bot_dungeon(gd, sim) -> void:
+	# masmorra grande do catálogo (M1: Fenda/instância) só abre para o grupo do jogador: lá a regra não manda (o jogador lidera)
+	var open_dg: Array = gd.maps.keys().filter(func(mid): return not (gd.maps[mid] as MapDef).dungeon.is_empty() and not (gd.maps[mid] as MapDef).instance)
+	check(open_dg.is_empty(), "bot_dungeon: mapa do catálogo com bloco dungeon é instância do grupo do jogador: %s" % [open_dg])
+	var saved := {"maps": sim.maps, "player": sim.player, "away": sim.away_every, "wb": sim.world_boss}
+	sim.maps = {}
+	sim.away_every = 1
+	sim.player = null
+	sim.world_boss = {}
+	var blade: String = "votive_blade_g2"
+	var mk_def := func(id: String, with_block: bool) -> MapDef:
+		var d := MapDef.new()
+		d.id = id
+		d.size = Vector2(140, 60)
+		d.spawn_point = Vector3(-40, 0, 0)
+		d.parent_map = "city_aldara"
+		d.level_range = Vector2i(60, 60)
+		d.spawners = [{"monster_id": blade, "pos": Vector3(0, 0, 0), "radius": 2.0, "count": 3, "respawn": 99999.0},
+			{"monster_id": blade, "pos": Vector3(20, 0, 0), "radius": 2.0, "count": 3, "respawn": 99999.0}]
+		if with_block:
+			d.dungeon = {"halls": {"entrada": [-40, 0, 8, "entry"], "h1": [0, 0, 8, "trash"], "h2": [20, 0, 8, "trash"]},
+				"route": ["entrada", "h1", "h2"], "edges": [["entrada", "h1"], ["h1", "h2"]], "shortcuts": [],
+				"packs": [{"id": "p1", "at": "h1", "pos": [0, 0], "spawners": [0], "notable": false, "order": 1},
+					{"id": "p2", "at": "h2", "pos": [20, 0], "spawners": [1], "notable": false, "order": 2}],
+				"bosses": [], "path_len_m": 60.0}
+		return d
+	var fill := func(m: Dictionary) -> void:
+		for sp: Dictionary in m["spawners"]:
+			sp["spent"] = true
+			sp["primed"] = true
+			for k in 3:
+				sim.spawn_monster(gd.monsters[blade], m["def"].id, MapGeometry.random_walkable(sim, m["def"], sp["def"]["pos"], 2.0), sp)
+	var member := func(cid: String, bid: String, map_id: String, pos: Vector3) -> SimEntity:
+		var b: SimEntity = sim.spawn_bot(gd.classes[cid], "Dg_" + cid, map_id, pos, 60)
+		b.build_id = bid
+		sim._gear_bot(b)
+		sim._skill_bot(b)
+		b.recompute_stats()
+		sim._slot_bot(b)
+		b.heal_full()
+		return b
+	# 1) bloco vazio: o mesmo pensamento com a regra ligada e desligada
+	var plain: MapDef = mk_def.call("dg_check_plain", false)
+	sim.load_map(plain)
+	var pm: Dictionary = sim.maps["dg_check_plain"]
+	fill.call(pm)
+	check(not BotDungeon.active(pm), "bot_dungeon: mapa sem bloco = regra desligada")
+	var pl: SimEntity = member.call("paladin", "guardiao", "dg_check_plain", Vector3(-12, 0, 0))
+	var pf: SimEntity = member.call("berserker", "", "dg_check_plain", Vector3(-14, 0, 1))
+	sim.party_invite(pl, pf)
+	sim.party_accept(pf)
+	var same := true
+	for who: SimEntity in [pl, pf]:
+		var outs: Array = []
+		for on in [true, false]:
+			BotDungeon.enabled = on
+			var st0: int = sim.rng.state
+			var br := BotBrain.new()
+			br.setup(who, _seeded_rng(11))
+			var c: InputCommand = br.think(who, sim, pm, 0.05)
+			sim.rng.state = st0
+			outs.append([c.move, c.aim, c.attack, c.skill_slot, c.dash, c.block])
+		same = same and str(outs[0]) == str(outs[1])
+	BotDungeon.enabled = true
+	check(same, "bot_dungeon: bloco vazio, o comando do líder e do seguidor é o mesmo com BotDungeon ligado/desligado")
+	# 2) laboratório com dois bandos em linha
+	var lab: MapDef = mk_def.call("dg_check_lab", true)
+	sim.load_map(lab)
+	var m: Dictionary = sim.maps["dg_check_lab"]
+	fill.call(m)
+	check(BotDungeon.active(m), "bot_dungeon: mapa com bloco = regra ligada")
+	var tank: SimEntity = member.call("paladin", "guardiao", "dg_check_lab", Vector3(-40, 0, 0))
+	var heal: SimEntity = member.call("bishop", "sacerdote", "dg_check_lab", Vector3(-41, 0, 1))
+	var dps: SimEntity = member.call("berserker", "", "dg_check_lab", Vector3(-41, 0, -1))
+	for o in [heal, dps]:
+		sim.party_invite(tank, o)
+		sim.party_accept(o)
+	check(BotDungeon.runs(sim, tank) and sim.party_leader(dps) == tank, "bot_dungeon: grupo só de bots com o tanque líder")
+	var st := BotDungeon.state(sim, m)
+	var p1: Array = (st["live"][0] as Array).duplicate()
+	var p2: Array = (st["live"][1] as Array).duplicate()
+	check(int(st["cur"]) == 0 and p1.size() == 3 and p2.size() == 3, "bot_dungeon: objetivo atual = 1º bando da rota (3 + 3 vivos)")
+	check(p2.all(func(o): return BotDungeon.is_quiet(sim, m, o)) and not p1.any(func(o): return BotDungeon.is_quiet(sim, m, o)), "bot_dungeon: só o 2º bando é quieto (fora da escolha)")
+	# tanque mais perto do 2º bando que do 1º: puxa o 1º mesmo assim
+	var tb: BotBrain = tank.brain
+	var stg: Vector3 = Vector3(10, 0, 14)
+	(st["stage"] as Dictionary)[0] = stg
+	tank.position = stg
+	heal.position = stg + Vector3(-1, 0, 1)
+	dps.position = stg + Vector3(1, 0, 1)
+	var near2: bool = stg.distance_to(p2[0].position) < stg.distance_to(p1[0].position) + 6.0
+	var pull: SimEntity = BotDungeon.pull_target(tb, tank, sim, m, sim.party_members(tank), tank)
+	check(near2 and pull != null and p1.has(pull), "bot_dungeon: grupo pronto no ponto, o tanque puxa o 1º bando (não o 2º, perto também)")
+	tb.dg_pull = -1
+	# guarda: passo reto para o 2º bando vira contorno/parada fora do aggro dele
+	var g: SimEntity = p2[0]
+	var keep: float = g.monster_def.aggro_range + dps.radius + Balance.BOT_DG_AGGRO_PAD
+	dps.position = g.position + Vector3(-(keep + 0.3), 0, 0)
+	var gc := InputCommand.new()
+	gc.move = Vector2(1, 0)
+	gc.dash = true
+	BotDungeon.guard(sim, m, dps, gc)
+	var nxt := Vector2(dps.position.x, dps.position.z) + gc.move * Balance.BOT_DG_GUARD_LOOK
+	check(not gc.dash and nxt.distance_to(Vector2(g.position.x, g.position.z)) >= keep - 0.05, "bot_dungeon: a guarda tira o dash e não deixa o passo entrar no aggro do bando quieto")
+	# skill que leva o corpo (salto/investida) mirada no bando quieto: a guarda corta a skill; mirada para trás: passa
+	var leap_i := -1
+	for k in dps.skills.size():
+		if dps.skills[k] != null and dps.skills[k].effects.has("dash") and float(dps.skills[k].effects["dash"]) > 1.0:
+			leap_i = k
+	if leap_i >= 0:
+		var lc := InputCommand.new()
+		lc.skill_slot = leap_i
+		lc.aim = g.position
+		BotDungeon.guard(sim, m, dps, lc)
+		var lb := InputCommand.new()
+		lb.skill_slot = leap_i
+		lb.aim = dps.position + Vector3(-10, 0, 0)
+		BotDungeon.guard(sim, m, dps, lb)
+		check(lc.skill_slot == -1 and lb.skill_slot == leap_i, "bot_dungeon: salto para dentro do aggro do bando quieto é cortado, para longe passa (%d/%d)" % [lc.skill_slot, lb.skill_slot])
+	else:
+		check(false, "bot_dungeon: o berserker do teste tem uma skill com dash (para conferir a guarda do salto)")
+	(st["stage"] as Dictionary).erase(0)
+	for o: SimEntity in [tank, heal, dps]:
+		o.position = Vector3(-40 - (0 if o == tank else 1), 0, 0)
+	# corrida de verdade: o 2º bando nunca acorda com o 1º vivo
+	var early := false
+	var t := 0.0
+	var p1_dead := -1.0
+	var p2_awake := -1.0
+	while t < 150.0:
+		sim.tick(0.05)
+		t += 0.05
+		var p1_live := p1.any(func(o): return o.is_alive())
+		var p2_eng := p2.any(func(o): return o.is_alive() and o.aggro_target >= 0)
+		if p1_live and p2_eng:
+			early = true
+		if not p1_live and p1_dead < 0.0:
+			p1_dead = t
+		if p2_eng and p2_awake < 0.0:
+			p2_awake = t
+		if not p1_live and not p2.any(func(o): return o.is_alive()):
+			break
+	check(not early, "bot_dungeon: o 2º bando não acorda com o 1º vivo (1º caiu em %.0f s, 2º acordou em %.0f s)" % [p1_dead, p2_awake])
+	check(p1_dead > 0.0 and p2_awake > p1_dead, "bot_dungeon: o grupo limpa o 1º bando e depois puxa o 2º (%.0f s / %.0f s)" % [p1_dead, p2_awake])
+	# 3) grafo de caminho (salões + meio dos corredores, atalho com portão do chefe): montado uma vez no parse
+	var gdef := MapDef.new()
+	gdef.dungeon = {"halls": {"a": [0, 0, 8, "entry"], "b": [40, 0, 8, "trash"], "c": [40, 40, 8, "trash"]}, "route": ["a", "b", "c"],
+		"edges": [["a", "b"], ["b", "c"]], "corridors": [{"a": "a", "b": "b", "mid": [20, 5]}, {"a": "b", "b": "c", "mid": [40, 20]}],
+		"shortcuts": [{"from": "c", "to": "a", "after_boss": 1}], "packs": [], "bosses": []}
+	var gi: Dictionary = BotDungeon.parse(gdef)
+	var gn: Array = gi["nodes"]
+	var gadj: Array = gi["adj"]
+	check(gn.size() == 6, "bot_dungeon: grafo = 3 salões + 2 corredores + 1 atalho = 6 nós (%d)" % gn.size())
+	check(gn.has(Vector3(20, 0, 5)) and gn.has(Vector3(40, 0, 20)), "bot_dungeon: o nó do corredor fica no corridors[].mid, não no meio reto")
+	var gates_a: Array = (gadj[0] as Array).map(func(x): return int(x[2]))
+	check((gadj[0] as Array).size() == 2 and gates_a.has(0) and gates_a.has(1), "bot_dungeon: o salão a liga o corredor (livre) e o atalho (portão do chefe 1): %s" % [gates_a])
+	var gb := BotBrain.new()
+	BotDungeon.plan(gb, heal, sim, m, heal.position + Vector3(3, 0, 0))
+	check(gb.dg_path.size() == 1, "bot_dungeon: com linha livre para o corpo o caminho é só o destino (%d pontos)" % gb.dg_path.size())
+	# 4) rede de segurança (§13): seguidor parado longe do líder por BOT_DG_STUCK_S vai para perto dele
+	var sb := BotBrain.new()
+	var st0: float = sim.time
+	dps.position = MapGeometry.random_walkable(sim, m["def"], heal.position + Vector3(Balance.BOT_DG_CATCHUP_R + 12.0, 0, 0), 1.0)
+	var far0: float = dps.position.distance_to(heal.position)
+	var scmd := InputCommand.new()
+	var stuck_early := BotDungeon.catch_up(sb, dps, sim, m, heal, scmd, 0.1) and dps.position.distance_to(heal.position) < 4.0
+	sim.time = st0 + Balance.BOT_DG_STUCK_S + 0.5
+	BotDungeon.catch_up(sb, dps, sim, m, heal, scmd, 0.1)
+	sim.time = st0
+	check(far0 > Balance.BOT_DG_CATCHUP_R and not stuck_early and dps.position.distance_to(heal.position) <= 4.0,
+		"bot_dungeon: seguidor preso %.0f s a %.0f m do líder volta para perto dele (agora a %.1f m)" % [Balance.BOT_DG_STUCK_S, far0, dps.position.distance_to(heal.position)])
+	# 4b) bolsão: anda em volta (2 m por passo) sem chegar mais perto = preso igual; 4c) líder andando longe = trilha, não preso
+	var pocket_bb := BotBrain.new()
+	var pocket0: Vector3 = MapGeometry.random_walkable(sim, m["def"], heal.position + Vector3(Balance.BOT_DG_CATCHUP_R + 12.0, 0, 0), 1.0)
+	var pocket_circled := false
+	for k in range(4):
+		dps.position = pocket0 + Vector3(0, 0, 2.0 if k % 2 == 0 else -2.0)     # vai e volta, sempre à mesma distância do líder
+		sim.time = st0 + k * (Balance.BOT_DG_STUCK_S + 0.5) / 3.0
+		pocket_circled = BotDungeon.catch_up(pocket_bb, dps, sim, m, heal, scmd, 0.1) and dps.position.distance_to(heal.position) <= 4.0
+	sim.time = st0
+	var trail_bb := BotBrain.new()
+	var pocket_lead0: Vector3 = heal.position
+	dps.position = pocket0
+	var pocket_trailed := false
+	for k in range(4):
+		heal.position = pocket_lead0 + Vector3(0, 0, Balance.BOT_DG_STUCK_LEAD_MOVE * 0.6 * k)
+		sim.time = st0 + k * (Balance.BOT_DG_STUCK_S + 0.5) / 3.0
+		pocket_trailed = pocket_trailed or (BotDungeon.catch_up(trail_bb, dps, sim, m, heal, scmd, 0.1) and dps.position.distance_to(heal.position) <= 4.0)
+	heal.position = pocket_lead0
+	sim.time = st0
+	check(pocket_circled and not pocket_trailed, "bot_dungeon: andar em volta num bolsão sem chegar perto conta como preso (%s); seguir um líder que anda não (%s)" % [pocket_circled, pocket_trailed])
+	for o in [heal, dps, pf]:
+		sim.party_leave(o)
+	for mid in sim.maps:
+		for e: SimEntity in (sim.maps[mid]["entities"] as Array).duplicate():
+			sim.despawn(e)
+	sim.maps = saved["maps"]
+	sim.player = saved["player"]
+	sim.away_every = saved["away"]
+	sim.world_boss = saved["wb"]
 
 ## Praia dos Caranguejos mais cheia (2026-11-24, pedido do usuário): spawners = JSON x SPAWN_COUNT_MULT x SPAWN_MAP_MULT (raio x √mult),
 ## chefe único continua único, outro mapa não muda; as caçadas dos caranguejos saem do Pescador Joca (HUNT_GIVERS).
@@ -42736,6 +42965,241 @@ class AuctionSpy:
 				out.append(c)
 		return out
 
+## Fonte falsa da Pedra das Fendas (RiftUi.src): rift_info fixo, guarda o último rift_open com a dificuldade.
+class RiftUiSpy:
+	var info := {}
+	var opened: Array = []
+	func rift_info(_e) -> Dictionary:
+		return info
+	func rift_open_error(_e, _rid, _lv, _d := "mythic") -> String:
+		return ""
+	func rift_open(_e, rid, lv, d := "mythic") -> String:
+		opened = [rid, lv, d]
+		return ""
+
+## A mesma fonte com a API de antes da dificuldade (3 argumentos): a janela não pode mandar o 4º.
+class RiftUiSpyOld:
+	var info := {}
+	var opened: Array = []
+	func rift_info(_e) -> Dictionary:
+		return info
+	func rift_open_error(_e, _rid, _lv) -> String:
+		return ""
+	func rift_open(_e, rid, lv) -> String:
+		opened = [rid, lv]
+		return ""
+
+## Hospedeiro falso da janela (npc_ui / windows): conta reconstruções e o fechar.
+class RiftUiHost:
+	var mode := "rift"
+	var hud = null
+	var rebuilt := 0
+	var closed := false
+	func _rebuild(_n := "") -> void:
+		rebuilt += 1
+	func close() -> void:
+		closed = true
+
+func _rui_nodes(n: Node, out: Array) -> Array:
+	out.append(n)
+	for c in n.get_children():
+		_rui_nodes(c, out)
+	return out
+
+func _rui_button(root: Node, text: String) -> Button:
+	for n in _rui_nodes(root, []):
+		if n is Button and (n as Button).text == text:
+			return n
+	return null
+
+func _rui_has_text(root: Node, part: String) -> bool:
+	for n in _rui_nodes(root, []):
+		if (n is Label and (n as Label).text.contains(part)) or (n is Button and (n as Button).text.contains(part)):
+			return true
+	return false
+
+## Pedra das Fendas com dificuldade (game/ui/rift_ui.gd; fim-de-jogo-60-masmorras-raides §4/§8, M1): trava Normal -> Heroica ->
+## Mítica (motivo no botão cinza, progresso antigo abre a Mítica), ✔ por dificuldade, "Entrar" manda a dificuldade escolhida,
+## Fenda comum igual à de antes (sem seletor, sim de 3 argumentos), formas do rastreador. Fonte falsa em RiftUi.src. `--only=rift_ui`
+func _check_rift_ui(gd, sim, _save) -> void:
+	var base := {"id": "rift_votive", "name": "Fenda Votiva", "short": "Arena Eterna", "act": 5, "best": 1, "guardian": "Campeão Eterno",
+		"big": true, "normal_done": false, "heroic_done": false, "difficulties": ["normal", "heroic", "mythic"]}
+	var r0 := base.duplicate()
+	check(RiftUi.diff_lock(r0, "normal") == "" and RiftUi.diff_lock(r0, "heroic") == "Vença a Normal antes"
+		and RiftUi.diff_lock(r0, "mythic") == "Vença a Heroica antes", "rift_ui: sem nada vencido só a Normal abre (Heroica: %s, Mítica: %s)"
+		% [RiftUi.diff_lock(r0, "heroic"), RiftUi.diff_lock(r0, "mythic")])
+	var r1 := base.duplicate()
+	r1["normal_done"] = true
+	check(RiftUi.diff_lock(r1, "heroic") == "" and RiftUi.diff_lock(r1, "mythic") != "", "rift_ui: Normal vencida abre a Heroica, não a Mítica")
+	var r2 := r1.duplicate()
+	r2["heroic_done"] = true
+	check(RiftUi.diff_lock(r2, "mythic") == "", "rift_ui: Heroica vencida abre a Mítica")
+	var r_old := base.duplicate()
+	r_old["best"] = 4
+	check(RiftUi.diff_lock(r_old, "mythic") == "", "rift_ui: progresso antigo da Fenda (best > 1) abre a Mítica")
+	var r_off := r2.duplicate()
+	r_off["difficulties"] = ["normal", "mythic"]
+	check(RiftUi.diff_lock(r_off, "heroic") == "Fechada", "rift_ui: dificuldade fora da lista da sim fica fechada")
+	check(RiftUi.diff_done(r2, "normal") and RiftUi.diff_done(r2, "heroic") and not RiftUi.diff_done(r2, "mythic")
+		and RiftUi.diff_done(r_old, "mythic"), "rift_ui: marca de vencida por dificuldade")
+	var plain := {"id": "rift_velthar", "name": "Fenda de Vel'Thar", "short": "Cripta de Vel'Thar", "act": 1, "best": 3, "guardian": "Rei Lich"}
+	check(RiftUi.diff_lock(plain, "mythic") == "" and RiftUi.diff_lock(plain, "normal") != "" and RiftUi.diff_of(plain) == "mythic",
+		"rift_ui: Fenda comum só tem a Mítica (o nível de hoje)")
+	var keep_pick: Dictionary = RiftUi.diff_pick.duplicate()
+	RiftUi.diff_pick.clear()
+	check(RiftUi.diff_of(r0) == "normal" and RiftUi.diff_of(r1) == "heroic" and RiftUi.diff_of(r2) == "mythic",
+		"rift_ui: padrão = a dificuldade mais alta aberta")
+	RiftUi.diff_pick["rift_votive"] = "heroic"
+	check(RiftUi.diff_of(r0) == "normal" and RiftUi.diff_of(r2) == "heroic", "rift_ui: escolha travada volta para a aberta; aberta vale")
+	# --- janela com a fonte falsa ---
+	var old_src: Object = RiftUi.src
+	var spy := RiftUiSpy.new()
+	RiftUi.src = spy
+	RiftUi.msg = ""
+	RiftUi.diff_pick.clear()
+	spy.info = {"error": "", "rifts": [r1.duplicate(), plain.duplicate()], "run": {}}
+	var host := RiftUiHost.new()
+	var body := VBoxContainer.new()
+	RiftUi.build(host, body)
+	var bn := _rui_button(body, "✔ Normal")
+	var bh := _rui_button(body, "Heroica")
+	var bm := _rui_button(body, "Mítica")
+	check(bn != null and not bn.disabled and bh != null and not bh.disabled and bh.button_pressed and bm != null and bm.disabled
+		and bm.tooltip_text == "Vença a Heroica antes" and _rui_has_text(body, "Vença a Heroica antes"),
+		"rift_ui: seletor (✔ Normal, Heroica escolhida, Mítica cinza com o motivo à vista)")
+	var enters: Array = _rui_nodes(body, []).filter(func(n): return n is Button and (n as Button).text == "Entrar")
+	check(enters.size() == 2, "rift_ui: um Entrar por linha (masmorra grande e Fenda comum): %d" % enters.size())
+	if enters.size() == 2:
+		(enters[0] as Button).pressed.emit()
+	check(spy.opened == ["rift_votive", 1, "heroic"] and host.closed, "rift_ui: Entrar manda a dificuldade escolhida (%s)" % [spy.opened])
+	check(_rui_has_text(body, "Cripta de Vel'Thar") and _rui_has_text(body, "Nível 3") and _rui_button(body, "Diário de Encontros") != null,
+		"rift_ui: Fenda comum com o nível de hoje e a masmorra grande com o Diário")
+	body.free()
+	# Mítica escolhida: o nível aparece; a Fenda comum continua sem seletor
+	spy.info = {"error": "", "rifts": [r2.duplicate()], "run": {}}
+	RiftUi.pick["rift_votive"] = 1
+	body = VBoxContainer.new()
+	RiftUi.build(host, body)
+	check(_rui_has_text(body, "Nível 1") and _rui_button(body, "Mítica") != null and _rui_button(body, "Mítica").button_pressed,
+		"rift_ui: Mítica escolhida mostra o nível")
+	body.free()
+	# sim de antes (3 argumentos): Fenda comum entra sem o 4º argumento e sem seletor
+	var old_spy := RiftUiSpyOld.new()
+	RiftUi.src = old_spy
+	old_spy.info = {"error": "", "rifts": [plain.duplicate()], "run": {}}
+	host.closed = false
+	body = VBoxContainer.new()
+	RiftUi.build(host, body)
+	check(_rui_button(body, "Normal") == null and _rui_button(body, "Heroica") == null and not _rui_has_text(body, "Masmorra grande"),
+		"rift_ui: Fenda comum sem seletor de dificuldade")
+	var go := _rui_button(body, "Entrar")
+	if go != null:
+		go.pressed.emit()
+	check(old_spy.opened == ["rift_velthar", 3], "rift_ui: sim de 3 argumentos recebe só (e, id, nível) (%s)" % [old_spy.opened])
+	body.free()
+	RiftUi.src = old_src
+	RiftUi.diff_pick = keep_pick
+	RiftUi.pick.erase("rift_votive")
+	RiftUi.msg = ""
+	# --- rastreador ---
+	var q := [{"text": "Quebre os altares", "have": 3, "count": 3, "done": true}, {"text": "Apague os braseiros", "have": 1, "count": 4, "done": false}]
+	var old_run := {"map": "rift_velthar", "level": 3, "done": false, "quests": q, "seal_open": false, "seal_hint": "Selo: derrube o chefe"}
+	check(RiftUi.tracker_text(old_run) == "[b][color=#59ffa0]Fenda · nível 3[/color][/b]\n[color=#9f9]✔ Quebre os altares[/color]  3/3\n[color=#eee]Apague os braseiros[/color]  1/4\n   [color=#888]Selo: derrube o chefe[/color]\n",
+		"rift_ui: rastreador da Fenda comum igual ao de antes:\n%s" % RiftUi.tracker_text(old_run))
+	check(RiftUi.tracker_text({"map": "rift_velthar", "level": 1, "quests": []}) == "" and RiftUi.tracker_text({}) == "", "rift_ui: Fenda comum antes do eco = sem bloco")
+	var bosses: Array = []
+	for i in 5:
+		bosses.append({"id": "b%d" % i, "name": "Chefe %d" % i, "order": i + 1, "dead": i < 2, "fork": i == 1 or i == 2})
+	var big := {"map": "rift_votive", "name": "Arena Eterna", "level": 1, "difficulty": "heroic", "bosses": bosses, "packs_dead": 11, "packs_total": 24,
+		"event": {"state": "running", "wave": 2, "waves": 3, "name": "Torneio"}, "shortcuts": [{"after_boss": 1, "open": true}, {"after_boss": 4, "open": false}], "quests": []}
+	var tt := RiftUi.tracker_text(big)
+	check(tt.contains("Arena Eterna (Heroica)") and tt.contains("Chefes 2/5") and tt.contains("Bandos 11/24") and tt.contains("Torneio: onda 2/3")
+		and tt.contains("Atalho aberto"), "rift_ui: rastreador da masmorra grande:\n%s" % tt)
+	big["event"] = {"state": "done", "wave": 3, "waves": 3}
+	big["difficulty"] = "mythic"
+	big["level"] = 4
+	big["quests"] = q
+	tt = RiftUi.tracker_text(big)
+	check(not tt.contains("onda") and tt.contains("(Mítica 4)") and tt.contains("Quebre os altares") and tt.find("Chefes") < tt.find("Quebre"),
+		"rift_ui: Mítica mostra o nível e as missões de dentro abaixo:\n%s" % tt)
+	big.erase("name")
+	check(RiftUi.big_header(big).contains(str(MapsCatalog.RIFTS["rift_votive"]["short"])), "rift_ui: sem nome na corrida usa o do catálogo")
+
+## Diário de Encontros (game/ui/encounter_journal.gd; §8, M1): chefes da Arena Eterna na ordem com a bifurcação, papel,
+## skills/fases dos dados com "Nova"/"Heroica" do rift_boss_mods, saque por dificuldade (§6), "em breve" sem dados,
+## janela montada e a ação ui_journal (tecla U, trocável). `--only=encounter_journal`
+func _check_encounter_journal(gd) -> void:
+	var keep: Dictionary = EncounterJournal.dev_dungeon.duplicate()
+	if (gd.maps["rift_votive"].dungeon as Dictionary).is_empty():      # mapa do catálogo ainda sem o bloco: o de laboratório (M0)
+		EncounterJournal.dev_dungeon["rift_votive"] = MapsCatalog.rift_map("rift_votive", "dg60_spike").dungeon
+	var rows := EncounterJournal.boss_rows("rift_votive")
+	check(rows.size() == 5 and rows.map(func(r): return int(r["order"])) == [1, 2, 3, 4, 5], "encounter_journal: 5 chefes na ordem (%d)" % rows.size())
+	if rows.size() == 5:
+		check(rows.map(func(r): return bool(r["fork"])) == [false, true, true, false, false] and EncounterJournal.fork_text(rows) == "2 e 3, em qualquer ordem",
+			"encounter_journal: bifurcação = 2 e 3 (%s)" % EncounterJournal.fork_text(rows))
+		check(str(rows[4]["role"]).begins_with("Chefe final") and str(rows[0]["role"]).contains("atalho 1"), "encounter_journal: papel (final, atalho do chefe 1)")
+		var ids: Array = rows.map(func(r): return str(r["id"]))
+		check(ids == ["boss_hargo", "boss_lanista", "boss_houndmistress", "boss_founder", "boss_eternal_champion"], "encounter_journal: chefes da Arena Eterna %s" % [ids])
+		var mods := EncounterJournal.mods_of("rift_votive")
+		for r: Dictionary in rows:
+			check(str(r["name"]) != "" and str(r["name"]) != str(r["id"]), "encounter_journal: nome do chefe %s" % r["id"])
+			for s: Dictionary in r["skills"]:
+				check(str(s["text"]) != "", "encounter_journal: %s / %s tem texto dos dados" % [r["id"], s["id"]])
+			var m: Dictionary = mods.get(str(r["id"]), {})
+			var tags: Array = (r["skills"] as Array).map(func(s): return str(s["tag"])) + (r["phases"] as Array).map(func(p): return str(p["tag"]))
+			if not (m.get("add_skills", []) as Array).is_empty() or not (m.get("add_phases", []) as Array).is_empty():
+				check(tags.has("new"), "encounter_journal: %s marca a mecânica Nova" % r["id"])
+			if not (m.get("heroic_skills", []) as Array).is_empty() or not (m.get("heroic_phases", []) as Array).is_empty():
+				check(tags.has("heroic"), "encounter_journal: %s marca a mecânica Heroica" % r["id"])
+	var ln := EncounterJournal.loot_rows("normal")
+	var lh := EncounterJournal.loot_rows("heroic")
+	var lm := EncounterJournal.loot_rows("mythic")
+	check(not ln.is_empty() and str(ln[0][1]) == "+0/+1" and not lh.is_empty() and str(lh[0][1]) == "+3"
+		and lh.any(func(r): return str(r[0]).begins_with("Ancestral")) and not ln.any(func(r): return str(r[0]).begins_with("Ancestral")),
+		"encounter_journal: saque Normal +0/+1, Heroica +3 com Ancestral no final (%s / %s)" % [ln, lh])
+	check(lm.any(func(r): return str(r[0]) == "Marcas da Fenda") and EncounterJournal.loot_rows("x").is_empty(), "encounter_journal: Mítica dá Marcas")
+	var soon := ""
+	for rid in MapsCatalog.RIFTS:
+		if not EncounterJournal.has_data(str(rid)):
+			soon = str(rid)
+			break
+	# M3: as cinco viraram masmorras grandes; "(em breve)" só aparece enquanto alguma ainda não tem o bloco dungeon
+	check(soon != "" or MapsCatalog.RIFTS.keys().all(func(r): return EncounterJournal.has_data(str(r))), "encounter_journal: masmorra sem dados = (em breve); com todas prontas, todas têm dados")
+	var host := RiftUiHost.new()
+	var body := VBoxContainer.new()
+	EncounterJournal.sel = "rift_votive"
+	EncounterJournal.loot_diff = "heroic"
+	EncounterJournal.build(host, body)
+	check(_rui_has_text(body, "(em breve)") == (soon != "") and _rui_has_text(body, "2 e 3, em qualquer ordem") and _rui_has_text(body, "[Heroica]")
+		and _rui_has_text(body, "Lendário 60 da sua build"), "encounter_journal: janela (lista, bifurcação, etiqueta Heroica, saque)")
+	var tab := _rui_button(body, "Mítica")
+	if tab != null:
+		tab.pressed.emit()
+	check(EncounterJournal.loot_diff == "mythic" and host.rebuilt > 0, "encounter_journal: aba de saque troca e reconstrói")
+	body.free()
+	if soon != "":
+		EncounterJournal.sel = soon
+		body = VBoxContainer.new()
+		EncounterJournal.build(host, body)
+		check(_rui_has_text(body, "Em breve"), "encounter_journal: masmorra sem dados diz em breve")
+		body.free()
+	EncounterJournal.sel = ""
+	EncounterJournal.loot_diff = "normal"
+	EncounterJournal.dev_dungeon = keep
+	# ação trocável ui_journal (padrão U), sem tecla repetida
+	check(InputMap.has_action("ui_journal") and KeyBindings.ACTIONS.any(func(a): return a[0] == "ui_journal"), "encounter_journal: ação ui_journal no InputMap e nas Configurações")
+	var evs := InputMap.action_get_events("ui_journal") if InputMap.has_action("ui_journal") else []
+	check(not evs.is_empty() and evs[0] is InputEventKey and (evs[0] as InputEventKey).physical_keycode == KEY_U, "encounter_journal: padrão U")
+	var dup: Array = []
+	for a in KeyBindings.ACTIONS:
+		if str(a[0]) != "ui_journal" and InputMap.has_action(str(a[0])):
+			for ev in InputMap.action_get_events(str(a[0])):
+				if ev is InputEventKey and (ev as InputEventKey).physical_keycode == KEY_U:
+					dup.append(a[0])
+	check(dup.is_empty(), "encounter_journal: U não é de outra ação %s" % [dup])
+	var wk: Dictionary = (load("res://game/ui/windows.gd") as Script).get_script_constant_map()["KEYS"]
+	check(str(wk.get("journal", "")) == "ui_journal", "encounter_journal: janela journal ligada à ação")
+
 ## Janela do Leiloeiro (game/ui/auction_ui.gd; casa-de-leiloes.md §6): textos puros, as 4 abas, e cada botão chama o repasse
 ## certo da sim (espião AuctionSpy em AuctionUi.src): comprar, anunciar (com o preço sugerido e o lote), cancelar, pegar tudo;
 ## "Seu" sem Comprar; longe do balcão os botões ficam cinza; filtros no formato do contrato. `--only=auction_ui`
@@ -46594,6 +47058,8 @@ func _check_rift(gd, sim, save) -> void:
 	e.heal_full()
 	check(RiftSystem.open_error(sim, e, rid, 1).contains("Concórdia"), "rift: sem a missão final a Pedra recusa (%s)" % RiftSystem.open_error(sim, e, rid, 1))
 	e.quests_completed.append(MapsCatalog.ACT5_END_QUEST)
+	check(RiftSystem.open_error(sim, e, rid, 1).contains("Heroica") == RiftSystem.is_big(rid), "rift: masmorra grande pede a Heroica antes da Mítica (%s)" % RiftSystem.open_error(sim, e, rid, 1))
+	InstanceSystem.mark_cleared(e, rid, "heroic")       # Vel'Thar virou masmorra grande (M3): a Mítica abre depois da Heroica
 	check(RiftSystem.open_error(sim, e, rid, 1) == "", "rift: 60 + missão final + perto da Pedra = nível 1 aberto (%s)" % RiftSystem.open_error(sim, e, rid, 1))
 	check(RiftSystem.open_error(sim, e, rid, 3).contains("Abra o nível 2"), "rift: nível acima do aberto recusa 'abra o nível N antes' (%s)" % RiftSystem.open_error(sim, e, rid, 3))
 	e.position = at + Vector3(30, 0, 0)
@@ -46613,13 +47079,14 @@ func _check_rift(gd, sim, save) -> void:
 	var mobs: Array = (m.get("entities", []) as Array).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER)
 	var want := 0
 	for sp in md.spawners:
-		want += RiftSystem.spawn_count(gd.monsters.get(str(sp["monster_id"])), int(sp["count"]))     # densidade E6 (RIFT_SPAWN_MULT; chefes no número do mapa)
-	check(mobs.size() == want and mobs.all(func(x: SimEntity): return x.rift_level == 1 and x.level == Balance.RIFT_LEVEL),
+		want += int(sp["count"]) if RiftSystem.is_big(rid) else RiftSystem.spawn_count(gd.monsters.get(str(sp["monster_id"])), int(sp["count"]))     # densidade E6 (RIFT_SPAWN_MULT; chefes no número do mapa); masmorra grande (M3) = o número do mapa
+	check((mobs.size() == want or (RiftSystem.is_big(rid) and mobs.size() >= want and mobs.size() <= want + 2)) and mobs.all(func(x: SimEntity): return x.rift_level == 1 and x.level == Balance.RIFT_LEVEL),     # grande: + o que o chefe põe ao nascer
 		"rift: spawners cheios de uma vez, todos ecos do 60 no nível 1 (%d de %d)" % [mobs.size(), want])
 	var ok_hp := true
 	for x: SimEntity in mobs:
 		var base: float = x.monster_def.hp * (Balance.FIELD_MOB_HP_MULT if x.field_mob else 1.0)
-		ok_hp = ok_hp and absf(x.stats.max_hp - base * RiftSystem.hp_mult_for(x.monster_def.id, x.monster_def.is_boss, 1)) < 1.0 and absf(x.stats.patk - x.monster_def.atk * (Balance.FIELD_MOB_DMG_MULT if x.field_mob else 1.0) * RiftSystem.atk_mult(1)) < 0.01
+		var ak := AffixSystem.scale_of(AffixSystem.affixes_for(1), x.monster_def.is_boss)     # Mítica L1: Fortificado (M2)
+		ok_hp = ok_hp and absf(x.stats.max_hp - base * RiftSystem.diff_hp_mult("mythic", x.monster_def.id, x.monster_def.is_boss, 1, RiftSystem.is_big(rid)) * ak.x) < 1.0 and absf(x.stats.patk - x.monster_def.atk * (Balance.FIELD_MOB_DMG_MULT if x.field_mob else 1.0) * RiftSystem.diff_atk_mult("mythic", 1, RiftSystem.is_big(rid)) * ak.y) < 0.01
 	check(ok_hp, "rift: vida/ataque de cada monstro = eco(60) × fórmula do nível 1 (AC3)")
 	check(gd.monsters[g_id].level == g_level0 and gd.monsters[g_id].hp == g_hp0 and g_level0 != Balance.RIFT_LEVEL, "rift: o MonsterDef do catálogo não muda")
 	var guard: SimEntity = null
@@ -46671,7 +47138,8 @@ func _check_rift(gd, sim, save) -> void:
 			if x.kind == SimEntity.Kind.MONSTER:
 				var hb: float = x.monster_def.hp * (Balance.FIELD_MOB_HP_MULT if x.field_mob else 1.0)
 				var ab: float = x.monster_def.atk * (Balance.FIELD_MOB_DMG_MULT if x.field_mob else 1.0)
-				ok = ok and x.rift_level == lv and absf(x.stats.max_hp / hb - RiftSystem.hp_mult_for(x.monster_def.id, x.monster_def.is_boss, lv)) < 1e-4 and absf(x.stats.patk / ab - RiftSystem.atk_mult(lv)) < 1e-4
+				var ak := AffixSystem.scale_of(AffixSystem.affixes_for(lv), x.monster_def.is_boss)     # Fortificado/Tirânico (M2)
+				ok = ok and x.rift_level == lv and absf(x.stats.max_hp / hb - RiftSystem.diff_hp_mult("mythic", x.monster_def.id, x.monster_def.is_boss, lv, RiftSystem.is_big(rid)) * ak.x) < 1e-4 and absf(x.stats.patk / ab - RiftSystem.diff_atk_mult("mythic", lv, RiftSystem.is_big(rid)) * ak.y) < 1e-4
 		check(ok, "rift: nível %d: HP ×%.2f e ATK ×%.2f em todo monstro (AC3)" % [lv, RiftSystem.hp_mult(lv), RiftSystem.atk_mult(lv)])
 		# 9) save dentro da Fenda: grava a Concórdia e o recorde; nunca a Fenda
 		if lv == 10:
@@ -46701,6 +47169,578 @@ func _check_rift(gd, sim, save) -> void:
 		check(not sim.maps.has(rid), "rift: trocar de mapa fecha a Fenda do nível %d" % lv)
 	sim.player = keep_player
 	for x in [e, b, o]:
+		sim.despawn(x)
+
+## Masmorra grande do 60 (M1, GDD fim-de-jogo-60-masmorras-raides §3/§4/§6): Arena Eterna (rift_votive) com Normal/Heroica/Mítica,
+## selo da bifurcação, atalhos, O Torneio (ondas, reset no wipe), mecânicas a mais nos ecos, saque +N, save `dungeon60`; Fendas sem
+## bloco "dungeon" iguais. Enquanto o JSON novo da Arena não chega, o mapa de laboratório dg60_spike faz o papel dela (evento injetado).
+## `--only=dg60_arena`
+func _check_dg60_arena(gd, sim, save) -> void:
+	var rid := "rift_votive"
+	if not RiftSystem.run_of(sim).is_empty():
+		RiftSystem.close(sim, "reset")
+	# 0) números (§4, §6)
+	check(is_equal_approx(float(Balance.DG60_NORMAL["pack_hp"]), 15.0) and is_equal_approx(float(Balance.DG60_NORMAL["boss_hp"]), 20.0)
+		and is_equal_approx(float(Balance.DG60_NORMAL["atk"]), 1.25)
+		and is_equal_approx(float(Balance.DG60_HEROIC["hp"]), 1.4) and is_equal_approx(float(Balance.DG60_HEROIC["atk"]), 1.0)
+		and is_equal_approx(float(Balance.DG60_BOSS_DROP["normal"]), 0.5) and is_equal_approx(float(Balance.DG60_BOSS_DROP["heroic"]), 0.6)
+		and Balance.DG60_LOOT_PLUS["normal"] == [0, 1] and Balance.DG60_LOOT_PLUS["heroic"] == [3, 3], "dg60: constantes do §4/§6")
+	check(is_equal_approx(RiftSystem.diff_hp_mult("normal", "votive_blade_g2", false, 1), 15.0) and is_equal_approx(RiftSystem.diff_hp_mult("normal", "boss_hargo", true, 1), 20.0)
+		and is_equal_approx(RiftSystem.diff_hp_mult("heroic", "votive_blade_g2", false, 1), 21.0) and is_equal_approx(RiftSystem.diff_hp_mult("heroic", "boss_hargo", true, 1), 28.0)
+		and is_equal_approx(RiftSystem.diff_atk_mult("normal", 1), 1.25) and is_equal_approx(RiftSystem.diff_atk_mult("heroic", 1), 1.25)
+		and is_equal_approx(RiftSystem.diff_hp_mult("mythic", "boss_hargo", true, 7), RiftSystem.hp_mult_for("boss_hargo", true, 7))
+		and is_equal_approx(RiftSystem.diff_atk_mult("mythic", 7), RiftSystem.atk_mult(7)), "dg60: vida/ATK por dificuldade (Normal 15/20 ×1,25; Heroica ×1,4/×1,0; Mítica da Fenda pequena = fórmula da Fenda)")
+	check(RiftSystem.diff_hp_mult("mythic", "votive_blade_g2", false, 1, true) > RiftSystem.diff_hp_mult("heroic", "votive_blade_g2", false, 1)
+		and RiftSystem.diff_hp_mult("mythic", "boss_hargo", true, 1, true) > RiftSystem.diff_hp_mult("heroic", "boss_hargo", true, 1)
+		and RiftSystem.diff_atk_mult("mythic", 1, true) > RiftSystem.diff_atk_mult("heroic", 1)
+		and RiftSystem.diff_hp_mult("mythic", "boss_hargo", true, 10, true) > RiftSystem.diff_hp_mult("mythic", "boss_hargo", true, 9, true),
+		"dg60: Mítica da masmorra grande sai da Heroica e sobe com o nível (a escada nunca desce)")
+	# 1) Fendas sem bloco "dungeon": só Mítica, densidade de sempre
+	for r2 in MapsCatalog.RIFTS:
+		if (gd.maps[r2] as MapDef).dungeon.is_empty():
+			check(RiftSystem.difficulties(r2) == ["mythic"] and not RiftSystem.is_big(r2) and RiftSystem.difficulty_error(null, r2, "normal").contains("Mítica")
+				and RiftSystem.difficulty_error(null, r2, "mythic") == "",
+				"dg60: %s sem masmorra grande fica só Mítica" % r2)
+	check(RiftSystem.spawn_count(gd.monsters["citadel_knight"], 2) == 4 and RiftSystem.spawn_count(gd.monsters["citadel_knight"], 2, true) == 2, "dg60: masmorra grande usa a contagem crua (sem RIFT_SPAWN_MULT)")
+	# 2) mecânicas dos chefes (§3.4): skills/fases existem, clipe do modelo, assinatura com som; catálogo intacto
+	var mods := MapsCatalog.rift_boss_mods(rid)
+	check(mods.size() == 5 and mods.keys().all(func(k): return k in ["boss_hargo", "boss_lanista", "boss_houndmistress", "boss_founder", "boss_eternal_champion"]), "dg60: mecânicas para os 5 chefes da Arena")
+	for bid in mods:
+		var mm: Dictionary = mods[bid]
+		var bm: MonsterDef = gd.monsters[bid]
+		var base_clips := {}
+		for sid in bm.skill_ids:
+			base_clips[(gd.skills[sid] as SkillDef).clip] = true
+		for ph in bm.phases:
+			for sid in ph.get("skills", []):
+				base_clips[(gd.skills[sid] as SkillDef).clip] = true
+		check((mm.has("add_skills") or mm.has("add_phases")) and (mm.has("heroic_skills") or mm.has("heroic_phases")), "dg60: %s tem 1 mecânica nova e 1 heroica" % bid)
+		for pre in ["add", "heroic"]:
+			for sid in mm.get(pre + "_skills", []):
+				var s: SkillDef = gd.skills.get(sid)
+				check(s != null and base_clips.has(s.clip) and (not s.boss_signature or (Sfx.SIG_WARN.has(sid) and Sfx.SIG_EFFECT.has(sid))) and not (sid in bm.skill_ids),
+					"dg60: %s: %s existe, usa um clipe que o modelo já toca e avisa com som se for assinatura" % [bid, sid])
+			for ph in mm.get(pre + "_phases", []):
+				check(float(ph["hp"]) > 0.0 and float(ph["hp"]) < 1.0 and (not ph.has("summon") or gd.monsters.has(str(ph["summon"]["id"]))), "dg60: %s: fase nova com vida e lacaio válidos" % bid)
+	var copy: MonsterDef = gd.monsters["boss_founder"].duplicate()
+	var n_ph0: int = gd.monsters["boss_founder"].phases.size()
+	var n_sk0: int = gd.monsters["boss_founder"].skill_ids.size()
+	RiftSystem.apply_boss_mods(copy, mods["boss_founder"], true)
+	check(copy.phases.size() == n_ph0 + 1 and copy.skill_ids.size() == n_sk0 + 1 and gd.monsters["boss_founder"].phases.size() == n_ph0
+		and gd.monsters["boss_founder"].skill_ids.size() == n_sk0 
+		and float(copy.phases[0]["hp"]) >= float(copy.phases[-1]["hp"]), "dg60: mods entram na cópia (fases em ordem), o catálogo não muda")
+	# 3) mapa de laboratório no lugar da Arena (até o JSON novo chegar) + evento injetado
+	var keep_def: MapDef = gd.maps[rid]
+	var lab: MapDef = keep_def if not keep_def.dungeon.is_empty() and keep_def.dungeon.has("event") else MapsCatalog.rift_map(rid, "dg60_spike")
+	if lab != keep_def:
+		var dg: Dictionary = lab.dungeon
+		var hall: Array = dg["halls"]["evento"]
+		var doors: Array = []
+		for c in dg["corridors"]:
+			if "evento" in [str(c["a"]), str(c["b"])]:
+				doors.append([float(c["choke"][0]), float(c["choke"][1]), float(c["choke"][2]), float(c["w"])])
+		var spots: Array = []
+		for k in 3:
+			var a := TAU * k / 3.0
+			spots.append([float(hall[0]) + cos(a) * float(hall[2]) * 0.5, float(hall[1]) + sin(a) * float(hall[2]) * 0.5])
+		dg["event"] = {"hall": "evento", "kind": "tournament", "doors": doors, "spots": spots, "braziers": []}
+		lab.obstacles = lab.obstacles + MapsCatalog.dungeon_gate_obstacles({"event": dg["event"]})
+		gd.maps[rid] = lab
+	var gates := {}
+	for ob in lab.obstacles:
+		if ob.has("rift_gate"):
+			gates[str(ob["rift_gate"])] = int(gates.get(str(ob["rift_gate"]), 0)) + 1
+	check(not lab.dungeon.is_empty() and RiftSystem.is_big(rid) and RiftSystem.difficulties(rid) == ["normal", "heroic", "mythic"] and gates.has("shortcut:0") and gates.has("shortcut:1")
+		and gates.has("event") and lab.obstacles.any(func(o): return o.has("rift_seal")), "dg60: mapa da Arena com bloco dungeon, selo, 2 atalhos e portas do evento (%s)" % [gates])
+	# 4) jogador na Pedra + 1 bot no grupo; desbloqueio (AC3)
+	var keep_player: SimEntity = sim.player
+	if not sim.maps.has("city_concordia"):
+		sim.load_map(gd.maps["city_concordia"])
+	var at := Vector3(float(MapsCatalog.RIFT_STONES["city_concordia"][1]), 0, float(MapsCatalog.RIFT_STONES["city_concordia"][2])) + Vector3(0, 0, -1.6)
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Arenista", "city_concordia", at)
+	sim.player = e
+	e.level = Balance.MAX_LEVEL
+	e.build_id = "guardiao"
+	e.quests_completed.append(MapsCatalog.ACT5_END_QUEST)
+	e.recompute_stats()
+	e.heal_full()
+	var b: SimEntity = sim.spawn_bot(gd.classes["bishop"], "Parceiro", "city_concordia", at + Vector3(1.5, 0, 0), Balance.MAX_LEVEL)
+	ArenaSystem._form_party(sim, e, [b])
+	check(sim.rift_open_error(e, rid, 1, "normal") == "" and sim.rift_open_error(e, rid, 1, "heroic").contains("Normal")
+		and sim.rift_open_error(e, rid, 1, "mythic").contains("Heroica") and sim.rift_open_error(e, rid, 1, "epic").contains("desconhecida"),
+		"dg60: Normal aberta; Heroica pede a Normal; Mítica pede a Heroica (%s / %s)" % [sim.rift_open_error(e, rid, 1, "heroic"), sim.rift_open_error(e, rid, 1, "mythic")])
+	e.rift_best[rid] = 3
+	check(sim.rift_open_error(e, rid, 1, "mythic") == "" and sim.rift_open_error(e, rid, 3, "mythic") == "", "dg60: avô: rift_best > 1 já abre a Mítica")
+	e.rift_best.erase(rid)
+	e.dungeon60[rid] = {"normal": true, "heroic": false}
+	check(sim.rift_open_error(e, rid, 1, "heroic") == "" and sim.rift_open_error(e, rid, 1, "mythic").contains("Heroica"), "dg60: Normal vencida abre a Heroica")
+	e.dungeon60.clear()
+	var row0: Dictionary = {}
+	for r0 in sim.rift_info(e)["rifts"]:
+		if str(r0["id"]) == rid:
+			row0 = r0
+	check(bool(row0.get("big", false)) and row0.get("difficulties", []) == ["normal", "heroic", "mythic"] and not bool(row0.get("normal_done", true)), "dg60: rift_info lista big/dificuldades/vitórias")
+	# 5) Normal: escala, contagem crua, mods só da Normal
+	check(sim.rift_open(e, rid, 1, "normal") == "", "dg60: abre a Normal")
+	sim.tick(1.0 / 60.0)
+	var m: Dictionary = sim.maps.get(rid, {})
+	check(not m.is_empty() and e.map_id == rid and b.map_id == rid, "dg60: jogador e grupo entram na Arena")
+	if m.is_empty():
+		gd.maps[rid] = keep_def
+		sim.player = keep_player
+		return
+	var mobs: Array = (m["entities"] as Array).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER)
+	var want := 0
+	for sp in lab.spawners:
+		want += int(sp["count"])
+	var raw: Dictionary = MapsCatalog.act3_zone_data("dg60_spike" if lab != keep_def else rid)
+	var raw_n := 0
+	for sp in raw.get("spawners", []):
+		raw_n += int(sp["count"])
+	check(mobs.size() == want and want == raw_n, "dg60: contagem crua do JSON (%d monstros, JSON %d)" % [mobs.size(), raw_n])
+	var ok := true
+	var by_id := {}
+	for x: SimEntity in mobs:
+		by_id[x.monster_def.id] = x
+		ok = ok and is_equal_approx(x.rift_hp_mult, 20.0 if x.monster_def.is_boss else 15.0) and is_equal_approx(x.rift_atk_mult, 1.25)
+	check(ok, "dg60: Normal = bando vida ×15, chefe ×20, ATK ×1,25 em todo monstro")
+	var hargo: SimEntity = by_id.get("boss_hargo")
+	var ids_of := func(x: SimEntity) -> Array: return x.skills.map(func(s: SkillDef): return s.id)
+	check(hargo != null and "mob_dg60_hargo_ash" in ids_of.call(hargo) and not ("mob_dg60_hargo_chains" in ids_of.call(hargo)), "dg60: Normal: Hargo ganha a mecânica nova, não a heroica")
+	check(gd.monsters["boss_hargo"].skill_ids.size() == 2, "dg60: o Hargo do catálogo não muda")
+	var info0: Dictionary = sim.rift_info(e)["run"]
+	check(str(info0.get("difficulty", "")) == "normal" and (info0.get("bosses", []) as Array).size() == 5 and int(info0.get("packs_total", 0)) == (lab.dungeon["packs"] as Array).size()
+		and int(info0.get("packs_dead", -1)) == 0 and str(info0["event"]["state"]) == "idle" and (info0.get("shortcuts", []) as Array).size() == 2
+		and (info0["bosses"] as Array).filter(func(x): return bool(x["fork"])).size() == 2 and (info0.get("quests", []) as Array).is_empty(),
+		"dg60: rift_info da corrida (dificuldade, 5 chefes, 2 na bifurcação, bandos, evento, atalhos, sem missões na Normal)")
+	var gate_on := func(tag: String) -> bool:
+		for ob in lab.obstacles:
+			if str(ob.get("rift_gate", "")) == tag or (tag == "seal" and ob.has("rift_seal")):
+				return MapGeometry.stage_on(sim, ob)
+		return false
+	check(gate_on.call("seal") and gate_on.call("shortcut:0") and gate_on.call("shortcut:1") and not gate_on.call("event"), "dg60: no começo selo e atalhos fechados, portas do evento abertas")
+	# 6) chefe 1 cai: atalho 1 abre
+	sim._kill(hargo, e)
+	check(bool(sim.rift_run["bosses"][0]["dead"]) and not gate_on.call("shortcut:0") and gate_on.call("shortcut:1"), "dg60: Hargo caiu = atalho 1 aberto, atalho 2 fechado")
+	# 7) O Torneio: entra no salão, portas fecham, ondas, wipe zera, recomeça e acaba
+	var ev: Dictionary = sim.rift_run["event"]
+	var hall_c: Vector3 = ev["hall"][0]
+	e.position = hall_c
+	b.position = hall_c + Vector3(1, 0, 0)
+	sim.tick(1.0 / 60.0)
+	check(str(ev["state"]) == "running" and int(ev["wave"]) == 1 and (ev["alive"] as Array).size() == int(Balance.DG60_EVENT_WAVE_SIZE[0]) and gate_on.call("event"),
+		"dg60: Torneio começa no salão: portas fechadas, onda 1 com %d duelistas" % (ev["alive"] as Array).size())
+	for id in (ev["alive"] as Array).duplicate():
+		sim._kill(sim.entities[int(id)], e)
+	sim.tick(1.0 / 60.0)
+	ev["next_at"] = sim.time
+	sim.tick(1.0 / 60.0)
+	check(int(ev["wave"]) == 2 and (ev["alive"] as Array).size() == int(Balance.DG60_EVENT_WAVE_SIZE[1]), "dg60: onda limpa = a próxima entra (onda 2)")
+	var wave_ids: Array = (ev["alive"] as Array).duplicate()
+	for x in [e, b]:
+		x.hp = 0.0
+		x.set_state(SimEntity.State.DEAD)
+	sim.tick(1.0 / 60.0)
+	check(str(ev["state"]) == "idle" and int(ev["wave"]) == 0 and (ev["alive"] as Array).is_empty() and not gate_on.call("event")
+		and wave_ids.all(func(i): return not sim.entities.has(int(i))) and bool(sim.rift_run["bosses"][0]["dead"]), "dg60: grupo inteiro morto = Torneio volta ao começo, portas abertas, Hargo segue morto")
+	for x in [e, b]:
+		x.set_state(SimEntity.State.IDLE)
+		x.heal_full()
+		x.map_id = rid
+	e.position = hall_c
+	b.position = hall_c + Vector3(1, 0, 0)
+	sim.tick(1.0 / 60.0)
+	for w in int(Balance.DG60_EVENT_WAVES):
+		var last := w + 1 == int(Balance.DG60_EVENT_WAVES)
+		if last:
+			check((ev["alive"] as Array).any(func(i): return (sim.entities[int(i)] as SimEntity).monster_def.id == Balance.DG60_EVENT_ELITE), "dg60: a última onda traz o eco de elite")
+		for id in (ev["alive"] as Array).duplicate():
+			sim._kill(sim.entities[int(id)], e)
+		sim.tick(1.0 / 60.0)
+		if not last:
+			ev["next_at"] = sim.time
+			sim.tick(1.0 / 60.0)
+	check(str(ev["state"]) == "done" and not gate_on.call("event") and int(ev["wave"]) == int(Balance.DG60_EVENT_WAVES), "dg60: %d ondas vencidas = Torneio feito, portas abertas" % Balance.DG60_EVENT_WAVES)
+	# 8) bifurcação: um chefe não abre o selo; os dois abrem (Normal: sem missões)
+	sim._kill(by_id["boss_lanista"], e)
+	check(gate_on.call("seal") and not RiftSystem.seal_open(sim), "dg60: só o Lanista morto = selo fechado")
+	sim._kill(by_id["boss_houndmistress"], e)
+	check(RiftSystem.seal_open(sim) and not gate_on.call("seal"), "dg60: Lanista e Matilheira mortos = selo aberto (Normal sem missões)")
+	sim._kill(by_id["boss_founder"], e)
+	check(not gate_on.call("shortcut:1"), "dg60: Fundidora caiu = atalho 2 aberto")
+	# 9) saque +N por dificuldade (§6)
+	var normal_ok := true
+	for k in 12:
+		var got: Array = RiftSystem.dungeon_drop(sim, e, "normal", true)
+		normal_ok = normal_ok and got.size() == 1 and (gd.items[got[0]] as ItemDef).plus in [0, 1]
+	var hero: Array = RiftSystem.dungeon_drop(sim, e, "heroic", true)
+	check(normal_ok and not hero.is_empty() and (gd.items[hero[0]] as ItemDef).plus == 3 and RiftSystem.dungeon_drop(sim, e, "mythic", true).is_empty(),
+		"dg60: o final solta lendário 60 +0/+1 na Normal, +3 na Heroica; Mítica fica com a regra da Fenda (%s)" % [hero])
+	var marks0: int = int(e.inventory.get("rift_mark", 0))
+	# 10) final cai = vitória da Normal, sem Marcas (o piso da Glória Sem Fim é do medidor de arena: zerado aqui)
+	(by_id["boss_eternal_champion"] as SimEntity).tribute_arena = 0.0
+	sim._kill(by_id["boss_eternal_champion"], e)
+	var marks1: int = int(e.inventory.get("rift_mark", 0))
+	check(bool(sim.rift_run["done"]) and RiftSystem.cleared(e, rid, "normal") and not RiftSystem.cleared(e, rid, "heroic") and marks1 == marks0
+		and RiftSystem.difficulty_error(e, rid, "heroic") == "" and RiftSystem.best(e, rid) == 1, "dg60: final caiu = Normal vencida (Heroica aberta), sem Marcas nem nível L")
+	# 11) save: ida e volta; save antigo sem o campo
+	var keep_slot: int = save.slot
+	save.slot = TEST_SLOT
+	save.save_player(e)
+	var d: Dictionary = save.load_data()
+	var back: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Volta", "city_concordia", at + Vector3(0, 0, -2))
+	save.apply_to(back, d)
+	check(RiftSystem.cleared(back, rid, "normal") and not RiftSystem.cleared(back, rid, "heroic"), "dg60: save ida e volta do campo dungeon60 (%s)" % [d.get("dungeon60")])
+	var old := d.duplicate(true)
+	old.erase("dungeon60")
+	save.apply_to(back, old)
+	check(back.dungeon60.is_empty(), "dg60: save antigo sem o campo = nada vencido")
+	save.delete_slot(TEST_SLOT)
+	save.slot = keep_slot
+	sim.despawn(back)
+	var leave_run := func() -> void:
+		sim._pending_map_changes.append({"e": e, "map": "city_concordia", "pos": at})     # sair = a Fenda fecha no tick
+		sim.tick(1.0 / 60.0)
+		sim.tick(1.0 / 60.0)
+	leave_run.call()
+	# 12) Heroica: escala × DG60_HEROIC e a mecânica heroica; Mítica grande: selo pede missões
+	RiftSystem.start(sim, e, rid, 1, "heroic")
+	sim.tick(1.0 / 60.0)
+	var hm: Array = (sim.maps.get(rid, {"entities": []})["entities"] as Array).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER)
+	var hok := not hm.is_empty()
+	var hh: SimEntity = null
+	for x: SimEntity in hm:
+		hok = hok and is_equal_approx(x.rift_hp_mult, 28.0 if x.monster_def.is_boss else 21.0) and is_equal_approx(x.rift_atk_mult, 1.25)
+		if x.monster_def.id == "boss_hargo":
+			hh = x
+	check(hok and hh != null and "mob_dg60_hargo_chains" in ids_of.call(hh), "dg60: Heroica = vida ×1,6 e ATK ×1,3 sobre a Normal; Hargo ganha as Correntes")
+	leave_run.call()
+	RiftSystem.start(sim, e, rid, 2, "mythic")
+	check(str(sim.rift_run["difficulty"]) == "mythic" and RiftSystem.seal_quests(sim.rift_run) == Balance.RIFT_SEAL_QUESTS and int(sim.rift_run["level"]) == 2,
+		"dg60: Mítica da Arena = nível L e o selo pede as missões")
+	leave_run.call()
+	gd.maps[rid] = keep_def
+	sim.player = keep_player
+	for x in [e, b]:
+		sim.despawn(x)
+
+## Eventos das masmorras grandes do M3 (GDD fim-de-jogo-60-masmorras-raides §3.3; DungeonEventSystem): Velas Negras (Vel'Thar),
+## O Anão Ferreiro (Kharzun), A Dança dos Espelhos (Lumeria), Queimar a Biomassa (Colmeia). Por tipo: começa, avança, falha/recomeça,
+## termina e as portas abrem; e um grupo de 5 bots sem jogador termina cada um sozinho (corrida curta, sem os bandos).
+const DG60EV_KINDS := {"rift_velthar": "candles", "rift_kharzun": "escort", "rift_lumeria": "mirrors", "rift_hive": "nodes"}
+const DG60EV_COMP := ["paladin:guardiao", "bishop:sacerdote", "berserker:", "elementalist:", "ranger:"]
+const DG60EV_BOT_LIMIT_S := 300.0      # s de sim para o grupo de bots terminar o evento
+
+func _check_dg60_events(gd, sim, save) -> void:
+	if not RiftSystem.run_of(sim).is_empty():
+		RiftSystem.close(sim, "reset")
+	var keep_player: SimEntity = sim.player
+	if not sim.maps.has("city_concordia"):
+		sim.load_map(gd.maps["city_concordia"])
+	check(DungeonEventSystem.NAMES.size() == 5 and RiftUi.event_line({"kind": "candles", "text": "Velas 3/5"}) == "Velas 3/5"
+		and RiftUi.event_line({"kind": "tournament", "wave": 2, "waves": 3, "text": "Onda 2/3"}) == "onda 2/3", "dg60 eventos: 5 tipos com nome; linha do rastreador")
+	for rid in DG60EV_KINDS:
+		var evd: Variant = (gd.maps[rid] as MapDef).dungeon.get("event", {})
+		check(evd is Dictionary and str(evd.get("kind", "")) == DG60EV_KINDS[rid]
+			and str(DungeonEventSystem.setup(gd.maps[rid]).get("state", "")) == "idle", "dg60 eventos: %s tem o evento %s" % [rid, DG60EV_KINDS[rid]])
+	var odd := MapDef.new()
+	odd.dungeon = {"event": {"kind": "candles", "hall": "x"}}
+	check(str(DungeonEventSystem.setup(odd)["state"]) == "none", "dg60 eventos: tipo sem os pontos dele = sem evento")
+	for rid in DG60EV_KINDS:
+		_dg60ev_rules(gd, sim, rid, str(DG60EV_KINDS[rid]))
+	for rid in DG60EV_KINDS:
+		_dg60ev_bots(gd, sim, rid)
+	sim.player = keep_player
+
+## Grupo de bots num ponto da Concórdia; o 1º é o "jogador" da corrida (como no dungeon_probe).
+func _dg60ev_party(gd, sim, comp: Array) -> Array:
+	var at := Vector3(float(MapsCatalog.RIFT_STONES["city_concordia"][1]), 0, float(MapsCatalog.RIFT_STONES["city_concordia"][2])) + Vector3(0, 0, -2.0)
+	var party: Array = []
+	for i in comp.size():
+		var spec := str(comp[i])
+		var b: SimEntity = sim.spawn_bot(gd.classes[spec.get_slice(":", 0)], "Ev%d" % i, "city_concordia", at + Vector3(i, 0, 0), Balance.MAX_LEVEL)
+		if spec.get_slice(":", 1) != "":
+			b.build_id = spec.get_slice(":", 1)
+		sim._gear_bot(b)
+		var sd: SetDef = gd.sets.get(gd.set_id_for(b.class_def.id, b.build_id, Balance.ACT5_SET_LEVEL))
+		if sd != null:
+			for iid in sd.armor:
+				b.equipment[(gd.items[iid] as ItemDef).slot] = gd.items[iid]
+			for iid in sim.bot_set_weapons(b, sd):
+				var w: ItemDef = gd.items[iid]
+				b.equipment[ItemDef.Slot.OFFHAND if w.slot == ItemDef.Slot.OFFHAND or iid.ends_with("_offhand") else ItemDef.Slot.WEAPON] = w
+		sim._skill_bot(b)
+		sim._slot_bot(b)
+		for pair in [["potion_hp_m", 5], ["potion_mp_m", 3]]:
+			b.inventory.erase(pair[0])
+			b.add_item(pair[0], pair[1])
+		b.potion_slots[0] = "potion_hp_m"
+		b.potion_slots[1] = "potion_mp_m"
+		b.recompute_stats()
+		b.heal_full()
+		party.append(b)
+	for i in range(1, party.size()):
+		sim.party_invite(party[0], party[i])
+		sim.party_accept(party[i])
+	sim.player = party[0]
+	sim.set_player_command(InputCommand.new())
+	return party
+
+## Abre a Normal, derruba o 1º chefe e (bots = true) recolhe os outros monstros do mapa. Devolve o mapa ({} = falhou).
+func _dg60ev_open(sim, rid: String, party: Array, clear_rest: bool) -> Dictionary:
+	RiftSystem.start(sim, party[0], rid, 1, "normal")
+	sim.tick(1.0 / 60.0)
+	var m: Dictionary = sim.maps.get(rid, {})
+	if m.is_empty():
+		return m
+	var first := str(sim.rift_run["bosses"][0]["id"])
+	for x: SimEntity in (m["entities"] as Array).duplicate():
+		if x.kind != SimEntity.Kind.MONSTER:
+			continue
+		if x.monster_def != null and x.monster_def.id == first:
+			sim._kill(x, party[0])
+		elif clear_rest:
+			sim.despawn(x)
+	return m
+
+func _dg60ev_place(party: Array, at: Vector3) -> void:
+	for i in party.size():
+		var x: SimEntity = party[i]
+		if not x.is_alive():
+			x.set_state(SimEntity.State.IDLE)
+			x.heal_full()
+		x.position = at + Vector3(0.8 * i, 0, 0)
+
+func _dg60ev_wipe(sim, party: Array) -> void:
+	for x: SimEntity in party:
+		x.hp = 0.0
+		x.set_state(SimEntity.State.DEAD)
+	sim.tick(1.0 / 60.0)
+
+func _dg60ev_ticks(sim, n: int) -> void:
+	for i in n:
+		sim.tick(1.0 / 60.0)
+
+func _dg60ev_kill_alive(sim, ev: Dictionary, by: SimEntity) -> void:
+	for id in (ev["alive"] as Array).duplicate():
+		var x: SimEntity = sim.entities.get(int(id))
+		if x != null and x.is_alive():
+			sim._kill(x, by)
+
+## Regras de um tipo: começa, avança, falha/recomeça, termina, portas.
+func _dg60ev_rules(gd, sim, rid: String, kind: String) -> void:
+	var party := _dg60ev_party(gd, sim, DG60EV_COMP.slice(0, 2))
+	var lead: SimEntity = party[0]
+	var b: SimEntity = party[1]
+	var m := _dg60ev_open(sim, rid, party, false)
+	check(not m.is_empty(), "dg60 eventos: %s abre" % rid)
+	if m.is_empty():
+		for x in party:
+			sim.despawn(x)
+		return
+	var ev: Dictionary = sim.rift_run["event"]
+	var def: MapDef = m["def"]
+	var door := func() -> bool:
+		for ob in def.obstacles:
+			if str(ob.get("rift_gate", "")) == "event":
+				return MapGeometry.stage_on(sim, ob)
+		return false
+	var hall_c: Vector3 = ev["hall"][0]
+	check(str(ev["state"]) == "idle" and not door.call() and str(ev["kind"]) == kind, "dg60 eventos: %s espera (%s), portas abertas" % [rid, kind])
+	var gn: Array = (m.get("gather", []) as Array).filter(func(n): return (n as Dictionary).has("event"))
+	if kind == "candles":
+		check(gn.size() == (ev["points"] as Array).size() and gn.size() >= 4 and gn.all(func(n): return float(n["ready_at"]) == INF and str(n["kind"]) == "candle"),
+			"dg60 eventos: velas no mapa (%d), fora de uso antes do evento" % gn.size())
+	_dg60ev_place(party, hall_c)
+	sim.tick(1.0 / 60.0)
+	check(str(ev["state"]) == "running" and door.call(), "dg60 eventos: %s começa no salão e fecha as portas" % rid)
+	var info: Dictionary = sim.rift_info(lead)["run"]["event"]
+	var line := RiftUi.tracker_text(sim.rift_info(lead)["run"])
+	match kind:
+		"candles":
+			check(str(info["text"]) == "Velas 0/%d" % gn.size() and line.contains("Velas Negras: Velas 0/") and gn.all(func(n): return float(n["ready_at"]) <= sim.time)
+				and not (ev["alive"] as Array).is_empty(), "dg60 eventos: velas prontas, 1ª leva de mortos, rastreador \"Velas 0/N\"")
+			var any_undead := (ev["alive"] as Array).all(func(i): return Balance.DG60_EVENT_CANDLE_POOL.has(_dg60ev_base_id(sim, int(i))))
+			check(any_undead, "dg60 eventos: a leva vem do pool de mortos de Vel'Thar")
+			check(RiftSystem.use_object(sim, lead, gn[0]) and bool(ev["lit"][0]) and float(gn[0]["ready_at"]) == INF and not RiftSystem.use_object(sim, lead, gn[0])
+				and str(DungeonEventSystem.info(sim)["text"]) == "Velas 1/%d" % gn.size(), "dg60 eventos: F na vela acende (1/N); a mesma não acende de novo")
+			b.position = gn[1]["pos"]
+			b.gather_left = 0.0
+			GatherSystem.start_gather(sim, b, m)
+			var hp0 := b.hp
+			b.hp -= 1.0
+			b.gather_hp = hp0
+			_dg60ev_ticks(sim, int((Balance.GATHER_TIME + 0.3) * 60.0))
+			check(bool(ev["lit"][1]), "dg60 eventos: bot acende a vela pelo F (canal que o golpe não corta)")
+			var n0: int = (ev["alive"] as Array).size()
+			ev["next_at"] = sim.time
+			sim.tick(1.0 / 60.0)
+			check((ev["alive"] as Array).size() > n0 or n0 >= Balance.DG60_EVENT_MAX_ALIVE, "dg60 eventos: nova leva de mortos com vela apagada")
+			_dg60ev_wipe(sim, party)
+			check(str(ev["state"]) == "idle" and not (ev["lit"] as Array).has(true) and gn.all(func(n): return float(n["ready_at"]) == INF) and (ev["alive"] as Array).is_empty()
+				and not door.call(), "dg60 eventos: grupo caído = velas apagam, mortos somem, portas abrem")
+			_dg60ev_place(party, hall_c)
+			sim.tick(1.0 / 60.0)
+			for n in gn:
+				RiftSystem.use_object(sim, lead, n)
+			sim.tick(1.0 / 60.0)
+			check(str(ev["state"]) == "running", "dg60 eventos: todas acesas com mortos vivos = ainda correndo")
+			_dg60ev_kill_alive(sim, ev, lead)
+			sim.tick(1.0 / 60.0)
+		"escort":
+			var smith: SimEntity = sim.entities.get(int(ev["smith"]))
+			var route: Array = ev["route"]
+			var avg := (lead.stats.max_hp + b.stats.max_hp) * 0.5
+			check(smith != null and smith.kind == SimEntity.Kind.NPC and smith.guard and smith.brain == null and smith.position.distance_to(route[0]) < 0.1
+				and absf(smith.stats.max_hp - avg * Balance.DG60_EVENT_ESCORT_HP) < avg * 0.05 and str(info["text"]) == "Ferreiro 0%",
+				"dg60 eventos: Ferreiro Anão nasce no começo da rota com %.1f× a vida média do grupo" % Balance.DG60_EVENT_ESCORT_HP)
+			check(not lead.is_hostile_to(smith) and not smith.is_hostile_to(lead), "dg60 eventos: o grupo não acerta o ferreiro")
+			for x: SimEntity in party:
+				x.position = smith.position + Vector3(1, 0, 1)
+			_dg60ev_ticks(sim, 60)
+			var p1 := float(ev["progress"])
+			check(p1 > Balance.DG60_EVENT_ESCORT_SPEED * 0.5 and smith.position.distance_to(route[0]) > 0.5, "dg60 eventos: com o grupo perto ele anda (%.1f m em 1 s)" % p1)
+			for x: SimEntity in party:
+				x.position = smith.position + Vector3(Balance.DG60_EVENT_ESCORT_NEAR + 15.0, 0, 0)
+			sim.tick(1.0 / 60.0)
+			var p2 := float(ev["progress"])
+			_dg60ev_ticks(sim, 3)
+			check(is_equal_approx(float(ev["progress"]), p2), "dg60 eventos: sem ninguém perto ele para")
+			ev["next_at"] = sim.time
+			sim.tick(1.0 / 60.0)
+			check(not (ev["alive"] as Array).is_empty() and (ev["alive"] as Array).all(func(i): return sim.entities.has(int(i)) and (sim.entities[int(i)] as SimEntity).aggro_target == smith.id),
+				"dg60 eventos: a leva de Kharzun vai no ferreiro")
+			sim._kill(smith, sim.entities[int(ev["alive"][0])])
+			sim.tick(1.0 / 60.0)
+			var smith2: SimEntity = sim.entities.get(int(ev["smith"]))
+			check(str(ev["state"]) == "running" and door.call() and int(ev["fails"]) == 1 and float(ev["progress"]) < 0.1 and smith2 != null and smith2 != smith
+				and smith2.is_alive() and smith2.position.distance_to(route[0]) < 0.5 and (ev["alive"] as Array).is_empty(),
+				"dg60 eventos: ferreiro caído = recomeça do início (leva some, portas seguem fechadas)")
+			_dg60ev_wipe(sim, party)
+			check(str(ev["state"]) == "idle" and not sim.entities.has(smith2.id) and not door.call(), "dg60 eventos: grupo caído = ferreiro some, portas abrem")
+			_dg60ev_place(party, hall_c)
+			sim.tick(1.0 / 60.0)
+			var smith3: SimEntity = sim.entities.get(int(ev["smith"]))
+			for x: SimEntity in party:
+				x.position = route[route.size() - 1]
+			ev["progress"] = float(ev["length"]) - 0.01
+			sim.tick(1.0 / 60.0)
+			check(smith3 != null and not sim.entities.has(smith3.id), "dg60 eventos: ferreiro chegou = sai de cena")
+		"mirrors":
+			var pts: Array = ev["points"]
+			var st0: int = sim.rng.state
+			var o1: Array = range(pts.size())
+			DungeonEventSystem._shuffle(sim, o1)
+			sim.rng.state = st0
+			var o2: Array = range(pts.size())
+			DungeonEventSystem._shuffle(sim, o2)
+			sim.rng.state = st0
+			check(o1 == o2, "dg60 eventos: ordem dos espelhos pelo rng da sim (mesmo estado = mesma ordem)")
+			for x: SimEntity in party:
+				x.position = hall_c
+			b.brain = null                            # parado: o passo de teste é do líder
+			_dg60ev_ticks(sim, int((Balance.DG60_EVENT_MIRROR_GAP + 0.1) * 60.0))
+			var order: Array = (ev["order"] as Array).duplicate()
+			order.sort()
+			var lit := int(ev["lit_i"])
+			check(lit >= 0 and order == range(pts.size()) and str(info["text"]) == "Sequência 0/%d" % Balance.DG60_EVENT_MIRROR_SEQS and not (ev["alive"] as Array).is_empty(),
+				"dg60 eventos: um espelho acende (ordem = permutação dos %d), convidados da sequência entram" % pts.size())
+			lead.position = pts[lit]
+			sim.tick(1.0 / 60.0)
+			check(int(ev["step"]) == 1 and bool(ev["stepped"][lit]) and int(ev["lit_i"]) == -1, "dg60 eventos: pisar no aceso conta (1/5)")
+			lead.position = hall_c
+			_dg60ev_ticks(sim, int((Balance.DG60_EVENT_MIRROR_GAP + 0.1) * 60.0))
+			var lit2 := int(ev["lit_i"])
+			var wrong := -1
+			for k in pts.size():
+				if k != lit2 and not bool(ev["stepped"][k]):
+					wrong = k
+			var n0: int = (ev["alive"] as Array).size()
+			lead.position = pts[wrong]
+			sim.tick(1.0 / 60.0)
+			check(lit2 >= 0 and int(ev["fails"]) == 1 and int(ev["step"]) == 0 and int(ev["lit_i"]) == -1 and (ev["alive"] as Array).size() > n0
+				and not (ev["stepped"] as Array).has(true), "dg60 eventos: espelho errado = leva de castigo e a sequência recomeça")
+			lead.position = hall_c
+			_dg60ev_ticks(sim, int((Balance.DG60_EVENT_MIRROR_RESTART + 0.2) * 60.0))
+			check(int(ev["lit_i"]) >= 0, "dg60 eventos: sequência nova depois do castigo")
+			ev["until"] = sim.time - 0.1
+			sim.tick(1.0 / 60.0)
+			check(int(ev["fails"]) == 2 and int(ev["lit_i"]) == -1, "dg60 eventos: o tempo do espelho acabou = castigo")
+			_dg60ev_wipe(sim, party)
+			check(str(ev["state"]) == "idle" and int(ev["seq"]) == 0 and (ev["alive"] as Array).is_empty() and not door.call(), "dg60 eventos: grupo caído = Dança volta ao começo")
+			_dg60ev_place(party, hall_c)
+			sim.tick(1.0 / 60.0)
+			ev["seq"] = int(ev["seqs"])
+			_dg60ev_kill_alive(sim, ev, lead)
+			sim.tick(1.0 / 60.0)
+		"nodes":
+			var ids: Array = ev["node_ids"]
+			var pts: Array = ev["points"]
+			var ok := ids.size() == pts.size() and pts.size() == 3
+			for i in ids.size():
+				var nd: SimEntity = sim.entities.get(int(ids[i]))
+				ok = ok and nd != null and nd.monster_def.id.begins_with(Balance.DG60_EVENT_NODE_ID) and nd.position.distance_to(pts[i]) < 1.0
+			check(ok and str(info["text"]) == "Nós 0/3", "dg60 eventos: 3 Nós da Colmeia nos pontos, rastreador \"Nós 0/3\"")
+			var n1: SimEntity = sim.entities[int(ids[0])]
+			var creep_ok := not m.has("creep") or ((m["creep"]["nodes"] as Dictionary).has(n1.id) and bool(m["creep"]["nodes"][n1.id]["alive"]))
+			sim._kill(n1, lead)
+			sim.tick(1.0 / 60.0)
+			creep_ok = creep_ok and (not m.has("creep") or not (m["creep"]["nodes"] as Dictionary).has(n1.id) or not bool(m["creep"]["nodes"][n1.id]["alive"]))
+			check(str(DungeonEventSystem.info(sim)["text"]) == "Nós 1/3" and str(ev["state"]) == "running" and door.call() and creep_ok,
+				"dg60 eventos: um nó caído = 1/3, portas seguem fechadas, a biomassa dele recua (creep=%s)" % m.has("creep"))
+			ev["next_at"] = sim.time
+			var w0: int = (ev["alive"] as Array).size()
+			sim.tick(1.0 / 60.0)
+			check((ev["alive"] as Array).size() > w0, "dg60 eventos: leva do enxame com nó vivo")
+			_dg60ev_wipe(sim, party)
+			check(str(ev["state"]) == "idle" and ids.all(func(i): return not sim.entities.has(int(i)) or not (sim.entities[int(i)] as SimEntity).is_alive()) and not door.call(),
+				"dg60 eventos: grupo caído = nós somem, portas abrem")
+			_dg60ev_place(party, hall_c)
+			sim.tick(1.0 / 60.0)
+			for i in ev["node_ids"]:
+				sim._kill(sim.entities[int(i)], lead)
+			sim.tick(1.0 / 60.0)
+	check(str(ev["state"]) == "done" and not door.call() and str(DungeonEventSystem.info(sim)["text"]) != "", "dg60 eventos: %s feito, portas abertas (%s)" % [rid, DungeonEventSystem.info(sim)["text"]])
+	RiftSystem.close(sim, "reset")
+	for x in party:
+		sim.despawn(x)
+
+## Id do catálogo de um monstro da corrida (o eco guarda o id da base).
+func _dg60ev_base_id(sim, id: int) -> String:
+	var x: SimEntity = sim.entities.get(id)
+	return x.monster_def.id if x != null and x.monster_def != null else ""
+
+## Grupo de 5 bots (sem jogador) termina o evento sozinho: corrida curta só com o salão (os bandos e chefes recolhidos).
+func _dg60ev_bots(gd, sim, rid: String) -> void:
+	var party := _dg60ev_party(gd, sim, DG60EV_COMP)
+	var lead: SimEntity = party[0]
+	var m := _dg60ev_open(sim, rid, party, true)
+	if m.is_empty():
+		check(false, "dg60 eventos: %s abre para os bots" % rid)
+		for x in party:
+			sim.despawn(x)
+		return
+	var ev: Dictionary = sim.rift_run["event"]
+	var hall: Array = ev["hall"]
+	_dg60ev_place(party, hall[0])
+	var dt := 1.0 / 30.0
+	var t := 0.0
+	var started := false
+	while t < DG60EV_BOT_LIMIT_S and str(ev["state"]) != "done":
+		var pc: InputCommand = lead.brain.think(lead, sim, sim.maps.get(lead.map_id, m), dt) if lead.is_alive() else InputCommand.new()
+		lead.brain_cmd = pc
+		sim.set_player_command(pc)
+		sim.tick(dt)
+		t += dt
+		started = started or str(ev["state"]) == "running"
+		if sim.rift_run.is_empty():
+			break
+	var info := DungeonEventSystem.info(sim) if not sim.rift_run.is_empty() else {}
+	check(started and str(ev["state"]) == "done" and not RiftSystem.gate_closed(sim, "event"),
+		"dg60 eventos: 5 bots terminam %s sozinhos (%.0f s, %s, falhas %d)" % [DG60EV_KINDS[rid], t, str(info.get("text", "-")), int(info.get("fails", 0))])
+	print("  DG60EV_BOTS %s %s t=%.0f %s falhas=%d" % [rid, str(ev["state"]), t, str(info.get("text", "-")), int(info.get("fails", 0))])
+	RiftSystem.close(sim, "reset")
+	for x in party:
 		sim.despawn(x)
 
 ## Sets Ancestrais (fim-de-jogo-60 §6, E5): 24 conjuntos, raridade 5, × ANCESTRAL_MULT, bônus 2/4/5, visual recolorido, fora dos bots.
@@ -47051,12 +48091,16 @@ func _check_rift_missions(gd, sim, _save) -> void:
 		check(int(run["quests_done"]) == 2 and bool(qs[0]["done"]) and bool(qs[1]["done"]) and _rift_seal_closed(sim, m) and cross_closed,
 			"rift E4: %s: 2 missões (%s, %s) sem o 1º chefe = selo fechado (%d feitas; %s)" % [rid, qs[0]["type"], qs[1]["type"], int(run["quests_done"]), _rift_quest_diag(sim, m, qs)])
 		var rr: Dictionary = MapsCatalog.RIFTS[rid]
+		# masmorra grande (M1, bloco "dungeon"): o selo é o da bifurcação = os dois chefes dela (+ as missões, na Mítica)
+		var seal_ids: Array = [str(rr["boss"])]
+		if RiftSystem.is_big(rid):
+			seal_ids = (run["bosses"] as Array).filter(func(x): return bool(x["fork"])).map(func(x): return str(x["id"]))
 		for x: SimEntity in (m["entities"] as Array).duplicate():
-			if x.kind == SimEntity.Kind.MONSTER and x.is_alive() and _rift_base_id(x) == str(rr["boss"]):
+			if x.kind == SimEntity.Kind.MONSTER and x.is_alive() and _rift_base_id(x) in seal_ids:
 				sim._kill(x, e)
 		sim.tick(1.0 / 60.0)
 		check(bool(run.get("boss_down", false)) and bool(run.get("seal_open", false)) and not _rift_seal_closed(sim, m),
-			"rift E4: %s: 1º chefe + 2 missões = selo aberto, sem colisão" % rid)
+			"rift E4: %s: %s + 2 missões = selo aberto, sem colisão" % [rid, seal_ids])
 		if not cross.is_empty():
 			check(MapGeometry.line_walkable(sim, m, cross[0], cross[1], 0.0, 0.3), "rift E4: %s: com o selo aberto dá para atravessar a porta do salão" % rid)
 		_rift_do_quest(sim, e, m, 2)
@@ -47132,6 +48176,24 @@ func _rift_seal_closed(sim, m: Dictionary) -> bool:
 func _check_rift_points(gd, sim) -> void:
 	if not RiftSystem.run_of(sim).is_empty():
 		RiftSystem.close(sim, "reset")
+	# eco do 60 de quem tem ATK de enfeite (pedestal/estandarte/tubo, atk 1): MATK pela curva do papel, não pela razão MATK/ATK
+	var keep_run: Dictionary = sim.rift_run
+	sim.rift_run = {}
+	var worst := ""
+	for mid: String in ["sense_hearing", "sense_smell", "sense_taste", "banner_forge", "banner_stone", "organ_pipe", "votive_molten_g2"]:
+		var base: MonsterDef = gd.monsters.get(mid)
+		if base == null:
+			worst += mid + " sem def; "
+			continue
+		var ed: MonsterDef = RiftSystem.echo_def(sim, base)
+		var role := "chefe" if base.is_boss else ("elite" if base.elite_of != "" else "comum")
+		if base.stat_role != "" and Balance.HORDE_ANCHOR30.has(base.stat_role):
+			role = base.stat_role
+		var cap: float = Balance.horde_stat(role, "atk", Balance.RIFT_LEVEL) * maxf(1.0, base.matk / maxf(1.0, Balance.horde_stat(role, "atk", maxi(1, base.level)))) * 1.01
+		if ed.matk > cap:
+			worst += "%s %.0f > %.0f; " % [mid, ed.matk, cap]
+	sim.rift_run = keep_run
+	check(worst == "", "fenda: eco de pedestal/estandarte (ATK 1) não multiplica a MATK pela razão (Audição dava 2600-9100%% da vida) [%s]" % worst)
 	var keep_player: SimEntity = sim.player
 	if not sim.maps.has("city_concordia"):
 		sim.load_map(gd.maps["city_concordia"])
@@ -47178,6 +48240,8 @@ func _rift_do_quest(sim, e: SimEntity, m: Dictionary, qi: int) -> void:
 	match str(q["type"]):
 		"kill":
 			for x: SimEntity in (m["entities"] as Array).duplicate():
+				if bool(q["done"]):
+					break                    # só o que a missão pede (cada abate a mais sorteia a peça do "collect")
 				if x.kind == SimEntity.Kind.MONSTER and x.is_alive() and _rift_base_id(x) == str(q["target"]):
 					sim._kill(x, e)
 		"use":
@@ -47212,3 +48276,689 @@ func _rift_do_quest(sim, e: SimEntity, m: Dictionary, qi: int) -> void:
 static func npc_ui_sellable(it: ItemDef) -> bool:
 	return it.price > 0 and it.type != ItemDef.Type.QUEST
 
+
+## Masmorras grandes do 60, mecânicas dos chefes (M1 Arena + M3 as outras quatro; GDD fim-de-jogo-60-masmorras-raides §3.4/§3.5):
+## os 25 chefes têm exatamente 1 mecânica nova + 1 heroica; skills/fases existem, clipe que o modelo já toca, assinatura com som,
+## nada de golpe único acima de 1,5 fora das marcas de dividir; o chefe do catálogo não muda; a heroica só entra na Heroica/Mítica.
+## `--only=dg60_boss_mods`
+func _check_dg60_boss_mods(gd) -> void:
+	const BOSSES := {
+		"rift_velthar": ["bone_captain", "wailing_widow", "count_vargo", "crypt_lord", "lich_king"],
+		"rift_kharzun": ["boss_crossbow_master", "boss_ulgra", "boss_kragmar", "boss_ghar", "boss_durgash"],
+		"rift_lumeria": ["boss_varo", "boss_prima_donna", "boss_countess", "boss_ressoa", "boss_sylvare_echo"],
+		"rift_hive": ["boss_thresher", "boss_cocoon_grandmother", "boss_grand_valve", "boss_brood_queen", "boss_nest_mother"],
+		"rift_votive": ["boss_hargo", "boss_lanista", "boss_houndmistress", "boss_founder", "boss_eternal_champion"],
+	}
+	var seen := {}
+	var n_boss := 0
+	for rid in BOSSES:
+		check(MapsCatalog.RIFTS.has(rid), "dg60 mods: %s é uma Fenda" % rid)
+		var mods: Dictionary = MapsCatalog.rift_boss_mods(rid)
+		var want: Array = BOSSES[rid]
+		check(mods.size() == 5 and want.all(func(b): return mods.has(b)), "dg60 mods: %s tem mecânicas para os 5 chefes (%s)" % [rid, ", ".join(mods.keys())])
+		for bid in mods:
+			n_boss += 1
+			var mm: Dictionary = mods[bid]
+			var bm: MonsterDef = gd.monsters.get(bid)
+			check(bm != null and bm.is_boss, "dg60 mods: %s existe e é chefe" % bid)
+			if bm == null:
+				continue
+			var n_new: int = (mm.get("add_skills", []) as Array).size() + (mm.get("add_phases", []) as Array).size()
+			var n_her: int = (mm.get("heroic_skills", []) as Array).size() + (mm.get("heroic_phases", []) as Array).size()
+			check(n_new == 1 and n_her == 1, "dg60 mods: %s tem exatamente 1 nova e 1 heroica (%d/%d)" % [bid, n_new, n_her])
+			var base_clips := {}
+			var base_ids: Array = bm.skill_ids.duplicate()
+			for ph in bm.phases:
+				base_ids.append_array(ph.get("skills", []))
+			for sid in base_ids:
+				if gd.skills.has(sid):
+					base_clips[(gd.skills[sid] as SkillDef).clip] = true
+			for pre in ["add", "heroic"]:
+				for sid in mm.get(pre + "_skills", []):
+					var s: SkillDef = gd.skills.get(sid)
+					check(s != null and not (sid in base_ids) and not seen.has(sid), "dg60 mods: %s: %s existe, é nova no kit e só deste chefe" % [bid, sid])
+					seen[sid] = true
+					if s == null:
+						continue
+					check(base_clips.has(s.clip), "dg60 mods: %s: %s usa um clipe que o modelo %s já toca ('%s')" % [bid, sid, bm.model, s.clip])
+					check(s.effects.keys().all(func(k): return k in SkillDef.EFFECT_KEYS), "dg60 mods: %s: efeitos que já existem" % sid)
+					var mk: Dictionary = s.effects.get("mark", {})
+					var split: bool = str(mk.get("mode", "")) in ["soak", "alternate"]
+					check(split or s.power <= 1.5 + 0.001, "dg60 mods: %s: golpe %.2f <= 1,5 (fora das marcas de dividir)" % [sid, s.power])
+					check(not s.effects.has("islands") and not s.effects.has("avalanche"), "dg60 mods: %s: relativo ao chefe (sem pontos do mapa)" % sid)
+					if s.boss_signature:
+						check(Sfx.SIG_WARN.has(sid) and Sfx.SIG_EFFECT.has(sid), "dg60 mods: assinatura %s avisa com som (SIG_WARN/SIG_EFFECT)" % sid)
+						check(s.cooldown >= 15.0 and s.cooldown <= 40.0 and _sig_warn(s) >= Balance.BOSS_SIG_WARN_MIN - 0.001,
+							"dg60 mods: assinatura %s: recarga %.0f s e aviso %.1f s" % [sid, s.cooldown, _sig_warn(s)])
+					for k in ["hunt", "mark"]:
+						var sm: Variant = s.effects.get(k, {}).get("id" if k == "hunt" else "fail_summon", null)
+						if sm is String:
+							check(gd.monsters.has(sm), "dg60 mods: %s: lacaio %s existe" % [sid, sm])
+						elif sm is Dictionary:
+							check(gd.monsters.has(str(sm.get("id", ""))), "dg60 mods: %s: lacaio %s existe" % [sid, sm.get("id", "")])
+				for ph in mm.get(pre + "_phases", []):
+					check(float(ph["hp"]) > 0.0 and float(ph["hp"]) < 1.0 and (not ph.has("summon") or gd.monsters.has(str(ph["summon"]["id"])))
+						and (not ph.has("ward_of") or str(ph["summon"]["id"]).begins_with(str(ph["ward_of"]))), "dg60 mods: %s: fase nova com vida, lacaio e escudo válidos" % bid)
+					for sid in ph.get("skills", []):           # skill que chega com a fase: mesmas regras (clipe, som)
+						var ps: SkillDef = gd.skills.get(sid)
+						check(ps != null and not (sid in base_ids) and base_clips.has(ps.clip) and ps.power <= 1.5 + 0.001
+							and (not ps.boss_signature or (Sfx.SIG_WARN.has(sid) and Sfx.SIG_EFFECT.has(sid))), "dg60 mods: %s: skill da fase %s existe, clipe do modelo, som" % [bid, sid])
+					for sid in ph.get("drop", []):             # o que a fase tira tem de estar no kit do catálogo
+						check(sid in base_ids, "dg60 mods: %s: a fase tira %s, que está no kit" % [bid, sid])
+			# cópia: Normal = só a nova; Heroica/Mítica = as duas; o catálogo não muda
+			var sk0: Array = bm.skill_ids.duplicate()
+			var ph0: Array = bm.phases.duplicate(true)
+			var cn: MonsterDef = bm.duplicate()
+			RiftSystem.apply_boss_mods(cn, mm, false)
+			var ch: MonsterDef = bm.duplicate()
+			RiftSystem.apply_boss_mods(ch, mm, true)
+			var has_all := func(d: MonsterDef, pre: String) -> bool:
+				return (mm.get(pre + "_skills", []) as Array).all(func(x): return x in d.skill_ids) \
+					and d.phases.size() >= bm.phases.size() + (mm.get(pre + "_phases", []) as Array).size()
+			var no_her: bool = (mm.get("heroic_skills", []) as Array).all(func(x): return not (x in cn.skill_ids)) \
+				and cn.phases.size() == bm.phases.size() + (mm.get("add_phases", []) as Array).size()
+			check(has_all.call(cn, "add") and no_her and has_all.call(ch, "add") and has_all.call(ch, "heroic")
+				and ch.phases.size() == bm.phases.size() + n_new + n_her - (mm.get("add_skills", []) as Array).size() - (mm.get("heroic_skills", []) as Array).size(),
+				"dg60 mods: %s: Normal ganha só a nova; Heroica/Mítica as duas" % bid)
+			check(",".join(bm.skill_ids) == ",".join(sk0) and str(bm.phases) == str(ph0) and ch.phases.all(func(p): return float(p["hp"]) <= float(ch.phases[0]["hp"])),
+				"dg60 mods: %s do catálogo intacto (fases da cópia em ordem)" % bid)
+	check(n_boss == 25, "dg60 mods: 25 chefes nas 5 masmorras grandes (%d)" % n_boss)
+	check(MapsCatalog.rift_boss_mods("rift_nenhuma").is_empty(), "dg60 mods: Fenda sem entrada = sem mecânica a mais")
+
+## Portas que fecham da masmorra grande do 60 (M1, RiftGates; fim-de-jogo-60-masmorras-raides §3.1/§3.4): qual grade aparece
+## em cada estado da corrida (a mesma regra dos colisores), som de abrir/fechar, braseiros do Torneio e a paleta sem cor de aviso.
+func _check_dg60_gate_view(gd, sim) -> void:
+	var rid := "rift_votive"
+	var def: MapDef = gd.maps[rid]
+	check(not def.dungeon.is_empty(), "dg60 gate view: a Arena Eterna tem o bloco dungeon")
+	if def.dungeon.is_empty():
+		return
+	var gates := RiftGates.gates_of(def)
+	var kinds := {}
+	for g in gates:
+		kinds[str(g["kind"])] = int(kinds.get(str(g["kind"]), 0)) + 1
+	var scs: Array = def.dungeon.get("shortcuts", [])
+	var doors: Array = (def.dungeon.get("event", {}) as Dictionary).get("doors", [])
+	check(int(kinds.get("seal", 0)) >= 1 and int(kinds.get("shortcut", 0)) == scs.size() and scs.size() == 2 and int(kinds.get("event", 0)) == doors.size() and doors.size() == 2,
+		"dg60 gate view: uma grade por porta (selo, %d atalhos, %d portas do Torneio): %s" % [scs.size(), doors.size(), kinds])
+	var at_choke := true
+	for i in scs.size():
+		var ch := MapsCatalog.shortcut_choke(def.dungeon, scs[i])
+		for g in gates:
+			if str(g["tag"]) == "shortcut:%d" % i:
+				at_choke = at_choke and (g["pos"] as Vector3).distance_to(Vector3(float(ch[0]), 0, float(ch[1]))) < 0.01 and is_equal_approx(float(g["w"]), float(ch[3]))
+	check(at_choke, "dg60 gate view: a grade do atalho fica no choke do JSON, com a largura do vão")
+	var keep: Dictionary = sim.rift_run
+	var run := {"map": rid, "seal_open": false, "shortcuts": [{"after_boss": 1, "open": false}, {"after_boss": 4, "open": false}], "event": {"kind": "tournament", "state": "idle", "wave": 0, "waves": 3}}     # braseiros só no Torneio (velas = DungeonEventView)
+	sim.rift_run = run
+	var s0 := RiftGates.shown(sim, gates)
+	check(bool(s0["seal"]) and bool(s0["shortcut:0"]) and bool(s0["shortcut:1"]) and not bool(s0["event"]) and not RiftGates.braziers_on(sim),
+		"dg60 gate view: começo = selo e atalhos fechados, portas do Torneio abertas, braseiros apagados (%s)" % s0)
+	run["shortcuts"][0]["open"] = true
+	var s1 := RiftGates.shown(sim, gates)
+	check(not bool(s1["shortcut:0"]) and bool(s1["shortcut:1"]), "dg60 gate view: chefe 1 caiu = só o atalho 1 sobe")
+	run["event"]["state"] = "running"
+	check(bool(RiftGates.shown(sim, gates)["event"]) and RiftGates.braziers_on(sim), "dg60 gate view: Torneio correndo = portas descem e os braseiros acendem")
+	for st in ["done", "idle"]:
+		run["event"]["state"] = st
+		check(not bool(RiftGates.shown(sim, gates)["event"]) and not RiftGates.braziers_on(sim), "dg60 gate view: Torneio %s = portas abertas e braseiros apagados" % st)
+	run["seal_open"] = true
+	check(not bool(RiftGates.shown(sim, gates)["seal"]), "dg60 gate view: selo aberto some")
+	var same := true
+	for g in gates:                                      # a grade segue o colisor (MapGeometry.stage_on) em cada porta
+		for ob in def.obstacles:
+			if (ob.has("rift_seal") and str(g["tag"]) == "seal") or str(ob.get("rift_gate", "")) == str(g["tag"]):
+				same = same and MapGeometry.stage_on(sim, ob) == RiftGates.closed(sim, str(g["tag"]))
+	check(same, "dg60 gate view: grade mostrada = colisor de estágio ligado, porta por porta")
+	sim.rift_run = keep
+	check(RiftGates.change(true, false) == "open" and RiftGates.change(false, true) == "close" and RiftGates.change(true, true) == "",
+		"dg60 gate view: abrir/fechar só na troca")
+	var snd_ok := true
+	for k in ["shortcut", "event"]:
+		for w in ["open", "close"]:
+			var s := RiftGates.sound_of(k, w)
+			snd_ok = snd_ok and s != "" and Sfx.VOL.has(s)
+	check(snd_ok and RiftGates.sound_of("seal", "open") == "" and RiftGates.sound_of("event", "") == "", "dg60 gate view: som de grade é um nome do Sfx.VOL; o selo soa pelo rift_seal do Sfx")
+	var bz: Array = (def.dungeon["event"] as Dictionary).get("braziers", [])
+	check(RiftGates.brazier_points(def).size() == bz.size() and bz.size() == 6, "dg60 gate view: 6 braseiros do Torneio")
+	var warm_ok := true
+	for c: Color in RiftGates.PALETTE + [RiftGates.FLAME_COLOR]:
+		if c != RiftGates.FLAME_COLOR:
+			warm_ok = warm_ok and (c.s < 0.6 or c.h > 0.12)       # grade: ferro/bronze foscos, nunca vermelho/laranja de aviso
+	check(warm_ok, "dg60 gate view: grade em ferro e bronze foscos (sem vermelho/laranja de aviso)")
+	var mesh := RiftGates._grate_mesh(6.0, Materials.toon(RiftGates.IRON), Materials.toon(RiftGates.BRONZE))
+	var aabb := mesh.get_aabb()
+	check(mesh.get_surface_count() == 2 and aabb.position.y < -RiftGates.GRATE_H + 0.01 and aabb.end.y <= 0.01 and aabb.size.x >= 6.0,
+		"dg60 gate view: grade = 2 superfícies, pendurada da verga até o chão (%s)" % aabb)
+
+## Cofre da Concórdia (VaultSystem / VaultUi; GDD fim-de-jogo-60-masmorras-raides §6 D10 a, AC9/AC10; M2): Heroica/Mítica vencida = 1
+## marca (Normal nada, bot nada), maior +N guardado, abre com VAULT_EVERY e sorteia VAULT_CHOICES peças em slots que faltam no +N
+## (bolsa/vestido/depósito), completa com qualquer slot, Mítica L10+ = Ancestral, pegar dá a peça +N e zera (marcas do cofre aberto
+## ficam para o próximo), sorteio determinístico, save ida e volta / antigo / id que sumiu, janela com a sim falsa. `--only=vault`
+class VaultUiSpy:
+	var player: SimEntity = null
+	var info := {}
+	var claimed: Array = []
+	func vault_info(_e) -> Dictionary:
+		return info
+	func vault_claim_error(_e, _i) -> String:
+		return ""
+	func vault_claim(_e, i) -> String:
+		claimed.append(i)
+		return ""
+
+## Afixos da Mítica (M2, GDD fim-de-jogo-60-masmorras-raides §4, AC4): tabela fixa 1/4/7/10, Fortificado/Tirânico só na Mítica,
+## cada afixo a mais faz o seu efeito numa cena pequena, Inspirador nunca em chefe, Tributo soma por morte, rift_info/rift_affixes.
+## `--only=mythic_affixes`
+func _check_mythic_affixes(gd, sim, _save) -> void:
+	# 1) tabela fixa e determinística
+	check(AffixSystem.affixes_for(0).is_empty() and AffixSystem.affixes_for(1) == ["fortified"] and AffixSystem.affixes_for(2) == ["tyrannical"]
+		and AffixSystem.affixes_for(3).size() == 1, "afixos: L1 Fortificado, L2 Tirânico, L3 só um")
+	var sizes_ok := true
+	var pool_ok := true
+	for lv in range(1, 31):
+		var a: Array = AffixSystem.affixes_for(lv)
+		var want := 1 + Balance.MYTHIC_AFFIX_LEVELS.filter(func(x): return lv >= int(x)).size()
+		sizes_ok = sizes_ok and a.size() == want and a == AffixSystem.affixes_for(lv) and str(a[0]) == ("fortified" if lv % 2 == 1 else "tyrannical")
+		var extra: Array = a.slice(1)
+		var uniq := {}
+		for x in extra:
+			uniq[x] = true
+		pool_ok = pool_ok and uniq.size() == extra.size() and extra.all(func(x): return x in Balance.MYTHIC_AFFIX_POOL)
+	check(Balance.MYTHIC_AFFIX_LEVELS == [4, 7, 10] and sizes_ok and AffixSystem.affixes_for(4).size() == 2 and AffixSystem.affixes_for(7).size() == 3
+		and AffixSystem.affixes_for(10).size() == 4, "afixos: +1 no L4, +2 no L7, +3 no L10, determinístico (%s)" % [AffixSystem.affixes_for(10)])
+	check(pool_ok, "afixos: os extras vêm da lista e não se repetem no mesmo nível")
+	var all_pool := {}
+	for lv in range(4, 14):
+		for x in AffixSystem.affixes_for(lv).slice(1):
+			all_pool[x] = true
+	check(all_pool.size() == Balance.MYTHIC_AFFIX_POOL.size(), "afixos: os 5 extras aparecem em algum nível de 4 a 13")
+	var rows: Array = sim.rift_affixes(10)
+	check(rows.size() == 4 and rows.all(func(r): return str(r.get("name", "")) != "" and str(r.get("text", "")) != "" and AffixSystem.NAMES.has(str(r.get("id", "")))),
+		"afixos: Sim.rift_affixes(L) = [{id, name, text}]")
+	var keep_src: Object = RiftUi.src
+	RiftUi.src = sim
+	check(RiftUi.affix_line({}, 7).begins_with("Afixos: ") and RiftUi.affix_line({}, 7).contains(AffixSystem.NAMES["fortified"]), "afixos: a janela da Pedra mostra a linha (%s)" % RiftUi.affix_line({}, 7))
+	RiftUi.src = keep_src
+	for id in AffixSystem.NAMES:
+		check(BuffLooks.LOOKS.has(AffixSystem.ORB_BUFF) and AffixSystem.text_of(str(id)) != "", "afixos: %s tem texto" % id)
+	for bid in [AffixSystem.ORB_BUFF, AffixSystem.INSPIRING_BUFF, AffixSystem.INSPIRED_BUFF, AffixSystem.SANGUINE_BUFF]:
+		check(BuffLooks.LOOKS.has(bid) and BuffLooks.SYSTEM_BUFFS.has(bid), "afixos: buff %s tem visual e fonte" % bid)
+	check(BuffLooks.look(AffixSystem.SANGUINE_BUFF)["color"].r < 0.7 and BuffLooks.look(AffixSystem.SANGUINE_BUFF)["color"].g > BuffLooks.look(AffixSystem.SANGUINE_BUFF)["color"].r,
+		"afixos: a cura da poça é verde-doente (não é o vermelho do aviso)")
+	var orb_def: MonsterDef = gd.monsters.get(str(Balance.MYTHIC_AFFIX_EXPLOSIVE["monster"]))
+	check(orb_def != null and orb_def.hp <= 1.0 and orb_def.xp == 0 and orb_def.loot_table == "" and orb_def.move_speed == 0.0
+		and ResourceLoader.exists("res://assets/models/%s.glb" % orb_def.model), "afixos: orbe do Explosivo existe (1 de vida, parado, sem XP/saque, modelo existe)")
+	# 2) cena: jogador na Pedra + 1 bot no grupo
+	var keep_player: SimEntity = sim.player
+	if not sim.maps.has("city_concordia"):
+		sim.load_map(gd.maps["city_concordia"])
+	var at := Vector3(float(MapsCatalog.RIFT_STONES["city_concordia"][1]), 0, float(MapsCatalog.RIFT_STONES["city_concordia"][2])) + Vector3(0, 0, -1.6)
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Afixo", "city_concordia", at)
+	sim.player = e
+	e.level = Balance.MAX_LEVEL
+	e.build_id = "guardiao"
+	e.recompute_stats()
+	e.heal_full()
+	var b: SimEntity = sim.spawn_bot(gd.classes["berserker"], "Afixado", "city_concordia", at + Vector3(1.5, 0, 0), Balance.MAX_LEVEL)
+	ArenaSystem._form_party(sim, e, [b])
+	# 3) Fortificado (L ímpar) / Tirânico (L par) só na Mítica; Normal/Heroica sem afixo
+	var cases := [["rift_velthar", "mythic", 3], ["rift_velthar", "mythic", 4], ["rift_votive", "normal", 1], ["rift_votive", "heroic", 1], ["rift_votive", "mythic", 2]]
+	for cs in cases:
+		var rid: String = cs[0]
+		var diff: String = cs[1]
+		var lv: int = cs[2]
+		RiftSystem.start(sim, e, rid, lv, diff)
+		var m: Dictionary = sim.maps.get(rid, {})
+		var ids: Array = AffixSystem.state(sim).get("ids", [])
+		var ok := not m.is_empty()
+		var packs := 0
+		var bosses := 0
+		for x: SimEntity in (m.get("entities", []) as Array):
+			if x.kind != SimEntity.Kind.MONSTER or AffixSystem.is_orb(x) or x.shift_base != null:
+				continue
+			var boss: bool = x.monster_def.is_boss
+			var hp_k := 1.0
+			var atk_k := 1.0
+			if diff == "mythic" and lv % 2 == 1 and not boss:
+				hp_k = float(Balance.MYTHIC_AFFIX_FORTIFIED["hp"])
+				atk_k = float(Balance.MYTHIC_AFFIX_FORTIFIED["atk"])
+			elif diff == "mythic" and lv % 2 == 0 and boss:
+				hp_k = float(Balance.MYTHIC_AFFIX_TYRANNICAL["hp"])
+				atk_k = float(Balance.MYTHIC_AFFIX_TYRANNICAL["atk"])
+			var lvl_eff := lv if diff == "mythic" else 1
+			ok = ok and absf(x.rift_hp_mult - RiftSystem.diff_hp_mult(diff, x.monster_def.id, boss, lvl_eff, RiftSystem.is_big(rid)) * hp_k) < 1e-4 \
+				and absf(x.rift_atk_mult - RiftSystem.diff_atk_mult(diff, lvl_eff, RiftSystem.is_big(rid)) * atk_k) < 1e-4
+			packs += 0 if boss else 1
+			bosses += 1 if boss else 0
+		check(ok and packs > 0 and bosses > 0 and (ids.is_empty() if diff != "mythic" else ids == AffixSystem.affixes_for(lv)),
+			"afixos: %s %s L%d: escala certa em %d bandos e %d chefes (afixos %s)" % [rid, diff, lv, packs, bosses, ids])
+		if diff == "mythic" and rid == "rift_velthar" and lv == 4:
+			var info: Dictionary = sim.rift_info(e)["run"].get("affix", {})
+			check((info.get("affixes", []) as Array).map(func(r): return str(r["id"])) == AffixSystem.affixes_for(4) and info.has("tribute") and info.has("stats"),
+				"afixos: rift_info.run.affix traz afixos/tributo/números")
+			_affix_scene(gd, sim, e, b, m)
+		sim._pending_map_changes.append({"e": e, "map": "city_concordia", "pos": at})     # sair = a corrida acaba
+		sim.tick(1.0 / 60.0)
+		sim.tick(1.0 / 60.0)
+		check(not sim.maps.has(rid) and sim.rift_run.is_empty(), "afixos: sair fecha a corrida %s %s" % [rid, diff])
+		e.heal_full()
+		b.position = at + Vector3(1.5, 0, 0)
+	sim.player = keep_player
+	for x in [e, b]:
+		sim.despawn(x)
+
+## Cena pequena dentro de uma Mítica aberta: limpa os monstros e testa cada afixo direto nas regras.
+func _affix_scene(gd, sim, e: SimEntity, b: SimEntity, m: Dictionary) -> void:
+	var st: Dictionary = AffixSystem.state(sim)
+	# Inspirador primeiro (precisa dos bandos do mapa): 1 por bando, nunca chefe
+	AffixSystem.force(sim, ["inspiring"])
+	var ins: Array = AffixSystem.pick_inspirers(sim, m)
+	var ins_ok := not ins.is_empty()
+	for id in ins:
+		var ix: SimEntity = sim.entities.get(int(id))
+		ins_ok = ins_ok and ix != null and not ix.monster_def.is_boss and ix.buffs.any(func(bf): return bf.get("id") == AffixSystem.INSPIRING_BUFF)
+	check(ins_ok, "afixos: Inspirador escolhe %d monstros (nenhum chefe), com auréola" % ins.size())
+	var src: SimEntity = sim.entities[int(ins[0])] if not ins.is_empty() else null
+	var pack_def: MonsterDef = null
+	var boss_def: MonsterDef = null
+	for x: SimEntity in (m["entities"] as Array):
+		if x.kind == SimEntity.Kind.MONSTER and x.shift_base == null:
+			if x.monster_def.is_boss and boss_def == null:
+				boss_def = gd.monsters.get(x.monster_def.id)
+			elif not x.monster_def.is_boss and pack_def == null and x.monster_def.shift_forms.is_empty():
+				pack_def = gd.monsters.get(x.monster_def.id)
+	if src != null and boss_def != null:
+		var bz: SimEntity = sim.spawn_monster(boss_def, src.map_id, src.position + Vector3(1.0, 0, 0))
+		st["insp_done"] = true
+		st["insp_t"] = 0.0
+		AffixSystem._inspire(sim, m, st)
+		var near: Array = []
+		for x: SimEntity in (m["entities"] as Array):
+			if x != src and x.kind == SimEntity.Kind.MONSTER and x.is_alive() and not x.monster_def.is_boss and not AffixSystem.is_orb(x) 					and x.position.distance_to(src.position) <= float(Balance.MYTHIC_AFFIX_INSPIRING["radius"]):
+				near.append(x)
+		var t: SimEntity = near[0] if not near.is_empty() else null
+		check(t != null and t.cc_immune_left > 0.0 and t.buffs.any(func(bf): return bf.get("id") == AffixSystem.INSPIRED_BUFF), "afixos: Inspirador deixa o vizinho imune a controle")
+		if t != null:
+			var fx: Dictionary = MountedCombat.filter_cc(sim, e, t, {"stun": {"duration": 2.0}, "dot": {"dps": 1.0, "duration": 1.0}})
+			check(not fx.has("stun") and fx.has("dot"), "afixos: vizinho inspirado ignora o atordoar (o dano no tempo passa)")
+		check(bz.cc_immune_left == 0.0 and not bz.buffs.any(func(bf): return bf.get("id") == AffixSystem.INSPIRED_BUFF), "afixos: Inspirador nunca vale em chefe")
+	# limpa o mapa para o resto
+	for x: SimEntity in (m["entities"] as Array).duplicate():
+		if x.kind == SimEntity.Kind.MONSTER:
+			sim.despawn(x)
+	st["inspirers"] = []
+	var P: Vector3 = (m["def"] as MapDef).spawn_point + Vector3(0, 0, 6)
+	e.position = P + Vector3(0, 0, 12)
+	b.position = P + Vector3(2.5, 0, 0)
+	e.heal_full()
+	b.heal_full()
+	var A: SimEntity = sim.spawn_monster(pack_def, e.map_id, P)
+	var B: SimEntity = sim.spawn_monster(pack_def, e.map_id, P + Vector3(1.5, 0, 0))
+	# Vulcânico: só quem está longe da briga ganha o círculo
+	AffixSystem.force(sim, ["volcanic"])
+	A.aggro_target = e.id
+	var hz0: int = (m.get("hazards", []) as Array).size()
+	AffixSystem._volcanic(sim, m, st, [A])
+	var mine: Array = (m.get("hazards", []) as Array).filter(func(h): return str(h.get("affix", "")) == "volcanic")
+	check((m.get("hazards", []) as Array).size() == hz0 + 1 and mine.size() == 1 and (mine[0]["pos"] as Vector3).distance_to(Vector3(e.position.x, 0, e.position.z)) < 0.01
+		and int(mine[0]["owner"]) == A.id and float(mine[0]["at"]) > sim.time, "afixos: Vulcânico põe 1 círculo avisado sob quem está longe (não sob quem está perto)")
+	m["hazards"] = []
+	# Sanguinário: morto deixa poça que cura monstro
+	AffixSystem.force(sim, ["sanguine", "explosive"])
+	A.aggro_target = -1
+	A.hp = A.stats.max_hp * 0.5
+	var hp0: float = A.hp
+	sim._kill(B, e)
+	var pools: Array = st["pools"]
+	check(pools.size() == 1 and (pools[0]["pos"] as Vector3).distance_to(Vector3(B.position.x, 0, B.position.z)) < 0.01, "afixos: Sanguinário: monstro morto deixa poça")
+	if not pools.is_empty():
+		pools[0]["next"] = sim.time
+		AffixSystem._pools(sim, m, st)
+		check(A.hp > hp0 and A.buffs.any(func(bf): return bf.get("id") == AffixSystem.SANGUINE_BUFF), "afixos: a poça cura o monstro dentro (%.0f -> %.0f)" % [hp0, A.hp])
+		A.aggro_target = b.id
+		var out: Vector3 = AffixSystem.pool_drag(sim, b, A)
+		var c: Vector3 = pools[0]["pos"]
+		check(out != Vector3.INF and Vector2(out.x - c.x, out.z - c.z).length() > float(pools[0]["radius"]), "afixos: bot que segura o monstro na poça o arrasta para fora")
+		check(AffixSystem.pool_drag(sim, e, A) == Vector3.INF, "afixos: quem não segura o monstro não arrasta")
+		A.aggro_target = -1
+		pools[0]["until"] = sim.time
+		AffixSystem._pools(sim, m, st)
+		check(pools.is_empty(), "afixos: a poça some no fim")
+	var minion_def: MonsterDef = A.monster_def.duplicate()
+	minion_def.id = "test_affix_minion"          # id próprio: o eco da Fenda é guardado por id
+	minion_def.xp = 0
+	var minion: SimEntity = sim.spawn_monster(minion_def, A.map_id, A.position + Vector3(2, 0, 0))
+	sim._kill(minion, e)
+	check(pools.is_empty(), "afixos: lacaio de chefe (0 XP) não deixa poça")
+	# Explosivo: orbe de 1 golpe; vivo no tempo estoura; morto não deixa poça
+	var o1: SimEntity = AffixSystem.spawn_orb(sim, m, A)
+	var o2: SimEntity = AffixSystem.spawn_orb(sim, m, A)
+	check(o1 != null and o2 != null and o1.stats.max_hp <= 1.01 and o1.buffs.any(func(bf): return bf.get("id") == AffixSystem.ORB_BUFF) and (st["orbs"] as Array).size() == 2,
+		"afixos: Explosivo: orbe com 1 de vida e visual aceso")
+	if o1 != null and o2 != null:
+		check(AffixSystem.bot_orb(sim, b, "melee") != null and AffixSystem.bot_orb(sim, b, "tank") == null and AffixSystem.bot_orb(sim, b, "healer") == null, "afixos: bot DPS acha o orbe; tanque/cura não")
+		sim._deal_damage(e, o1, 3, false, false, "physical", e.position, false)
+		check(not o1.is_alive() and (st["pools"] as Array).is_empty(), "afixos: orbe morre com 1 golpe e não deixa poça")
+		e.position = o2.position + Vector3(3, 0, 0)
+		e.heal_full()
+		var ehp: float = e.hp
+		st["orbs"][-1]["at"] = sim.time
+		AffixSystem._orbs(sim, m, st)
+		check(not sim.entities.has(o2.id) and e.hp < ehp and e.hp >= ehp * 0.5 and int(st["stats"]["orbs_killed"]) == 1 and int(st["stats"]["orbs_burst"]) == 1,
+			"afixos: orbe vivo no tempo estoura no grupo e some (%.0f -> %.0f)" % [ehp, e.hp])
+	# Tributo: cada morte do grupo +5% ATK nos monstros (e nos que nascerem)
+	AffixSystem.force(sim, ["tribute"])
+	var a0: float = A.rift_atk_mult
+	b.hp = 0.0
+	b.set_state(SimEntity.State.DEAD)
+	AffixSystem._tribute_scan(sim, m, st)
+	AffixSystem._tribute_scan(sim, m, st)
+	var k1 := 1.0 + float(Balance.MYTHIC_AFFIX_TRIBUTE["atk_pct"]) / 100.0
+	check(int(st["tribute"]) == 1 and absf(A.rift_atk_mult - a0 * k1) < 1e-4, "afixos: Tributo: 1 morte = monstros +%d%% de ataque (só conta uma vez)" % int(Balance.MYTHIC_AFFIX_TRIBUTE["atk_pct"]))
+	b.hp = b.stats.max_hp
+	b.set_state(SimEntity.State.IDLE)
+	AffixSystem._tribute_scan(sim, m, st)
+	b.hp = 0.0
+	b.set_state(SimEntity.State.DEAD)
+	AffixSystem._tribute_scan(sim, m, st)
+	var k2 := 1.0 + 2.0 * float(Balance.MYTHIC_AFFIX_TRIBUTE["atk_pct"]) / 100.0
+	var F: SimEntity = sim.spawn_monster(pack_def, e.map_id, P + Vector3(-3, 0, 0))
+	var lv := int(sim.rift_run["level"])
+	check(int(st["tribute"]) == 2 and absf(A.rift_atk_mult - a0 * k2) < 1e-4 and absf(F.rift_atk_mult - RiftSystem.diff_atk_mult("mythic", lv, RiftSystem.is_big(str(sim.rift_run["map"]))) * k2) < 1e-4,
+		"afixos: Tributo soma por morte (2 = +%d%%) e vale para quem nasce depois" % roundi((k2 - 1.0) * 100.0))
+	check(int(sim.rift_info(e)["run"]["affix"]["tribute"]) == 2, "afixos: rift_info mostra o Tributo")
+	check(is_equal_approx(AffixSystem.tribute_mult({"tribute": 25}), 1.0 + float(Balance.MYTHIC_AFFIX_TRIBUTE["max_pct"]) / 100.0)
+		and is_equal_approx(AffixSystem.tribute_mult({"tribute": 400}), AffixSystem.tribute_mult({"tribute": 25})), "afixos: Tributo tem teto (+%d%%)" % int(Balance.MYTHIC_AFFIX_TRIBUTE["max_pct"]))
+	b.hp = b.stats.max_hp
+	b.set_state(SimEntity.State.IDLE)
+	AffixSystem.force(sim, AffixSystem.affixes_for(lv))
+
+func _check_vault(gd, sim, save) -> void:
+	check(Balance.VAULT_EVERY == 8 and Balance.VAULT_CHOICES == 3 and VaultSystem.mythic_plus(1) == 3 and VaultSystem.mythic_plus(9) == 3
+		and VaultSystem.mythic_plus(10) == 4 and VaultSystem.mythic_plus(14) == 4 and VaultSystem.mythic_plus(15) == 5, "vault: constantes (8, 3) e +N da Mítica (+3, +4 de L10, +5 de L15)")
+	if not RiftSystem.run_of(sim).is_empty():
+		RiftSystem.close(sim, "reset")
+	var keep_player: SimEntity = sim.player
+	if not sim.maps.has("city_concordia"):
+		sim.load_map(gd.maps["city_concordia"])
+	var at := Vector3(float(MapsCatalog.RIFT_STONES["city_concordia"][1]), 0, float(MapsCatalog.RIFT_STONES["city_concordia"][2])) + Vector3(0, 0, -1.6)
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Cofrista", "city_concordia", at)
+	sim.player = e
+	e.level = Balance.MAX_LEVEL
+	e.build_id = "guardiao"
+	e.inventory.clear()
+	e.storage.clear()
+	var states: Array = []
+	var on_ev := func(id: int, st: String) -> void: states.append([id, st])
+	Events.vault_changed.connect(on_ev)
+	var win := func(rid: String, diff: String, lv: int) -> void:
+		sim.rift_run = {"map": rid, "player": e.id, "done": false, "difficulty": diff, "level": lv, "quests_done": 0}
+		RiftSystem.win(sim)
+		sim.rift_run = {}
+	# 1) marcas só de Heroica/Mítica; maior +N guardado; Mítica L10+ = Ancestral
+	win.call("rift_votive", "normal", 1)
+	check(int(e.vault.get("marks", 0)) == 0, "vault: Normal vencida não dá marca")
+	win.call("rift_votive", "heroic", 1)
+	check(int(e.vault["marks"]) == 1 and int(e.vault["best_plus"]) == 3 and str(e.vault["source"]).contains("Heroica") and not bool(e.vault["ancestral"])
+		and states.size() == 1 and states[0] == [e.id, "mark"], "vault: Heroica = 1 marca +3 com a origem e o evento (%s)" % [e.vault])
+	win.call("rift_velthar", "mythic", 12)
+	check(int(e.vault["marks"]) == 2 and int(e.vault["best_plus"]) == 4 and bool(e.vault["ancestral"]) and str(e.vault["source"]).contains("Mítica 12"),
+		"vault: Mítica L12 de outra Fenda conta, +4 e Ancestral (%s)" % [e.vault])
+	win.call("rift_votive", "heroic", 1)
+	check(int(e.vault["marks"]) == 3 and int(e.vault["best_plus"]) == 4 and bool(e.vault["ancestral"]), "vault: marca menor não baixa o melhor +N")
+	var b: SimEntity = sim.spawn_bot(gd.classes["bishop"], "Bot do Cofre", "city_concordia", at + Vector3(2, 0, 0), Balance.MAX_LEVEL)
+	check(not VaultSystem.rift_won(sim, b, "rift_votive", "heroic", 1) and b.vault.is_empty(), "vault: bot não ganha marca")
+	# 2) abre no 8; escolhas pulam os slots que o jogador já tem no +N (bolsa, vestido, depósito)
+	e.vault = {}
+	var pos := VaultSystem.positions(e, false)
+	check(pos.size() >= 6 and pos.has(ItemDef.Slot.HEAD) and pos.has(ItemDef.Slot.BODY) and pos.has(ItemDef.Slot.WEAPON),
+		"vault: posições = peças do lendário 60 da build + arma (%s)" % [pos.keys()])
+	var it_of := func(slot: int, n: int) -> ItemDef: return GameData.plus_item(gd.items[str(pos[slot][0])], n)
+	e.add_item((it_of.call(ItemDef.Slot.HEAD, 3) as ItemDef).id, 1)
+	var keep_body: Variant = e.equipment.get(ItemDef.Slot.BODY)
+	e.equipment[ItemDef.Slot.BODY] = it_of.call(ItemDef.Slot.BODY, 5)
+	e.storage[(it_of.call(ItemDef.Slot.LEGS, 3) as ItemDef).id] = 1
+	e.add_item((it_of.call(ItemDef.Slot.GLOVES, 2) as ItemDef).id, 1)       # +2 < +3: não conta
+	check(VaultSystem.owns_slot(e, ItemDef.Slot.HEAD, 3, 4) and VaultSystem.owns_slot(e, ItemDef.Slot.BODY, 3, 4) and VaultSystem.owns_slot(e, ItemDef.Slot.LEGS, 3, 4)
+		and not VaultSystem.owns_slot(e, ItemDef.Slot.GLOVES, 3, 4) and not VaultSystem.owns_slot(e, ItemDef.Slot.HEAD, 4, 4)
+		and not VaultSystem.owns_slot(e, ItemDef.Slot.HEAD, 3, ItemDef.RARITY_ANCESTRAL), "vault: slot \"tem\" = peça da build no +N (bolsa/vestido/depósito), raridade >= a do cofre")
+	states.clear()
+	for i in Balance.VAULT_EVERY - 1:
+		VaultSystem.add_mark(sim, e, 3, "Teste · Heroica")
+	check(not VaultSystem.is_open(e) and VaultSystem.choices(sim, e).is_empty() and not bool(sim.vault_info(e)["open"]), "vault: 7 marcas = fechado")
+	VaultSystem.add_mark(sim, e, 3, "Teste · Heroica")
+	var ch: Array = (e.vault["choices"] as Array).duplicate()
+	var ch_slots: Array = ch.map(func(iid): return int((gd.items[iid] as ItemDef).slot))
+	check(VaultSystem.is_open(e) and ch.size() == 3 and states.back() == [e.id, "open"]
+		and ch.all(func(iid): return str(iid).ends_with("+3") and GameData.resolve_item(str(iid)) and not (gd.items[iid] as ItemDef).is_ancestral())
+		and ch_slots.all(func(s): return not (s in [ItemDef.Slot.HEAD, ItemDef.Slot.BODY, ItemDef.Slot.LEGS])),
+		"vault: 8 marcas abrem; 3 peças +3 do lendário 60 em slots que faltam (%s)" % [ch])
+	var inf: Dictionary = sim.vault_info(e)
+	check(inf["choices"].map(func(r): return r["id"]) == ch and sim.vault_info(e)["choices"].map(func(r): return r["id"]) == ch and int(inf["marks"]) == 8
+		and int(inf["best_plus"]) == 3, "vault: reabrir mostra as mesmas 3 (guardadas)")
+	# completa com qualquer slot quando faltam menos de 3
+	for s in pos:
+		if int(s) != ItemDef.Slot.BOOTS:
+			e.add_item((it_of.call(int(s), 3) as ItemDef).id, 1)
+	var fill := VaultSystem.roll(sim, e)
+	check(fill.size() == 3 and int((gd.items[fill[0]] as ItemDef).slot) == ItemDef.Slot.BOOTS, "vault: só as Botas faltam = elas primeiro, o resto de qualquer slot (%s)" % [fill])
+	# sorteio determinístico
+	var st0: int = sim.rng.state
+	var r1 := VaultSystem.roll(sim, e)
+	sim.rng.state = st0
+	var r2 := VaultSystem.roll(sim, e)
+	check(r1 == r2, "vault: mesmo estado do rng = mesmo sorteio")
+	# 3) pegar: erro, peça +N na bolsa, zera; marca com o cofre aberto fica para o próximo
+	VaultSystem.add_mark(sim, e, 4, "Fenda · Mítica 11")
+	check(int(e.vault["marks"]) == 8 and int(e.vault["carry"]["marks"]) == 1 and e.vault["choices"] == ch and int(sim.vault_info(e)["carry"]) == 1,
+		"vault: marca com o cofre aberto vai para o próximo, escolhas não mudam")
+	check(sim.vault_claim_error(e, -1) != "" and sim.vault_claim_error(e, 3) != "" and sim.vault_claim_error(e, 1) == "", "vault: índice fora = erro")
+	var had := int(e.inventory.get(str(ch[1]), 0))
+	var got: String = sim.vault_claim(e, 1)
+	check(got == str(ch[1]) and int(e.inventory.get(got, 0)) == had + 1 and (gd.items[got] as ItemDef).plus == 3 and not VaultSystem.is_open(e)
+		and int(e.vault["marks"]) == 1 and int(e.vault["best_plus"]) == 4 and (e.vault["choices"] as Array).is_empty() and not e.vault.has("carry")
+		and states.back() == [e.id, "claimed"], "vault: pegar dá a peça +3 e o cofre recomeça com a marca guardada (%s)" % [e.vault])
+	check(sim.vault_claim_error(e, 0).contains("abre com") and sim.vault_claim(e, 0) == "", "vault: fechado não dá nada")
+	# 4) Ancestral (Mítica L10+)
+	e.vault = {}
+	for i in Balance.VAULT_EVERY:
+		VaultSystem.add_mark(sim, e, 4, "Fenda · Mítica 10", true)
+	var ach: Array = e.vault["choices"]
+	check(ach.size() == 3 and ach.all(func(iid): return (gd.items[iid] as ItemDef).is_ancestral() and (gd.items[iid] as ItemDef).plus == 4),
+		"vault: melhor marca da Mítica L10+ = peças Ancestrais +4 (%s)" % [ach])
+	# 5) save ida e volta, save antigo, id que sumiu
+	var keep_slot: int = save.slot
+	save.slot = TEST_SLOT
+	save.save_player(e)
+	var d: Dictionary = save.load_data()
+	var back: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Volta", "city_concordia", at + Vector3(0, 0, -2))
+	back.build_id = "guardiao"
+	save.apply_to(back, d)
+	check(d.has("vault") and back.vault.get("choices", []) == ach and int(back.vault["marks"]) == 8 and int(back.vault["best_plus"]) == 4 and bool(back.vault["ancestral"]),
+		"vault: save ida e volta (%s)" % [back.vault])
+	var bad := d.duplicate(true)
+	bad["vault"]["choices"] = ["peca_que_sumiu+3", ach[0], ach[1]]
+	save.apply_to(back, bad)
+	check(back.vault["choices"] == [ach[0], ach[1]], "vault: escolha que não resolve sai no load (%s)" % [back.vault["choices"]])
+	bad["vault"]["choices"] = ["peca_que_sumiu+3"]
+	save.apply_to(back, bad)
+	check((back.vault["choices"] as Array).is_empty() and VaultSystem.is_open(back) and VaultSystem.choices(sim, back).size() == 3, "vault: sem escolha válida o cofre aberto sorteia de novo")
+	var old := d.duplicate(true)
+	old.erase("vault")
+	save.apply_to(back, old)
+	check(back.vault.is_empty() and int(sim.vault_info(back)["marks"]) == 0 and not bool(sim.vault_info(back)["open"]), "vault: save antigo sem o campo = cofre vazio")
+	save.delete_slot(TEST_SLOT)
+	save.slot = keep_slot
+	# 6) janela com a sim falsa
+	var old_src: Object = VaultUi.src
+	var spy := VaultUiSpy.new()
+	spy.player = e
+	VaultUi.src = spy
+	VaultUi.msg = ""
+	spy.info = {"marks": 3, "every": 8, "best_plus": 3, "source": "Arena Eterna · Heroica", "ancestral": false, "open": false, "carry": 0, "choices": []}
+	var host := RiftUiHost.new()
+	var body := VBoxContainer.new()
+	VaultUi.build(host, body)
+	var pips: Array = _rui_nodes(body, []).filter(func(n): return n is ColorRect and n.has_meta("vault_pip"))
+	check(pips.size() == 8 and pips.filter(func(n): return bool(n.get_meta("vault_pip"))).size() == 3 and _rui_has_text(body, "3/8")
+		and _rui_has_text(body, "+3 (Arena Eterna · Heroica)") and _rui_button(body, "Escolher") == null, "vault_ui: 3/8 em gomos, melhor +N e origem, sem escolha fechado")
+	body.free()
+	spy.info = {"marks": 8, "every": 8, "best_plus": 3, "source": "x", "ancestral": false, "open": true, "carry": 0,
+		"choices": ch.map(func(iid): return {"id": iid, "name": (gd.items[iid] as ItemDef).name, "plus": 3, "slot": int((gd.items[iid] as ItemDef).slot), "rarity": 4})}
+	body = VBoxContainer.new()
+	VaultUi.build(host, body)
+	var picks: Array = _rui_nodes(body, []).filter(func(n): return n is Button and (n as Button).text == "Escolher")
+	check(picks.size() == 3 and _rui_has_text(body, (gd.items[ch[2]] as ItemDef).name) and _rui_has_text(body, "+3 · "), "vault_ui: aberto = 3 peças com nome, +N e Escolher")
+	if picks.size() == 3:
+		(picks[2] as Button).pressed.emit()
+	check(spy.claimed == [2] and host.rebuilt > 0, "vault_ui: Escolher chama vault_claim com o índice da linha (%s)" % [spy.claimed])
+	body.free()
+	VaultUi.src = old_src
+	VaultUi.msg = ""
+	Events.vault_changed.disconnect(on_ev)
+	if keep_body != null:
+		e.equipment[ItemDef.Slot.BODY] = keep_body
+	sim.player = keep_player
+	for x in [e, b, back]:
+		sim.despawn(x)
+
+## InstanceSystem (M3, GDD fim-de-jogo-60-masmorras-raides §9): abre/fecha sozinha, escala por dificuldade, portas, admissão,
+## vitórias salvas; e os repasses da RiftSystem devolvem o mesmo que a InstanceSystem.
+func _check_instance_system(gd, sim, _save) -> void:
+	var rid := "rift_votive"
+	var def: MapDef = gd.maps[rid]
+	if not InstanceSystem.run_of(sim).is_empty():
+		RiftSystem.close(sim, "reset")
+	# 1) números (os mesmos do dg60) e repasses
+	check(is_equal_approx(InstanceSystem.diff_hp_mult("normal", "votive_blade_g2", false, 1), 15.0) and is_equal_approx(InstanceSystem.diff_hp_mult("normal", "boss_hargo", true, 1), 20.0)
+		and is_equal_approx(InstanceSystem.diff_hp_mult("heroic", "votive_blade_g2", false, 1), 21.0) and is_equal_approx(InstanceSystem.diff_hp_mult("heroic", "boss_hargo", true, 1), 28.0)
+		and is_equal_approx(InstanceSystem.diff_atk_mult("normal", 1), 1.25) and is_equal_approx(InstanceSystem.diff_atk_mult("heroic", 1), 1.25),
+		"instance: vida/ATK da Normal (15/20 ×1,25) e da Heroica (×1,4) saem da InstanceSystem")
+	check(is_equal_approx(InstanceSystem.diff_hp_mult("mythic", "boss_hargo", true, 7), RiftSystem.hp_mult_for("boss_hargo", true, 7))
+		and is_equal_approx(InstanceSystem.diff_atk_mult("mythic", 7), RiftSystem.atk_mult(7))
+		and InstanceSystem.diff_hp_mult("mythic", "boss_hargo", true, 1, true) > InstanceSystem.diff_hp_mult("heroic", "boss_hargo", true, 1)
+		and InstanceSystem.diff_atk_mult("mythic", 1, true) > InstanceSystem.diff_atk_mult("heroic", 1),
+		"instance: Mítica da Fenda pequena = fórmula da Fenda; da masmorra grande sai da Heroica")
+	var f_ok := true
+	for dd in ["normal", "heroic", "mythic"]:
+		for bg in [false, true]:
+			f_ok = f_ok and is_equal_approx(RiftSystem.diff_hp_mult(dd, "boss_hargo", true, 3, bg), InstanceSystem.diff_hp_mult(dd, "boss_hargo", true, 3, bg)) \
+				and is_equal_approx(RiftSystem.diff_atk_mult(dd, 3, bg), InstanceSystem.diff_atk_mult(dd, 3, bg))
+	check(f_ok and RiftSystem.spawn_count(gd.monsters["citadel_knight"], 2) == InstanceSystem.spawn_count(gd.monsters["citadel_knight"], 2) \
+		and InstanceSystem.spawn_count(gd.monsters["citadel_knight"], 2) == 4 and InstanceSystem.spawn_count(gd.monsters["citadel_knight"], 2, true) == 2,
+		"instance: repasses da RiftSystem (diff_*_mult, spawn_count) valem o mesmo; masmorra grande usa a contagem crua")
+	check(InstanceSystem.is_instance(rid) and not InstanceSystem.is_instance("city_concordia") and InstanceSystem.is_big(rid) == RiftSystem.is_big(rid)
+		and InstanceSystem.difficulties(rid) == RiftSystem.difficulties(rid) and InstanceSystem.resolve_difficulty(def, "heroic") == "heroic",
+		"instance: is_instance/is_big/difficulties/resolve_difficulty coerentes com a Fenda")
+	for r2 in MapsCatalog.RIFTS:       # Fenda sem masmorra grande (as que ainda não ganharam o bloco "dungeon"): só Mítica
+		if not InstanceSystem.is_big(r2):
+			check(InstanceSystem.difficulties(r2) == ["mythic"] and InstanceSystem.resolve_difficulty(gd.maps[r2], "heroic") == "mythic",
+				"instance: %s sem masmorra grande fica só Mítica" % r2)
+	var base: MonsterDef = gd.monsters["boss_founder"].duplicate()
+	var n_sk := base.skill_ids.size()
+	InstanceSystem.apply_boss_mods(base, {"add_skills": ["__instance_test_skill"]}, false)
+	check(base.skill_ids.size() == n_sk + 1 and gd.monsters["boss_founder"].skill_ids.size() == n_sk, "instance: apply_boss_mods mexe só na cópia")
+	var ph: Array = [{"hp": 0.5, "summon": {"abs": true, "at": [[1.0, 2.0]]}}]
+	var sh: Array = InstanceSystem.shift_phases(ph, Vector3(10, 0, 20))
+	check(sh[0]["summon"]["at"] == [[11.0, 22.0]] and ph[0]["summon"]["at"] == [[1.0, 2.0]], "instance: shift_phases desloca os pontos abs numa cópia")
+	# 2) sem instância: tudo fechado, ninguém entra
+	var keep_player: SimEntity = sim.player
+	if not sim.maps.has("city_concordia"):
+		sim.load_map(gd.maps["city_concordia"])
+	var at := Vector3(float(MapsCatalog.RIFT_STONES["city_concordia"][1]), 0, float(MapsCatalog.RIFT_STONES["city_concordia"][2])) + Vector3(0, 0, -1.6)
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Instanciado", "city_concordia", at)
+	sim.player = e
+	e.level = Balance.MAX_LEVEL
+	e.build_id = "guardiao"
+	e.recompute_stats()
+	e.heal_full()
+	var b: SimEntity = sim.spawn_bot(gd.classes["bishop"], "Parceiro", "city_concordia", at + Vector3(1.5, 0, 0), Balance.MAX_LEVEL)
+	var o: SimEntity = sim.spawn_bot(gd.classes["ranger"], "Forasteiro", "city_concordia", at + Vector3(-3.0, 0, 0), Balance.MAX_LEVEL)
+	ArenaSystem._form_party(sim, e, [b])
+	check(InstanceSystem.gate_closed(sim, "event") and InstanceSystem.gate_closed(sim, "shortcut:0") and not InstanceSystem.seal_open(sim)
+		and not InstanceSystem.admits(sim, rid, e) and InstanceSystem.admits(sim, "city_concordia", o) and not InstanceSystem.holds(sim, e)
+		and InstanceSystem.owner_of(sim) == null and not InstanceSystem.owner_left(sim),
+		"instance: sem instância as portas estão fechadas, o selo fechado e ninguém é admitido no mapa dela")
+	# 3) abre sozinha (sem a Pedra nem o acesso da Fenda), na Normal
+	var diff := InstanceSystem.resolve_difficulty(def, "normal")
+	var run := InstanceSystem.open(sim, e, def, diff, 1, {"quests_done": 0, "quests": [], "given": true})
+	sim.tick(1.0 / 60.0)
+	var m: Dictionary = sim.maps.get(rid, {})
+	check(not m.is_empty() and e.map_id == rid and b.map_id == rid and o.map_id == "city_concordia" and run == sim.rift_run
+		and str(run["difficulty"]) == diff and bool(run["big"]) == InstanceSystem.is_big(rid) and InstanceSystem.holds(sim, e)
+		and InstanceSystem.owner_of(sim) == e and InstanceSystem.entry_point(sim, rid) == def.spawn_point,
+		"instance: open leva o jogador e o bot do grupo à entrada, o forasteiro fica fora")
+	if m.is_empty():
+		sim.player = keep_player
+		for x in [e, b, o]:
+			sim.despawn(x)
+		return
+	var mobs: Array = (m["entities"] as Array).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER)
+	var sc_ok := not mobs.is_empty()
+	var spent := true
+	for x: SimEntity in mobs:
+		sc_ok = sc_ok and is_equal_approx(x.rift_hp_mult, InstanceSystem.diff_hp_mult(diff, x.monster_def.id, x.monster_def.is_boss, 1, bool(run["big"]))) \
+			and is_equal_approx(x.rift_atk_mult, InstanceSystem.diff_atk_mult(diff, 1, bool(run["big"]))) and x.rift_level == 1 and x.monster_def.level == Balance.RIFT_LEVEL
+	for sp: Dictionary in m["spawners"]:
+		spent = spent and bool(sp.get("spent", false))
+	check(sc_ok and spent, "instance: spawners cheios uma vez (spent) e cada monstro com a escala da dificuldade (%d monstros)" % mobs.size())
+	check(InstanceSystem.admits(sim, rid, e) and InstanceSystem.admits(sim, rid, b) and not InstanceSystem.admits(sim, rid, o),
+		"instance: admite o jogador e o grupo, recusa o de fora")
+	var out_n: int = sim._pending_map_changes.size()
+	PortalSystem.change_map(sim, o, rid, def.spawn_point)
+	InstanceSystem.expel_outsiders(sim, rid)
+	check(sim._pending_map_changes.size() == out_n + 1 and sim._pending_map_changes.any(func(ch: Dictionary): return ch["e"] == o),
+		"instance: expel_outsiders manda o bot de fora para casa")
+	sim._pending_map_changes = sim._pending_map_changes.filter(func(ch: Dictionary): return ch["e"] != o)
+	PortalSystem.change_map(sim, o, "city_concordia", at)
+	# 4) portas e chefes (masmorra grande)
+	if bool(run["big"]):
+		var bosses: Array = run["bosses"]
+		var scs: Array = run["shortcuts"]
+		check(bosses.size() >= 1 and InstanceSystem.gate_closed(sim, "shortcut:%d" % scs.size()) and (scs.is_empty() or InstanceSystem.gate_closed(sim, "shortcut:0")),
+			"instance: atalho fechado enquanto o chefe dele vive; índice fora da lista = fechado")
+		if not scs.is_empty():
+			var after := int(scs[0]["after_boss"])
+			var bn := "?"
+			var bid := ""
+			for bb: Dictionary in bosses:
+				if int(bb["order"]) == after:
+					bid = str(bb["id"])
+					bn = str(bb["name"])
+			var res := InstanceSystem.boss_down(sim, bid, bn)
+			check(not res.is_empty() and not InstanceSystem.gate_closed(sim, "shortcut:0") and InstanceSystem.boss_down(sim, bid, bn).is_empty(),
+				"instance: boss_down abre o atalho do chefe e só vale uma vez")
+	run["seal_open"] = true
+	check(InstanceSystem.seal_open(sim) and RiftSystem.seal_open(sim) and not InstanceSystem.gate_closed(sim, "nome_qualquer"), "instance: seal_open e portas de tag desconhecida")
+	run["seal_open"] = false
+	check(RiftSystem.run_of(sim) == run and RiftSystem.holds(sim, e) and RiftSystem.admits(sim, rid, o) == InstanceSystem.admits(sim, rid, o)
+		and RiftSystem.packs_dead(sim) == InstanceSystem.packs_dead(sim) and RiftSystem.gate_closed(sim, "event") == InstanceSystem.gate_closed(sim, "event"),
+		"instance: os repasses da RiftSystem (run_of/holds/admits/packs_dead/gate_closed) devolvem o mesmo")
+	# 5) fim: o dono sai -> close apaga o mapa e leva o grupo para perto dele
+	PortalSystem.change_map(sim, e, "city_concordia", at)
+	check(InstanceSystem.owner_left(sim), "instance: dono fora do mapa = a instância acabou")
+	var res_c := InstanceSystem.close(sim)
+	check(str(res_c.get("map", "")) == rid and res_c["player"] == e and not bool(res_c["won"]) and sim.rift_run.is_empty() and not sim.maps.has(rid)
+		and b.map_id == "city_concordia" and InstanceSystem.close(sim).is_empty(),
+		"instance: close apaga a instância, devolve o grupo ao dono e a 2ª chamada não faz nada")
+	# 6) fim pelo tick da Fenda (o jogador sai pelo leave) e vitória salva
+	InstanceSystem.open(sim, e, def, diff, 1, {"quests_done": 0, "quests": [], "given": true})
+	var left := InstanceSystem.leave(sim, e, ["city_concordia", at])
+	sim.tick(1.0 / 60.0)
+	sim.tick(1.0 / 60.0)
+	check(left and sim.rift_run.is_empty() and not sim.maps.has(rid) and e.map_id == "city_concordia", "instance: leave + tick fecham a instância")
+	check(not InstanceSystem.leave(sim, e, ["city_concordia", at]), "instance: leave fora da instância = false")
+	e.dungeon60.clear()
+	check(InstanceSystem.mark_cleared(e, rid, "normal") and not InstanceSystem.mark_cleared(e, rid, "normal") and InstanceSystem.cleared(e, rid, "normal")
+		and not InstanceSystem.cleared(e, rid, "heroic") and RiftSystem.cleared(e, rid, "normal"), "instance: mark_cleared (1ª vez true) e cleared")
+	var back := SimEntity.new()
+	InstanceSystem.from_save(back, {"dungeon60": InstanceSystem.to_save(e)})
+	var junk := SimEntity.new()
+	InstanceSystem.from_save(junk, {"dungeon60": {"city_concordia": {"normal": true}, rid: "x"}})
+	check(back.dungeon60 == {rid: {"normal": true, "heroic": false}} and RiftSystem.dungeon_to_save(e) == InstanceSystem.to_save(e) and junk.dungeon60.is_empty(),
+		"instance: dungeon60 vai e volta do save; mapa que não é instância e linha torta são ignorados")
+	e.dungeon60.clear()
+	sim.player = keep_player
+	for x in [e, b, o]:
+		sim.despawn(x)

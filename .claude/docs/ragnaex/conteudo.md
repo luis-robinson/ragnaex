@@ -318,6 +318,14 @@
   `item_icons.tscn -- --only=anc_<classe>_<build>` + `--import`. Loja/aprimorar/Chave/drop do Guardião em `AncestralSystem` (`Sim.ancestral_*`, `Sim.rift_key_buy`),
   janela `AncestralUi` (modo `ancestral` do `npc_ui`), NPC `MapsCatalog.RIFT_VENDORS` (papel `rift_vendor`, serviço em `NpcServices` + `SERVICE_ICONS`).
   Checks `_check_ancestral_sets/_shop/_drop`; fotos `-- --autostart=<c> --ancestral_shot=<pasta>`.
+- **Masmorras Grandes do 60** (2026-12-08, GDD `design/gdd/fim-de-jogo-60-masmorras-raides.md`, M0-M3; resumo em `docs/DESIGN.md`): as 5 Fendas
+  (mesmos ids) são masmorras de 5 chefes, 22-26 bandos, atalhos e um evento, em Normal/Heroica/Mítica L. Mapa: `tools/blender/zones/build_dg60.py --
+  --only=<fenda> --export` (+ `dg60_<fenda>.py`, `dg60_dress.py`; conferir `check_dg60_json.py`/`check_rift_json.py`); bloco `"dungeon"` do JSON →
+  `MapDef.dungeon`. Instância genérica `InstanceSystem` (contrato no topo; raide nova reusa), evento novo = `kind` no `DungeonEventSystem` (+ desenho
+  em `DungeonEventView`), mecânica de chefe da masmorra = `MapsCatalog.rift_boss_mods`, afixo = `AffixSystem`, marcas/Cofre = `VaultSystem.add_mark`;
+  números SÓ em `Balance.DG60_*`/`MYTHIC_AFFIX_*`/`VAULT_*`/`BOT_DG_*`. Bots: `BotDungeon` (só grupo sem o jogador). Diário U = `EncounterJournal`
+  (lê dos dados). Save: `dungeon60`, `vault` (opcionais). Checks `--only=dg60_arena,dg60_boss_mods,dg60_events,dg60_gate_view,bot_dungeon,instance_system,mythic_affixes,vault,encounter_journal`;
+  sonda `tools/tests/dungeon_probe.tscn -- --dg=<fenda> --diff=normal|heroic|mythic [--trials=N]`.
 - **Casa de Leilões** (2026-11-27, GDD `design/gdd/casa-de-leiloes.md`): regra em `AuctionSystem` (`Sim.auction_*`; números `Balance.AUCTION_*`), Leiloeiro por `MapsCatalog.auction_npc(<mapa>)`,
   janela `AuctionUi` (game/ui/auction_ui.gd, modo `auction` do `npc_ui`; `static var src` = sim falsa nos testes). Campo de texto da janela: o pulso do mercado (`Events.auction_changed`) não
   reconstrói com foco num `LineEdit` (`AuctionUi.defer_refresh` + `npc_ui._process`); SpinBox novo liga o `text_changed` do `get_line_edit()` (`AuctionUi._typed`). Checks `--only=auction,auction_ui`;

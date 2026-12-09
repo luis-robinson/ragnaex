@@ -69,7 +69,7 @@ static func update_gather(sim: WorldSim, e: SimEntity, cmd: InputCommand, action
 		return
 	var node := e.gather_node
 	if not e.is_alive() or cmd.move.length_squared() > 0.04 or action_cmd.attack or action_cmd.skill_slot >= 0 or action_cmd.dash \
-			or action_cmd.jump or cmd.block or e.hp < e.gather_hp - 0.5 or (e.combat_timer > 0.0 and not node.has("rift")) or float(node.get("ready_at", 0.0)) > sim.time or not WorldState.active(sim, node):
+			or action_cmd.jump or cmd.block or (e.hp < e.gather_hp - 0.5 and not node.has("event")) or (e.combat_timer > 0.0 and not node.has("rift")) or float(node.get("ready_at", 0.0)) > sim.time or not WorldState.active(sim, node):
 		e.gather_left = 0.0                  # andou, atacou, apanhou ou alguém colheu antes
 		e.gather_node = {}
 		return

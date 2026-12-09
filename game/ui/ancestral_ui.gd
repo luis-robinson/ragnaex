@@ -20,6 +20,7 @@ static func build(ui, body: VBoxContainer) -> void:
 	var b2 := UiKit.button("Aprimorar", func(): tab = "plus"; msg = ""; ui._rebuild(), 120)
 	b2.disabled = tab == "plus"
 	tabs.add_child(b2)
+	tabs.add_child(UiKit.button("Cofre da Concórdia", func(): VaultUi.msg = ""; ui.mode = "vault"; ui._rebuild(), 180))     # M2: Cofre (VaultUi)
 	body.add_child(UiKit.hsep())
 	if tab == "plus":
 		_plus(ui, p, body)

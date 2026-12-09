@@ -175,6 +175,13 @@ RIFTS = {
 }
 
 
+# Fendas refeitas em masmorra grande do 60 (GDD fim-de-jogo-60-masmorras-raides.md, pacote M1): o mesmo id e os mesmos arquivos
+# (map_<id>.glb + data/zones/<id>.json) saem do build_dg60.py. Este script NÃO as constrói mais (senão gravaria por cima a
+# Fenda pequena de 6 salões); a entrada em RIFTS fica só como registro do desenho antigo.
+# Fendas refeitas em masmorra grande (build_dg60.py): a Arena + toda que tem tools/blender/zones/dg60_<id>.py (pacote M3)
+DG60_IDS = {"rift_votive"} | {os.path.basename(p)[5:-3] for p in __import__("glob").glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dg60_rift_*.py"))}
+
+
 def _key(a, b):
     return "%s>%s" % (a, b)
 
@@ -279,6 +286,9 @@ def shots(z, rooms, out_dir, rid):
 def build(export=False, only=None, shots_dir=None):
     for rid, g in RIFTS.items():
         if only and rid not in only:
+            continue
+        if rid in DG60_IDS:               # refeita em masmorra grande: quem gera o mapa agora e o build_dg60.py
+            print("build_rifts: %s pulada (masmorra grande do 60: tools/blender/zones/build_dg60.py -- --only=%s)" % (rid, rid))
             continue
         z, rooms, _ = build_rift(rid, g, export)
         if shots_dir:

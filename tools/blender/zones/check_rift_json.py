@@ -7,6 +7,11 @@ numa grade de 0,5 m a partir de `rift.entry` (boneco de 0,4 m de raio) e imprime
   * largura livre do vão do selo entre 4 e 6 m;
   * nenhum colisor dentro do raio livre (`clear_r` do boss_hint) dos dois chefes;
   * >= 8 pousos de objeto, todos em salão do meio.
+
+Fenda refeita em masmorra grande (build_dg60.py: o JSON tem também o bloco `"dungeon"`): o selo fechado conta junto com as
+portas dos atalhos fechadas (`dungeon.shortcuts[i].choke`), e o que tem de ficar isolado é tudo que o grafo de corredores
+põe atrás do selo (ala D, chefe 4, antessala e o Guardião), não só o salão do Guardião; nenhum pouso de objeto atrás do selo.
+`DG60_JSON_DIR=<pasta>` lê o JSON de outra pasta (o `--dump` do build_dg60).
 """
 import json
 import math
@@ -18,6 +23,29 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 CIRCLE = {"tree", "rock", "pillar", "well", "fountain", "lamp", "statue", "pine", "dead_tree", "stump", "hill"}
 STEP, AGENT = 0.5, 0.4
 IDS = ["rift_velthar", "rift_kharzun", "rift_lumeria", "rift_hive", "rift_votive"]
+
+
+def load(rid):
+    base = os.environ.get("DG60_JSON_DIR") or os.path.join(ROOT, "data", "zones")
+    return json.load(open(os.path.join(base, rid + ".json"), encoding="utf-8"))
+
+
+def behind_seal(dg):
+    """Masmorra grande: salões que o grafo de corredores deixa fora do alcance da entrada com o selo e os atalhos fechados."""
+    cut = {frozenset(dg["seal"]["edge"])} | {frozenset((s["from"], s["to"])) for s in dg["shortcuts"]}
+    adj = {}
+    for a, b in dg["edges"]:
+        if frozenset((a, b)) not in cut:
+            adj.setdefault(a, set()).add(b)
+            adj.setdefault(b, set()).add(a)
+    start = next(n for n, h in dg["halls"].items() if h[3] == "entry")
+    seen, todo = {start}, [start]
+    while todo:
+        for o in adj.get(todo.pop(), ()):
+            if o not in seen:
+                seen.add(o)
+                todo.append(o)
+    return set(dg["halls"]) - seen
 
 
 def colliders(d, extra=()):
@@ -85,8 +113,9 @@ def flood(g, n, half, start):
 
 
 def check(rid):
-    d = json.load(open(os.path.join(ROOT, "data", "zones", rid + ".json"), encoding="utf-8"))
+    d = load(rid)
     r = d["rift"]
+    dg = d.get("dungeon")
     bad = []
     half = d["size"][0] * 0.5
     idx = lambda v: int(round((v + half) / STEP))
@@ -109,13 +138,22 @@ def check(rid):
             bad.append("portal %s fora de alcance" % p["id"])
     sx, sz, sw, srot = r["seal"]
     door = ("b", sx, sz, (sw + 1.0) * 0.5, 0.8, math.radians(srot))
-    g2, _, _ = grid(d, colliders(d, [door]))
+    doors = [door]
+    behind = {k for k, v in r["halls"].items() if v[3] == "guardian"}
+    if dg:                                           # masmorra grande: atalhos fechados junto, isolado = atrás do selo no grafo
+        doors += [("b", c[0], c[1], (c[3] + 1.0) * 0.5, 0.8, math.radians(c[2])) for c in (s["choke"] for s in dg["shortcuts"])]
+        behind = behind_seal(dg)
+    g2, _, _ = grid(d, colliders(d, doors))
     seen2 = flood(g2, n, half, r["entry"])
     if at(seen2, n, r["guardian_hall"]):
         bad.append("selo fechado NAO isola o Guardiao")
     for name, hall in r["halls"].items():
-        if hall[3] != "guardian" and not at(seen2, n, hall):
+        if name in behind and at(seen2, n, hall) and hall[3] != "guardian":
+            bad.append("selo fechado NAO isola o salao %s" % name)
+        if name not in behind and not at(seen2, n, hall):
             bad.append("selo fechado isola o salao %s" % name)
+    if dg and set(r["object_halls"]) & behind:
+        bad.append("pouso de objeto atras do selo: %s" % sorted(set(r["object_halls"]) & behind))
     ux, uz = math.cos(math.radians(srot)), -math.sin(math.radians(srot))
     width = 0.0
     for sgn in (-1, 1):                              # largura livre do vão (sem o raio do boneco)

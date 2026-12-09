@@ -112,6 +112,7 @@ func _rebuild() -> void:
 		"auction": AuctionUi.build(self, body)
 		"rift": RiftUi.build(self, body)
 		"ancestral": AncestralUi.build(self, body)
+		"vault": VaultUi.build(self, body)
 	win.reset_size()
 	win.position = (get_viewport_rect().size - win.size) * 0.5
 	if compact:
@@ -500,6 +501,7 @@ func _dialog(body: VBoxContainer) -> void:
 		"rift_vendor":                            # Mestre das Fendas (fim-de-jogo-60 §4/§6, E5)
 			actions.add_child(UiKit.button("Sets Ancestrais", func(): mode = "ancestral"; AncestralUi.msg = ""; AncestralUi.tab = "shop"; _rebuild(), 170))
 			actions.add_child(UiKit.button("Aprimorar (Marcas)", func(): mode = "ancestral"; AncestralUi.msg = ""; AncestralUi.tab = "plus"; _rebuild(), 170))
+			actions.add_child(UiKit.button("Cofre da Concórdia", func(): mode = "vault"; VaultUi.msg = ""; _rebuild(), 180))
 		"hunt":                                   # Intendente das Caçadas (mvp-premios.md §3.6)
 			var nm := p.mvp_mail.size()
 			actions.add_child(UiKit.button("Loja de insígnias (%d)" % p.mvp_coins, func(): mode = "hunt"; _rebuild(), 190))

@@ -94,6 +94,8 @@ const LOOKS := {
 	"festim": ["power", "blood"], "festim_dismay": ["dark", "shadow"], "sede": ["speed", "blood"], "unison": ["power", "lunar"],
 	"banquet": ["power", "blood"], "banquet_vuln": ["dark", "blood"], "sweet_smoke": ["smoke", "poison"],
 	# Ato IV, chefes (WP8; visual do WP12 em SWARM): fúria do Uníssono, casca do pedestal, ácido que sobe, digestão quebrada
+	# Afixos da Mítica (M2, AffixSystem): orbe aceso de fogo, auréola no Inspirador, imune a controle nos vizinhos, cura da poça
+	"affix_orb": ["power", "fire"], "affix_inspiring": ["holy", "holy"], "affix_inspired": ["armor", "physical"], "affix_sanguine": ["armor", "poison"],
 	"arena_fury": ["power", "fire"], "mold_vuln": ["dark", "fire"],     # Ato V (WP8): quedas que alimentam o chefe, molde quebrado
 	"unison_fury": ["power", "nature"], "coro_casca": ["armor", "nature"], "acid_rise": ["power", "poison"], "digest_vuln": ["dark", "poison"],
 }
@@ -130,6 +132,10 @@ const SWARM := {
 const ACT5 := {
 	"tribute_fervor": ["shoulder_embers", Color(0.86, 0.6, 0.34), Color(1.0, 0.8, 0.5)],
 	"votive_frenzy": ["dark_steam", Color(0.42, 0.38, 0.35), Color(0.6, 0.55, 0.5)],
+}
+## Afixos da Mítica (M2): a poça do Sanguinário cura monstros = gotas verde-doente pingando (buff de inimigo, nunca o vermelho do aviso).
+const MYTHIC := {
+	"affix_sanguine": ["acid_drip", Color(0.56, 0.66, 0.24), Color(0.74, 0.8, 0.36)],
 }
 ## Poções de Caça (design/gdd/pocoes-de-caca.md): id -> [cor, destaque] das motas (Saber azul-lunar, Fortuna dourada).
 const HUNT := {"hunt_xp": [Color(0.55, 0.7, 1.0), Color(0.85, 0.92, 1.0)], "hunt_drop": [Color(1.0, 0.82, 0.3), Color(1.0, 0.95, 0.65)]}
@@ -198,6 +204,10 @@ const SYSTEM_BUFFS := {
 	"ghar_wall": "BossSignatures.wall_start (Muralha de Escudos do Ghar)",
 	"boss_temper": "BossSignatures._empower (Têmpera: chefe fortalecido dentro da poça)",
 	"troll_regen": "MobSystem.update_regen (troll regenerando: some quando queima ou está envenenado)",
+	"affix_orb": "AffixSystem.spawn_orb (Mítica, Explosivo: orbe aceso até estourar)",
+	"affix_inspiring": "AffixSystem.pick_inspirers (Mítica, Inspirador: o monstro que inspira o bando)",
+	"affix_inspired": "AffixSystem._inspire (Mítica, Inspirador: vizinho imune a controle)",
+	"affix_sanguine": "AffixSystem._pools (Mítica, Sanguinário: monstro curado pela poça)",
 	"unhorsed": "MountedCombat (derrubado do cavalo: imune a controle)",
 	"arcane_ward": "MountedCombat.ward_tick (Asas Protetoras: redução de dano no grupo perto do Templário)",
 	"elem_ember": "ElementalSystem (elemental de fogo no modo apoiar)",
@@ -295,6 +305,12 @@ static func look(id: String, e: SimEntity = null) -> Dictionary:
 		d["parts"] = a5[0]
 		d["color"] = a5[1]
 		d["accent"] = a5[2]
+		d["shell"] = 0
+	if MYTHIC.has(id):
+		var my: Array = MYTHIC[id]
+		d["parts"] = my[0]
+		d["color"] = my[1]
+		d["accent"] = my[2]
 		d["shell"] = 0
 	if SWARM.has(id):
 		var sw: Array = SWARM[id]

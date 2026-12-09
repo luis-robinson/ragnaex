@@ -411,10 +411,21 @@ func after_start() -> void:
 		_auction_shot(DevArgs.value("--auction_shot"))
 	if DevArgs.flag("--rift_shot"):     # --rift_shot=<pasta> [--rift_level=N]: Pedra das Fendas (janela) e a Fenda por dentro no nível N; sai
 		_smoke_test = false
-		_rift_shot(DevArgs.value("--rift_shot"))
+		if DevArgs.has("--rift_gates"):    # --rift_shot=<pasta> --rift_gates: portas da Arena Eterna (M1) numa corrida Normal
+			_rift_gates_shot(DevArgs.value("--rift_shot"))
+		elif DevArgs.has("--rift_affixes"):     # --rift_shot=<pasta> --rift_affixes: afixos da Mítica (M2), uma cena por afixo
+			_rift_affix_shot(DevArgs.value("--rift_shot"))
+		else:
+			_rift_shot(DevArgs.value("--rift_shot"))
+	if DevArgs.flag("--dg60_ui_shot"):  # --dg60_ui_shot=<pasta>: Pedra com Normal/Heroica/Mítica, Diário de Encontros e o rastreador da masmorra grande; sai
+		_smoke_test = false
+		_dg60_ui_shot(DevArgs.value("--dg60_ui_shot"))
 	if DevArgs.flag("--ancestral_shot"):    # --ancestral_shot=<pasta>: Mestre das Fendas (loja, aprimorar) e o Set Ancestral vestido; sai
 		_smoke_test = false
 		_ancestral_shot(DevArgs.value("--ancestral_shot"))
+	if DevArgs.flag("--vault_shot"):    # --vault_shot=<pasta>: Cofre da Concórdia (M2) em 3/8, aberto com 3 peças e depois de escolher; sai
+		_smoke_test = false
+		_vault_shot(DevArgs.value("--vault_shot"))
 	if DevArgs.flag("--gbank_shot"):    # --gbank_shot=<pasta> [--gbank_rank=<id>]: banco da guilda (abas, aviso de volta, aba Missões); sai
 		_smoke_test = false
 		_gbank_shot(DevArgs.value("--gbank_shot"))
@@ -2062,6 +2073,409 @@ func _rift_shot(dir: String) -> void:
 	print("RIFT_SHOT ok best=%d marks=%d" % [RiftSystem.best(p, rid), int(p.inventory.get("rift_mark", 0))])
 	get_tree().quit()
 
+## --rift_shot=<pasta> --rift_affixes [--rift_id=<fenda>] (fim-de-jogo-60-masmorras-raides §4, M2; AffixSystem): a_window (Pedra com a
+## linha dos afixos da Mítica L10), depois uma Mítica L10 aberta direto e uma cena por afixo (forçado com AffixSystem.force): b_fortified
+## (bando), b2_tyrannical (chefe), c_volcanic (círculos avisados), d_sanguine (poça e monstro curado), e_inspiring (auréola + vizinhos
+## imunes), f_explosive (orbes), f2_explosive_burst (estouro), g_tribute (aviso). O jogador fica furtivo (os monstros não o veem). Imprime AFFIX_SHOT.
+func _rift_affix_shot(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var p := Sim.player
+	var hud = main.hud
+	var rid := DevArgs.value("--rift_id") if DevArgs.flag("--rift_id") else "rift_velthar"
+	var lv := 10
+	await get_tree().create_timer(2.0).timeout
+	Sim.sync()
+	p.level = Balance.MAX_LEVEL
+	if not (MapsCatalog.ACT5_END_QUEST in p.quests_completed):
+		p.quests_completed.append(MapsCatalog.ACT5_END_QUEST)
+	p.rift_best[rid] = lv
+	p.recompute_stats()
+	p.heal_full()
+	var ex := MapsCatalog.rift_exit_place()
+	if p.map_id != str(ex[0]):
+		PortalSystem.change_map(Sim, p, str(ex[0]), ex[1])
+	p.position = ex[1] + Vector3(0, 0, -1.0)
+	Events.flush(Sim)
+	main.camera.distance = 11.0
+	var shot := func(n: String, wait: float) -> void:
+		await get_tree().create_timer(wait).timeout
+		get_viewport().get_texture().get_image().save_png(dir.path_join(n + ".png"))
+		print("AFFIX_SHOT %s" % n)
+	await get_tree().create_timer(2.5).timeout
+	var ui = hud.npc_ui
+	ui.open("rift_stone_" + str(ex[0]))
+	ui.mode = "rift"
+	RiftUi.pick[rid] = lv
+	ui._rebuild()
+	await shot.call("a_window", 0.8)
+	print("AFFIX_SHOT line=%s" % RiftUi.affix_line({}, lv))
+	ui.close()
+	Sim.sync()
+	RiftSystem.start(Sim, p, rid, lv, "mythic")
+	Events.flush(Sim)
+	await get_tree().create_timer(3.0).timeout
+	Sim.sync()
+	var def: MapDef = GameData.maps[rid]
+	var m: Dictionary = Sim.maps[rid]
+	var st := AffixSystem.state(Sim)
+	print("AFFIX_SHOT run L%d afixos=%s" % [lv, st["ids"]])
+	var pack_def: MonsterDef = null
+	var boss_def: MonsterDef = null
+	for x: SimEntity in Sim.map_entities(rid):
+		if x.kind == SimEntity.Kind.MONSTER and x.shift_base == null and x.monster_def.shift_forms.is_empty():
+			if x.monster_def.is_boss and boss_def == null and x.monster_def.id == str(MapsCatalog.RIFTS[rid]["boss"]):
+				boss_def = GameData.monsters.get(x.monster_def.id)
+			elif not x.monster_def.is_boss and pack_def == null and not x.monster_def.ranged:
+				pack_def = GameData.monsters.get(x.monster_def.id)
+	var gh: Array = def.rift_layout.get("guardian_hall", [def.spawn_point + Vector3(0, 0, 9), 4.0])     # salão aberto (o Guardião sai na limpeza)
+	var P := MapGeometry.random_walkable(Sim, def, gh[0], 2.0)
+	# cena limpa: some com todo monstro a 40 m, o jogador "chegando" (nada o pega) e na frente da cena
+	var clear := func(ids: Array) -> void:
+		Sim.sync()
+		st["ids"] = ids.duplicate()
+		for x: SimEntity in Sim.map_entities(rid):
+			if x.kind == SimEntity.Kind.MONSTER and x.position.distance_to(P) < 40.0:
+				Sim.despawn(x)
+		for pl in (st["pools"] as Array):
+			Events.post(&"trap_removed", int(pl["id"]), false)
+		st["pools"] = []
+		st["orbs"] = []
+		st["inspirers"] = []
+		st["insp_done"] = true
+		m["hazards"] = []
+		p.heal_full()
+		p.stealth_left = 9999.0           # foto: os monstros não o veem (sem "Esquiva!" na tela)
+		p.position = P + Vector3(0, 0, 3.5)
+		main.camera.distance = 16.0
+		Events.flush(Sim)
+	var calm := func(x: SimEntity) -> void:
+		x.aggro_target = -1
+		x.threat.clear()
+	# Fortificado: bando com vida ×1,3
+	clear.call(["fortified"])
+	var pk: Array = []
+	for k in 3:
+		pk.append(Sim.spawn_monster(pack_def, rid, P + Vector3(float(k) * 1.6 - 1.6, 0, 0)))
+	print("AFFIX_SHOT fortified %s hp=%d atk=%.0f hp_mult=%.2f atk_mult=%.2f" % [pack_def.id, int(pk[0].stats.max_hp), pk[0].stats.patk, pk[0].rift_hp_mult, pk[0].rift_atk_mult])
+	await shot.call("b_fortified", 1.5)
+	# Tirânico: chefe com vida ×1,4
+	clear.call(["tyrannical"])
+	if boss_def != null:
+		var bz := Sim.spawn_monster(boss_def, rid, P)
+		print("AFFIX_SHOT tyrannical %s hp=%d atk=%.0f hp_mult=%.2f atk_mult=%.2f" % [boss_def.id, int(bz.stats.max_hp), bz.stats.patk, bz.rift_hp_mult, bz.rift_atk_mult])
+	await shot.call("b2_tyrannical", 1.5)
+	# Vulcânico: círculos avisados sob quem está longe
+	clear.call(["volcanic"])
+	var a := Sim.spawn_monster(pack_def, rid, P + Vector3(0, 0, -3.5))
+	a.aggro_target = p.id
+	AffixSystem.place_volcanic(Sim, m, a, p.position)
+	AffixSystem.place_volcanic(Sim, m, a, p.position + Vector3(3.5, 0, 1.0))
+	AffixSystem.place_volcanic(Sim, m, a, p.position + Vector3(-3.0, 0, -1.5))
+	Events.flush(Sim)
+	await shot.call("c_volcanic", 0.9)
+	# Sanguinário: um morto deixa a poça e cura o vizinho ferido
+	clear.call(["sanguine"])
+	var s1 := Sim.spawn_monster(pack_def, rid, P)
+	var s2 := Sim.spawn_monster(pack_def, rid, P + Vector3(1.2, 0, 0.6))
+	calm.call(s1)
+	s1.hp = s1.stats.max_hp * 0.4
+	Sim._kill(s2, p)
+	Events.flush(Sim)
+	main.camera.distance = 12.0
+	await shot.call("d_sanguine", 1.6)
+	Sim.sync()
+	print("AFFIX_SHOT sanguine pools=%d hp=%.0f/%.0f healed=%d" % [(st["pools"] as Array).size(), s1.hp, s1.stats.max_hp, int(st["stats"]["healed"])])
+	# Inspirador: 1 com auréola, vizinhos imunes a controle
+	clear.call(["inspiring"])
+	var ins: Array = []
+	for k in 4:
+		var ang := TAU * float(k) / 4.0
+		ins.append(Sim.spawn_monster(pack_def, rid, P + Vector3(cos(ang), 0, sin(ang)) * (0.0 if k == 0 else 2.2)))
+	var src: SimEntity = ins[0]
+	src.put_buff({"id": AffixSystem.INSPIRING_BUFF, "remaining": AffixSystem.FOREVER})
+	Events.post(&"buff_applied", src.id, AffixSystem.INSPIRING_BUFF, AffixSystem.FOREVER)
+	st["inspirers"] = [src.id]
+	st["insp_t"] = 0.0
+	for x in ins:
+		calm.call(x)
+	Events.flush(Sim)
+	await shot.call("e_inspiring", 1.8)
+	Sim.sync()
+	print("AFFIX_SHOT inspiring vizinhos_imunes=%d" % ins.filter(func(x: SimEntity): return x.cc_immune_left > 0.0).size())
+	# Explosivo: orbes acesos; depois o estouro
+	clear.call(["explosive"])
+	var anchor := Sim.spawn_monster(pack_def, rid, P + Vector3(0, 0, -3))
+	calm.call(anchor)
+	for k in 3:
+		AffixSystem.spawn_orb(Sim, m, anchor)
+	Events.flush(Sim)
+	await shot.call("f_explosive", 1.2)
+	Sim.sync()
+	for rec in st["orbs"]:
+		rec["at"] = Sim.time + 0.2
+	await shot.call("f2_explosive_burst", 0.5)
+	Sim.sync()
+	print("AFFIX_SHOT explosive burst=%d" % int(st["stats"]["orbs_burst"]))
+	# Tributo: o aviso de +5% por queda
+	clear.call(["tribute"])
+	var tg := Sim.spawn_monster(pack_def, rid, P)
+	calm.call(tg)
+	AffixSystem.add_tribute(Sim, m)
+	AffixSystem.add_tribute(Sim, m)
+	Events.flush(Sim)
+	print("AFFIX_SHOT tribute=%d atk_mult=%.3f" % [int(st["tribute"]), tg.rift_atk_mult])
+	await shot.call("g_tribute", 0.6)
+	print("AFFIX_SHOT ok")
+	get_tree().quit()
+
+## --rift_shot=<pasta> --rift_gates (fim-de-jogo-60-masmorras-raides §3.1/§3.4, M1; RiftGates): corrida Normal da Arena Eterna
+## (rift_votive) aberta direto e as portas em cada estado: a_shortcut_closed (atalho 1 fechado, visto do lado da entrada),
+## b_shortcut_opening / b2_shortcut_open (Hargo cai: a grade sobe), c_event_closed (Torneio na onda 1: portas descidas e braseiros
+## acesos), c2_event_wide (o salão de longe), d_event_opening / d2_event_open (Torneio acabou), e_seal (selo jade fechado),
+## e2_seal_open (os dois da bifurcação caem). Imprime RIFT_GATES_SHOT.
+func _rift_gates_shot(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var p := Sim.player
+	var rid := "rift_votive"
+	await get_tree().create_timer(2.0).timeout
+	Sim.sync()
+	p.level = Balance.MAX_LEVEL
+	p.recompute_stats()
+	p.heal_full()
+	var ex := MapsCatalog.rift_exit_place()
+	if p.map_id != str(ex[0]):
+		PortalSystem.change_map(Sim, p, str(ex[0]), ex[1])
+	RiftSystem.start(Sim, p, rid, 1, "normal")
+	Events.flush(Sim)
+	await get_tree().create_timer(3.0).timeout
+	var def: MapDef = GameData.maps[rid]
+	var shot := func(n: String, wait: float) -> void:
+		await get_tree().create_timer(wait).timeout
+		get_viewport().get_texture().get_image().save_png(dir.path_join(n + ".png"))
+		print("RIFT_GATES_SHOT %s" % n)
+	var gates := RiftGates.gates_of(def)
+	var gate_of := func(tag: String) -> Dictionary:
+		for g in gates:
+			if str(g["tag"]) == tag:
+				return g
+		return {}
+	# jogador na frente da porta, do lado de `toward`; tira os monstros comuns em volta (a foto é da porta)
+	var stand := func(g: Dictionary, toward: Vector3, dist: float) -> void:
+		Sim.sync()
+		var gp: Vector3 = g["pos"]
+		var ang := -deg_to_rad(float(g["rot"]))
+		var n := Vector3(-sin(ang), 0, cos(ang))
+		if n.dot(toward - gp) < 0.0:
+			n = -n
+		for d in [dist, dist - 1.0, dist + 1.0, dist - 2.0, dist + 2.0]:
+			if MapGeometry.is_walkable(Sim, gp + n * float(d), def):
+				p.position = gp + n * float(d)
+				break
+		for x: SimEntity in Sim.map_entities(rid):
+			if x.kind == SimEntity.Kind.MONSTER and x.is_alive() and not x.monster_def.is_boss and x.position.distance_to(p.position) < 24.0 \
+					and not ((Sim.rift_run["event"] as Dictionary).get("alive", []) as Array).has(x.id):
+				Sim.despawn(x)
+		p.heal_full()
+		Events.flush(Sim)
+		var gv := get_tree().root.find_child("RiftGates", true, false)
+		print("RIFT_GATES_SHOT stand %s gate=%s rot=%.1f player=%s view=%s" % [g["tag"], str(gp), float(g["rot"]), str(p.position), gv != null and gv.get_child_count() > 0])
+	var boss := func(order: int) -> SimEntity:
+		var bid := ""
+		for b in Sim.rift_run["bosses"]:
+			if int(b["order"]) == order:
+				bid = str(b["id"])
+		for x: SimEntity in Sim.map_entities(rid):
+			if x.monster_def != null and x.monster_def.id == bid and x.is_alive():
+				return x
+		return null
+	# 1) atalho 1 (Hargo -> entrada) fechado, visto do lado da entrada; Hargo cai e a grade sobe
+	main.camera.distance = 14.0
+	var sc: Dictionary = gate_of.call("shortcut:0")
+	stand.call(sc, def.spawn_point, 2.6)
+	await shot.call("a_shortcut_closed", 1.5)
+	Sim.sync()
+	var hargo: SimEntity = boss.call(1)
+	if hargo != null:
+		Sim._kill(hargo, p)
+	Events.flush(Sim)
+	await shot.call("b_shortcut_opening", 0.45)
+	await shot.call("b2_shortcut_open", 1.4)
+	Sim.sync()
+	print("RIFT_GATES_SHOT shortcut0_closed=%s shortcut1_closed=%s" % [RiftSystem.gate_closed(Sim, "shortcut:0"), RiftSystem.gate_closed(Sim, "shortcut:1")])
+	# 2) o Torneio: entra no salão, as portas descem e os braseiros acendem
+	var ev: Dictionary = Sim.rift_run["event"]
+	var hall_c: Vector3 = ev["hall"][0]
+	p.position = hall_c
+	Events.flush(Sim)
+	await get_tree().create_timer(0.5).timeout
+	Sim.sync()
+	print("RIFT_GATES_SHOT event=%s wave=%d" % [str(ev["state"]), int(ev["wave"])])
+	var door: Dictionary = gate_of.call("event")
+	main.camera.distance = 14.0
+	stand.call(door, hall_c, 2.6)
+	await shot.call("c_event_closed", 1.0)
+	Sim.sync()
+	p.position = hall_c
+	p.heal_full()
+	main.camera.distance = 36.0
+	Events.flush(Sim)
+	await shot.call("c2_event_wide", 1.2)
+	Sim.sync()
+	for id in (ev["alive"] as Array).duplicate():          # acaba o Torneio pelo caminho da sim: última onda limpa
+		var mob: SimEntity = Sim.entities.get(int(id))
+		if mob != null:
+			Sim.despawn(mob)
+	ev["wave"] = int(ev["waves"])
+	main.camera.distance = 14.0
+	stand.call(door, hall_c, 2.6)
+	await get_tree().create_timer(0.1).timeout
+	await shot.call("d_event_opening", 0.4)
+	await shot.call("d2_event_open", 1.6)
+	Sim.sync()
+	print("RIFT_GATES_SHOT event=%s doors_closed=%s" % [str(ev["state"]), RiftSystem.gate_closed(Sim, "event")])
+	# 3) o selo jade, visto de fora do salão do Guardião; os dois da bifurcação caem e ele some
+	var seal: Dictionary = gate_of.call("seal")
+	var gh: Array = def.rift_layout["guardian_hall"]
+	var away: Vector3 = (seal["pos"] as Vector3) * 2.0 - (gh[0] as Vector3)
+	for x: SimEntity in Sim.map_entities(rid):          # foto da porta: sem bando correndo atrás
+		if x.kind == SimEntity.Kind.MONSTER and x.is_alive() and not x.monster_def.is_boss:
+			Sim.despawn(x)
+	main.camera.distance = 15.0
+	stand.call(seal, away, 3.0)
+	await shot.call("e_seal", 1.5)
+	Sim.sync()
+	for o in [2, 3]:
+		var b: SimEntity = boss.call(o)
+		if b != null:
+			Sim._kill(b, p)
+	Events.flush(Sim)
+	await shot.call("e2_seal_open", 1.8)
+	print("RIFT_GATES_SHOT ok seal_open=%s" % RiftSystem.seal_open(Sim))
+	get_tree().quit()
+
+## --dg60_ui_shot=<pasta> (fim-de-jogo-60-masmorras-raides §8, M1): Pedra das Fendas com a Arena Eterna em cada estado da
+## dificuldade (a_normal = só a Normal, b_heroic = Heroica aberta, c_mythic = Mítica no nível 4), o Diário de Encontros
+## (d_journal, d2_journal_heroic com a aba de saque da Heroica, d3_journal_soon numa masmorra sem dados) e o rastreador numa
+## corrida Normal de verdade (e_tracker: chefe 1 morto e atalho aberto; e2_tracker_event: O Torneio na onda 2).
+## Sem o bloco "dungeon" no mapa do catálogo, troca SÓ NESTA PARTIDA o rift_votive pelo de laboratório (MapsCatalog.rift_map
+## com o dg60_spike). Imprime DG60_UI_SHOT.
+func _dg60_ui_shot(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var p := Sim.player
+	var hud = main.hud
+	var rid := "rift_votive"
+	await get_tree().create_timer(2.0).timeout
+	Sim.sync()
+	var lab := (GameData.maps[rid].dungeon as Dictionary).is_empty()
+	if lab:
+		GameData.maps[rid] = MapsCatalog.rift_map(rid, "dg60_spike")
+	print("DG60_UI_SHOT map=%s big=%s" % ["dg60_spike (laboratório)" if lab else rid, RiftSystem.is_big(rid)])
+	p.level = Balance.MAX_LEVEL
+	if not (MapsCatalog.ACT5_END_QUEST in p.quests_completed):
+		p.quests_completed.append(MapsCatalog.ACT5_END_QUEST)
+	p.recompute_stats()
+	p.heal_full()
+	var ex := MapsCatalog.rift_exit_place()
+	if p.map_id != str(ex[0]):
+		PortalSystem.change_map(Sim, p, str(ex[0]), ex[1])
+	p.position = ex[1] + Vector3(0, 0, -1.0)
+	Events.flush(Sim)
+	main.camera.distance = 11.0
+	var shot := func(n: String) -> void:
+		await get_tree().create_timer(0.8).timeout
+		get_viewport().get_texture().get_image().save_png(dir.path_join(n + ".png"))
+		print("DG60_UI_SHOT %s" % n)
+	await get_tree().create_timer(2.5).timeout
+	var ui = hud.npc_ui
+	var stone := func(n: String, done: Dictionary, lv: int) -> void:
+		Sim.sync()
+		p.dungeon60 = {rid: done} if not done.is_empty() else {}
+		RiftUi.diff_pick.clear()
+		RiftUi.pick[rid] = lv
+		ui.open("rift_stone_" + str(ex[0]))
+		ui.mode = "rift"
+		ui._rebuild()
+		await get_tree().process_frame
+		var sc: ScrollContainer = null
+		for c in ui.find_children("*", "ScrollContainer", true, false):
+			sc = c
+		if sc != null:                     # a Arena Eterna é a última linha: rola até ela
+			await get_tree().process_frame
+			sc.scroll_vertical = int(sc.get_v_scroll_bar().max_value)
+		await shot.call(n)
+		ui.close()
+	await stone.call("a_normal", {}, 1)
+	await stone.call("b_heroic", {"normal": true}, 1)
+	await stone.call("c_mythic", {"normal": true, "heroic": true}, 4)
+	var w = hud.windows_script
+	EncounterJournal.sel = rid
+	EncounterJournal.loot_diff = "normal"
+	w.toggle("journal")
+	await shot.call("d_journal")
+	EncounterJournal.loot_diff = "heroic"
+	w.refresh_window("journal")
+	var jsc: ScrollContainer = w.wins["journal"]["scroll"] if w.wins.has("journal") else null
+	if jsc != null:
+		await get_tree().process_frame
+		jsc.scroll_vertical = int(jsc.get_v_scroll_bar().max_value)
+	await shot.call("d2_journal_heroic")
+	for r in MapsCatalog.RIFTS:
+		if not EncounterJournal.has_data(str(r)):
+			EncounterJournal.sel = str(r)
+			break
+	w.refresh_window("journal")
+	await shot.call("d3_journal_soon")
+	w.close("journal")
+	# corrida Normal de verdade
+	Sim.sync()
+	p.dungeon60 = {}
+	var why: String = Sim.rift_open(p, rid, 1, "normal")
+	print("DG60_UI_SHOT open=%s" % why)
+	Events.flush(Sim)
+	await get_tree().create_timer(3.0).timeout
+	Sim.sync()
+	p.stats.max_hp *= 50.0              # foto: o jogador sozinho no meio do Torneio
+	p.heal_full()
+	var run: Dictionary = Sim.rift_run
+	for b: Dictionary in run.get("bosses", []):
+		if int(b["order"]) == 1:
+			for x: SimEntity in Sim.map_entities(rid):
+				if x.monster_def != null and x.monster_def.id == str(b["id"]) and x.is_alive():
+					Sim._kill(x, p)
+	var mobs: Array = Sim.map_entities(rid).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER and x.is_alive() and not x.monster_def.is_boss)
+	mobs.sort_custom(func(a: SimEntity, b: SimEntity): return a.position.distance_to(p.position) < b.position.distance_to(p.position))
+	for i in mini(12, mobs.size()):
+		Sim._kill(mobs[i], p)
+	Events.flush(Sim)
+	await get_tree().create_timer(2.0).timeout
+	await shot.call("e_tracker")
+	Sim.sync()
+	var ev: Dictionary = Sim.rift_run.get("event", {})
+	if ev.has("hall"):
+		var hall: Array = ev["hall"]
+		p.position = MapGeometry.random_walkable(Sim, GameData.maps[rid], hall[0] as Vector3, 1.0)
+		for k in 30:                        # o tick abre o Torneio com o jogador no salão; mata a 1ª onda
+			await get_tree().create_timer(0.2).timeout
+			Sim.sync()
+			ev = Sim.rift_run.get("event", {})
+			if str(ev.get("state", "")) == "running" and int(ev.get("wave", 0)) == 1:
+				for id in (ev.get("alive", []) as Array).duplicate():
+					var m: SimEntity = Sim.entities.get(int(id))
+					if m != null and m.is_alive():
+						Sim._kill(m, p)
+			if str(ev.get("state", "")) == "running" and int(ev.get("wave", 0)) >= 2:
+				break
+		print("DG60_UI_SHOT event=%s wave=%d" % [str(ev.get("state", "")), int(ev.get("wave", 0))])
+	else:                                   # mapa sem o bloco "event" (laboratório do M0): o estado do Torneio posto à mão, só para a foto
+		Sim.rift_run["event"] = {"state": "running", "wave": 2, "waves": Balance.DG60_EVENT_WAVES, "alive": [], "next_at": 1.0e9,
+			"hall": [p.position, 12.0], "spots": [p.position], "after_boss": 1, "kind": "tournament"}
+		print("DG60_UI_SHOT event=posto à mão (mapa sem evento)")
+	Events.flush(Sim)
+	await get_tree().create_timer(1.0).timeout
+	await shot.call("e2_tracker_event")
+	print("DG60_UI_SHOT ok tracker=%s" % RiftUi.tracker_text(RiftUi.run_of(p)).replace("\n", " | "))
+	get_tree().quit()
+
 ## --ancestral_shot=<pasta> (fim-de-jogo-60 §4/§6, E5): jogador 60 com Marcas ao lado do Mestre das Fendas; a_vendor (NPC e
 ## ícone), b_shop (loja da build), c_plus (aba Aprimorar com a peça comprada), d_wear e e_wear_close (o Set Ancestral da build
 ## vestido, +9 na cabeça). Imprime ANCESTRAL_SHOT.
@@ -2123,6 +2537,63 @@ func _ancestral_shot(dir: String) -> void:
 	await get_tree().create_timer(1.5).timeout
 	await shot.call("e_wear_close")
 	print("ANCESTRAL_SHOT ok set=%s bought=%s plus=%s fusion=%s face=%s marks=%d" % [sd.id, bought, nx.id if nx else "-", FusionEffects.fid(p), FusionEffects.face(p), int(p.inventory.get(Balance.ANCESTRAL_MARK, 0))])
+	get_tree().quit()
+
+## --vault_shot=<pasta> (fim-de-jogo-60-masmorras-raides §6, M2; VaultSystem/VaultUi): jogador 60 ao lado do Mestre das Fendas;
+## a_3de8 (3 marcas da Heroica), b_open (8 marcas, a melhor da Mítica 11, cabeça +4 já na bolsa: as 3 peças pulam esse slot),
+## c_claimed (depois de "Escolher" a 1ª). Imprime VAULT_SHOT.
+func _vault_shot(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var p := Sim.player
+	var hud = main.hud
+	await get_tree().create_timer(2.0).timeout
+	Sim.sync()
+	p.level = Balance.MAX_LEVEL
+	if p.build_id == "":
+		p.build_id = str(p.class_def.builds[0]["id"])
+	p.recompute_stats()
+	p.heal_full()
+	var hub := "city_concordia"
+	var t: Array = MapsCatalog.RIFT_VENDORS[hub]
+	var vpos := Vector3(float(t[1]), 0, float(t[2]))
+	if p.map_id != hub:
+		PortalSystem.change_map(Sim, p, hub, vpos + Vector3(-1.5, 0, -1.5))
+	p.position = vpos + Vector3(-1.5, 0, -1.5)
+	p.vault = {}
+	var arena: String = GameData.maps["rift_votive"].name
+	for i in 3:
+		VaultSystem.add_mark(Sim, p, 3, "%s · Heroica" % arena)
+	Events.flush(Sim)
+	main.camera.distance = 11.0
+	var shot := func(n: String) -> void:
+		await get_tree().create_timer(0.8).timeout
+		get_viewport().get_texture().get_image().save_png(dir.path_join(n + ".png"))
+		print("VAULT_SHOT %s" % n)
+	await get_tree().create_timer(2.5).timeout
+	var ui = hud.npc_ui
+	ui.open("rift_vendor_" + hub)
+	ui.mode = "vault"
+	VaultUi.msg = ""
+	ui._rebuild()
+	await shot.call("a_3de8")
+	Sim.sync()
+	var head: Array = VaultSystem.positions(p, false).get(ItemDef.Slot.HEAD, [])
+	if not head.is_empty():
+		p.add_item(GameData.plus_item(GameData.items[str(head[0])], 4).id, 1)
+	VaultSystem.add_mark(Sim, p, VaultSystem.mythic_plus(11), "Fenda de Vel'Thar · Mítica 11")
+	for i in Balance.VAULT_EVERY - 4:
+		VaultSystem.add_mark(Sim, p, 3, "%s · Heroica" % arena)
+	Events.flush(Sim)
+	ui._rebuild()
+	await shot.call("b_open")
+	var info: Dictionary = Sim.vault_info(p)
+	print("VAULT_SHOT open=%s plus=%d choices=%s" % [info["open"], int(info["best_plus"]), (info["choices"] as Array).map(func(r): return r["id"])])
+	Sim.sync()
+	VaultUi._claim(ui, 0)
+	Events.flush(Sim)
+	await shot.call("c_claimed")
+	info = Sim.vault_info(p)
+	print("VAULT_SHOT ok marks=%d open=%s msg=%s" % [int(info["marks"]), info["open"], VaultUi.msg])
 	get_tree().quit()
 
 ## --gbank_shot=<pasta>: Banco da Guilda com a sim de verdade (Sim.dev_gbank_demo: guilda aceita, patente --gbank_rank,

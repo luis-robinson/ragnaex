@@ -62,6 +62,10 @@ extends Resource
 ## Fenda do 60 (RiftSystem, E4): pontos do mapa da Fenda {entry, echo [pos, facing], seal {kind ring|wall, ...}, boss_hall [pos, r],
 ## guardian_hall [pos, r], objects [Vector3...], exit}; do bloco "rift" do JSON (E3) ou calculado da masmorra de origem. {} fora de Fenda.
 @export var rift_layout: Dictionary = {}
+## Masmorra grande do 60 (GDD fim-de-jogo-60-masmorras-raides §7; BotDungeon): o bloco "dungeon" do JSON como veio
+## {halls {nome: [x, z, r, papel]}, route [salões], edges, shortcuts, packs [{id, at, pos, spawners, notable, order}],
+## bosses [{order, hall, id, spawner}], path_len_m}. {} = mapa comum (os bots fazem como sempre).
+@export var dungeon: Dictionary = {}
 @export var decor: Array = []                       ## {"kind":"grass|flower|lamp|banner|path","pos":Vector3,"size":Vector3,"color":Color}
 
 ## Dentro da cidade (sem combate de bots, troca de skills, chat de cidade)?

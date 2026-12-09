@@ -35,6 +35,14 @@ const RAID_RETHINK := 1.2
 const CLOSE_IN_TIME := 2.0
 
 func think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
+	var cmd := _think_cmd(e, sim, m, dt)
+	if e.kind == SimEntity.Kind.SUMMON and BotDungeon.active(m):      # masmorra grande: invocação do grupo de bots também não pisa no aggro de bando quieto
+		var own: SimEntity = sim.entities.get(e.owner_id)
+		if own != null and BotDungeon.runs(sim, own):
+			BotDungeon.guard(sim, m, e, cmd)
+	return cmd
+
+func _think_cmd(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 	var cmd := InputCommand.new()
 	cmd.aim = e.position + e.forward()      # sem alvo: mantém o rumo (padrão do comando é a origem do mundo)
 	if e.monster_def.dummy:                 # boneco de treino: fica parado
@@ -324,9 +332,12 @@ func _summon_target(e: SimEntity, sim, m: Dictionary, owner: SimEntity, cur: Sim
 	skill_rethink = Balance.SUMMON_RETHINK
 	var best: SimEntity = null
 	var best_s := -INF
+	var dg := BotDungeon.active(m) and BotDungeon.runs(sim, owner)
 	for o: SimEntity in m["entities"]:
 		if o.kind != SimEntity.Kind.MONSTER or not o.is_alive() or o.stealth_left > 0.0 or not e.is_hostile_to(o):
 			continue
+		if dg and o.aggro_target < 0 and BotDungeon.is_quiet(sim, m, o):
+			continue                         # masmorra grande: bando quieto de outro objetivo não é alvo
 		var d_owner: float = o.position.distance_to(owner.position)
 		if d_owner > Balance.SUMMON_ASSIST_RANGE:
 			continue

@@ -2353,3 +2353,33 @@ sonda `tools/tests/auction_probe.tscn`; fotos `-- --auction_shot=<pasta>`.
 - Guardião (`AncestralSystem.guardian_drop`, no `RiftSystem.win`): nível 1-4 = 1 peça do conjunto do 60 da build; 10+ = 5% de 1 peça Ancestral.
 - Bots não compram; o `_gear_bot` nunca pede raridade 5 e o sorteio lendário/Relicária não inclui Ancestral. Checks `_check_ancestral_sets/_shop/_drop`
   (`--only=ancestral_s,ancestral_drop`); fotos `-- --autostart=<c> --ancestral_shot=<pasta>`.
+
+## Masmorras Grandes do 60 (M0-M3, 2026-12-08; GDD `design/gdd/fim-de-jogo-60-masmorras-raides.md`) — `InstanceSystem`, `DungeonEventSystem`, `AffixSystem`, `VaultSystem`, `BotDungeon`
+
+- As 5 Fendas viraram masmorras grandes estilo WoW com os MESMOS ids (decisão D1 a): **Arena Eterna** (`rift_votive`), **Cripta Profunda de Vel'Thar**
+  (`rift_velthar`), **Forja Profunda de Kharzun** (`rift_kharzun`), **Baile Sem Fim** (`rift_lumeria`), **Colmeia Profunda** (`rift_hive`). Mapas de ~360 m
+  (`tools/blender/zones/build_dg60.py` + um `dg60_<fenda>.py` por masmorra, acabamento `dg60_dress.py`; conferir com `check_dg60_json.py <fenda>` e
+  `check_rift_json.py <fenda>`); o JSON ganha o bloco `"dungeon"` (salões, rota, bandos, chefes, atalhos, evento) → `MapDef.dungeon`.
+- Corrida (GDD §3.1): entrada → Ala A (bandos) → Chefe 1 (abre o atalho 1) → **evento** (portas fecham) → bifurcação (Chefes 2 e 3 em qualquer ordem)
+  → selo → Ala D → Chefe 4 (atalho 2) → antessala → Chefe 5 (3 fases). 22-26 bandos que não renascem (`spent`); morrer = renasce na entrada.
+  Chefes = os do ato "em eco" + mecânica nova cada (`MapsCatalog.rift_boss_mods`, números `Balance.DG60_<masmorra>_*`; "Heroica" = só Heroica/Mítica).
+- **Dificuldades** (GDD §4): Normal = eco do 60 × `DG60_NORMAL` (bandos HP ×15, chefes ×20, ATK ×1,25; abre com nível 60 + `ACT5_END_QUEST`);
+  Heroica = Normal × `DG60_HEROIC` (HP 1,4 / ATK 1,0; abre com a Normal vencida); Mítica L = Heroica × `RIFT_*_GROWTH^L` + afixos (abre com a Heroica).
+  Escala por entidade (`InstanceSystem.prepare`/`diff_hp_mult`); o `MonsterDef` não muda. Vitórias em `SimEntity.dungeon60` (save `dungeon60`, opcional).
+  Números de duração e dano ainda não calibrados: o usuário balanceia no playtest (decisão 2026-12-08).
+- **Instância** (`InstanceSystem`, contrato no topo): parte genérica que a `RiftSystem` usa e as raides vão reusar (abrir/fechar, escala, portas
+  `rift_gate` de atalho e de evento, chefes em ordem, admissão só do grupo do jogador). Estado em `sim.rift_run` (fora do save).
+- **Eventos** (`DungeonEventSystem`, um despacho por `kind`, números `DG60_EVENT_*`): Torneio (3 ondas, Arena), Velas Negras (acender 4 velas com F
+  enquanto levas vêm, Vel'Thar), O Anão Ferreiro (escolta, morre = recomeça, Kharzun), Dança dos Espelhos (5 espelhos na ordem que acende, Lumeria),
+  Queimar a Biomassa (3 nós, Colmeia). Desenho: grades levadiças `RiftGates`, velas/espelhos `DungeonEventView`.
+- **Afixos da Mítica** (`AffixSystem`, `MYTHIC_AFFIX_*`): Fortificado (L ímpar) / Tirânico (L par) e, de L4/L7/L10, mais um de Vulcânico, Sanguinário,
+  Inspirador, Explosivo, Tributo (+5% ATK por morte, teto +50%). Sorteio fixo por nível.
+- **Saque** (GDD §6): Normal lendário 60 +0/+1, Heroica +3 e Ancestral 5% no final (`DG60_BOSS_DROP`, `DG60_LOOT_PLUS`). **Cofre da Concórdia**
+  (`VaultSystem`, janela `VaultUi` no Mestre das Fendas): Heroica/Mítica vencida = 1 marca; a cada `VAULT_EVERY` (8) escolhe 1 de `VAULT_CHOICES` (3)
+  peças da build no melhor +N (save `vault`).
+- **Diário de Encontros** (janela U, `EncounterJournal`): chefes em ordem, fases e skills lidas dos dados, tabela de saque por dificuldade.
+- **Bots** (`BotDungeon`, `BOT_DG_*`): só em grupo sem o jogador; líder segue a rota dos salões, tanque puxa, o grupo espera vida/mana, ninguém pisa no
+  aggro de outro bando, juntam-se antes do evento, regra de preso (teleporta ao líder). Sonda `tools/tests/dungeon_probe.tscn -- --dg=<fenda>
+  --diff=normal|heroic|mythic [--mythic_level=N] [--trials=N]` (linhas `TRIAL`/`DGPROBE`/`EVENT`/`STUCK`).
+- Checks: `--only=dg60_arena,dg60_boss_mods,dg60_events,dg60_gate_view,bot_dungeon,instance_system,mythic_affixes,vault,encounter_journal`.
+  Evidência `production/qa/evidence/dg60/` (m0-m3). Próximo: M4 (grupo de 10, progresso salvo da raide, porta da raide), M5-M7 no GDD §11.

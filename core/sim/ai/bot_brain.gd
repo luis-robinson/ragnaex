@@ -86,6 +86,22 @@ var prog_at := -1.0
 var prog_anchor := Vector3.ZERO
 var lead: Dictionary = {}              # líder do grupo do jogador: recrutar e falar do plano (BotLeaderSystem; vazio = não lidera)
 var war: Dictionary = {}               # Guerra de Guildas: estado do GvgBrain (papel, objetivo, canhão); vazio = fora da guerra
+var dg_phase := ""                     # masmorra grande (BotDungeon): walk, rest, pull, back, fight, done ("" = fora)
+var dg_obj := -1                       # líder: objetivo da rota que está seguindo
+var dg_route_i := 0                    # líder: último salão da rota alcançado
+var dg_last := Vector3.INF             # líder: posição no pensamento anterior (salto = renasceu: refaz o índice da rota)
+var dg_pull := -1                      # tanque: objetivo que está puxando (-1 = nenhum)
+var dg_pull_t := 0.0                   # tanque: quando começou a puxar
+var dg_back_until := -1.0              # tanque: até quando recua até o grupo depois de puxar
+var dg_path: Array = []                # caminho pelo grafo de salões/corredores (BotDungeon.path_move); o último ponto é o destino
+var dg_path_goal := Vector3.INF
+var dg_path_t := 0.0                   # sim.time do próximo replanejamento
+var dg_detour_t := 0.0                 # sim.time da próxima busca de contorno na grade fina (BotDungeon.detour)
+var dg_event_t := -1.0                 # líder: desde quando espera o grupo na boca do salão do evento (-1 = não espera)
+var dg_stuck_at := Vector3.INF         # seguidor: onde estava quando o relógio de "preso" começou (BotDungeon.catch_up)
+var dg_stuck_t := 0.0                  # seguidor: sim.time da última marca (chegou mais perto do líder / líder andou)
+var dg_stuck_best := INF               # menor distância ao líder desde a marca (preso = não chega mais perto)
+var dg_stuck_lead := Vector3.INF       # onde o líder estava na marca (líder andando longe = trilha, não preso)
 
 ## MonsterDef.id → tem skill com grito de guerra (`rally`)? Cache (os catálogos não mudam durante o jogo).
 static var _rally_cache: Dictionary = {}
@@ -114,6 +130,10 @@ func think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 	cmd = _think(e, sim, m, dt)
 	if not m.get("hazards", BotTribute.EMPTY_A).is_empty():
 		BotTribute.ring_guard(m, e, cmd)       # Ato V: Desafio do Lanista, quem não é o desafiado não entra no anel
+	if BotDungeon.active(m) and BotDungeon.runs(sim, e):
+		BotDungeon.guard(sim, m, e, cmd)       # masmorra grande: ninguém pisa no aggro de bando quieto de outro objetivo
+	if not sim.rift_run.is_empty():
+		BotDungeon.event_guard(sim, m, e, cmd)     # Dança dos Espelhos: nenhum passo no espelho errado (com ou sem o jogador)
 	if portal_via == "" and (state == S.TRAVEL or state == S.RETURN) and lead.is_empty():
 		portal_via = _route_via(e, sim, m["def"])     # luta reativa no caminho: a rota continua valendo (takes_portal)
 	if cmd.dash and ult_committed(e):
@@ -176,6 +196,8 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 			var web := _cocoon_target(e, sim, members)      # líder dps também quebra o casulo de um aliado
 			if web:
 				return _fight(e, sim, m, web, cmd)
+			if BotDungeon.active(m) and BotDungeon.runs(sim, e):
+				return BotDungeon.lead(self, e, sim, m, cmd, dt)     # masmorra grande: rota dos salões, um bando por vez
 	elif not in_town and sim.player != null and not sim.player.debuffs.is_empty():
 		var web := _cocoon_target(e, sim, [sim.player])     # sozinho: casulo segurando o jogador por perto
 		if web:
@@ -439,6 +461,9 @@ func _fight_core(e: SimEntity, sim, m: Dictionary, mob: SimEntity, cmd: InputCom
 	var fd := BotTribute.feeder_of(sim, m, mob)      # Ato V, Bandeira Faminta: lacaio de outro dentro do círculo não morre ali
 	if fd != null and mob.aggro_target != e.id and fd.is_hostile_to(e) and fd.position.distance_to(e.position) <= Balance.BOT_WARD_RANGE:
 		mob = fd
+	var orb := AffixSystem.bot_orb(sim, e, _role(e, sim)) if not sim.rift_run.is_empty() else null     # Mítica, Explosivo: o DPS quebra o orbe antes
+	if orb != null:
+		mob = orb
 	# Sombras Gêmeas (R-F): bot sempre acha o Shazka verdadeiro (a sombra no chão); cópia só morre de área
 	mob = _decoy_real(sim, mob)
 	# assinatura de chefe (GDD act2-boss-signatures; bots sempre perfeitos): canal = todo mundo no chefe
@@ -470,6 +495,12 @@ func _fight_core(e: SimEntity, sim, m: Dictionary, mob: SimEntity, cmd: InputCom
 		var drag := BotTribute.glory_drag(sim, e, sboss)     # Glória Sem Fim: o alvo do Campeão o tira dos Braseiros
 		if drag != Vector3.INF and e.can_act():
 			cmd.move = _steer(e, drag, 0.0)
+			engaged = false
+			return cmd
+	if sig == Vector3.INF and not sim.rift_run.is_empty() and e.can_act():
+		var out := AffixSystem.pool_drag(sim, e, mob)     # Mítica, Sanguinário: quem segura o monstro o tira da poça
+		if out != Vector3.INF:
+			cmd.move = _steer(e, out, 0.0)
 			engaged = false
 			return cmd
 	if sig_guard:
@@ -889,6 +920,7 @@ func _focus(e: SimEntity, sim, m: Dictionary, mob: SimEntity) -> SimEntity:
 			best_v = maxf(best_v, BotTribute.altar_focus(m, e, mob))
 		best_v = (1.0 + best_v) * BotTribute.feed_mult(sim, m, mob) - 1.0
 	var best_d := INF
+	var dg: bool = BotDungeon.active(m) and BotDungeon.runs(sim, e)
 	var r2 := Balance.BOT_FOCUS_RANGE * Balance.BOT_FOCUS_RANGE
 	var p2 := Balance.BOT_FOCUS_PACK * Balance.BOT_FOCUS_PACK
 	var n2 := maxf(Balance.BOT_CREEP_NODE_R, Balance.BOT_FOCUS_RANGE) * maxf(Balance.BOT_CREEP_NODE_R, Balance.BOT_FOCUS_RANGE)
@@ -909,6 +941,8 @@ func _focus(e: SimEntity, sim, m: Dictionary, mob: SimEntity) -> SimEntity:
 			continue                       # nó da colmeia conta até BOT_CREEP_NODE_R m; sinapse (DPS de longe) até BOT_SYNAPSE_FOCUS_R; o resto até BOT_FOCUS_RANGE
 		if o.aggro_target < 0 and o.position.distance_squared_to(mob.position) > p2 and not node:
 			continue                       # bando de outro lugar, ainda quieto: não puxa (nó da colmeia puxa, §7.3)
+		if dg and o.aggro_target < 0 and BotDungeon.is_quiet(cur_sim, m, o):
+			continue                       # masmorra grande: quieto de outro objetivo nunca
 		if not e.is_hostile_to(o) or o.stealth_left > 0.0 or (swarm and BotSwarm.feral_far(e, o)):
 			continue
 		var v := focus_value(o.monster_def, cut)
@@ -1973,7 +2007,21 @@ func _follow(e: SimEntity, sim, m: Dictionary, leader: SimEntity, cmd: InputComm
 			return cmd
 	if _heal_party(e, sim, members, cmd, dt):
 		return cmd
+	if not in_town and not sim.rift_run.is_empty():
+		var et := BotDungeon.event_task(self, e, sim, m, members, cmd, dt)
+		if et != null:
+			return et                            # evento da masmorra grande (velas, escolta, espelhos, nós): também com o jogador
+	var dg: bool = not in_town and BotDungeon.active(m) and BotDungeon.runs(sim, e)     # masmorra grande (BotDungeon)
+	if dg:
+		var back := BotDungeon.tank_back(self, e, sim, m)      # tanque que puxou: recua até o grupo com o bando atrás
+		if back != Vector3.INF:
+			dg_phase = "back"
+			cmd.move = BotDungeon.go(self, e, sim, m, back, dt)
+			cmd.aim = back
+			return cmd
 	var foe := _loose_big(e, sim, m, members) if not in_town else null      # tanque: chefe que largou dele
+	if foe == null and not in_town and not sim.rift_run.is_empty():
+		foe = AffixSystem.bot_orb(sim, e, _role(e, sim))                      # Mítica, Explosivo: orbe vivo perto = DPS nele
 	if foe == null and not in_town:
 		foe = _cocoon_target(e, sim, members)                                  # casulo da Rainha segurando um aliado: quebra
 	if foe == null and not in_town:
@@ -1985,11 +2033,15 @@ func _follow(e: SimEntity, sim, m: Dictionary, leader: SimEntity, cmd: InputComm
 	if foe == null:
 		foe = _party_threat(e, m, members, leader)
 	if foe == null and not in_town:
-		foe = _tank_pull(e, sim, m, members, leader)                          # tanque: abre no chefe/elite à frente do grupo
+		foe = BotDungeon.pull_target(self, e, sim, m, members, leader) if dg else _tank_pull(e, sim, m, members, leader)     # tanque: abre no chefe/elite à frente do grupo (masmorra: o objetivo atual, grupo pronto)
+	if foe and dg and (BotDungeon.holds_fire(self, e, sim, m, foe) or (foe.aggro_target < 0 and BotDungeon.is_quiet(sim, m, foe))):
+		foe = null                       # dano espera o tanque segurar; quieto de outro bando nunca
 	if foe == null and not in_town:
 		foe = _altar_target(e, sim, m, leader)                                # Ato V: DPS quebra o altar perto do grupo
 	if foe and _ignored(foe):
 		foe = null                       # largado por inalcançável: acompanha o líder
+	if foe and dg and (dg_pull >= 0 and foe.aggro_target < 0 or e.position.distance_to(foe.position) > Balance.BOT_DG_CATCHUP_R):
+		return BotDungeon.approach(self, e, sim, m, foe, cmd, dt)     # masmorra: puxando ou alvo longe: pelo corredor até ter linha para o corpo
 	if foe and not in_town:
 		if _taunt_party(e, sim, m, members, cmd):
 			return cmd
@@ -2005,9 +2057,17 @@ func _follow(e: SimEntity, sim, m: Dictionary, leader: SimEntity, cmd: InputComm
 	var idx := maxi(0, members.find(e) - 1)
 	var behind := -leader.forward()
 	var spot: Vector3 = leader.position + behind.rotated(Vector3.UP, (idx - 1.5) * 0.6) * Balance.PARTY_FOLLOW_DIST
+	if dg and BotDungeon.catch_up(self, e, sim, m, leader, cmd, dt):
+		return cmd                              # masmorra: longe do líder e sem linha: pelo grafo de salões e corredores
+	var hold := BotDungeon.hold_spot(sim, m, e, leader, idx) if dg else Vector3.INF
+	if hold != Vector3.INF:                     # masmorra: o líder espera/puxa: fica atrás do ponto de espera, longe do bando
+		if e.position.distance_to(hold) > 1.2:
+			cmd.move = BotDungeon.go(self, e, sim, m, hold, dt)
+			cmd.aim = hold
+		return cmd
 	var far := e.position.distance_to(leader.position)
 	if far > Balance.PARTY_FOLLOW_DIST + 1.2 or (e.position.distance_to(spot) > 1.5 and leader.velocity.length() > 0.1):
-		cmd.move = _steer(e, spot, dt) * (1.0 if far > 6.0 else 0.75)
+		cmd.move = (BotDungeon.go(self, e, sim, m, spot, dt) if dg else _steer(e, spot, dt)) * (1.0 if far > 6.0 else 0.75)
 		cmd.aim = spot
 	else:
 		cmd.aim = e.position + leader.forward() * 3.0

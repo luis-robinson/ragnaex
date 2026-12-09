@@ -46,6 +46,7 @@ const ACTIONS := [
 	["ui_party", "Grupo", "Janelas"],
 	["ui_guild", "Guilda", "Janelas"],
 	["ui_paragon", "Maestria", "Janelas"],
+	["ui_journal", "Diário de Encontros", "Janelas"],
 	["ui_map", "Mapa", "Janelas"],
 ]
 ## Teclas que não se trocam (e não podem ser dadas a uma ação): menu, tela cheia, chat.
