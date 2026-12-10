@@ -3,6 +3,7 @@ extends Node
 ## Bancada de skills (revisão em loop). Roda dentro do jogo, com as views/efeitos/câmera de verdade:
 ##   godot --path . -- --showcase=<classe> [--skill=<id>] --out=<pasta>      folha de 8 quadros por skill
 ##   godot --headless --path . -- --showcase=all --check                     lança todas as skills, sem fotos
+##   [--film_span=<de>,<até>]: os 8 quadros só nessa janela de tempo (s desde o lançamento)
 ##   [--build=<id>]: skill geral (e de ascensão) com as armas dessa build (ex.: Execução com espada + pistola do Corsário)
 ## Skill de ascensão: o jogador ganha a ascensão (missão) e a skill vai na vaga 7 (try_cast recusa ascensão em 1-6).
 ## Para cada skill: veste as armas da build dela, põe 3 bonecos de treino na frente, lança via Sim.try_cast mirando
@@ -244,8 +245,13 @@ func _fire(p: SimEntity) -> void:
 	if s.ultimate:
 		_total = maxf(_total, 2.4)       # Suprema: o efeito dura (saltos, martelos, chão aceso): a folha mostra 2,4 s
 	_times.clear()
+	var span := [0.0, _total]
+	if DevArgs.flag("--film_span"):                 # --film_span=<de>,<até> s: os 8 quadros só nessa janela (ex.: o meio de um pulo)
+		var parts := DevArgs.value("--film_span").split(",")
+		span = [float(parts[0]), float(parts[1]) if parts.size() > 1 else _total]
+		_total = maxf(_total, float(span[1]))
 	for k in range(FRAMES):
-		_times.append(_total * float(k) / float(FRAMES - 1))
+		_times.append(lerpf(float(span[0]), float(span[1]), float(k) / float(FRAMES - 1)))
 	_frames.clear()
 	_phase = "cast"
 	_t = 0.0

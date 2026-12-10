@@ -109,12 +109,15 @@ var _was_air := false
 var _smooth_pos: Vector3
 var _arc_from := Vector3.ZERO          # salto/teleporte de skill: arco visual de _arc_from até a posição da sim
 var _arc_t := 1.0
+var _arc_min_h := 0.0                 # m: altura mínima do arco atual (pulo do Veredito: HOP_LEAP_HEIGHT_MIN)
 var _arc_dur := 0.28                  # s do arco atual (ARC_TIME; salto do Veredito = "land" do hop)
 var _hop_clip_left := 0.0             # s em que o clipe de salto do hop manda no corpo (depois do fim da skill)
 const ARC_TIME := 0.28
 ## Teleporte (2026-11-23): a sim move o corpo de uma vez (dash); estas somem e reaparecem em vez do arco de pulo.
 ## Estilo = forma do efeito em TeleportFx (shadow / arcane / lightning).
 const TELEPORTS := {"ass_shadowstep": "shadow", "ele_blink": "arcane", "ele_bolt_step": "lightning", "mob_shazka_step": "shadow"}
+const HOP_LEAP_MIN_JUMP := 0.3        # m: salto do hop "leap" que já vira pulo (alvos colados também)
+const HOP_LEAP_HEIGHT_MIN := 1.2      # m: o pulo do Veredito sobe pelo menos isto, mesmo curto
 const HOP_CLIP_AFTER := 0.18          # s do clipe de salto do hop que ainda passa depois do pouso
 const ARC_MIN_JUMP := 2.5             # m: salto de posição durante a skill que vira arco de desenho
 const TP_VANISH_MIN := 0.05           # s: o sumiço dura pelo menos isto (Piscar tem 0,02 de preparo)
@@ -1498,6 +1501,10 @@ static func sky_lift(e: SimEntity) -> float:
 static func teleport_style(s: SkillDef) -> String:
 	return str(TELEPORTS.get(s.id, "")) if s != null else ""
 
+## Pura: altura do arco de um salto de `jump` m (pelo menos `min_h`).
+static func arc_height(jump: float, min_h: float = 0.0) -> float:
+	return maxf(min_h, minf(2.2, jump * 0.35))
+
 ## Skill do hop em andamento que salta em arco ("leap": Veredito do Carrasco), ou null.
 static func hop_leap(e: SimEntity) -> SkillDef:
 	if e.hop.is_empty() or not bool(e.hop.get("leap", false)):
@@ -1538,16 +1545,19 @@ func _process_view(delta: float) -> void:
 	# posição suavizada (a sim roda a 60Hz; interpola um pouco)
 	# salto de skill (a sim move de uma vez): arco de desenho; teleporte some na origem e reaparece no destino, sem arco
 	var hop_s := hop_leap(entity)
-	if (entity.state == SimEntity.State.CASTING or hop_s != null) and _arc_t >= 1.0 and _smooth_pos.distance_to(entity.position) > ARC_MIN_JUMP:
+	var min_jump := HOP_LEAP_MIN_JUMP if hop_s != null else ARC_MIN_JUMP
+	if (entity.state == SimEntity.State.CASTING or hop_s != null) and _arc_t >= 1.0 and _smooth_pos.distance_to(entity.position) > min_jump:
 		if hop_s != null:                # Veredito: cada salto entre alvos é um pulo em arco que cai no golpe
 			_arc_from = _smooth_pos
 			_arc_t = 0.0
 			_arc_dur = maxf(0.08, float(entity.hop.get("land", ARC_TIME)))
+			_arc_min_h = HOP_LEAP_HEIGHT_MIN
 			_start_hop_clip(hop_s, _arc_dur)
 		elif draws_arc(entity.current_skill, _smooth_pos.distance_to(entity.position)):
 			_arc_from = _smooth_pos
 			_arc_t = 0.0
 			_arc_dur = ARC_TIME
+			_arc_min_h = 0.0
 		else:
 			_tp_style = teleport_style(entity.current_skill)
 			TeleportFx.play(entity, _tp_style, _smooth_pos, entity.position)
@@ -1557,7 +1567,7 @@ func _process_view(delta: float) -> void:
 	if _arc_t < 1.0:
 		_arc_t = minf(1.0, _arc_t + delta / _arc_dur)
 		_smooth_pos = _arc_from.lerp(entity.position, _arc_t)
-		lift = sin(_arc_t * PI) * minf(2.2, _arc_from.distance_to(entity.position) * 0.35)
+		lift = sin(_arc_t * PI) * arc_height(_arc_from.distance_to(entity.position), _arc_min_h)
 	else:
 		_smooth_pos = _smooth_pos.lerp(entity.position, minf(1.0, delta * 28.0))
 	if _form_land != "" and _arc_t >= 1.0:

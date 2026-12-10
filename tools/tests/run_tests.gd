@@ -50315,6 +50315,9 @@ const R3_BOSSES := ["boss_r3_sworn_elf", "boss_r3_crowned_brute", "boss_r3_stand
 ## R3 M6, lado do jogo: pratos da Balança (latão fosco), faixas dos pontos do mapa (sig_line), Laço dos Juramentados, transição do
 ## Arauto, montarias (Leão de Cinza Velada, Corcel da Concórdia: modelo/ícone/de onde vem), música das alas, sons, marca da Estufa.
 func _check_r3_presentation(gd, _sim, _save) -> void:
+	# Desafio do Executor/Trono avisa em roxo (gramática de controle) antes de lançar
+	for sid in ["mob_r3_exec_duel", "mob_r3_exec_duel_fast", "mob_r3_throne_duel"]:
+		check(gd.skills.has(sid) and FxManager.CONTROL_TELEGRAPH.has(sid), "r3_presentation: %s avisa em roxo (controle)" % sid)
 	check(["mob_r3_scales_pans", "mob_r3_scales_pans_alt"].all(func(sid): return str(BossSigView.ISLAND_LOOKS.get(sid, "")) == "pans") and "pans" in BossSigView.ISLAND_STYLES,
 		"r3_presentation: Prato Único com pratos de latão (estilo 'pans' desenhado)")
 	for c: Color in [BossSigView.PAN_BRASS, BossSigView.PAN_RIM]:

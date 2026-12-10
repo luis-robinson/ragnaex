@@ -739,7 +739,7 @@ const MOB_HIT_THEME := "blood"                       # tema do impacto de golpe 
 
 ## Aviso de golpe de monstro: a área de verdade (círculo no chão, cone na frente, faixa da investida) na gramática de perigo.
 const DANGER_CONTROL := Color(0.5, 0.26, 0.72)      # roxo: controle sem muito dano (raiz do Arquidruida); a borda creme continua
-const CONTROL_TELEGRAPH := {"mob_entangle": true, "mob_lanista_duel": true, "mob_herald_chains": true}     # Ato V: Desafio e Correntes = controle   # skills de monstro que avisam em roxo (gramática: sombra/controle)
+const CONTROL_TELEGRAPH := {"mob_entangle": true, "mob_lanista_duel": true, "mob_herald_chains": true, "mob_r3_exec_duel": true, "mob_r3_exec_duel_fast": true, "mob_r3_throne_duel": true}     # Ato V: Desafio e Correntes = controle   # skills de monstro que avisam em roxo (gramática: sombra/controle)
 
 func _telegraph(e: SimEntity, s: SkillDef) -> void:
 	var dur := maxf(0.2, s.startup)
@@ -2097,7 +2097,7 @@ func _hop_fx(s: SkillDef, th: String, origin: Vector3, aim: Vector3) -> void:
 	if bool(hs.get("leap", false)):                 # Veredito: pulo em arco (rastro de gotas) e o machado cai no pouso
 		var land := float(hs.get("land", 0.25))
 		var hop_len := origin.distance_to(aim)
-		var h_top := minf(2.2, hop_len * 0.35)       # a mesma altura do arco da EntityView
+		var h_top := EntityView.arc_height(hop_len, EntityView.HOP_LEAP_HEIGHT_MIN)     # a mesma altura do arco da EntityView
 		for i in range(1, VERDICT_TRAIL_DOTS):
 			var f := float(i) / float(VERDICT_TRAIL_DOTS)
 			var dot_at := origin.lerp(aim, f) + Vector3(0, 0.9 + sin(f * PI) * h_top, 0)
