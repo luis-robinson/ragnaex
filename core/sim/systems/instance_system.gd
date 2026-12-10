@@ -316,6 +316,12 @@ static func apply_boss_mods(d: MonsterDef, mods: Dictionary, heroic: bool) -> vo
 		var st: Dictionary = mods.get("heroic_set", {})
 		for k in st:
 			d.set(str(k), st[k])
+		# ajuste fino da Heroica (não é mecânica): heroic_hp = × vida do eco (Conselho de 3 = uma vida só);
+		# heroic_berserk_s = fúria por tempo própria (s) no lugar da do catálogo
+		if mods.has("heroic_hp"):
+			d.hp = roundf(d.hp * float(mods["heroic_hp"]))
+		if mods.has("heroic_berserk_s"):
+			d.berserk_after = float(mods["heroic_berserk_s"])
 	d.skill_ids = ids
 	d.phases = phases
 

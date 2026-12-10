@@ -49910,6 +49910,23 @@ func _check_r1_heroic(gd, _sim, _save) -> void:
 	for ph: Dictionary in al.phases.filter(func(x): return x.has("summon")):
 		al_ok = al_ok and bool(ph.get("ward_each", false)) and str(ph["summon"].get("pick", "")) == "far" and str(ph["summon"].get("hint", "")) == "kennels"
 	check(al_ok, "r1_heroic: Alfa Heroico = cães em quem está longe e escudo por cão vivo")
+	# ajuste da Heroica com bots (2026-12-10): o Conselho de 3 tem a vida de cada membro × R1_COUNCIL_HEROIC_HP (sem isso = 3× um chefe)
+	# e o Eco enlouquece aos R1_ECHO_HEROIC_BERSERK_S (120 s do catálogo era parede); a Normal não muda
+	for b in ["boss_host_ceremony", "boss_host_dancer", "boss_host_maestro"]:
+		var cn: MonsterDef = gd.monsters[b].duplicate(true)
+		InstanceSystem.apply_boss_mods(cn, all[b], false)
+		var ch: MonsterDef = gd.monsters[b].duplicate(true)
+		InstanceSystem.apply_boss_mods(ch, all[b], true)
+		check(cn.hp == gd.monsters[b].hp and is_equal_approx(ch.hp, roundf(gd.monsters[b].hp * Balance.R1_COUNCIL_HEROIC_HP)),
+			"r1_heroic: %s na Heroica tem a vida × R1_COUNCIL_HEROIC_HP (Normal igual)" % b)
+	check(is_equal_approx(3.0 * Balance.R1_COUNCIL_HEROIC_HP, Balance.R1_COUNCIL_HP * 3.0 / Balance.R1_MATRIARCH_HP),
+		"r1_heroic: Conselho Heroico = razão Conselho/Matriarca da Normal (%.2f)" % (3.0 * Balance.R1_COUNCIL_HEROIC_HP))
+	var en: MonsterDef = gd.monsters["boss_sylvare_echo"].duplicate(true)
+	InstanceSystem.apply_boss_mods(en, all["boss_sylvare_echo"], false)
+	var eh: MonsterDef = gd.monsters["boss_sylvare_echo"].duplicate(true)
+	InstanceSystem.apply_boss_mods(eh, all["boss_sylvare_echo"], true)
+	check(en.berserk_after == gd.monsters["boss_sylvare_echo"].berserk_after and eh.berserk_after == Balance.R1_ECHO_HEROIC_BERSERK_S,
+		"r1_heroic: Eco Heroico enlouquece aos %.0f s (Normal %.0f s)" % [eh.berserk_after, en.berserk_after])
 	# skills novas e lacaios existem
 	for b in ["boss_host_ceremony", "boss_thirst_matriarch", "boss_parade_alpha", "boss_mirror_bride", "boss_vessaline", "boss_vessaline_risen"]:
 		check((gd.monsters[b] as MonsterDef).skill_ids.all(func(s): return gd.skills.has(s)), "r1_heroic: skills de %s existem" % b)

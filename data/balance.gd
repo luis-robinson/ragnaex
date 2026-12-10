@@ -3763,6 +3763,11 @@ const R1_VESS_MARK := "r1_estufa_partida"    # marca de mundo do chão partido d
 const R1_VESS_MARK_S := 1800.0               # prazo da marca (o reset/morte a desliga antes)
 const R1_ECHO_CROWN_NEED := 3
 const R1_ECHO_CROWN_POWER := 2.2
+## Heroica com bots (2026-12-10): o eco do 60 dá a MESMA vida a todo chefe, então o Conselho (3 membros, uma vida só) ficava com 3×.
+## × a vida de cada membro: o Conselho = 1,44× um chefe da Heroica (a razão Conselho/Matriarca da Normal, 7,2/5,0).
+const R1_COUNCIL_HEROIC_HP := 0.48
+## Eco na Heroica: fúria (×20) aos 120 s era parede (a luta com 10 bots passa de 5 min) -> enlouquece aos R1_ECHO_HEROIC_BERSERK_S.
+const R1_ECHO_HEROIC_BERSERK_S := 480.0
 const R1_PACKS := {"w1": 10, "w2": 10, "w3": 8}
 ## Pontos da raide sem o JSON novo (boss_hint) ainda: offsets [dx, dz] da casa do chefe. O JSON (MapDef.boss_points) sempre vence.
 const R1_HINT_FALLBACK := {

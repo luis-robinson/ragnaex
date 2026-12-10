@@ -332,7 +332,7 @@
   (`MapsCatalog.wing_block`; o `raid` de rota continua investida, `is_raid_route`). Pontos de mecânica = `boss_hint` do JSON (`MapDef.boss_points`,
   `MobSystem.hint_points`; reserva `Balance.R1_HINT_FALLBACK`). Conselho = `MonsterDef.council` (`CouncilSystem`: vida/aggro/reset/morte juntos;
   Heroica `council_link` + área dividida; bots `BotDungeon.council_hold`). Transição de chefe = chaves de fase `retreat`/`hold`/`shift_to`/`world_mark`
-  (`MobSystem`, `ShiftSystem.apply_to`). Heroica por `rift_boss_mods` com `heroic_set`/`heroic_swap`/`heroic_patch`; prêmio `heroic_mount`/`heroic_title`.
+  (`MobSystem`, `ShiftSystem.apply_to`). Heroica por `rift_boss_mods` com `heroic_set`/`heroic_swap`/`heroic_patch`; ajuste fino (não conta como mecânica): `heroic_hp` (× vida do eco; Conselho `R1_COUNCIL_HEROIC_HP`) e `heroic_berserk_s` (Eco `R1_ECHO_HEROIC_BERSERK_S`); prêmio `heroic_mount`/`heroic_title`.
   Números SÓ em `Balance.R1_*`. Checks `--only=r1_`; sondas `raid10_probe.tscn -- --raid=rift_heart --wing=N [--boss=<id>]` e
   `boss_probe.tscn -- --party=5 --boss=<chefe do R1>` (o Conselho nasce com os 3).
 - **R2 em 3 alas** (M6, 2026-12-10, GDD `design/gdd/m6-r2-r3-proposta.md` §1; lado da sim): mesmo molde do R1. `MapsCatalog.RAID_LADDER` é `static var`

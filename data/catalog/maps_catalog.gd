@@ -3678,9 +3678,9 @@ static func rift_boss_mods(rid: String) -> Dictionary:
 		# heroic_set {campo: valor}, heroic_swap {skill: skill nova} (lista e fases), heroic_patch [{at: vida da fase, set: {...}}]
 		"rift_heart_w1":
 			return {
-				"boss_host_ceremony": {"heroic_set": {"council_link": true}},
-				"boss_host_dancer": {"heroic_set": {"council_link": true}},
-				"boss_host_maestro": {"heroic_set": {"council_link": true}},
+				"boss_host_ceremony": {"heroic_set": {"council_link": true}, "heroic_hp": Balance.R1_COUNCIL_HEROIC_HP},
+				"boss_host_dancer": {"heroic_set": {"council_link": true}, "heroic_hp": Balance.R1_COUNCIL_HEROIC_HP},
+				"boss_host_maestro": {"heroic_set": {"council_link": true}, "heroic_hp": Balance.R1_COUNCIL_HEROIC_HP},
 				"boss_thirst_matriarch": {"heroic_skills": ["mob_r1_matriarch_font"]},
 			}
 		"rift_heart_w2":
@@ -3694,7 +3694,7 @@ static func rift_boss_mods(rid: String) -> Dictionary:
 			return {
 				"boss_vessaline": {"heroic_swap": {"mob_r1_vess_glass": "mob_r1_vess_glass_linger"}},
 				"boss_vessaline_risen": {"heroic_swap": {"mob_r1_vess_glass": "mob_r1_vess_glass_linger"}},
-				"boss_sylvare_echo": {"heroic_phases": [{"hp": 0.4, "skills": ["mob_dg60_echo_last_sip"]}]},
+				"boss_sylvare_echo": {"heroic_phases": [{"hp": 0.4, "skills": ["mob_dg60_echo_last_sip"]}], "heroic_berserk_s": Balance.R1_ECHO_HEROIC_BERSERK_S},
 			}
 		# R2 M6 (§1): 1 mecânica a mais por chefe, só na Heroica (mesmas chaves genéricas do R1)
 		"hive_heart_w1":
