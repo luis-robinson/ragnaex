@@ -282,9 +282,10 @@ def _choke(poly, a, ra, b, rb):
     return poly[i], (poly[i + 1] - poly[i - 1]).normalized()
 
 
-def _rock_fill(z, did):
+def _rock_fill(z, did, RIM_R=RIM_R):
     """Rocha em tudo que não é chão (é o que sela as alas). Duas grades hexagonais: grossa (BIG_R) longe de qualquer chão
-    e fina (ROCK_R, a do build_dungeons) no resto; a fina pula o que a grossa já cobre. Anel fino junto do penhasco."""
+    e fina (ROCK_R, a do build_dungeons) no resto; a fina pula o que a grossa já cobre. Anel fino junto do penhasco.
+    `RIM_R` = raio da borda do mapa (as alas de raide do build_raid.py usam um vale menor)."""
     polys = list(z.road_polys.values())
     reach = bd.WALKWAY * 0.5 + 0.3
 

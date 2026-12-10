@@ -78,6 +78,22 @@ static func apply(sim: WorldSim, e: SimEntity, form: MonsterDef) -> void:
 		Events.post(&"buff_applied", e.id, "stealth", e.stealth_left)
 	Events.post(&"monster_shift", e.id, form.id, "done")
 
+## Transição de chefe (R1 M5, fase `shift_to`): vira a forma (outro MonsterDef completo, com as fases dele a partir da 1ª) guardando
+## o % da vida, aggro e buffs; na instância a forma é o eco dela (InstanceSystem.echo_def: escala e mecânicas da Heroica). A placa
+## mostra só o nome da forma ("Vessaline Erguida"). XP/saque/abate pela base (como a metamorfose).
+static func apply_to(sim: WorldSim, e: SimEntity, form: MonsterDef) -> void:
+	var d := form
+	if not sim.rift_run.is_empty() and str(sim.rift_run.get("map", "")) == e.map_id:
+		d = InstanceSystem.echo_def(sim, form)
+	var base: MonsterDef = e.shift_base if e.shift_base != null else e.monster_def
+	var pct := e.hp / maxf(1.0, e.stats.max_hp)
+	e.shift_base = base
+	e.shift_calm = 0.0
+	_set_def(sim, e, d, d.name)
+	e.phase = 0
+	e.hp = clampf(pct * e.stats.max_hp, 1.0, e.stats.max_hp)
+	Events.post(&"monster_shift", e.id, form.id, "done")
+
 ## Volta à base (leash, reset, fora de combate, morte). `silent` = sem evento (morte: o corpo continua a forma).
 static func revert(sim: WorldSim, e: SimEntity, silent: bool = false) -> void:
 	if e.shift_left > 0.0:

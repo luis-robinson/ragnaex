@@ -2391,4 +2391,28 @@ sonda `tools/tests/auction_probe.tscn`; fotos `-- --auction_shot=<pasta>`.
   R1 Normal → R1 Heroica → R2 → R3, progresso salvo (save `raid`, opcional: chefes mortos ficam mortos até o final ou "Recomeçar raide"),
   1ª vitória por chefe × dificuldade = peça garantida, marca do Cofre. Porta = portal de entrada (`Sim.raid_door_near`, janela `RaidDoorUi`),
   quadros `RaidFrames`, chat `/r`. Números provisórios (playtest). Checks `--only=raid_group,raid_lockout,raid_door,raid_frames,raid_door_ui`;
-  sonda `tools/tests/raid10_probe.tscn -- --minutes=12 [--verbose]`. Falta: troca de tanque, montaria/título da Heroica, tabela por chefe (M5).
+  sonda `tools/tests/raid10_probe.tscn -- --minutes=12 [--verbose]`. Falta: troca de tanque (montaria/título da Heroica e tabela por chefe: M5, abaixo).
+- **M5 — R1 Coração da Fenda em 3 alas** (2026-12-10; GDD §5.4 + decisões do usuário 2026-12-09/10): uma ala = um mapa = uma instância (P1),
+  `MapsCatalog.R1_WING_MAPS` + `RAID_LADDER["rift_heart"].wings`; a porta do Jardim leva à 1ª ala com chefe vivo (`RaidLadderSystem.entry_map`/
+  `first_open_wing`), o portal `wing_<mapa>` só abre com os chefes da ala mortos (`PORTAL_GATES`) e o líder passa o grupo à próxima (`_advance`).
+  **Os Salões da Corte** (`rift_heart_w1`): Conselho dos Anfitriões (Mestre de Cerimônias `boss_host_ceremony` + Dançarino + Maestro) e a Matriarca da Sede
+  (canal parado nas Fontes, P4). **O Desfile dos Espelhos** (`rift_heart_w2`): Alfa do Desfile (cães seguram o escudo, `ward_each` na Heroica) e a Noiva dos
+  Espelhos (ilhas dos votos). **O Coração do Jardim** (`rift_heart`, o visual antigo + o salão da Vessaline): Vessaline e o Eco de Sylvare. Pontos das mecânicas
+  vêm do `boss_hint` do JSON (`MapDef.boss_points`; sem ele `Balance.R1_HINT_FALLBACK` a partir da casa do chefe). Vigia Odete na entrada da 1ª ala.
+- **Conselho** (`CouncilSystem`, `MonsterDef.council`): os 3 dividem a vida, puxam aggro juntos, resetam juntos e morrem juntos (conta pelo Mestre);
+  Brinde de Honra cura o conselho se não for interrompido. Heroica: Laço (membros a até `R1_COUNCIL_LINK_M` m cortam `R1_COUNCIL_LINK_WARD` do dano) e golpe
+  em área que pega 2+ membros rende × `R1_COUNCIL_AOE_SPLIT` (P3); bots tanques separam os membros nos pontos `council` (`BotDungeon.council_hold`).
+- **Transição** (R-N2, chaves de fase do `MobSystem`): `retreat` (vai ao ponto), `hold` (imune enquanto vivem os lacaios do `ward_of`, teto `max_s`,
+  `heal_each` por lacaio vivo no fim), `shift_to` (vira outro `MonsterDef`, `ShiftSystem.apply_to`) e `world_mark` (marca de mundo; a Estufa partida
+  `R1_VESS_MARK`). Vessaline a 50%: recua, os Botões do Véu seguram, volta como Vessaline Erguida; o reset desfaz tudo.
+- **Heroica** (`rift_boss_mods` com `heroic_set`/`heroic_swap`/`heroic_patch` no `InstanceSystem.apply_boss_mods`): Laço do Conselho, Fontes Sedentas,
+  escudo por cão, ilhas mais rápidas, poça do Vidro. Os 6 chefes na Heroica numa mesma vida do progresso salvo = montaria Cervo de Vidro Negro
+  (`black_mirror_stag`, recolor do `mirror_stag`, P5) e título "Quem Fechou o Baile" (`R1_HEROIC_TITLE`, no save).
+- **Saque**: peça garantida por chefe nos slots de `wings[].loot` (Conselho cabeça/luvas, Matriarca calça/botas, Alfa peito/cabeça, Noiva luvas/calça,
+  Vessaline peito/botas, Eco arma/mão secundária; build sem mão secundária ganha uma peça de armadura). Cartas: Conselho/Matriarca/Vessaline = as do
+  chefe de origem (`CardsCatalog.ECHOES`), Alfa e Noiva por `VARIANTS` (a Noiva usa a do Reflexo Vaidoso até ter carta própria). A missão da história
+  passa pelas 3 alas (P2) e a da Corte (`hx3_raid_court`) conta os 13 bandos.
+- Números `Balance.R1_*` provisórios (playtest). Checks `--only=r1_` (`r1_wings`, `r1_council`, `r1_transition`, `r1_heroic`, `r1_loot`, `r1_quests`);
+  sondas `raid10_probe.tscn -- --raid=rift_heart --wing=0|1|2 [--boss=<id>] [--minutes=N]` (Heroica de 10) e
+  `boss_probe.tscn -- --party=5 --boss=boss_host_ceremony,boss_thirst_matriarch,boss_parade_alpha,boss_mirror_bride,boss_vessaline` (Normal; o
+  Conselho nasce inteiro).

@@ -79,6 +79,9 @@ extends Resource
 ## Ato IV: família do monstro (cartas, missões "da família"); "" = o próprio id (family_id()).
 @export var family: String = ""
 @export var kite: bool = false             ## atirador que recua entre os tiros se o alvo chegar a menos de Balance.SHIFT_KITE_DIST m (gavião)
+## R1 (M5, CouncilSystem): conselho = chefes vivos com o mesmo grupo no mesmo mapa dividem uma vida, puxam, resetam e morrem juntos.
+@export var council: String = ""
+@export var council_link: bool = false     ## Heroica (rift_boss_mods heroic_set): Laço do Conselho (Balance.R1_COUNCIL_LINK_*)
 
 ## Chefe de verdade resiste a controle (atordoa 40%, provocar 50%, não é puxado/empurrado). O Rei (elite, `elite_of`)
 ## é `is_boss` para loot/barra/IA, mas leva o controle cheio (decisão 2026-11-17).

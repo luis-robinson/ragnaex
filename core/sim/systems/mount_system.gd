@@ -9,6 +9,10 @@ static func unlocked(e: SimEntity, kind: String) -> bool:
 		return false
 	if str(Balance.MOUNT_KINDS[kind].get("mvp", "")) != "":         # tipo de Chefe de Mundo: só pela coleção (MvpSystem)
 		return e.mount_cosmetics.has("kind:" + kind)
+	if str(Balance.MOUNT_KINDS[kind].get("raid", "")) != "":         # R1 M5 (R-N3): 1ª vitória Heroica do final da raide
+		return RaidLadderSystem.heroic_won(e, str(Balance.MOUNT_KINDS[kind]["raid"]))
+	if bool(Balance.MOUNT_KINDS[kind].get("ladder", false)):         # M6 (Escada Completa, P7 a): as 3 Heroicas vencidas
+		return RaidLadderSystem.ladder_done(e)
 	var q: String = Balance.MOUNT_KINDS[kind]["quest"]
 	return q == "" or q in e.quests_completed
 

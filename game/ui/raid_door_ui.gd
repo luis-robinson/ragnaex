@@ -42,8 +42,9 @@ static func door_at(def: MapDef, pos: Vector3) -> String:
 	if def == null:
 		return ""
 	for pt: Dictionary in def.portals:
-		var target := str(pt.get("target_map", ""))
-		if MapsCatalog.RAID_LADDER.has(target) and (pt["pos"] as Vector3).distance_to(pos) <= Balance.RAID60_DOOR_NEAR:
+		var target := RaidLadderSystem.raid_of_map(str(pt.get("target_map", "")))     # R1 M5: a porta leva à 1ª ala
+		if target != "" and RaidLadderSystem.entry_map(target) == str(pt["target_map"]) and RaidLadderSystem.raid_of_map(def.id) != target \
+				and (pt["pos"] as Vector3).distance_to(pos) <= Balance.RAID60_DOOR_NEAR:
 			return target
 	return ""
 

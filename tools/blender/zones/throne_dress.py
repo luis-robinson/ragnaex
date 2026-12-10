@@ -515,10 +515,15 @@ def foundry(z, rooms, edges):
 # costuras das metades (F3: biomassa numa metade que troca de lado), nada no miolo: o chefe é o Trono, no centro, com
 # 20 m livres atrás dele (F1: Muralha de Escudos = ir para as costas). No fundo, na parede, a coroa de lâminas quebradas.
 # ----------------------------------------------------------------------------------------------------------------
-def throne(z, rooms, edges):
+def throne(z, rooms, edges, skip=None):
+    """`skip(p)` (raid_m6.throne_w3): peça de parede/chegada que cairia numa boca nova vai para um lote à parte que não é
+    fechado (os mesmos sorteios, o resto do salão sai igual)."""
     a3._floors(z, rooms)
     d = Dress(z, 917)
     rnd = d.rnd
+    scrap = Dress(z, 0)
+    scrap.rnd = rnd
+    at = lambda p: scrap if skip and skip(p) else d
     h = Halls(d, rooms, edges)
     T = {name: h.tones(name, 0.07) for name in rooms}
     for name, room in rooms.items():                        # lajes de bronze: fiadas concêntricas, só o tom ESCURO em lajes alternadas
@@ -538,7 +543,7 @@ def throne(z, rooms, edges):
                 pts = [Vector((x + math.cos(a0 + (a1 - a0) * q / k) * rm, y + math.sin(a0 + (a1 - a0) * q / k) * rm)) for q in range(k + 1)]
                 d.strip(name, tones[1], pts, w, 0.0222 + (i % 2) * 0.0004, 0.0)
         for j, (p, a) in enumerate(wall_pts(h, name, int(r * 0.8), 1.4, 0.4)):
-            pilaster(d, p, a, rnd.uniform(3.0, 3.8), cap=a5.BRASS if j % 2 else a5.BRONZE_D)
+            pilaster(at(p), p, a, rnd.uniform(3.0, 3.8), cap=a5.BRASS if j % 2 else a5.BRONZE_D)
 
     def side(q, ang):
         if rnd.random() < 0.5:
@@ -548,8 +553,8 @@ def throne(z, rooms, edges):
     h.corridor(side, every=2.8)
     cx, cy = rooms["chegada"]["pos"]
     for s in (-1, 1):
-        brazier_post(d, (cx + s * 4.8, cy + 1.5), 1.7, 1.2)
-        d.flag((cx + s * 5.8, cy - 2.6), a5.VOTIVE_RUST, h=5.0, rot=90.0, tatter=True, w=1.2, drop=2.4, pole=a5.IRON_D)
+        brazier_post(at((cx + s * 4.8, cy + 1.5)), (cx + s * 4.8, cy + 1.5), 1.7, 1.2)
+        at((cx + s * 5.8, cy - 2.6)).flag((cx + s * 5.8, cy - 2.6), a5.VOTIVE_RUST, h=5.0, rot=90.0, tatter=True, w=1.2, drop=2.4, pole=a5.IRON_D)
     for (p, a) in h.rim("limiar", 5, 0.86, 0.92, 0.6):
         if h.put(p, 0.6):
             brazier_post(d, p, 1.5)

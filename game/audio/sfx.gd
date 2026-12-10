@@ -126,7 +126,20 @@ const MOB_VOICE := {
 	"boss_thresher": ["chitin_click", "swarm_hiss", "wet_squash"], "boss_cocoon_grandmother": ["chitin_click", "swarm_hiss", "die_boss"],
 	"boss_brood_queen": ["chitin_click", "swarm_hiss", "wet_squash"], "boss_grand_valve": ["digest", "swarm_hiss", "die_boss"],
 	"boss_nest_mother": ["node_heartbeat", "swarm_hiss", "die_boss"], "boss_choir": ["synapse_hum", "swarm_hiss", "die_boss"],
-	"boss_choir_heart": ["node_heartbeat", "swarm_hiss", "die_boss"], "choir_lobe": ["", "", "synapse_silence"], "hive_egg": ["", "", "egg_hatch"],
+	"boss_choir_heart": ["node_heartbeat", "swarm_hiss", "die_boss"], "hive_node_chorus": ["", "", "node_burst"],
+	# R2 M6: chefes da raide com a voz da origem (Vozes = sinapses, Boca/Tomado/Guardiã = enxame, Coro/Crisálida = coral/casulo)
+	"boss_r2_voice_": ["synapse_hum", "swarm_hiss", "synapse_silence"], "boss_r2_root_maw": ["digest", "root_rise", "die_boss"],
+	"boss_r2_first_taken": ["chitin_click", "swarm_hiss", "die_boss"], "boss_r2_comb_keeper": ["wasp_buzz", "hive_crack", "die_boss"],
+	"boss_r2_choir": ["synapse_hum", "swarm_hiss", "die_boss"], "boss_r2_chrysalis": ["node_heartbeat", "swarm_hiss", "egg_hatch"],
+	"boss_r2_moth": ["wasp_buzz", "whoosh_magic", "wasp_die"],
+	# R3 M6 (O Trono Rubro): bancos do Ato V. Juramentados bradam como Votivos; o Bruto é trol; a Balança range e martela; a Fornalha ferve
+	"boss_r3_sworn_": ["votive_cry", "swing", "die_boss"], "boss_r3_crowned_brute": ["troll_growl", "troll_slam", "troll_die"],
+	"boss_r3_standard_bearer": ["war_drum", "drum_beat", "die_boss"], "boss_r3_scales": ["cart_creak", "forge_hammer", "golem_crumble"],
+	"boss_r3_living_furnace": ["lava_bubble", "forge_hammer", "golem_crumble"], "boss_r3_executioner": ["war_drum", "hit_chop", "die_boss"],
+	"boss_r3_herald": ["tribute_horn", "dire_howl", "die_boss"], "boss_r3_herald_risen": ["tribute_horn", "hound_howl", "die_boss"],
+	"sworn_standard": ["", "drum_beat", "altar_break"], "sworn_blade": ["votive_cry", "swing", "die_monster"], "scale_weight": ["", "", "golem_crumble"],
+	"molten_drop": ["", "", "lava_bubble"], "offering_altar": ["", "drum_beat", "altar_break"], "throne_echo_": ["votive_cry", "swing", "die_monster"],
+	"voice_node": ["", "", "node_burst"], "chrysalis_node": ["", "", "node_burst"], "comb_larva": ["", "", "wet_squash"],     # R2 M6: lacaios "choir_lobe": ["", "", "synapse_silence"], "hive_egg": ["", "", "egg_hatch"],
 	# Ato V, os Votivos (WP3; banco próprio no WP12, GDD ato5 §10.2): "votive_" cobre Lâminas, Estandartes, Fundidos, Carrascos e
 	# os Ecos (brado votive_cry ao entrar em luta); cães de brasa uivam (hound_howl); o altar bate o tambor e racha como sino (altar_break)
 	"votive_": ["votive_cry", "swing", "die_monster"], "ember_hound": ["hound_howl", "wolf_snarl", "die_monster"],
@@ -137,6 +150,13 @@ const MOB_VOICE := {
 	"boss_eternal_champion": ["war_drum", "votive_cry", "die_boss"], "herald": ["tribute_horn", "dire_howl", "die_boss"],
 	"boss_red_throne": ["golem_rumble", "troll_slam", "golem_crumble"], "hargo_blade": ["votive_cry", "swing", "die_monster"],
 	"hunt_hound": ["hound_howl", "wolf_snarl", "die_monster"], "champion_echo": ["votive_cry", "swing", "die_monster"], "herald_echo": ["votive_cry", "swing", "die_monster"],
+	# R1 Coração da Fenda (M5): bancos do Ato III que já existem. Conselho = sineta (Cerimônias), leque (Bailarino), cânone (Maestro);
+	# Matriarca suspira e bebe; Alfa com guizos e uivo; Noiva = vidro que canta e racha; Vessaline = fanfarra, a Erguida = ária
+	"boss_host_ceremony": ["festim_bell", "toast_clink", "die_boss"], "boss_host_dancer": ["fan_open", "fan_open", "die_boss"],
+	"boss_host_maestro": ["canon", "shrill_note", "die_boss"], "boss_thirst_matriarch": ["thirst_sigh", "gulp", "die_boss"],
+	"boss_parade_alpha": ["hound_bells", "dire_howl", "die_boss"], "boss_mirror_bride": ["mirror_hum", "mirror_flash", "mirror_crack"],
+	"boss_vessaline": ["cortege_horn", "fan_open", "die_boss"], "boss_vessaline_risen": ["aria", "fan_open", "die_boss"],
+	"parade_hound": ["hound_bells", "hound_bells", "die_monster"], "veil_bud": ["", "", "nature"], "crown_reflection": ["mirror_hum", "", "mirror_crack"],
 }
 ## Skill com som próprio na fase ativa (no lugar do vento da arma) e no impacto (no lugar do som do tema).
 const CAST_SOUND := {"mob_drum_beat": "war_drum", "mob_war_drum": "war_drum", "mob_net_throw": "net",
@@ -148,12 +168,45 @@ const CAST_SOUND := {"mob_drum_beat": "war_drum", "mob_war_drum": "war_drum", "m
 	"mob_bear_roar": "bear_roar", "mob_hive_swarm": "wasp_buzz", "mob_entangle": "nature", "mob_call_pack": "wolf_howl", "mob_call_boar": "drum_beat", "mob_call_rabbits": "drum_beat", "mob_call_deer": "drum_beat",
 	# Ato III (WP12): o leque-lâmina abre no salto; o Incensário sopra o Fumo Doce
 	"mob_fan_leap": "fan_open", "mob_first_fan_leap": "fan_open", "mob_sweet_smoke": "smoke_hiss",
-	"mob_wb_rhino_drum": "war_drum"}
+	"mob_wb_rhino_drum": "war_drum",
+	# R1 (M5): as skills dos chefes da raide não são boss_signature (SIG_WARN só aceita assinatura): som próprio na fase ativa
+	"mob_r1_council_toast": "toast_clink", "mob_r1_council_canon": "canon", "mob_r1_matriarch_goblet": "thirst_sigh", "mob_r1_matriarch_font": "gulp",
+	"mob_r1_alpha_howl": "dire_howl", "mob_r1_bride_vows": "mirror_hum", "mob_r1_bride_vows_fast": "mirror_hum", "mob_r1_bride_vows_cracked": "mirror_hum",
+	"mob_r1_bride_vows_fast_cracked": "mirror_hum", "mob_r1_bride_bouquet": "bells", "mob_r1_vess_stage": "cortege_horn", "mob_r1_echo_crown": "bells",
+	"mob_r1_echo_mirrors": "mirror_hum",     # Corredor de Espelhos (a Coroa Vazia do Eco)
+	# R2 M6 (Coração da Colmeia): o que se ouve na fase ativa
+	"mob_r2_voice_pulse": "synapse_hum", "mob_r2_voice_shell": "chitin_click", "mob_r2_voice_unison": "unison_voice", "mob_r2_voice_plant": "creep_hiss",
+	"mob_r2_voice_roots": "root_rise", "mob_r2_maw_roots": "root_rise", "mob_r2_maw_spit": "egg_hatch", "mob_r2_maw_sweep": "swing", "mob_r2_taken_sow": "smoke_hiss",
+	"mob_r2_comb_marks": "wasp_buzz", "mob_r2_comb_honey": "acid_tide", "mob_r2_comb_honey_fast": "acid_tide", "mob_r2_comb_honey_cracked": "acid_tide",
+	"mob_r2_comb_honey_fast_cracked": "acid_tide", "mob_r2_chrys_spores": "smoke_hiss", "mob_r2_chrys_silk": "net", "mob_r2_chrys_brood": "egg_hatch",
+	"mob_r2_moth_dust": "wasp_buzz", "mob_r2_moth_dust_linger": "wasp_buzz", "mob_r2_moth_beat": "wind", "mob_r2_moth_swoop": "whoosh", "mob_r2_heart_pulse": "heart_pulse",
+	# R3 M6 (O Trono Rubro)
+	"mob_r3_sworn_volley": "bow", "mob_r3_sworn_chains": "drum_beat", "mob_r3_sworn_fan": "cortege_march", "mob_r3_brute_roar": "troll_growl",
+	"mob_r3_bearer_call": "war_drum", "mob_r3_scales_weigh": "bells", "mob_r3_scales_weigh_fast": "bells", "mob_r3_scales_weigh_heroic": "bells",
+	"mob_r3_scales_weigh_fast_heroic": "bells", "mob_r3_scales_beam": "cart_creak", "mob_r3_scales_beam_alt": "cart_creak", "mob_r3_scales_pans": "fire",
+	"mob_r3_scales_pans_alt": "fire", "mob_r3_furnace_slag": "lava_bubble", "mob_r3_furnace_remelt": "forge_hammer", "mob_r3_furnace_remelt_fast": "forge_hammer",
+	"mob_r3_furnace_spouts": "lava_bubble", "mob_r3_exec_sentence": "drum_beat", "mob_r3_exec_duel": "war_drum", "mob_r3_exec_duel_fast": "war_drum",
+	"mob_r3_herald_hunt": "tribute_horn", "mob_r3_herald_trench": "fire", "mob_r3_herald_trench_linger": "fire", "mob_r3_throne_duel": "war_drum"}
 const EFFECT_SOUND := {"mob_tide_pull": "tide", "mob_tide_wave": "tide", "mob_tide_geysers": "tide",
 	"mob_troll_slam": "troll_slam", "mob_rock_quake": "troll_slam",
 	"mob_boulder_toss": "boulder", "mob_basalt_stomp": "troll_slam", "mob_brute_quake": "troll_slam",
 	# Ato III (WP12): a nota aguda do Coro estoura no chão; a taça do Folião/Varo quebra no alvo
-	"mob_shrill_note": "shrill_note", "mob_goblet_throw": "goblet_break", "mob_varo_goblet": "goblet_break"}
+	"mob_shrill_note": "shrill_note", "mob_goblet_throw": "goblet_break", "mob_varo_goblet": "goblet_break",
+	# R1 (M5): Beijo que drena, taça/coroa que quebram, investida pela avenida, Votos (o espelho brilha), vidro da estufa caindo
+	"mob_r1_matriarch_kiss": "thirst_drain", "mob_r1_matriarch_goblet": "goblet_break", "mob_r1_echo_crown": "goblet_break", "mob_r1_alpha_charge": "earth", "mob_r1_alpha_bite": "wolf_snarl",
+	"mob_r1_bride_vows": "mirror_flash", "mob_r1_bride_vows_fast": "mirror_flash", "mob_r1_bride_vows_cracked": "mirror_flash",
+	"mob_r1_bride_vows_fast_cracked": "mirror_flash", "mob_r1_vess_glass": "mirror_crack", "mob_r1_vess_glass_linger": "mirror_crack",
+	"mob_r1_echo_mirrors": "mirror_flash",
+	# R2 M6: no impacto
+	"mob_r2_voice_bite": "hit_pierce", "mob_r2_voice_gulp": "gulp", "mob_r2_maw_bite": "wet_squash", "mob_r2_maw_swallow": "gulp", "mob_r2_taken_reap": "hit_chop",
+	"mob_r2_comb_claw": "chitin_click", "mob_r2_comb_honey": "acid_splash", "mob_r2_comb_honey_fast": "acid_splash", "mob_r2_comb_honey_cracked": "acid_splash",
+	"mob_r2_comb_honey_fast_cracked": "acid_splash", "mob_r2_moth_claw": "hit_pierce", "mob_r2_moth_swoop": "earth",
+	# R3 M6: no impacto
+	"mob_r3_sworn_volley": "hit_pierce", "mob_r3_sworn_strikes": "hit_chop", "mob_r3_sworn_chains": "chain_break", "mob_r3_brute_smash": "troll_slam", "mob_r3_brute_smash_twice": "troll_slam",
+	"mob_r3_bearer_pole": "hit_blunt", "mob_r3_scales_sweep": "hit_blunt", "mob_r3_scales_weigh": "goblet_break", "mob_r3_scales_weigh_fast": "goblet_break",
+	"mob_r3_scales_weigh_heroic": "goblet_break", "mob_r3_scales_weigh_fast_heroic": "goblet_break", "mob_r3_scales_beam": "earth", "mob_r3_scales_beam_alt": "earth",
+	"mob_r3_scales_pans": "impact_fire", "mob_r3_scales_pans_alt": "impact_fire", "mob_r3_furnace_fist": "hit_blunt", "mob_r3_furnace_spouts": "impact_fire",
+	"mob_r3_exec_axe": "hit_chop", "mob_r3_exec_sentence": "chain_break", "mob_r3_herald_trench": "impact_fire", "mob_r3_herald_trench_linger": "impact_fire"}
 ## Aura de monstro (MonsterDef.aura) que soa em laço enquanto o dono vive: o tambor do Agitador.
 ## Assinaturas dos chefes (design/gdd/act2-boss-signatures.md): aviso quando o desenho aparece no chão.
 ## skill -> [fase do skill_cast em que o desenho aparece, sons...]. Toca cheio: o aviso é para o grupo todo.
@@ -173,6 +226,7 @@ const SIG_WARN := {
 	"mob_vindima_press": ["active", "sig_warn", "press_creak"],     # o puxão das vinhas e o círculo da prensa: o fuso range
 	"mob_prima_aria": ["active", "sig_warn", "aria"],              # os três anéis da ária no chão: três notas que sobem
 	"mob_vess_cortege": ["active", "sig_warn", "cortege_horn"],    # as 4 faixas do cortejo: a fanfarra desafinada
+	"mob_r1_council_cortege": ["active", "sig_warn", "cortege_horn"],     # R1: o cortejo do Bailarino (o mesmo som do da Vessaline)
 	"mob_echo_thirst": ["active", "sig_warn", "thirst_sigh"],      # marca dourada (dividir) ou roxa (espalhar): o suspiro da Velada
 	"mob_varo_banquet": ["active", "sig_warn", "gulp"],            # o canal do Banquete começa (ele bebe do barril)
 	"mob_countess_gaze": ["startup", "sig_warn", "mirror_hum"],    # 3 s de preparo: os Espelhos de Pé sobem (vidro cantando)
@@ -188,7 +242,7 @@ const SIG_WARN := {
 	"mob_thresher_roots": ["active", "sig_warn", "root_rise"], "mob_granny_hatch": ["active", "sig_warn", "egg_hatch"], "mob_granny_hatch_f3": ["active", "sig_warn", "egg_hatch"],
 	"mob_queen_heavy_egg": ["active", "sig_warn", "heavy_egg"], "mob_valve_tide": ["active", "sig_warn", "acid_tide"], "mob_valve_tide_f3": ["active", "sig_warn", "acid_tide"],
 	"mob_valve_digest": ["active", "sig_warn", "digest"], "mob_mother_pulse": ["active", "sig_warn", "heart_pulse"], "mob_mother_pulse_f4": ["active", "sig_warn", "heart_pulse"],
-	"mob_choir_unison": ["active", "sig_warn", "unison_voice"], "mob_choir_unison_f3": ["active", "sig_warn", "unison_voice"], "mob_heart_tide": ["active", "sig_warn", "living_tide"],
+	"mob_choir_unison": ["active", "sig_warn", "unison_voice"], "mob_choir_unison_f3": ["active", "sig_warn", "unison_voice"], "mob_r2_choir_unison_heroic": ["active", "sig_warn", "unison_voice"], "mob_heart_tide": ["active", "sig_warn", "living_tide"],
 	# Ato V (WP8): bandeira que chama, caçada, desafio, maré de escória, molde, glória, correntes, muralha/gota/maré do Trono
 	"mob_hargo_call": ["active", "sig_warn", "war_drum"], "mob_hm_hunt": ["active", "sig_warn", "dire_howl"], "mob_hm_hunt_f3": ["active", "sig_warn", "dire_howl"],
 	"mob_lanista_duel": ["active", "sig_warn", "war_drum"], "mob_founder_tide": ["active", "sig_warn", "golem_rumble"], "mob_founder_tide_f3": ["active", "sig_warn", "golem_rumble"],
@@ -216,7 +270,7 @@ const SIG_EFFECT := {
 	"mob_kragmar_temper": "lava_bubble",
 	"mob_durgash_throneaxe": "troll_slam",
 	"mob_vindima_press": "press_slam", "mob_prima_aria": "shrill_note",
-	"mob_vess_cortege": "cortege_march", "mob_echo_thirst": "thirst_drain",
+	"mob_vess_cortege": "cortege_march", "mob_r1_council_cortege": "cortege_march", "mob_echo_thirst": "thirst_drain",
 	"mob_varo_banquet": "toast_clink", "mob_countess_gaze": "mirror_flash", "mob_ressoa_canon": "shrill_note",
 	"mob_read_name": "smoke_vanish", "mob_roll_call": "mirror_flash",
 	"mob_wb_boar_trail": "earth", "mob_wb_elk_eruption": "golem_crumble", "mob_wb_bas_gaze": "golem_crumble",
@@ -224,7 +278,7 @@ const SIG_EFFECT := {
 	BossSignatures.MIRROR_RISE_FX: "mirror_hum", BossSignatures.MIRROR_CRACK_FX: "mirror_crack",
 	"mob_thresher_roots": "root_burst", "mob_granny_hatch": "egg_hatch", "mob_granny_hatch_f3": "egg_hatch", "mob_queen_heavy_egg": "egg_slam",
 	"mob_valve_tide": "acid_splash", "mob_valve_tide_f3": "acid_splash", "mob_valve_digest": "acid_splash", "mob_mother_pulse": "vein_burst", "mob_mother_pulse_f4": "vein_burst",
-	"mob_choir_unison": "unison_snap", "mob_choir_unison_f3": "unison_snap", "mob_heart_tide": "root_burst",
+	"mob_choir_unison": "unison_snap", "mob_choir_unison_f3": "unison_snap", "mob_r2_choir_unison_heroic": "unison_snap", "mob_heart_tide": "root_burst",
 	"mob_hargo_call": "war_drum", "mob_hm_hunt": "troll_slam", "mob_hm_hunt_f3": "troll_slam", "mob_lanista_duel": "war_drum",
 	"mob_founder_tide": "golem_crumble", "mob_founder_tide_f3": "golem_crumble", "mob_founder_mold": "golem_crumble", "mob_champ_echoes": "war_drum",
 	"mob_herald_chains": "troll_slam", "mob_throne_wall": "troll_slam", "mob_throne_marks": "goblet_break", "mob_throne_tide": "earth",
@@ -376,6 +430,7 @@ func _ready() -> void:
 	Events.tribute_threshold.connect(_on_tribute_threshold)
 	Events.tribute_herald.connect(_on_tribute_herald)
 	Events.rift_changed.connect(_on_rift_changed)
+	Events.boss_transition.connect(_on_boss_transition)
 
 func _exit_tree() -> void:
 	if _inst == self:
@@ -608,7 +663,14 @@ static func impact_sound(a: SimEntity) -> String:
 	return str(IMPACT_SOUND.get(FxManager.theme_of(s), "impact_arcane"))
 
 ## Metamorfose de monstro (ShiftSystem): giro de folhas na conjuração, voz do bicho ao virar.
-const SHIFT_SOUND := {"cast": "summon", "shaman_bear": "bear_roar", "shaman_wolf": "wolf_howl", "shaman_hawk": "wind", "revert": "nature"}
+const SHIFT_SOUND := {"cast": "summon", "shaman_bear": "bear_roar", "shaman_wolf": "wolf_howl", "shaman_hawk": "wind", "revert": "nature",
+	"boss_vessaline_risen": "aria",     # R1: a Vessaline volta Erguida cantando
+	"boss_r2_moth": "wasp_buzz",
+	"boss_r3_herald_risen": "tribute_drum"}     # R3: o Arauto volta Desperto no tambor do Tributo     # R2: a Mariposa sai zumbindo do casulo
+## Transição de chefe (R1 R-N2, Events.boss_transition "hold"): id da base do chefe -> sons ao ficar intocável ("" = qualquer outro).
+## A volta ("done") soa pelo monster_shift (SHIFT_SOUND da forma) quando há shift_to.
+const TRANSITION_SOUND := {"boss_vessaline": ["sig_warn", "mirror_crack"], "boss_r2_chrysalis": ["sig_warn", "hive_crack"],
+	"boss_r3_herald": ["sig_warn", "tribute_horn"], "": ["sig_warn"]}     # R3: a corneta chama as oferendas
 
 func _on_monster_shift(id: int, form_id: String, phase: String) -> void:
 	var e: SimEntity = Sim.get_entity(id)
@@ -621,6 +683,17 @@ func _on_monster_shift(id: int, form_id: String, phase: String) -> void:
 		"revert": snd = SHIFT_SOUND["revert"]
 	if snd != "":
 		play_at(snd, e.position, false)
+
+func _on_boss_transition(id: int, state: String) -> void:
+	var e: SimEntity = Sim.get_entity(id)
+	if state != "hold" or not _here(e):
+		return
+	for snd in transition_sounds(ShiftSystem.base_def(e).id):
+		play_at(str(snd), e.position)
+
+## Sons da transição "hold" do chefe de base `base_id` (sem linha própria = TRANSITION_SOUND[""]).
+static func transition_sounds(base_id: String) -> Array:
+	return TRANSITION_SOUND.get(base_id, TRANSITION_SOUND[""])
 
 func _on_block(id: int) -> void:
 	var t: SimEntity = Sim.get_entity(id)

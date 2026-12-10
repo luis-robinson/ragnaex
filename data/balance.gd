@@ -1014,7 +1014,11 @@ const MOUNT_KINDS := {"horse": {"name": "Cavalo", "quest": "", "mvp": ""}, "dire
 	"bronze_steed": {"name": "Corcel de Bronze", "quest": "hx5_throne", "mvp": ""},     # Ato V (§15 #2, D13 b): 1ª vitória na raide do Trono Rubro
 	"mirror_stag": {"name": "Cervo de Espelhos", "quest": "hx3_raid_echo", "mvp": ""},
 	"amber_scarab": {"name": "Escaravelho de Âmbar", "quest": "hx4_raid_heart", "mvp": ""},     # Ato IV (2026-12-08): 3ª missão da Coletora na raide do Coração do Coro
-	"ember_lion": {"name": "Leão de Brasa", "quest": "hx5_raid_throne", "mvp": ""}}     # Ato V (2026-12-08): 3ª missão do Desertor na raide do Trono Rubro     # Ato III (2026-12-08): 3ª missão da Vigia na raide do Coração do Jardim     # Ato V (§15 #2, D13 b): 1ª vitória na raide do Trono Rubro
+	"ember_lion": {"name": "Leão de Brasa", "quest": "hx5_raid_throne", "mvp": ""},
+	"black_mirror_stag": {"name": "Cervo de Vidro Negro", "quest": "", "mvp": "", "raid": "rift_heart"},
+	"coral_scarab": {"name": "Escaravelho de Coral", "quest": "", "mvp": "", "raid": "hive_heart"},
+	"veiled_ash_lion": {"name": "Leão de Cinza Velada", "quest": "", "mvp": "", "raid": "throne_heart"},     # M6 R3 (R-N3): 1ª vitória Heroica do Trono Rubro; recolor do ember_lion
+	"concord_steed": {"name": "Corcel da Concórdia", "quest": "", "mvp": "", "ladder": true}}     # M6 (Escada Completa, P7 a): as 3 Heroicas vencidas; recolor do bronze_steed     # M5 (R-N3): 1ª vitória Heroica do final da R1; recolor do mirror_stag     # Ato V (2026-12-08): 3ª missão do Desertor na raide do Trono Rubro     # Ato III (2026-12-08): 3ª missão da Vigia na raide do Coração do Jardim     # Ato V (§15 #2, D13 b): 1ª vitória na raide do Trono Rubro
 ## Cores por tipo (índice 0 = pelagem padrão; cavalo/lobo: todas livres; tipo de MVP: a 0 vem com o tipo, as outras são prêmio)
 const MOUNT_DYES := {
 	"horse": [Color(0.55, 0.38, 0.24), Color(0.25, 0.18, 0.14), Color(0.9, 0.88, 0.84), Color(0.7, 0.45, 0.25), Color(0.5, 0.5, 0.52), Color(0.85, 0.7, 0.45)],
@@ -1028,7 +1032,11 @@ const MOUNT_DYES := {
 	"amber_scarab": [Color(0.36, 0.42, 0.3), Color(0.22, 0.25, 0.21), Color(0.52, 0.42, 0.24), Color(0.5, 0.52, 0.42)],     # quitina oliva (= GLB), quitina da noite, resina seca, líquen claro
 	"ember_lion": [Color(0.27, 0.225, 0.21), Color(0.72, 0.68, 0.62), Color(0.4, 0.22, 0.26), Color(0.3, 0.4, 0.38)],     # fuligem (= GLB), cinza claro, vinho-ameixa, verdete
 	"mirror_stag": [Color(0.34, 0.31, 0.5), Color(0.5, 0.3, 0.42), Color(0.24, 0.38, 0.46), Color(0.5, 0.5, 0.56)],     # espelho prata-violeta (= GLB), vinho-rosado, azul-noite, prata fosca (nada de marfim: é o do Gamo de Porcelana)
+	"coral_scarab": [Color(0.62, 0.42, 0.38), Color(0.2, 0.2, 0.18), Color(0.7, 0.5, 0.32), Color(0.5, 0.36, 0.4)],     # M6 (R-N3): coral-cérebro fosco sobre quitina escura (= recolor do amber_scarab), quitina da noite, filete âmbar, coral murcho
+	"black_mirror_stag": [Color(0.12, 0.12, 0.16), Color(0.2, 0.18, 0.26), Color(0.16, 0.2, 0.24), Color(0.3, 0.3, 0.34)],     # vidro negro (filete de ouro e lágrima dourada no modelo), noite-violeta, azul-fundo, grafite
 	"bronze_steed": [Color(0.64, 0.54, 0.31), Color(0.48, 0.45, 0.3), Color(0.78, 0.66, 0.38), Color(0.46, 0.44, 0.42)],     # bronze/latão (amarelo, não marrom), velho (verdete), latão polido, cinza de brasa
+	"veiled_ash_lion": [Color(0.7, 0.68, 0.64), Color(0.24, 0.22, 0.21), Color(0.78, 0.58, 0.32), Color(0.5, 0.48, 0.46)],     # M6 R3: cinza claro (crina de fuligem, brasa âmbar baixa no modelo), fuligem, âmbar baixo, cinza de vela
+	"concord_steed": [Color(0.2, 0.36, 0.3), Color(0.72, 0.62, 0.36), Color(0.16, 0.26, 0.24), Color(0.4, 0.46, 0.4)],     # M6 Escada: jade escuro com latão (P7), latão, jade fundo, verdete
 }
 ## Armaduras de montaria (só aparência; mvp-premios.md §9.1): estilo -> nome. Servem em todo tipo que tem os nós barding_<estilo>_*.
 const MOUNT_BARDINGS := {"barding_iron": "Barda de Ferro", "barding_war_boar": "Barda do Javali", "barding_forest_elk": "Barda do Alce",
@@ -1095,6 +1103,8 @@ const TIER_PUMP_PER_REFRESH := 1     # bots trazidos de mapa congelado vizinho p
 ## Densidade de monstros (multiplica os spawners exportados do Blender, sem mexer nas zonas)
 const SPAWN_COUNT_MULT := 1.6            # campos e vale da cidade
 const SPAWN_COUNT_MULT_DUNGEON := 2.0    # dungeons: salões cheios para grupo (laço em MapsCatalog sobre os spawners do JSON)
+const RAID_TRASH_MULT := 1.0             # alas de raide (R1/R2/R3, Normal e Heroica): bandos como o mapa foi feito (decisão do usuário 2026-12-10;
+                                         # sem SPAWN_COUNT_MULT_DUNGEON nem RIFT_SPAWN_MULT)
 const SPAWN_RESPAWN_MULT := 0.75         # renasce mais rápido
 ## Mapa que precisa de mais gente (por cima do SPAWN_COUNT_MULT; o raio do spawner cresce √mult: mesma densidade, mais área).
 ## Praia dos Caranguejos x2 (2026-11-24, pedido do usuário: "o mapa é muito vazio").
@@ -1346,7 +1356,18 @@ const BOSS_CROWD_EXTRA := {"spider_queen": 1.8, "elf_king": 1.3, "vessaline": 1.
 ## para 5: com 4 bate MAIS (4,9) que com 5 (3,25), o grupo de 4 sofre e não vence antes do berserk (90 s × 20, MonsterDef); o de 5
 ## fica folgado. Calibrado com boss_probe --boss=boss_durgash --lvl=45 (completo de 5 >= 90%, 5 sorteados 60-80%, completo de 4
 ## <= ~20%; tabela em DESIGN.md, Chefes). Até o trio vale o comum.
-const BOSS_CROWD_RAID := {"boss_durgash": [1.0, 1.0, 1.0, 2.0, 4.9, 3.25], "boss_sylvare_echo": [1.0, 1.0, 1.0, 2.0, 8.5, 4.55], "boss_choir_heart": [1.0, 1.0, 1.0, 2.0, 8.5, 4.55]}     # Eco (Ato III D9): 5 completo 8/10 em 95 s; com 4 bate mais (alvo <= 10%); trio = comum (GDD §4.2)
+## R1 em 3 alas (M5, §5.4): linhas até 10 (grupo de raide da Heroica). PROVISÓRIO: os 5 primeiros = chefe de raide de 5 (a Normal),
+## 6..10 = +0,8 por pessoa (o usuário calibra no teste de jogo). O Eco estendeu a linha dele pela mesma conta do M4 (× BOSS_CROWD_MULT).
+const R1_CROWD_ROW := [1.0, 1.0, 1.0, 2.0, 3.5, 4.0, 4.8, 5.6, 6.4, 7.2, 8.0]
+const BOSS_CROWD_RAID := {"boss_durgash": [1.0, 1.0, 1.0, 2.0, 4.9, 3.25], "boss_sylvare_echo": [1.0, 1.0, 1.0, 2.0, 8.5, 4.55, 5.46, 6.37, 7.28, 8.19, 9.1], "boss_choir_heart": [1.0, 1.0, 1.0, 2.0, 8.5, 4.55],
+	"boss_host_ceremony": R1_CROWD_ROW, "boss_host_dancer": R1_CROWD_ROW, "boss_host_maestro": R1_CROWD_ROW, "boss_thirst_matriarch": R1_CROWD_ROW,
+	"boss_parade_alpha": R1_CROWD_ROW, "boss_mirror_bride": R1_CROWD_ROW, "boss_vessaline": R1_CROWD_ROW, "boss_vessaline_risen": R1_CROWD_ROW,
+	"boss_r2_voice_link": R1_CROWD_ROW, "boss_r2_voice_shell": R1_CROWD_ROW, "boss_r2_voice_hunger": R1_CROWD_ROW, "boss_r2_root_maw": R1_CROWD_ROW,
+	"boss_r2_first_taken": R1_CROWD_ROW, "boss_r2_comb_keeper": R1_CROWD_ROW, "boss_r2_choir": R1_CROWD_ROW, "boss_r2_chrysalis": R1_CROWD_ROW,
+	"boss_r2_moth": R1_CROWD_ROW,
+	"boss_r3_sworn_elf": R1_CROWD_ROW, "boss_r3_sworn_orc": R1_CROWD_ROW, "boss_r3_sworn_lum": R1_CROWD_ROW, "boss_r3_crowned_brute": R1_CROWD_ROW,
+	"boss_r3_standard_bearer": R1_CROWD_ROW, "boss_r3_scales": R1_CROWD_ROW, "boss_r3_living_furnace": R1_CROWD_ROW, "boss_r3_executioner": R1_CROWD_ROW,
+	"boss_r3_herald": R1_CROWD_ROW, "boss_r3_herald_risen": R1_CROWD_ROW}     # M6 R3: o Trono fica na BOSS_CROWD_MULT de hoje (recalibrar no teste de jogo, P8 a)     # Eco (Ato III D9): 5 completo 8/10 em 95 s; com 4 bate mais (alvo <= 10%); trio = comum (GDD §4.2)
 ## Casulo de Seda (Rainha Aranha com 4+, MonsterDef.crowd_skills; efeito "cocoon", MobSystem.cocoon): a vítima fica presa até o casulo
 ## cair ou COCOON_TIME s; esgotado o tempo, o casulo aperta COCOON_BURST × a vida máxima. GDD design/gdd/spider-queen-4p.md.
 const COCOON_TIME := 7.0
@@ -3698,6 +3719,223 @@ const RAID60_LEVEL_GAP := 5                  # 2º grupo: bots a até isto de n�
 ## Heroica = Ancestral da build com +N por raide (§6: R1 +3, R2 +4, R3 +5).
 const RAID60_FIRST_KILL := {"normal": "legendary", "heroic": "ancestral"}
 const RAID60_LOOT_PLUS := {"rift_heart": 3, "hive_heart": 4, "throne_heart": 5}
+## R1 Coração da Fenda em 3 alas (M5, GDD fim-de-jogo-60-masmorras-raides §5.4). TODOS PROVISÓRIOS (o usuário calibra no teste de jogo).
+## Vida/ataque = unit_mods da F2 "chefe" no 50 (Normal); a Heroica = eco do 60 × RAID60_HEROIC.
+const R1_COUNCIL_HP := 2.4                   # cada um dos 3 (vida do conselho somada = 3×)
+const R1_COUNCIL_ATK := 1.4
+const R1_COUNCIL_BERSERK_S := 240.0
+const R1_COUNCIL_TOAST_HEAL := 0.05          # Brinde de Honra completo: cura × vida do conselho (+ ATK R1_COUNCIL_TOAST_ATK por R1_COUNCIL_TOAST_S)
+const R1_COUNCIL_TOAST_ATK := 20.0
+const R1_COUNCIL_TOAST_S := 20.0
+const R1_COUNCIL_TOAST_TIME := 4.0           # s de canal do Brinde
+const R1_COUNCIL_LINK_M := 8.0               # Heroica: membros a até isto um do outro ganham o Laço (council_link)
+const R1_COUNCIL_LINK_WARD := 0.5            # ... corte de dano enquanto o laço vale
+const R1_COUNCIL_AOE_SPLIT := 0.5            # Heroica (P3 b): golpe em área que pega 2+ membros rende × isto em cada
+const R1_COUNCIL_CHECK_S := 0.5              # s entre as conferências do laço
+const R1_MATRIARCH_HP := 5.0
+const R1_MATRIARCH_ATK := 1.6
+const R1_MATRIARCH_BERSERK_S := 150.0
+const R1_MATRIARCH_BERSERK_MULT := 6.0
+const R1_MATRIARCH_DRAIN := 0.3              # Beijo da Sede: cura × o dano do golpe
+const R1_MATRIARCH_FONT_EVERY_S := 25.0      # Heroica: Fontes Sedentas (canal parado, P4)
+const R1_MATRIARCH_FONT_S := 4.0
+const R1_MATRIARCH_FONT := {"heal": 0.05, "atk": 20.0, "buff_s": 600.0, "vuln": 15.0, "vuln_s": 6.0}     # "até o fim" = 600 s
+const R1_ALPHA_HP := 4.5
+const R1_ALPHA_ATK := 1.5
+const R1_ALPHA_WARD := 0.6
+const R1_ALPHA_WARD_EACH := 0.2              # Heroica: cada cão vivo vale isto (ward_each)
+const R1_ALPHA_HOWL_ATK := 30.0              # Uivo: % ATK dos cães por R1_ALPHA_HOWL_S
+const R1_ALPHA_HOWL_S := 10.0
+const R1_BRIDE_HP := 5.0
+const R1_BRIDE_ATK := 1.5
+const R1_BRIDE_ISLAND_EVERY := 28.0
+const R1_BRIDE_ISLAND_EVERY_FAST := 20.0     # a partir de 30%
+const R1_BRIDE_ISLAND_DELAY := 3.5
+const R1_BRIDE_ISLAND_R := 4.0
+const R1_BRIDE_ISLAND_POWER := 1.8
+const R1_VESS_HP := 6.5
+const R1_VESS_ATK := 1.3
+const R1_VESS_HOLD_MAX_S := 45.0
+const R1_VESS_BUD_HEAL := 0.03               # cada veil_bud vivo no fim do hold cura × a vida máxima
+const R1_VESS_SHARD_LINGER := 6.0            # Heroica: o Vidro deixa poça cortante por isto
+const R1_VESS_GLASS_POWER := 0.9
+const R1_VESS_MARK := "r1_estufa_partida"    # marca de mundo do chão partido da Estufa
+const R1_VESS_MARK_S := 1800.0               # prazo da marca (o reset/morte a desliga antes)
+const R1_ECHO_CROWN_NEED := 3
+const R1_ECHO_CROWN_POWER := 2.2
+const R1_PACKS := {"w1": 10, "w2": 10, "w3": 8}
+## Pontos da raide sem o JSON novo (boss_hint) ainda: offsets [dx, dz] da casa do chefe. O JSON (MapDef.boss_points) sempre vence.
+const R1_HINT_FALLBACK := {
+	"council": [[0.0, 9.0], [7.79, -4.5], [-7.79, -4.5]],
+	"fonts": [[8.49, 8.49], [-8.49, 8.49], [-8.49, -8.49], [8.49, -8.49]],
+	"kennels": [[-10.0, 6.0], [-10.0, -6.0], [10.0, 6.0], [10.0, -6.0]],
+	"islands": [[0.0, 0.0], [11.0, 0.0], [-11.0, 0.0], [0.0, 11.0], [0.0, -11.0]],
+	"vess_retreat": [[0.0, -14.0]],
+	"buds": [[10.0, 0.0], [0.0, 10.0], [-10.0, 0.0], [0.0, -10.0]],
+	"boss_vessaline:islands": [[7.07, 7.07], [-7.07, 7.07], [-7.07, -7.07], [7.07, -7.07]],
+}
+const BOT_COUNCIL_RANGE := 40.0             # Heroica: tanque bot cuida do Conselho em luta a até isto (BotDungeon.council_hold)
+const BOT_COUNCIL_HOLD_SLACK := 2.5          # ... e segura o membro a até isto do ponto dele
+const R1_HEROIC_TITLE := "Quem Fechou o Baile"   # os 6 chefes na Heroica numa mesma "vida" do progresso salvo (R-N3)
+## R2 Coração da Colmeia em 3 alas (M6, GDD design/gdd/m6-r2-r3-proposta.md §1 + decisões 2026-12-10). TODOS PROVISÓRIOS
+## (o usuário calibra no teste de jogo). Vida/ataque = unit_mods da F2 "chefe" no 55 (Normal); a Heroica = eco do 60 × RAID60_HEROIC.
+const R2_VOICE_HP := 2.6                     # cada uma das 3 Vozes (vida do conselho somada = 3×)
+const R2_VOICE_ATK := 1.3
+const R2_VOICE_BERSERK_S := 240.0
+const R2_VOICE_SHELL_DR := 30.0              # Couraça Partilhada: % de dano cortado no conselho
+const R2_VOICE_SHELL_S := 8.0
+const R2_VOICE_GULP_DRAIN := 0.3             # Gole: cura × o dano do golpe
+const R2_VOICE_UNISON_TIME := 4.0            # Uníssono das Vozes: s de canal; completo = +ATK no conselho
+const R2_VOICE_UNISON_ATK := 20.0
+const R2_VOICE_UNISON_S := 15.0
+const R2_VOICE_NODE_EVERY_S := 20.0          # Heroica (Chão que Escuta): cada Voz planta um voice_node onde está
+const R2_VOICE_NODE_MAX := 3                 # ... teto por Voz
+const R2_VOICE_NODE_CREEP_R := 6.0
+const R2_VOICE_RING_POWER := 1.6             # Pulso do Elo (anéis)
+const R2_MAW_HP := 5.5
+const R2_MAW_ATK := 1.5
+const R2_MAW_BERSERK_S := 150.0
+const R2_MAW_BERSERK_MULT := 6.0
+const R2_MAW_CREEP_R := 9.0                  # nó-mãe da Boca: a biomassa cresce do centro e come a arena
+const R2_MAW_SPIT_EVERY := 30.0              # cospe R2_MAW_SPIT_COUNT gnawer_spawn
+const R2_MAW_SPIT_COUNT := 3
+const R2_MAW_SWALLOW_EVERY := 20.0           # Heroica: Engolir (puxa o mais longe e prende)
+const R2_MAW_SWALLOW_ROOT_S := 2.0
+const R2_MAW_SWALLOW_POWER := 1.4
+const R2_TAKEN_HP := 4.5
+const R2_TAKEN_ATK := 1.5
+const R2_TAKEN_WARD := 0.6
+const R2_TAKEN_WARD_EACH := 0.2              # Heroica (Arado): cada boi vivo vale isto (ward_each)
+const R2_TAKEN_OX_HP := 9000
+const R2_TAKEN_SOW_LINGER := 4.0             # Semeadura: os círculos de esporo ficam isto
+const R2_COMB_HP := 5.0
+const R2_COMB_ATK := 1.5
+const R2_COMB_ISLAND_EVERY := 26.0           # Mel que Queima
+const R2_COMB_ISLAND_EVERY_FAST := 18.0      # a partir de 30%
+const R2_COMB_ISLAND_DELAY := 3.5
+const R2_COMB_ISLAND_R := 4.0
+const R2_COMB_ISLAND_POWER := 1.8
+const R2_COMB_CREEP_R := 20.0                # a sala dos favos tem biomassa (o Mel acende nela)
+const R2_CHOIR_HP := 4.0                     # Coro da raide (o de campo é 8,5 para 8)
+const R2_CHOIR_ATK := 0.8
+const R2_CHOIR_UNISON_EVERY_HEROIC := 16.0   # Heroica (P5 a): Uníssono a cada 16 s
+const R2_CHRYS_HP := 5.5
+const R2_CHRYS_ATK := 1.3
+const R2_CHRYS_HOLD_MAX_S := 45.0
+const R2_CHRYS_NODE_HEAL := 0.03             # cada chrysalis_node vivo no fim do hold cura × a vida máxima
+const R2_CHRYS_NODE_CREEP_R := 12.0
+const R2_CHRYS_MARK := "r2_casulo_aberto"    # marca de mundo da casca aberta (cacos com colisor baixo)
+const R2_CHRYS_MARK_S := 1800.0
+const R2_MOTH_DUST_LINGER := 6.0             # Heroica: o Pó das Asas deixa poça
+const R2_MOTH_DUST_POWER := 1.6
+const R2_HEART_PULSE_EVERY := 18.0           # O Último Batimento (25%, também na Normal; P8 a)
+const R2_HEART_PULSE_WARN := 2.0
+const R2_HEART_PULSE_POWER := 2.4
+const R2_HEART_PULSE_DRAG := 2.0
+const R2_PACKS := {"w1": 10, "w2": 10, "w3": 8}
+## Crisálida sem o salão novo no JSON (r2_hall_ready falso): nasce no corredor de hoje do hive_heart, antes da arena.
+const R2_CHRYS_FALLBACK_AT := [0.0, 28.0]
+## Pontos da raide sem o JSON novo (boss_hint) ainda: offsets [dx, dz] da casa do chefe. O JSON (MapDef.boss_points) sempre vence.
+const R2_HINT_FALLBACK := {
+	"council": [[0.0, 9.0], [7.79, -4.5], [-7.79, -4.5]],
+	"pens": [[-12.0, 9.0], [12.0, 9.0], [-12.0, -9.0], [12.0, -9.0]],
+	"combs": [[0.0, 0.0], [11.0, 0.0], [-11.0, 0.0], [0.0, 11.0], [0.0, -11.0]],
+	"lobes": [[0.0, -10.08], [8.73, 5.04], [-8.73, 5.04]],
+	"roots": [[6.0, 5.0], [-6.0, 5.0], [6.0, -5.0], [-6.0, -5.0]],
+	"maw_nodes": [[5.0, 0.0], [-5.0, 0.0]],
+}
+const R2_HEROIC_TITLE := "Quem Calou o Coro"     # os 7 chefes na Heroica numa mesma "vida" do progresso salvo (R-N3)
+## R3 O Trono Rubro em 3 alas (M6, GDD design/gdd/m6-r2-r3-proposta.md §2 + decisões 2026-12-10). TODOS PROVISÓRIOS
+## (o usuário calibra no teste de jogo). Vida/ataque = unit_mods da F2 "chefe" no 60 (Normal); a Heroica = eco do 60 × RAID60_HEROIC.
+const R3_SWORN_HP := 2.6                     # cada um dos 3 Juramentados (vida do conselho somada = 3×)
+const R3_SWORN_ATK := 1.4
+const R3_SWORN_BERSERK_S := 240.0
+const R3_SWORN_LINK_M := 8.0                 # Heroica (Juramento Mútuo = Laço do R-N1): membros a até isto um do outro
+const R3_SWORN_LINK_WARD := 0.5              # ... corte de dano enquanto o laço vale
+const R3_SWORN_AOE_SPLIT := 0.5              # ... golpe em área que pega 2+ membros rende × isto em cada
+const R3_SWORN_VOLLEY_POWER := 1.6           # Saraivada de Aelira (3 faixas)
+const R3_SWORN_CHAINS_POWER := 1.5           # Correntes do Clã de Grusk (espalhar ×3, roxo)
+const R3_BRUTE_HP := 5.5
+const R3_BRUTE_ATK := 1.6
+const R3_BRUTE_BERSERK_S := 150.0            # corrida de dano (P10 a)
+const R3_BRUTE_BERSERK_MULT := 6.0
+const R3_BRUTE_DEATH_ATK := 15.0             # % de ATK por queda na arena (tribute_arena death_atk): morrer encurta a luta
+const R3_BRUTE_SMASH_POWER := 2.4            # Pancada (tanque; Heroica = repeat 2, troca de tanque no 2º golpe)
+const R3_BEARER_HP := 4.8
+const R3_BEARER_ATK := 1.5
+const R3_BEARER_WARD := 0.6                  # estandartes fincados seguram o escudo (ward_of sworn_standard)
+const R3_BEARER_WARD_EACH := 0.2             # Heroica (Estandartes em Linha): cada estandarte vivo vale isto (ward_each)
+## Bandeira Faminta da Porta-Estandarte (molde Hargo, sem Tributo de mapa: tribute_arena.hunger, TributeSystem): Lâmina dela morta a até
+## `radius` m cura `heal_pct`% e dá +`atk_pct`% de ATK (até `atk_max` acúmulos)
+const R3_BEARER_HUNGER := {"radius": 8.0, "heal_pct": 3.0, "atk_pct": 5.0, "atk_max": 6, "of": "sworn_blade"}
+const R3_STANDARD_HP := 1.4                  # sworn_standard: × vida do bruto 60 (F2); número fixo, sem stat_role (molde do veil_bud do R1)
+const R3_ALTAR_HP := 1.6                     # offering_altar (idem)
+const R3_OBJECT_DEF := 0.5                   # DEF/MDEF dos dois (× bruto 60)
+const R3_SCALES_HP := 5.0
+const R3_SCALES_ATK := 1.5
+const R3_SCALES_EVERY := 24.0                # Pesagem: duas marcas de dividir ao mesmo tempo
+const R3_SCALES_EVERY_FAST := 16.0           # a partir de 25%
+const R3_SCALES_NEED_NORMAL := 2             # Normal = 5 (3 + 2 erraria com 3)
+const R3_SCALES_NEED_HEROIC := 3             # Heroica = 10 em dois grupos de 5
+const R3_SCALES_POWER := 2.4
+const R3_SCALES_MARK_R := 4.0
+const R3_SCALES_MARK_TIME := 5.0
+const R3_SCALES_LINE_POWER := 1.5            # Fiel da Balança (faixa do chefe ao prato mais cheio)
+const R3_SCALES_PAN_R := 4.5                 # pratos (ilhas)
+const R3_SCALES_PAN_EVERY := 12.0            # Heroica (Prato Único): entre as Pesagens, fora de um prato queima
+const R3_SCALES_PAN_DELAY := 3.5
+const R3_SCALES_PAN_POWER := 1.2
+const R3_FURNACE_HP := 5.0
+const R3_FURNACE_ATK := 1.5
+const R3_FURNACE_REMELT_EVERY := 30.0        # Refundir (canal "INTERROMPAM!")
+const R3_FURNACE_REMELT_EVERY_FAST := 20.0   # a partir de 60%
+const R3_FURNACE_REMELT_TIME := 4.0
+const R3_FURNACE_REMELT_HEAL := 0.05         # canal completo: cura × vida (+ 2 molten_drop)
+const R3_FURNACE_SLAG_LINGER := 5.0          # poças da Escória
+const R3_FURNACE_SPOUT_EVERY := 30.0         # Heroica (Bicas Abertas): uma bica derrama até o centro
+const R3_FURNACE_SPOUT_LINGER := 8.0
+const R3_FURNACE_SPOUT_POWER := 1.4
+const R3_EXEC_HP := 5.0
+const R3_EXEC_ATK := 1.6
+const R3_EXEC_DEATH_ATK := 10.0              # % de ATK por desafiado que cai (molde Lanista)
+const R3_EXEC_DEATH_ATK_HEROIC := 20.0       # Heroica (Fila do Cadafalso)
+const R3_EXEC_DUEL_EVERY_HEROIC := 14.0
+const R3_HERALD_HP := 6.0
+const R3_HERALD_ATK := 1.4
+const R3_HERALD_HOLD_MAX_S := 45.0
+const R3_HERALD_ALTAR_HEAL := 0.03           # cada offering_altar vivo no fim do hold cura × a vida máxima
+## Colheita do Arauto Desperto na raide (sem Tributo de mapa: tribute_arena.hunger com `all`): morte a até `radius` m cura `heal_pct`%.
+## Nunca no hold (MobSystem.holding) nem pelos lacaios dele (o grupo mata os altares sem curá-lo).
+const R3_HERALD_REAP := {"radius": 30.0, "heal_pct": 2.0, "atk_pct": 0.0, "atk_max": 0, "all": true}
+const R3_HERALD_TRENCH_POWER := 1.4          # Brasa nas Valas (faixas)
+const R3_HERALD_LINGER := 6.0                # Heroica (Cinza que Fica): as faixas das valas ficam
+const R3_HERALD_MARK := "r3_oferendas_rachado"
+const R3_HERALD_MARK_S := 1800.0
+const R3_THRONE_PRICE_HP := 0.25             # O Preço dos Cinco (também na Normal; P8 a): entre a Maré (40%) e a F4 (ACT5_THRONE_F4)
+const R3_THRONE_PRICE_WARD := 0.3            # ward_each por eco vivo
+const R3_THRONE_PRICE_ECHOES := 2
+const R3_THRONE_DUEL_EVERY_HEROIC := 20.0    # Heroica (O Último Duelo): Desafio a cada 20 s a partir de 40%
+const R3_PACKS := {"w1": 11, "w2": 10, "w3": 8}
+## Arauto sem o Salão das Oferendas no JSON (r3_hall_ready falso): nasce no corredor de hoje do throne_heart, antes da arena.
+const R3_HERALD_FALLBACK_AT := [0.0, 28.0]
+## Pontos da raide sem o JSON novo (boss_hint) ainda: offsets [dx, dz] da casa do chefe. O JSON (MapDef.boss_points) sempre vence.
+const R3_HINT_FALLBACK := {
+	"council": [[0.0, 9.0], [7.79, -4.5], [-7.79, -4.5]],
+	"standards": [[10.0, 6.0], [-10.0, 6.0], [10.0, -6.0], [-10.0, -6.0]],
+	"pans": [[-6.0, 0.0], [6.0, 0.0]],
+	"pans_alt": [[0.0, -6.0], [0.0, 6.0]],
+	"spouts": [[12.0, 0.0], [0.0, 12.0], [-12.0, 0.0], [0.0, -12.0]],
+	"gates": [[-10.54, -12.04], [10.54, 12.04]],
+	"altars": [[4.0, 0.0], [0.0, 7.0], [-4.0, 0.0], [0.0, -7.0]],     # o provisório é o corredor (± 7 m de largura)
+	"trenches": [[4.5, 5.0], [-4.5, 5.0], [4.5, -5.0], [-4.5, -5.0]],
+	"herald_retreat": [[0.0, -8.0]],
+	"boss_red_throne:quarters": [[8.49, -8.49], [8.49, 8.49], [-8.49, 8.49], [-8.49, -8.49]],
+}
+const R3_HEROIC_TITLE := "Quem Não Pagou o Preço"     # os 8 chefes na Heroica numa mesma "vida" do progresso salvo (R-N3)
+## Escada Completa (M6, P7 a): as 3 Heroicas vencidas = feito (título) + montaria `ladder` (MountSystem). RaidLadderSystem._ladder_feat.
+const LADDER_FEAT_TITLE := "Da Escada Inteira"
+## Laço do Conselho (R-N1) por grupo: [m, corte, área]; sem linha = os números do R1 (Balance.R1_COUNCIL_LINK_*).
+const COUNCIL_LINK_BY_GROUP := {"sworn": [R3_SWORN_LINK_M, R3_SWORN_LINK_WARD, R3_SWORN_AOE_SPLIT]}
 ## Cofre da Concórdia (§6, D10 a; VaultSystem): Heroica/Mítica vencida (e ala de raide, M4/M5) = 1 marca; a cada VAULT_EVERY o jogador
 ## escolhe 1 de VAULT_CHOICES peças da build no maior +N das marcas. +N da marca Mítica por nível: [L mínimo, +N] (§6: +3, +4 de L10, +5 de L15);
 ## Heroica = DG60_LOOT_PLUS["heroic"][1]; Mítica L >= RIFT_ANCESTRAL_DROP_FROM dá peça Ancestral.

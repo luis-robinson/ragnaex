@@ -31,16 +31,16 @@ const MAP_THEME := {"city_aldara": "aldara", "field_hollow": "campo", "field_cra
 	# nas Vinhas, a marcha que se repete demais no Cortejo; Fenda no coro etéreo sem percussão, raide no coro com órgão;
 	# Adegas na valsa da morte, Galeria dos Espelhos no baile dos fantasmas, Conservatório no coro ferido
 	"city_lumeria": "lumeria", "field_perfume": "perfume", "field_parade": "parade",
-	"rift_garden": "rift", "rift_heart": "rift_raid", "dg_cellars": "adegas", "dg_mirrors": "espelhos", "dg_conservatory": "coro", "in_duke_hall": "lumeria",
+	"rift_garden": "rift", "rift_heart": "rift_raid", "rift_heart_w1": "rift_raid", "rift_heart_w2": "rift_raid", "dg_cellars": "adegas", "dg_mirrors": "espelhos", "dg_conservatory": "coro", "in_duke_hall": "lumeria",
 	# Ato IV (WP12, GDD ato4 §10.1): violão e cordas tensos no Forte, insetos e drone nos Campos, sintetizador úmido na Mata,
 	# batida de coração no Ninho e nas masmorras, a raide com batida que acelera
 	"city_semeadura": "semeadura", "field_living": "living_fields", "field_spore": "spore_wood",
-	"hive_core": "hive", "dg_brood": "hive", "dg_digest": "hive", "hive_heart": "hive_raid",
+	"hive_core": "hive", "dg_brood": "hive", "dg_digest": "hive", "hive_heart": "hive_raid", "hive_heart_w1": "hive_raid", "hive_heart_w2": "hive_raid",
 	# Ato V (WP12, GDD ato5 §10.1): marcha tensa na Concórdia sitiada (calma de S1 em diante, STAGE_THEME), ruína desolada nos
 	# Campos de Cinza, a indústria de guerra nas Forjas, órgão sombrio na Cidadela, o lamento do gladiador nas duas masmorras
 	# ("votive_arena" = o tema "arena" do GDD) e o fim épico na raide do Trono; "fim" toca na tela do Fim do Jogo (GameEndScreen)
 	"city_concordia": "concordia", "field_ash": "ash", "field_forge": "forge",
-	"dg_arena": "votive_arena", "dg_foundry": "votive_arena", "throne_citadel": "citadel", "throne_heart": "throne",
+	"dg_arena": "votive_arena", "dg_foundry": "votive_arena", "throne_citadel": "citadel", "throne_heart": "throne", "throne_heart_w1": "throne", "throne_heart_w2": "throne",
 	"guild_grounds": "arena", "gvg_field": "guerra",
 	# Fendas do 60 (E2): o tema da masmorra de origem até o E6 dar faixa própria
 	"rift_velthar": "masmorra", "rift_kharzun": "kharzun", "rift_lumeria": "espelhos", "rift_hive": "hive", "rift_votive": "votive_arena"}

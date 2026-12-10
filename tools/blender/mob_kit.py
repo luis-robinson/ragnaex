@@ -3102,6 +3102,10 @@ def build_all(out_dir, only=None, list_only=False):
     import lumeria_revelers
     importlib.reload(lumeria_revelers)
     builders.update(lumeria_revelers.BUILDERS)
+    # Raide R1 "Coração da Fenda" (M5): Noiva dos Espelhos e Vessaline Ascendida, de peças rígidas (lumeria_raid.py)
+    import lumeria_raid
+    importlib.reload(lumeria_raid)
+    builders.update(lumeria_raid.BUILDERS)
     # Brejo das Teias (12-16): Sapo-Boi, Bocarra (Sapa-Mãe) e a Tecelã do Brejo, todos de peças rígidas (marsh_mobs.py)
     import marsh_mobs
     importlib.reload(marsh_mobs)

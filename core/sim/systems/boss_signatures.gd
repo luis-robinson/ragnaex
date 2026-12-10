@@ -152,6 +152,9 @@ static func pull_in(sim: WorldSim, e: SimEntity, d: Dictionary) -> void:
 ## Faixas paralelas (shape "line"): `count` faixas na direção chefe→mira, uma sobre a mira, separadas por width + gap;
 ## caem em sequência (`stagger` s entre elas).
 static func place_lines(sim: WorldSim, e: SimEntity, s: SkillDef, aim: Vector3, power: float, bd: Dictionary, fx: Dictionary) -> void:
+	if bd.has("hint"):
+		_hint_lines(sim, e, s, power, bd, fx)
+		return
 	var m: Dictionary = sim.maps[e.map_id]
 	var dir := _ground(aim - e.position)
 	dir = dir.normalized() if dir.length() > 0.05 else e.forward()
@@ -174,6 +177,55 @@ static func place_lines(sim: WorldSim, e: SimEntity, s: SkillDef, aim: Vector3, 
 	if bd.has("say"):
 		MobSystem.boss_say(sim, e, str(bd["say"]))
 	stat(sim, "stampedes")
+
+## Faixas dos pontos do boss_hint (M6 R3; shape "line" com `hint`). `pick`: "all" (de cada ponto até a casa do chefe: valas),
+## "random" (`count` pontos sorteados até a casa: Bicas Abertas) ou "fullest" (do chefe ao ponto com mais personagens a `pan_r` m,
+## passando por ele: Fiel da Balança). Ex.: {"shape": "line", "hint": "spouts", "pick": "random", "count": 1, "width": 3.0, "linger": 8.0}.
+static func _hint_lines(sim: WorldSim, e: SimEntity, s: SkillDef, power: float, bd: Dictionary, fx: Dictionary) -> void:
+	var m: Dictionary = sim.maps[e.map_id]
+	var pts: Array = MobSystem.hint_points(sim, e, str(bd["hint"]))
+	if pts.is_empty():
+		return
+	var segs: Array = []
+	match str(bd.get("pick", "all")):
+		"fullest":
+			var pr := float(bd.get("pan_r", 4.5))
+			var best := 0
+			var bn := -1
+			for i in range(pts.size()):
+				var q: Vector3 = pts[i]
+				var n := 0
+				for o: SimEntity in m["entities"]:
+					if o.is_character() and o.is_alive() and Vector2(o.position.x - q.x, o.position.z - q.z).length() <= pr:
+						n += 1
+				if n > bn:
+					bn = n
+					best = i
+			var to: Vector3 = pts[best]
+			var d := _ground(to - e.position)
+			segs.append([e.position, to + (d.normalized() if d.length() > 0.05 else e.forward()) * pr])
+		"random":
+			var pool: Array = pts.duplicate()
+			for i in range(mini(int(bd.get("count", 1)), pool.size())):
+				segs.append([pool.pop_at(sim.rng.randi() % pool.size()), e.home_position])
+		_:
+			for q in pts:
+				segs.append([q, e.home_position])
+	var w := float(bd.get("width", 3.0))
+	var delay := float(bd.get("delay", 2.0))
+	var stagger := float(bd.get("stagger", 0.0))
+	for i in range(segs.size()):
+		var a: Vector3 = _ground(segs[i][0])
+		var dir: Vector3 = _ground(segs[i][1]) - a
+		var length := maxf(2.0, dir.length())
+		dir = dir.normalized() if dir.length() > 0.05 else e.forward()
+		var h := {"owner": e.id, "pos": a, "dir": dir, "length": length, "width": w, "shape": "line", "radius": length,
+			"at": sim.time + delay + stagger * i, "power": power, "kind": s.kind, "effects": fx, "skill": s.id, "sig_line": true}
+		h.merge(barrage_extra(bd))
+		add_hazard(m, h, sim.time)
+	if bd.has("say"):
+		MobSystem.boss_say(sim, e, str(bd["say"]))
+	stat(sim, "hint_lines")
 
 ## Cortejo de Lâminas (Vessaline, GDD ato3 §4.1): `count` faixas ENCADEADAS (a k+1 começa onde a k acaba), cada uma de
 ## `length` m na direção de uma vítima sorteada (nunca o tanque; nunca a mesma duas vezes seguidas). Aparecem todas juntas
@@ -285,6 +337,18 @@ static func place_islands(sim: WorldSim, e: SimEntity, s: SkillDef, power: float
 		if int(e.sig.get("tide", 0)) % 2 == 1:
 			pick = d["spots_alt"]
 		e.sig["tide"] = int(e.sig.get("tide", 0)) + 1
+	if d.has("hint"):                                  # R1 (M5): pontos do boss_hint do mapa (MobSystem.hint_xz; Noiva, Estufa)
+		pick = MobSystem.hint_xz(sim, e, str(d["hint"]))
+		var halves: Array = d.get("hint_halves", [])     # Heroica (Ilhas que Racham): só um dos grupos de índices vale, alternando
+		if not halves.is_empty():
+			var k := int(e.sig.get("crack", 0))
+			e.sig["crack"] = k + 1
+			var keep: Array = halves[k % halves.size()]
+			var sub: Array = []
+			for i in keep:
+				if int(i) < pick.size():
+					sub.append(pick[int(i)])
+			pick = sub
 	for q in pick:                                     # ... ou pontos [x, z] do mapa (boss_hint.islands do JSON; o spawner sorteia a casa num raio)
 		spots.append(Vector3(float(q[0]), 0, float(q[1])))
 	if not spots.is_empty():
@@ -386,6 +450,8 @@ static func place_marks(sim: WorldSim, e: SimEntity, s: SkillDef, power: float, 
 		if int(d.get("need", 0)) > 0:                 # Ovo Pesado: com >= need dividindo quebra limpo; senão choca e bate inteiro
 			h["need"] = int(d["need"])
 			h["fail_summon"] = d.get("fail_summon", {})
+		if d.get("split", false):                     # M6 R3 (Pesagem): marcas da mesma leva que os bots dividem (BotDungeon.split_soak)
+			h["split"] = batch
 		if float(d.get("touch", 0.0)) > 0.0:
 			h["touch"] = float(d["touch"])
 			h["touch_mult"] = float(d.get("touch_mult", 2.0))

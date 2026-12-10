@@ -37,10 +37,16 @@ const ISLAND_LOOKS := {
 	"mob_founder_tide": "slag", "mob_founder_tide_f3": "slag",   # Fundidora (Ato V): escória e bigornas
 	"mob_valve_tide": "acid", "mob_valve_tide_f3": "acid",       # Válvula-Mor (Ato IV): ácido na biomassa, placas de quitina
 	"mob_vess_stage": "stage",                                # Vessaline (Ato III): veludo da plateia, tablado sob o holofote
+	"mob_r1_vess_stage": "stage",                             # R1 M5: Vessaline Erguida, o mesmo palco nas ilhas da Estufa partida
+	"mob_r1_bride_vows": "mirror", "mob_r1_bride_vows_fast": "mirror",       # R1 M5 Noiva dos Espelhos: vidro escuro que racha, ilhas = espelhos de prata fria
+	"mob_r1_bride_vows_cracked": "mirror", "mob_r1_bride_vows_fast_cracked": "mirror",
+	"mob_r2_comb_honey": "amber", "mob_r2_comb_honey_fast": "amber",        # R2 M6 Guardiã dos Favos: as veias da biomassa acendem; ilhas = placas de âmbar fosco em favo
+	"mob_r2_comb_honey_cracked": "amber", "mob_r2_comb_honey_fast_cracked": "amber",
+	"mob_r3_scales_pans": "pans", "mob_r3_scales_pans_alt": "pans",          # R3 M6 Balança (Prato Único): cinza em brasa; ilha = prato de latão fosco
 	"mob_echo_stage": "perfume",                              # Eco de Amarante (Ato III): névoa de perfume, ilhas de mármore
 	"mob_wb_stag_flare": "lantern",                           # Gamo de Porcelana (chefe de mundo): escuro, poças de luz
 }
-const ISLAND_STYLES := ["sea", "slag", "acid", "stage", "perfume", "lantern"]
+const ISLAND_STYLES := ["sea", "slag", "acid", "stage", "perfume", "lantern", "mirror", "amber", "pans"]
 const SLAG := Color(0.4, 0.24, 0.12, 0.72)          # Maré de Escória: brasa/ferrugem escura (matiz ~22°, longe do carmim)
 const SLAG_CRUST := Color(0.5, 0.38, 0.22, 0.9)      # crosta de bronze escurecido boiando na escória
 const SLAG_GLOW := Color(1.0, 0.56, 0.16, 0.85)      # fenda acesa em volta da crosta (laranja de brasa, não o carmim)
@@ -77,13 +83,63 @@ const LANTERN_RIM := Color(0.96, 0.95, 0.9, 0.95)
 const LANTERN_PAPER := Color(1.0, 0.97, 0.9, 0.95)    # papel aceso (quase branco: não é o dourado de dividir)
 const LANTERN_FRAME := Color(0.36, 0.34, 0.38, 0.95)  # varetas escuras do papel
 const LANTERN_SIZE := 1.6                            # m por unidade do desenho: lanterna de ~2 m legível a 36 m
+# Votos Partidos (Noiva dos Espelhos, R1): o lago vira vidro escuro que racha da borda (rachaduras frias); ilha = espelho
+# de prata fria com aro chanfrado e dois reflexos em diagonal. Nada de vermelho no chão fora da moldura de dano.
+const MIRROR_DARK := Color(0.14, 0.16, 0.22, 0.76)       # vidro escuro/estanho velho (frio, quase sem matiz)
+const MIRROR_CRACK := Color(0.46, 0.52, 0.62, 0.82)      # rachadura do vidro (cinza-azulado: não é o creme da borda)
+const MIRROR_CRACKS := 14                                 # rachaduras que correm da borda até a frente
+const MIRROR_SILVER := Color(0.76, 0.82, 0.88, 0.95)     # o espelho seguro (prata fria)
+const MIRROR_GLINT := Color(0.93, 0.96, 1.0, 0.9)        # reflexos em diagonal
+const MIRROR_BEVEL := Color(0.5, 0.56, 0.64, 0.95)       # chanfro escuro por dentro do aro
+# Mel que Queima (Guardiã dos Favos, R2): a biomassa da sala acende pelas VEIAS (CreepView.warn_zones_of, shader); o
+# BossSigView só põe a moldura (miolo fraco) e gotas de mel queimado. Ilha = placa de âmbar FOSCO (pouca saturação: não é o
+# dourado de dividir) com favos de cera clara e aro de cera fria. Sem plano da biomassa: faixa de mel queimado (reserva).
+const HONEY_BURN := Color(0.3, 0.17, 0.08, 0.74)         # mel queimado escuro (marrom: longe do carmim e do dourado)
+const HONEY_DRIP := Color(0.5, 0.34, 0.16, 0.8)          # gotas de mel que borbulham na frente
+const HONEY_DRIPS := 22
+const AMBER_PLATE := Color(0.74, 0.64, 0.46, 0.95)       # âmbar fosco e frio (s ~0,38): o lugar seguro
+const AMBER_WAX := Color(0.86, 0.85, 0.8, 0.95)          # aro de cera fria (quase neutro)
+const AMBER_SEAM := Color(0.5, 0.42, 0.3, 0.9)           # paredes dos favos
+const AMBER_GLOSS := Color(0.92, 0.9, 0.84, 0.7)         # brilho frio (crescente na borda) que escorre devagar
+const AMBER_CELL := 1.15                                  # m de um favo (lado do hexágono): ~25 por placa de r 4
+# Prato Único (Balança do Tributo, R3): o chão em volta vira cinza com brasas (fuligem do Tributo); a ilha é o prato que aguenta:
+# latão FOSCO (quase cinza: o dourado saturado é das marcas da Pesagem, que é o "dividir"), sulcos, 3 argolas das correntes.
+const PAN_ASH := Color(0.26, 0.2, 0.18, 0.74)            # cinza quente escura (longe do carmim)
+const PAN_EMBER := Color(1.0, 0.56, 0.16, 0.8)           # brasa pequena (a mesma laranja da escória: não é o carmim)
+const PAN_EMBERS := 18
+const PAN_BRASS := Color(0.62, 0.6, 0.52, 0.95)          # latão fosco e frio (s ~0,16): o lugar seguro
+const PAN_RIM := Color(0.84, 0.83, 0.78, 0.95)
+const PAN_GROOVE := Color(0.4, 0.38, 0.33, 0.9)
+# Faixas dos pontos do mapa (R3 M6, BossSignatures._hint_lines: `sig_line`): dano na gramática de sempre (área fraca, miolo que
+# corre do ponto para o fim, bordas creme); a identidade pela forma: bronze que escorre da bica, brasa na vala, entalhes do fiel.
+const SIG_LINE_LOOKS := {"mob_r3_furnace_spouts": "bronze", "mob_r3_herald_trench": "ember", "mob_r3_herald_trench_linger": "ember",
+	"mob_r3_scales_beam": "beam", "mob_r3_scales_beam_alt": "beam"}
+const SIG_LINE_STYLES := ["bronze", "ember", "beam"]
+const LINE_BRONZE := Color(0.95, 0.6, 0.24, 0.85)         # gotas de bronze derretido correndo
+const LINE_SPOUT := Color(0.3, 0.24, 0.18, 0.95)          # boca da bica (bronze escuro)
+const LINE_CHAR := Color(0.16, 0.13, 0.12, 0.8)           # fundo carvão da vala
+const LINE_NOTCH := Color(0.36, 0.3, 0.22, 0.9)           # entalhes do fiel da balança
 ## Cores das ilhas (o lugar seguro de cada visual): frio/areia/pedra neutra (há check).
-const ISLAND_SAFE_COLORS := [SAND, ANVIL_STONE, SAFE_RIM, CHITIN, STAGE_BOARD, SPOT_RIM, MARBLE, MIRROR_RIM, LANTERN_LIGHT, LANTERN_RIM]
+const ISLAND_SAFE_COLORS := [SAND, ANVIL_STONE, SAFE_RIM, CHITIN, STAGE_BOARD, SPOT_RIM, MARBLE, MIRROR_RIM, LANTERN_LIGHT, LANTERN_RIM,
+	MIRROR_SILVER, MIRROR_GLINT, MIRROR_BEVEL, AMBER_PLATE, AMBER_WAX, AMBER_GLOSS, PAN_BRASS, PAN_RIM]
 const BRONZE := Color(0.78, 0.55, 0.26, 0.85)        # Bandeira Faminta (Hargo): aro de bronze tracejado, lido pela forma (§4.3)
 const BRONZE_DIM := Color(0.55, 0.38, 0.18, 0.5)
 const CONTROL := Color(0.5, 0.26, 0.72, 0.30)        # anel do Desafio / correntes do Arauto (FxManager.DANGER_CONTROL)
 const CONTROL_RIM := Color(0.62, 0.4, 0.86, 0.95)
 const MIRROR_SCALE := 1.3                 # Espelho de Pé (~1,9 m no GLB): legível de cima; a área segura de verdade é o setor SAFE no chão
+
+# Transição de chefe (R1 M5, R-N2: retreat/hold/shift_to): intocável = véu FRIO em volta (o mesmo azul do "Protegido" da
+# BossBar; nunca carmim, nada nele machuca), fios frios até os lacaios que seguram o véu ("matem estes"), trilha tracejada até
+# o ponto do recuo e arco do tempo que falta. Na troca (Events.boss_transition) um anel que abre: "hold" frio, "done" (forma
+# nova) creme com raios. Só lê e.sig.hold / e.sig.retreat (MobSystem.start_hold).
+const HOLD_COL := Color(0.65, 0.8, 1.0, 0.9)          # = BossBar.WARD_COL
+const HOLD_FILL := Color(0.65, 0.8, 1.0, 0.14)
+const HOLD_PETALS := 6                                 # arcos do véu girando
+const HOLD_TIE_W := 0.12                               # m: largura do fio até o lacaio
+const HOLD_DASH_M := 1.2                               # m: traço + vão da trilha do recuo
+const BURST_S := 1.4                                   # s do anel da troca
+const BURST_R := 9.0                                   # m que o anel abre
+const BURST_FORM := Color(1.0, 0.95, 0.82, 0.9)        # forma nova: creme (o creme da borda de dano pulsa; este abre e some)
 
 var fx                                   # FxManager (main e mapa atual)
 var _am := ArrayMesh.new()
@@ -103,6 +159,7 @@ var _v := PackedVector3Array()
 var _next := {}                          # dono -> hora da próxima faixa/anel a cair (a próxima fica acesa)
 var _c := PackedColorArray()
 var _rim := RED_EDGE                     # borda creme do quadro (alfa pulsa)
+var _bursts: Dictionary = {}             # id do chefe -> [Sim.time da troca, estado] (Events.boss_transition)
 ## Modos de contraste (AccessSettings): padrão por mecânica por cima do aviso, juntado na mesma malha do quadro.
 var _pat := TelePattern.new()
 const PAT_Y := 0.09                      # m: padrões acima de tudo do aviso (0,05-0,085)
@@ -121,9 +178,16 @@ func _ready() -> void:
 	_mat.vertex_color_is_srgb = true
 	_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_mat.disable_fog = true
+	_mat.render_priority = 1          # por cima do plano da biomassa (CreepView, transparente e enorme): as placas/ilhas não somem embaixo dele
 	_rock_mat = StandardMaterial3D.new()
 	_rock_mat.albedo_color = Color(0.52, 0.5, 0.48)
 	_rock_mat.roughness = 1.0
+	if not Events.boss_transition.is_connected(_on_boss_transition):
+		Events.boss_transition.connect(_on_boss_transition)
+
+## Chefe entrou na transição ("hold") ou voltou na forma nova ("done"): guarda a hora para o anel que abre.
+func _on_boss_transition(id: int, state: String) -> void:
+	_bursts[id] = [Sim.time, state]
 
 func _process(_delta: float) -> void:
 	_v.clear()
@@ -268,6 +332,15 @@ func _hazard(h: Dictionary, now: float, m: Dictionary) -> void:
 			"lantern":
 				_lantern_tide(h, p, c, rr, t, now)
 				return
+			"mirror":
+				_mirror_tide(h, p, c, rr, t, now)
+				return
+			"amber":
+				_amber_tide(h, p, c, rr, t, now, creep_in_shader(str(m["def"].id)))
+				return
+			"pans":
+				_pans_tide(h, p, c, rr, t, now)
+				return
 		if int(h["group"]) == int(h["id"]):
 			var wc := _k(WATER, AccessSettings.Mech.DAMAGE)          # a água que fecha é o perigo
 			_ring(c, rr * (1.0 - t * 0.98), rr, wc, 0.05)
@@ -343,6 +416,9 @@ func _hazard(h: Dictionary, now: float, m: Dictionary) -> void:
 			var a := Vector3(sin(float(arc[0])), 0, cos(float(arc[0])))     # o diâmetro (a costura) bem marcado
 			_strip(p - a * r, a, r * 2.0, 0.22, _rim, 0.075)
 		"line":                                       # Estouro da Matilha: poeira marrom com setas do galope; a próxima acesa
+			if h.get("sig_line", false):              # R3 M6: faixa dos pontos do mapa (bicas, valas, fiel da balança)
+				_sig_line(h, p, t, now)
+				return
 			var dir: Vector3 = h["dir"]
 			var hot: bool = is_equal_approx(float(_next.get(int(h["owner"]), -1.0)), float(h["at"]))
 			var w := float(h["width"])
@@ -537,6 +613,10 @@ func _lava_pool(h: Dictionary, now: float) -> bool:
 func _boss(e: SimEntity, m: Dictionary, now: float) -> void:
 	var p := e.position
 	_votive(e, now)
+	if MobSystem.holding(e):
+		_hold(e, m, now)
+	if _bursts.has(e.id):
+		_burst(e, now)
 	if e.sig.has("decoys"):                          # Sombras Gêmeas: só o verdadeiro tem sombra (reforço para chão escuro de masmorra)
 		_disc(p, e.radius * 1.5, Color(0.0, 0.0, 0.0, 0.6), 0.04)
 		_disc(p, e.radius * 1.05, Color(0.0, 0.0, 0.0, 0.35), 0.045)
@@ -658,6 +738,72 @@ func _slag_tide(h: Dictionary, p: Vector3, c: Vector3, rr: float, t: float, now:
 		anv.rotation.y = float(int(h["id"]) % 4) * 0.8
 		anv.scale = Vector3.ONE * ANVIL_SCALE
 
+## Transição (R-N2): véu frio de intocável, fios até os lacaios que o seguram, trilha até o recuo e o tempo que falta.
+func _hold(e: SimEntity, m: Dictionary, now: float) -> void:
+	var p := e.position
+	var info := hold_info(Sim, e)
+	var r0 := e.radius + 1.1
+	_disc(p, r0 + 0.5, HOLD_FILL, 0.06)
+	_ring(p, r0 + 0.3, r0 + 0.5, HOLD_COL, 0.07)
+	for i in range(HOLD_PETALS):                         # pétalas do véu girando devagar
+		var a := TAU * i / HOLD_PETALS + now * 0.7
+		_ring(p, r0 - 0.15, r0 + 0.1, HOLD_COL, 0.072, a, a + TAU / HOLD_PETALS * 0.45)
+	_ring(p, r0 + 0.65, r0 + 0.85, Color(HOLD_COL, 0.3), 0.07)
+	_ring(p, r0 + 0.65, r0 + 0.85, HOLD_COL, 0.074, 0.0, TAU * (1.0 - float(info["frac"])))     # tempo que falta (fecha)
+	var prefix := str(info["ward_of"])
+	for o: SimEntity in m["entities"]:                   # fios frios até cada lacaio vivo que segura o véu
+		if o.boss_id != e.id or not o.is_alive() or (prefix != "" and not o.monster_def.id.begins_with(prefix)):
+			continue
+		var d := Vector3(o.position.x - p.x, 0, o.position.z - p.z)
+		var ln := d.length()
+		if ln < r0 + 1.0:
+			continue
+		var dir := d / ln
+		var a := p + dir * (r0 + 0.9)
+		_strip(a, dir, ln - r0 - 0.9 - o.radius, HOLD_TIE_W, Color(HOLD_COL, 0.55), 0.066)
+		_ring(o.position, o.radius + 0.25, o.radius + 0.45, HOLD_COL, 0.07)
+	var to: Variant = e.sig.get("retreat")
+	if to is Vector3:
+		var dv := Vector3((to as Vector3).x - p.x, 0, (to as Vector3).z - p.z)
+		var dl := dv.length()
+		if dl > 1.5:                                     # ainda correndo para o recuo: trilha tracejada + aro no ponto
+			var dd := dv / dl
+			var u := fposmod(now * 2.0, HOLD_DASH_M * 2.0)
+			while u < dl:
+				_strip(p + dd * u, dd, minf(HOLD_DASH_M, dl - u), 0.18, HOLD_COL, 0.066)
+				u += HOLD_DASH_M * 2.0
+			_ring(to, 1.2, 1.4, HOLD_COL, 0.068)
+
+## Anel da troca: abre de perto do chefe até BURST_R em BURST_S s e some ("hold" frio; "done" creme com 8 raios = forma nova).
+func _burst(e: SimEntity, now: float) -> void:
+	var b: Array = _bursts[e.id]
+	var k := (now - float(b[0])) / BURST_S
+	if k < 0.0 or k >= 1.0:
+		_bursts.erase(e.id)
+		return
+	var col: Color = HOLD_COL if str(b[1]) == "hold" else BURST_FORM
+	var r := e.radius + 0.5 + BURST_R * (1.0 - (1.0 - k) * (1.0 - k))
+	var a := 1.0 - k
+	_ring(e.position, maxf(0.0, r - 0.5), r, Color(col, col.a * a), 0.076)
+	if str(b[1]) != "hold":
+		for i in range(8):
+			var ang := TAU * i / 8.0 + 0.2
+			var d := Vector3(sin(ang), 0, cos(ang))
+			_strip(e.position + d * (r * 0.45), d, r * 0.45, 0.22, Color(col, 0.7 * a), 0.075)
+
+## Estado da transição de `e` para a apresentação (puro: barra do chefe, véu e testes): {} fora dela; senão {left (s),
+## frac (0-1 do tempo máximo já passado), adds (lacaios vivos que seguram), ward_of, running (ainda correndo ao recuo)}.
+static func hold_info(sim: WorldSim, e: SimEntity) -> Dictionary:
+	if e == null or not MobSystem.holding(e):
+		return {}
+	var h: Dictionary = e.sig["hold"]
+	var mx := maxf(0.01, float(h.get("max_s", 1.0)))
+	var t := float(h.get("t", 0.0))
+	var to: Variant = e.sig.get("retreat")
+	var running := to is Vector3 and Vector2((to as Vector3).x - e.position.x, (to as Vector3).z - e.position.z).length() > 1.5
+	return {"left": maxf(0.0, mx - t), "frac": clampf(t / mx, 0.0, 1.0), "ward_of": str(h.get("ward_of", "")),
+		"adds": MobSystem.adds_alive(sim, e, str(h.get("ward_of", ""))), "running": running}
+
 ## Moldura de dano das marés com visual próprio: carmim fraco em toda a arena desde o começo, a faixa `band` que fecha
 ## da borda até `front`, borda creme que pulsa na frente e na borda de fora, padrão do contraste. Devolve a frente.
 func _tide_frame(c: Vector3, rr: float, t: float, band: Color) -> float:
@@ -770,6 +916,159 @@ func _lantern_tide(h: Dictionary, p: Vector3, c: Vector3, rr: float, t: float, n
 		_strip(lc + ld * (u + 0.11 * k), ld, 0.04 * k, w, LANTERN_FRAME, 0.087)
 	for sgn in [-1.0, 1.0]:                              # tampas escuras
 		_strip(lc + ld * ((sgn * 0.65 - 0.06) * k), ld, 0.12 * k, 0.5 * k, LANTERN_FRAME, 0.087)
+
+## Votos Partidos (Noiva dos Espelhos, R1 M5): o lago vira vidro escuro que racha da borda para dentro (rachaduras em zigue-
+## -zague que tremem de leve); as ilhas que valem são espelhos de prata fria: aro claro, chanfro escuro, dois reflexos em
+## diagonal que deslizam devagar. Na Heroica só as ilhas que valem viram hazard (spots/spots_alt): as outras nem aparecem. Sem prop.
+func _mirror_tide(h: Dictionary, p: Vector3, c: Vector3, rr: float, t: float, now: float) -> void:
+	var r := float(h["radius"])
+	if int(h["group"]) == int(h["id"]):
+		var front := _tide_frame(c, rr, t, MIRROR_DARK)
+		for i in range(MIRROR_CRACKS):                   # rachadura: 3 trechos tortos da borda para a frente
+			var a := TAU * (i + 0.5 * fposmod(i * 0.618, 1.0)) / MIRROR_CRACKS
+			var rad := rr - 0.3
+			var stop := maxf(front + 0.4, rr * (0.35 + 0.45 * fposmod(i * 0.414, 1.0)))
+			if rad - stop < 0.8:
+				continue
+			var step := (rad - stop) / 3.0
+			for k in range(3):
+				var a1 := a + (0.05 if k % 2 == 0 else -0.05) + 0.01 * sin(now * 3.0 + i)
+				var q0 := c + Vector3(sin(a), 0, cos(a)) * rad
+				var q1 := c + Vector3(sin(a1), 0, cos(a1)) * (rad - step)
+				var d := q1 - q0
+				var ln := d.length()
+				if ln > 0.01:
+					_strip(Vector3(q0.x, 0, q0.z), d / ln, ln, 0.09 - 0.02 * k, MIRROR_CRACK, 0.053)
+				rad -= step
+				a = a1
+	_island_base(p, r, MIRROR_SILVER, MIRROR_RIM)
+	_ring(p, r - 0.55, r - 0.3, MIRROR_BEVEL, 0.083)        # chanfro escuro por dentro do aro: lê como moldura de espelho
+	var g := 0.35 * sin(now * 0.5 + float(int(h["id"]) % 5))   # os reflexos deslizam devagar
+	var dir := Vector3(sin(0.8), 0, cos(0.8))            # mesma diagonal em todas as ilhas: um lago de espelhos só
+	var side := Vector3(-dir.z, 0, dir.x)
+	for k in range(2):
+		var off := (-0.28 + 0.42 * k + g * 0.3) * r
+		var half := sqrt(maxf(0.0, (r - 0.7) * (r - 0.7) - off * off))
+		if half > 0.2:
+			_strip(Vector3(p.x, 0, p.z) + side * off - dir * half, dir, half * 2.0, 0.32 - 0.14 * k, MIRROR_GLINT, 0.084)
+
+## Mel que Queima (Guardiã dos Favos, R2 M6): com o plano da biomassa na tela as veias acendem no shader (CreepView) e aqui
+## fica só a moldura fraca (miolo TIDE_FILL_VEINS, frente creme que fecha, aro de fora); sem ele, a faixa de mel queimado de
+## _tide_frame. Gotas de mel borbulham entre a frente e a borda. As placas: âmbar fosco, favos de cera, aro de cera fria e um
+## brilho frio que escorre devagar (a mesma diagonal em todas). Sem prop.
+func _amber_tide(h: Dictionary, p: Vector3, c: Vector3, rr: float, t: float, now: float, veins: bool) -> void:
+	var r := float(h["radius"])
+	if int(h["group"]) == int(h["id"]):
+		var front := rr * (1.0 - t * 0.98)
+		if veins:
+			var dmg := AccessSettings.Mech.DAMAGE
+			_ring(c, 0.0, rr, _k(Color(RED, float(TIDE_FILL_VEINS[0])), dmg), 0.048)
+			_ring(c, front, rr, _k(Color(RED, float(TIDE_FILL_VEINS[1])), dmg), 0.05)
+			_ring(c, maxf(0.0, front - 0.22), front, _rim, 0.056)
+			_ring(c, rr - 0.25, rr, _rim, 0.056)
+			_pat.circle(dmg, c, rr, _rim, Color(_k(RED, dmg), 0.6), PAT_Y, front)
+		else:
+			front = _tide_frame(c, rr, t, HONEY_BURN)
+		for i in range(HONEY_DRIPS):                     # gota: incha e estoura (como as bolhas do ácido, mais lenta)
+			var ph := fposmod(now * 0.45 + i * 0.41, 1.0)
+			var a := TAU * fposmod(i * 0.618 + floorf(now * 0.45 + i * 0.41) * 0.23, 1.0)
+			var rad := lerpf(front, rr, 0.12 + 0.8 * fposmod(i * 0.377, 1.0))
+			if rad - front < 0.6:
+				continue
+			var q := c + Vector3(sin(a), 0, cos(a)) * rad
+			var br := 0.15 + 0.28 * ph
+			if ph < 0.88:
+				_disc(q, br, HONEY_DRIP, 0.053)
+			else:
+				_ring(q, br, br + 0.07, HONEY_DRIP, 0.053)
+	_island_base(p, r, AMBER_PLATE, AMBER_WAX)
+	_comb(p, r - 0.45, float(int(h["id"]) % 3) * 0.35)
+	# brilho frio: um crescente na borda de cima que escorre devagar (um traço reto sobre o disco leria como "proibido")
+	var a0 := PI * 0.75 + 0.35 * sin(now * 0.4 + float(int(h["id"]) % 5))
+	_ring(p, r * 0.7, r * 0.8, AMBER_GLOSS, 0.084, a0, a0 + 1.1)
+
+## Prato Único (Balança do Tributo, R3 M6): a cinza em brasa fecha da borda (moldura de dano + brasinhas que piscam); a ilha
+## é o prato de latão fosco: sulcos concêntricos, 3 argolas escuras das correntes (a 120°) e o pino do meio. Sem prop.
+func _pans_tide(h: Dictionary, p: Vector3, c: Vector3, rr: float, t: float, now: float) -> void:
+	var r := float(h["radius"])
+	if int(h["group"]) == int(h["id"]):
+		var front := _tide_frame(c, rr, t, PAN_ASH)
+		for i in range(PAN_EMBERS):
+			var a := TAU * fposmod(i * 0.618, 1.0)
+			var rad := lerpf(front, rr, 0.15 + 0.8 * fposmod(i * 0.377, 1.0))
+			if rad - front < 0.6:
+				continue
+			var fl := 0.5 + 0.5 * sin(now * 7.0 + i * 1.7)
+			_disc(c + Vector3(sin(a), 0, cos(a)) * rad, 0.08 + 0.1 * fl, Color(PAN_EMBER, PAN_EMBER.a * (0.4 + 0.6 * fl)), 0.053)
+	_island_base(p, r, PAN_BRASS, PAN_RIM)
+	for k in [0.42, 0.72]:
+		_ring(p, r * k, r * k + 0.08, PAN_GROOVE, 0.082)
+	for i in 3:
+		var a := TAU * i / 3.0 + 0.3
+		var q := Vector3(p.x, 0, p.z) + Vector3(sin(a), 0, cos(a)) * (r - 0.75)
+		_ring(q, 0.18, 0.32, PAN_GROOVE, 0.084)
+	_disc(p, 0.3, PAN_GROOVE, 0.084)
+
+## Faixa de ponto do mapa (R3 M6): dano em todo o comprimento (fraco) + miolo que corre do ponto `p` para o fim com `t`, bordas
+## creme; por cima a forma de cada uma (SIG_LINE_LOOKS): "bronze" = boca da bica + gotas que escorrem; "ember" = fundo de carvão
+## da vala com brasas; "beam" = entalhes do fiel e a ponta de seta no prato. Só quads do quadro.
+func _sig_line(h: Dictionary, p: Vector3, t: float, now: float) -> void:
+	var dmg := AccessSettings.Mech.DAMAGE
+	var dir: Vector3 = h["dir"]
+	var ln := float(h["length"])
+	var w := float(h["width"])
+	var side := Vector3(-dir.z, 0, dir.x)
+	var look := str(SIG_LINE_LOOKS.get(str(h.get("skill", "")), ""))
+	if look == "ember":
+		_strip(p, dir, ln, w * 0.45, LINE_CHAR, 0.058)
+	_strip(p, dir, ln, w, _k(Color(RED, 0.14), dmg), 0.06)
+	_strip(p, dir, ln, w, _k(Color(RED, 0.32), dmg), 0.065, t)
+	for k in [-1.0, 1.0]:
+		_strip(p + side * (w * 0.5 - 0.08) * k, dir, ln, 0.16, _rim, 0.07)
+	_pat.strip(dmg, p, dir, ln, w, _rim, _k(Color(RED_SOLID, 0.4), dmg), PAT_Y)
+	match look:
+		"bronze":
+			_disc(p, w * 0.55, LINE_SPOUT, 0.072)
+			_ring(p, w * 0.55, w * 0.55 + 0.12, _rim, 0.074)
+			var n := int(ln / 2.5)
+			for i in range(n):
+				var u := fposmod(float(i) / maxf(1.0, n) + now * 0.35, 1.0)
+				if u > t:
+					continue                                 # o bronze só chega até onde o miolo já correu
+				_disc(p + dir * (ln * u) + side * (0.25 * sin(i * 2.3)), 0.22, LINE_BRONZE, 0.073)
+		"ember":
+			var n := int(ln / 1.6)
+			for i in range(n):
+				var fl := 0.5 + 0.5 * sin(now * 8.0 + i * 1.9)
+				_disc(p + dir * (ln * (i + 0.5) / n) + side * (w * 0.18 * sin(i * 3.1)), 0.09 + 0.09 * fl, Color(PAN_EMBER, 0.4 + 0.5 * fl), 0.073)
+		"beam":
+			var x := 2.0
+			while x < ln - 1.0:
+				_strip(p + dir * x - side * (w * 0.35), side, w * 0.7, 0.12, LINE_NOTCH, 0.072)
+				x += 2.0
+			var tip := p + dir * ln
+			for k in [-1.0, 1.0]:
+				var back: Vector3 = tip - dir * 1.4 + side * (w * 0.5) * k
+				var d: Vector3 = tip - back
+				_strip(back, d / d.length(), d.length(), 0.2, _rim, 0.075)
+
+## Favos de cera numa placa: hexágonos de lado AMBER_CELL (só as paredes, quads finos) dentro do raio `r`; `rot` gira a grade.
+func _comb(p: Vector3, r: float, rot: float) -> void:
+	var s := AMBER_CELL
+	var u := Vector3(cos(rot), 0, -sin(rot)) * (1.5 * s)          # eixos da grade hexagonal (pontas para os lados)
+	var v := Vector3(sin(rot), 0, cos(rot)) * (sqrt(3.0) * s)
+	var n := int(ceil(r / s)) + 1
+	for i in range(-n, n + 1):
+		for j in range(-n, n + 1):
+			var q := Vector3(p.x, 0, p.z) + u * i + v * (j + 0.5 * (i & 1))
+			if q.distance_to(Vector3(p.x, 0, p.z)) > r - s * 0.8:
+				continue
+			for k in range(6):
+				var a0 := rot + PI / 3.0 * k
+				var e0 := q + Vector3(cos(a0), 0, -sin(a0)) * s * 0.92
+				var e1 := q + Vector3(cos(a0 + PI / 3.0), 0, -sin(a0 + PI / 3.0)) * s * 0.92
+				var d := e1 - e0
+				_strip(e0, d / d.length(), d.length(), 0.07, AMBER_SEAM, 0.082)
 
 # --- modelos das assinaturas (dressing: o aviso colorido continua sendo a leitura do perigo) ---
 

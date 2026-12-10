@@ -471,6 +471,15 @@ func after_start() -> void:
 	if DevArgs.flag("--polish_shot"):   # --polish_shot=<pasta> [--polish_map=<id>]: fio do elo, ferino e aviso do chão vivo nas veias (Ato IV)
 		_smoke_test = false
 		Callable(preload("res://game/dev/polish_shot.gd"), "run").call_deferred(self, main, DevArgs.value("--polish_shot"))
+	if DevArgs.flag("--r3_shot"):       # --r3_shot=<pasta>: R3 O Trono Rubro (M6): pratos, faixas dos pontos, Desafio, transição do Arauto
+		_smoke_test = false
+		Callable(preload("res://game/dev/r3_shot.gd"), "run").call_deferred(self, main, DevArgs.value("--r3_shot"))
+	if DevArgs.flag("--r2_shot"):       # --r2_shot=<pasta>: R2 Coração da Colmeia (M6): placas de âmbar, transição da Crisálida
+		_smoke_test = false
+		Callable(preload("res://game/dev/r2_shot.gd"), "run").call_deferred(self, main, DevArgs.value("--r2_shot"))
+	if DevArgs.flag("--r1_shot"):       # --r1_shot=<pasta>: R1 Coração da Fenda (M5): fio do Laço, ilhas de espelho, transição da Vessaline
+		_smoke_test = false
+		Callable(preload("res://game/dev/r1_shot.gd"), "run").call_deferred(self, main, DevArgs.value("--r1_shot"))
 	if DevArgs.flag("--dash_shot"):     # --dash_shot=<pasta> [--dash_talent=<id>]: gomos do dash nos pés + vaga Shift (DashGauge)
 		_smoke_test = false
 		Callable(preload("res://game/dev/dash_shot.gd"), "run").call_deferred(self, main, DevArgs.value("--dash_shot"))

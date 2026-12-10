@@ -103,11 +103,24 @@ const BOSSES := {"bandit_chief": "field_forest", "crab_king": "field_crab_beach"
 	"boss_nest_mother": "hive_core", "boss_choir_heart": "hive_heart",
 	# Ato V (WP8): campo (trio), masmorras e chefe principal (grupo de 4), Arauto (mundo), raide (5)
 	"boss_hargo": "field_ash", "boss_houndmistress": "field_forge", "boss_lanista": "dg_arena", "boss_founder": "dg_foundry",
-	"boss_eternal_champion": "throne_citadel", "herald": "field_ash", "boss_red_throne": "throne_heart"}
+	"boss_eternal_champion": "throne_citadel", "herald": "field_ash", "boss_red_throne": "throne_heart",
+	# R1 Coração da Fenda em 3 alas (M5, raide de 5 na Normal): o Conselho nasce inteiro (os 3 membros nos spawners da ala)
+	"boss_host_ceremony": "rift_heart_w1", "boss_thirst_matriarch": "rift_heart_w1", "boss_parade_alpha": "rift_heart_w2",
+	"boss_mirror_bride": "rift_heart_w2", "boss_vessaline": "rift_heart",
+	# R2 M6 Coração da Colmeia em 3 alas (raide de 5 na Normal): as alas 1/2 só lutam quando o JSON do Blender existir
+	"boss_r2_voice_link": "hive_heart_w1", "boss_r2_root_maw": "hive_heart_w1", "boss_r2_first_taken": "hive_heart_w2",
+	"boss_r2_comb_keeper": "hive_heart_w2", "boss_r2_choir": "hive_heart_w2", "boss_r2_chrysalis": "hive_heart",
+	# R3 M6 O Trono Rubro em 3 alas (raide de 5 na Normal): alas 1/2 só lutam quando o JSON do Blender existir; o Arauto no provisório do corredor
+	"boss_r3_sworn_elf": "throne_heart_w1", "boss_r3_crowned_brute": "throne_heart_w1", "boss_r3_standard_bearer": "throne_heart_w1",
+	"boss_r3_scales": "throne_heart_w2", "boss_r3_living_furnace": "throne_heart_w2", "boss_r3_executioner": "throne_heart_w2", "boss_r3_herald": "throne_heart"}
 ## Arena provisória (WP8 do Ato V): mapa que ainda não está no catálogo (WP6) vira um chão plano 200 × 200 com o chefe no
 ## ponto do boss_hint do JSON (as posições relativas de Braseiros/bigornas/portões batem com as do mapa de verdade).
 const PROVISIONAL := {"dg_arena": ["boss_lanista", 7.5, -45.0], "dg_foundry": ["boss_founder", 7.5, -45.0],
 	"throne_citadel": ["boss_eternal_champion", 0.0, -64.0], "throne_heart": ["boss_red_throne", 0.0, -17.5]}
+
+## R1 M5: membro do mesmo Conselho conta como o chefe nas medidas (dano no grupo, --why).
+static func _same_council(a: SimEntity, b: SimEntity) -> bool:
+	return a.monster_def != null and b.monster_def != null and a.monster_def.council != "" and a.monster_def.council == b.monster_def.council
 
 static func provisional_arenas() -> void:
 	for mid in PROVISIONAL:
@@ -403,6 +416,9 @@ func _ready() -> void:
 	for bid in BOSSES:
 		if not (only.is_empty() or bid in only):
 			continue
+		if not GameData.maps.has(str(BOSSES[bid])):     # R2 M6: ala nova sem o JSON do Blender ainda
+			print("SKIP %s: mapa %s ainda não existe" % [bid, BOSSES[bid]])
+			continue
 		if bands:
 			var why := _band(bid, trials)
 			if why.is_empty():
@@ -634,7 +650,7 @@ func _run(bid: String, mid: String, party: int, trials: int, kite: String) -> Di
 			return
 		var a: SimEntity = Sim.entities.get(src)
 		var b: SimEntity = Sim.entities.get(acc["boss"])
-		if a == null or b == null or not (a == b or a.boss_id == b.id):
+		if a == null or b == null or not (a == b or a.boss_id == b.id or _same_council(a, b)):
 			return
 		acc["dmg"] += amount
 		if tid == acc["lead"]:          # --dot_stats: dano do chefe/lacaios no tanque e quanto foi dano no tempo
@@ -694,6 +710,13 @@ func _run(bid: String, mid: String, party: int, trials: int, kite: String) -> Di
 		acc["boss"] = boss.id
 		if not base.escort.is_empty():
 			MobSystem.spawn_escort(Sim, boss, {})          # capitão luta com a escolta, como no forte
+		if base.council != "":                              # R1 M5: conselho = os outros membros nos spawners deles (CouncilSystem)
+			for sp in m["def"].spawners:
+				var cd: MonsterDef = GameData.monsters.get(str(sp["monster_id"]))
+				if cd != null and cd.id != bid and cd.council == base.council:
+					Sim.spawn_monster(cd, mid, sp["pos"])
+					if trial == 0:
+						print("COUNCIL %s + %s em %s" % [bid, cd.id, str(sp["pos"])])
 		var bots: Array = []
 		acc["bots"] = {}
 		var lead_cls := _lead.get_slice(":", 0) if _lead != "" else ""

@@ -14,11 +14,14 @@ import act3_dress
 import archive_dress
 import hive_dress
 import places
+import raid_m6
+import raid_r1
 import throne_dress
 import viveiro_dress
 from zone_lib import Zone, poly_dist, disc, mat
 
-DRESS = dict(act3_dress.DRESS, **viveiro_dress.DRESS, **archive_dress.DRESS, **hive_dress.DRESS, **throne_dress.DRESS)      # acabamento por masmorra: fn(z, rooms, edges)
+DRESS = dict(act3_dress.DRESS, **viveiro_dress.DRESS, **archive_dress.DRESS, **hive_dress.DRESS, **throne_dress.DRESS, **raid_r1.DRESS_DUNGEON)      # acabamento por masmorra: fn(z, rooms, edges)
+DRESS.update(raid_m6.DRESS_DUNGEON)      # M6: hive_heart / throne_heart = o acabamento de sempre + o salão novo da ala 3
 SCALE = 1.25           # dungeons maiores para grupos: salões, distâncias e corredores (a chegada/saída não muda)
 ROOMS = [(-20 * SCALE, 22 * SCALE), (20 * SCALE, 2 * SCALE), (-14 * SCALE, -18 * SCALE)]
 BOSS_ROOM = (8 * SCALE, -40 * SCALE)
@@ -170,16 +173,22 @@ def _room_dress(z, name, room, rooms, edges):
 def build_graph(did, g, export):
     """Dungeon ramificada: salões e ligações vêm de `g["layout"]`. Um mapa pode terminar num selo (portal para o próximo)."""
     L = _scaled_layout(g["layout"])
-    z = Zone(did, size=MAP_SIZE, rim=(RIM_R, 3.0, 2.0, 1.5), seed=g["seed"], spawn=places.DUNGEON_ARRIVE, palette={
+    rim_r = g.get("rim_r", RIM_R)                                 # `size` / `rim_r` = mapa maior (ala 3 da raide R1)
+    exit_pos = tuple(g.get("exit", places.DUNGEON_EXIT))          # `arrive` / `exit` = chegada fora do ponto de sempre (ala 3 da R1)
+    z = Zone(did, size=g.get("size", MAP_SIZE), rim=(rim_r, 3.0, 2.0, 1.5), seed=g["seed"], spawn=tuple(g.get("arrive", places.DUNGEON_ARRIVE)), palette={
         "cliff_rock": g["rock"], "cliff_rock_d": tuple(c * 0.75 for c in g["rock"]), "cliff_grass": tuple(c * 1.1 for c in g["rock"]),
         "hill_grass": tuple(g.get("top", tuple(c * 1.2 for c in g["rock"]))), "road": g["floor"], "street": g["floor"],      # `top` = cor do alto das paredes
     })
     rooms = dict(L["rooms"])
     rooms["chegada"] = {"pos": places.DUNGEON_ARRIVE, "r": 8}
     # "out_": a volta nunca herda o portão da ida (PORTAL_GATES é por id)
-    z.data["portals"].append({"id": "out_" + g["zone"], "pos": list(places.DUNGEON_EXIT), "radius": 2.0, "target_map": g["zone"],
+    z.data["portals"].append({"id": "out_" + g["zone"], "pos": list(exit_pos), "radius": 2.0, "target_map": g["zone"],
                               "target_pos": list(places.gate_return(g)), "label": "Saída"})
-    z.block(places.DUNGEON_EXIT, 7)
+    z.block(exit_pos, 7)
+    for sfx, pos in g.get("more_exits", []):                      # outra saída (id `out_<zona><sufixo>`)
+        z.data["portals"].append({"id": "out_" + g["zone"] + sfx, "pos": list(pos), "radius": 2.0, "target_map": g["zone"],
+                                  "target_pos": list(places.gate_return(g)), "label": "Saída"})
+        z.block(pos, 7)
     for i, (a, b) in enumerate(L["edges"]):
         (ax, ay), (bx, by) = rooms[a]["pos"], rooms[b]["pos"]
         bend = 0.14 if i % 2 else -0.14
@@ -222,7 +231,7 @@ def build_graph(did, g, export):
         for k in (-1, 1):
             z.ob("pillar", x + 3.0 * k, y - 0.5, (1.1, 4.2, 1.1), color=g["glow"])
     z.cliffs(snow=False)
-    _rock_fill(z, did, g.get("walls", ""))
+    _rock_fill(z, did, g.get("walls", ""), g.get("rim_r", RIM_R))
     for name, poly in z.road_polys.items():
         for i in range(4, len(poly) - 3, 9):
             p, t = poly[i], (poly[i + 1] - poly[i]).normalized()

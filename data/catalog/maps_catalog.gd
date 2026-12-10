@@ -54,6 +54,12 @@ static func build() -> Array:
 			continue
 		if did == ARCHIVE_ID and not archive_ready():      # Arquivo de Vel'Thar: só com o JSON do Blender (e o Campo na sim)
 			continue
+		if did in R1_WING_MAPS and not r1_wings_ready():   # R1 M5: alas novas só com os JSONs do Blender
+			continue
+		if did in R2_WING_MAPS and not r2_wings_ready():   # R2 M6: idem
+			continue
+		if did in R3_WING_MAPS and not r3_wings_ready():   # R3 M6: idem
+			continue
 		out.append(_dungeon(did))
 	out.append(_guild_grounds())             # Campo de Caça da Guilda (instância só do grupo do jogador)
 	out.append(_gvg_field())                 # Guerra de Guildas: dois castelos (instância da guerra)
@@ -822,6 +828,21 @@ static func _dungeon(id: String) -> MapDef:
 	var d: Dictionary = DUNGEON_DEFS[id]
 	var z := load_zone(id)
 	var npcs := _place_npcs(id, z["npc_pos"]) + living_npcs(LIVING_NPCS.get(id, {}))
+	if r1_wings_ready():                    # R1 M5: a Vigia sai do Coração (3ª ala) e vai para a entrada da raide (1ª ala)
+		if id == "rift_heart":
+			npcs = npcs.filter(func(n): return not R1_WING_NPCS.has(str(n["id"])))
+		elif id == R1_WING_MAPS[0]:
+			npcs.append_array(_r1_entry_npcs(z))
+	if r2_wings_ready():                    # R2 M6: a Coletora sai do Coração do Coro (3ª ala) e vai para a entrada da raide (1ª ala)
+		if id == "hive_heart":
+			npcs = npcs.filter(func(n): return not R2_WING_NPCS.has(str(n["id"])))
+		elif id == R2_WING_MAPS[0]:
+			npcs.append_array(_wing_entry_npcs(z, "hive_heart", R2_WING_NPCS))
+	if r3_wings_ready():                    # R3 M6: Brann sai do Trono (3ª ala) e vai para a entrada da raide (1ª ala)
+		if id == "throne_heart":
+			npcs = npcs.filter(func(n): return not R3_WING_NPCS.has(str(n["id"])))
+		elif id == R3_WING_MAPS[0]:
+			npcs.append_array(_wing_entry_npcs(z, "throne_heart", R3_WING_NPCS))
 	z.erase("npc_pos")
 	if id in ACT4_WP6_MAPS:                 # Ato IV: raio dos nós, Boca-de-Raiz só na biomassa, válvulas (sem o × do enxame)
 		var raw := act3_zone_data(id)
@@ -830,9 +851,35 @@ static func _dungeon(id: String) -> MapDef:
 	if id in ACT5_WP6_MAPS:                 # Ato V: graus por estágio na Arena, ajustes votivos, chefe só se já existe (WP8)
 		_act5_dungeon(z, act3_zone_data(id), id)
 	var col: Color = d["ground"]
-	z.merge({"id": id, "name": d["name"], "is_town": false, "level_range": d["levels"], "parent_map": d["parent"],
+	var parent: String = d["parent"]
+	if id == "rift_heart" and r1_wings_ready():
+		parent = "rift_heart_w2"                # R1 M5: o Coração é a 3ª ala
+	if id == "hive_heart" and r2_wings_ready():
+		parent = "hive_heart_w2"                # R2 M6: o Coração do Coro é a 3ª ala
+	if id == "throne_heart" and r3_wings_ready():
+		parent = "throne_heart_w2"              # R3 M6: a Sala do Trono é a 3ª ala
+	z.merge({"id": id, "name": d["name"], "is_town": false, "level_range": d["levels"], "parent_map": parent,
 		"ground_color": col, "ground_color_alt": col.darkened(0.08), "ambient": d["ambient"], "sun_energy": d["sun"], "bot_population": 0, "npcs": npcs})
-	return _mk(z)
+	var md := _mk(z)
+	var raw := act3_zone_data(id) if FileAccess.file_exists(ZONE_PATH % id) else {}
+	if r1_wings_ready() and (id in R1_WING_MAPS or id == "rift_heart"):
+		_wing_dungeon(md, raw)
+	if md.conquest_vis.is_empty():          # salão de 2 estados (Estufa R1, Câmara R2, Oferendas R3): lotes det_<tag> por marca de mundo
+		md.conquest_vis = (raw.get("stage_tags", []) as Array).duplicate(true)
+	return md
+
+## Ala de raide (R1 M5): o bloco "dungeon" do JSON vira MapDef.dungeon (rota, bandos, salões: BotDungeon segue a rota) e cada
+## `gates[]` vira um colisor de estágio "after:<ids>" (InstanceSystem.gate_closed: fechado só na Heroica, até os chefes caírem).
+## Índices de packs/bosses = os spawners do JSON, que vêm primeiro no MapDef (os do catálogo entram depois).
+static func _wing_dungeon(md: MapDef, raw: Dictionary) -> void:
+	var db: Variant = raw.get("dungeon", {})
+	if not (db is Dictionary) or (db as Dictionary).is_empty():
+		return
+	md.dungeon = (db as Dictionary).duplicate(true)
+	for g in md.dungeon.get("gates", []):
+		var q: Array = g.get("choke", [])
+		if q.size() >= 3:
+			md.obstacles.append(_gate_wall(q, "after:" + ",".join(g.get("after_ids", []))))
 
 # ---------------------------------------------------------------------------
 ## Vale de Aldara: zona estilo Erenshor gerada no Blender (tools/blender/zones/build_city_aldara.py).
@@ -2055,6 +2102,22 @@ const ACT4_NURSERY := {
 
 static func catalog_spawners(id: String) -> Array:
 	var out: Array = []
+	if id == "rift_heart" and r1_wings_ready():
+		return out                                   # R1 M5: os bandos das 3 alas vêm dos JSONs (spawners da Corte)
+	if id == "hive_heart":                           # R2 M6: a Crisálida (e a Corte da 3ª ala) vêm do JSON quando o salão novo existe
+		if r2_hall_ready():
+			return out
+		var at: Array = Balance.R2_CHRYS_FALLBACK_AT
+		out.append({"monster_id": "boss_r2_chrysalis", "pos": [float(at[0]), float(at[1])], "radius": 1.0, "count": 1, "respawn": 600.0})
+		if r2_wings_ready():
+			return out                               # a Corte de hoje vai para as alas (JSONs)
+	if id == "throne_heart":                         # R3 M6: o Arauto (e a Corte da 3ª ala) vêm do JSON quando o Salão das Oferendas existe
+		if r3_hall_ready():
+			return out
+		var ha: Array = Balance.R3_HERALD_FALLBACK_AT
+		out.append({"monster_id": "boss_r3_herald", "pos": [float(ha[0]), float(ha[1])], "radius": 1.0, "count": 1, "respawn": 600.0})
+		if r3_wings_ready():
+			return out
 	for r in CATALOG_SPAWNERS.get(id, []) + ACT4_NURSERY.get(id, []):
 		var sp := {"monster_id": r[0], "pos": [r[1], r[2]], "radius": r[3], "count": r[4], "respawn": r[5]}
 		if str(r[6]) != "":
@@ -2281,6 +2344,9 @@ const DUNGEON_DEFS := {
 	"dg_mirrors": {"name": "Galeria dos Espelhos", "parent": "city_lumeria", "levels": Vector2i(48, 49), "ground": Color(0.46, 0.43, 0.46), "ambient": Color(0.9, 0.84, 0.94), "sun": 0.7},
 	"dg_conservatory": {"name": "Conservatório do Coro Ferido", "parent": "field_parade", "levels": Vector2i(48, 49), "ground": Color(0.4, 0.34, 0.3), "ambient": Color(0.92, 0.8, 0.7), "sun": 0.65},
 	"rift_heart": {"name": "O Coração do Jardim", "parent": "rift_garden", "levels": Vector2i(50, 50), "ground": Color(0.6, 0.6, 0.66), "ambient": Color(1.0, 0.88, 0.94), "sun": 0.75},
+	# R1 M5 (§5.4): as duas alas novas antes do Coração; só entram com o JSON do Blender (r1_wings_ready)
+	"rift_heart_w1": {"name": "Os Salões da Corte", "parent": "rift_garden", "levels": Vector2i(50, 50), "ground": Color(0.6, 0.58, 0.62), "ambient": Color(1.0, 0.88, 0.94), "sun": 0.75},
+	"rift_heart_w2": {"name": "O Desfile dos Espelhos", "parent": "rift_heart_w1", "levels": Vector2i(50, 50), "ground": Color(0.62, 0.62, 0.68), "ambient": Color(0.92, 0.9, 1.0), "sun": 0.75},
 	# Viveiro de Seiva (GDD viveiro-de-seiva): berçário élfico sob a raiz do Brejo; só entra com data/zones/dg_viveiro.json (viveiro_ready)
 	"dg_viveiro": {"name": "Viveiro de Seiva", "parent": "field_marsh", "levels": Vector2i(17, 19), "ground": Color(0.5, 0.44, 0.3), "ambient": Color(0.95, 0.84, 0.62), "sun": 0.65},
 	# Arquivo de Vel'Thar (GDD arquivo-de-velthar): salões de registro sob o zigurate do Campo; só entra com data/zones/dg_archive.json (archive_ready)
@@ -2290,11 +2356,17 @@ const DUNGEON_DEFS := {
 	"dg_brood": {"name": "Túneis da Ninhada", "parent": "field_living", "levels": Vector2i(51, 52), "ground": Color(0.34, 0.3, 0.24), "ambient": Color(0.86, 0.82, 0.66), "sun": 0.6},
 	"dg_digest": {"name": "Câmaras de Digestão", "parent": "field_spore", "levels": Vector2i(53, 54), "ground": Color(0.42, 0.44, 0.34), "ambient": Color(0.86, 0.9, 0.72), "sun": 0.6},
 	"hive_heart": {"name": "O Coração do Coro", "parent": "hive_core", "levels": Vector2i(55, 55), "ground": Color(0.44, 0.46, 0.36), "ambient": Color(0.95, 0.9, 0.75), "sun": 0.65},
+	# R2 M6 (m6-r2-r3-proposta §1/§5): as duas alas novas antes do Coração do Coro; só entram com o JSON do Blender (r2_wings_ready)
+	"hive_heart_w1": {"name": "A Garganta da Colmeia", "parent": "hive_core", "levels": Vector2i(55, 55), "ground": Color(0.42, 0.42, 0.34), "ambient": Color(0.95, 0.9, 0.75), "sun": 0.65},
+	"hive_heart_w2": {"name": "Os Favos da Ninhada", "parent": "hive_heart_w1", "levels": Vector2i(55, 55), "ground": Color(0.46, 0.42, 0.32), "ambient": Color(0.96, 0.88, 0.7), "sun": 0.65},
 	# Ato V (WP6, build_dungeons.py + throne_dress.py): Arena dos Mil Juramentos (Coliseu dos Campos de Cinza), Fundição de Almas
 	# (Forjas de Bronze) e a sala da raide (throne_heart, Porta do Trono da Cidadela). Regras: MapsCatalog._act5_dungeon (sem Tributo).
 	"dg_arena": {"name": "Arena dos Mil Juramentos", "parent": "field_ash", "levels": Vector2i(56, 57), "ground": Color(0.4, 0.36, 0.3), "ambient": Color(0.96, 0.86, 0.74), "sun": 0.65},
 	"dg_foundry": {"name": "Fundição de Almas", "parent": "field_forge", "levels": Vector2i(58, 59), "ground": Color(0.34, 0.33, 0.34), "ambient": Color(1.0, 0.84, 0.7), "sun": 0.6},
 	"throne_heart": {"name": "O Trono Rubro", "parent": "throne_citadel", "levels": Vector2i(60, 60), "ground": Color(0.44, 0.38, 0.3), "ambient": Color(1.0, 0.88, 0.76), "sun": 0.65},
+	# R3 M6 (m6-r2-r3-proposta §2/§5): as duas alas novas antes da Sala do Trono; só entram com o JSON do Blender (r3_wings_ready)
+	"throne_heart_w1": {"name": "O Pátio da Guarda Rubra", "parent": "throne_citadel", "levels": Vector2i(60, 60), "ground": Color(0.42, 0.37, 0.3), "ambient": Color(1.0, 0.88, 0.76), "sun": 0.65},
+	"throne_heart_w2": {"name": "As Forjas do Juramento", "parent": "throne_heart_w1", "levels": Vector2i(60, 60), "ground": Color(0.38, 0.34, 0.3), "ambient": Color(1.0, 0.84, 0.7), "sun": 0.6},
 }
 ## Portões de progressão por id de portal (só o jogador; ver WorldSim.portal_block_reason). `bosses` = selo: save antigo não abre.
 const PORTAL_GATES := {
@@ -2330,6 +2402,20 @@ const PORTAL_GATES := {
 	"to_dg_mirrors": {"level": 48, "quest": "hx3_bells", "text": "As portas da Ópera tremem com os sinos. Enquanto o campanário tocar, o Palácio não abre."},
 	"to_dg_conservatory": {"level": 48, "quest": "hx3_choir_open", "text": "O Conservatório só abre para quem tem a batuta do Maestro do Coro. Fale com o Ponto, na tenda."},
 	"to_rift_garden": {"level": 49, "quests": ["hx3_mirrors", "hx3_veil_open"], "text": "O Véu ainda não se rasgou. Derrube a Condessa Refletida e leve a procissão dos Lúcidos até o Palco Grande."},
+	# R1 M5 (§5.4, AC-R1-3): portas de ala da Normal = chefes da ala anterior (por personagem, bosses_killed)
+	"wing_rift_heart_w2": {"bosses": ["boss_host_ceremony", "boss_host_dancer", "boss_host_maestro", "boss_thirst_matriarch"],
+		"text": "A Adega só abre quando o Conselho e a Matriarca caírem."},
+	"wing_rift_heart": {"bosses": ["boss_parade_alpha", "boss_mirror_bride"], "text": "O fim do Lago só abre quando o Alfa e a Noiva caírem."},
+	# R2 M6 (§1): portas de ala da Normal = chefes da ala anterior
+	"wing_hive_heart_w2": {"bosses": ["boss_r2_voice_link", "boss_r2_voice_shell", "boss_r2_voice_hunger", "boss_r2_root_maw"],
+		"text": "Os Favos só abrem quando as Três Vozes e a Boca-de-Raiz Anciã caírem."},
+	"wing_hive_heart": {"bosses": ["boss_r2_first_taken", "boss_r2_comb_keeper", "boss_r2_choir"],
+		"text": "O Coração só abre quando o Primeiro Tomado, a Guardiã dos Favos e o Coro caírem."},
+	# R3 M6 (§2): portas de ala da Normal = chefes da ala anterior
+	"wing_throne_heart_w2": {"bosses": ["boss_r3_sworn_elf", "boss_r3_sworn_orc", "boss_r3_sworn_lum", "boss_r3_crowned_brute", "boss_r3_standard_bearer"],
+		"text": "As Forjas só abrem quando os Juramentados, o Bruto Coroado e a Porta-Estandarte caírem."},
+	"wing_throne_heart": {"bosses": ["boss_r3_scales", "boss_r3_living_furnace", "boss_r3_executioner"],
+		"text": "A Sala do Trono só abre quando a Balança, a Fornalha e o Executor caírem."},
 	"to_rift_heart": {"quest": "hx3_veil",     # nível 50 só sugerido (decisão do jogador 2026-12-08)
 		 "text": "A Porta do Coração está selada enquanto a Anfitriã reinar no Pavilhão."},
 	# Salão do Duque (porta lateral do Palácio, casa que abre): o Duque reabre o salão em hx3_duke_hall
@@ -2385,7 +2471,7 @@ static func load_zone(id: String) -> Dictionary:
 			d["hidden"] = true                # só colisão: o visual vem do map_<zona>.glb
 		if o.has("roof"):
 			d["roof"] = _col(o["roof"], C_ROOF)
-		for k in ["if", "unless"]:          # conquista (WorldState): prop sem colisão que o jogo mostra/esconde, ou colisor do estágio (solid)
+		for k in ["if", "unless", "mark", "no_mark"]:          # conquista (WorldState): prop sem colisão que o jogo mostra/esconde, ou colisor do estágio (solid); marca de mundo (R1: Estufa partida)
 			if o.has(k):
 				d[k] = o[k]
 		obs.append(d)
@@ -2401,9 +2487,43 @@ static func load_zone(id: String) -> Dictionary:
 		var label: String = p["label"]
 		if p["target_map"] == "field_ruins" and label.begins_with("Ruínas"):
 			label = "Bastião da Aurora (Lv 20-30)"     # as Ruínas viraram o Bastião (o JSON de Aldara guarda o nome antigo)
-		portals.append(_portal(p["id"], float(p["pos"][0]), float(p["pos"][1]), p["target_map"], float(p["target_pos"][0]), float(p["target_pos"][1]), label))
-		if PORTAL_GATES.has(p["id"]):
-			portals[-1]["gate"] = PORTAL_GATES[p["id"]]
+		var pid := str(p["id"])
+		var to_map := str(p["target_map"])
+		var to_pos: Array = p["target_pos"]
+		if r1_wings_ready() and (to_map in R1_WING_MAPS or to_map == "rift_heart"):
+			var w := r1_wing_arrival(id, to_map)             # R1 M5: chegada pelo bloco "raid" do JSON da ala
+			if not w.is_empty():
+				to_pos = w
+			if id == "rift_garden" and to_map == "rift_heart":
+				to_map = "rift_heart_w1"                     # a porta do Jardim leva à 1ª ala
+				to_pos = r1_wing_arrival(id, to_map)
+			elif not wing_block(z).is_empty() and pid.begins_with("to_"):
+				pid = "wing_" + to_map                       # id único (o "to_rift_heart" é o portão do Jardim: gates_open por id)
+		if r2_wings_ready() and (to_map in R2_WING_MAPS or to_map == "hive_heart"):
+			var w2 := r1_wing_arrival(id, to_map)            # R2 M6: mesma regra do R1 (bloco de ala do JSON)
+			if not w2.is_empty():
+				to_pos = w2
+			if id == "hive_core" and to_map == "hive_heart":
+				to_map = "hive_heart_w1"                     # a Porta do Coração do Ninho leva à 1ª ala
+				var a1 := r1_wing_arrival(id, to_map)
+				if not a1.is_empty():
+					to_pos = a1
+			elif not wing_block(z).is_empty() and pid.begins_with("to_"):
+				pid = "wing_" + to_map                       # o "to_hive_heart" do Ninho continua o portão da raide
+		if r3_wings_ready() and (to_map in R3_WING_MAPS or to_map == "throne_heart"):
+			var w3 := r1_wing_arrival(id, to_map)            # R3 M6: mesma regra do R1 (bloco de ala do JSON)
+			if not w3.is_empty():
+				to_pos = w3
+			if id == "throne_citadel" and to_map == "throne_heart":
+				to_map = "throne_heart_w1"                   # a Porta do Trono da Cidadela leva à 1ª ala
+				var b1 := r1_wing_arrival(id, to_map)
+				if not b1.is_empty():
+					to_pos = b1
+			elif not wing_block(z).is_empty() and pid.begins_with("to_"):
+				pid = "wing_" + to_map                       # o "to_throne_heart" da Cidadela continua o portão da raide
+		portals.append(_portal(pid, float(p["pos"][0]), float(p["pos"][1]), to_map, float(to_pos[0]), float(to_pos[1]), label))
+		if PORTAL_GATES.has(pid):
+			portals[-1]["gate"] = PORTAL_GATES[pid]
 		elif MARSH_GATES.has(p["id"]):       # Brejo das Teias: portão fora de PORTAL_GATES enquanto o portal não está no JSON da Floresta
 			portals[-1]["gate"] = MARSH_GATES[p["id"]]
 		elif OATHS_GATES.has(p["id"]):       # Campo dos Juramentos: portão só por nível (campo opcional)
@@ -2416,6 +2536,9 @@ static func load_zone(id: String) -> Dictionary:
 	var spawners: Array = []
 	var dense: float = Balance.SPAWN_COUNT_MULT_DUNGEON if is_dungeon_id(id) or RIFTS.has(id) else Balance.SPAWN_COUNT_MULT     # Fenda (E3) = masmorra
 	var more: float = float(Balance.SPAWN_MAP_MULT.get(id, 1.0))     # mapa com gente a mais: conta x mult, raio x √mult
+	if is_raid_wing(id):                   # ala de raide: bandos como o mapa foi feito (Balance.RAID_TRASH_MULT)
+		dense = Balance.RAID_TRASH_MULT
+		more = 1.0
 	for s in z["spawners"]:
 		var n := int(s["count"])
 		var r := float(s["radius"])
@@ -2427,7 +2550,7 @@ static func load_zone(id: String) -> Dictionary:
 			spawners[-1]["emerge"] = s["emerge"]
 		if s.has("route"):             # ronda: o líder (e a escolta dele) percorre estes pontos
 			spawners[-1]["route"] = (s["route"] as Array).map(func(q): return _v3(q))
-		for k in ["if", "unless"]:     # conquista (WorldState): spawner que só vale antes/depois de uma quest
+		for k in ["if", "unless", "mark", "no_mark"]:     # conquista (WorldState): spawner que só vale antes/depois de uma quest (ou com uma marca de mundo)
 			if s.has(k):
 				spawners[-1][k] = s[k]
 	spawners.append_array(mob_patrols(id))   # rondas de monstro do catálogo (MOB_PATROLS)
@@ -2460,7 +2583,7 @@ static func load_zone(id: String) -> Dictionary:
 	for k in z.get("water_tints", {}):
 		water_tints[str(k)] = _col(z["water_tints"][k], Color.WHITE)
 	var raid := {}
-	if z.has("raid"):                  # investida: rota do JSON (Blender) + levas e falas daqui (RAIDS)
+	if is_raid_route(z.get("raid")):   # investida: rota do JSON (Blender) + levas e falas daqui (RAIDS); bloco de ala da raide (R1) não
 		var r: Dictionary = z["raid"]
 		raid = _mob_raid(RAIDS.get(id, {}).duplicate(true))
 		raid["from"] = _v3(r["from"])
@@ -2502,7 +2625,49 @@ static func load_zone(id: String) -> Dictionary:
 		"raids": raids, "assaults": assaults, "fx": fx,
 		"portals": portals, "spawners": spawners, "bot_hangouts": hangouts, "npc_pos": z["npcs"],
 		"town_center": _v3(z["town"]["center"]), "town_radius": float(z["town"]["radius"]), "town_gates": gates,
-		"roads": roads, "water": water, "water_tints": water_tints, "model": "map_" + id, "places": places, "road_events": road_events}
+		"roads": roads, "water": water, "water_tints": water_tints, "model": "map_" + id, "places": places, "road_events": road_events,
+		"boss_points": boss_points_all(z)}
+
+## boss_hint do JSON (um dicionário ou uma lista deles) achatado para MapDef.boss_points: cada lista de pontos [[x, z], ...] e cada
+## ponto [x, z] vira chave -> [[x, z], ...] (e "<id do chefe>:<chave>"); a posição do chefe fica em "<id do chefe>".
+## Ex.: {"id": "boss_vessaline", "pos": [0, 40], "vess_retreat": [0, 54], "buds": [[10, 40], ...]} ->
+## {"boss_vessaline": [[0, 40]], "vess_retreat": [[0, 54]], "boss_vessaline:vess_retreat": [[0, 54]], "buds": [...], ...}.
+## Pontos de todos os blocos de chefe do JSON ("boss_hint" e "boss_hint_<chefe>", ex. boss_hint_vessaline da Estufa).
+static func boss_points_all(z: Dictionary) -> Dictionary:
+	var out := boss_points_of(z.get("boss_hint", []))
+	for k in z:
+		if str(k).begins_with("boss_hint_"):
+			out.merge(boss_points_of(z[k]), true)
+	return out
+
+static func boss_points_of(hint: Variant) -> Dictionary:
+	var out := {}
+	var rows: Array = hint if hint is Array else ([hint] if hint is Dictionary else [])
+	for b in rows:
+		if not (b is Dictionary):
+			continue
+		var bid := str((b as Dictionary).get("id", ""))
+		for k in b:
+			var v: Variant = (b as Dictionary)[k]
+			if not (v is Array) or (v as Array).is_empty():
+				continue
+			var pts: Array = []
+			if (v as Array)[0] is Array:
+				for q in v:
+					if q is Array and (q as Array).size() >= 2 and (q[0] is float or q[0] is int):
+						pts.append([float(q[0]), float(q[1])])
+			elif (v as Array).size() >= 2 and (v[0] is float or v[0] is int) and (v[1] is float or v[1] is int):
+				pts.append([float(v[0]), float(v[1])])
+			if pts.is_empty():
+				continue
+			var key := bid if str(k) == "pos" and bid != "" else str(k)
+			if str(k) != "pos":
+				out[key] = pts
+				if bid != "":
+					out["%s:%s" % [bid, k]] = pts
+			elif bid != "":
+				out[bid] = pts
+	return out
 
 ## Bonecos de treino (monstro `training_dummy`, MonsterDef.dummy): [x, z] por mapa, um spawner fixo (raio 0) por boneco.
 ## Aldara: no pátio de treino do Quartel, ao norte da praça (`dummies` do town.centerpiece do JSON; há check).
@@ -2639,6 +2804,106 @@ static func marsh_ready() -> bool:
 ## Viveiro de Seiva (17-19): a masmorra entra quando o Blender exportou o JSON dela (o portal do Brejo sai de future_portals
 ## na mesma leva). Antes disso nada do Viveiro aparece (quests também esperam).
 const VIVEIRO_ID := "dg_viveiro"
+
+## R1 Coração da Fenda (M5): as duas alas novas (JSON do Blender, build_raid.py/raid_r1.py).
+const R1_WING_MAPS := ["rift_heart_w1", "rift_heart_w2"]
+static var _r1_ready := -1
+static func r1_wings_ready() -> bool:
+	if _r1_ready < 0:
+		_r1_ready = 1 if R1_WING_MAPS.all(func(m): return FileAccess.file_exists(ZONE_PATH % m)) else 0
+	return _r1_ready == 1
+
+## Chegada em `to_map` vindo de `from_map` pelo bloco "raid" do JSON da ala: `arrive` (vindo da anterior/de fora) ou `arrive_back`
+## (voltando da seguinte). [] = sem bloco.
+static var _raid_blocks := {}
+static func r1_wing_arrival(from_map: String, to_map: String) -> Array:
+	if not _raid_blocks.has(to_map):
+		_raid_blocks[to_map] = wing_block(act3_zone_data(to_map))
+	var r: Dictionary = _raid_blocks[to_map]
+	if r.is_empty():
+		return []
+	var back := str(r.get("next", "")) == from_map and from_map != ""
+	var at: Variant = r.get("arrive_back" if back else "arrive", [])
+	return at if at is Array and (at as Array).size() >= 2 else []
+
+## Mapa é ala de alguma raide do RAID_LADDER (R1/R2/R3). Ex.: is_raid_wing("hive_heart") = true.
+static func is_raid_wing(map_id: String) -> bool:
+	for r in RAID_LADDER:
+		for w in RAID_LADDER[r]["wings"]:
+			if str(w["map"]) == map_id:
+				return true
+	return false
+
+## Bloco de ala de raide do JSON (R1 M5): `raid_wing`, ou o `raid` antigo quando tem `wing` (e não é rota de investida). {} = não é ala.
+## Ex.: rift_heart_w1.json -> {"id": "rift_heart", "wing": 1, "next": "rift_heart_w2", "arrive": [...], ...}.
+static func wing_block(z: Dictionary) -> Dictionary:
+	var w: Variant = z.get("raid_wing", null)
+	if w is Dictionary:
+		return w
+	var r: Variant = z.get("raid", null)
+	if r is Dictionary and (r as Dictionary).has("wing") and not is_raid_route(r):
+		return r
+	return {}
+
+## O `raid` do JSON é uma rota de investida (from, target, radius, route), não o bloco de ala da raide.
+static func is_raid_route(r: Variant) -> bool:
+	return r is Dictionary and ["from", "target", "radius", "route"].all(func(k): return (r as Dictionary).has(k))
+
+## R2 Coração da Colmeia (M6): as duas alas novas (JSON do Blender). Sem elas a R2 é a ala de hoje (RAID_LADDER filtra as alas).
+const R2_WING_MAPS := ["hive_heart_w1", "hive_heart_w2"]
+static func r2_wings_ready() -> bool:
+	return R2_WING_MAPS.all(func(m): return FileAccess.file_exists(ZONE_PATH % m))
+
+## O salão novo da 3ª ala (Câmara da Crisálida) está no JSON do hive_heart quando ele traz o spawner da Crisálida.
+## Antes disso a Crisálida nasce em Balance.R2_CHRYS_FALLBACK_AT (corredor de hoje) com os pontos de R2_HINT_FALLBACK.
+static func r2_hall_ready() -> bool:
+	return FileAccess.get_file_as_string(ZONE_PATH % "hive_heart").contains("boss_r2_chrysalis")
+
+## NPCs da entrada da raide R2 que moram na 1ª ala: id -> [dx, dz, olhar] a partir da chegada; SPAWN_npc_<id> do JSON vence.
+const R2_WING_NPCS := {"raid55_warden": [4.0, -3.0, 135.0]}
+
+## R3 O Trono Rubro (M6): as duas alas novas (JSON do Blender). Sem elas a R3 é a ala de hoje (RAID_LADDER filtra as alas).
+const R3_WING_MAPS := ["throne_heart_w1", "throne_heart_w2"]
+static func r3_wings_ready() -> bool:
+	return R3_WING_MAPS.all(func(m): return FileAccess.file_exists(ZONE_PATH % m))
+
+## O Salão das Oferendas (3ª ala) está no JSON do throne_heart quando ele traz o spawner do Arauto da raide.
+## Antes disso o Arauto nasce em Balance.R3_HERALD_FALLBACK_AT (corredor de hoje) com os pontos de R3_HINT_FALLBACK.
+static func r3_hall_ready() -> bool:
+	return FileAccess.get_file_as_string(ZONE_PATH % "throne_heart").contains("boss_r3_herald")
+
+## NPCs da entrada da raide R3 que moram na 1ª ala (como R2_WING_NPCS).
+const R3_WING_NPCS := {"raid60_warden": [4.0, -3.0, 135.0]}
+
+## NPCs de `table` (id -> [dx, dz, olhar] da chegada) para a 1ª ala de uma raide; os dados de nome/falas vêm de PLACE_NPCS[raid_map].
+static func _wing_entry_npcs(z: Dictionary, raid_map: String, table: Dictionary) -> Array:
+	var pos: Dictionary = (z["npc_pos"] as Dictionary).duplicate()
+	var sp: Vector3 = z["spawn_point"]
+	for nid in table:
+		if not pos.has(nid):
+			var o: Array = table[nid]
+			pos[nid] = [sp.x + float(o[0]), sp.z + float(o[1]), float(o[2])]
+	var out: Array = []
+	for n in _place_npcs(raid_map, pos):
+		if table.has(str(n["id"])):
+			out.append(n)
+	return out
+
+## NPCs da entrada da raide R1 que moram na 1ª ala: id -> [dx, dz, olhar] a partir da chegada (`spawn` do JSON); SPAWN_npc_<id> do JSON vence.
+const R1_WING_NPCS := {"raid50_warden": [4.0, -3.0, 135.0]}
+
+static func _r1_entry_npcs(z: Dictionary) -> Array:
+	var pos: Dictionary = (z["npc_pos"] as Dictionary).duplicate()
+	var sp: Vector3 = z["spawn_point"]
+	for nid in R1_WING_NPCS:
+		if not pos.has(nid):
+			var o: Array = R1_WING_NPCS[nid]
+			pos[nid] = [sp.x + float(o[0]), sp.z + float(o[1]), float(o[2])]
+	var out: Array = []
+	for n in _place_npcs("rift_heart", pos):
+		if R1_WING_NPCS.has(str(n["id"])):
+			out.append(n)
+	return out
 
 static func viveiro_ready() -> bool:
 	return FileAccess.file_exists(ZONE_PATH % VIVEIRO_ID) and marsh_ready()
@@ -3359,21 +3624,126 @@ const RIFTS := {
 ## `normal_level` = nível da peça garantida da 1ª vitória Normal. `wings` = alas em ordem (M4: cada raide = 1 ala no mapa de hoje;
 ## M5 divide em 3); ala = {id, name, map, bosses: [ids em ordem], loot: {chefe: [slots]} (vazio = qualquer peça)}. Último chefe da
 ## última ala = o final (vencer zera o progresso salvo daquela dificuldade).
-const RAID_LADDER := {
+## RAID_LADDER = esta tabela com as alas cujo mapa ainda não existe tiradas (R2 M6: sem os JSONs das alas novas a R2 é a ala de hoje).
+const RAID_LADDER_ALL := {
 	"rift_heart": {"name": "Coração da Fenda", "short": "R1", "act": 3, "normal_level": 50, "normal_quests": ["hx3_echo"],
-		"wings": [{"id": "w1", "name": "O Coração do Jardim", "map": "rift_heart", "bosses": ["boss_sylvare_echo"], "loot": {}}]},
+		# M5 (§5.4): 3 alas = 3 mapas; o Conselho conta pelo Mestre de Cerimônias (os outros dois morrem junto: CouncilSystem)
+		"heroic_mount": "black_mirror_stag", "heroic_title": Balance.R1_HEROIC_TITLE,
+		"wings": [
+			{"id": "w1", "name": "Os Salões da Corte", "map": "rift_heart_w1", "bosses": ["boss_host_ceremony", "boss_thirst_matriarch"],
+				"loot": {"boss_host_ceremony": ["head", "gloves"], "boss_thirst_matriarch": ["legs", "boots"]}},
+			{"id": "w2", "name": "O Desfile dos Espelhos", "map": "rift_heart_w2", "bosses": ["boss_parade_alpha", "boss_mirror_bride"],
+				"loot": {"boss_parade_alpha": ["body", "head"], "boss_mirror_bride": ["gloves", "legs"]}},
+			{"id": "w3", "name": "O Coração do Jardim", "map": "rift_heart", "bosses": ["boss_vessaline", "boss_sylvare_echo"],
+				"loot": {"boss_vessaline": ["body", "boots"], "boss_sylvare_echo": ["weapon", "offhand"]}}]},
 	"hive_heart": {"name": "Coração da Colmeia", "short": "R2", "act": 4, "normal_level": 55, "normal_quests": ["hx4_heart"],
-		"wings": [{"id": "w1", "name": "O Coração do Coro", "map": "hive_heart", "bosses": ["boss_choir_heart"], "loot": {}}]},
+		# M6 (m6-r2-r3-proposta §1): 3 alas = 3 mapas; o Conselho conta pela Voz do Elo (as outras duas morrem junto: CouncilSystem)
+		"heroic_mount": "coral_scarab", "heroic_title": Balance.R2_HEROIC_TITLE,
+		"wings": [
+			{"id": "w1", "name": "A Garganta da Colmeia", "map": "hive_heart_w1", "bosses": ["boss_r2_voice_link", "boss_r2_root_maw"],
+				"loot": {"boss_r2_voice_link": ["head", "gloves"], "boss_r2_root_maw": ["legs", "boots"]}},
+			{"id": "w2", "name": "Os Favos da Ninhada", "map": "hive_heart_w2", "bosses": ["boss_r2_first_taken", "boss_r2_comb_keeper", "boss_r2_choir"],
+				"loot": {"boss_r2_first_taken": ["body", "gloves"], "boss_r2_comb_keeper": ["head", "legs"], "boss_r2_choir": ["body", "boots"]}},
+			{"id": "w3", "name": "O Coração do Coro", "map": "hive_heart", "bosses": ["boss_r2_chrysalis", "boss_choir_heart"],
+				"loot": {"boss_r2_chrysalis": ["gloves", "boots"], "boss_choir_heart": ["weapon", "offhand"]}}]},
 	"throne_heart": {"name": "O Trono Rubro", "short": "R3", "act": 5, "normal_level": 60, "normal_quests": ["hx5_throne"],
-		"wings": [{"id": "w1", "name": "O Trono Rubro", "map": "throne_heart", "bosses": ["boss_red_throne"], "loot": {}}]},
+		# M6 (m6-r2-r3-proposta §2): 3 alas = 3 mapas; o Conselho conta por Aelira (os outros dois morrem junto: CouncilSystem)
+		"heroic_mount": "veiled_ash_lion", "heroic_title": Balance.R3_HEROIC_TITLE,
+		"wings": [
+			{"id": "w1", "name": "O Pátio da Guarda Rubra", "map": "throne_heart_w1", "bosses": ["boss_r3_sworn_elf", "boss_r3_crowned_brute", "boss_r3_standard_bearer"],
+				"loot": {"boss_r3_sworn_elf": ["head", "gloves"], "boss_r3_crowned_brute": ["legs", "boots"], "boss_r3_standard_bearer": ["body", "head"]}},
+			{"id": "w2", "name": "As Forjas do Juramento", "map": "throne_heart_w2", "bosses": ["boss_r3_scales", "boss_r3_living_furnace", "boss_r3_executioner"],
+				"loot": {"boss_r3_scales": ["gloves", "legs"], "boss_r3_living_furnace": ["boots", "body"], "boss_r3_executioner": ["gloves", "boots"]}},
+			{"id": "w3", "name": "A Sala do Trono", "map": "throne_heart", "bosses": ["boss_r3_herald", "boss_red_throne"],
+				"loot": {"boss_r3_herald": ["body", "legs"], "boss_red_throne": ["weapon", "offhand"]}}]},
 }
 const RAID_ORDER := ["rift_heart", "hive_heart", "throne_heart"]
+static var RAID_LADDER: Dictionary = _raid_ladder()
+
+## RAID_LADDER_ALL sem as alas cujo JSON ainda não existe (as de hoje sempre ficam: mapas do catálogo antigo).
+static func _raid_ladder() -> Dictionary:
+	var out: Dictionary = RAID_LADDER_ALL.duplicate(true)
+	for r in out:
+		var ws: Array = out[r]["wings"]
+		out[r]["wings"] = ws.filter(func(w): return not (str(w["map"]) in ["hive_heart_w1", "hive_heart_w2", "throne_heart_w1", "throne_heart_w2"]) \
+			or FileAccess.file_exists("res://data/zones/%s.json" % str(w["map"])))
+	return out
 
 ## Masmorra grande do 60 (M1, GDD fim-de-jogo-60-masmorras-raides §3.4): mecânicas a mais dos chefes da Fenda `rid`, só nos ecos
 ## da instância com bloco "dungeon" (RiftSystem.echo_def; o MonsterDef do catálogo e os chefes de subir de nível não mudam).
 ## chefe -> {add_skills, add_phases (todas as dificuldades), heroic_skills, heroic_phases (Heroica e Mítica)}. Fase = a do MonsterDef.
 static func rift_boss_mods(rid: String) -> Dictionary:
 	match rid:
+		# R1 M5 (§5.4, AC-R1-6): exatamente 1 mecânica a mais por chefe, só na Heroica. Chaves genéricas novas (InstanceSystem.apply_boss_mods):
+		# heroic_set {campo: valor}, heroic_swap {skill: skill nova} (lista e fases), heroic_patch [{at: vida da fase, set: {...}}]
+		"rift_heart_w1":
+			return {
+				"boss_host_ceremony": {"heroic_set": {"council_link": true}},
+				"boss_host_dancer": {"heroic_set": {"council_link": true}},
+				"boss_host_maestro": {"heroic_set": {"council_link": true}},
+				"boss_thirst_matriarch": {"heroic_skills": ["mob_r1_matriarch_font"]},
+			}
+		"rift_heart_w2":
+			return {
+				"boss_parade_alpha": {"heroic_patch": [
+					{"at": 0.75, "set": {"ward": Balance.R1_ALPHA_WARD_EACH, "ward_each": true, "summon": {"pick": "far"}}},
+					{"at": 0.45, "set": {"ward": Balance.R1_ALPHA_WARD_EACH, "ward_each": true, "summon": {"pick": "far"}}}]},
+				"boss_mirror_bride": {"heroic_swap": {"mob_r1_bride_vows": "mob_r1_bride_vows_cracked", "mob_r1_bride_vows_fast": "mob_r1_bride_vows_fast_cracked"}},
+			}
+		"rift_heart":
+			return {
+				"boss_vessaline": {"heroic_swap": {"mob_r1_vess_glass": "mob_r1_vess_glass_linger"}},
+				"boss_vessaline_risen": {"heroic_swap": {"mob_r1_vess_glass": "mob_r1_vess_glass_linger"}},
+				"boss_sylvare_echo": {"heroic_phases": [{"hp": 0.4, "skills": ["mob_dg60_echo_last_sip"]}]},
+			}
+		# R2 M6 (§1): 1 mecânica a mais por chefe, só na Heroica (mesmas chaves genéricas do R1)
+		"hive_heart_w1":
+			return {
+				"boss_r2_voice_link": {"heroic_skills": ["mob_r2_voice_plant", "mob_r2_voice_roots"]},
+				"boss_r2_voice_shell": {"heroic_skills": ["mob_r2_voice_plant", "mob_r2_voice_roots"]},
+				"boss_r2_voice_hunger": {"heroic_skills": ["mob_r2_voice_plant", "mob_r2_voice_roots"]},
+				"boss_r2_root_maw": {"heroic_skills": ["mob_r2_maw_swallow"]},
+			}
+		"hive_heart_w2":
+			return {
+				"boss_r2_first_taken": {"heroic_patch": [
+					{"at": 0.75, "set": {"ward": Balance.R2_TAKEN_WARD_EACH, "ward_each": true, "summon": {"pick": "far"}}},
+					{"at": 0.45, "set": {"ward": Balance.R2_TAKEN_WARD_EACH, "ward_each": true, "summon": {"pick": "far"}}}]},
+				"boss_r2_comb_keeper": {"heroic_swap": {"mob_r2_comb_honey": "mob_r2_comb_honey_cracked", "mob_r2_comb_honey_fast": "mob_r2_comb_honey_fast_cracked"}},
+				"boss_r2_choir": {"heroic_swap": {"mob_choir_unison": "mob_r2_choir_unison_heroic", "mob_choir_unison_f3": "mob_r2_choir_unison_heroic"}},
+			}
+		"hive_heart":
+			return {
+				"boss_r2_moth": {"heroic_swap": {"mob_r2_moth_dust": "mob_r2_moth_dust_linger"}},
+				"boss_choir_heart": {"heroic_phases": [{"hp": 0.4, "say": "(o Pedestal da Fome volta a acender)",
+					"summon": {"id": "pedestal_hunger", "own": true, "count": 1, "max": 1, "abs": true, "at": [[-8.49, -9.01]]}}]},
+			}
+		# R3 M6 (§2): 1 mecânica a mais por chefe, só na Heroica (mesmas chaves genéricas do R1)
+		"throne_heart_w1":
+			return {
+				"boss_r3_sworn_elf": {"heroic_set": {"council_link": true}},
+				"boss_r3_sworn_orc": {"heroic_set": {"council_link": true}},
+				"boss_r3_sworn_lum": {"heroic_set": {"council_link": true}},
+				"boss_r3_crowned_brute": {"heroic_swap": {"mob_r3_brute_smash": "mob_r3_brute_smash_twice"}},
+				"boss_r3_standard_bearer": {"heroic_patch": [
+					{"at": 0.7, "set": {"ward": Balance.R3_BEARER_WARD_EACH, "ward_each": true}},
+					{"at": 0.4, "set": {"ward": Balance.R3_BEARER_WARD_EACH, "ward_each": true}}]},
+			}
+		"throne_heart_w2":
+			return {
+				"boss_r3_scales": {"heroic_swap": {"mob_r3_scales_weigh": "mob_r3_scales_weigh_heroic", "mob_r3_scales_weigh_fast": "mob_r3_scales_weigh_fast_heroic"},
+					"heroic_skills": ["mob_r3_scales_pans"],
+					"heroic_phases": [{"hp": 0.55, "skills": ["mob_r3_scales_pans_alt"], "drop": ["mob_r3_scales_pans"]}]},
+				"boss_r3_living_furnace": {"heroic_skills": ["mob_r3_furnace_spouts"]},
+				"boss_r3_executioner": {"heroic_swap": {"mob_r3_exec_duel": "mob_r3_exec_duel_fast"},
+					"heroic_set": {"tribute_arena": {"start": 0.0, "feed": 0.0, "brazier": 0.0, "death": Balance.ACT5_DUEL_DEATH, "hp_floor": 0.0, "fresh": true,
+						"death_atk": Balance.R3_EXEC_DEATH_ATK_HEROIC, "death_need": "duel"}}},
+			}
+		"throne_heart":
+			return {
+				"boss_r3_herald_risen": {"heroic_swap": {"mob_r3_herald_trench": "mob_r3_herald_trench_linger"}},
+				"boss_red_throne": {"heroic_phases": [{"hp": 0.4, "skills": ["mob_r3_throne_duel"]}]},
+			}
 		"rift_votive":
 			return {
 				"boss_hargo": {"add_skills": ["mob_dg60_hargo_ash"], "heroic_skills": ["mob_dg60_hargo_chains"]},
@@ -4257,7 +4627,7 @@ const CONCORDIA_RAIDS := {
 ## - `unless` em lista vira "a|b" (qualquer uma; o WorldState lê lista como "todas"): guardas de altar somem com a Unção OU o S3/S4;
 ## - bandos votivos (count > 1) × Balance.VOTIVE_SPAWN_MULT (raio × √mult: mesma densidade); Cães de Brasa em matilha de 3;
 ## - altar renasce em TRIBUTE_ALTAR_RESPAWN_S e ondas do Tributo em TRIBUTE_SPAWN_RESPAWN_S (sem o × de respawn dos campos).
-static func _votive_spawners(z: Dictionary, raw: Dictionary) -> void:
+static func _votive_spawners(z: Dictionary, raw: Dictionary, as_built: bool = false) -> void:     # as_built = ala de raide (conta do mapa)
 	var src: Array = raw.get("spawners", [])
 	var sps: Array = z["spawners"]
 	for i in mini(src.size(), sps.size()):
@@ -4276,6 +4646,8 @@ static func _votive_spawners(z: Dictionary, raw: Dictionary) -> void:
 			continue
 		if not md.tribute_altar.is_empty():
 			sp["respawn"] = Balance.TRIBUTE_ALTAR_RESPAWN_S
+		elif as_built:
+			continue
 		elif mid.begins_with("ember_hound"):
 			sp["count"] = VOTIVE_HOUND_PACK
 		elif md.faction == Balance.TRIBUTE_FACTION and int(sp["count"]) > 1:
@@ -4439,7 +4811,7 @@ static func _drop_missing_bosses(z: Dictionary, raw: Dictionary) -> void:
 ## Masmorras e raide (ato5-masmorras-regras.md §1/§4): ajustes votivos de sempre; a Arena troca de grau com o estágio (Votivo `_g1`
 ## antes de hx5_arena, Ungido `_g2` depois: o catálogo duplica cada spawner, o build_graph não tem condição); sem Tributo.
 static func _act5_dungeon(z: Dictionary, raw: Dictionary, id: String) -> void:
-	_votive_spawners(z, raw)
+	_votive_spawners(z, raw, is_raid_wing(id))
 	_drop_missing_bosses(z, raw)
 	if id == "dg_arena":
 		var extra: Array = []

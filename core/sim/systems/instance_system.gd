@@ -103,7 +103,7 @@ static func open(sim: WorldSim, e: SimEntity, def: MapDef, diff: String, level: 
 	var rid := def.id
 	if sim.maps.has(rid):
 		remove_map(sim, rid)                    # sobra de outra corrida (ou do "carregar tudo" dos testes): do zero
-	var big := not def.dungeon.is_empty()
+	var big := not def.dungeon.is_empty() and str(extra.get("kind", "")) != "raid"     # ala de raide (R1 M5): rota para os bots, regras da raide
 	sim.rift_run = {"map": rid, "level": level, "player": e.id, "from_map": e.map_id, "from_pos": e.position,
 		"defs": {}, "done": false, "t0": sim.time, "seal_open": false, "boss_down": false,
 		"difficulty": diff, "big": big, "bosses": [], "shortcuts": [], "event": {}, "drops": []}
@@ -179,7 +179,7 @@ static func fill(sim: WorldSim, m: Dictionary) -> void:
 		var mdef: MonsterDef = GameData.monsters.get(str(sdef.get("monster_id", "")))
 		if mdef == null:
 			continue
-		for k in spawn_count(mdef, int(sdef.get("count", 1)), bool(sim.rift_run.get("big", false))):
+		for k in spawn_count(mdef, int(sdef.get("count", 1)), bool(sim.rift_run.get("big", false)) or profile_of(sim) == "raid"):     # raide: a conta do MapDef
 			var pos := MapGeometry.random_walkable(sim, def, sdef["pos"], float(sdef.get("radius", 6.0)))
 			var mob := sim.spawn_monster(mdef, def.id, pos, sp)
 			if sdef.has("route"):
@@ -205,6 +205,10 @@ static func prepare(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 		e.rift_hp_mult = diff_hp_mult(diff, src_id, d.is_boss, lv, big)
 		e.rift_atk_mult = diff_atk_mult(diff, lv, big)
 	sim._add_skills(e, d.skill_ids)            # mecânicas a mais do chefe na masmorra grande (rift_boss_mods); repetidas não entram
+	if profile_of(sim) == "raid":              # R1 M5: heroic_swap tira a skill trocada (a do catálogo ficou na lista do spawn)
+		for i in range(e.skills.size() - 1, -1, -1):
+			if e.skills[i] != null and not (e.skills[i].id in d.skill_ids):
+				e.skills.remove_at(i)
 	AffixSystem.prepare(sim, e)                # Mítica (M2): Fortificado/Tirânico/Tributo; orbe do Explosivo
 
 ## Vida × por entidade na dificuldade: Normal = DG60_NORMAL (bando/chefe), Heroica = Normal × DG60_HEROIC.hp, Mítica = hp_mult_for.
@@ -277,7 +281,7 @@ static func echo_def(sim: WorldSim, base: MonsterDef) -> MonsterDef:
 	var shift: Variant = def.rift_layout.get("abs_shift", {}).get(base.id) if def != null else null
 	if shift is Vector3:                    # pontos ABSOLUTOS do mapa de origem (lacaios da Mãe-Ninho): levados ao salão da Fenda
 		d.phases = shift_phases(base.phases, shift)
-	if bool(sim.rift_run.get("big", false)):
+	if bool(sim.rift_run.get("big", false)) or raid:      # R1 M5: a raide também (mapas de ala sem bloco "dungeon")
 		apply_boss_mods(d, MapsCatalog.rift_boss_mods(str(sim.rift_run["map"])).get(base.id, {}), str(sim.rift_run.get("difficulty", "mythic")) != "normal")
 	cache[base.id] = d
 	sim.rift_run["defs"] = cache
@@ -297,8 +301,37 @@ static func apply_boss_mods(d: MonsterDef, mods: Dictionary, heroic: bool) -> vo
 		for ph in mods.get(pre + "_phases", []):
 			phases.append((ph as Dictionary).duplicate(true))
 	phases.sort_custom(func(a, b): return float(a["hp"]) > float(b["hp"]))
+	if heroic:                                            # R1 M5: chaves genéricas da Heroica
+		var sw: Dictionary = mods.get("heroic_swap", {})
+		for k in sw:
+			ids = _swap_ids(ids, str(k), str(sw[k]))
+			for ph: Dictionary in phases:
+				for key in ["skills", "drop"]:
+					if ph.has(key):
+						ph[key] = (ph[key] as Array).map(func(x): return str(sw[k]) if str(x) == str(k) else x)
+		for pt: Dictionary in mods.get("heroic_patch", []):
+			for ph: Dictionary in phases:
+				if is_equal_approx(float(ph["hp"]), float(pt["at"])):
+					_merge_deep(ph, pt["set"])
+		var st: Dictionary = mods.get("heroic_set", {})
+		for k in st:
+			d.set(str(k), st[k])
 	d.skill_ids = ids
 	d.phases = phases
+
+static func _swap_ids(ids: Array[String], old: String, new_id: String) -> Array[String]:
+	var out: Array[String] = []
+	for x in ids:
+		out.append(new_id if x == old else x)
+	return out
+
+static func _merge_deep(into: Dictionary, add: Dictionary) -> void:
+	for k in add:
+		if into.get(k) is Dictionary and add[k] is Dictionary:
+			into[k] = (into[k] as Dictionary).duplicate(true)
+			_merge_deep(into[k], add[k])
+		else:
+			into[k] = add[k]
 
 ## Cópia das fases com os pontos `at` das invocações `abs` somados a `shift` (o MonsterDef do catálogo não muda).
 static func shift_phases(phases: Array, shift: Vector3) -> Array:
@@ -372,6 +405,11 @@ static func dungeon_drop(sim: WorldSim, p: SimEntity, diff: String, final: bool)
 ## Porta de estágio fechada? `tag` = "shortcut:<i>" | "event". Sem corrida = fechada.
 static func gate_closed(sim: WorldSim, tag: String) -> bool:
 	var run := sim.rift_run
+	if tag.begins_with("after:"):           # porta de ala da raide (R1 M5): só na Heroica, até os chefes da lista caírem; Normal = aberta
+		if str(run.get("kind", "")) != "raid":
+			return false
+		var ids := tag.substr(6).split(",")
+		return (run["bosses"] as Array).any(func(b): return str(b["id"]) in ids and not bool(b["dead"]))
 	if run.is_empty():
 		return true
 	if tag == "event":

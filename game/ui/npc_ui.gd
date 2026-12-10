@@ -674,7 +674,8 @@ static func mount_options(sim: WorldSim, p: SimEntity) -> Array:
 			var qid: String = Balance.MOUNT_KINDS[mk]["quest"]
 			var qd: QuestDef = GameData.quests.get(qid)
 			text = "%s (travado)" % mname
-			tip = "Libera com a missão \"%s\"." % qd.coded_title() if qd else "Ainda não liberada."
+			var src := MountTab.kind_source(mk)     # sem missão (prêmio de raide): diz de onde vem
+			tip = "Libera com a missão \"%s\"." % qd.coded_title() if qd else ("Vem de: %s." % src if src != "" else "Ainda não liberada.")
 		out.append({"kind": mk, "text": text, "disabled": using or not free, "locked": not free, "tip": tip})
 	return out
 

@@ -2,7 +2,8 @@ extends Node
 ## Sonda do grupo de raide de 10 (M4, GDD fim-de-jogo-60-masmorras-raides §5.3): prova que funciona, NÃO calibra (o usuário
 ## equilibra no playtest). Um grupo de 5 bots (o 1º faz o papel do jogador) abre a Heroica de uma raide pela RaidLadderSystem.start;
 ## o 2º grupo sai do RaidGroupSystem (aqui sem elenco: 5 bots da faixa nascem) e os 10 lutam com o chefe na sim, sem tela.
-##   godot --headless --path . tools/tests/raid10_probe.tscn -- [--raid=rift_heart] [--trials=1] [--minutes=10] [--seed=1]
+##   godot --headless --path . tools/tests/raid10_probe.tscn -- [--raid=rift_heart] [--trials=1] [--minutes=10] [--seed=1] [--wing=N] [--boss=<id>]
+## R1 em alas (M5): `--wing=N` (0..) salva os chefes das alas antes dela (a porta abre a ala N); alvo = `--boss` ou o 1º chefe vivo da ala.
 ## Linha TRIAL por corrida (chefe morto?, tempo, mortes, maior contagem do chefe, membros, ms/tick) e RAID10 no fim.
 
 ## O "jogador" da sonda: a rotina de bot de sempre e, parado fora de luta, anda até o chefe final (como o jogador faria).
@@ -18,7 +19,7 @@ class Lead extends BotBrain:
 				boss = o
 			elif o.position.distance_to(e.position) < 14.0:
 				near = true
-		if near or boss == null or not e.can_act():
+		if near or boss == null or not e.can_act() or BotDungeon.active(m):      # ala com bloco dungeon (R1 M5): segue a rota do BotDungeon
 			return super._think(e, sim, m, dt)
 		var cmd := InputCommand.new()
 		cmd.aim = boss.position
@@ -67,8 +68,20 @@ func _trial(raid: String, trial: int, seed0: int, limit: float) -> bool:
 		e.heal_full()
 		party.append(e)
 	var lead: SimEntity = party[0]
+	var wing := int(DevArgs.value("--wing", "0" if DevArgs.value("--boss", "") == "" else "-1"))
+	var target := DevArgs.value("--boss", "")
+	if wing >= 0:
+		var pre: Array = RaidLadderSystem.bosses(raid).filter(func(b): return int(b["wing"]) < wing).map(func(b): return str(b["id"]))
+		lead.raid = {raid: {"heroic": pre}}
+		if target == "":
+			target = str(MapsCatalog.RAID_LADDER[raid]["wings"][wing]["bosses"][0])
+	elif target != "":                  # --boss sem --wing: os chefes antes dele no RAID_LADDER ficam salvos (a porta abre a ala dele)
+		var ids: Array = RaidLadderSystem.bosses(raid).map(func(b): return str(b["id"]))
+		lead.raid = {raid: {"heroic": ids.slice(0, maxi(0, ids.find(target)))}}
+	if target == "":
+		target = RaidLadderSystem.final_boss(raid)
 	var lb := Lead.new()
-	lb.final = RaidLadderSystem.final_boss(raid)
+	lb.final = target
 	lead.brain = lb
 	lb.setup(lead, Sim.rng)
 	for i in range(1, party.size()):
@@ -89,7 +102,8 @@ func _trial(raid: String, trial: int, seed0: int, limit: float) -> bool:
 	var crowd_max := 0
 	var usec := 0
 	var ticks := 0
-	var final := str(run["final"])
+	var final := target
+	var rmap := str(run["map"])
 	var down := false
 	var lead_cmd: InputCommand = null
 	while t < limit:
@@ -112,18 +126,18 @@ func _trial(raid: String, trial: int, seed0: int, limit: float) -> bool:
 			if bool(was_alive.get(o.id, true)) and not al:
 				deaths += 1
 			was_alive[o.id] = al
-		if DevArgs.has("--verbose") and ticks % 1800 == 0 and Sim.maps.has(raid):
-			var mobs: Array = (Sim.maps[raid]["entities"] as Array).filter(func(o): return o.kind == SimEntity.Kind.MONSTER and o.is_alive())
+		if DevArgs.has("--verbose") and ticks % 1800 == 0 and Sim.maps.has(rmap):
+			var mobs: Array = (Sim.maps[rmap]["entities"] as Array).filter(func(o): return o.kind == SimEntity.Kind.MONSTER and o.is_alive())
 			var bs: Array = mobs.filter(func(o): return o.monster_def.id == final)
 			var bh := "-" if bs.is_empty() else "%.0f%% alvo=%d" % [100.0 * bs[0].hp / maxf(1.0, bs[0].stats.max_hp), bs[0].aggro_target]
 			print("  t=%.0f monstros=%d chefe=%s lider=%s vivos=%d" % [t, mobs.size(), bh, lead.position, ms.filter(func(o): return o.is_alive()).size()])
-		if ticks % 60 == 0 and Sim.maps.has(raid):
-			for o: SimEntity in Sim.maps[raid]["entities"]:
+		if ticks % 60 == 0 and Sim.maps.has(rmap):
+			for o: SimEntity in Sim.maps[rmap]["entities"]:
 				if o.kind == SimEntity.Kind.MONSTER and o.monster_def != null and o.monster_def.id == final:
 					crowd_max = maxi(crowd_max, o.crowd)
-		if bool(Sim.rift_run.get("done", false)) or (Sim.rift_run.get("bosses", []) as Array).any(func(b): return str(b["id"]) == final and bool(b["dead"])):
+		if (Sim.rift_run.get("bosses", []) as Array).any(func(b): return str(b["id"]) == final and bool(b["dead"])):
 			down = true
 			break
-	print("TRIAL %d chefe=%s t=%.0fs mortes=%d crowd_max=%d membros=%d grupos=%d ms_tick=%.2f" % [trial, "morto" if down else "vivo", t, deaths, crowd_max,
+	print("TRIAL %d mapa=%s alvo=%s chefe=%s t=%.0fs mortes=%d crowd_max=%d membros=%d grupos=%d ms_tick=%.2f" % [trial, rmap, final, "morto" if down else "vivo", t, deaths, crowd_max,
 		ms.size(), Sim.raid_info()["parties"].size(), float(usec) / maxf(1.0, float(ticks)) / 1000.0])
 	return down

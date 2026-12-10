@@ -100,6 +100,23 @@ Referência: `C:\Users\luisf\Desktop\projects\erenpg` (`blender/scripts/build_va
   (altares, escória, Portão do Trono) e `build_throne_citadel.py`; masmorras `dg_arena`/`dg_foundry` e a raide `throne_heart` saem do `build_dungeons`.
   Acabamento em `zones/act5_dress.py`, campos em `zones/act5_fields.py`; passagens futuras e chegadas em `zones/act5_ready.py` (`ARRIVE`,
   `CONCORDIA_GATE_ARRIVE`), conferidas por `python tools/blender/zones/check_zone_json.py <zona>`.
+- **Raides em alas** (M5 R1, M6 R2/R3): cada raide são 3 mapas em cadeia. Alas 1 e 2 = mapas novos de 260 m pelo
+  `tools/blender/zones/build_raid.py` (receita do `build_dg60`: salões, ligações, portas, bandos e chefes por DADOS em `WINGS` do
+  `raid_r1.py` (R1 `rift_heart_w1/_w2`) e do `raid_m6.py` (R2 `hive_heart_w1/_w2`, R3 `throne_heart_w1/_w2`); uma função de acabamento por
+  ala em `DRESS`, que devolve `{"hints": [um por chefe], "arenas": {...}}`). Ala 3 = o mapa de SEMPRE (`rift_heart`, `hive_heart`,
+  `throne_heart` em `places.DUNGEONS`, pelo `build_dungeons`) + UM salão novo antes da arena, pelos ganchos `DRESS_DUNGEON`
+  (`raid_r1.heart_w3`, `raid_m6.hive_w3`/`throne_w3`): o gancho chama o acabamento antigo só com os salões/ligações/corredores de antes e
+  com `skip=` (peça que cairia na boca nova vai para um lote à parte), então o sorteio e o visual antigos não mudam; ligação nova entra
+  DEPOIS das antigas em `edges` (a curva do corredor alterna pelo índice). Chaves novas de `places.DUNGEONS[<id>]`: `size`/`rim_r` (mapa
+  maior), `arrive` (chegada), `exit` (portal de saída) e `more_exits` = `[(sufixo, pos)]` (portais extras `out_<zona><sufixo>`: a saída
+  antiga ao lado da arena). Um mapa por processo: `blender -b --factory-startup --python tools/blender/zones/build_raid.py --
+  --only=<id> [--export] [--shots=<pasta ABSOLUTA>]`. O JSON leva `dungeon` (halls, route, gates, packs, bosses), `raid_wing` (ala,
+  prev/next, arrive, arrive_back, portals, arenas, floor_states) e os pontos da mecânica em `boss_hint` (lista por chefe nas alas 1-2;
+  na ala 3 o dicionário do chefe final + `boss_hint_<chefe>` do salão novo). Salão de 2 estados (Estufa `r1_estufa_partida`, Câmara
+  `r2_casulo_aberto`, Oferendas `r3_oferendas_rachado`): dois lotes com `tag` em `stage_tags` (`no_mark`/`mark`) e colisor baixo com
+  `mark`. Conferir (tem de sair `DG60_CHECK <mapa> ok` nos 9): `python tools/blender/zones/check_dg60_json.py <ids>` (modo ala; tabela
+  `RAIDS`: ordem das alas, saída, pontos por ala e os pontos do chefe final que não podem mudar). A sim liga as alas quando os JSONs
+  existem (`MapsCatalog.r1/r2/r3_wings_ready`, `r2_hall_ready`/`r3_hall_ready`). Foto de carregamento: `loading_art.ZONES`/`BOSSES`.
 - A dispersão de uma zona muda quando lugares/trilhas mudam: chegadas de portal precisam estar reservadas (`block`/`spots`).
 - Água e morros colidem na sim (`MapGeometry.build_collider_grid`): o rio só tem vão nas pontes, que nascem onde uma estrada
   (`kind: "road"`) cruza o rio. Bots usam `water_path`; mudou rio/ponte, rode os testes de travessia (`_cross_river`).

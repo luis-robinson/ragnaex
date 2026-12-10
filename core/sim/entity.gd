@@ -546,6 +546,9 @@ func slot_count() -> int:
 ## Título de honra (Prova 45 e afins): o `reward_title` da última missão concluída que dá título ("" = nenhum).
 ## Sai das missões concluídas (sem campo novo no save).
 func honor_title() -> String:
+	var rt: Array = raid.get("titles", [])          # R1 M5 (R-N3): título da Heroica completa vence
+	if not rt.is_empty():
+		return str(rt.back())
 	for i in range(quests_completed.size() - 1, -1, -1):
 		var q = GameData.quests.get(quests_completed[i])
 		if q != null and q.reward_title != "":

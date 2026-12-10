@@ -275,9 +275,21 @@ DUNGEONS["rift_heart"] = {
         "rooms": {
             "limiar": {"pos": (0, 24), "r": 7, "floor": (0.66, 0.66, 0.7)},
             "coracao": {"pos": (0, -14), "r": 16, "boss": "boss_sylvare_echo", "statue": False, "pillars": False, "floor": (0.63, 0.66, 0.72)},
+            # ala 3 da raide R1 (raid_r1.heart_w3; decisão do usuário 2026-12-10: o mapa de sempre + a Estufa). O limiar, o
+            # gargalo e a arena do Eco NÃO mudam (mesmos pontos, mesmo acabamento, mesmo sorteio). A chegada passa a ser a
+            # `entrada` (nordeste): 2 salões de bando -> Estufa da Vessaline (oeste) -> a `chegada` de sempre (0, 44) -> limiar
+            # -> Eco. As ligações novas vão DEPOIS das duas de sempre (a curva de cada corredor sai do índice).
+            "entrada": {"pos": (52.8, 33.6), "r": 7.2, "floor": (0.66, 0.66, 0.7)},
+            "a1": {"pos": (25.6, 57.6), "r": 8.0, "floor": (0.66, 0.64, 0.68)},
+            "a2": {"pos": (-9.6, 65.6), "r": 8.0, "floor": (0.64, 0.66, 0.7)},
+            "estufa": {"pos": (-44.8, 37.6), "r": 16, "boss": "boss_vessaline", "respawn": 99999.0, "statue": False, "pillars": False,
+                       "floor": (0.6, 0.67, 0.64)},
         },
-        "edges": [("chegada", "limiar"), ("limiar", "coracao")],
+        "edges": [("chegada", "limiar"), ("limiar", "coracao"), ("entrada", "a1"), ("a1", "a2"), ("a2", "estufa"), ("estufa", "chegada")],
     },
+    # mapa maior (cabem a Estufa e os bandos; a borda fica longe, fora da câmera). `arrive`/`exit` = chegada e saída na
+    # `entrada`; `more_exits` = a saída de sempre (0, 50) continua atrás da chegada antiga, para quem acabou o Eco.
+    "size": 260.0, "rim_r": 112.0, "arrive": (66.75, 41.3), "exit": (70.5, 38.0), "more_exits": [("_eco", (0.0, 50.0))],
 }
 # Viveiro de Seiva (Brejo das Teias, GDD brejo-das-teias 3.8-3.9; mini-masmorra 17-19): berçário élfico de mudas da
 # Árvore-Mãe sob a raiz. Raízes Encharcadas -> Estufa das Mudas (de lado) e -> Sala dos Tanques (3 Tanques de Seiva
@@ -374,9 +386,15 @@ DUNGEONS["hive_heart"] = {
         "rooms": {
             "limiar": {"pos": (0, 24), "r": 7, "floor": (0.58, 0.59, 0.49)},
             "coracao": {"pos": (0, -14), "r": 16, "boss": "boss_choir_heart", "statue": False, "pillars": False, "floor": (0.6, 0.62, 0.51), "creep": True},
+            # M6 (R2, ala 3): entrada nova + 2 salões de bando + a Câmara da Crisálida; acabamento em raid_m6.hive_w3
+            "entrada": {"pos": (52.8, 33.6), "r": 7.2, "floor": (0.58, 0.59, 0.49)},
+            "a1": {"pos": (25.6, 57.6), "r": 8, "floor": (0.58, 0.59, 0.49)},
+            "a2": {"pos": (-9.6, 65.6), "r": 8, "floor": (0.58, 0.59, 0.49)},
+            "crisalida": {"pos": (-44.8, 37.6), "r": 16, "boss": "boss_r2_chrysalis", "respawn": 99999, "statue": False, "pillars": False, "floor": (0.6, 0.62, 0.51)},
         },
-        "edges": [("chegada", "limiar"), ("limiar", "coracao")],
+        "edges": [("chegada", "limiar"), ("limiar", "coracao"), ("entrada", "a1"), ("a1", "a2"), ("a2", "crisalida"), ("crisalida", "chegada")],
     },
+    "size": 260.0, "rim_r": 112.0, "arrive": (66.75, 41.3), "exit": (70.5, 38.0), "more_exits": [("_coro", (0.0, 50.0))],
 }
 # ---------------------------------------------------------------------------------------------------------------
 # Ato V, "O Tributo" (GDD ato5-tributo-55-60 §2.2, §3.3, §4.1, §7.2). Acabamento em throne_dress.DRESS; `altar: True` =
@@ -426,9 +444,15 @@ DUNGEONS["throne_heart"] = {
         "rooms": {
             "limiar": {"pos": (0, 24), "r": 7, "floor": (0.48, 0.42, 0.34)},
             "trono": {"pos": (0, -14), "r": 16, "boss": "boss_red_throne", "statue": False, "pillars": False, "floor": (0.5, 0.43, 0.33), "creep": True},
+            # M6 (R3, ala 3): entrada nova + 2 salões de bando + o Salão das Oferendas (o espelho do R2); raid_m6.throne_w3
+            "entrada": {"pos": (-52.8, 33.6), "r": 7.2, "floor": (0.48, 0.42, 0.34)},
+            "a1": {"pos": (-25.6, 57.6), "r": 8, "floor": (0.48, 0.42, 0.34)},
+            "a2": {"pos": (9.6, 65.6), "r": 8, "floor": (0.48, 0.42, 0.34)},
+            "oferendas": {"pos": (44.8, 37.6), "r": 16, "boss": "boss_r3_herald", "respawn": 99999, "statue": False, "pillars": False, "floor": (0.5, 0.43, 0.33)},
         },
-        "edges": [("chegada", "limiar"), ("limiar", "trono")],
+        "edges": [("chegada", "limiar"), ("limiar", "trono"), ("entrada", "a1"), ("a1", "a2"), ("a2", "oferendas"), ("oferendas", "chegada")],
     },
+    "size": 260.0, "rim_r": 112.0, "arrive": (-66.75, 41.3), "exit": (-70.5, 38.0), "more_exits": [("_trono", (0.0, 50.0))],
 }
 DUNGEON_ARRIVE = (0.0, 44.0)   # chegada dentro de toda dungeon; a saída fica em DUNGEON_EXIT
 DUNGEON_EXIT = (0.0, 50.0)

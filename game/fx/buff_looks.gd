@@ -97,6 +97,8 @@ const LOOKS := {
 	# Afixos da Mítica (M2, AffixSystem): orbe aceso de fogo, auréola no Inspirador, imune a controle nos vizinhos, cura da poça
 	"affix_orb": ["power", "fire"], "affix_inspiring": ["holy", "holy"], "affix_inspired": ["armor", "physical"], "affix_sanguine": ["armor", "poison"],
 	"arena_fury": ["power", "fire"], "mold_vuln": ["dark", "fire"],     # Ato V (WP8): quedas que alimentam o chefe, molde quebrado
+	# R1 Coração da Fenda (M5): Laço do Conselho (Heroica), Brinde de Honra completo, Fonte Sedenta bebida / quebrada
+	"council_link": ["aura", "holy"], "council_toast": ["power", "blood"], "font_thirst": ["power", "blood"], "font_vuln": ["dark", "blood"],
 	"unison_fury": ["power", "nature"], "coro_casca": ["armor", "nature"], "acid_rise": ["power", "poison"], "digest_vuln": ["dark", "poison"],
 }
 ## Ato III (Lumeria): id -> [partículas (BuffAura.PRESETS, com cor própria), cor da borda, destaque]. Sem casca de chama:
@@ -109,6 +111,11 @@ const LUMERIA := {
 	"banquet": ["wine", Color(0.82, 0.24, 0.38), Color(1.0, 0.82, 0.5)],             # Banquete (Varo e convidados): vinho escorrendo
 	"banquet_vuln": ["shards", Color(0.96, 0.92, 0.86), Color(0.95, 0.8, 0.45)],     # Banquete quebrado: a porcelana racha e cai
 	"sweet_smoke": ["rose_mist", Color(0.86, 0.66, 0.92), Color(1.0, 0.84, 0.92)],   # Fumo Doce: névoa lilás-rosa nos pés
+	# R1 (M5): o Brinde = confete rosa-ouro, a Fonte bebida = vinho escorrendo, a Fonte quebrada = a porcelana racha (como o
+	# Banquete do Varo). O Laço do Conselho fica fora daqui: borda dourada só (aura/holy) e o fio entre os dois (CouncilThreads).
+	"council_toast": ["confetti", Color(1.0, 0.76, 0.56), Color(1.0, 0.88, 0.55)],
+	"font_thirst": ["wine", Color(0.7, 0.2, 0.34), Color(0.96, 0.72, 0.5)],
+	"font_vuln": ["shards", Color(0.94, 0.9, 0.86), Color(0.86, 0.6, 0.62)],
 }
 ## Entrada sem o estouro do tema: só um anel na cor própria (SWARM). Ferino = cinza de cinzas; roxo é só do controle (decisão 2026-12-02).
 const QUIET_ENTRY := {"ferino": true, "votive_frenzy": true}     # + Enfurecido (Ato V): vapor escuro, sem estouro de fogo
@@ -140,7 +147,7 @@ const MYTHIC := {
 ## Poções de Caça (design/gdd/pocoes-de-caca.md): id -> [cor, destaque] das motas (Saber azul-lunar, Fortuna dourada).
 const HUNT := {"hunt_xp": [Color(0.55, 0.7, 1.0), Color(0.85, 0.92, 1.0)], "hunt_drop": [Color(1.0, 0.82, 0.3), Color(1.0, 0.95, 0.65)]}
 ## Debuffs (SimEntity.debuffs) que também aparecem no boneco pela BuffAura (o resto dos debuffs é do CcLook/estado).
-const DEBUFF_LOOKS := {"banquet_vuln": true, "sweet_smoke": true, "digest_vuln": true, "devorar": true, "mold_vuln": true}
+const DEBUFF_LOOKS := {"banquet_vuln": true, "sweet_smoke": true, "digest_vuln": true, "devorar": true, "mold_vuln": true, "font_vuln": true}
 const FAMILIES := ["armor", "shield", "power", "holy", "speed", "smoke", "poison", "dark", "aura", "wings", "form"]
 
 ## Controle no corpo (debuff `kind` -> [forma, cor]); não são buffs (sem fonte em sources()), por isso fora de LOOKS.
@@ -231,6 +238,10 @@ const SYSTEM_BUFFS := {
 	"digest_vuln": "BossSignatures._channel_break (Digerir quebrado: on_break.vuln_id, debuff)",
 	"arena_fury": "TributeSystem._death_atk (queda que conta no medidor de arena: Lanista, Trono Rubro F4)",
 	"mold_vuln": "BossSignatures._channel_break (Moldar o Ungido quebrado: on_break.vuln_id, debuff)",
+	"council_link": "CouncilSystem.update (Laço do Conselho, R1 Heroica: membro perto de outro, Balance.R1_COUNCIL_LINK_*)",
+	"council_toast": "BossSignatures._channel_done (Brinde de Honra do Mestre de Cerimônias, R1: on_done.buff)",
+	"font_thirst": "BossSignatures._channel_done (Fonte Sedenta da Matriarca, R1 Heroica: on_done.buff)",
+	"font_vuln": "BossSignatures._channel_break (Fonte Sedenta quebrada, R1 Heroica: on_break.vuln_id, debuff)",
 }
 
 ## Padrão na pele (uniform buff_style do toon) por tema.

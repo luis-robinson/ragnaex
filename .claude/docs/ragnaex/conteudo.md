@@ -320,12 +320,39 @@
   Checks `_check_ancestral_sets/_shop/_drop`; fotos `-- --autostart=<c> --ancestral_shot=<pasta>`.
 - **Masmorras Grandes do 60** (2026-12-08, GDD `design/gdd/fim-de-jogo-60-masmorras-raides.md`, M0-M3; resumo em `docs/DESIGN.md`): as 5 Fendas
   (mesmos ids) são masmorras de 5 chefes, 22-26 bandos, atalhos e um evento, em Normal/Heroica/Mítica L. Mapa: `tools/blender/zones/build_dg60.py --
-  --only=<fenda> --export` (+ `dg60_<fenda>.py`, `dg60_dress.py`; conferir `check_dg60_json.py`/`check_rift_json.py`); bloco `"dungeon"` do JSON →
+  --only=<fenda> --export` (+ `dg60_<fenda>.py`, `dg60_dress.py`; conferir `check_dg60_json.py`/`check_rift_json.py`; alas da R1 (`rift_heart_w1`/`_w2`/`rift_heart`): o mesmo `check_dg60_json.py` entra no modo ala sozinho (bloco `raid_wing`/`raid` com `wing`, ou `--wing`)); bloco `"dungeon"` do JSON →
   `MapDef.dungeon`. Instância genérica `InstanceSystem` (contrato no topo; raide nova reusa), evento novo = `kind` no `DungeonEventSystem` (+ desenho
   em `DungeonEventView`), mecânica de chefe da masmorra = `MapsCatalog.rift_boss_mods`, afixo = `AffixSystem`, marcas/Cofre = `VaultSystem.add_mark`;
   números SÓ em `Balance.DG60_*`/`MYTHIC_AFFIX_*`/`VAULT_*`/`BOT_DG_*`. Bots: `BotDungeon` (só grupo sem o jogador). Diário U = `EncounterJournal`
   (lê dos dados). Save: `dungeon60`, `vault` (opcionais). Checks `--only=dg60_arena,dg60_boss_mods,dg60_events,dg60_gate_view,bot_dungeon,instance_system,mythic_affixes,vault,encounter_journal`;
   sonda `tools/tests/dungeon_probe.tscn -- --dg=<fenda> --diff=normal|heroic|mythic [--trials=N]`.
+- **R1 em 3 alas** (M5, 2026-12-10, GDD `fim-de-jogo-60-masmorras-raides.md` §5.4; resumo em `docs/DESIGN.md` "M5"): ala = mapa = instância
+  (`MapsCatalog.R1_WING_MAPS`, `RAID_LADDER[<raide>].wings` com `map`/`bosses`/`loot`; `RaidLadderSystem.entry_map/raid_of_map/first_open_wing/_advance`;
+  portal `wing_<mapa>` com os chefes da ala em `PORTAL_GATES`). Ala nova de raide = mapa no `DUNGEON_DEFS` + linha em `wings`; bloco `raid_wing` do JSON
+  (`MapsCatalog.wing_block`; o `raid` de rota continua investida, `is_raid_route`). Pontos de mecânica = `boss_hint` do JSON (`MapDef.boss_points`,
+  `MobSystem.hint_points`; reserva `Balance.R1_HINT_FALLBACK`). Conselho = `MonsterDef.council` (`CouncilSystem`: vida/aggro/reset/morte juntos;
+  Heroica `council_link` + área dividida; bots `BotDungeon.council_hold`). Transição de chefe = chaves de fase `retreat`/`hold`/`shift_to`/`world_mark`
+  (`MobSystem`, `ShiftSystem.apply_to`). Heroica por `rift_boss_mods` com `heroic_set`/`heroic_swap`/`heroic_patch`; prêmio `heroic_mount`/`heroic_title`.
+  Números SÓ em `Balance.R1_*`. Checks `--only=r1_`; sondas `raid10_probe.tscn -- --raid=rift_heart --wing=N [--boss=<id>]` e
+  `boss_probe.tscn -- --party=5 --boss=<chefe do R1>` (o Conselho nasce com os 3).
+- **R2 em 3 alas** (M6, 2026-12-10, GDD `design/gdd/m6-r2-r3-proposta.md` §1; lado da sim): mesmo molde do R1. `MapsCatalog.RAID_LADDER` é `static var`
+  = `RAID_LADDER_ALL` sem as alas cujo JSON não existe (`R2_WING_MAPS`, `r2_wings_ready`): sem o Blender a R2 é a ala de hoje (Crisálida + Coração).
+  Salão da Crisálida: `r2_hall_ready` (JSON do `hive_heart` com o spawner dela); antes, `Balance.R2_CHRYS_FALLBACK_AT`. Pontos `boss_hint` (council, pens,
+  combs, lobes, roots, maw_nodes) com reserva `Balance.R2_HINT_FALLBACK` (`MobSystem.hint_xz` para `boss_r2_*`). Chefes `boss_r2_*` em
+  `MonstersCatalog._r2_raid_bosses` (Conselho `voices`; Crisálida -> Mariposa por `hold`/`shift_to`), skills `SkillsCatalog._r2_skills`, modelos novos por
+  `MonstersCatalog.r2_model` (GLB ou substituto `R2_STANDIN`). Heroica em `rift_boss_mods("hive_heart_w1|_w2|hive_heart")`; montaria `coral_scarab`
+  (`raid`), título `Balance.R2_HEROIC_TITLE`. Coração: O Último Batimento a 25% (também na Normal). Números SÓ em `Balance.R2_*`. Checks `--only=r2_`;
+  sonda `boss_probe.tscn -- --party=5 --boss=boss_r2_chrysalis,boss_choir_heart` (os das alas 1/2 dão SKIP até o JSON chegar).
+- **R3 em 3 alas** (M6, 2026-12-10, GDD `m6-r2-r3-proposta.md` §2; lado da sim; notas `production/session-state/m6-r3-sim-notes.md`): o molde do R2 no Trono Rubro.
+  Alas `R3_WING_MAPS`/`r3_wings_ready` (sem JSON: Arauto + Trono no mapa de hoje); Salão das Oferendas `r3_hall_ready` (antes, `Balance.R3_HERALD_FALLBACK_AT`); pontos
+  `boss_hint` (council, standards, pans, pans_alt, spouts, gates, altars, trenches, herald_retreat, quarters) com reserva `Balance.R3_HINT_FALLBACK`. Chefes em
+  `MonstersCatalog._r3_raid_bosses` (Conselho `sworn` com Laço por grupo `Balance.COUNCIL_LINK_BY_GROUP`; Arauto -> Arauto Desperto por `hold`/`shift_to`), skills
+  `SkillsCatalog._r3_skills`, modelos `r3_model` (substitutos `R3_STANDIN`). Regras novas: `tribute_arena.hunger` (Bandeira Faminta / Colheita, `TributeSystem._hunger`;
+  nunca no hold nem com lacaio dele) e `fresh` (medidor zera no 1º tick de luta, `arena_fresh`); fase `front_guard` (`MobSystem.front_guard_of`); `spawn_adds` com `ids`
+  (eco sorteado do Preço dos Cinco, Trono 25%, também na Normal); faixas `barrage` com `hint` (`BossSignatures._hint_lines`, pick all/random/fullest); marca com `split`
+  + `BotDungeon.split_soak` (Pesagem: duas marcas, cada bot vai a uma). Heroica em `rift_boss_mods("throne_heart_w1|_w2|throne_heart")`; montaria `veiled_ash_lion`
+  (`raid`), título `Balance.R3_HEROIC_TITLE`; Escada Completa (as 3 Heroicas) = `RaidLadderSystem.ladder_done/_ladder_feat`, título `Balance.LADDER_FEAT_TITLE`
+  e a montaria com `ladder` (`concord_steed`). Números SÓ em `Balance.R3_*`. Checks `--only=r3_`; sonda `boss_probe.tscn -- --party=5 --boss=boss_r3_herald,boss_red_throne`.
 - **Casa de Leilões** (2026-11-27, GDD `design/gdd/casa-de-leiloes.md`): regra em `AuctionSystem` (`Sim.auction_*`; números `Balance.AUCTION_*`), Leiloeiro por `MapsCatalog.auction_npc(<mapa>)`,
   janela `AuctionUi` (game/ui/auction_ui.gd, modo `auction` do `npc_ui`; `static var src` = sim falsa nos testes). Campo de texto da janela: o pulso do mercado (`Events.auction_changed`) não
   reconstrói com foco num `LineEdit` (`AuctionUi.defer_refresh` + `npc_ui._process`); SpinBox novo liga o `text_changed` do `get_line_edit()` (`AuctionUi._typed`). Checks `--only=auction,auction_ui`;

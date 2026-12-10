@@ -47,6 +47,7 @@ func _ready() -> void:
 	_boot("main_enter", t0)          # desde o início do processo: autoloads + tela inicial + main.tscn
 	WindowKeys.install(get_tree())   # F11 (vale também no menu e no Carregamento)
 	Events.quest_completed.connect(_on_quest_done_visual)
+	Events.world_mark.connect(_on_world_mark_visual)
 	Engine.max_physics_steps_per_frame = 2     # quadro lento não vira bola de neve de ticks (a sim desacelera um pouco na batalha grande)
 	SimSync.install(get_tree(), not DevArgs.has("--sim_sync"))     # sim numa thread enquanto o quadro desenha
 	KeyBindings.load_settings()                         # teclas trocadas (Configurações → Controles), antes de ler input
@@ -521,6 +522,11 @@ func _on_quest_done_visual(_eid: int, _qid: String) -> void:
 	if map_node:
 		MapBuilder.apply_conquest(map_node)
 
+## Marca de mundo ligou/desligou (Estufa partida da Vessaline, casulo aberto, válvula...): peças `mark`/`no_mark` do mapa atual.
+func _on_world_mark_visual(_mark: String, _on: bool) -> void:
+	if map_node:
+		MapBuilder.apply_conquest(map_node)
+
 func _show_map(map_id: String) -> void:
 	var t0 := Time.get_ticks_usec()
 	ModelCache.hold_loaded()                             # soltar os bonecos não tira os kits/monstros do cache (voltariam do disco)
@@ -549,6 +555,9 @@ func _show_map(map_id: String) -> void:
 	var elo := EloThreads.create(map_id, self) if not DevArgs.has("--no_elo_threads") else null     # fio do elo, 1 malha; null sem sinapse; --no_elo_threads = A/B
 	if elo:
 		map_node.add_child(elo)
+	var council := CouncilThreads.create(map_id, self)     # Laço do Conselho (R1, Heroica): fio dourado, 1 malha; null sem conselho
+	if council:
+		map_node.add_child(council)
 	for e in Sim.map_entities(map_id):                   # o jogador na hora; o resto pela fila, os de perto já neste quadro
 		if e == Sim.player:
 			_create_view(e)

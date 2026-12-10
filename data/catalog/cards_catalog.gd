@@ -189,6 +189,7 @@ const CORES := [
 ## Eco de chefe dá a carta do chefe original (com Balance.CARD_CHANCE_ECHO).
 ## Acampamento Bandido (cadeia da Campina, momentos-do-mundo §3.2) também: bandido do acampamento dá a carta do bandido original.
 const ECHOES := {"echo_ghoul_giant": "ghoul_giant", "echo_death_knight": "death_knight", "echo_frost_mage": "frost_mage",
+	"boss_host_ceremony": "ceremony_master", "boss_thirst_matriarch": "thirst_matriarch", "boss_vessaline": "vessaline",     # R1 M5: chefes da raide = carta da origem (núcleo/chefe)
 	"camp_bandit": "bandit_footpad", "camp_bandit_boss": "bandit",
 	# Ecos Votivos (Ato V §3.2): a carta do chefe original, limiar 25 e eco forte do 75
 	"votive_echo_death_knight": "death_knight", "votive_echo_death_knight_elite": "death_knight",
@@ -196,7 +197,11 @@ const ECHOES := {"echo_ghoul_giant": "ghoul_giant", "echo_death_knight": "death_
 	"votive_echo_ghar": "boss_ghar", "votive_echo_ghar_elite": "boss_ghar",
 	"votive_echo_kragmar": "boss_kragmar", "votive_echo_kragmar_elite": "boss_kragmar",
 	"votive_echo_prima_donna": "boss_prima_donna", "votive_echo_prima_donna_elite": "boss_prima_donna",
-	"votive_echo_thresher": "boss_thresher", "votive_echo_thresher_elite": "boss_thresher"}
+	"votive_echo_thresher": "boss_thresher", "votive_echo_thresher_elite": "boss_thresher",
+	# R2 M6: chefes da raide = carta da origem (núcleo/chefe); a Crisálida (ovo da Avó em escala de chefe) dá a da Avó-Casulo
+	"boss_r2_voice_link": "synapse_link", "boss_r2_choir": "boss_choir", "boss_r2_chrysalis": "boss_cocoon_grandmother",
+	# R3 M6: chefes do Trono Rubro = carta da origem (núcleo/chefe); a Balança (substituto do Fundador) dá a do Fundador
+	"boss_r3_standard_bearer": "votive_bearer_g2", "boss_r3_executioner": "votive_headsman_g2", "boss_r3_scales": "boss_founder", "boss_r3_herald": "herald"}
 
 ## Variante de monstro comum (mesmo modelo/papel, outro lugar): dá a carta do monstro de origem com a chance de sempre
 ## (não a do Eco), conta no bestiário dele e herda a família. Caça em volta do Porto (2026-12-04, MonstersCatalog._port_hunt).
@@ -206,10 +211,20 @@ const VARIANTS := {"naga_surf": "naga_tide", "goblin_wrecker": "goblin_lancer", 
 	# Corte das raides (MonstersCatalog.RAID_COURTS): a carta do monstro de origem
 	"veil_singer_court": "veil_singer", "vain_reflection_court": "vain_reflection", "first_dancer_court": "first_dancer",
 	"parade_alpha_court": "parade_alpha", "choir_maestro_court": "choir_maestro",
+	"masked_reveler_court": "masked_reveler", "seductress_court": "seductress", "flayer_court": "flayer", "silk_hound_court": "silk_hound",
+	"veil_dancer_court": "veil_dancer", "living_censer_court": "living_censer", "convert_court": "convert", "chorister_court": "chorister",     # R1 M5
+	"boss_parade_alpha": "parade_alpha",     # R1 M5: chefe da raide = carta da origem (núcleo/chefe vão em ECHOES)
+	"boss_mirror_bride": "vain_reflection",     # R1 M5: a Noiva (modelo novo) dá a carta do Reflexo até ganhar carta própria
 	"gnawer_b3_chorus": "gnawer_b3", "leaper_b3_chorus": "leaper_b3", "sporecaster_b3_chorus": "sporecaster_b3",
 	"carapace_b3_chorus": "carapace_b3", "grand_synapse_b3_chorus": "grand_synapse_b3",
+	"synapse_link_chorus": "synapse_link", "taken_farmer_b1_chorus": "taken_farmer_b1", "taken_ox_b2_chorus": "taken_ox_b2",
+	"root_maw_b3_chorus": "root_maw_b3", "hive_node_chorus": "hive_node",     # R2 M6: as origens novas da Corte
+	"boss_r2_root_maw": "root_maw_b3", "boss_r2_first_taken": "taken_farmer_b1",     # R2 M6: chefe da raide = carta da origem (comum)
+	"boss_r2_comb_keeper": "carapace_b3",     # R2 M6: a Guardiã (modelo novo) dá a carta da Couraça até ganhar carta própria
 	"votive_blade_g2_guard": "votive_blade_g2", "ember_hound_g2_guard": "ember_hound_g2", "rubro_brute_g2_guard": "rubro_brute_g2",
-	"votive_molten_g2_guard": "votive_molten_g2", "votive_headsman_g2_guard": "votive_headsman_g2", "votive_bearer_g2_guard": "votive_bearer_g2"}
+	"votive_molten_g2_guard": "votive_molten_g2", "votive_headsman_g2_guard": "votive_headsman_g2", "votive_bearer_g2_guard": "votive_bearer_g2",
+	"tribute_altar_guard": "tribute_altar",     # R3 M6: o Altar da Guarda Rubra (Corte da 1ª ala)
+	"boss_r3_sworn_elf": "votive_blade_g2", "boss_r3_crowned_brute": "rubro_brute_g2", "boss_r3_living_furnace": "votive_molten_g2"}     # R3 M6: chefe da raide = carta da origem (comum)
 
 ## Família de cada monstro do Ato I (alvo de family_dmg / family_def). Chefes também.
 const FAMILY := {

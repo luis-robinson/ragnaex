@@ -84,18 +84,23 @@ static func spawn_adds(sim: WorldSim, boss: SimEntity, sm: Dictionary) -> void:
 	var mdef: MonsterDef = GameData.monsters.get(sm.get("id", ""))
 	if mdef == null:
 		return
+	var ids: Array = sm.get("ids", [])                 # M6 R3 (O Preço dos Cinco): cada lacaio sorteado desta lista (rng da sim)
 	var m: Dictionary = sim.maps[boss.map_id]
 	var alive := 0
 	var own: bool = sm.get("own", false)              # Ato IV: o teto conta só lacaios deste id (Roedores vivos não seguram os nós)
 	var taken: Array = []
 	for o: SimEntity in m["entities"]:
-		if o.boss_id == boss.id and o.is_alive() and (not own or o.monster_def == mdef):
+		if o.boss_id == boss.id and o.is_alive() and (not own or o.monster_def == mdef or (not ids.is_empty() and o.monster_def != null and ids.has(o.monster_def.id))):
 			alive += 1
 			if own:
 				taken.append(o.position)
 	var capped := boss.monster_def == null or not boss.monster_def.is_boss     # cuspido por nó/Boca-de-Raiz: entra no teto do mapa (chefe fica fora)
 	var room := minion_room(sim, m) if capped else 1 << 30
 	var at: Array = sm.get("at", [])                   # pontos fixos da sala: [x, z] a partir do ponto de nascer do chefe (Tubos de Órgão)
+	if sm.has("hint"):                                 # R1 (M5): pontos do boss_hint do JSON (canis, canteiros), absolutos
+		at = hint_xz(sim, boss, str(sm["hint"]))
+		sm = sm.duplicate()
+		sm["abs"] = true
 	if sm.get("far", false) and at.size() > 1:        # Ato V (ecos do Campeão): os pontos mais longe do chefe primeiro
 		var hp0 := boss.home_position
 		var bp := boss.position
@@ -116,7 +121,10 @@ static func spawn_adds(sim: WorldSim, boss: SimEntity, sm: Dictionary) -> void:
 				q = at[k % at.size()]                  # Lobo-Sinapse que ainda vive no ponto: o novo vai no próximo livre
 				pos = Vector3(float(q[0]), 0, float(q[1])) if sm.get("abs", false) else Vector3(boss.home_position.x + float(q[0]), 0, boss.home_position.z + float(q[1]))
 				k += 1
-		var add := sim.spawn_monster(mdef, boss.map_id, pos)
+		var md_i := mdef
+		if not ids.is_empty():
+			md_i = GameData.monsters.get(str(ids[sim.rng.randi() % ids.size()]), mdef)
+		var add := sim.spawn_monster(md_i, boss.map_id, pos)
 		add.boss_id = boss.id
 		add.adds_epoch = boss.adds_epoch
 		add.aggro_target = boss.aggro_target
@@ -158,6 +166,8 @@ static func update_boss(sim: WorldSim, e: SimEntity, dt: float = 0.0) -> void:
 	if not e.boss_spoke and e.aggro_target >= 0 and e.monster_def.intro != "":
 		e.boss_spoke = true
 		boss_say(sim, e, e.monster_def.intro)
+	if e.aggro_target >= 0 and e.fight_time <= 0.0 and not e.sig.has("hold") and bool(e.monster_def.tribute_arena.get("fresh", false)):
+		TributeSystem.arena_fresh(e)                  # M6 R3: medidor de arena zera a cada luta (alas com várias arenas)
 	if not e.eggs_ready and e.aggro_target < 0 and not e.monster_def.eggs.is_empty():
 		ensure_eggs(sim, e)
 	var phases: Array = e.monster_def.phases
@@ -182,14 +192,24 @@ static func update_boss(sim: WorldSim, e: SimEntity, dt: float = 0.0) -> void:
 			spawn_adds(sim, e, ph["summon"])
 		if ph.has("hatch"):
 			hatch(sim, e, float(ph["hatch"]))
+		if ph.has("front_guard"):                          # M6 R3 (Juramentados 66%): apara pela frente a partir desta fase
+			e.sig["front_guard"] = float(ph["front_guard"])
 		for k in ["feed_r", "feed_mult"]:                  # Ato V: Bandeira Faminta mais larga (Hargo), Colheita mais forte (Arauto)
 			if ph.has(k):
 				e.sig[k] = float(ph[k])
 		if ph.has("enrage"):
 			e.enrage_mult = float(ph["enrage"])
 			_apply_fury(e)
-	if e.aggro_target >= 0:
-		e.fight_time += dt
+		if ph.has("world_mark"):                           # R1 (M5, R-N2): o chão/colisores com mark/no_mark trocam
+			var wm: Array = ph["world_mark"]
+			WorldState.set_mark(sim, str(wm[0]), float(wm[1]), e.map_id)
+			e.sig["world_mark"] = str(wm[0])
+		if ph.has("retreat") or ph.has("hold"):            # R1 (M5, R-N2): transição (corre ao ponto, fica intocável)
+			start_hold(sim, e, ph)
+	if e.sig.has("hold"):
+		update_hold(sim, e, dt)
+	elif e.aggro_target >= 0:
+		e.fight_time += dt                              # a fúria por tempo não conta durante o hold
 	var after := e.monster_def.berserk_after
 	if after > 0.0 and not e.berserk and e.fight_time >= after:
 		e.berserk = true
@@ -219,7 +239,109 @@ static func update_boss(sim: WorldSim, e: SimEntity, dt: float = 0.0) -> void:
 			e.put_buff({"id": "boss_ward", "remaining": Balance.BOSS_WARD_CHECK + 0.2})
 		else:
 			e.drop_buff("boss_ward")
+	if e.sig.has("hold"):
+		e.put_buff({"id": "boss_ward", "remaining": Balance.BOSS_WARD_CHECK + 0.2})     # intocável: o _deal_damage recusa (WorldSim)
+	if not e.monster_def.council.is_empty():
+		CouncilSystem.update(sim, e, dt)
 	BossSignatures.update(sim, e, dt)
+
+# ---------------------------------------------------------------------------
+# Transição de chefe (R1 M5, R-N2; GDD fim-de-jogo-60-masmorras-raides §5.4 "Regras novas"). Chaves de fase:
+#   retreat: [x, z] (absoluto) ou "<chave do boss_hint>" -> corre até lá, larga o alvo e fica parado (MonsterBrain lê e.sig.retreat);
+#   hold: {ward_of: "<prefixo>", max_s: s} -> intocável (WorldSim._deal_damage recusa) e só lança as skills da fase
+#     (e.sig.hold_skills) enquanto viver lacaio com o prefixo e o tempo não acabar; berserk_after não conta;
+#   shift_to: "<forma>" -> no fim do hold vira a forma (ShiftSystem.apply_to, % da vida; abate pela base); cada lacaio do hold vivo
+#     no fim cura `hold.heal_each` × a vida máxima (Vessaline: Balance.R1_VESS_BUD_HEAL) e some;
+#   world_mark: [id, s] -> WorldState.set_mark; reset/morte desligam (clear_transition).
+# ---------------------------------------------------------------------------
+
+## Pontos [x, z] do boss_hint do mapa (MapDef.boss_points: "<chefe>:<chave>", depois "<chave>") ou o recuo
+## Balance.R1_HINT_FALLBACK (offsets da casa do chefe). Ex.: hint_xz(sim, vess, "buds") = [[10, 40], [0, 50], ...].
+static func hint_xz(sim: WorldSim, e: SimEntity, key: String) -> Array:
+	var def: MapDef = sim.maps[e.map_id]["def"] if sim.maps.has(e.map_id) else GameData.maps.get(e.map_id)
+	var bid := ShiftSystem.base_def(e).id if e.monster_def != null else ""
+	if def != null:
+		for k in ["%s:%s" % [bid, key], key]:
+			if def.boss_points.has(k):
+				return (def.boss_points[k] as Array).duplicate(true)
+	if key.ends_with("_out"):                            # "<chave>_out" = os pontos de fora (sem o 1º, o do centro)
+		var all := hint_xz(sim, e, key.trim_suffix("_out"))
+		return all.slice(1) if all.size() > 1 else all
+	var out: Array = []
+	var fb: Dictionary = Balance.R1_HINT_FALLBACK
+	if bid.begins_with("boss_r2_"):                      # R2 M6: recuos próprios
+		fb = Balance.R2_HINT_FALLBACK
+	elif bid.begins_with("boss_r3_") or bid == "boss_red_throne":     # R3 M6
+		fb = Balance.R3_HINT_FALLBACK
+	for q in fb.get("%s:%s" % [bid, key], fb.get(key, [])):
+		out.append([e.home_position.x + float(q[0]), e.home_position.z + float(q[1])])
+	return out
+
+## Mesmos pontos como Vector3 (y = 0).
+static func hint_points(sim: WorldSim, e: SimEntity, key: String) -> Array:
+	return hint_xz(sim, e, key).map(func(q): return Vector3(float(q[0]), 0.0, float(q[1])))
+
+static func start_hold(sim: WorldSim, e: SimEntity, ph: Dictionary) -> void:
+	var r: Variant = ph.get("retreat", null)
+	var to := e.position
+	if r is Array and (r as Array).size() >= 2:
+		to = Vector3(float(r[0]), 0.0, float(r[1]))
+	elif r is String:
+		var pts := hint_points(sim, e, str(r))
+		if not pts.is_empty():
+			to = pts[0]
+	e.sig["retreat"] = to
+	var hd: Dictionary = ph.get("hold", {})
+	e.sig["hold"] = {"ward_of": str(hd.get("ward_of", "")), "max_s": float(hd.get("max_s", 30.0)), "t": 0.0,
+		"heal_each": float(hd.get("heal_each", 0.0)), "shift_to": str(ph.get("shift_to", ""))}
+	e.sig["hold_skills"] = (ph.get("skills", []) as Array).map(func(x): return str(x))
+	e.threat.clear()
+	e.taunt_left = 0.0
+	if sim.player != null and sim.player.map_id == e.map_id:
+		Events.post(&"boss_transition", e.id, "hold")
+
+## Hold em andamento: acaba sem lacaio vivo (do prefixo) ou no tempo; aí cura pelos que sobraram, some com eles e vira a forma.
+static func update_hold(sim: WorldSim, e: SimEntity, dt: float) -> void:
+	var h: Dictionary = e.sig["hold"]
+	h["t"] = float(h["t"]) + dt
+	if e.aggro_target >= 0:
+		e.combat_timer = Balance.AGGRO_LOSE_TIME        # ninguém o acerta na transição: sem isso voltaria para casa (reset)
+	var alive := adds_alive(sim, e, str(h["ward_of"]))
+	if alive > 0 and float(h["t"]) < float(h["max_s"]):
+		return
+	if alive > 0 and float(h["heal_each"]) > 0.0:
+		e.hp = minf(e.stats.max_hp, e.hp + e.stats.max_hp * float(h["heal_each"]) * alive)
+	for o: SimEntity in (sim.maps[e.map_id]["entities"] as Array).duplicate():
+		if o.boss_id == e.id and o.is_alive() and str(h["ward_of"]) != "" and o.monster_def.id.begins_with(str(h["ward_of"])):
+			sim.despawn(o)
+	e.sig.erase("hold")
+	e.sig.erase("retreat")
+	e.sig.erase("hold_skills")
+	var form: MonsterDef = GameData.monsters.get(str(h["shift_to"]))
+	if form != null:
+		ShiftSystem.apply_to(sim, e, form)
+	if sim.player != null and sim.player.map_id == e.map_id:
+		Events.post(&"boss_transition", e.id, "done")
+
+## Corte do golpe físico de frente: o do MonsterDef ou o da fase (`front_guard` na fase, M6 R3), o maior.
+static func front_guard_of(e: SimEntity) -> float:
+	var fg := e.monster_def.front_guard
+	if not e.sig.is_empty() and e.sig.has("front_guard"):
+		fg = maxf(fg, float(e.sig["front_guard"]))
+	return fg
+
+## O chefe está na transição (intocável).
+static func holding(e: SimEntity) -> bool:
+	return not e.sig.is_empty() and e.sig.has("hold")
+
+## Reset/morte: desliga a marca de mundo da fase e o hold (a forma volta pelo ShiftSystem.revert do reset).
+static func clear_transition(sim: WorldSim, e: SimEntity) -> void:
+	if e.sig.has("world_mark"):
+		WorldState.clear_mark(sim, str(e.sig["world_mark"]))
+	e.sig.erase("world_mark")
+	e.sig.erase("hold")
+	e.sig.erase("retreat")
+	e.sig.erase("hold_skills")
 
 ## Fúria = fúria da fase × enlouquecer por tempo × gente lutando contra (um não apaga o outro).
 static func _apply_fury(e: SimEntity) -> void:
@@ -332,6 +454,7 @@ static func hatch(sim: WorldSim, boss: SimEntity, frac: float) -> void:
 
 ## Chefe volta ao estado inicial depois de um wipe ou de ser puxado longe demais.
 static func reset_boss(sim: WorldSim, e: SimEntity) -> void:
+	clear_transition(sim, e)                    # R1 (M5): marca do chão e hold da transição
 	ShiftSystem.revert(sim, e)
 	TributeSystem.arena_reset(e)               # medidor de arena volta ao começo (Ato V)
 	e.phase = 0
@@ -368,6 +491,8 @@ static func reset_boss(sim: WorldSim, e: SimEntity) -> void:
 		sim.maps[e.map_id]["hazards"] = hz.filter(func(h): return h["owner"] != e.id)
 	e.recompute_stats()
 	e.heal_full()
+	if e.monster_def != null and not e.monster_def.council.is_empty():
+		CouncilSystem.on_reset(sim, e)           # R1 (M5): um volta = os três voltam com vida cheia
 
 # ---------------------------------------------------------------------------
 # Mira do chefe e chuva de golpes no chão (barrage)

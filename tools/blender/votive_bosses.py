@@ -30,6 +30,13 @@ swarm_bosses._plant é a rede de segurança do chão (imprime `PLANT <modelo> <c
   mob_mount_bronze_steed Corcel de Bronze (D13: prêmio da raide): ossos, clipes (idle walk run), escala e sela do mob_horse
                          (mvp_mounts._ma_*); cavalo de chapas de bronze rebitadas, crina e rabo de lâminas, brasa nas juntas.
                          `tint` = as chapas, `tint2` = a manta.
+  mob_tribute_scales     A Balança do Tributo (raide R3, M6): construto PARADO de bronze escurecido; tronco-pilar, elmo sem rosto,
+                         trave nos ombros com dois pratos nas correntes (`pan_r` cheio de fichas e o peso, `pan_l` só brasa), o
+                         fiel no meio e as cinco fitas da aliança queimadas nas pontas. Sem coroa de lâminas nem gota.
+                         `cast_ground` = Pesagem, `atk_sweep` = varrida da trave, `summon` = um peso cai do prato.
+  mob_herald_risen       O Arauto Desperto (raide R3, M6; forma de transição do mob_herald, mesma escala 2,6): rígido, paira;
+                         fuligem rachada com brasa, a corneta partida e fundida no peito (osso `core`), seis correntes
+                         erguidas atrás (`chain_*`). `cast_ground` = as correntes descem, `shout` = a corneta do peito sopra.
 
 Humanoides do kit (mk.humanoid, ck.export_glb; clipes do kit de chefe + jump/dash + maul/pounce/slam/roar/brace retimados):
   mob_hargo              Hargo, o Insepulto (campo, 56): cavaleiro gigante, ELMO FECHADO de bronze (sem caveira), mortalha de
@@ -1378,6 +1385,391 @@ def herald(cid="mob_herald"):
     return _kit_boss(cid, "herald", "plate", vm.IRON, "mace", _herald_parts(cid), _herald_flail(cid), None, vm.IRON_D, more_clear=(("hand.L", (cid + "_trumpet",)),))
 
 
+# ---------------------------------------------------------------------------
+# A Balança do Tributo (raide R3, ala 2): construto parado, trave nos ombros, dois pratos nas correntes
+# ---------------------------------------------------------------------------
+K, _lp = sb.K, sb._lp
+SC_X, SC_Y, SC_Z, SC_PAN = 1.45, 0.3, 2.62, 1.5            # meia-trave, recuo da trave (atrás do elmo), altura dela, altura do prato
+SC_BONES = {
+    "root": ((0, 0, 0), (0, 0, 0.2), None),                  # pernas-coluna e bacia: nunca saem do chão
+    "body": _up((0, 0, 1.4), "root"),                        # tronco-pilar: gira (rot y) e inclina pouco
+    "core": _up((0, -0.6, 1.95), "body"),                    # a fresta acesa do peito
+    "head": _up((0, 0, 2.6), "body"),
+    "beam": _up((0, SC_Y, SC_Z), "body"),                    # a trave: rot z > 0 = o lado +X sobe
+    "pan_r": _up((SC_X, SC_Y, SC_Z - 0.06), "beam"),         # prato cheio (+X): contra-gira para ficar a prumo
+    "pan_l": _up((-SC_X, SC_Y, SC_Z - 0.06), "beam"),        # prato vazio (-X), só brasa
+    "fire_r": _up((SC_X, SC_Y, SC_PAN + 0.04), "pan_r"),
+    "fire_l": _up((-SC_X, SC_Y, SC_PAN + 0.04), "pan_l"),
+    "weight": _up((SC_X + 0.1, SC_Y - 0.1, SC_PAN + 0.2), "pan_r"),      # o peso que cai do prato (summon)
+}
+
+
+def tribute_scales(cid="mob_tribute_scales"):
+    import concordia_kit
+    arm = mk.lp.make_armature("rig_" + cid, SC_BONES)
+    M = _mats(cid)
+    P = _Parts(cid)
+    # ---------------- pernas-coluna, bacia e saiote (root: parados) ----------------
+    for sd in (1, -1):
+        P.add("root", _flat(_lathe("col%d" % sd, [(0.46, 0.0), (0.46, 0.1), (0.34, 0.2), (0.29, 0.5), (0.27, 0.95), (0.38, 1.08), (0.38, 1.2)], M["bronze_d"], 8, (sd * 0.5, 0, 0))),
+              _ring("colband%d" % sd, (sd * 0.5, 0, 0.22), 0.35, 0.05, M["iron_l"], 8, 4), _ring("colcap%d" % sd, (sd * 0.5, 0, 1.0), 0.33, 0.05, M["brass"], 8, 4),
+              _crack("colcrack%d" % sd, [(sd * 0.5 - 0.1, -0.3, 0.85), (sd * 0.5 + 0.04, -0.33, 0.62), (sd * 0.5 - 0.04, -0.36, 0.4)], M, 0.025))
+    P.add("root", _flat(_lathe("pelvis", [(0.6, 1.12), (0.92, 1.2), (0.92, 1.4), (0.6, 1.46)], M["iron"], 8)))
+    for k in range(8):
+        a = math.tau * (k + 0.5) / 8
+        d = V((c(a), s(a) * 0.8, 0))
+        P.add("root", _flat(ck.blade("tasset%d" % k, d * 0.86 + V((0, 0, 1.36)), d * 1.0 + V((0, 0, 0.82 + 0.08 * (k % 2))), 0.5, 0.05, M["bronze" if k % 2 else "iron_l"], (-d.y, d.x, 0), 0.25)))
+    # ---------------- tronco-pilar ----------------
+    P.add("body", _flat(_lathe("pillar", [(0.6, 1.38), (0.72, 1.5), (0.6, 1.72), (0.56, 2.16), (0.76, 2.34), (0.84, 2.48), (0.52, 2.6)], M["bronze"], 8)),
+          _ring("band0", (0, 0, 1.52), 0.71, 0.055, M["iron"], 8, 4), _ring("band1", (0, 0, 2.3), 0.74, 0.055, M["iron"], 8, 4),
+          ck.box("slot_in", (0.2, 0.1, 0.56), (0, -0.56, 1.94), M["ink"]), ck.box("slot_frame", (0.34, 0.06, 0.7), (0, -0.53, 1.94), M["brass"], 0.01),
+          _rivets("rv", [(c(a) * 0.6, s(a) * 0.6, 1.76) for a in (-0.5, -2.64, 0.6, 2.54, 1.57)], 0.05, M["brass"]),
+          _crack("cr0", [(0.3, -0.5, 2.2), (0.22, -0.54, 2.0), (0.34, -0.48, 1.78)], M, 0.025), _crack("cr1", [(-0.26, -0.52, 1.74), (-0.36, -0.5, 1.58), (-0.28, -0.62, 1.48)], M, 0.022, True))
+    for sd in (1, -1):
+        P.add("body", _plate("pauldron%d" % sd, (sd * 0.78, 0.04, 2.4), (0.36, 0.38, 0.26), M["iron_l"]), _plate("pauldron_b%d" % sd, (sd * 0.92, 0.04, 2.3), (0.3, 0.34, 0.2), M["iron"]))
+    P.add("core", ck.box("slot_fire", (0.15, 0.06, 0.5), (0, -0.585, 1.94), M["ember"]), mk.blob("slot_hot", 1.0, (0, -0.6, 1.84), M["ember_l"], (0.06, 0.03, 0.12), 1))
+    # ---------------- elmo sem rosto: chapa lisa, uma cinta, nenhum olho ----------------
+    P.add("head", _lathe("helm", [(0.3, 2.56), (0.38, 2.68), (0.38, 2.96), (0.3, 3.1), (0.12, 3.18)], M["bronze_d"], 10),
+          _ring("helm_band", (0, 0, 2.8), 0.385, 0.04, M["brass"], 10, 4), _ring("gorget", (0, 0, 2.6), 0.36, 0.07, M["iron"], 10, 4),
+          _slab("faceplate", (0, -0.36, 2.86), (0.44, 0.07, 0.36), M["iron_l"], (0.8, 1.0), 0.01), mk.blob("helm_knob", 0.09, (0, 0, 3.2), M["brass"], (1, 1, 0.8), 1))
+    # ---------------- a trave, o fiel, os braços que a seguram e as cinco fitas ----------------
+    P.add("beam", _slab("beam", (0, SC_Y, SC_Z), (2 * SC_X + 0.1, 0.22, 0.2), M["iron"], (1.0, 0.8), 0.02), ck.box("boss", (0.56, 0.36, 0.32), (0, SC_Y, SC_Z), M["bronze"], 0.03),
+          _flat(ck.blade("needle", (0, SC_Y, SC_Z + 0.12), (0, SC_Y, SC_Z + 0.98), 0.2, 0.06, M["brass_p"], (1, 0, 0), 0.25)), mk.blob("needle_hub", 0.11, (0, SC_Y - 0.19, SC_Z), M["brass"], (1, 0.6, 1), 1))
+    for sd in (1, -1):
+        S, G = V((sd * 0.8, 0.06, 2.4)), V((sd * 0.96, SC_Y, SC_Z - 0.02))
+        P.add("beam", ck.box("endcap%d" % sd, (0.2, 0.3, 0.28), (sd * SC_X, SC_Y, SC_Z), M["bronze"], 0.02), _ring("hook%d" % sd, (sd * SC_X, SC_Y, SC_Z - 0.16), 0.08, 0.03, M["brass"], 8, 4, ((1, 0, 0), (0, 0, 1))),
+              ck.tube("arm%d" % sd, S, G, 0.19, 0.15, M["bronze_d"], 7), mk.blob("fist%d" % sd, 0.21, G, M["iron_l"], (1.0, 1.1, 1.0), 1), _ring("cuff%d" % sd, S.lerp(G, 0.62), 0.17, 0.035, M["brass"], 8, 4, ((0, 1, 0.3), (0, -0.3, 1))))
+    for k, ((_n, col), x) in enumerate(zip(concordia_kit.RIBBONS, (-1.27, -0.64, 0.0, 0.64, 1.27))):
+        rm = ck.mat("m_%s_rib_%s" % (cid, _n), col, 0.75)
+        y0 = SC_Y - 0.13 if x else SC_Y + 0.2
+        fw = -1 if x else 1                                                                    # a do meio pende atrás, no pé do fiel
+        P.add("beam", ck.box("ribwrap%d" % k, (0.15, 0.27, 0.25) if x else (0.6, 0.12, 0.12), (x, SC_Y, SC_Z) if x else (0, SC_Y + 0.14, SC_Z + 0.2), rm, 0.01))
+        for j, dx in enumerate((-0.07, 0.08)):
+            top, end = V((x + dx * 0.5, y0, SC_Z - 0.06)), V((x + dx * 1.6, y0 + fw * 0.07, SC_Z - 0.56 - 0.1 * j))
+            P.add("beam", _flat(ck.blade("rib%d_%d" % (k, j), top, end, 0.12, 0.02, rm, (1, 0, 0), 0.5)),
+                  _flat(ck.blade("ribburn%d_%d" % (k, j), end + V((0, 0, 0.07)), end + V((dx * 0.3, 0, -0.07)), 0.09, 0.022, M["ink"], (1, 0, 0), 0.4)))     # ponta queimada
+    # ---------------- os dois pratos nas correntes ----------------
+    for sd, n in ((1, "r"), (-1, "l")):
+        cx = sd * SC_X
+        P.add("pan_" + n, _lathe("dish_" + n, [(0.1, SC_PAN - 0.08), (0.46, SC_PAN - 0.06), (0.6, SC_PAN + 0.08), (0.565, SC_PAN + 0.1), (0.44, SC_PAN + 0.0), (0.08, SC_PAN - 0.01)], M["brass"], 12, (cx, SC_Y, 0)),
+              _ring("dishrim_" + n, (cx, SC_Y, SC_PAN + 0.09), 0.58, 0.035, M["bronze"], 12, 4), mk.blob("dishboss_" + n, 0.1, (cx, SC_Y, SC_PAN - 0.1), M["bronze_d"], (1, 1, 0.7), 1))
+        for k in range(3):
+            a = math.pi / 2 + k * math.tau / 3
+            rim = V((cx + c(a) * 0.53, SC_Y + s(a) * 0.53, SC_PAN + 0.1))
+            top = V((cx, SC_Y, SC_Z - 0.22))
+            P.add("pan_" + n, _chain("chain_%s%d_" % (n, k), [top, top.lerp(rim, 0.5) + V((c(a) * 0.06, s(a) * 0.06, 0)), rim], 0.05, M, 0.115))
+    # prato cheio (+X): monte de fichas de latão com brasa nas frestas; o peso de bronze em cima (osso `weight`)
+    cx = SC_X
+    P.add("pan_r", _plate("heap", (cx, SC_Y, SC_PAN), (0.4, 0.4, 0.2), M["brass_p"], 2, 0.0))
+    for k, (a, rr, z) in enumerate(((0.3, 0.3, 0.12), (1.5, 0.36, 0.08), (2.7, 0.26, 0.13), (3.8, 0.38, 0.07), (5.0, 0.3, 0.11), (0.9, 0.1, 0.2))):
+        p = V((cx + c(a) * rr, SC_Y + s(a) * rr, SC_PAN + z))
+        P.add("pan_r", _flat(ck.tube("token%d" % k, p, p + V((c(a) * 0.02, s(a) * 0.02, 0.035)), 0.1, 0.1, M["brass" if k % 2 else "bronze"], 8)))
+    P.add("fire_r", [mk.blob("glow_r%d" % k, 1.0, (cx + c(a) * 0.36, SC_Y + s(a) * 0.36, SC_PAN + 0.07), M["ember"], (0.09, 0.09, 0.05), 1) for k, a in enumerate((0.9, 2.1, 3.2, 4.4, 5.6))])
+    wc = V(SC_BONES["weight"][0])
+    P.add("weight", _flat(_lathe("weight", [(0.17, -0.02), (0.21, 0.03), (0.15, 0.24), (0.07, 0.28)], M["bronze_d"], 8, tuple(wc))), _ring("weight_band", wc + V((0, 0, 0.05)), 0.2, 0.025, M["iron_l"], 8, 4),
+          _ring("weight_ring", wc + V((0, 0, 0.33)), 0.07, 0.022, M["iron_l"], 8, 4, ((1, 0, 0), (0, 0, 1))))
+    # prato vazio (-X): só a brasa (laranja-âmbar baixo, nunca o vermelho de aviso) e uns carvões
+    cx = -SC_X
+    P.add("fire_l", _dome("embers", (cx, SC_Y, SC_PAN), (0.4, 0.4, 0.14), M["ember"], 2, 0.0))
+    for k, (a, rr) in enumerate(((0.4, 0.16), (2.3, 0.22), (4.3, 0.2))):
+        p = V((cx + c(a) * rr, SC_Y + s(a) * rr, SC_PAN + 0.1))
+        P.add("fire_l", mk.cone("tongue%d" % k, p, p + V((0.02, 0, 0.26 + 0.06 * k)), 0.09, M["ember_l"], 5))
+    for k, (a, rr) in enumerate(((1.3, 0.3), (3.3, 0.34), (5.4, 0.3), (0.2, 0.36))):
+        P.add("pan_l", _flat(mk.blob("coal%d" % k, 1.0, (cx + c(a) * rr, SC_Y + s(a) * rr, SC_PAN + 0.1), M["ash_d" if k % 2 else "ink"], (0.11, 0.09, 0.07), 1)))
+    P.finish(arm)
+    _sc_clips(arm)
+    sb._plant(arm, cid)
+    return arm
+
+
+def _sc_clips(arm):
+    def beam(seq):
+        """seq = [(quadro, tomba°[, prato +X desce m[, prato -X desce m[, pratos para fora°[, pratos para a frente°]]]])]: tomba > 0 = o prato
+        vazio (-X) desce. Os pratos contra-giram para ficar a prumo."""
+        d = {"beam": [], "pan_r": [], "pan_l": []}
+        for q in seq:
+            t, dr, dl, out, fw = (list(q[1:]) + [0, 0, 0, 0])[:5]
+            t -= 6                                                                           # as chaves abaixo foram escritas com o repouso em 4: o repouso é -2 (o prato CHEIO pesa mais)
+            d["beam"].append(K(q[0], (0, 0, t)))
+            d["pan_r"].append(K(q[0], (-fw, 0, -t + out), (0, -dr, 0)))
+            d["pan_l"].append(K(q[0], (-fw, 0, -t - out), (0, -dl, 0)))
+        return d
+    fire = lambda seq: {"fire_r": [K(f, sc=(1, v, 1)) for f, v in seq], "fire_l": [K(f, sc=(1 + (v - 1) * 0.15, v, 1 + (v - 1) * 0.15)) for f, v in seq], "core": [K(f, sc=(1, 1 + (v - 1) * 0.3, 1)) for f, v in seq]}
+
+    def loop(n, step, amp, yaw):
+        d = {"body": _lp(n, step, lambda ph: ((0.6 * s(ph), yaw * s(ph), 0), Z0, ONE)), "head": _lp(n, step, lambda ph: ((0, 2.5 * yaw * s(ph - 0.8), 0), Z0, ONE)),
+             "beam": _lp(n, step, lambda ph: ((0, 0, -2 + amp * s(ph)), Z0, ONE)), "pan_r": _lp(n, step, lambda ph: ((0, 0, 2 - amp * s(ph) + 1.5 * s(ph * 2)), Z0, ONE)),
+             "pan_l": _lp(n, step, lambda ph: ((0, 0, 2 - amp * s(ph) - 1.5 * s(ph * 2 + 0.7)), Z0, ONE)),
+             "fire_r": _lp(n, step, lambda ph: (Z0, Z0, (1, 1 + 0.2 * s(ph * 3), 1))), "fire_l": _lp(n, step, lambda ph: (Z0, Z0, (1, 1 + 0.22 * s(ph * 3 + 1.0), 1))),
+             "core": _lp(n, step, lambda ph: (Z0, Z0, (1, 1 + 0.06 * s(ph * 2), 1)))}
+        return d
+    # idle: a trave pesa devagar (o lado vazio, que já pagou tudo, fica um pouco mais baixo); run = o mesmo mais agitado (ela não anda)
+    _sclip(arm, "idle", 64, loop(64, 4, 3.0, 1.5), loop=True)
+    _sclip(arm, "run", 24, loop(24, 2, 6.0, 3.0), loop=True)
+    G = {}
+    # pancada de prato (5): o tronco gira e o prato cheio vem para a frente como um mangual
+    G["strike"] = (dict({"body": [K(3, (-2, 16, 0)), K(5, (4, -30, 0)), K(8, (3, -32, 0)), K(15, Z0)], "head": [K(3, (0, -10, 0)), K(5, (4, 12, 0)), K(12, Z0)]},
+                        **beam([(3, 10, 0, 0, 6, -12), (5, -8, 0.1, 0, 24, 34), (8, -6, 0.08, 0, 16, 26), (11, 2, 0, 0, -6, -8), (15, 4)]), **fire([(3, 1.2), (5, 1.8), (10, 1.0)])), 5, 16)
+    # empurrão (5): o tronco tomba para a frente e os dois pratos balançam juntos adiante
+    G["lunge"] = (dict({"body": [K(3, (-5, 0, 0)), K(5, (10, 0, 0)), K(8, (9, 0, 0)), K(15, Z0)], "head": [K(3, (-4, 0, 0)), K(5, (8, 0, 0)), K(12, Z0)]},
+                       **beam([(3, 4, 0, 0, 0, -16), (5, 4, 0.06, 0.06, 6, 40), (8, 4, 0.05, 0.05, 4, 30), (12, 4, 0, 0, 0, -8), (16, 4)]), **fire([(3, 1.2), (5, 1.7), (11, 1.0)])), 5, 20)
+    # Pesagem (cast_ground, 10): o prato cheio sobe alto e DESCE com força até quase o chão; o vazio dispara para cima
+    G["ground"] = (dict({"body": [K(5, (-2, 6, -3)), K(8, (-3, 8, -4)), K(10, (3, -6, 5)), K(13, (2, -5, 4)), K(21, Z0)], "head": [K(8, (-6, 8, 0)), K(10, (8, -8, 0)), K(16, Z0)]},
+                        **beam([(5, 20), (8, 26), (10, -27, 0.16), (12, -22, 0.08), (14, -25, 0.13), (19, -4), (23, 4)]), **fire([(5, 1.3), (8, 1.6), (10, 2.4), (14, 1.6), (20, 1.0)])), 10, 24)
+    # um peso cai do prato (summon, 11): a trave pende para o lado cheio, o peso salta e cai no chão à frente; outro nasce no monte
+    drop = (dict({"body": [K(6, (0, -8, 3)), K(11, (2, -10, 4)), K(17, (1, -6, 2)), K(24, Z0)], "head": [K(6, (4, -14, 0)), K(11, (10, -18, 0)), K(17, (8, -14, 0)), K(24, Z0)],
+                  "weight": [K(5, Z0), K(8, (0, 0, -30), (0.1, 0.34, 0.1)), K(11, (40, 0, -80), (0.5, -1.3, 0.7)), K(12, (46, 0, -84), (0.56, -1.24, 0.76)), K(13, (48, 0, -86), (0.6, -1.3, 0.8)),
+                             K(18, (48, 0, -86), (0.6, -1.3, 0.8)), K(20, (48, 0, -86), (0.6, -1.3, 0.8), (0.02, 0.02, 0.02)), K(21, Z0, Z0, (0.02, 0.02, 0.02)), K(26, Z0)]},
+                 **beam([(5, -6), (8, -12, 0.04), (11, 2), (14, -3), (18, 4), (26, 4)]), **fire([(8, 1.5), (11, 2.0), (16, 1.2), (22, 1.0)])), 11, 26)
+    # a balança range (7): o elmo ergue, a trave bate de um lado para o outro, as brasas sobem
+    G["shout"] = (dict({"body": [K(4, (-4, 0, 0)), K(7, (-7, 0, 0)), K(15, (-6, 0, 0)), K(21, Z0)], "head": [K(4, (-8, 0, 0)), K(7, (-18, 0, 0)), K(15, (-16, 0, 0)), K(21, Z0)]},
+                       **beam([(4, 4), (7, 16, 0, 0, 8), (9, -8, 0, 0, 8), (11, 15, 0, 0, 8), (13, -7, 0, 0, 8), (15, 13, 0, 0, 6), (17, -3), (21, 4)]),
+                       **fire([(4, 1.2), (7, 2.6), (9, 2.0), (11, 2.6), (13, 2.0), (15, 2.4), (21, 1.0)])), 7, 22)
+    # varrida da trave (atk_sweep, 8): arma para um lado e gira o tronco inteiro; os pratos abrem para fora na ponta das correntes
+    G["spin"] = (dict({"body": [K(4, (-2, 58, 0)), K(6, (2, 0, 0)), K(8, (3, -70, 0)), K(11, (3, -96, 0)), K(15, (1, -60, 0)), K(22, Z0)],
+                       "head": [K(4, (0, -30, 0)), K(8, (0, 20, 0)), K(12, (0, 30, 0)), K(20, Z0)]},
+                      **beam([(4, 6, 0, 0, 8, -14), (6, 2, 0, 0, 26, 10), (8, 0, 0, 0, 36, 24), (11, 0, 0, 0, 30, 10), (15, 3, 0, 0, 12, -8), (19, 4, 0, 0, -4), (22, 4)]),
+                      **fire([(4, 1.3), (8, 2.0), (14, 1.2), (20, 1.0)])), 8, 22)
+    # guarda (6): a trave nivela e os pratos fecham à frente do tronco
+    G["brace"] = (dict({"body": [K(6, (3, 0, 0)), K(12, (3, 0, 0))], "head": [K(6, (10, 0, 0)), K(12, (10, 0, 0))]}, **beam([(6, 0, 0, 0, -14, 22), (12, 0, 0, 0, -14, 22)]), **fire([(6, 0.6), (12, 0.6)])), 6, 18)
+    _families(arm, G, {"summon": drop})
+    jolt = dict({"body": [K(3, (2, 0, 0), Z0, (1.02, 0.97, 1.02)), K(9, (2, 0, 0), Z0, (1.02, 0.97, 1.02))]}, **beam([(3, 4, 0, 0, 0, 14), (9, 4, 0, 0, 0, 10)]))
+    _sclip(arm, "dash", 12, jolt)
+    _sclip(arm, "jump", 14, dict({"body": [K(3, Z0, Z0, (1.02, 0.96, 1.02)), K(7, Z0, Z0, (0.98, 1.04, 0.98)), K(11, Z0, Z0, (1.02, 0.97, 1.02))]}, **beam([(3, 4), (7, 4, -0.12, -0.12, 8), (11, 4, 0.05, 0.05)])))
+    _sclip(arm, "hit", 10, dict({"body": [K(2, (-5, 0, 3)), K(5, (2, 0, -2)), K(9, Z0)], "head": [K(2, (-10, 0, 5)), K(6, Z0)]}, **beam([(2, -8, 0, 0, 6, -10), (5, 10, 0, 0, 0, 6), (8, 2), (10, 4)]), **fire([(2, 0.6), (6, 1.2), (9, 1.0)])))
+    # die: a balança tomba para o lado vazio; o tronco pende junto, o elmo cai sobre o peito e as brasas apagam
+    _sclip(arm, "die", 34, dict({
+        "body": [K(4, (-4, 0, -3)), K(10, (2, 0, 6)), K(16, (4, 0, 14)), K(21, (5, 0, 17)), K(24, (5, 0, 16)), K(27, (5, 0, 17))],
+        "head": [K(4, (-10, 0, 0)), K(12, (8, 0, 8)), K(18, (22, 0, 14)), K(23, (26, 0, 16))],
+        "beam": [K(4, (0, 0, -10)), K(10, (0, 0, 18)), K(16, (0, 0, 30)), K(21, (0, 0, 34)), K(24, (0, 0, 32)), K(27, (0, 0, 34))],
+        "pan_l": [K(4, (0, 0, 10)), K(10, (0, 0, -22)), K(16, (0, 0, -14)), K(21, (0, 0, -6)), K(27, (0, 0, -6))],
+        "pan_r": [K(4, (0, 0, 10)), K(10, (0, 0, -30)), K(16, (0, 0, -58)), K(19, (0, 0, -40)), K(22, (0, 0, -54)), K(25, (0, 0, -47)), K(29, (0, 0, -51))],
+        "weight": [K(8, Z0), K(12, (0, 0, 30), (-0.3, 0.1, 0)), K(16, (0, 0, 70), (-0.7, -0.2, 0), (0.02, 0.02, 0.02)), K(30, (0, 0, 70), (-0.7, -0.2, 0), (0.02, 0.02, 0.02))],
+        "fire_r": [K(4, sc=(1, 1.6, 1)), K(12, sc=(1, 0.6, 1)), K(20, sc=(1, 0.15, 1)), K(28, sc=(1, 0.1, 1))],
+        "fire_l": [K(4, sc=(1.1, 2.2, 1.1)), K(12, sc=(1, 1.0, 1)), K(20, sc=(0.8, 0.3, 0.8)), K(28, sc=(0.6, 0.1, 0.6))],
+        "core": [K(4, sc=(1, 1.3, 1)), K(14, sc=(1, 0.6, 1)), K(24, sc=(0.3, 0.1, 0.3))]}))
+
+
+# ---------------------------------------------------------------------------
+# O Arauto Desperto (raide R3, ala 3; forma de transição do Arauto): paira, fuligem rachada, corneta fundida no peito,
+# as correntes erguidas atrás em seis pontas
+# ---------------------------------------------------------------------------
+SOOT = (0.15, 0.14, 0.14)
+SOOT_L = (0.25, 0.23, 0.22)
+HR_HOV = 0.2                           # os pés nunca tocam o chão
+HR_CHAINS = (      # (osso, lado, ponta relativa ao pivô, arco para fora): alto, meio, baixo de cada lado
+    ("chain_ru", 1, (0.5, 0.2, 1.12), 0.16), ("chain_rm", 1, (1.0, 0.16, 0.6), 0.2), ("chain_rd", 1, (1.08, 0.14, 0.0), 0.22),
+    ("chain_lu", -1, (-0.5, 0.2, 1.12), 0.16), ("chain_lm", -1, (-1.0, 0.16, 0.6), 0.2), ("chain_ld", -1, (-1.08, 0.14, 0.0), 0.22))
+HR_BONES = {
+    "root": ((0, 0, 0), (0, 0, 0.2), None),
+    "body": _up((0, 0, 0.98), "root"),                       # quadril (paira: sobe e desce aqui)
+    "chest": _up((0, 0, 1.2), "body"),
+    "head": _up((0, 0, 1.64), "chest"),
+    "core": _up((0, -0.28, 1.32), "chest"),                  # a boca da corneta fundida no peito (escala = sopro)
+    "shroud": _up((0, 0, 0.96), "body"),                     # mortalha rasgada pendurada
+    "leg_r": _up((0.16, 0, 0.94), "body"), "leg_l": _up((-0.16, 0, 0.94), "body"),
+    "arm_r": _up((0.44, 0, 1.46), "chest"), "fore_r": _up((0.58, -0.02, 1.16), "arm_r"),
+    "arm_l": _up((-0.44, 0, 1.46), "chest"), "fore_l": _up((-0.58, -0.02, 1.16), "arm_l"),       # -X: o braço do mangual (como o Arauto de campo)
+}
+for _hn, _hs, _ht, _hb in HR_CHAINS:
+    HR_BONES[_hn] = _up((_hs * 0.14, 0.24, 1.44), "chest")
+
+
+def herald_risen(cid="mob_herald_risen"):
+    arm = mk.lp.make_armature("rig_" + cid, HR_BONES)
+    M = _mats(cid)
+    M["soot"], M["soot_l"] = ck.mat("m_%s_soot" % cid, SOOT, 1.0), ck.mat("m_%s_soot_l" % cid, SOOT_L, 1.0)
+    P = _Parts(cid)
+    so, sol = M["soot"], M["soot_l"]
+    # ---------------- quadril, mortalha, pernas penduradas ----------------
+    P.add("body", mk.blob("pelvis", 1.0, (0, 0, 0.98), so, (0.27, 0.2, 0.18), 2), _ring("belt", (0, 0, 1.04), 0.26, 0.04, M["iron_d"], 10, 4),
+          _crack("pcrack", [(-0.14, -0.19, 1.0), (0.0, -0.21, 0.92), (0.12, -0.19, 0.98)], M, 0.018))
+    for k, (a, ln, w) in enumerate(((-1.57, 0.62, 0.26), (-0.5, 0.46, 0.2), (0.6, 0.56, 0.2), (1.57, 0.7, 0.28), (2.5, 0.5, 0.2), (3.7, 0.58, 0.2))):
+        d = V((c(a) * 0.25, s(a) * 0.19, 0))
+        P.add("shroud", _flat(ck.blade("rag%d" % k, d + V((0, 0, 1.0)), d * 1.5 + V((0.03 * (k % 3 - 1), 0, 1.0 - ln)), w, 0.02, M["cloth" if k % 2 == 0 else "cloth_d"], (-d.y, d.x, 0), 0.3)))
+    for sd, n in ((1, "r"), (-1, "l")):
+        H, Kn, An, T = V((sd * 0.16, 0, 0.94)), V((sd * 0.18, -0.05, 0.64)), V((sd * 0.18, 0.0, 0.38)), V((sd * 0.18, -0.07, HR_HOV))
+        P.add("leg_" + n, ck.tube("thigh_" + n, H, Kn, 0.12, 0.095, so, 7), _ring("kneeglow_" + n, Kn, 0.1, 0.024, M["ember"], 8, 4),
+              ck.tube("greave_" + n, Kn + V((0, 0, -0.04)), An, 0.11, 0.085, M["iron"], 7), mk.cone("toe_" + n, An, T, 0.085, M["iron_d"], 6),
+              mk.cone("kneespike_" + n, Kn + V((0, -0.08, 0)), Kn + V((0, -0.24, 0.05)), 0.05, M["horn"], 5))
+    # ---------------- tronco de fuligem rachado, o que sobrou da couraça, ombreiras ----------------
+    P.add("chest", mk.blob("torso", 1.0, (0, 0, 1.28), so, (0.36, 0.25, 0.32), 2), mk.blob("waist", 1.0, (0, 0, 1.08), sol, (0.24, 0.18, 0.16), 2),
+          _plate("cuirass", (-0.16, -0.13, 1.36), (0.2, 0.14, 0.2), M["iron_l"]), ck.tube("gorget", (0, 0, 1.52), (0, 0, 1.64), 0.26, 0.19, M["iron_d"], 10),
+          _crack("tc0", [(0.3, -0.12, 1.46), (0.24, -0.2, 1.3), (0.3, -0.16, 1.14)], M, 0.022), _crack("tc1", [(0.24, -0.2, 1.3), (0.14, -0.235, 1.2), (0.1, -0.2, 1.06)], M, 0.018, True),
+          _crack("tc2", [(-0.3, -0.13, 1.2), (-0.2, -0.2, 1.12), (-0.08, -0.19, 1.02)], M, 0.02), _crack("tb0", [(-0.2, 0.2, 1.46), (-0.06, 0.245, 1.3), (-0.14, 0.2, 1.1)], M, 0.022),
+          _crack("tb1", [(0.22, 0.19, 1.4), (0.1, 0.24, 1.26), (0.2, 0.2, 1.08)], M, 0.02, True))
+    for sd in (1, -1):
+        pc = V((sd * 0.45, 0, 1.5))
+        P.add("chest", _plate("pauldron%d" % sd, pc, (0.25, 0.24, 0.16), M["iron"]), _plate("pauldron_b%d" % sd, pc + V((sd * 0.12, 0, -0.08)), (0.19, 0.21, 0.12), M["iron_l"]),
+              mk.cone("ps0_%d" % sd, pc + V((sd * 0.06, -0.08, 0.08)), pc + V((sd * 0.24, -0.14, 0.36)), 0.06, M["horn"], 5),
+              mk.cone("ps1_%d" % sd, pc + V((sd * 0.05, 0.1, 0.08)), pc + V((sd * 0.2, 0.2, 0.3)), 0.05, M["horn_d"], 5),
+              _crack("pc%d" % sd, [pc + V((sd * 0.1, -0.2, 0.04)), pc + V((sd * 0.24, -0.1, -0.02)), pc + V((sd * 0.26, 0.06, -0.05))], M, 0.018))
+    # a corneta PARTIDA e FUNDIDA no peito: a boca virada para a frente no esterno, o corpo do chifre sobe pelo ombro +X e quebra;
+    # o outro pedaço ficou soldado nas costas; bronze escorrido em volta da boca
+    bell = V((0.04, -0.25, 1.32))
+    pts = [bell + V((0, 0.03, 0)), V((0.14, -0.2, 1.44)), V((0.3, -0.08, 1.6)), V((0.4, 0.1, 1.68))]
+    cr = _cr(pts, 3)
+    rad = [0.15 - 0.09 * (i / (len(cr) - 1)) ** 0.8 for i in range(len(cr))]
+    P.add("chest", _sweep("trumpet", cr, rad, M["horn"], 8), _ring("trumpet_bell", bell + V((0, -0.035, 0)), 0.165, 0.035, M["bronze"], 10, 4, ((1, 0, 0), (0, 0, 1))),
+          mk.blob("trumpet_in", 1.0, bell + V((0, -0.03, 0)), M["ink"], (0.14, 0.03, 0.14), 1), mk.blob("trumpet_break", 0.075, cr[-1], M["ember"], (1, 1, 0.7), 1),
+          _ring("trumpet_band0", cr[3], rad[3] * 1.08, 0.016, M["brass"], 8, 4, ((1, 0, 0), (cr[4] - cr[2]).cross(V((1, 0, 0))))),
+          _ring("trumpet_band1", cr[6], rad[6] * 1.1, 0.014, M["brass"], 8, 4, ((1, 0, 0), (cr[7] - cr[5]).cross(V((1, 0, 0))))),
+          _vine("trumpet_piece", [(0.34, 0.2, 1.58), (0.3, 0.3, 1.44), (0.18, 0.31, 1.26)], 0.065, 0.02, M["horn_d"], 6, 2))
+    for k, a in enumerate((0.5, 1.9, 3.3, 4.4, 5.5)):                                         # bronze escorrido / rachaduras em volta da boca
+        d = V((c(a), 0, s(a)))
+        P.add("chest", _crack("melt%d" % k, [bell + d * 0.17 + V((0, -0.02, 0)), bell + d * 0.27 + V((0, 0.0, -0.03)), bell + d * 0.34 + V((0.02, 0.03, -0.1))], M, 0.022, k % 2 == 0))
+    P.add("core", mk.blob("blast", 1.0, bell + V((0, -0.045, 0)), M["ember"], (0.105, 0.03, 0.105), 2), mk.blob("blast_hot", 1.0, bell + V((0, -0.06, -0.02)), M["ember_l"], (0.05, 0.025, 0.05), 1))
+    # ---------------- elmo do Arauto: grade de fornalha no lugar do rosto, chifre -X inteiro, o +X partido; a calota agora rachada ----------------
+    hc, hr = V((0, 0, 1.9)), 0.3
+    P.add("head", ck.ball("helm", hr * 1.13, hc + V((0, hr * 0.03, hr * 0.03)), M["iron"], (1.0, 1.04, 1.04)),
+          ck.box("grate_in", (hr * 1.1, hr * 0.2, hr * 0.8), hc + V((0, -hr * 1.0, -hr * 0.1)), M["ink"]),
+          ck.box("grate_fire", (hr * 0.96, hr * 0.08, hr * 0.66), hc + V((0, -hr * 1.08, -hr * 0.1)), M["ember"]),
+          ck.tube("grate_top", hc + V((-hr * 0.62, -hr * 1.1, hr * 0.32)), hc + V((hr * 0.62, -hr * 1.1, hr * 0.32)), hr * 0.09, hr * 0.09, M["iron_l"], 5),
+          ck.tube("grate_bot", hc + V((-hr * 0.56, -hr * 1.1, -hr * 0.52)), hc + V((hr * 0.56, -hr * 1.1, -hr * 0.52)), hr * 0.09, hr * 0.09, M["iron_l"], 5),
+          ck.tube("helm_rim", hc + V((0, 0, -hr * 0.9)), hc + V((0, 0, -hr * 0.72)), hr * 1.0, hr * 1.06, M["iron_d"], 12),
+          _plate("brow", hc + V((0, -hr * 0.7, hr * 0.42)), (hr * 0.8, hr * 0.5, hr * 0.26), M["iron_d"]),
+          _vine("horn_a", [hc + V((-hr * 0.8, 0, hr * 0.5)), hc + V((-hr * 1.5, hr * 0.1, hr * 0.8)), hc + V((-hr * 1.8, -hr * 0.1, hr * 1.5)), hc + V((-hr * 1.4, -hr * 0.4, hr * 2.2))], hr * 0.26, hr * 0.04, M["horn"], 6, 3),
+          _vine("horn_b", [hc + V((hr * 0.8, 0, hr * 0.5)), hc + V((hr * 1.3, hr * 0.08, hr * 0.72)), hc + V((hr * 1.5, hr * 0.05, hr * 1.0))], hr * 0.26, hr * 0.2, M["horn_d"], 6, 3),
+          ck.tube("horn_cap", hc + V((hr * 1.42, hr * 0.06, hr * 0.9)), hc + V((hr * 1.52, hr * 0.05, hr * 1.04)), hr * 0.24, hr * 0.22, M["bronze"], 7),
+          mk.blob("horn_ember", hr * 0.16, hc + V((hr * 1.54, hr * 0.05, hr * 1.07)), M["ember"], (1, 1, 0.6), 1),
+          _crack("hc0", [hc + V((-0.06, -0.2, 0.3)), hc + V((0.04, -0.02, 0.36)), hc + V((-0.03, 0.18, 0.31))], M, 0.022, True),
+          _crack("hc1", [hc + V((0.04, -0.02, 0.36)), hc + V((0.2, 0.04, 0.28)), hc + V((0.28, 0.14, 0.16))], M, 0.018))
+    for k, x in enumerate((-0.4, -0.13, 0.13, 0.4)):
+        P.add("head", ck.tube("bar%d" % k, hc + V((x * hr, -hr * 1.14, -hr * 0.52)), hc + V((x * hr, -hr * 1.14, hr * 0.32)), hr * 0.055, hr * 0.055, M["iron_d"], 5))
+    # ---------------- braços: fuligem, brasa nos cotovelos, braçais; mão de garras (+X), mangual (-X) ----------------
+    for sd, n in ((1, "r"), (-1, "l")):
+        S, E, W = V((sd * 0.44, 0, 1.46)), V((sd * 0.58, -0.02, 1.16)), V((sd * 0.6, -0.1, 0.86))
+        P.add("arm_" + n, ck.tube("up_" + n, S, E, 0.115, 0.095, so, 7), _crack("ac_" + n, [S.lerp(E, 0.2) + V((sd * 0.09, -0.06, 0)), S.lerp(E, 0.5) + V((sd * 0.1, -0.02, 0)), S.lerp(E, 0.8) + V((sd * 0.07, -0.07, 0))], M, 0.016))
+        P.add("fore_" + n, _ring("elglow_" + n, E, 0.1, 0.026, M["ember"], 8, 4, ((1, 0, 0), (0, 1, 0.2))), ck.tube("bracer_" + n, E.lerp(W, 0.2), W, 0.12, 0.1, M["iron_l"], 7),
+              mk.blob("hand_" + n, 0.105, W + V((0, -0.01, -0.06)), M["iron"], (1, 1, 1.1), 1))
+        if sd == 1:
+            for k in range(3):
+                b0 = W + V(((k - 1) * 0.06, -0.04, -0.12))
+                P.add("fore_r", mk.cone("claw%d" % k, b0, b0 + V(((k - 1) * 0.03, -0.08, -0.16)), 0.035, M["horn_d"], 4))
+        else:
+            for k in range(3):
+                P.add("fore_l", _ring("wrap%d" % k, E.lerp(W, 0.35 + 0.22 * k), 0.125, 0.022, M["iron_d"], 8, 4))
+            g = W + V((0, -0.04, -0.08))
+            fwd = V((0, -0.8, 0.6)).normalized()
+            tip = g + fwd * 0.4
+            wc = tip + V((0, -0.3, 0.12))
+            P.add("fore_l", ck.tube("haft", g - fwd * 0.12, tip, 0.032, 0.03, M["iron"], 6), _chain("links", [tip, tip + V((0, -0.12, 0.12)), wc + V((0, 0.1, -0.02))], 0.036, M, 0.075),
+                  mk.blob("weight", 0.15, wc, M["iron_d"], (1, 1, 1), 2), _ring("weight_glow", wc, 0.152, 0.024, M["ember"], 10, 4, ((1, 0, 0), (0, 0, 1))))
+            for k, d in enumerate(((0, -1, 0), (0, 0, 1), (0, 0, -1), (1, -0.3, 0.3), (-1, -0.3, 0.3), (0.5, -0.5, -0.7), (-0.5, -0.5, -0.7))):
+                dv = V(d).normalized()
+                P.add("fore_l", mk.cone("spike%d" % k, wc + dv * 0.12, wc + dv * 0.29, 0.05, M["horn" if k % 2 == 0 else "horn_d"], 5))
+    # ---------------- as seis correntes erguidas: elos grossos em arco, gancho e brasa na ponta ----------------
+    P.add("chest", _plate("chainhub", (0, 0.24, 1.44), (0.24, 0.1, 0.16), M["iron_d"]), mk.blob("chainhub_glow", 1.0, (0, 0.3, 1.44), M["ember"], (0.08, 0.04, 0.08), 1))
+    for n, sd, t, bow in HR_CHAINS:
+        p0 = V(HR_BONES[n][0])
+        tip = p0 + V(t)
+        mid = p0.lerp(tip, 0.5) + V((sd * bow * 0.5, 0.06, bow))
+        dirn = (tip - mid).normalized()
+        P.add(n, _chain("lk_" + n, [p0, mid, tip], 0.05, M, 0.1), _ring("tipglow_" + n, tip, 0.06, 0.024, M["ember"], 8, 4, (dirn.orthogonal(), dirn.cross(dirn.orthogonal()))),
+              mk.cone("hook_" + n, tip, tip + dirn * 0.3, 0.06, M["iron_l"], 5),
+              _flat(mk.cone("barb_" + n, tip + dirn * 0.1, tip + dirn * 0.02 + V((sd * 0.12, 0, -0.14)), 0.035, M["iron_l"], 4)))
+    P.finish(arm)
+    _hr_clips(arm)
+    sb._plant(arm, cid)
+    return arm
+
+
+def _hr_clips(arm):
+    CH = [(n, sd, {"u": 1.0, "m": 0.8, "d": 0.55}[n[-1]], i) for i, (n, sd, _t, _b) in enumerate(HR_CHAINS)]
+
+    def chains(seq, only=None):
+        """seq = [(quadro, para a frente°, abre°)] nas seis (a de cima leva tudo, a do meio 0,8, a de baixo 0,55)."""
+        return {n: [K(q[0], (q[1] * k, 0, -sd * q[2])) for q in seq] for n, sd, k, _i in CH if only is None or n[-1] in only}
+
+    def arms(seq):
+        """seq = [(quadro, +X frente°, -X frente°[, abre°[, antebraços dobram°]])]: frente = o braço sobe para a frente."""
+        d = {"arm_r": [], "arm_l": [], "fore_r": [], "fore_l": []}
+        for q in seq:
+            o = q[3] if len(q) > 3 else 0
+            fo = q[4] if len(q) > 4 else 0
+            d["arm_r"].append(K(q[0], (-q[1], 0, o)))
+            d["arm_l"].append(K(q[0], (-q[2], 0, -o)))
+            d["fore_r"].append(K(q[0], (-fo, 0, 0)))
+            d["fore_l"].append(K(q[0], (-fo, 0, 0)))
+        return d
+    legs = lambda seq: {"leg_r": [K(f, (a, 0, 2)) for f, a, b in seq], "leg_l": [K(f, (b, 0, -2)) for f, a, b in seq], "shroud": [K(f, ((a + b) * 0.35, 0, 0)) for f, a, b in seq]}       # graus para TRÁS
+    core = lambda seq: [K(f, sc=(v, v, 1 + (v - 1) * 1.5)) for f, v in seq]                # o sopro cresce e sai para a frente (z do osso = frente)
+
+    def loop(n, step, lean, sway, trail):
+        d = {"root": _lp(n, step, lambda ph: (Z0, (0, 0.04 * s(ph), 0), ONE)), "body": _lp(n, step, lambda ph: ((lean + 1.5 * s(ph + 0.6), 0, 0), Z0, ONE)),
+             "chest": _lp(n, step, lambda ph: ((1.5 * s(ph), 0, 0), Z0, (1 + 0.012 * s(ph), 1, 1 + 0.012 * s(ph)))), "head": _lp(n, step, lambda ph: ((-lean * 0.7 + 2 * s(ph - 0.8), 3 * s(ph), 0), Z0, ONE)),
+             "core": _lp(n, step, lambda ph: (Z0, Z0, (1 + 0.1 * s(ph * 2), 1, 1 + 0.1 * s(ph * 2)))),
+             "leg_r": _lp(n, step, lambda ph: ((trail + 5 * s(ph - 1.0), 0, 2), Z0, ONE)), "leg_l": _lp(n, step, lambda ph: ((trail * 0.7 + 5 * s(ph - 1.6), 0, -2), Z0, ONE)),
+             "shroud": _lp(n, step, lambda ph: ((trail * 0.8 + 4 * s(ph - 1.3), 0, 0), Z0, ONE)),
+             "arm_r": _lp(n, step, lambda ph: ((trail * 0.5 + 3 * s(ph - 0.5), 0, 4), Z0, ONE)), "arm_l": _lp(n, step, lambda ph: ((trail * 0.3 - 3 * s(ph - 0.5), 0, -4), Z0, ONE)),
+             "fore_r": _lp(n, step, lambda ph: ((-8, 0, 0), Z0, ONE)), "fore_l": _lp(n, step, lambda ph: ((-10 - 3 * s(ph), 0, 0), Z0, ONE))}
+        for nm, sd, k, i in CH:                                                            # as correntes ondulam em onda, de cima para baixo
+            d[nm] = _lp(n, step, lambda ph, sd=sd, i=i: ((-trail * 0.6 + sway * s(ph - 0.7 * (i % 3)), 0, -sd * sway * 0.8 * s(ph - 0.7 * (i % 3) + 1.0)), Z0, ONE))
+        return d
+    _sclip(arm, "idle", 56, loop(56, 4, 0.0, 5.0, 0.0), loop=True)
+    _sclip(arm, "run", 20, loop(20, 2, 12.0, 4.0, 24.0), loop=True)
+    G = {}
+    # golpe de mangual (5): o braço -X recua alto e desce à frente
+    G["strike"] = (dict({"body": [K(3, (-6, 10, 0)), K(5, (10, -14, 0), (0, 0, 0.1)), K(8, (8, -12, 0), (0, 0, 0.08)), K(14, Z0)], "chest": [K(3, (-6, 14, 0)), K(5, (8, -16, 0)), K(8, (6, -14, 0)), K(14, Z0)],
+                         "head": [K(3, (4, -10, 0)), K(5, (-4, 10, 0)), K(12, Z0)], "core": core([(3, 1.2), (5, 0.9), (10, 1.0)])},
+                        **arms([(3, 0, -70, 16, 20), (5, 10, 80, 6, 10), (8, 8, 70, 6, 10), (14, 0, 0, 0, 0)]), **legs([(3, -6, -4), (5, 12, 8), (12, 0, 0)]),
+                        **chains([(3, -10, 8), (5, 16, 2), (9, 6, 0), (14, 0, 0)])), 5, 16)
+    # avanço (atk_charge, 5): recolhe as correntes e dispara de peito, a corneta à frente
+    G["lunge"] = (dict({"root": [K(3, Z0, (0, 0.04, -0.2)), K(5, Z0, (0, -0.04, 0.6)), K(8, Z0, (0, -0.04, 0.56)), K(13, Z0, (0, 0, 0.2)), K(18, Z0, (0, 0, 0.03))],
+                        "body": [K(3, (-10, 0, 0)), K(5, (20, 0, 0)), K(8, (18, 0, 0)), K(14, Z0)], "chest": [K(3, (-6, 0, 0)), K(5, (8, 0, 0)), K(8, (7, 0, 0)), K(14, Z0)],
+                        "head": [K(3, (6, 0, 0)), K(5, (-18, 0, 0)), K(8, (-16, 0, 0)), K(14, Z0)], "core": core([(3, 1.3), (5, 1.6), (9, 1.2), (14, 1.0)])},
+                       **arms([(3, 20, 20, 10, 10), (5, -50, -50, 14, 0), (8, -46, -46, 14, 0), (14, 0, 0, 0, 0)]), **legs([(3, -10, -8), (5, 34, 26), (8, 30, 24), (14, 0, 0)]),
+                       **chains([(3, 14, 10), (5, -34, -8), (8, -30, -6), (14, 0, 0)])), 5, 20)
+    # as correntes descem (cast_ground, 10): sobem abertas, e as seis batem no chão à frente dele
+    G["ground"] = (dict({"root": [K(5, Z0, (0, 0.1, 0)), K(8, Z0, (0, 0.16, 0)), K(10, Z0, (0, 0.02, 0)), K(14, Z0, (0, 0.04, 0)), K(22, Z0)],
+                         "body": [K(5, (-5, 0, 0)), K(8, (-8, 0, 0)), K(10, (10, 0, 0)), K(14, (8, 0, 0)), K(22, Z0)], "chest": [K(5, (-6, 0, 0)), K(8, (-10, 0, 0)), K(10, (10, 0, 0)), K(14, (8, 0, 0)), K(22, Z0)],
+                         "head": [K(8, (-10, 0, 0)), K(10, (6, 0, 0)), K(18, Z0)], "core": core([(5, 1.2), (8, 1.4), (10, 0.9), (18, 1.0)])},
+                        **arms([(5, 40, 40, 24, 20), (8, 110, 110, 30, 10), (10, 20, 20, 8, 30), (14, 16, 16, 8, 30), (22, 0, 0, 0, 0)]), **legs([(8, -8, -6), (10, 10, 8), (18, 0, 0)]),
+                        **chains([(5, -14, 14), (8, -22, 20), (10, 116, 6), (12, 108, 6), (14, 114, 6), (19, 30, 4), (23, 0, 0)])), 10, 24)
+    # a corneta do peito sopra (shout, 7): o peito abre para o alto, os braços caem para trás, a boca acende e pulsa, as correntes eriçam
+    G["shout"] = (dict({"root": [K(7, Z0, (0, 0.08, 0)), K(15, Z0, (0, 0.06, 0)), K(21, Z0)], "body": [K(4, (4, 0, 0)), K(7, (-8, 0, 0)), K(15, (-7, 0, 0)), K(21, Z0)],
+                        "chest": [K(4, (6, 0, 0), Z0, (0.97, 1, 0.97)), K(7, (-12, 0, 0), Z0, (1.08, 1, 1.08)), K(9, (-11, 0, 0), Z0, (1.03, 1, 1.03)), K(11, (-12, 0, 0), Z0, (1.08, 1, 1.08)),
+                                  K(13, (-11, 0, 0), Z0, (1.03, 1, 1.03)), K(15, (-12, 0, 0), Z0, (1.07, 1, 1.07)), K(21, Z0)],
+                        "head": [K(4, (8, 0, 0)), K(7, (-14, 0, 0)), K(15, (-12, 0, 0)), K(21, Z0)], "core": core([(4, 0.7), (7, 2.2), (9, 1.6), (11, 2.2), (13, 1.6), (15, 2.1), (21, 1.0)])},
+                       **arms([(4, 10, 10, 4, 20), (7, -30, -30, 30, 0), (15, -28, -28, 28, 0), (21, 0, 0, 0, 0)]), **legs([(7, 10, 8), (15, 9, 7), (21, 0, 0)]),
+                       **chains([(4, 6, -4), (7, -12, 20), (8, -8, 14), (9, -12, 20), (10, -8, 14), (11, -12, 20), (12, -8, 14), (13, -12, 20), (15, -10, 18), (21, 0, 0)])), 7, 22)
+    # Correntes (cast_target, 8): a mão de garras aponta e as duas correntes de cima apontam junto por cima dos ombros
+    mark = (dict({"body": [K(5, (-4, 0, 0)), K(8, (6, 0, 0)), K(14, (5, 0, 0)), K(20, Z0)], "chest": [K(5, (-4, 10, 0)), K(8, (4, -12, 0)), K(14, (4, -10, 0)), K(20, Z0)],
+                  "head": [K(8, (4, 6, 0)), K(14, (4, 6, 0)), K(20, Z0)], "core": core([(5, 1.2), (8, 1.5), (14, 1.2), (20, 1.0)])},
+                 **arms([(5, 30, 0, 20, 30), (8, 84, -10, 4, 0), (14, 80, -10, 4, 0), (20, 0, 0, 0, 0)]), **legs([(8, 6, 4), (20, 0, 0)]),
+                 **dict(chains([(5, -10, 12), (8, 4, 8), (14, 2, 8), (20, 0, 0)], "md"), **chains([(5, -16, 10), (8, 74, -4), (11, 68, -4), (14, 72, -4), (20, 0, 0)], "u"))), 8, 22)
+    # talho (atk_sweep, 8): o tronco arma para um lado e o mangual varre de fora a fora; as correntes seguem atrasadas
+    G["spin"] = (dict({"body": [K(4, (0, -30, 0)), K(8, (6, 40, 0), (0, 0, 0.08)), K(12, (5, 52, 0), (0, 0, 0.06)), K(21, Z0)], "chest": [K(4, (0, -26, 0)), K(8, (4, 30, 0)), K(12, (4, 34, 0)), K(21, Z0)],
+                       "head": [K(4, (0, 24, 0)), K(8, (0, -20, 0)), K(12, (0, -24, 0)), K(20, Z0)], "core": core([(4, 1.2), (8, 0.9), (14, 1.0)]),
+                       "arm_l": [K(4, (-40, 0, -70)), K(8, (-70, 0, -30)), K(12, (-60, 0, 10)), K(21, Z0)], "fore_l": [K(4, (-10, 0, 0)), K(8, (-6, 0, 0)), K(21, Z0)],
+                       "arm_r": [K(4, (10, 0, 10)), K(8, (20, 0, 30)), K(12, (18, 0, 26)), K(21, Z0)]},
+                      **legs([(4, 4, -4), (8, 10, 14), (12, 8, 12), (20, 0, 0)]), **chains([(4, 0, 12), (8, -8, 16), (12, 8, 6), (17, -3, 2), (21, 0, 0)])), 8, 22)
+    # guarda (6): os braços cruzam na frente da corneta e as correntes fecham à frente como grades
+    G["brace"] = (dict({"body": [K(6, (4, 0, 0)), K(12, (4, 0, 0))], "chest": [K(6, (6, 0, 0)), K(12, (6, 0, 0))], "head": [K(6, (8, 0, 0)), K(12, (8, 0, 0))], "core": core([(6, 0.6), (12, 0.6)])},
+                       **arms([(6, 50, 50, -30, 70), (12, 48, 48, -30, 70)]), **legs([(6, -8, -6), (12, -8, -6)]), **chains([(6, 46, -10), (12, 44, -10)])), 6, 18)
+    _families(arm, G, {"cast_target": mark})
+    _sclip(arm, "dash", 12, dict({"root": [K(3, Z0, (0, -0.03, 0.3)), K(9, Z0, (0, -0.03, 0.3))], "body": [K(3, (18, 0, 0)), K(9, (18, 0, 0))], "head": [K(3, (-14, 0, 0)), K(9, (-14, 0, 0))]},
+                                 **arms([(3, -46, -46, 12), (9, -46, -46, 12)]), **legs([(3, 30, 24), (9, 30, 24)]), **chains([(3, -30, -6), (9, -30, -6)])))
+    _sclip(arm, "jump", 14, dict({"root": [K(3, Z0, (0, -0.06, 0)), K(7, Z0, (0, 0.5, 0)), K(11, Z0, (0, 0.04, 0))], "body": [K(3, (6, 0, 0)), K(7, (-6, 0, 0)), K(11, (4, 0, 0))]},
+                                 **arms([(3, -10, -10, 6), (7, 30, 30, 30), (11, 0, 0, 6)]), **legs([(3, -10, -8), (7, 16, 12), (11, -4, -4)]), **chains([(3, 10, -4), (7, -20, 14), (11, 6, 0)])))
+    _sclip(arm, "hit", 10, dict({"body": [K(2, (-8, 0, 4), (0, 0, -0.08)), K(5, (3, 0, -2)), K(9, Z0)], "chest": [K(2, (-8, 6, 0)), K(5, (4, -3, 0)), K(9, Z0)], "head": [K(2, (-12, 0, 6)), K(6, Z0)],
+                                 "core": core([(2, 0.6), (6, 1.0)])}, **arms([(2, 20, 20, 16), (6, 0, 0, 0)]), **legs([(2, -12, -10), (6, 0, 0)]), **chains([(2, -18, 12), (5, 8, -2), (9, 0, 0)])))
+    # die: as correntes caem uma a uma para trás; ele desce até o chão, as pernas cedem, o tronco pende e a corneta do peito apaga (silêncio)
+    die = dict({"root": [K(6, Z0, (0, 0.06, 0)), K(14, Z0, (0, -0.16, 0)), K(22, Z0, (0, -0.19, 0)), K(30, Z0, (0, -0.19, 0))],
+                "body": [K(6, (-6, 0, 0)), K(14, (4, 0, 3), (0, -0.2, 0)), K(22, (8, 0, 5), (0, -0.4, 0)), K(26, (7, 0, 5), (0, -0.38, 0)), K(30, (8, 0, 5), (0, -0.4, 0))],
+                "chest": [K(6, (-10, 0, 0)), K(14, (10, 0, -4)), K(22, (26, 0, -8)), K(26, (24, 0, -8)), K(30, (26, 0, -8))],
+                "head": [K(6, (-14, 0, 0)), K(14, (10, 0, 0)), K(22, (30, 0, 8)), K(27, (34, 0, 10))], "core": core([(4, 1.8), (8, 1.0), (11, 1.4), (16, 0.6), (22, 0.2), (28, 0.05)]),
+                "leg_r": [K(8, (-8, 0, 2)), K(14, (-30, 0, 6), Z0, (1, 0.9, 1)), K(22, (-74, 0, 10), (0, 0.04, 0), (1, 0.8, 1)), K(30, (-74, 0, 10), (0, 0.04, 0), (1, 0.8, 1))],
+                "leg_l": [K(8, (-6, 0, -2)), K(14, (-24, 0, -6), Z0, (1, 0.9, 1)), K(22, (-66, 0, -12), (0, 0.04, 0), (1, 0.8, 1)), K(30, (-66, 0, -12), (0, 0.04, 0), (1, 0.8, 1))],
+                "shroud": [K(14, (-10, 0, 0), Z0, (1.1, 0.7, 1.1)), K(22, (-20, 0, 0), Z0, (1.3, 0.4, 1.3)), K(30, (-20, 0, 0), Z0, (1.3, 0.4, 1.3))]},
+               **arms([(6, 20, 20, 20, 0), (14, -4, -4, 8, 0), (22, 14, 10, 6, 20), (30, 14, 10, 6, 20)]))
+    for n, sd, k, i in CH:
+        f0 = 4 + 3 * ((i % 3) * 2 + (0 if sd > 0 else 1))
+        fall = {"u": -126, "m": -104, "d": -62}[n[-1]]
+        die[n] = [K(max(2, f0 - 2), (8, 0, -sd * 6)), K(f0, (-10, 0, -sd * 4)), K(f0 + 6, (fall, 0, sd * 8)), K(f0 + 8, (fall + 9, 0, sd * 8)), K(f0 + 10, (fall, 0, sd * 8))]
+    _sclip(arm, "die", 34, die)
+
+
 BUILDERS = {
     "mob_hargo": hargo,
     "mob_houndmistress": houndmistress,
@@ -1389,5 +1781,7 @@ BUILDERS = {
     "mob_alliance_brazier": alliance_brazier,
     "mob_hungry_banner": hungry_banner,
     "mob_mount_bronze_steed": bronze_steed,
+    "mob_tribute_scales": tribute_scales,
+    "mob_herald_risen": herald_risen,
 }
 HUMANOIDS = {"mob_hargo", "mob_lanista", "mob_eternal_champion", "mob_herald"}      # saem por chibi_kit.export_glb (malha skinned)

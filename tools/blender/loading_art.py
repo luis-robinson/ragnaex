@@ -125,6 +125,9 @@ BOSSES = {
     "boss_countess": {"model": "mob_countess", "scale": 1.5},
     "boss_ressoa": {"model": "mob_ressoa", "scale": 1.45},
     "boss_sylvare_echo": {"model": "mob_sylvare_echo", "scale": 1.25},
+    # R1 M5 (alas novas da raide): o Mestre de Cerimônias no Salão de Baile e a Noiva no Lago dos Espelhos
+    "boss_host_ceremony": {"model": "mob_ceremony_master", "scale": 1.5},
+    "boss_mirror_bride": {"model": "mob_mirror_bride", "scale": 1.4},
     # Viveiro de Seiva: modelo próprio (viveiro_mobs.py; = MonstersCatalog.viveiro_model com o GLB em assets/models)
     "boss_sap_mother": {"model": "mob_sap_mother", "scale": 2.0},
     # Arquivo de Vel'Thar: modelo próprio (archive_mobs.py); escala = a do MonsterDef (GDD arquivo-de-velthar §3.10 pede 1,8)
@@ -137,6 +140,11 @@ BOSSES = {
     # Guardiões das Fendas do 60 (E3) que ainda não tinham foto de masmorra
     "lich_king": {"model": "mob_lich_king", "scale": 1.7},
     "boss_eternal_champion": {"model": "mob_eternal_champion", "scale": 1.5},
+    # M6: alas novas do R2 (Coração da Colmeia) e do R3 (O Trono Rubro)
+    "boss_r2_root_maw": {"model": "mob_root_maw_b3", "scale": 2.6},
+    "boss_r2_choir": {"model": "mob_hungry_choir", "scale": 1.5},
+    "boss_r3_crowned_brute": {"model": "mob_red_brute_g2", "scale": 2.3},
+    "boss_r3_living_furnace": {"model": "mob_molten_g2", "scale": 2.4},
 }
 
 # id -> nome (MapDef.name), chão (ground_color), clima, câmera. `boss` (masmorras) = chefe na foto: `id` (BOSSES),
@@ -319,6 +327,16 @@ ZONES = {
                    "hall": {"focus": (0, 17.5), "fill": 0.6},
                    "boss": {"id": "boss_sylvare_echo", "clip": "idle", "frame": 12, "turn": 20, "foot": 1.2, "foot_col": (0.9, 0.86, 1.0)},
                    "cam": {"at": (0, 12), "h": 1.6, "az": -10, "dist": 26, "elev": 13, "pitch": 9, "fov": 44}},
+    # R1 M5: alas 1 e 2 (build_raid.py). Baile: jogo (2, -58), o Mestre no pouso do fundo (2, -67), cadeirões atrás;
+    # Lago: jogo (40, 34), a boca fica a nordeste no Blender e o portal da ala 3 ao fundo (az 145 olha da boca para o fundo)
+    "rift_heart_w1": {"name": "Os Salões da Corte", "ground": (0.6, 0.58, 0.62), "mood": "dungeon", "ambient": (1.0, 0.88, 0.94),
+                      "hall": {"focus": (2, 67), "fill": 0.55},
+                      "boss": {"id": "boss_host_ceremony", "clip": "idle", "frame": 12, "turn": 20, "foot": 1.0},
+                      "cam": {"at": (2, 61.5), "h": 1.6, "az": 0, "dist": 26, "elev": 13, "pitch": 9, "fov": 44}},
+    "rift_heart_w2": {"name": "O Desfile dos Espelhos", "ground": (0.62, 0.62, 0.68), "mood": "dungeon", "ambient": (0.92, 0.9, 1.0),
+                      "hall": {"focus": (40, -34), "fill": 0.6},
+                      "boss": {"id": "boss_mirror_bride", "clip": "idle", "frame": 12, "turn": 20, "foot": 1.2, "foot_col": (0.86, 0.9, 1.0)},
+                      "cam": {"at": (43.2, -29.5), "h": 1.6, "az": 145, "dist": 26, "elev": 13, "pitch": 9, "fov": 44}},
     # Viveiro de Seiva (Brejo das Teias, 17-19): a Muda-Mãe no Berço (jogo (-7.5, -45) -> Blender y 45), a raiz-mãe ao fundo
     "dg_viveiro": {"name": "Viveiro de Seiva", "ground": (0.5, 0.44, 0.3), "mood": "dungeon", "ambient": (0.95, 0.84, 0.62),
                    "hall": {"focus": (-7.5, 47), "fill": 0.5},
@@ -375,6 +393,24 @@ ZONES = {
     "throne_heart": {"name": "O Trono Rubro", "ground": (0.44, 0.38, 0.3), "mood": "dungeon", "ambient": (1.0, 0.88, 0.76),
                      "hall": {"focus": (0, 17.5), "fill": 0.45},
                      "cam": {"at": (0, 14.5), "h": 2.4, "az": -14, "dist": 18, "elev": 13, "pitch": 7, "fov": 46}},
+    # M6: alas 1 e 2 do R2 e do R3 (raid_m6.py). Foto = a arena de um chefe da ala cujo modelo já existe (Poço de Raiz,
+    # Cratera Funda, Quartel, Fornalha); `ground` = MapsCatalog.DUNGEON_DEFS[<ala>]["ground"]
+    "hive_heart_w1": {"name": "A Garganta da Colmeia", "ground": (0.42, 0.42, 0.34), "mood": "dungeon", "ambient": (0.95, 0.9, 0.75),
+                      "hall": {"focus": (52, -38), "fill": 0.5},
+                      "boss": {"id": "boss_r2_root_maw", "clip": "idle", "frame": 12, "turn": 18, "foot": 1.6, "foot_col": (1.0, 0.84, 0.56)},
+                      "cam": {"at": (54.3, -33.0), "h": 1.8, "az": 155.6, "dist": 24, "elev": 13, "pitch": 9, "fov": 44}},
+    "hive_heart_w2": {"name": "Os Favos da Ninhada", "ground": (0.46, 0.42, 0.32), "mood": "dungeon", "ambient": (0.96, 0.88, 0.7),
+                      "hall": {"focus": (-54, 62), "fill": 0.5},
+                      "boss": {"id": "boss_r2_choir", "clip": "idle", "frame": 12, "turn": 20, "foot": 1.6, "foot_col": (1.0, 0.84, 0.56)},
+                      "cam": {"at": (-48.6, 62.9), "h": 1.8, "az": 100, "dist": 26, "elev": 13, "pitch": 9, "fov": 44}},
+    "throne_heart_w1": {"name": "O Pátio da Guarda Rubra", "ground": (0.42, 0.37, 0.3), "mood": "dungeon", "ambient": (1.0, 0.88, 0.76),
+                        "hall": {"focus": (58, 46), "fill": 0.5},
+                        "boss": {"id": "boss_r3_crowned_brute", "clip": "idle", "frame": 12, "turn": 20, "foot": 1.2},
+                        "cam": {"at": (53.2, 48.6), "h": 1.7, "az": -118.4, "dist": 22, "elev": 13, "pitch": 9, "fov": 44}},
+    "throne_heart_w2": {"name": "As Forjas do Juramento", "ground": (0.38, 0.34, 0.3), "mood": "dungeon", "ambient": (1.0, 0.84, 0.7),
+                        "hall": {"focus": (-74, -4), "fill": 0.5},
+                        "boss": {"id": "boss_r3_living_furnace", "clip": "idle", "frame": 12, "turn": 20, "foot": 1.4, "foot_col": (1.0, 0.72, 0.4)},
+                        "cam": {"at": (-70.7, -8.4), "h": 1.8, "az": 36.5, "dist": 24, "elev": 13, "pitch": 9, "fov": 44}},
 }
 
 

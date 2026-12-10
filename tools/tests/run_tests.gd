@@ -4388,6 +4388,17 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_raid_lockout(gd, sim, save)
 	_reseed(sim, "_check_raid_door")
 	_check_raid_door(gd, sim, save)
+	for fn in ["_check_r1_wings", "_check_r1_council", "_check_r1_transition", "_check_r1_heroic", "_check_r1_loot", "_check_r1_quests",
+			"_check_r1_presentation", "_check_r1_wing_dungeon", "_check_raid_stage_tags", "_check_raid_trash_count"]:     # R1 M5
+		_reseed(sim, fn)
+		call(fn, gd, sim, save)
+	for fn in ["_check_r2_presentation", "_check_r2_wings", "_check_r2_council", "_check_r2_transition", "_check_r2_bosses", "_check_r2_heroic", "_check_r2_loot", "_check_r2_quests"]:     # R2 M6
+		_reseed(sim, fn)
+		call(fn, gd, sim, save)
+	for fn in ["_check_r3_presentation", "_check_r3_wings", "_check_r3_council", "_check_r3_transition", "_check_r3_arena", "_check_r3_bosses", "_check_r3_heroic", "_check_r3_loot",
+			"_check_r3_split_soak", "_check_r3_hint_lines", "_check_r3_quests"]:     # R3 M6
+		_reseed(sim, fn)
+		call(fn, gd, sim, save)
 	_reseed(sim, "_check_vfx_v3v5")
 	_check_vfx_v3v5()
 	_reseed(sim, "_check_loading_steps")
@@ -13919,6 +13930,8 @@ func _check_fort_lair(gd, sim, fid: String, label: String, min_lakes: int) -> vo
 ## Dungeon: entrada e saída casam, chefe no fim, tudo alcançável, bots não entram sozinhos.
 func _check_dungeons(gd, sim) -> void:
 	for did in MapsCatalog.DUNGEON_DEFS:
+		if not gd.maps.has(did):                 # R2 M6: ala nova sem o JSON do Blender ainda não está no catálogo
+			continue
 		var md: MapDef = gd.maps[did]
 		var zone: MapDef = gd.maps[md.parent_map]
 		sim.load_map(md)
@@ -13928,15 +13941,19 @@ func _check_dungeons(gd, sim) -> void:
 				entry = pt
 		check(not entry.is_empty(), "%s: entrada em %s" % [did, zone.id])
 		var exit := {}
+		var outs: Array = [zone.id]
+		var raid_of := RaidLadderSystem.raid_of_map(did)
+		if raid_of != "" and RaidLadderSystem.wing_index(raid_of, did) > 0:     # ala 2+ da raide (R1 M5): a saída pode ir para fora da raide
+			outs.append(gd.maps[RaidLadderSystem.entry_map(raid_of)].parent_map)
 		for pt in md.portals:
-			if pt["target_map"] == zone.id:
+			if pt["target_map"] in outs and (exit.is_empty() or pt["target_map"] == zone.id):
 				exit = pt
-		check(not exit.is_empty(), "%s: saída volta para %s" % [did, zone.id])
+		check(not exit.is_empty(), "%s: saída volta para %s" % [did, " ou ".join(outs)])
 		check(zone.portals[0]["target_map"] != did, "%s: entrada não é o portal principal da zona (fallback dos bots)" % did)
 		if not entry.is_empty() and not exit.is_empty():
 			check(sim.is_walkable(entry["target_pos"], md, 0.45), "%s: chegada andável" % did)
-			check(sim.is_walkable(exit["target_pos"], zone, 0.45), "%s: retorno na zona andável" % did)
-			check(exit["target_pos"].distance_to(entry["pos"]) > float(entry["radius"]) + 1.0, "%s: retorno fora do portal" % did)
+			check(sim.is_walkable(exit["target_pos"], gd.maps[exit["target_map"]], 0.45), "%s: retorno na zona andável" % did)
+			check(exit["target_map"] != zone.id or exit["target_pos"].distance_to(entry["pos"]) > float(entry["radius"]) + 1.0, "%s: retorno fora do portal" % did)
 		# válvulas (Ato IV): abertas para medir o alcance; fechada = bloqueio é provado em _check_act4_wp6
 		var marks: Array = md.obstacles.filter(func(o): return o.has("no_mark")).map(func(o): return str(o["no_mark"]))
 		for mk in marks:
@@ -13955,6 +13972,8 @@ func _check_dungeons(gd, sim) -> void:
 		var want: int = MapsCatalog.DUNGEON_DEFS[did].get("bosses", 1)
 		if did in MapsCatalog.ACT5_WP6_MAPS:          # Ato V: o chefe entra com o WP8 (spawner do boss_hint só com o monstro no catálogo)
 			want = MapsCatalog.act5_bosses_ready(did)
+		if raid_of != "":                              # ala de raide (R1 M5): os chefes da ala no RAID_LADDER + os outros membros do Conselho
+			want = _wing_boss_count(gd, raid_of, did)
 		check(bosses == want, "%s: %d chefe(s) (%d)" % [did, want, bosses])
 		for pt in md.portals:
 			check(_reached(seen, pt["pos"]), "%s: portal %s alcançável" % [did, pt["id"]])
@@ -19089,7 +19108,7 @@ func _check_review_fixes(gd, sim) -> void:
 	for mid in gd.maps:
 		for pt in gd.maps[mid].portals:
 			if pt.has("gate"):
-				check(pt["id"].begins_with("to_") and gd.maps[pt["target_map"]].parent_map != "" and pt["target_map"] != gd.maps[mid].parent_map or pt["target_map"] in ["city_port", "field_forest", "field_ruins", "elf_city", "fort_ghoul", "fort_bones", "fort_frost", "lich_citadel", "field_steppe", "fort_trolls", "fort_fire", "fort_war", "field_kharzun", "city_lumeria", "field_parade", "rift_garden", "field_marsh", "field_oaths", "city_semeadura", "field_living", "field_spore", "hive_core", "city_concordia", "field_ash", "field_forge", "throne_citadel"] or (pt["id"].begins_with("door_in_") and gd.maps[pt["target_map"]].interior), "portão %s só na ida" % pt["id"])     # porta trancada de casa (Salão do Duque): só a entrada tem portão
+				check((pt["id"].begins_with("to_") or pt["id"].begins_with("wing_")) and gd.maps[pt["target_map"]].parent_map != "" and pt["target_map"] != gd.maps[mid].parent_map or pt["target_map"] in ["city_port", "field_forest", "field_ruins", "elf_city", "fort_ghoul", "fort_bones", "fort_frost", "lich_citadel", "field_steppe", "fort_trolls", "fort_fire", "fort_war", "field_kharzun", "city_lumeria", "field_parade", "rift_garden", "field_marsh", "field_oaths", "city_semeadura", "field_living", "field_spore", "hive_core", "city_concordia", "field_ash", "field_forge", "throne_citadel"] or (pt["id"].begins_with("door_in_") and gd.maps[pt["target_map"]].interior), "portão %s só na ida" % pt["id"])     # wing_ = ida para a próxima ala da raide (R1 M5); porta trancada de casa (Salão do Duque): só a entrada tem portão
 	for x in [chief, near, mob, other, nec, ber, pal, bis]:
 		sim.despawn(x)
 
@@ -21198,7 +21217,12 @@ static func _sig_warn(s: SkillDef) -> float:
 		return float(fx["barrage"].get("delay", fx["barrage"].get("warn", Balance.BOSS_HAZARD_DELAY)))     # creep_all usa "warn"
 	return s.startup
 
+## Mesmo personagem em outra luta: a Vessaline do R1 (e a forma Erguida) leva o kit da Vessaline da história (GDD §5.4 "kit de hoje").
+const SIG_SAME_CHARACTER := {"boss_vessaline": "vessaline", "boss_vessaline_risen": "vessaline", "boss_r2_choir": "boss_choir",     # R2 M6: o Coro da raide = o kit de hoje
+	"boss_r3_herald": "herald", "boss_r3_herald_risen": "herald"}     # R3 M6: o Arauto da raide (e a forma Desperta) = o kit do Arauto do campo
+
 func _check_boss_signatures(gd) -> void:
+	var sig_chars := {}
 	for k in ["islands", "mark", "boss_channel", "repeat", "avalanche", "wall", "decoys"]:
 		check(k in SkillDef.EFFECT_KEYS, "assinaturas: efeito %s em SkillDef.EFFECT_KEYS" % k)
 	var owners := {}
@@ -21208,15 +21232,24 @@ func _check_boss_signatures(gd) -> void:
 		for ph in md.phases:
 			ids.append_array(ph.get("skills", []))
 		var sigs: Array = ids.filter(func(id): return gd.skills.has(id) and (gd.skills[id] as SkillDef).boss_signature)
+		var who: String = SIG_SAME_CHARACTER.get(mid, mid)
 		for id in sigs:
-			owners[id] = int(owners.get(id, 0)) + 1
+			if not (sig_chars.get(id, []) as Array).has(who):     # o mesmo personagem em outra luta/forma conta uma vez só
+				sig_chars[id] = (sig_chars.get(id, []) as Array) + [who]
+				owners[id] = int(owners.get(id, 0)) + 1
 		if SIG_BOSSES.has(mid):
 			check(sigs.size() == 1 and sigs[0] == SIG_BOSSES[mid], "AC-S1 %s: exatamente 1 assinatura (%s)" % [mid, ", ".join(sigs)])
 		elif not sigs.is_empty():
 			check(md.is_boss, "assinatura só em chefe (%s)" % mid)
-	for rid in MapsCatalog.RIFTS:              # masmorra grande do 60 (M1): assinatura que só o eco do chefe ganha na instância
+	for rid in MapsCatalog.RIFTS.keys() + ["hive_heart_w2"]:     # masmorra grande do 60 (M1) e ala de raide (R2 M6): assinatura que só o eco ganha
 		var mods: Dictionary = MapsCatalog.rift_boss_mods(rid)
 		for bid in mods:
+			var swapped := {}
+			for k in mods[bid].get("heroic_swap", {}):
+				var nid: String = str(mods[bid]["heroic_swap"][k])
+				if gd.skills.has(nid) and (gd.skills[nid] as SkillDef).boss_signature and not swapped.has(nid):
+					swapped[nid] = true
+					owners[nid] = int(owners.get(nid, 0)) + 1
 			for pre in ["add", "heroic"]:
 				for id in mods[bid].get(pre + "_skills", []):
 					if gd.skills.has(id) and (gd.skills[id] as SkillDef).boss_signature:
@@ -22337,6 +22370,13 @@ func _check_boss_mechanics(gd) -> void:
 		var kit: Array = md.skill_ids.duplicate()      # cópia: Array(tipado) devolve o MESMO array (append mexeria no MonsterDef)
 		for ph in md.phases:
 			kit.append_array(ph.get("skills", []))
+		if md.council != "":                           # R1 M5: o Conselho luta junto; a resposta ao longe pode vir de outro membro
+			for oid in gd.monsters:
+				var od: MonsterDef = gd.monsters[oid]
+				if oid != bid and od.council == md.council:
+					kit.append_array(od.skill_ids)
+					for ph in od.phases:
+						kit.append_array(ph.get("skills", []))
 		var ranged_answer := false
 		var summons := false
 		for sid in kit:
@@ -22358,8 +22398,13 @@ func _check_boss_mechanics(gd) -> void:
 					summons = true
 					var ad: MonsterDef = gd.monsters.get(str(sk.effects[key]["id"]))
 					check(ad != null and ad.xp == 0 and ad.loot_table == "", "%s: lacaio de %s sem XP/loot" % [bid, sid])
-		check(ranged_answer, "%s: tem resposta para quem luta de longe (alcance 10 m+ com mira, chuva ou gancho)" % bid)
-		if grp == "group":
+		# M6 (R2/R3): a tabela de cada luta do GDD m6-r2-r3-proposta manda (corrida corpo a corpo, conselho); _check_r2_*/_check_r3_* conferem
+		var m6_raid: bool = bid in MonstersCatalog.R2_PROBE_BOSSES or bid in MonstersCatalog.R3_PROBE_BOSSES
+		check(ranged_answer or m6_raid, "%s: tem resposta para quem luta de longe (alcance 10 m+ com mira, chuva ou gancho)" % bid)
+		if grp == "group" and (bid in MonstersCatalog.R1_PROBE_BOSSES or m6_raid):
+			# R1 M5 (GDD §5.4): cada luta segue a tabela própria (Conselho, Fontes, transição); _check_r1_* confere as fases e lacaios
+			check(not md.phases.is_empty() and md.berserk_after > 0.0, "%s: chefe de raide com fases e fúria por tempo" % bid)
+		elif grp == "group":
 			# Ato III (GDD ato3-excesso-45-50 §4: "3–4 fases" contando a F1 a 100%): 2 limiares bastam
 			var act3: bool = bid in MonstersCatalog.ACT3_FIELD_BOSSES or bid in MonstersCatalog.ACT3_WP6_BOSSES or bid in MonstersCatalog.ACT4_BOSSES 					or bid in MonstersCatalog.ACT5_BOSSES     # Ato IV e V: mesma regra (§4 "3–4 fases" com a F1)
 			var min_phases := 2 if act3 else 3
@@ -22373,7 +22418,8 @@ func _check_boss_mechanics(gd) -> void:
 				summons = summons or md.phases.any(func(ph): return ph.has("summon"))
 			check(md.phases.size() >= min_phases and summons and md.berserk_after > 0.0, "%s: chefe de grupo com 3 fases, lacaios no ritmo e fúria por tempo" % bid)
 			if bid in ACT3_NO_WARD or bid in ACT4_NO_WARD or bid in ACT5_NO_WARD:
-				check(not md.phases.any(func(ph): return ph.has("ward")), "%s: sem ward por desenho (GDD ato3/4/5 §4.1)" % bid)
+				# R3 M6 (P8 a): O Preço dos Cinco do Trono = escudo dos ecos dos povos, de propósito (também na Normal)
+				check(not md.phases.any(func(ph): return ph.has("ward") and str(ph.get("ward_of", "")) != "throne_echo_"), "%s: sem ward por desenho (GDD ato3/4/5 §4.1)" % bid)
 			else:
 				check(md.phases.any(func(ph): return ph.has("ward")), "%s: alguma fase protegida pelos lacaios (ward)" % bid)
 		elif grp == "elite":
@@ -22731,7 +22777,7 @@ func _check_boss_crowd(gd, sim) -> void:
 	# chefe de raide (BOSS_CROWD_RAID): tabela própria, uma entrada por tamanho de grupo, igual ao comum até o trio
 	for bid in Balance.BOSS_CROWD_RAID:
 		var tb: Array = Balance.BOSS_CROWD_RAID[bid]
-		check(gd.monsters.has(bid) and gd.monsters[bid].is_boss and tb.size() == Balance.PARTY_MAX + 1 and not Balance.BOSS_CROWD_EXTRA.has(bid), "raide %s: chefe, tabela 0..PARTY_MAX, fora do BOSS_CROWD_EXTRA" % bid)
+		check(gd.monsters.has(bid) and gd.monsters[bid].is_boss and tb.size() in [Balance.PARTY_MAX + 1, Balance.RAID_HEROIC_SIZE + 1] and not Balance.BOSS_CROWD_EXTRA.has(bid), "raide %s: chefe, tabela 0..PARTY_MAX (ou 0..RAID_HEROIC_SIZE na raide de 10), fora do BOSS_CROWD_EXTRA" % bid)
 		var own := true
 		for n in tb.size():
 			own = own and is_equal_approx(MobSystem.crowd_mult(n, bid), float(tb[n])) and (n > 3 or is_equal_approx(float(tb[n]), MobSystem.crowd_mult(n)))
@@ -23231,8 +23277,9 @@ func _check_tank_pull(gd, sim) -> void:
 ## vazio (todo mapa de hoje) nada muda no bot. `--only=bot_dungeon`
 func _check_bot_dungeon(gd, sim) -> void:
 	# masmorra grande do catálogo (M1: Fenda/instância) só abre para o grupo do jogador: lá a regra não manda (o jogador lidera)
-	var open_dg: Array = gd.maps.keys().filter(func(mid): return not (gd.maps[mid] as MapDef).dungeon.is_empty() and not (gd.maps[mid] as MapDef).instance)
-	check(open_dg.is_empty(), "bot_dungeon: mapa do catálogo com bloco dungeon é instância do grupo do jogador: %s" % [open_dg])
+	var open_dg: Array = gd.maps.keys().filter(func(mid): return not (gd.maps[mid] as MapDef).dungeon.is_empty() and not (gd.maps[mid] as MapDef).instance and RaidLadderSystem.raid_of_map(mid) == "")
+	# (fora as alas de raide, R1 M5: a Normal é mapa compartilhado (§5.4); a rota guia grupos só de bots)
+	check(open_dg.is_empty(), "bot_dungeon: mapa do catálogo com bloco dungeon é instância do grupo do jogador (fora as alas de raide): %s" % [open_dg])
 	var saved := {"maps": sim.maps, "player": sim.player, "away": sim.away_every, "wb": sim.world_boss}
 	sim.maps = {}
 	sim.away_every = 1
@@ -26859,6 +26906,10 @@ func _check_horde_stats(gd) -> void:
 			# hp 12,4 com atk 0,8 (mortes do grupo completo <= 2, aleatórios >= 120 s): teto nomeado 13
 			if id in MonstersCatalog.ACT5_BOSSES:
 				top = (13.0 if id == "boss_red_throne" else 6.5) if k == "hp" else 2.5
+			# raides do M6 (R2 Colmeia 55, R3 Trono 60): chefes da raide com os tetos dos chefes do ato, como os do R1 já têm pela regra
+			# dos chefes 47+ do Ato III (facção); GDD m6-r2-r3-proposta, vida por Balance.R2_*/R3_*
+			if md.stat_role == "chefe" and (id.begins_with("boss_r2_") or id.begins_with("boss_r3_")):
+				top = 6.5 if k == "hp" else 2.5
 			# chefe de mundo (momentos-do-mundo §10): luta aberta de 8-15 pessoas, vida calibrada no boss_probe --party=8
 			if k == "hp" and MonstersCatalog.WORLD_BOSSES.has(id):
 				top = Balance.WORLD_BOSS_HP_MOD_MAX
@@ -31288,7 +31339,8 @@ func _check_kharzun_rewards(gd, sim) -> void:
 	check(Balance.MOUNT_KINDS.has("dire_wolf") and Balance.MOUNT_KINDS["dire_wolf"]["quest"] == "hx_ov_hatch" and gd.quests.has("hx_ov_hatch"), "Kharzun: lobo atroz liberado por hx_ov_hatch")
 	for k in Balance.MOUNT_KINDS:      # tipos de MVP: modelo em produção (o _check_mvp tolera a falta e confere o cavalo de reserva)
 		if str(Balance.MOUNT_KINDS[k].get("mvp", "")) == "":
-			check(EntityView.MOUNT_LOOKS.has(k) and ResourceLoader.exists("res://assets/models/%s.glb" % EntityView.MOUNT_LOOKS[k][0]), "montaria %s: modelo" % k)
+			# modelo de verdade vem do MountLook (recolor usa o GLB de outra montaria)
+			check(MountLook.has_model(k) and ResourceLoader.exists("res://assets/models/%s.glb" % MountLook.model_of(k)), "montaria %s: modelo" % k)
 	check(EntityView.WOLF_COATS.all(func(c): return absf(c.r - c.g) < 0.08 and absf(c.g - c.b) < 0.08), "lobo atroz: pelagens cinzentas")
 	check(p.mount_kind == "horse" and not ws.set_mount_kind(p, "dire_wolf") and p.mount_kind == "horse", "lobo atroz: sem a missão, só cavalo")
 	check(MountSystem.from_save(p, "dire_wolf") == "horse" and MountSystem.from_save(p, "xyz") == "horse", "lobo atroz: save sem a missão (ou antigo) volta ao cavalo")
@@ -31764,7 +31816,7 @@ func _check_act3_quests(gd, sim) -> void:
 						for ph in gd.monsters[bid].phases:
 							if str((ph.get("summon", {}) as Dictionary).get("id", "")) == t:
 								summoned = true
-					check(gd.monsters.has(t) and (summoned or (MapsCatalog.ACT3_MAPS + MapsCatalog.ACT3_WP6_MAPS).any(func(m): return gd.maps.has(m) and gd.maps[m].spawners.any(func(sp): return sp["monster_id"] == t))),
+					check(gd.monsters.has(t) and (summoned or (MapsCatalog.ACT3_MAPS + MapsCatalog.ACT3_WP6_MAPS + MapsCatalog.R1_WING_MAPS).any(func(m): return gd.maps.has(m) and gd.maps[m].spawners.any(func(sp): return sp["monster_id"] == t))),
 						"Ato III %s: alvo %s existe e nasce num mapa do Ato III" % [qid, t])
 			QuestDef.Type.COLLECT:
 				check(gd.items.has(q.target_id) and drop_ok.call(q.target_id), "Ato III %s: %s se colhe ou cai nos mapas do Ato III" % [qid, q.target_id])
@@ -32169,52 +32221,72 @@ func _check_raid_courts(gd, sim) -> void:
 
 func _check_raid_court(gd, row: Dictionary) -> void:
 	var tag := "raide %d" % int(row["act"])
-	var rh: MapDef = gd.maps[row["map"]]
 	var ws := WorldSim.new()
-	ws.load_map(rh)
-	var arrival: Vector3 = rh.spawn_point
+	# R1 M5: raide em alas = os mapas de todas as alas (o chefe final na última); as outras, um mapa só
+	var maps: Array = []
+	for w in MapsCatalog.RAID_LADDER.get(row["map"], {}).get("wings", []):
+		if gd.maps.has(str(w["map"])) and not (str(w["map"]) in maps):
+			maps.append(str(w["map"]))
+	if not (row["map"] in maps):
+		maps.append(row["map"])
 	var boss_at := Vector3.INF
-	for sp in rh.spawners:
-		if sp["monster_id"] == row["boss"]:
-			boss_at = sp["pos"]
+	for mp in maps:
+		ws.load_map(gd.maps[mp])
+		for sp in gd.maps[mp].spawners:
+			if sp["monster_id"] == row["boss"]:
+				boss_at = sp["pos"]
+	var rh: MapDef = gd.maps[row["map"]]
 	check(boss_at != Vector3.INF, "%s: o chefe %s nasce na sala" % [tag, row["boss"]])
 	# a Corte: ecos do ato só na raide, mais fortes que a origem, carta da origem, sem escolta
 	var court_ids: Array = MonstersCatalog.court_ids(row["map"])
 	var court_n := 0
-	for sp in rh.spawners:
-		var mid: String = sp["monster_id"]
-		if not (mid in court_ids):
-			continue
-		court_n += int(sp["count"])
-		var md: MonsterDef = gd.monsters[mid]
-		check(ws.is_walkable(sp["pos"], rh, 0.45), "%s: bando %s em chão andável (%s)" % [tag, mid, sp["pos"]])
-		check((sp["pos"] as Vector3).distance_to(boss_at) > 19.0 + float(sp["radius"]), "%s: %s fora da arena do chefe" % [tag, mid])
-		check((sp["pos"] as Vector3).distance_to(arrival) > md.aggro_range + float(sp["radius"]), "%s: %s não puxa quem chega (%.1f m)" % [tag, mid, (sp["pos"] as Vector3).distance_to(arrival)])
+	for mp in maps:
+		var md_map: MapDef = gd.maps[mp]
+		# R2 M6: a Crisálida no lugar provisório (corredor de hoje, sem o salão novo do Blender) não conta como arena
+		var bosses_at: Array = []
+		for sp2 in md_map.spawners:
+			if gd.monsters.has(sp2["monster_id"]) and gd.monsters[sp2["monster_id"]].is_boss and not (sp2["monster_id"] == "boss_r2_chrysalis" and not MapsCatalog.r2_hall_ready()) \
+					and not (sp2["monster_id"] == "boss_r3_herald" and not MapsCatalog.r3_hall_ready()):     # R3 M6: idem o Arauto
+				bosses_at.append(sp2["pos"])
+		for sp in md_map.spawners:
+			var mid: String = sp["monster_id"]
+			if not (mid in court_ids):
+				continue
+			court_n += int(sp["count"])
+			var md: MonsterDef = gd.monsters[mid]
+			check(ws.is_walkable(sp["pos"], md_map, 0.45), "%s: bando %s em chão andável (%s, %s)" % [tag, mid, mp, sp["pos"]])
+			check(bosses_at.all(func(q): return (sp["pos"] as Vector3).distance_to(q) > 19.0 + float(sp["radius"])), "%s: %s fora da arena dos chefes (%s)" % [tag, mid, mp])
+			check((sp["pos"] as Vector3).distance_to(md_map.spawn_point) > md.aggro_range + float(sp["radius"]), "%s: %s não puxa quem chega (%s, %.1f m)" % [tag, mid, mp, (sp["pos"] as Vector3).distance_to(md_map.spawn_point)])
 	check(court_n >= 12, "%s: a Corte tem ao menos 12 no corredor (%d)" % [tag, court_n])
 	var rc: Dictionary = MonstersCatalog.RAID_COURTS[row["map"]]
 	for b in rc["names"]:
 		var cid: String = str(b) + str(rc["suffix"])
 		var md: MonsterDef = gd.monsters.get(cid)
 		var base: MonsterDef = gd.monsters[b]
-		check(md != null and md.level == int(Balance.RAID_COURT_LEVELS[row["map"]]) and md.hp > base.hp and md.atk > base.atk and md.xp > base.xp and md.model == base.model
+		check(md != null and md.level == int(Balance.RAID_COURT_LEVELS[row["map"]]) and md.hp > base.hp and (md.atk > base.atk or base.atk == 0) and md.xp > base.xp and md.model == base.model
 			and md.escort.is_empty() and md.loot_table == rc["loot"] and gd.card_of.get(cid, "") == gd.card_of.get(b, "-") and MonstersCatalog.court_base(cid) == b,
 			"%s: %s = eco mais forte de %s (modelo, carta, sem escolta)" % [tag, cid, b])
 		var where: Array = []
 		for mid in gd.maps:
 			if gd.maps[mid].spawners.any(func(sp2): return sp2["monster_id"] == cid):
 				where.append(mid)
-		check(where == [row["map"]], "%s: %s só nasce na raide (%s)" % [tag, cid, where])
+		# R2 M6: as origens novas da Corte só nascem nas alas novas (JSON do Blender); antes delas, nenhum spawner é o esperado
+		var wing_only: bool = row["map"] == "hive_heart" and not MapsCatalog.r2_wings_ready() and b in MonstersCatalog.R2_WING_COURT \
+			or row["map"] == "throne_heart" and not MapsCatalog.r3_wings_ready() and b in MonstersCatalog.R3_WING_COURT
+		check((wing_only and where.is_empty()) or (not where.is_empty() and where.all(func(w2): return w2 in maps)), "%s: %s só nasce na raide (%s)" % [tag, cid, where])
 	var mats: Dictionary = Balance.PLUS_ACT_MATS.filter(func(r): return int(r["level"]) == int(row["act"]))[0]
 	var lt: LootTable = gd.loot_tables[rc["loot"]]
 	check(lt.entries.any(func(en): return en["item"] == mats["low"] and float(en["chance"]) >= 1.0) and lt.entries.any(func(en): return en["item"] == mats["high"]),
 		"%s: a Corte sempre deixa %s e às vezes %s" % [tag, mats["low"], mats["high"]])
 	# quem guarda a entrada
 	var warden: Dictionary = {}
-	for n in rh.npcs:
+	var wmap: MapDef = gd.maps[maps[0]]          # a entrada da raide = 1ª ala
+	for n in wmap.npcs:
 		if n["id"] == row["warden"]:
 			warden = n
-	check(not warden.is_empty() and warden["role"] == "quest" and ws.is_walkable(warden["pos"], rh, 0.45) and (warden["pos"] as Vector3).distance_to(arrival) < 10.0,
-		"%s: %s na entrada, em chão andável" % [tag, row["warden"]])
+	check(not warden.is_empty() and warden["role"] == "quest" and ws.is_walkable(warden["pos"], wmap, 0.45) and (warden["pos"] as Vector3).distance_to(wmap.spawn_point) < 10.0,
+		"%s: %s na entrada (%s), em chão andável" % [tag, row["warden"], wmap.id])
+	check(maps.all(func(mp): return mp == wmap.id or not gd.maps[mp].npcs.any(func(n): return n["id"] == row["warden"])), "%s: %s só na entrada" % [tag, row["warden"]])
 	# as 3 missões: repetíveis em corrente, ouro + materiais do lendário do ato
 	var chain: Array = row["chain"]
 	for i in range(chain.size()):
@@ -32268,9 +32340,9 @@ func _check_act3_wp6_maps(gd, sim) -> void:
 		["city_lumeria", "dg_mirrors", "to_dg_mirrors", 48, [MapsCatalog.Q3_BELLS], "boss_countess"],
 		["field_parade", "dg_conservatory", "to_dg_conservatory", 48, ["hx3_choir_open"], "boss_ressoa"],
 		["field_parade", "rift_garden", "to_rift_garden", 49, [MapsCatalog.Q3_MIRRORS, MapsCatalog.Q3_VEIL_OPEN], "vessaline"],
-		["rift_garden", "rift_heart", "to_rift_heart", 0, [MapsCatalog.Q3_VEIL], "boss_sylvare_echo"]]     # raide: só a missão (2026-12-08)
+		["rift_garden", RaidLadderSystem.entry_map("rift_heart"), "to_rift_heart", 0, [MapsCatalog.Q3_VEIL], "boss_host_ceremony"]]     # raide: só a missão (2026-12-08); R1 M5: leva à 1ª ala
 	var ws := WorldSim.new()
-	for mid in ["field_perfume", "city_lumeria", "field_parade"] + MapsCatalog.ACT3_WP6_MAPS:
+	for mid in ["field_perfume", "city_lumeria", "field_parade"] + MapsCatalog.ACT3_WP6_MAPS + MapsCatalog.R1_WING_MAPS.filter(func(w): return gd.maps.has(w)):
 		ws.load_map(gd.maps[mid])
 	var pl: SimEntity = ws.spawn_player(gd.classes["paladin"], "Wp6", "field_parade")
 	for r in rows:
@@ -45141,7 +45213,7 @@ func _check_act4_wp6(gd, sim) -> void:
 		if not sim.maps.has(mid):
 			sim.load_map(gd.maps[mid])
 	var hive: MapDef = gd.maps["hive_core"]
-	check(gd.maps["dg_brood"].parent_map == "field_living" and gd.maps["dg_digest"].parent_map == "field_spore" and gd.maps["hive_heart"].parent_map == "hive_core"
+	check(gd.maps["dg_brood"].parent_map == "field_living" and gd.maps["dg_digest"].parent_map == "field_spore" and gd.maps[RaidLadderSystem.entry_map("hive_heart")].parent_map == "hive_core"
 		and hive.parent_map == "", "Ato IV WP6: entradas nos mapas certos (Celeiro, Recife, Porta do Coração)")
 	check(hive.level_range == Vector2i(54, 55) and gd.maps["dg_brood"].level_range == Vector2i(51, 52) and gd.maps["dg_digest"].level_range == Vector2i(53, 54), "Ato IV WP6: faixas")
 	var gates := {"field_living": "to_dg_brood", "field_spore": "to_dg_digest", "hive_core": "to_hive_heart"}
@@ -46122,6 +46194,14 @@ const ACT5_WP6_LIVE_CAP := {"dg_arena": 70, "dg_foundry": 70, "throne_heart": 25
 const ACT5_WP6_ENTRIES := {"dg_arena": ["field_ash", "to_dg_arena"], "dg_foundry": ["field_forge", "to_dg_foundry"],
 	"throne_citadel": ["field_forge", "to_throne_citadel"], "throne_heart": ["throne_citadel", "to_throne_heart"]}
 
+## Vivos de uma vez num mapa (spawners sem "if"; o par g1/g2 conta um lado só), como o teto do WP6.
+func _live_count(gd, mid: String) -> int:
+	var n := 0
+	for sp in gd.maps[mid].spawners:
+		if not sp.has("if"):
+			n += int(sp["count"])
+	return n
+
 func _act5_wp6_maps(gd, sim) -> void:
 	var have: bool = MapsCatalog.ACT5_WP6_MAPS.all(func(m): return gd.maps.has(m))
 	check(have, "Ato V WP6: Arena, Fundição, Cidadela e raide no catálogo")
@@ -46132,7 +46212,7 @@ func _act5_wp6_maps(gd, sim) -> void:
 			sim.load_map(gd.maps[mid])
 	var cit: MapDef = gd.maps["throne_citadel"]
 	var arena: MapDef = gd.maps["dg_arena"]
-	check(arena.parent_map == "field_ash" and gd.maps["dg_foundry"].parent_map == "field_forge" and gd.maps["throne_heart"].parent_map == "throne_citadel" and cit.parent_map == "",
+	check(arena.parent_map == "field_ash" and gd.maps["dg_foundry"].parent_map == "field_forge" and gd.maps[RaidLadderSystem.entry_map("throne_heart")].parent_map == "throne_citadel" and cit.parent_map == "",
 		"Ato V WP6: entradas nos mapas certos (Coliseu, Fundição, Porta do Trono; a Cidadela é zona)")
 	check(arena.level_range == Vector2i(56, 57) and gd.maps["dg_foundry"].level_range == Vector2i(58, 59) and cit.level_range == Vector2i(59, 60)
 		and gd.maps["throne_heart"].level_range == Vector2i(60, 60), "Ato V WP6: faixas (GDD §2.2)")
@@ -46140,13 +46220,17 @@ func _act5_wp6_maps(gd, sim) -> void:
 	for mid in ACT5_WP6_ENTRIES:
 		var from: MapDef = gd.maps[ACT5_WP6_ENTRIES[mid][0]]
 		var pid: String = ACT5_WP6_ENTRIES[mid][1]
+		# R3 M6: com as alas no catálogo a Porta do Trono leva à 1ª ala (RaidLadderSystem.entry_map); a volta sai de lá
+		var dest: String = RaidLadderSystem.entry_map(mid) if RaidLadderSystem.is_raid(mid) else mid
+		if not sim.maps.has(dest):
+			sim.load_map(gd.maps[dest])
 		var pts: Array = from.portals.filter(func(q): return q["id"] == pid)
-		check(pts.size() == 1 and pts[0]["target_map"] == mid and pts[0].get("gate", {}) == MapsCatalog.ACT5_WP6_GATES[pid], "Ato V WP6: %s/%s promovido e com portão" % [from.id, pid])
+		check(pts.size() == 1 and pts[0]["target_map"] == dest and pts[0].get("gate", {}) == MapsCatalog.ACT5_WP6_GATES[pid], "Ato V WP6: %s/%s promovido e com portão" % [from.id, pid])
 		if pts.size() == 1:
-			check(sim.is_walkable(pts[0]["target_pos"], gd.maps[mid], 0.45), "Ato V WP6: chegada em %s andável" % mid)
-		var back: Array = gd.maps[mid].portals.filter(func(q): return q["target_map"] == from.id)
+			check(sim.is_walkable(pts[0]["target_pos"], gd.maps[dest], 0.45), "Ato V WP6: chegada em %s andável" % dest)
+		var back: Array = gd.maps[dest].portals.filter(func(q): return q["target_map"] == from.id)
 		check(back.size() == 1 and not back[0].has("gate") and sim.is_walkable(back[0]["target_pos"], from, 0.45)
-			and (pts.is_empty() or back[0]["target_pos"].distance_to(pts[0]["pos"]) > 3.0), "Ato V WP6: volta de %s para %s livre, fora do portal e andável" % [mid, from.id])
+			and (pts.is_empty() or back[0]["target_pos"].distance_to(pts[0]["pos"]) > 3.0), "Ato V WP6: volta de %s para %s livre, fora do portal e andável" % [dest, from.id])
 		check(Music.MAP_THEME.has(mid), "Ato V WP6: %s tem tema de música" % mid)
 		check(DevRunner.TOURS.get(mid, []).size() >= 6, "Ato V WP6: tour do %s" % mid)
 	for zid in ["field_ash", "field_forge", "throne_citadel"]:
@@ -46173,8 +46257,13 @@ func _act5_wp6_maps(gd, sim) -> void:
 				bad.append("%s/%s condição em lista" % [mid, sp["monster_id"]])
 			if not sp.has("if"):              # par g1/g2 da Arena: conta só um lado
 				live += int(sp["count"])
-		check(live <= int(ACT5_WP6_LIVE_CAP[mid]), "Ato V WP6: %s com %d vivos no máximo (teto %d)" % [mid, live, ACT5_WP6_LIVE_CAP[mid]])
-		print("ACT5_WP6_LIVE %s %d (teto %d) chefes=%d" % [mid, live, ACT5_WP6_LIVE_CAP[mid], MapsCatalog.act5_bosses_ready(mid)])
+		var cap := int(ACT5_WP6_LIVE_CAP[mid])
+		# R3 M6: com as alas, throne_heart é a 3ª ala (Corte + Salão das Oferendas + Trono), não a sala única do WP6 (teto 25);
+		# o teto passa a ser o das 3ªs alas do R1/R2 (rift_heart / hive_heart). Medido 2026-12-10: 39 contra 62/63; tick 0,35 ms (sim_probe --tiers)
+		if mid == "throne_heart" and MapsCatalog.r3_wings_ready():
+			cap = maxi(_live_count(gd, "rift_heart"), _live_count(gd, "hive_heart"))
+		check(live <= cap, "Ato V WP6: %s com %d vivos no máximo (teto %d)" % [mid, live, cap])
+		print("ACT5_WP6_LIVE %s %d (teto %d) chefes=%d" % [mid, live, cap, MapsCatalog.act5_bosses_ready(mid)])
 	check(bad.is_empty(), "Ato V WP6: spawners com monstro do catálogo e condição em texto (%s)" % [bad])
 	check(is_equal_approx(MapsCatalog.creep_plane_y("throne_heart"), 0.0266), "Ato V WP6: plano da biomassa da raide acima do piso do salão (26,6 mm)")
 	# §3: os 6 nichos da Galeria sorteiam os 6 ecos (monster_id = o 1º da lista), sem limiar do Tributo
@@ -48989,6 +49078,14 @@ func _check_instance_system(gd, sim, _save) -> void:
 # ---------------------------------------------------------------------------
 # Escada de raides do 60 (M4, GDD fim-de-jogo-60-masmorras-raides §5/§6, AC6/AC7/AC10): RaidGroupSystem + RaidLadderSystem.
 
+## R1 M5: chefes das alas antes da do Eco (mais `extra`), para a Heroica abrir direto no `rift_heart` (1ª ala com chefe vivo).
+func _r1_before_echo(extra: Array = []) -> Array:
+	var out: Array = []
+	for b in RaidLadderSystem.bosses("rift_heart"):
+		if str(b["id"]) != "boss_sylvare_echo" and (int(b["wing"]) < 2 or str(b["id"]) in extra):
+			out.append(str(b["id"]))
+	return out
+
 ## Fecha qualquer instância que sobrou (Fenda ou raide) antes de um check de raide.
 func _raid_clear(sim) -> void:
 	if RaidLadderSystem.is_raid_run(sim):
@@ -49018,7 +49115,7 @@ func _raid_bot(gd, sim, cid: String, build: String, nm: String, map_id: String, 
 func _raid_party(gd, sim, tag: String) -> Array:
 	if not sim.maps.has("rift_garden"):
 		sim.load_map(gd.maps["rift_garden"])
-	var at := _raid_door(gd, "rift_garden", "rift_heart")
+	var at := _raid_door(gd, "rift_garden", RaidLadderSystem.entry_map("rift_heart"))
 	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Raideiro" + tag, "rift_garden", at)
 	sim.player = e
 	e.level = Balance.RAID_HEROIC_LEVEL
@@ -49087,7 +49184,7 @@ func _check_raid_group(gd, sim, _save) -> void:
 	# antes de abrir: nada ligado, os dois lados não são aliados
 	check(not RaidGroupSystem.active(sim) and not e.is_friend(g) and RaidGroupSystem.mates(sim, e).size() == Balance.PARTY_MAX,
 		"raid_group: fora da instância não há grupo de raide (aliados = só o grupo de 5)")
-	e.raid = {}
+	e.raid = {"rift_heart": {"heroic": _r1_before_echo()}}     # R1 M5: alas 1-2 salvas = abre no Coração
 	var run: Dictionary = RaidLadderSystem.start(sim, e, "rift_heart", "heroic")
 	sim.tick(1.0 / 60.0)
 	var ms: Array = RaidGroupSystem.members(sim)
@@ -49137,6 +49234,7 @@ func _check_raid_group(gd, sim, _save) -> void:
 	PortalSystem.change_map(sim, e, "rift_garden", at)
 	sim.tick(1.0 / 60.0)
 	sim.tick(1.0 / 60.0)
+	e.raid = {}
 	check(sim.rift_run.is_empty() and not RaidGroupSystem.active(sim) and not sim.maps.has("rift_heart")
 		and ms.all(func(o): return o.raid_key < 0 and o.map_id != "rift_heart")
 		and PartySystem.party_of(sim, e)["members"] == a_ids and sim.parties.has(b_id) and sim.parties[b_id]["members"] == b_members
@@ -49167,10 +49265,11 @@ func _check_raid_lockout(gd, sim, _save) -> void:
 	RaidLadderSystem.from_save(junk, {"raid": {"city_concordia": {"heroic": ["x"]}, "rift_heart": {"heroic": ["nao_existe", boss_id], "mythic": [boss_id]}, "first": ["x|heroic", boss_id + "|normal", 3]}})
 	check(back.raid == e.raid and old.raid.is_empty() and junk.raid == {"rift_heart": {"heroic": [boss_id]}, "first": [boss_id + "|normal"]},
 		"raid_lockout: campo raid vai e volta; save antigo = vazio; raide/chefe/dificuldade desconhecidos saem")
-	# chefe salvo fica morto ao reabrir
+	# chefe salvo fica morto ao reabrir (R1 M5: com tudo salvo a porta abre a última ala)
+	e.raid = {"rift_heart": {"heroic": _r1_before_echo(["boss_vessaline"]) + [boss_id]}}
 	RaidLadderSystem.start(sim, e, "rift_heart", "heroic")
 	var alive_boss := (sim.maps["rift_heart"]["entities"] as Array).any(func(o): return o.kind == SimEntity.Kind.MONSTER and o.monster_def.id == boss_id)
-	var row: Dictionary = (sim.rift_run["bosses"] as Array)[0]
+	var row: Dictionary = (sim.rift_run["bosses"] as Array).filter(func(b): return str(b["id"]) == boss_id)[0]
 	check(not alive_boss and bool(row["dead"]) and str(row["id"]) == boss_id and sim.raid_reset(e, "rift_heart", "heroic") != "",
 		"raid_lockout: chefe salvo nem nasce ao reabrir; Recomeçar é recusado com a raide aberta")
 	PortalSystem.change_map(sim, e, "rift_garden", at)
@@ -49178,7 +49277,7 @@ func _check_raid_lockout(gd, sim, _save) -> void:
 	check(sim.raid_reset(e, "rift_heart", "heroic") == "" and RaidLadderSystem.saved(e, "rift_heart", "heroic").is_empty()
 		and sim.raid_reset(e, "rift_heart", "heroic") != "", "raid_lockout: Recomeçar raide zera os chefes salvos (e a 2ª vez não tem o que zerar)")
 	# 1ª vitória na Heroica: Ancestral +N garantido uma vez; o final zera o progresso; ala = marca do Cofre
-	e.raid = {}
+	e.raid = {"rift_heart": {"heroic": _r1_before_echo(["boss_vessaline"])}}
 	e.vault = {}
 	RaidLadderSystem.start(sim, e, "rift_heart", "heroic")
 	var boss: SimEntity = null
@@ -49198,7 +49297,9 @@ func _check_raid_lockout(gd, sim, _save) -> void:
 		and int(VaultSystem.state(e).get("marks", 0)) == marks0 + 1, "raid_lockout: o final zera o progresso da Heroica e a ala dá 1 marca do Cofre")
 	check(RaidLadderSystem.first_kill(sim, e, "rift_heart", boss_id, "heroic") == "", "raid_lockout: a peça garantida só sai na 1ª vez")
 	# chefe que não é o final: fica salvo (sobrevive ao fechar)
-	(sim.rift_run["bosses"] as Array)[0]["dead"] = false
+	for b: Dictionary in sim.rift_run["bosses"]:
+		if str(b["id"]) == boss_id:
+			b["dead"] = false
 	sim.rift_run["final"] = "outro_chefe"
 	var row_r: Dictionary = e.raid.get("rift_heart", {})
 	row_r["heroic"] = []
@@ -49257,14 +49358,16 @@ func _check_raid_door(gd, sim, _save) -> void:
 	check(sim.raid_door_near(e) == "rift_heart", "raid_door: raid_door_near diz a raide da porta perto")
 	var info: Dictionary = sim.raid_door_info(e, "rift_heart")
 	var hd: Dictionary = (info["difficulties"] as Array)[1]
-	check(sim.raid_open_error(e, "rift_heart", "heroic") == "" and bool(info["near"]) and not bool(info["running"]) and (info["wings"] as Array).size() == 1
-		and str(hd["id"]) == "heroic" and bool(hd["open"]) and int(hd["size"]) == Balance.RAID_HEROIC_SIZE and int(hd["total"]) == 1 and (hd["dead"] as Array).is_empty()
+	check(sim.raid_open_error(e, "rift_heart", "heroic") == "" and bool(info["near"]) and not bool(info["running"]) and (info["wings"] as Array).size() == 3
+		and str(hd["id"]) == "heroic" and bool(hd["open"]) and int(hd["size"]) == Balance.RAID_HEROIC_SIZE and int(hd["total"]) == 6 and (hd["dead"] as Array).is_empty()
 		and bool((info["difficulties"] as Array)[0]["cleared"]), "raid_door: janela da porta (dificuldades, tamanho 10, progresso, alas)")
 	check(sim.raid_open(e, "rift_heart", "heroic") == "" and RaidLadderSystem.is_raid_run(sim) and sim.raid_open_error(e, "hive_heart", "heroic").contains("instância")
 		and sim.rift_open_error(e, "rift_votive", 1, "mythic") != "" and sim.raid_door_info(e, "rift_heart")["running"] and sim.rift_info(e)["run"].is_empty(),
 		"raid_door: abre pela porta; uma instância por vez (raide ou Fenda); a janela da Pedra não mostra a raide")
 	check(not InstanceSystem.gate_closed(sim, "wing:0") and InstanceSystem.gate_closed(sim, "wing:1"), "raid_door: ala 1 fechada até os chefes da ala 0 caírem")
-	(sim.rift_run["bosses"] as Array)[0]["dead"] = true
+	for b: Dictionary in sim.rift_run["bosses"]:
+		if int(b["wing"]) == 0:
+			b["dead"] = true
 	check(not InstanceSystem.gate_closed(sim, "wing:1"), "raid_door: chefes da ala 0 mortos abrem a ala 1")
 	check(sim.raid_leave(e), "raid_door: raid_leave tira o jogador da raide")
 	sim.tick(1.0 / 60.0)
@@ -49351,7 +49454,7 @@ func _check_raid_door_ui(gd, _sim, _save) -> void:
 	var door := Vector3.INF
 	if garden:
 		for pt: Dictionary in garden.portals:
-			if str(pt["target_map"]) == "rift_heart":
+			if str(pt["target_map"]) == RaidLadderSystem.entry_map("rift_heart"):
 				door = pt["pos"]
 	check(door != Vector3.INF and RaidDoorUi.door_at(garden, door + Vector3(3, 0, 0)) == "rift_heart"
 		and RaidDoorUi.door_at(garden, door + Vector3(Balance.RAID60_DOOR_NEAR + 2.0, 0, 0)) == "" and RaidDoorUi.door_at(null, Vector3.ZERO) == "",
@@ -49420,3 +49523,1311 @@ func _check_raid_door_ui(gd, _sim, _save) -> void:
 	RaidDoorUi.src = old_src
 	RaidDoorUi.msg = ""
 	RaidDoorUi.raid = ""
+
+# ---------------------------------------------------------------------------
+# R1 Coração da Fenda em 3 alas (M5, GDD fim-de-jogo-60-masmorras-raides §5.4; AC-R1-1..8). `--only=r1_`
+
+## Chefes que nascem numa ala de raide: os do RAID_LADDER e os outros membros de cada Conselho (MonsterDef.council).
+func _wing_boss_count(gd, raid: String, map_id: String) -> int:
+	var w: Dictionary = MapsCatalog.RAID_LADDER[raid]["wings"][RaidLadderSystem.wing_index(raid, map_id)]
+	var ids := {}
+	for bid in w["bosses"]:
+		ids[bid] = true
+		var g: String = (gd.monsters[bid] as MonsterDef).council
+		if g != "":
+			for oid in gd.monsters:
+				if (gd.monsters[oid] as MonsterDef).council == g:
+					ids[oid] = true
+	return ids.size()
+
+const R1_BOSSES := ["boss_host_ceremony", "boss_thirst_matriarch", "boss_parade_alpha", "boss_mirror_bride", "boss_vessaline", "boss_sylvare_echo"]
+
+## Mundo próprio com os mapas pedidos carregados (as alas sem spawn automático: o check põe o que precisa).
+func _r1_world(gd, maps: Array) -> WorldSim:
+	var ws := WorldSim.new()
+	for mp in maps:
+		ws.load_map(gd.maps[mp])
+	return ws
+
+## Monstro do catálogo no ponto do spawner dele no mapa (casa = o ponto).
+func _r1_spawn(gd, ws: WorldSim, map_id: String, mid: String, def: MonsterDef = null) -> SimEntity:
+	var at := Vector3.INF
+	for sp in gd.maps[map_id].spawners:
+		if sp["monster_id"] == mid:
+			at = sp["pos"]
+	if at == Vector3.INF:
+		at = gd.maps[map_id].spawn_point
+	var o: SimEntity = ws.spawn_monster(def if def != null else gd.monsters[mid], map_id, at, null)
+	o.brain = null
+	return o
+
+## AC-R1-1/2/3: alas, chefes, bandos, pontos do boss_hint, portais e portões da Normal, porta da raide; bloco de ala não vira investida.
+func _check_r1_wings(gd, _sim, _save) -> void:
+	var rl: Dictionary = MapsCatalog.RAID_LADDER["rift_heart"]
+	var maps: Array = (rl["wings"] as Array).map(func(w): return str(w["map"]))
+	var ids: Array = RaidLadderSystem.bosses("rift_heart").map(func(b): return str(b["id"]))
+	check(maps == ["rift_heart_w1", "rift_heart_w2", "rift_heart"] and ids == R1_BOSSES and RaidLadderSystem.final_boss("rift_heart") == "boss_sylvare_echo",
+		"r1_wings: 3 alas (w1, w2, Coração) e 6 chefes na ordem; o final é o Eco (%s)" % [ids])
+	check(MapsCatalog.r1_wings_ready() and maps.all(func(mp): return gd.maps.has(mp)), "r1_wings: os mapas das 3 alas estão no catálogo (JSON do Blender)")
+	if not maps.all(func(mp): return gd.maps.has(mp)):
+		return
+	# o bloco de ala do JSON não é rota de investida (antes do M5 o load_zone o lia como investida e o mapa quebrava)
+	for mp in maps:
+		var raw: Dictionary = MapsCatalog.act3_zone_data(mp)
+		var wb := MapsCatalog.wing_block(raw)
+		check(not wb.is_empty() and int(wb.get("wing", 0)) == maps.find(mp) + 1 and not MapsCatalog.is_raid_route(raw.get("raid", raw.get("raid_wing")))
+			and (gd.maps[mp] as MapDef).raid.is_empty(), "r1_wings: %s tem o bloco de ala %d e nenhuma investida" % [mp, maps.find(mp) + 1])
+	check(MapsCatalog.is_raid_route({"from": [0, 0], "target": [1, 1], "radius": 5.0, "route": []}) and not MapsCatalog.is_raid_route({"wing": 1, "arrive": [0, 0]}),
+		"r1_wings: is_raid_route separa investida de bloco de ala")
+	# cada chefe (e o conselho inteiro) nasce na ala dele
+	var want := {"rift_heart_w1": ["boss_host_ceremony", "boss_host_dancer", "boss_host_maestro", "boss_thirst_matriarch"],
+		"rift_heart_w2": ["boss_parade_alpha", "boss_mirror_bride"], "rift_heart": ["boss_vessaline", "boss_sylvare_echo"]}
+	for mp in want:
+		var have: Array = gd.maps[mp].spawners.map(func(sp): return str(sp["monster_id"]))
+		check((want[mp] as Array).all(func(b): return b in have), "r1_wings: %s tem os chefes %s" % [mp, want[mp]])
+	# bandos (AC-R1-2): 8-12 por ala, de 3-5 (JSON), a >= 14 m um do outro
+	var court: Array = MonstersCatalog.court_ids("rift_heart")
+	for mp in maps:
+		var packs: Array = []
+		for sp in MapsCatalog.act3_zone_data(mp).get("spawners", []):
+			if not (str(sp["monster_id"]) in court):
+				continue
+			var p := Vector3(float(sp["pos"][0]), 0, float(sp["pos"][1]))
+			var hit := false
+			for pk in packs:
+				if (pk["pos"] as Vector3).distance_to(p) < 4.0:
+					pk["n"] = int(pk["n"]) + int(sp.get("count", 1))
+					hit = true
+			if not hit:
+				packs.append({"pos": p, "n": int(sp.get("count", 1))})
+		var gap := INF
+		for i in packs.size():
+			for j in range(i + 1, packs.size()):
+				gap = minf(gap, (packs[i]["pos"] as Vector3).distance_to(packs[j]["pos"]))
+		check(packs.size() >= 8 and packs.size() <= 12 and packs.all(func(pk): return int(pk["n"]) >= 3 and int(pk["n"]) <= 5) and gap >= 14.0,
+			"r1_wings: %s tem %d bandos de 3-5 a >= 14 m (%s, %.1f m)" % [mp, packs.size(), packs.map(func(pk): return pk["n"]), gap])
+	# pontos da mecânica (boss_hint -> MapDef.boss_points)
+	var w1: MapDef = gd.maps["rift_heart_w1"]
+	var w2: MapDef = gd.maps["rift_heart_w2"]
+	var w3: MapDef = gd.maps["rift_heart"]
+	check((w1.boss_points.get("council", []) as Array).size() == 3 and (w2.boss_points.get("kennels", []) as Array).size() == 4
+		and (w2.boss_points.get("boss_mirror_bride:islands", []) as Array).size() == 5 and (w3.boss_points.get("vess_retreat", []) as Array).size() == 1
+		and (w3.boss_points.get("buds", []) as Array).size() == 4 and (w3.boss_points.get("boss_vessaline:islands", []) as Array).size() == 4,
+		"r1_wings: boss_hint dá conselho (3), canis (4), ilhas da Noiva (5), recuo e canteiros da Vessaline (1+4) e ilhas da Estufa (4)")
+	var echo_at := Vector3.INF
+	for sp in w3.spawners:
+		if sp["monster_id"] == "boss_sylvare_echo":
+			echo_at = sp["pos"]
+	var ped: Array = w3.boss_points.get("pedestals", [])
+	check(echo_at.distance_to(Vector3(0, 0, -17.5)) < 0.1 and ped.size() == 4 and ped.has([8.49, -25.99]) and ped.has([-8.49, -9.01]),
+		"r1_wings: a arena do Eco segue em (0, -17,5) com os 4 pedestais de hoje")
+	# portais: Jardim -> w1, w1 -> w2 (4 chefes), w2 -> Coração (Alfa + Noiva); a porta da raide é a da 1ª ala
+	var garden: MapDef = gd.maps["rift_garden"]
+	var door: Array = garden.portals.filter(func(pt): return str(pt["target_map"]) == "rift_heart_w1")
+	var p12: Array = w1.portals.filter(func(pt): return str(pt["target_map"]) == "rift_heart_w2")
+	var p23: Array = w2.portals.filter(func(pt): return str(pt["target_map"]) == "rift_heart")
+	check(door.size() == 1 and not garden.portals.any(func(pt): return str(pt["target_map"]) == "rift_heart") and str(door[0]["id"]) == "to_rift_heart",
+		"r1_wings: o portal do Jardim (to_rift_heart, portão de sempre) leva à 1ª ala")
+	check(p12.size() == 1 and p23.size() == 1 and (p12[0].get("gate", {}).get("bosses", []) as Array) == ["boss_host_ceremony", "boss_host_dancer", "boss_host_maestro", "boss_thirst_matriarch"]
+		and (p23[0].get("gate", {}).get("bosses", []) as Array) == ["boss_parade_alpha", "boss_mirror_bride"], "r1_wings: portões das alas pedem os chefes da ala anterior")
+	var ws := _r1_world(gd, ["rift_garden"] + maps)
+	var pl: SimEntity = ws.spawn_player(gd.classes["paladin"], "R1Ala", "rift_heart_w1")
+	pl.level = 50
+	var p12r := PortalSystem.portal_block_reason(ws, pl, p12[0])
+	for b in ["boss_host_ceremony", "boss_host_dancer", "boss_host_maestro"]:
+		pl.bosses_killed[b] = true
+	var p12m := PortalSystem.portal_block_reason(ws, pl, p12[0])
+	pl.bosses_killed["boss_thirst_matriarch"] = true
+	check(p12r != "" and p12m != "" and PortalSystem.portal_block_reason(ws, pl, p12[0]) == "", "r1_wings: w1 -> w2 recusa sem os 4 chefes da ala 1 e passa com eles")
+	var p23r := PortalSystem.portal_block_reason(ws, pl, p23[0])
+	pl.bosses_killed["boss_parade_alpha"] = true
+	pl.bosses_killed["boss_mirror_bride"] = true
+	check(p23r != "" and PortalSystem.portal_block_reason(ws, pl, p23[0]) == "", "r1_wings: w2 -> Coração recusa sem Alfa e Noiva e passa com eles")
+	check(maps.all(func(mp): return ws.is_walkable(gd.maps[mp].spawn_point, gd.maps[mp], 0.45)) and ws.is_walkable(p12[0]["target_pos"], w2, 0.45)
+		and ws.is_walkable(p23[0]["target_pos"], w3, 0.45) and ws.is_walkable(door[0]["target_pos"], w1, 0.45), "r1_wings: chegadas das alas andáveis")
+	PortalSystem.change_map(ws, pl, "rift_garden", door[0]["pos"])
+	ws.tick(1.0 / 60.0)
+	pl.position = door[0]["pos"]
+	check(RaidLadderSystem.door_near(ws, pl, "rift_heart") and RaidLadderSystem.door_near_any(ws, pl) == "rift_heart" and RaidLadderSystem.entry_map("rift_heart") == "rift_heart_w1"
+		and RaidLadderSystem.raid_of_map("rift_heart_w2") == "rift_heart" and RaidLadderSystem.wing_index("rift_heart", "rift_heart") == 2,
+		"r1_wings: door_near acha a porta (portal para a 1ª ala)")
+	check(w1.npcs.any(func(n): return n["id"] == "raid50_warden") and not w3.npcs.any(func(n): return n["id"] == "raid50_warden"), "r1_wings: a Vigia guarda a entrada da 1ª ala")
+	ws.free()
+
+## AC-R1-4: Conselho (vida somada, mesmo %, aggro/reset em grupo, morrem juntos, abate uma vez) + Laço e área dividida na Heroica.
+func _check_r1_council(gd, _sim, _save) -> void:
+	if not gd.maps.has("rift_heart_w1"):
+		check(false, "r1_council: sem o mapa rift_heart_w1")
+		return
+	var ws := _r1_world(gd, ["rift_heart_w1"])
+	var ids := ["boss_host_ceremony", "boss_host_dancer", "boss_host_maestro"]
+	var cm: Array = ids.map(func(b): return _r1_spawn(gd, ws, "rift_heart_w1", b))
+	var c0: SimEntity = cm[0]
+	var c1: SimEntity = cm[1]
+	var c2: SimEntity = cm[2]
+	var bot: SimEntity = ws.spawn_bot(gd.classes["berserker"], "R1Conselho", "rift_heart_w1", c0.position + Vector3(2, 0, 0), 50)
+	bot.brain = null
+	var mx: float = c0.stats.max_hp + c1.stats.max_hp + c2.stats.max_hp
+	check(gd.monsters["boss_host_ceremony"].xp > 0 and gd.monsters["boss_host_dancer"].xp == 0 and gd.monsters["boss_host_maestro"].xp == 0
+		and gd.monsters["boss_host_ceremony"].loot_table != "" and gd.monsters["boss_host_dancer"].loot_table == "" and ids.all(func(b): return gd.monsters[b].council == "hosts"),
+		"r1_council: os 3 são do conselho \"hosts\"; XP/saque só no Mestre de Cerimônias")
+	check(CouncilSystem.members(ws, c1).size() == 3 and is_equal_approx(CouncilSystem.pool_pct(ws, c0), 1.0), "r1_council: 3 membros vivos, vida cheia")
+	ws._deal_damage(bot, c1, int(mx * 0.2), false, false, "physical")
+	var pc: Array = cm.map(func(o): return o.hp / o.stats.max_hp)
+	check(absf(float(pc[0]) - 0.8) < 0.01 and absf(float(pc[0]) - float(pc[1])) < 0.001 and absf(float(pc[1]) - float(pc[2])) < 0.001,
+		"r1_council: dano num baixa o %% dos três igual (%s)" % [pc])
+	# aggro em grupo
+	c0.aggro_target = bot.id
+	MobSystem.update_boss(ws, c0, 1.0 / 60.0)
+	check(c1.aggro_target == bot.id and c2.aggro_target == bot.id, "r1_council: puxar um puxa os três")
+	# reset em grupo
+	c2.position += Vector3(5, 0, 0)
+	MobSystem.reset_boss(ws, c0)
+	check(cm.all(func(o): return o.hp >= o.stats.max_hp - 0.5 and o.aggro_target < 0 and o.phase == 0) and c2.position.distance_to(c2.home_position) < 0.1,
+		"r1_council: um volta pelo leash = os três voltam com vida cheia, em casa")
+	# morrem juntos, crédito uma vez
+	c1.aggro_target = bot.id
+	var xp0 := bot.xp + bot.level * 1000000
+	ws._deal_damage(bot, c2, int(mx * 1.1), false, false, "physical")
+	check(cm.all(func(o): return not o.is_alive()) and ids.all(func(b): return bot.bosses_killed.has(b)),
+		"r1_council: o total no zero derruba os três no mesmo golpe; os três entram em bosses_killed")
+	check(bot.xp + bot.level * 1000000 > xp0, "r1_council: o abate dá XP (uma vez, pelo Mestre de Cerimônias)")
+	# Heroica: Laço do Conselho e área dividida (P3 b)
+	var mods: Dictionary = MapsCatalog.rift_boss_mods("rift_heart_w1")
+	var hc: Array = []
+	for b in ids:
+		var d: MonsterDef = gd.monsters[b].duplicate(true)
+		InstanceSystem.apply_boss_mods(d, mods.get(b, {}), true)
+		hc.append(_r1_spawn(gd, ws, "rift_heart_w1", b, d))
+	check(hc.all(func(o): return o.monster_def.council_link) and not gd.monsters["boss_host_dancer"].council_link, "r1_council: o Laço liga só na Heroica")
+	var h0: SimEntity = hc[0]
+	var h1: SimEntity = hc[1]
+	var h2: SimEntity = hc[2]
+	h0.position = Vector3(0, 0, 0) + h0.home_position
+	h1.position = h0.position + Vector3(Balance.R1_COUNCIL_LINK_M - 1.0, 0, 0)
+	h2.position = h0.position + Vector3(0, 0, Balance.R1_COUNCIL_LINK_M + 12.0)
+	for o in hc:
+		CouncilSystem.update(ws, o, 1.0)
+	check(h0.buff_stacks(CouncilSystem.LINK_BUFF) > 0 and h1.buff_stacks(CouncilSystem.LINK_BUFF) > 0 and h2.buff_stacks(CouncilSystem.LINK_BUFF) == 0,
+		"r1_council: dois a <= %.0f m ganham council_link; o separado não" % Balance.R1_COUNCIL_LINK_M)
+	var pool := func() -> float: return h0.hp + h1.hp + h2.hp
+	var hit := 10000
+	var a0: float = pool.call()
+	ws._deal_damage(bot, h2, hit, false, false, "physical")
+	var solo: float = a0 - float(pool.call())
+	ws.time += 1.0
+	var a1: float = pool.call()
+	ws._deal_damage(bot, h0, hit, false, false, "physical")
+	var linked: float = a1 - float(pool.call())
+	check(absf(solo - hit) < 2.0 and absf(linked - hit * (1.0 - Balance.R1_COUNCIL_LINK_WARD)) < 2.0,
+		"r1_council: com o laço o dano cai %.0f%% (%.0f solto, %.0f no laço)" % [Balance.R1_COUNCIL_LINK_WARD * 100.0, solo, linked])
+	# área: o mesmo golpe pega h2 e depois h1 (h1 sem laço neste instante) no mesmo tick
+	h1.drop_buff(CouncilSystem.LINK_BUFF)
+	h0.drop_buff(CouncilSystem.LINK_BUFF)
+	ws.time += 1.0
+	var a2: float = pool.call()
+	ws._deal_damage(bot, h2, hit, false, false, "physical")
+	ws._deal_damage(bot, h1, hit, false, false, "physical")
+	var aoe: float = a2 - float(pool.call())
+	check(absf(aoe - 2.0 * hit * Balance.R1_COUNCIL_AOE_SPLIT) < 3.0, "r1_council: golpe em área em dois membros rende %.0f%% em cada (%.0f de %d)" % [Balance.R1_COUNCIL_AOE_SPLIT * 100.0, aoe, 2 * hit])
+	ws.free()
+
+## AC-R1-5: Vessaline vai ao recuo, fica intocável com botões vivos, liga a marca da Estufa; botões mortos ou tempo = Erguida com o
+## mesmo % (+cura por botão vivo); o abate conta a base; reset reverte a forma e desliga a marca.
+func _check_r1_transition(gd, _sim, _save) -> void:
+	var ws := _r1_world(gd, ["rift_heart"])
+	var v: SimEntity = _r1_spawn(gd, ws, "rift_heart", "boss_vessaline")
+	var bot: SimEntity = ws.spawn_bot(gd.classes["berserker"], "R1Vess", "rift_heart", v.position + Vector3(2, 0, 0), 50)
+	bot.brain = null
+	var retreat: Array = MobSystem.hint_xz(ws, v, "vess_retreat")
+	var buds: Array = MobSystem.hint_xz(ws, v, "buds")
+	var w3: MapDef = gd.maps["rift_heart"]
+	check(retreat == w3.boss_points.get("vess_retreat", []) and buds.size() == 4, "r1_transition: recuo e canteiros vêm do boss_hint do mapa (%s)" % [retreat])
+	v.aggro_target = bot.id
+	v.hp = v.stats.max_hp * 0.49
+	MobSystem.update_boss(ws, v, 1.0 / 60.0)
+	var bud_e: Array = (ws.maps["rift_heart"]["entities"] as Array).filter(func(o): return o.is_alive() and o.monster_def != null and o.monster_def.id == "veil_bud")
+	var to: Vector3 = v.sig.get("retreat", Vector3.INF)
+	check(MobSystem.holding(v) and to.distance_to(Vector3(float(retreat[0][0]), 0, float(retreat[0][1]))) < 0.1 and bud_e.size() == 4
+		and WorldState.mark_on(ws, Balance.R1_VESS_MARK), "r1_transition: a 50%% vai ao recuo, 4 botões nos canteiros, a marca %s liga" % Balance.R1_VESS_MARK)
+	var hp0 := v.hp
+	ws._deal_damage(bot, v, 50000, false, false, "physical")
+	check(is_equal_approx(v.hp, hp0), "r1_transition: com botão vivo não toma dano")
+	for b: SimEntity in bud_e:
+		ws._kill(b, bot)
+	var pct := v.hp / v.stats.max_hp
+	MobSystem.update_boss(ws, v, 1.0 / 60.0)
+	check(not MobSystem.holding(v) and v.monster_def.id == "boss_vessaline_risen" and absf(v.hp / v.stats.max_hp - pct) < 0.01 and ShiftSystem.base_def(v).id == "boss_vessaline",
+		"r1_transition: botões mortos = volta como Vessaline Erguida com o mesmo %")
+	# reset: reverte a forma, desliga a marca, vida cheia
+	MobSystem.reset_boss(ws, v)
+	check(v.monster_def.id == "boss_vessaline" and not WorldState.mark_on(ws, Balance.R1_VESS_MARK) and v.hp >= v.stats.max_hp - 0.5 and not MobSystem.holding(v),
+		"r1_transition: wipe = forma revertida, Estufa inteira, vida cheia")
+	# tempo esgotado com 4 botões vivos: cura R1_VESS_BUD_HEAL por botão
+	v.aggro_target = bot.id
+	v.hp = v.stats.max_hp * 0.49
+	MobSystem.update_boss(ws, v, 1.0 / 60.0)
+	var pct2 := v.hp / v.stats.max_hp
+	MobSystem.update_boss(ws, v, Balance.R1_VESS_HOLD_MAX_S + 1.0)
+	var alive_buds := (ws.maps["rift_heart"]["entities"] as Array).filter(func(o): return o.is_alive() and o.monster_def != null and o.monster_def.id == "veil_bud").size()
+	check(v.monster_def.id == "boss_vessaline_risen" and absf(v.hp / v.stats.max_hp - (pct2 + 4.0 * Balance.R1_VESS_BUD_HEAL)) < 0.01 and alive_buds == 0,
+		"r1_transition: %.0f s com os 4 botões = Erguida com +%.0f%% e os botões somem" % [Balance.R1_VESS_HOLD_MAX_S, 4.0 * Balance.R1_VESS_BUD_HEAL * 100.0])
+	# o abate da Erguida conta a base
+	v.damage_by[bot.id] = 1.0
+	ws._kill(v, bot)
+	check(bot.bosses_killed.has("boss_vessaline") and not bot.bosses_killed.has("boss_vessaline_risen") and not WorldState.mark_on(ws, Balance.R1_VESS_MARK),
+		"r1_transition: o abate conta boss_vessaline; a marca desliga")
+	ws.free()
+
+## R1 M5, lado do jogo: ilhas de espelho da Noiva, fio dourado do Laço só em mapa de conselho e só entre ligados, véu da
+## transição (barra/chão leem a sim), visual dos buffs novos e os sons (vozes, skills, transição) no banco.
+func _check_r1_presentation(gd, _sim, _save) -> void:
+	# ilhas: a Noiva tem estilo próprio (espelho), nada do R1 fica no provisório "perfume"
+	var vows := ["mob_r1_bride_vows", "mob_r1_bride_vows_fast", "mob_r1_bride_vows_cracked", "mob_r1_bride_vows_fast_cracked"]
+	check(vows.all(func(sid): return str(BossSigView.ISLAND_LOOKS.get(sid, "")) == "mirror") and "mirror" in BossSigView.ISLAND_STYLES,
+		"r1_presentation: Votos Partidos com ilhas de espelho (estilo 'mirror' desenhado)")
+	check(not BossSigView.ISLAND_LOOKS.keys().any(func(sid): return str(sid).begins_with("mob_r1_") and BossSigView.ISLAND_LOOKS[sid] == "perfume"),
+		"r1_presentation: nenhuma ilha do R1 no estilo provisório 'perfume'")
+	for c: Color in [BossSigView.MIRROR_SILVER, BossSigView.MIRROR_GLINT, BossSigView.MIRROR_BEVEL, BossSigView.MIRROR_DARK, BossSigView.MIRROR_CRACK]:
+		check(c.s < 0.4 and (c.s < 0.1 or (c.h > 0.45 and c.h < 0.7)) and not _act5_red(c), "r1_presentation: espelho em tons frios/neutros (%s)" % c)
+	# fio do Laço: só em mapa com conselho
+	check(CouncilThreads.has_council(gd.maps["rift_heart_w1"]) and not CouncilThreads.has_council(gd.maps["rift_heart_w2"])
+		and not CouncilThreads.has_council(gd.maps["rift_heart"]) and not CouncilThreads.has_council(gd.maps["city_aldara"]),
+		"r1_presentation: CouncilThreads só nasce no mapa do Conselho (rift_heart_w1)")
+	check(CouncilThreads.create("city_aldara", null) == null, "r1_presentation: mapa sem conselho = sem fio (null)")
+	var g := CouncilThreads.GOLD
+	check(g.r > g.b + 0.3 and g.g > g.b + 0.2 and not _act5_red(g) and not _act5_red(CouncilThreads.GOLD_LIT), "r1_presentation: fio do Laço dourado (dividir), nunca o carmim do dano")
+	var ws := _r1_world(gd, ["rift_heart_w1", "rift_heart"])
+	var ids := ["boss_host_ceremony", "boss_host_dancer", "boss_host_maestro"]
+	var normal: Array = ids.map(func(b): return _r1_spawn(gd, ws, "rift_heart_w1", b))
+	normal[1].position = normal[0].position + Vector3(2, 0, 0)
+	for o in normal:
+		CouncilSystem.update(ws, o, 1.0)
+	var ends := PackedVector3Array()
+	var tmp := PackedInt64Array()
+	var m: Dictionary = ws.maps["rift_heart_w1"]
+	check(CouncilThreads.collect(m, ws.entities, ends, tmp, {}) == 0, "r1_presentation: Normal (sem Laço) = nenhum fio")
+	for o in normal:
+		ws.despawn(o)
+	var mods: Dictionary = MapsCatalog.rift_boss_mods("rift_heart_w1")
+	var hc: Array = []
+	for b in ids:
+		var d: MonsterDef = gd.monsters[b].duplicate(true)
+		InstanceSystem.apply_boss_mods(d, mods.get(b, {}), true)
+		hc.append(_r1_spawn(gd, ws, "rift_heart_w1", b, d))
+	var h0: SimEntity = hc[0]
+	hc[1].position = h0.position + Vector3(Balance.R1_COUNCIL_LINK_M - 1.0, 0, 0)
+	hc[2].position = h0.position + Vector3(0, 0, Balance.R1_COUNCIL_LINK_M + 12.0)
+	for o in hc:
+		CouncilSystem.update(ws, o, 1.0)
+	check(CouncilThreads.collect(m, ws.entities, ends, tmp, {}) == 1 and ends.size() == 2, "r1_presentation: Heroica, dois perto = um fio só (A-B e B-A não duplicam)")
+	var th := CouncilThreads.new()
+	CouncilThreads.collect(m, ws.entities, th._ends, th._ids, {})
+	th.draw(h0.position + Vector3(0, 20, 15))
+	check(th.threads == 1 and th._im.get_surface_count() == 1
+		and (th._im.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() == CouncilThreads.SEGS * 6, "r1_presentation: o fio vira uma fita na ImmediateMesh")
+	th.free()
+	hc[1].position = h0.position + Vector3(Balance.R1_COUNCIL_LINK_M + 12.0, 0, 0)
+	for k in 2:
+		for o in hc:
+			CouncilSystem.update(ws, o, Balance.R1_COUNCIL_CHECK_S + 0.1)
+	check(CouncilThreads.collect(m, ws.entities, ends, tmp, {}) == 0, "r1_presentation: separados (Laço cai) = o fio some")
+	# buffs novos com visual no corpo
+	for id in ["council_link", "council_toast", "font_thirst", "font_vuln"]:
+		var lk := BuffLooks.look(id)
+		check(not lk.is_empty() and BuffLooks.SYSTEM_BUFFS.has(id) and (lk["parts"] == "" or BuffAura.PRESETS.has(lk["parts"])), "r1_presentation: buff %s tem visual (BuffLooks)" % id)
+	check(BuffLooks.DEBUFF_LOOKS.has("font_vuln") and gd.skills["mob_r1_matriarch_font"].effects["boss_channel"]["on_break"]["vuln_id"] == "font_vuln"
+		and gd.skills["mob_r1_matriarch_font"].effects["boss_channel"]["on_done"]["buff"]["id"] == "font_thirst"
+		and gd.skills["mob_r1_council_toast"].effects["boss_channel"]["on_done"]["buff"]["id"] == "council_toast", "r1_presentation: ids dos buffs batem com o catálogo")
+	# transição: a barra e o véu leem o hold da sim
+	var v: SimEntity = _r1_spawn(gd, ws, "rift_heart", "boss_vessaline")
+	var bot: SimEntity = ws.spawn_bot(gd.classes["berserker"], "R1Pres", "rift_heart", v.position + Vector3(2, 0, 0), 50)
+	bot.brain = null
+	check(BossSigView.hold_info(ws, v).is_empty(), "r1_presentation: fora da transição, hold_info vazio")
+	v.aggro_target = bot.id
+	v.hp = v.stats.max_hp * 0.49
+	MobSystem.update_boss(ws, v, 1.0 / 60.0)
+	var hi := BossSigView.hold_info(ws, v)
+	check(int(hi.get("adds", 0)) == 4 and str(hi.get("ward_of", "")) == "veil_bud" and absf(float(hi.get("left", 0.0)) - Balance.R1_VESS_HOLD_MAX_S) < 0.1,
+		"r1_presentation: transição = 4 botões a matar, %.0f s no relógio (%s)" % [Balance.R1_VESS_HOLD_MAX_S, hi])
+	check(BossBar.hold_text(hi).contains("4") and BossBar.hold_text(hi).contains("Intocável") and BossBar.hold_text({"adds": 0}) == "✧ Intocável",
+		"r1_presentation: a barra diz 'Intocável · mate os 4 lacaios'")
+	for b: SimEntity in (ws.maps["rift_heart"]["entities"] as Array).filter(func(o): return o.is_alive() and o.monster_def != null and o.monster_def.id == "veil_bud"):
+		ws._kill(b, bot)
+	MobSystem.update_boss(ws, v, 1.0 / 60.0)
+	check(BossSigView.hold_info(ws, v).is_empty() and v.monster_def.id == "boss_vessaline_risen", "r1_presentation: botões mortos = o véu some (forma nova)")
+	ws.free()
+	# sons: vozes dos chefes/lacaios novos, som próprio das skills, transição e a volta cantando
+	var sfx := Sfx.new()
+	sfx._load_bank()
+	for mid in ["boss_host_ceremony", "boss_host_dancer", "boss_host_maestro", "boss_thirst_matriarch", "boss_parade_alpha", "boss_mirror_bride",
+			"boss_vessaline", "boss_vessaline_risen", "parade_hound", "crown_reflection"]:
+		var vo := Sfx.voice_of(gd.monsters[mid])
+		check(vo.size() == 3 and str(vo[0]) != "" and sfx.bank.has(str(vo[0])), "r1_presentation: %s tem voz própria (%s)" % [mid, vo])
+	for sid in gd.skills:
+		if str(sid).begins_with("mob_r1_"):
+			var snd: String = Sfx.CAST_SOUND.get(sid, Sfx.EFFECT_SOUND.get(sid, ""))
+			if snd == "" and Sfx.SIG_EFFECT.has(sid):     # assinatura de chefe: o som mora no SIG_WARN/SIG_EFFECT
+				snd = str(Sfx.SIG_EFFECT[sid])
+			check(snd != "" and sfx.bank.has(snd), "r1_presentation: skill %s tem som próprio (CAST/EFFECT_SOUND ou SIG_EFFECT)" % sid)
+			if (gd.skills[sid] as SkillDef).boss_signature:
+				check(Sfx.SIG_WARN.has(sid) and Sfx.SIG_EFFECT.has(sid), "r1_presentation: assinatura %s com aviso e impacto" % sid)
+	var ts := Sfx.transition_sounds("boss_vessaline")
+	check(ts.has("mirror_crack") and ts.all(func(n): return sfx.bank.has(n)) and Sfx.transition_sounds("boss_qualquer") == Sfx.TRANSITION_SOUND[""],
+		"r1_presentation: transição soa (vidro da estufa caindo) e os outros chefes têm o aviso padrão")
+	check(Sfx.SHIFT_SOUND.get("boss_vessaline_risen", "") == "aria", "r1_presentation: a Vessaline volta Erguida cantando")
+	sfx.free()
+
+## AC-R1-6: exatamente 1 mecânica a mais por chefe na Heroica (rift_boss_mods das 3 alas), a Normal (o catálogo) não a tem.
+func _check_r1_heroic(gd, _sim, _save) -> void:
+	var all := {}
+	for mp in ["rift_heart_w1", "rift_heart_w2", "rift_heart"]:
+		all.merge(MapsCatalog.rift_boss_mods(mp))
+	var per := ["boss_host_ceremony", "boss_host_dancer", "boss_host_maestro", "boss_thirst_matriarch", "boss_parade_alpha", "boss_mirror_bride",
+		"boss_vessaline", "boss_vessaline_risen", "boss_sylvare_echo"]
+	check(per.all(func(b): return all.has(b)), "r1_heroic: todo chefe da R1 tem mods de Heroica (%s)" % [all.keys()])
+	for b in per:
+		var mm: Dictionary = all.get(b, {})
+		var keys: Array = mm.keys()
+		var n: int = (mm.get("heroic_skills", []) as Array).size() + (mm.get("heroic_phases", []) as Array).size() + (1 if mm.has("heroic_set") else 0) \
+			+ (1 if mm.has("heroic_swap") else 0) + (1 if mm.has("heroic_patch") else 0)
+		check(keys.all(func(k): return str(k).begins_with("heroic_")) and n == 1, "r1_heroic: %s tem exatamente 1 mecânica e só na Heroica (%s)" % [b, keys])
+		var base: MonsterDef = gd.monsters[b]
+		var dn: MonsterDef = base.duplicate(true)
+		InstanceSystem.apply_boss_mods(dn, mm, false)
+		var dh: MonsterDef = base.duplicate(true)
+		InstanceSystem.apply_boss_mods(dh, mm, true)
+		check(dn.skill_ids == base.skill_ids and dn.phases == base.phases and dn.council_link == base.council_link
+			and (dh.skill_ids != base.skill_ids or dh.phases != base.phases or dh.council_link != base.council_link),
+			"r1_heroic: %s: Normal igual ao catálogo, Heroica diferente" % b)
+	var br: MonsterDef = gd.monsters["boss_mirror_bride"].duplicate(true)
+	InstanceSystem.apply_boss_mods(br, all["boss_mirror_bride"], true)
+	check(not ("mob_r1_bride_vows" in br.skill_ids) and "mob_r1_bride_vows_cracked" in br.skill_ids
+		and br.phases.any(func(ph): return "mob_r1_bride_vows_fast_cracked" in (ph.get("skills", []) as Array)), "r1_heroic: Noiva Heroica = Votos com 3 de 5 ilhas (lista e fase)")
+	var al: MonsterDef = gd.monsters["boss_parade_alpha"].duplicate(true)
+	InstanceSystem.apply_boss_mods(al, all["boss_parade_alpha"], true)
+	var al_ok := true
+	for ph: Dictionary in al.phases.filter(func(x): return x.has("summon")):
+		al_ok = al_ok and bool(ph.get("ward_each", false)) and str(ph["summon"].get("pick", "")) == "far" and str(ph["summon"].get("hint", "")) == "kennels"
+	check(al_ok, "r1_heroic: Alfa Heroico = cães em quem está longe e escudo por cão vivo")
+	# skills novas e lacaios existem
+	for b in ["boss_host_ceremony", "boss_thirst_matriarch", "boss_parade_alpha", "boss_mirror_bride", "boss_vessaline", "boss_vessaline_risen"]:
+		check((gd.monsters[b] as MonsterDef).skill_ids.all(func(s): return gd.skills.has(s)), "r1_heroic: skills de %s existem" % b)
+	check(["parade_hound", "veil_bud", "crown_reflection"].all(func(a): return gd.monsters.has(a) and gd.monsters[a].xp == 0 and gd.monsters[a].loot_table == ""),
+		"r1_heroic: lacaios novos sem XP nem saque")
+	for k in ["mob_r1_bride_vows", "mob_r1_bride_vows_fast", "mob_r1_bride_vows_cracked", "mob_r1_bride_vows_fast_cracked", "mob_r1_vess_stage"]:
+		check(gd.skills.has(k) and str((gd.skills[k] as SkillDef).effects.get("islands", {}).get("hint", "")) == "islands", "r1_heroic: %s mira as ilhas do mapa (boss_hint)" % k)
+
+## AC-R1-7: saque por chefe (2 posições, arma só no Eco), Heroica Ancestral +3, montaria no final Heroico, título com os 6.
+func _check_r1_loot(gd, sim, _save) -> void:
+	var rl: Dictionary = MapsCatalog.RAID_LADDER["rift_heart"]
+	var loot := {}
+	for w in rl["wings"]:
+		loot.merge(w["loot"])
+	check(loot.keys() == R1_BOSSES and loot.values().all(func(v): return (v as Array).size() == 2)
+		and loot.keys().all(func(b): return ("weapon" in loot[b]) == (b == "boss_sylvare_echo")), "r1_loot: cada chefe solta 2 posições; arma só no Eco")
+	_raid_clear(sim)
+	var keep_player: SimEntity = sim.player
+	var party := _raid_party(gd, sim, "R1")
+	var e: SimEntity = party[0]
+	var at := e.position
+	for b in R1_BOSSES:
+		for k in 6:
+			var iid := RaidLadderSystem.guaranteed_piece(sim, e, "rift_heart", b, "heroic")
+			var it: ItemDef = gd.items.get(iid)
+			var slot := str(ItemDef.Slot.keys()[it.slot]).to_lower() if it != null else "?"
+			var ok_slot: bool = slot in loot[b] or (b == "boss_sylvare_echo" and "offhand" in loot[b] and slot in ["head", "body", "legs", "gloves", "boots"])
+			check(it != null and it.is_ancestral() and it.plus == int(Balance.RAID60_LOOT_PLUS["rift_heart"]) and ok_slot,
+				"r1_loot: %s Heroica = Ancestral +%d em %s (%s)" % [b, int(Balance.RAID60_LOOT_PLUS["rift_heart"]), loot[b], slot])
+	# final Heroico com os 6 mortos na mesma vida: montaria + título
+	check(not MountSystem.unlocked(e, "black_mirror_stag") and Balance.MOUNT_KINDS["black_mirror_stag"]["raid"] == "rift_heart"
+		and MountSystem.dyes_of("black_mirror_stag").size() > 0, "r1_loot: Cervo de Vidro Negro travado até a 1ª vitória Heroica")
+	e.raid = {"rift_heart": {"heroic": R1_BOSSES.slice(0, 5)}}
+	RaidLadderSystem.start(sim, e, "rift_heart", "heroic")
+	var echo: SimEntity = null
+	for o: SimEntity in sim.maps["rift_heart"]["entities"]:
+		if o.kind == SimEntity.Kind.MONSTER and o.monster_def.id == "boss_sylvare_echo":
+			echo = o
+	if echo != null:
+		RaidLadderSystem.on_kill(sim, echo)
+	check(echo != null and RaidLadderSystem.heroic_won(e, "rift_heart") and MountSystem.unlocked(e, "black_mirror_stag") and e.mount_kind == "black_mirror_stag"
+		and e.honor_title() == Balance.R1_HEROIC_TITLE, "r1_loot: o final Heroico com os 6 = Cervo de Vidro Negro e o título \"%s\" (%s)" % [Balance.R1_HEROIC_TITLE, e.honor_title()])
+	var back := SimEntity.new()
+	RaidLadderSystem.from_save(back, {"raid": RaidLadderSystem.to_save(e)})
+	check(back.raid.get("titles", []) == [Balance.R1_HEROIC_TITLE], "r1_loot: o título vai e volta no save")
+	PortalSystem.change_map(sim, e, "rift_garden", at)
+	RaidLadderSystem.close(sim, "reset")
+	# sem os 6 na mesma vida: montaria sim, título não
+	var f := SimEntity.new()
+	f.raid = {"rift_heart": {"heroic": ["boss_vessaline"]}}
+	RaidLadderSystem._heroic_prizes(sim, f, "rift_heart", "heroic", ["boss_vessaline", "boss_sylvare_echo"])
+	check(f.raid.get("titles", []).is_empty(), "r1_loot: sem os 6 chefes na mesma vida, sem título")
+	e.raid = {}
+	e.mount_kind = "horse"
+	sim.player = keep_player
+	for x in party:
+		if sim.entities.has(x.id):
+			sim.despawn(x)
+
+## AC-R1-8: hx3_echo e hx3_raid_echo fecham no Eco; hx3_raid_court conta todas as origens da Corte.
+func _check_r1_quests(gd, _sim, _save) -> void:
+	var court: Array = MonstersCatalog.court_ids("rift_heart")
+	var q: QuestDef = gd.quests["hx3_raid_court"]
+	var counted: Array = [q.target_id] + q.also_counts
+	check(court.all(func(c): return c in counted) and court.size() == 13, "r1_quests: hx3_raid_court conta as %d origens da Corte" % court.size())
+	check(gd.quests["hx3_echo"].target_id == "boss_sylvare_echo" and gd.quests["hx3_raid_echo"].target_id == "boss_sylvare_echo", "r1_quests: hx3_echo e hx3_raid_echo fecham no Eco")
+	for c in court:
+		check(gd.card_of.get(c, "") != "" and gd.card_of.get(c, "") == gd.card_of.get(MonstersCatalog.court_base(c), "-"), "r1_quests: %s tem a carta da origem" % c)
+
+# ---------------------------------------------------------------------------
+# R2 Coração da Colmeia em 3 alas (M6; GDD design/gdd/m6-r2-r3-proposta.md §1 + decisões 2026-12-10). Lado da sim/conteúdo.
+# As alas novas (hive_heart_w1/_w2) e o salão da Crisálida ainda não têm JSON: os checks valem nos dois estados
+# (sem JSON = R2 com a ala de hoje e a Crisálida no lugar provisório; com JSON = 3 alas, portais e portões).
+# ---------------------------------------------------------------------------
+const R2_BOSSES := ["boss_r2_voice_link", "boss_r2_root_maw", "boss_r2_first_taken", "boss_r2_comb_keeper", "boss_r2_choir", "boss_r2_chrysalis", "boss_choir_heart"]
+
+## Alas, chefes na ordem, mapas só com JSON, porta da raide, Crisálida no salão (ou no lugar provisório) e portões das alas.
+## R2 M6, lado do jogo: placas de âmbar do Mel que Queima (veias acesas), sem fio de Laço nas Vozes, véu da Crisálida, Escaravelho de
+## Coral (modelo/ícone/de onde vem), música das alas e sons.
+func _check_r2_presentation(gd, _sim, _save) -> void:
+	var honey := ["mob_r2_comb_honey", "mob_r2_comb_honey_fast", "mob_r2_comb_honey_cracked", "mob_r2_comb_honey_fast_cracked"]
+	check(honey.all(func(sid): return str(BossSigView.ISLAND_LOOKS.get(sid, "")) == "amber") and "amber" in BossSigView.ISLAND_STYLES,
+		"r2_presentation: Mel que Queima com placas de âmbar (estilo 'amber' desenhado)")
+	check(not BossSigView.ISLAND_LOOKS.keys().any(func(sid): return str(sid).begins_with("mob_r2_") and BossSigView.ISLAND_LOOKS[sid] == "acid"),
+		"r2_presentation: nenhuma ilha do R2 no provisório 'acid'")
+	for c: Color in [BossSigView.AMBER_PLATE, BossSigView.AMBER_WAX, BossSigView.AMBER_GLOSS]:
+		check(c.s < 0.4 and not _act5_red(c) and c in BossSigView.ISLAND_SAFE_COLORS, "r2_presentation: placa de âmbar fosca, não o dourado de dividir (%s)" % c)
+	check(not _act5_red(BossSigView.HONEY_BURN) and BossSigView.HONEY_BURN.v < 0.4, "r2_presentation: mel queimado escuro, não o carmim")
+	# o aviso nas veias: 1 zona por lançamento (só o hazard que é o grupo), com o raio da arena; ácido da Válvula não entra
+	var zones := PackedVector4Array()
+	zones.resize(CreepView.WARN_MAX)
+	var ts := PackedFloat32Array()
+	ts.resize(CreepView.WARN_MAX)
+	var hz := []
+	for i in 3:
+		hz.append({"id": 10 + i, "group": 10, "invert": true, "skill": "mob_r2_comb_honey", "pos": Vector3(i * 6.0, 0, 0), "center": Vector3(1, 0, 2),
+			"range": 22.0, "radius": 4.0, "at": 5.0, "t0": 1.0})
+	hz.append({"id": 20, "group": 20, "invert": true, "skill": "mob_valve_tide", "pos": Vector3.ZERO, "center": Vector3.ZERO, "range": 20.0, "radius": 3.0, "at": 5.0, "t0": 1.0})
+	var nz := CreepView.warn_zones_of(hz, 3.0, zones, ts)
+	check(nz == 1 and is_equal_approx(zones[0].x, 1.0) and is_equal_approx(zones[0].y, 2.0) and is_equal_approx(zones[0].z, 22.0) and is_equal_approx(zones[0].w, 0.0)
+		and absf(ts[0] - 0.5) < 0.01, "r2_presentation: Mel acende as veias da arena inteira (1 zona, raio 22, metade da carga) (%d %s %s)" % [nz, zones[0], ts[0]])
+	# Três Vozes sem Laço (P3 a): sem fio, sem nó no mapa; o R1 continua com o dele
+	var m1 := MapsCatalog.rift_boss_mods("rift_heart_w1")
+	var m2 := MapsCatalog.rift_boss_mods("hive_heart_w1")
+	check(CouncilThreads.can_link(gd.monsters["boss_host_ceremony"], m1), "r2_presentation: o Conselho do R1 pode ter o Laço (fio)")
+	for b in ["boss_r2_voice_link", "boss_r2_voice_shell", "boss_r2_voice_hunger"]:
+		var md: MonsterDef = gd.monsters[b]
+		check(md.council != "" and not CouncilThreads.can_link(md, m2), "r2_presentation: %s não tem Laço = sem fio dourado" % b)
+	# o véu da transição lê o hold da Crisálida (4 raízes)
+	var ws := WorldSim.new()
+	var hh: MapDef = gd.maps["hive_heart"]
+	ws.load_map(hh)
+	var at := Vector3.ZERO
+	for sp in hh.spawners:
+		if sp["monster_id"] == "boss_r2_chrysalis":
+			at = sp["pos"]
+	var c2: SimEntity = ws.spawn_monster(gd.monsters["boss_r2_chrysalis"], "hive_heart", at, null)
+	var bot: SimEntity = ws.spawn_bot(gd.classes["berserker"], "R2Pres", "hive_heart", at + Vector3(3, 0, 0), 55)
+	bot.brain = null
+	check(BossSigView.hold_info(ws, c2).is_empty(), "r2_presentation: Crisálida inteira = sem véu")
+	c2.aggro_target = bot.id
+	c2.hp = c2.stats.max_hp * 0.59
+	MobSystem.update_boss(ws, c2, 1.0 / 60.0)
+	var hi := BossSigView.hold_info(ws, c2)
+	check(int(hi.get("adds", 0)) == 4 and str(hi.get("ward_of", "")) == "chrysalis_node" and BossBar.hold_text(hi).contains("4"),
+		"r2_presentation: transição = véu + barra 'mate os 4 lacaios' (%s)" % [hi])
+	ws.free()
+	# Escaravelho de Coral: recolor do de Âmbar, ícone próprio no H, e o tratador diz de onde vem
+	check(Balance.MOUNT_DYES.has("coral_scarab") and MountLook.MODELS.get("coral_scarab", "") == MountLook.MODELS["amber_scarab"] and MountLook.has_model("coral_scarab"),
+		"r2_presentation: Escaravelho de Coral = modelo do de Âmbar com as cores de coral")
+	check(ActionBar.mount_icon("coral_scarab") == "action_mount_coral_scarab", "r2_presentation: ícone próprio no H (make_icons -- --only=action)")
+	var src := MountTab.kind_source("coral_scarab")
+	check(src.contains("Coração da Colmeia") and src.contains("Heroica"), "r2_presentation: o Escaravelho travado diz de onde vem (%s)" % src)
+	# música das alas
+	for mp in ["hive_heart_w1", "hive_heart_w2"]:
+		check(Music.MAP_THEME.get(mp, "") == Music.MAP_THEME["hive_heart"], "r2_presentation: %s toca o tema da raide" % mp)
+	# buffs novos com visual
+	for id in ["coro_casca"]:
+		check(not BuffLooks.look(id).is_empty(), "r2_presentation: buff %s tem visual (BuffLooks)" % id)
+	# sons: vozes dos chefes e lacaios, som de toda skill, transição e a Mariposa
+	var sfx := Sfx.new()
+	sfx._load_bank()
+	for mid in ["boss_r2_voice_link", "boss_r2_voice_shell", "boss_r2_voice_hunger", "boss_r2_root_maw", "boss_r2_first_taken", "boss_r2_comb_keeper", "boss_r2_choir",
+			"boss_r2_chrysalis", "boss_r2_moth"]:
+		var vo := Sfx.voice_of(gd.monsters[mid])
+		check(vo.size() == 3 and str(vo[0]) != "" and sfx.bank.has(str(vo[0])) and sfx.bank.has(str(vo[2])), "r2_presentation: %s tem voz (%s)" % [mid, vo])
+	for mid in ["voice_node", "chrysalis_node", "chamber_node", "comb_larva"]:
+		var vo := Sfx.voice_of(gd.monsters[mid])
+		check(vo.size() == 3 and sfx.bank.has(str(vo[2])), "r2_presentation: lacaio %s some com som (%s)" % [mid, vo])
+	for sid in gd.skills:
+		if str(sid).begins_with("mob_r2_"):
+			var snd: String = Sfx.CAST_SOUND.get(sid, Sfx.EFFECT_SOUND.get(sid, ""))
+			if snd == "" and Sfx.SIG_EFFECT.has(sid):
+				snd = str(Sfx.SIG_EFFECT[sid])
+			check(snd != "" and sfx.bank.has(snd), "r2_presentation: skill %s tem som próprio" % sid)
+	var tr := Sfx.transition_sounds("boss_r2_chrysalis")
+	check(tr.has("hive_crack") and tr.all(func(n): return sfx.bank.has(n)) and sfx.bank.has(str(Sfx.SHIFT_SOUND.get("boss_r2_moth", ""))),
+		"r2_presentation: a casca range na transição e a Mariposa sai zumbindo")
+	sfx.free()
+
+func _check_r2_wings(gd, _sim, _save) -> void:
+	var all: Dictionary = MapsCatalog.RAID_LADDER_ALL["hive_heart"]
+	var maps_all: Array = (all["wings"] as Array).map(func(w): return str(w["map"]))
+	var ids_all: Array = []
+	for w in all["wings"]:
+		ids_all.append_array(w["bosses"])
+	check(maps_all == ["hive_heart_w1", "hive_heart_w2", "hive_heart"] and ids_all == R2_BOSSES, "r2_wings: 3 alas e 7 chefes na ordem (%s)" % [ids_all])
+	var ready := MapsCatalog.r2_wings_ready()
+	var maps: Array = (MapsCatalog.RAID_LADDER["hive_heart"]["wings"] as Array).map(func(w): return str(w["map"]))
+	check(maps == (maps_all if ready else ["hive_heart"]) and maps.all(func(mp): return gd.maps.has(mp)) and gd.maps.has("hive_heart_w1") == ready
+		and gd.maps.has("hive_heart_w2") == ready, "r2_wings: alas no catálogo só com o JSON do Blender (pronto=%s: %s)" % [ready, maps])
+	check(RaidLadderSystem.final_boss("hive_heart") == "boss_choir_heart" and RaidLadderSystem.entry_map("hive_heart") == maps[0]
+		and RaidLadderSystem.raid_of_map("hive_heart") == "hive_heart", "r2_wings: o final é o Coração do Coro e a porta leva à 1ª ala que existe")
+	check(MapsCatalog.DUNGEON_DEFS.has("hive_heart_w1") and MapsCatalog.DUNGEON_DEFS.has("hive_heart_w2") and MapsCatalog.DUNGEON_DEFS["hive_heart_w2"]["parent"] == "hive_heart_w1",
+		"r2_wings: as alas novas estão em DUNGEON_DEFS (entram quando o JSON chegar)")
+	# portões das alas da Normal = os chefes da ala anterior (o Conselho inteiro)
+	var g2: Dictionary = MapsCatalog.PORTAL_GATES.get("wing_hive_heart_w2", {})
+	var g3: Dictionary = MapsCatalog.PORTAL_GATES.get("wing_hive_heart", {})
+	check((g2.get("bosses", []) as Array) == MonstersCatalog.R2_COUNCIL + ["boss_r2_root_maw"] and (g3.get("bosses", []) as Array) == ["boss_r2_first_taken", "boss_r2_comb_keeper", "boss_r2_choir"],
+		"r2_wings: portões das alas pedem os chefes da ala anterior")
+	# a Crisálida nasce no hive_heart: salão novo (JSON) ou o lugar provisório do corredor, longe do Coração
+	var hh: MapDef = gd.maps["hive_heart"]
+	var at := Vector3.INF
+	var heart := Vector3.INF
+	for sp in hh.spawners:
+		if sp["monster_id"] == "boss_r2_chrysalis":
+			at = sp["pos"]
+		if sp["monster_id"] == "boss_choir_heart":
+			heart = sp["pos"]
+	var ws := WorldSim.new()
+	ws.load_map(hh)
+	check(at != Vector3.INF and ws.is_walkable(at, hh, 0.45) and at.distance_to(heart) > float(gd.monsters["boss_choir_heart"].aggro_range) + 20.0,
+		"r2_wings: a Crisálida nasce no hive_heart em chão andável e fora do alcance do Coração (%s)" % [at])
+	if not MapsCatalog.r2_hall_ready():
+		var fb: Array = Balance.R2_CHRYS_FALLBACK_AT
+		check(at.distance_to(Vector3(float(fb[0]), 0, float(fb[1]))) < 0.1, "r2_wings: sem o salão novo a Crisálida usa R2_CHRYS_FALLBACK_AT")
+	var chrys: SimEntity = ws.spawn_monster(gd.monsters["boss_r2_chrysalis"], "hive_heart", at, null)
+	var roots: Array = MobSystem.hint_points(ws, chrys, "roots")
+	check(roots.size() == 4 and roots.all(func(p): return ws.is_walkable(p, hh, 0.45)), "r2_wings: as 4 raízes da Crisálida em chão andável (%s)" % [roots])
+	# o Coro e a Coletora: mapa de hoje com a vigia enquanto as alas não chegam
+	check(hh.npcs.any(func(n): return str(n["id"]) == "raid55_warden") != ready, "r2_wings: a Coletora mora na 1ª ala que existe")
+	ws.free()
+
+## R-N1 nas Três Vozes: vida dividida, Uníssono das Vozes em 66%, Couraça na Casca, Gole na Fome; Heroica planta nós parados (teto por Voz).
+func _check_r2_council(gd, _sim, _save) -> void:
+	var ws := WorldSim.new()
+	ws.load_map(gd.maps["hive_heart"])
+	var base := Vector3(0, 0, 30)
+	var vs: Array = []
+	for i in 3:
+		vs.append(ws.spawn_monster(gd.monsters[MonstersCatalog.R2_COUNCIL[i]], "hive_heart", base + Vector3(4.0 * (i - 1), 0, 0), null))
+	check(CouncilSystem.members(ws, vs[0]).size() == 3 and vs.all(func(v): return v.monster_def.council == "voices" and v.monster_def.creep_node.has("radius")),
+		"r2_council: as 3 Vozes formam o conselho \"voices\" e ligam a grade da biomassa")
+	check(gd.monsters["boss_r2_voice_link"].xp > 0 and gd.monsters["boss_r2_voice_link"].loot_table == "lt_r2_voices" and gd.monsters["boss_r2_voice_shell"].xp == 0
+		and gd.monsters["boss_r2_voice_hunger"].loot_table == "", "r2_council: XP/saque só na Voz do Elo")
+	check(vs.all(func(v): return v.monster_def.phases.any(func(ph): return is_equal_approx(float(ph["hp"]), 0.66) and "mob_r2_voice_unison" in (ph.get("skills", []) as Array))),
+		"r2_council: as três canalizam o Uníssono a 66%")
+	var un: SkillDef = gd.skills["mob_r2_voice_unison"]
+	check(un.effects.has("boss_channel") and float(un.effects["boss_channel"]["on_done"]["buff"]["atk_pct"]) == Balance.R2_VOICE_UNISON_ATK, "r2_council: Uníssono = canal \"interrompa!\" com +ATK")
+	var sh: SkillDef = gd.skills["mob_r2_voice_shell"]
+	check(float(sh.effects["buff"]["dr_pct"]) == Balance.R2_VOICE_SHELL_DR and bool(sh.effects["buff"]["mob_stat"]) and "mob_r2_voice_shell" in gd.monsters["boss_r2_voice_shell"].skill_ids,
+		"r2_council: Couraça Partilhada (-%d%%) no corpo da Casca" % int(Balance.R2_VOICE_SHELL_DR))
+	check(float(gd.skills["mob_r2_voice_gulp"].effects.get("heal_pct_of_dmg", 0.0)) == Balance.R2_VOICE_GULP_DRAIN, "r2_council: Gole da Fome cura do dano")
+	check(gd.monsters["boss_r2_voice_link"].aura == "pedestal_link" and gd.monsters["boss_r2_voice_shell"].aura == "", "r2_council: Elo carrega a aura do pedestal; a Casca usa a Couraça (sem aura permanente)")
+	# vida dividida
+	var hp0: float = vs[1].hp
+	ws._deal_damage(vs[0], vs[0], 1, false, false, "physical")
+	var bot: SimEntity = ws.spawn_bot(gd.classes["berserker"], "R2Voz", "hive_heart", base + Vector3(0, 0, 3), 55)
+	bot.brain = null
+	ws._deal_damage(bot, vs[0], 20000, false, false, "physical")
+	CouncilSystem.sync(ws, vs[0])
+	check(vs[1].hp < hp0 and absf(vs[1].hp / vs[1].stats.max_hp - vs[0].hp / vs[0].stats.max_hp) < 0.02, "r2_council: dano numa Voz baixa a vida das três")
+	# Heroica: Chão que Escuta = voice_node parado com biomassa, teto R2_VOICE_NODE_MAX por Voz
+	var plant: SkillDef = gd.skills["mob_r2_voice_plant"]
+	var bs: Dictionary = plant.effects["boss_summon"]
+	for i in Balance.R2_VOICE_NODE_MAX + 2:
+		MobSystem.spawn_adds(ws, vs[0], bs)
+	var nodes := (ws.maps["hive_heart"]["entities"] as Array).filter(func(o): return o.is_alive() and o.monster_def != null and o.monster_def.id == "voice_node" and o.boss_id == vs[0].id)
+	var nd: MonsterDef = gd.monsters["voice_node"]
+	check(nodes.size() == Balance.R2_VOICE_NODE_MAX and nd.move_speed == 0.0 and float(nd.creep_node["radius"]) == Balance.R2_VOICE_NODE_CREEP_R and nd.xp == 0
+		and nodes.all(func(o): return o.position.distance_to(vs[0].position) <= 6.0), "r2_council: Heroica planta até %d nós parados (biomassa r %.0f) onde a Voz está" % [Balance.R2_VOICE_NODE_MAX, Balance.R2_VOICE_NODE_CREEP_R])
+	var roots: SkillDef = gd.skills["mob_r2_voice_roots"]
+	check(bool(roots.effects["barrage"].get("on_creep", false)) and bool(roots.effects["barrage"].get("creep_targets", false)), "r2_council: Raiz Que Sobe só em quem pisa na biomassa")
+	ws.free()
+
+## R-N2 na Crisálida: a 60% fica intocável com as 4 raízes vivas (nó-mãe), liga a marca; raízes mortas ou tempo = Mariposa com o mesmo %
+## (+cura por raiz viva); abate conta a base; reset reverte.
+func _check_r2_transition(gd, _sim, _save) -> void:
+	var ws := WorldSim.new()
+	var hh: MapDef = gd.maps["hive_heart"]
+	ws.load_map(hh)
+	var at := Vector3.INF
+	for sp in hh.spawners:
+		if sp["monster_id"] == "boss_r2_chrysalis":
+			at = sp["pos"]
+	var c: SimEntity = ws.spawn_monster(gd.monsters["boss_r2_chrysalis"], "hive_heart", at, null)
+	var bot: SimEntity = ws.spawn_bot(gd.classes["berserker"], "R2Cris", "hive_heart", at + Vector3(3, 0, 0), 55)
+	bot.brain = null
+	c.aggro_target = bot.id
+	c.hp = c.stats.max_hp * 0.59
+	MobSystem.update_boss(ws, c, 1.0 / 60.0)
+	var nodes := (ws.maps["hive_heart"]["entities"] as Array).filter(func(o): return o.is_alive() and o.monster_def != null and o.monster_def.id == "chrysalis_node")
+	check(MobSystem.holding(c) and nodes.size() == 4 and WorldState.mark_on(ws, Balance.R2_CHRYS_MARK) and nodes.all(func(o): return bool(o.monster_def.creep_node.get("mother", false))),
+		"r2_transition: a 60%% a Crisálida segura com 4 raízes (nó-mãe) e liga %s" % Balance.R2_CHRYS_MARK)
+	var hp0 := c.hp
+	ws._deal_damage(bot, c, 50000, false, false, "physical")
+	check(is_equal_approx(c.hp, hp0), "r2_transition: com raiz viva não toma dano")
+	for n: SimEntity in nodes:
+		ws._kill(n, bot)
+	var pct := c.hp / c.stats.max_hp
+	MobSystem.update_boss(ws, c, 1.0 / 60.0)
+	check(not MobSystem.holding(c) and c.monster_def.id == "boss_r2_moth" and absf(c.hp / c.stats.max_hp - pct) < 0.01 and ShiftSystem.base_def(c).id == "boss_r2_chrysalis",
+		"r2_transition: raízes mortas = sai a Mariposa com o mesmo %")
+	MobSystem.reset_boss(ws, c)
+	check(c.monster_def.id == "boss_r2_chrysalis" and not WorldState.mark_on(ws, Balance.R2_CHRYS_MARK) and c.hp >= c.stats.max_hp - 0.5, "r2_transition: wipe = casulo inteiro, vida cheia")
+	c.aggro_target = bot.id
+	c.hp = c.stats.max_hp * 0.59
+	MobSystem.update_boss(ws, c, 1.0 / 60.0)
+	var pct2 := c.hp / c.stats.max_hp
+	MobSystem.update_boss(ws, c, Balance.R2_CHRYS_HOLD_MAX_S + 1.0)
+	check(c.monster_def.id == "boss_r2_moth" and absf(c.hp / c.stats.max_hp - (pct2 + 4.0 * Balance.R2_CHRYS_NODE_HEAL)) < 0.01,
+		"r2_transition: %.0f s com as 4 raízes = Mariposa com +%.0f%%" % [Balance.R2_CHRYS_HOLD_MAX_S, 4.0 * Balance.R2_CHRYS_NODE_HEAL * 100.0])
+	c.damage_by[bot.id] = 1.0
+	ws._kill(c, bot)
+	check(bot.bosses_killed.has("boss_r2_chrysalis") and not bot.bosses_killed.has("boss_r2_moth"), "r2_transition: o abate conta a Crisálida")
+	var moth: MonsterDef = gd.monsters["boss_r2_moth"]
+	check(moth.xp == 0 and moth.move_speed > 0.0 and bool(gd.skills["mob_r2_moth_dust"].effects["barrage"].get("creep_targets", false))
+		and str(gd.skills["mob_r2_moth_swoop"].effects["barrage"].get("shape", "")) == "line" and str(gd.skills["mob_r2_moth_beat"].effects["barrage"].get("shape", "")) == "ring",
+		"r2_transition: a Mariposa voa: Pó das Asas na biomassa, Bater de Asas (anéis) e Rasante (faixa)")
+	ws.free()
+
+## Os outros chefes: Boca (parada, nó-mãe, 40% = 2 nós), Tomado (bois nos currais seguram o escudo), Guardiã (Mel nas placas),
+## Coro da raide (sem Chefe de Mundo), Coração com O Último Batimento a 25% (também na Normal).
+func _check_r2_bosses(gd, _sim, _save) -> void:
+	for b in R2_BOSSES + ["boss_r2_voice_shell", "boss_r2_voice_hunger", "boss_r2_moth"]:
+		var md: MonsterDef = gd.monsters.get(b)
+		check(md != null and md.is_boss and md.skill_ids.all(func(s): return gd.skills.has(s)) and md.phases.all(func(ph): return (ph.get("skills", []) as Array).all(func(s): return gd.skills.has(s))),
+			"r2_bosses: %s existe e as skills dele também" % b)
+		check(md != null and (md.level == 55), "r2_bosses: %s no 55 (Normal)" % b)
+	var maw: MonsterDef = gd.monsters["boss_r2_root_maw"]
+	var ph40: Array = maw.phases.filter(func(ph): return is_equal_approx(float(ph["hp"]), 0.4))
+	check(maw.move_speed == 0.0 and bool(maw.creep_node.get("mother", false)) and maw.berserk_after == Balance.R2_MAW_BERSERK_S and ph40.size() == 1
+		and str(ph40[0]["summon"]["id"]) == "chamber_node" and int(ph40[0]["summon"]["count"]) == 2 and float(ph40[0].get("enrage", 0.0)) == 1.25,
+		"r2_bosses: a Boca é parada, nó-mãe, corrida de %.0f s, e a 40%% chama 2 nós-mãe" % Balance.R2_MAW_BERSERK_S)
+	check(int(gd.skills["mob_r2_maw_spit"].effects["boss_summon"]["count"]) == Balance.R2_MAW_SPIT_COUNT and gd.skills["mob_r2_maw_spit"].cooldown == Balance.R2_MAW_SPIT_EVERY,
+		"r2_bosses: a Boca cospe %d Roedores a cada %.0f s" % [Balance.R2_MAW_SPIT_COUNT, Balance.R2_MAW_SPIT_EVERY])
+	var tk: MonsterDef = gd.monsters["boss_r2_first_taken"]
+	var oxen: Array = tk.phases.filter(func(ph): return ph.has("summon"))
+	check(oxen.size() == 2 and oxen.all(func(ph): return str(ph["ward_of"]) == "taken_ox_add" and str(ph["summon"]["hint"]) == "pens") and gd.monsters["taken_ox_add"].xp == 0,
+		"r2_bosses: Tomado chama bois dos currais (75%/45%) que seguram o escudo")
+	var ck: MonsterDef = gd.monsters["boss_r2_comb_keeper"]
+	check(str(gd.skills["mob_r2_comb_honey"].effects["islands"]["hint"]) == "combs" and (gd.skills["mob_r2_comb_honey_cracked"].effects["islands"]["hint_halves"] as Array).size() == 2
+		and ck.phases.any(func(ph): return "mob_r2_comb_honey_fast" in (ph.get("skills", []) as Array)), "r2_bosses: Mel que Queima nas placas \"combs\" (Heroica 3 de 5) e mais rápido a 30%")
+	check(ck.model == MonstersCatalog.r2_model("mob_comb_keeper") and ResourceLoader.exists("res://assets/models/%s.glb" % ck.model)
+		and ResourceLoader.exists("res://assets/models/%s.glb" % gd.monsters["boss_r2_moth"].model), "r2_bosses: modelos novos com substituto até o GLB chegar (%s)" % ck.model)
+	var ch: MonsterDef = gd.monsters["boss_r2_choir"]
+	check(not MonstersCatalog.WORLD_BOSSES.has("boss_r2_choir") and ch.phases.all(func(ph): return str(ph["summon"].get("hint", "")) == "lobes") and ch.unit_mods["hp"] == Balance.R2_CHOIR_HP,
+		"r2_bosses: o Coro da raide não é Chefe de Mundo; lobos nos pontos \"lobes\"; vida R2_CHOIR_HP")
+	var heart: MonsterDef = gd.monsters["boss_choir_heart"]
+	var p25: Array = heart.phases.filter(func(ph): return is_equal_approx(float(ph["hp"]), 0.25))
+	var pulse: SkillDef = gd.skills["mob_r2_heart_pulse"]
+	check(p25.size() == 1 and "mob_r2_heart_pulse" in (p25[0]["skills"] as Array) and str(pulse.effects["barrage"]["shape"]) == "creep_all"
+		and float(pulse.effects["barrage"]["drag"]) == Balance.R2_HEART_PULSE_DRAG and pulse.cooldown == Balance.R2_HEART_PULSE_EVERY,
+		"r2_bosses: O Último Batimento a 25%% (também na Normal): Pulso a cada %.0f s, arrasta %.0f m" % [Balance.R2_HEART_PULSE_EVERY, Balance.R2_HEART_PULSE_DRAG])
+	for a in MonstersCatalog.R2_ADDS:
+		check(gd.monsters.has(a) and gd.monsters[a].xp == 0 and gd.monsters[a].loot_table == "", "r2_bosses: lacaio %s sem XP nem saque" % a)
+	for b in R2_BOSSES + ["boss_r2_voice_shell", "boss_r2_voice_hunger", "boss_r2_moth"]:
+		check(Balance.BOSS_CROWD_RAID.has(b) and (Balance.BOSS_CROWD_RAID[b] as Array).size() == Balance.RAID_HEROIC_SIZE + 1 or b == "boss_choir_heart", "r2_bosses: %s tem linha de multidão da raide" % b)
+
+## Heroica: cada chefe ganha a mecânica do §1 só na Heroica; a Normal (catálogo) não muda.
+func _check_r2_heroic(gd, _sim, _save) -> void:
+	var all := {}
+	for mp in ["hive_heart_w1", "hive_heart_w2", "hive_heart"]:
+		all.merge(MapsCatalog.rift_boss_mods(mp))
+	var per := ["boss_r2_voice_link", "boss_r2_voice_shell", "boss_r2_voice_hunger", "boss_r2_root_maw", "boss_r2_first_taken", "boss_r2_comb_keeper", "boss_r2_choir",
+		"boss_r2_moth", "boss_choir_heart"]
+	for b in per:
+		var mm: Dictionary = all.get(b, {})
+		var base: MonsterDef = gd.monsters[b]
+		var dn: MonsterDef = base.duplicate(true)
+		InstanceSystem.apply_boss_mods(dn, mm, false)
+		var dh: MonsterDef = base.duplicate(true)
+		InstanceSystem.apply_boss_mods(dh, mm, true)
+		check(not mm.is_empty() and mm.keys().all(func(k): return str(k).begins_with("heroic_")) and dn.skill_ids == base.skill_ids and dn.phases == base.phases
+			and (dh.skill_ids != base.skill_ids or dh.phases != base.phases), "r2_heroic: %s: Normal igual ao catálogo, Heroica diferente (%s)" % [b, mm.keys()])
+	var ch: MonsterDef = gd.monsters["boss_r2_choir"].duplicate(true)
+	InstanceSystem.apply_boss_mods(ch, all["boss_r2_choir"], true)
+	check("mob_r2_choir_unison_heroic" in ch.skill_ids and not ("mob_choir_unison" in ch.skill_ids) and gd.skills["mob_r2_choir_unison_heroic"].cooldown == 16.0
+		and ch.phases.any(func(ph): return "mob_r2_choir_unison_heroic" in (ph.get("skills", []) as Array)), "r2_heroic: Coro Heroico = Uníssono a cada 16 s (P5 a)")
+	var tk: MonsterDef = gd.monsters["boss_r2_first_taken"].duplicate(true)
+	InstanceSystem.apply_boss_mods(tk, all["boss_r2_first_taken"], true)
+	var arado := true
+	for ph: Dictionary in tk.phases.filter(func(x): return x.has("summon")):
+		arado = arado and bool(ph.get("ward_each", false)) and float(ph["ward"]) == Balance.R2_TAKEN_WARD_EACH and str(ph["summon"].get("pick", "")) == "far" and str(ph["summon"]["hint"]) == "pens"
+	check(arado, "r2_heroic: Arado = escudo por boi vivo e bois em quem está longe")
+	var hr: MonsterDef = gd.monsters["boss_choir_heart"].duplicate(true)
+	InstanceSystem.apply_boss_mods(hr, all["boss_choir_heart"], true)
+	check(hr.phases.filter(func(ph): return is_equal_approx(float(ph["hp"]), 0.4) and ph.has("summon") and str(ph["summon"]["id"]) == "pedestal_hunger" and not ph.has("ward")).size() == 1,
+		"r2_heroic: Fome Volta = a 40% o Pedestal da Fome renasce sem escudo")
+	var vl: MonsterDef = gd.monsters["boss_r2_voice_link"].duplicate(true)
+	InstanceSystem.apply_boss_mods(vl, all["boss_r2_voice_link"], true)
+	check("mob_r2_voice_plant" in vl.skill_ids and "mob_r2_voice_roots" in vl.skill_ids and not vl.council_link, "r2_heroic: Vozes Heroicas = Chão que Escuta, sem Laço (P3 a)")
+
+## Saque (2 posições por chefe, arma/mão secundária no Coração), Heroica +4, montaria Escaravelho de Coral e o título.
+func _check_r2_loot(gd, _sim, _save) -> void:
+	var rl: Dictionary = MapsCatalog.RAID_LADDER_ALL["hive_heart"]
+	var want := {"boss_r2_voice_link": ["head", "gloves"], "boss_r2_root_maw": ["legs", "boots"], "boss_r2_first_taken": ["body", "gloves"],
+		"boss_r2_comb_keeper": ["head", "legs"], "boss_r2_choir": ["body", "boots"], "boss_r2_chrysalis": ["gloves", "boots"], "boss_choir_heart": ["weapon", "offhand"]}
+	var loot := {}
+	for w in rl["wings"]:
+		loot.merge(w["loot"])
+	check(loot == want, "r2_loot: 2 posições por chefe (arma só no Coração)")
+	var tables := {}
+	for b in want:
+		var lt: String = gd.monsters[b].loot_table
+		check(lt != "" and gd.loot_tables.has(lt) and not tables.has(lt), "r2_loot: %s tem tabela própria (%s)" % [b, lt])
+		tables[lt] = true
+	check(int(Balance.RAID60_LOOT_PLUS["hive_heart"]) == 4 and rl["heroic_mount"] == "coral_scarab" and rl["heroic_title"] == Balance.R2_HEROIC_TITLE and Balance.R2_HEROIC_TITLE == "Quem Calou o Coro",
+		"r2_loot: Heroica +4, montaria e título \"Quem Calou o Coro\"")
+	var mk: Dictionary = Balance.MOUNT_KINDS.get("coral_scarab", {})
+	check(str(mk.get("raid", "")) == "hive_heart" and str(mk.get("quest", "-")) == "" and Balance.MOUNT_DYES.has("coral_scarab") and Balance.MOUNT_KINDS.has("amber_scarab"),
+		"r2_loot: Escaravelho de Coral (recolor do Escaravelho de Âmbar) sai da 1ª vitória Heroica do final")
+
+## Corte com as 10 origens, cartas da origem, missão da Coletora conta todas; a história fecha no Coração.
+func _check_r2_quests(gd, _sim, _save) -> void:
+	var court: Array = MonstersCatalog.court_ids("hive_heart")
+	var q: QuestDef = gd.quests["hx4_raid_court"]
+	var counted: Array = [q.target_id] + q.also_counts
+	check(court.size() == 10 and court.all(func(c): return c in counted), "r2_quests: hx4_raid_court conta as %d origens da Corte" % court.size())
+	for c in court:
+		check(gd.monsters.has(c) and gd.card_of.get(c, "") != "" and gd.card_of.get(c, "") == gd.card_of.get(MonstersCatalog.court_base(c), "-"), "r2_quests: %s tem a carta da origem" % c)
+	check(gd.quests["hx4_heart"].target_id == "boss_choir_heart" and gd.quests["hx4_raid_heart"].target_id == "boss_choir_heart", "r2_quests: hx4_heart e hx4_raid_heart fecham no Coração")
+	for b in R2_BOSSES:
+		check(gd.card_of.get(b, "") != "", "r2_quests: %s dá carta" % b)
+
+# ---------------------------------------------------------------------------
+# M6 R3: O Trono Rubro em 3 alas (design/gdd/m6-r2-r3-proposta.md §2; notas production/session-state/m6-r3-sim-notes.md)
+# ---------------------------------------------------------------------------
+const R3_BOSSES := ["boss_r3_sworn_elf", "boss_r3_crowned_brute", "boss_r3_standard_bearer", "boss_r3_scales", "boss_r3_living_furnace",
+	"boss_r3_executioner", "boss_r3_herald", "boss_red_throne"]
+
+## Alas: 8 chefes na ordem, alas só com o JSON do Blender, portões, o Arauto no throne_heart (salão novo ou o provisório).
+## R3 M6, lado do jogo: pratos da Balança (latão fosco), faixas dos pontos do mapa (sig_line), Laço dos Juramentados, transição do
+## Arauto, montarias (Leão de Cinza Velada, Corcel da Concórdia: modelo/ícone/de onde vem), música das alas, sons, marca da Estufa.
+func _check_r3_presentation(gd, _sim, _save) -> void:
+	check(["mob_r3_scales_pans", "mob_r3_scales_pans_alt"].all(func(sid): return str(BossSigView.ISLAND_LOOKS.get(sid, "")) == "pans") and "pans" in BossSigView.ISLAND_STYLES,
+		"r3_presentation: Prato Único com pratos de latão (estilo 'pans' desenhado)")
+	for c: Color in [BossSigView.PAN_BRASS, BossSigView.PAN_RIM]:
+		check(c.s < 0.3 and not _act5_red(c) and c in BossSigView.ISLAND_SAFE_COLORS, "r3_presentation: prato seguro fosco, não o dourado da Pesagem (%s)" % c)
+	check(not _act5_red(BossSigView.PAN_ASH) and BossSigView.PAN_ASH.v < 0.4, "r3_presentation: cinza em brasa escura, não o carmim")
+	# faixas dos pontos do mapa: toda skill com barrage line + hint tem forma própria; as cores da forma não são o carmim
+	var n_lines := 0
+	for sid in gd.skills:
+		var bd: Dictionary = (gd.skills[sid] as SkillDef).effects.get("barrage", {})
+		if str(bd.get("shape", "")) == "line" and bd.has("hint"):
+			n_lines += 1
+			check(str(BossSigView.SIG_LINE_LOOKS.get(sid, "")) in BossSigView.SIG_LINE_STYLES, "r3_presentation: faixa de ponto %s tem forma (SIG_LINE_LOOKS)" % sid)
+	check(n_lines >= 5, "r3_presentation: faixas de ponto conferidas (%d)" % n_lines)
+	for c: Color in [BossSigView.LINE_BRONZE, BossSigView.LINE_SPOUT, BossSigView.LINE_CHAR, BossSigView.LINE_NOTCH]:
+		check(not _act5_red(c), "r3_presentation: forma da faixa não é o carmim (%s)" % c)
+	# o desenho da faixa: monta quads sem erro e cresce com a carga
+	var sv := BossSigView.new()
+	sv._ready()
+	var h := {"owner": 1, "pos": Vector3.ZERO, "dir": Vector3(1, 0, 0), "length": 12.0, "width": 3.0, "shape": "line", "radius": 12.0, "at": 2.0, "t0": 0.0,
+		"skill": "mob_r3_furnace_spouts", "sig_line": true}
+	var counts := {}
+	for look_sid in ["", "mob_r3_furnace_spouts", "mob_r3_herald_trench", "mob_r3_scales_beam"]:
+		h["skill"] = look_sid
+		sv._v.clear()
+		sv._c.clear()
+		sv._sig_line(h, h["pos"], 0.95, 1.0)
+		counts[look_sid] = sv._v.size()
+	check(counts[""] > 0 and counts.keys().all(func(k): return k == "" or int(counts[k]) > int(counts[""])),
+		"r3_presentation: faixa de ponto desenha a base + a forma de cada uma (%s)" % counts)
+	sv.free()
+	# Laço dos Juramentados (P3 a): o fio volta no R3; o R2 continua sem
+	var m3 := MapsCatalog.rift_boss_mods("throne_heart_w1")
+	for b in ["boss_r3_sworn_elf", "boss_r3_sworn_orc", "boss_r3_sworn_lum"]:
+		var md: MonsterDef = gd.monsters[b]
+		check(md.council != "" and CouncilThreads.can_link(md, m3), "r3_presentation: %s tem Laço na Heroica = fio dourado" % b)
+	# transição do Arauto: véu + barra com os 4 altares
+	var ws := WorldSim.new()
+	var th: MapDef = gd.maps["throne_heart"]
+	ws.load_map(th)
+	var at := Vector3.ZERO
+	for sp in th.spawners:
+		if sp["monster_id"] == "boss_r3_herald":
+			at = sp["pos"]
+	var a: SimEntity = ws.spawn_monster(gd.monsters["boss_r3_herald"], "throne_heart", at, null)
+	var bot: SimEntity = ws.spawn_bot(gd.classes["berserker"], "R3Pres", "throne_heart", at + Vector3(3, 0, 0), 60)
+	bot.brain = null
+	a.aggro_target = bot.id
+	a.hp = a.stats.max_hp * 0.54
+	MobSystem.update_boss(ws, a, 1.0 / 60.0)
+	var hi := BossSigView.hold_info(ws, a)
+	check(int(hi.get("adds", 0)) == 4 and str(hi.get("ward_of", "")) == "offering_altar" and BossBar.hold_text(hi).contains("4"),
+		"r3_presentation: transição do Arauto = véu + 'mate os 4 lacaios' (%s)" % [hi])
+	ws.free()
+	# marca de mundo -> peças do mapa (Estufa partida do R1): o main refaz a conquista no Events.world_mark
+	check(FileAccess.get_file_as_string("res://game/main.gd").contains("world_mark.connect(_on_world_mark_visual)") and WorldState.active(_sim, {"no_mark": "r3_marca_que_nao_existe"})
+		and not WorldState.active(_sim, {"mark": "r3_marca_que_nao_existe"}), "r3_presentation: peça mark/no_mark segue a marca de mundo (WorldState.active)")
+	# montarias: recolores, ícone no H e de onde vêm
+	check(MountLook.MODELS.get("veiled_ash_lion", "") == MountLook.MODELS["ember_lion"] and MountLook.MODELS.get("concord_steed", "") == MountLook.MODELS["bronze_steed"]
+		and MountLook.has_model("veiled_ash_lion") and MountLook.has_model("concord_steed") and Balance.MOUNT_DYES.has("veiled_ash_lion") and Balance.MOUNT_DYES.has("concord_steed"),
+		"r3_presentation: Leão de Cinza Velada (= Leão de Brasa) e Corcel da Concórdia (= Corcel de Bronze) recoloridos")
+	for k in ["veiled_ash_lion", "concord_steed"]:
+		check(ActionBar.mount_icon(k) == "action_mount_" + k, "r3_presentation: %s tem ícone próprio no H" % k)
+	var s1 := MountTab.kind_source("veiled_ash_lion")
+	var s2 := MountTab.kind_source("concord_steed")
+	check(s1.contains("Trono Rubro") and s1.contains("Heroica"), "r3_presentation: o Leão travado diz de onde vem (%s)" % s1)
+	check(s2.contains("Escada Completa") and s2.contains("R1") and s2.contains("R2") and s2.contains("R3"), "r3_presentation: o Corcel travado diz que é a Escada Completa (%s)" % s2)
+	for mp in ["throne_heart_w1", "throne_heart_w2"]:
+		check(Music.MAP_THEME.get(mp, "") == Music.MAP_THEME["throne_heart"], "r3_presentation: %s toca o tema do Trono" % mp)
+	for id in ["tribute_feed", "arena_fury"]:
+		check(not BuffLooks.look(id).is_empty(), "r3_presentation: buff %s tem visual (BuffLooks)" % id)
+	# sons
+	var sfx := Sfx.new()
+	sfx._load_bank()
+	for mid in ["boss_r3_sworn_elf", "boss_r3_sworn_orc", "boss_r3_sworn_lum", "boss_r3_crowned_brute", "boss_r3_standard_bearer", "boss_r3_scales",
+			"boss_r3_living_furnace", "boss_r3_executioner", "boss_r3_herald", "boss_r3_herald_risen"]:
+		var vo := Sfx.voice_of(gd.monsters[mid])
+		check(vo.size() == 3 and str(vo[0]) != "" and sfx.bank.has(str(vo[0])) and sfx.bank.has(str(vo[2])), "r3_presentation: %s tem voz (%s)" % [mid, vo])
+	for mid in MonstersCatalog.R3_ADDS + MonstersCatalog.r3_throne_echoes():
+		var vo := Sfx.voice_of(gd.monsters[mid])
+		check(vo.size() == 3 and sfx.bank.has(str(vo[2])), "r3_presentation: lacaio %s some com som (%s)" % [mid, vo])
+	for sid in gd.skills:
+		if str(sid).begins_with("mob_r3_"):
+			var snd: String = Sfx.CAST_SOUND.get(sid, Sfx.EFFECT_SOUND.get(sid, ""))
+			if snd == "" and Sfx.SIG_EFFECT.has(sid):
+				snd = str(Sfx.SIG_EFFECT[sid])
+			check(snd != "" and sfx.bank.has(snd), "r3_presentation: skill %s tem som próprio" % sid)
+	var tr := Sfx.transition_sounds("boss_r3_herald")
+	check(tr.has("tribute_horn") and tr.all(func(n): return sfx.bank.has(n)) and sfx.bank.has(str(Sfx.SHIFT_SOUND.get("boss_r3_herald_risen", ""))),
+		"r3_presentation: a corneta chama na transição e o Desperto volta no tambor")
+	sfx.free()
+
+func _check_r3_wings(gd, _sim, _save) -> void:
+	var all: Dictionary = MapsCatalog.RAID_LADDER_ALL["throne_heart"]
+	var maps_all: Array = (all["wings"] as Array).map(func(w): return str(w["map"]))
+	var ids_all: Array = []
+	for w in all["wings"]:
+		ids_all.append_array(w["bosses"])
+	check(maps_all == ["throne_heart_w1", "throne_heart_w2", "throne_heart"] and ids_all == R3_BOSSES and MonstersCatalog.R3_BOSSES == R3_BOSSES,
+		"r3_wings: 3 alas e 8 chefes na ordem (%s)" % [ids_all])
+	var ready := MapsCatalog.r3_wings_ready()
+	var maps: Array = (MapsCatalog.RAID_LADDER["throne_heart"]["wings"] as Array).map(func(w): return str(w["map"]))
+	check(maps == (maps_all if ready else ["throne_heart"]) and maps.all(func(mp): return gd.maps.has(mp)) and gd.maps.has("throne_heart_w1") == ready
+		and gd.maps.has("throne_heart_w2") == ready, "r3_wings: alas no catálogo só com o JSON do Blender (pronto=%s: %s)" % [ready, maps])
+	check(RaidLadderSystem.final_boss("throne_heart") == "boss_red_throne" and RaidLadderSystem.entry_map("throne_heart") == maps[0]
+		and RaidLadderSystem.raid_of_map("throne_heart") == "throne_heart", "r3_wings: o final é o Trono e a porta leva à 1ª ala que existe")
+	check(MapsCatalog.DUNGEON_DEFS.has("throne_heart_w1") and MapsCatalog.DUNGEON_DEFS["throne_heart_w2"]["parent"] == "throne_heart_w1",
+		"r3_wings: as alas novas estão em DUNGEON_DEFS (entram quando o JSON chegar)")
+	var g2: Dictionary = MapsCatalog.PORTAL_GATES.get("wing_throne_heart_w2", {})
+	var g3: Dictionary = MapsCatalog.PORTAL_GATES.get("wing_throne_heart", {})
+	check((g2.get("bosses", []) as Array) == MonstersCatalog.R3_COUNCIL + ["boss_r3_crowned_brute", "boss_r3_standard_bearer"]
+		and (g3.get("bosses", []) as Array) == ["boss_r3_scales", "boss_r3_living_furnace", "boss_r3_executioner"], "r3_wings: portões das alas pedem os chefes da ala anterior")
+	var th: MapDef = gd.maps["throne_heart"]
+	var at := Vector3.INF
+	var throne := Vector3.INF
+	for sp in th.spawners:
+		if sp["monster_id"] == "boss_r3_herald":
+			at = sp["pos"]
+		if sp["monster_id"] == "boss_red_throne":
+			throne = sp["pos"]
+	var ws := WorldSim.new()
+	ws.load_map(th)
+	check(at != Vector3.INF and ws.is_walkable(at, th, 0.45) and at.distance_to(throne) > float(gd.monsters["boss_red_throne"].aggro_range) + 20.0,
+		"r3_wings: o Arauto nasce no throne_heart em chão andável e fora do alcance do Trono (%s)" % [at])
+	if not MapsCatalog.r3_hall_ready():
+		var fb: Array = Balance.R3_HERALD_FALLBACK_AT
+		check(at.distance_to(Vector3(float(fb[0]), 0, float(fb[1]))) < 0.1, "r3_wings: sem o Salão das Oferendas o Arauto usa R3_HERALD_FALLBACK_AT")
+	var h: SimEntity = ws.spawn_monster(gd.monsters["boss_r3_herald"], "throne_heart", at, null)
+	for key in ["altars", "trenches", "herald_retreat"]:
+		var pts: Array = MobSystem.hint_points(ws, h, key)
+		check(not pts.is_empty() and pts.all(func(p): return ws.is_walkable(p, th, 0.45)), "r3_wings: pontos \"%s\" do Arauto em chão andável (%s)" % [key, pts])
+	var t: SimEntity = ws.spawn_monster(gd.monsters["boss_red_throne"], "throne_heart", throne, null)
+	var qs: Array = MobSystem.hint_points(ws, t, "quarters")
+	check(qs.size() >= Balance.R3_THRONE_PRICE_ECHOES and qs.all(func(p): return ws.is_walkable(p, th, 0.45)), "r3_wings: os ecos do Preço dos Cinco nascem em chão andável (%s)" % [qs])
+	check(th.npcs.any(func(n): return str(n["id"]) == "raid60_warden") != ready, "r3_wings: Brann mora na 1ª ala que existe")
+	ws.free()
+
+## Os Três Juramentados: conselho "sworn" (R-N1), XP/saque só em Aelira, Laço com os números do R3, Guarda de Frente a 66%.
+func _check_r3_council(gd, _sim, _save) -> void:
+	var ws := WorldSim.new()
+	ws.load_map(gd.maps["throne_heart"])
+	var base := Vector3(0, 0, 0)
+	var vs: Array = []
+	for i in 3:
+		vs.append(ws.spawn_monster(gd.monsters[MonstersCatalog.R3_COUNCIL[i]], "throne_heart", base + Vector3(4.0 * (i - 1), 0, 0), null))
+	check(CouncilSystem.members(ws, vs[0]).size() == 3 and vs.all(func(v): return v.monster_def.council == "sworn"), "r3_council: os 3 Juramentados formam o conselho \"sworn\"")
+	check(gd.monsters["boss_r3_sworn_elf"].xp > 0 and gd.monsters["boss_r3_sworn_elf"].loot_table == "lt_r3_sworn" and gd.monsters["boss_r3_sworn_orc"].xp == 0
+		and gd.monsters["boss_r3_sworn_lum"].loot_table == "", "r3_council: XP/saque só em Aelira")
+	check(CouncilSystem.link_num("sworn", 0) == Balance.R3_SWORN_LINK_M and CouncilSystem.link_num("sworn", 1) == Balance.R3_SWORN_LINK_WARD
+		and CouncilSystem.link_num("sworn", 2) == Balance.R3_SWORN_AOE_SPLIT and CouncilSystem.link_num("ceremony", 0) == Balance.R1_COUNCIL_LINK_M,
+		"r3_council: Laço (Juramento Mútuo) com os números R3_SWORN_LINK_*; o R1 continua com os dele")
+	var bot: SimEntity = ws.spawn_bot(gd.classes["berserker"], "R3Jur", "throne_heart", base + Vector3(0, 0, 3), 60)
+	bot.brain = null
+	var hp0: float = vs[1].hp
+	ws._deal_damage(bot, vs[0], 20000, false, false, "physical")
+	CouncilSystem.sync(ws, vs[0])
+	check(vs[1].hp < hp0, "r3_council: dano num Juramentado baixa a vida dos três")
+	check(MobSystem.front_guard_of(vs[0]) == float(vs[0].monster_def.front_guard), "r3_council: antes de 66% a Guarda de Frente é a do catálogo")
+	vs[0].aggro_target = bot.id
+	vs[0].hp = vs[0].stats.max_hp * 0.6
+	MobSystem.update_boss(ws, vs[0], 1.0 / 60.0)
+	check(MobSystem.front_guard_of(vs[0]) == Balance.VOTIVE_FRONT_GUARD, "r3_council: a 66%% a fase liga a Guarda de Frente (%.2f)" % MobSystem.front_guard_of(vs[0]))
+	ws.free()
+
+## R-N2 no Arauto: 55% = recua, segura com 4 altares; a Colheita (fome de arena) nunca cura no hold nem com lacaio dele; Desperto colhe as outras mortes.
+func _check_r3_transition(gd, _sim, _save) -> void:
+	var ws := WorldSim.new()
+	var th: MapDef = gd.maps["throne_heart"]
+	ws.load_map(th)
+	var at := Vector3.INF
+	for sp in th.spawners:
+		if sp["monster_id"] == "boss_r3_herald":
+			at = sp["pos"]
+	var h: SimEntity = ws.spawn_monster(gd.monsters["boss_r3_herald"], "throne_heart", at, null)
+	check(((ws.maps["throne_heart"]["tribute_arenas"]) as Array).has(h.id), "r3_transition: o Arauto se registra no medidor de arena (para a Colheita da forma)")
+	var bot: SimEntity = ws.spawn_bot(gd.classes["berserker"], "R3Ara", "throne_heart", at + Vector3(3, 0, 0), 60)
+	bot.brain = null
+	h.aggro_target = bot.id
+	h.hp = h.stats.max_hp * 0.54
+	MobSystem.update_boss(ws, h, 1.0 / 60.0)
+	var alts := (ws.maps["throne_heart"]["entities"] as Array).filter(func(o): return o.is_alive() and o.monster_def != null and o.monster_def.id == "offering_altar")
+	check(MobSystem.holding(h) and alts.size() == 4 and WorldState.mark_on(ws, Balance.R3_HERALD_MARK), "r3_transition: a 55%% o Arauto segura com 4 altares e liga %s" % Balance.R3_HERALD_MARK)
+	# morte de fora durante o hold: sem Colheita (a forma de base nem tem fome; e a regra pula o hold)
+	var hp_h := h.hp
+	var blade: SimEntity = ws.spawn_monster(gd.monsters["sworn_blade"], "throne_heart", h.position + Vector3(2, 0, 0), null)
+	ws._kill(blade, bot)
+	check(is_equal_approx(h.hp, hp_h) and h.buff_stacks("tribute_feed") == 0, "r3_transition: no hold nenhuma morte cura o Arauto")
+	for a: SimEntity in alts:
+		ws._kill(a, bot)
+	var pct := h.hp / h.stats.max_hp
+	MobSystem.update_boss(ws, h, 1.0 / 60.0)
+	check(not MobSystem.holding(h) and h.monster_def.id == "boss_r3_herald_risen" and absf(h.hp / h.stats.max_hp - pct) < 0.01, "r3_transition: altares mortos = sai o Arauto Desperto com o mesmo %")
+	# Colheita: morte de fora perto dele cura R3_HERALD_REAP.heal_pct; lacaio dele não
+	h.hp = h.stats.max_hp * 0.4
+	var own: SimEntity = ws.spawn_monster(gd.monsters["offering_altar"], "throne_heart", h.position + Vector3(2, 0, 0), null)
+	own.boss_id = h.id
+	ws._kill(own, bot)
+	check(is_equal_approx(h.hp, h.stats.max_hp * 0.4), "r3_transition: lacaio do próprio Arauto morrendo não cura")
+	var other: SimEntity = ws.spawn_monster(gd.monsters["sworn_blade"], "throne_heart", h.position + Vector3(2, 0, 0), null)
+	ws._kill(other, bot)
+	check(absf(h.hp / h.stats.max_hp - (0.4 + float(Balance.R3_HERALD_REAP["heal_pct"]) / 100.0)) < 0.002,
+		"r3_transition: Colheita = morte perto do Desperto cura %.0f%%" % float(Balance.R3_HERALD_REAP["heal_pct"]))
+	h.damage_by[bot.id] = 1.0
+	ws._kill(h, bot)
+	check(bot.bosses_killed.has("boss_r3_herald") and not bot.bosses_killed.has("boss_r3_herald_risen"), "r3_transition: o abate conta o Arauto")
+	ws.free()
+
+## Medidor de arena zera a cada luta (fresh): nada de uma luta anterior da mesma ala passa adiante. Bandeira Faminta = lâmina DELA.
+func _check_r3_arena(gd, _sim, _save) -> void:
+	var ws := WorldSim.new()
+	ws.load_map(gd.maps["throne_heart"])
+	var b: SimEntity = ws.spawn_monster(gd.monsters["boss_r3_crowned_brute"], "throne_heart", Vector3(0, 0, 0), null)
+	var bot: SimEntity = ws.spawn_bot(gd.classes["berserker"], "R3Are", "throne_heart", Vector3(3, 0, 0), 60)
+	bot.brain = null
+	b.tribute_arena = 60.0
+	b.put_buff({"id": TributeSystem.ARENA_FURY, "stacks": 3, "atk_pct": 30.0, "mob_stat": true, "remaining": 9999.0})
+	b.recompute_stats()
+	b.aggro_target = bot.id
+	b.fight_time = 0.0
+	MobSystem.update_boss(ws, b, 1.0 / 60.0)
+	check(b.tribute_arena == 0.0 and b.buff_stacks(TributeSystem.ARENA_FURY) == 0, "r3_arena: 1º tick de luta zera medidor e fúria da arena (fresh)")
+	check(bool(gd.monsters["boss_red_throne"].tribute_arena.get("fresh", false)) and float(gd.monsters["boss_r3_crowned_brute"].tribute_arena["death_atk"]) == Balance.R3_BRUTE_DEATH_ATK,
+		"r3_arena: o Trono também zera (luta na ala do Arauto); o Bruto ganha ATK por queda (corrida)")
+	var pb: SimEntity = ws.spawn_monster(gd.monsters["boss_r3_standard_bearer"], "throne_heart", Vector3(20, 0, 0), null)
+	pb.aggro_target = bot.id
+	pb.hp = pb.stats.max_hp * 0.5
+	var stray: SimEntity = ws.spawn_monster(gd.monsters["sworn_blade"], "throne_heart", pb.position + Vector3(2, 0, 0), null)
+	ws._kill(stray, bot)
+	check(is_equal_approx(pb.hp, pb.stats.max_hp * 0.5), "r3_arena: Lâmina que não é dela não alimenta a Bandeira")
+	var mine: SimEntity = ws.spawn_monster(gd.monsters["sworn_blade"], "throne_heart", pb.position + Vector3(2, 0, 0), null)
+	mine.boss_id = pb.id
+	ws._kill(mine, bot)
+	check(pb.hp > pb.stats.max_hp * 0.5 and pb.buff_stacks("tribute_feed") == 1, "r3_arena: Lâmina DELA morrendo perto = Bandeira Faminta (cura + ATK)")
+	ws.free()
+
+## Chefes e lacaios: skills existem, nível 60, substitutos de modelo, Preço dos Cinco (25%, também na Normal) com 2 ecos sorteados.
+func _check_r3_bosses(gd, _sim, _save) -> void:
+	for b in R3_BOSSES + ["boss_r3_sworn_orc", "boss_r3_sworn_lum", "boss_r3_herald_risen"]:
+		var md: MonsterDef = gd.monsters.get(b)
+		check(md != null and md.is_boss and md.level == 60 and md.skill_ids.all(func(s): return gd.skills.has(s))
+			and md.phases.all(func(ph): return (ph.get("skills", []) as Array).all(func(s): return gd.skills.has(s))), "r3_bosses: %s existe (60) e as skills dele também" % b)
+		check(md != null and ResourceLoader.exists("res://assets/models/%s.glb" % md.model), "r3_bosses: %s tem modelo (%s)" % [b, md.model if md else ""])
+	for a in MonstersCatalog.R3_ADDS + MonstersCatalog.r3_throne_echoes():
+		check(gd.monsters.has(a) and gd.monsters[a].xp == 0 and gd.monsters[a].loot_table == "", "r3_bosses: lacaio %s sem XP nem saque" % a)
+	check(MonstersCatalog.r3_throne_echoes().size() == MonstersCatalog.ACT5_ECHOES.size(), "r3_bosses: um eco por povo de ACT5_ECHOES")
+	for b in R3_BOSSES + ["boss_r3_sworn_orc", "boss_r3_sworn_lum", "boss_r3_herald_risen"]:
+		check(Balance.BOSS_CROWD_RAID.has(b) or b == "boss_red_throne", "r3_bosses: %s tem linha de multidão da raide" % b)
+	var sk: SkillDef = gd.skills["mob_r3_scales_weigh"]
+	var mk: Dictionary = sk.effects["mark"]
+	check(int(mk.get("need", 0)) == Balance.R3_SCALES_NEED_NORMAL and mk.has("split") and str((mk.get("fail_summon", {}) as Dictionary).get("id", "")) == "scale_weight"
+		and int(gd.skills["mob_r3_scales_weigh_heroic"].effects["mark"]["need"]) == Balance.R3_SCALES_NEED_HEROIC, "r3_bosses: Pesagem = 2 marcas de dividir (need 2 / Heroica 3), erro = Peso")
+	check(gd.skills["mob_r3_furnace_remelt"].effects.has("boss_channel"), "r3_bosses: Refundir é um canal \"interrompa!\"")
+	# O Preço dos Cinco
+	var tr: MonsterDef = gd.monsters["boss_red_throne"]
+	var pr: Array = tr.phases.filter(func(ph): return is_equal_approx(float(ph["hp"]), Balance.R3_THRONE_PRICE_HP))
+	check(pr.size() == 1 and bool(pr[0].get("ward_each", false)) and str(pr[0]["ward_of"]) == "throne_echo_" and (pr[0]["summon"]["ids"] as Array) == MonstersCatalog.r3_throne_echoes(),
+		"r3_bosses: O Preço dos Cinco a 25%% no Trono (escudo por eco vivo)")
+	var ws := WorldSim.new()
+	ws.load_map(gd.maps["throne_heart"])
+	var t: SimEntity = ws.spawn_monster(tr, "throne_heart", Vector3(0, 0, -17.5), null)
+	MobSystem.spawn_adds(ws, t, pr[0]["summon"])
+	MobSystem.spawn_adds(ws, t, pr[0]["summon"])
+	var ech := (ws.maps["throne_heart"]["entities"] as Array).filter(func(o): return o.is_alive() and o.monster_def != null and o.monster_def.id.begins_with("throne_echo_"))
+	check(ech.size() == Balance.R3_THRONE_PRICE_ECHOES and ech.all(func(o): return o.boss_id == t.id and o.monster_def.id in MonstersCatalog.r3_throne_echoes()),
+		"r3_bosses: o Trono chama %d ecos sorteados (teto respeitado)" % Balance.R3_THRONE_PRICE_ECHOES)
+	ws.free()
+
+## Heroica: cada chefe ganha a mecânica do §2 só na Heroica; a Normal (catálogo) não muda.
+func _check_r3_heroic(gd, _sim, _save) -> void:
+	var all := {}
+	for mp in ["throne_heart_w1", "throne_heart_w2", "throne_heart"]:
+		all.merge(MapsCatalog.rift_boss_mods(mp))
+	for b in R3_COUNCIL_AND_BOSSES():
+		var mm: Dictionary = all.get(b, {})
+		var base: MonsterDef = gd.monsters[b]
+		var dn: MonsterDef = base.duplicate(true)
+		InstanceSystem.apply_boss_mods(dn, mm, false)
+		var dh: MonsterDef = base.duplicate(true)
+		InstanceSystem.apply_boss_mods(dh, mm, true)
+		check(not mm.is_empty() and mm.keys().all(func(k): return str(k).begins_with("heroic_")) and dn.skill_ids == base.skill_ids and dn.phases == base.phases
+			and dn.tribute_arena == base.tribute_arena and (dh.skill_ids != base.skill_ids or dh.phases != base.phases or dh.council_link != base.council_link or dh.tribute_arena != base.tribute_arena),
+			"r3_heroic: %s: Normal igual ao catálogo, Heroica diferente (%s)" % [b, mm.keys()])
+	var el: MonsterDef = gd.monsters["boss_r3_sworn_elf"].duplicate(true)
+	InstanceSystem.apply_boss_mods(el, all["boss_r3_sworn_elf"], true)
+	check(el.council_link, "r3_heroic: Juramentados Heroicos = Laço (R-N1, P3 a)")
+	var ex: MonsterDef = gd.monsters["boss_r3_executioner"].duplicate(true)
+	InstanceSystem.apply_boss_mods(ex, all["boss_r3_executioner"], true)
+	check(float(ex.tribute_arena["death_atk"]) == Balance.R3_EXEC_DEATH_ATK_HEROIC, "r3_heroic: Fila do Cadafalso = +%.0f%% ATK por desafiado que cai" % Balance.R3_EXEC_DEATH_ATK_HEROIC)
+
+func R3_COUNCIL_AND_BOSSES() -> Array:
+	return ["boss_r3_sworn_elf", "boss_r3_sworn_orc", "boss_r3_sworn_lum", "boss_r3_crowned_brute", "boss_r3_standard_bearer", "boss_r3_scales",
+		"boss_r3_living_furnace", "boss_r3_executioner", "boss_r3_herald_risen", "boss_red_throne"]
+
+## Saque (2 posições por chefe, arma/mão secundária no Trono), Heroica +5, Leão de Cinza Velada + título; Escada Completa.
+func _check_r3_loot(gd, sim, _save) -> void:
+	var rl: Dictionary = MapsCatalog.RAID_LADDER_ALL["throne_heart"]
+	var loot := {}
+	for w in rl["wings"]:
+		loot.merge(w["loot"])
+	check(loot.size() == 8 and loot["boss_red_throne"] == ["weapon", "offhand"] and loot.values().all(func(v): return (v as Array).size() == 2), "r3_loot: 2 posições por chefe (arma só no Trono)")
+	var tables := {}
+	for b in loot:
+		var lt: String = gd.monsters[b].loot_table
+		check(lt != "" and gd.loot_tables.has(lt) and not tables.has(lt), "r3_loot: %s tem tabela própria (%s)" % [b, lt])
+		tables[lt] = true
+	check(int(Balance.RAID60_LOOT_PLUS["throne_heart"]) == 5 and rl["heroic_mount"] == "veiled_ash_lion" and rl["heroic_title"] == Balance.R3_HEROIC_TITLE
+		and Balance.R3_HEROIC_TITLE == "Quem Não Pagou o Preço", "r3_loot: Heroica +5, montaria e título \"Quem Não Pagou o Preço\"")
+	var mk: Dictionary = Balance.MOUNT_KINDS.get("veiled_ash_lion", {})
+	check(str(mk.get("raid", "")) == "throne_heart" and str(mk.get("quest", "-")) == "" and Balance.MOUNT_DYES.has("veiled_ash_lion") and Balance.MOUNT_DYES.has("concord_steed")
+		and bool(Balance.MOUNT_KINDS["concord_steed"].get("ladder", false)), "r3_loot: Leão de Cinza Velada (raide) e Corcel da Concórdia (Escada) com tintas")
+	# Escada Completa: as 3 Heroicas = título + Corcel
+	var ws := WorldSim.new()
+	ws.load_map(gd.maps["throne_heart"])
+	var p: SimEntity = ws.spawn_player(gd.classes["berserker"], "Escada", "throne_heart")
+	p.level = 60
+	check(not RaidLadderSystem.ladder_done(p) and not MountSystem.unlocked(p, "concord_steed"), "r3_loot: sem as 3 Heroicas, nada de Escada")
+	var fl: Array = []
+	for r in MapsCatalog.RAID_ORDER:
+		fl.append("%s|heroic" % RaidLadderSystem.final_boss(str(r)))
+	p.raid["first"] = fl
+	check(RaidLadderSystem.ladder_done(p) and MountSystem.unlocked(p, "concord_steed"), "r3_loot: as 3 Heroicas vencidas liberam o Corcel da Concórdia")
+	RaidLadderSystem._ladder_feat(ws, p)
+	RaidLadderSystem._ladder_feat(ws, p)
+	var ts: Array = p.raid.get("titles", [])
+	check(ts.count(Balance.LADDER_FEAT_TITLE) == 1 and p.mount_kind == "concord_steed", "r3_loot: feito dá \"%s\" uma vez e escolhe o Corcel" % Balance.LADDER_FEAT_TITLE)
+	ws.free()
+
+## Pesagem com bots (P4 a): 2 marcas de dividir; cada um vai a uma, as vítimas ficam na delas, o tanque não conta; 6 = 3 + 3.
+func _check_r3_split_soak(gd, _sim, _save) -> void:
+	var ws := WorldSim.new()
+	ws.load_map(gd.maps["throne_heart"])
+	var sc: SimEntity = ws.spawn_monster(gd.monsters["boss_r3_scales"], "throne_heart", Vector3(0, 0, 0), null)
+	var bots: Array = []
+	for i in 7:
+		var b: SimEntity = ws.spawn_bot(gd.classes["berserker"], "R3Bal%d" % i, "throne_heart", Vector3(-6.0 + 2.0 * i, 0, 4), 60)
+		b.brain = null
+		bots.append(b)
+	sc.aggro_target = bots[6].id     # o tanque
+	var m: Dictionary = ws.maps["throne_heart"]
+	var ha := {"owner": sc.id, "pos": Vector3(-6, 0, 6), "mark": true, "split": 77, "victim": bots[0].id, "at": ws.time + 5.0}
+	var hb := {"owner": sc.id, "pos": Vector3(6, 0, 6), "mark": true, "split": 77, "victim": bots[5].id, "at": ws.time + 5.0}
+	if not m.has("hazards"):
+		m["hazards"] = []
+	(m["hazards"] as Array).append(ha)
+	(m["hazards"] as Array).append(hb)
+	var na := 0
+	var nb := 0
+	for i in 6:
+		var a := BotDungeon.split_soak(ws, bots[i], ha)
+		var c := BotDungeon.split_soak(ws, bots[i], hb)
+		check(a + c == 1, "r3_split: %s vai a exatamente uma marca (%d/%d)" % [bots[i].name, a, c])
+		na += a
+		nb += c
+	check(na == 3 and nb == 3 and BotDungeon.split_soak(ws, bots[0], ha) == 1 and BotDungeon.split_soak(ws, bots[5], hb) == 1,
+		"r3_split: 6 viram 3 + 3 e cada vítima fica na dela (%d/%d)" % [na, nb])
+	check(BotDungeon.split_soak(ws, bots[6], ha) == -1 and BotDungeon.split_soak(ws, bots[1], {"owner": sc.id, "mark": true}) == -1,
+		"r3_split: o tanque e marca comum ficam no de sempre")
+	ws.free()
+
+## Fiel da Balança: a faixa sai do chefe para o prato com mais gente (pontos do boss_hint).
+func _check_r3_hint_lines(gd, _sim, _save) -> void:
+	var ws := WorldSim.new()
+	ws.load_map(gd.maps["throne_heart"])
+	var sc: SimEntity = ws.spawn_monster(gd.monsters["boss_r3_scales"], "throne_heart", Vector3(0, 0, 0), null)
+	var pans: Array = MobSystem.hint_points(ws, sc, "pans")
+	check(pans.size() >= 2, "r3_hint: a Balança tem pratos (%s)" % [pans])
+	if pans.size() < 2:
+		ws.free()
+		return
+	for i in 3:
+		var b: SimEntity = ws.spawn_bot(gd.classes["berserker"], "R3Fiel%d" % i, "throne_heart", (pans[1] as Vector3) + Vector3(0.5 * i, 0, 0), 60)
+		b.brain = null
+	var s: SkillDef = gd.skills["mob_r3_scales_beam"]
+	var bd: Dictionary = s.effects["barrage"]
+	var m: Dictionary = ws.maps["throne_heart"]
+	var n0: int = (m.get("hazards", []) as Array).size()
+	BossSignatures.place_lines(ws, sc, s, sc.position, 1.0, bd, {})
+	var hz: Array = (m.get("hazards", []) as Array).slice(n0)
+	check(hz.size() == 1 and str(hz[0]["shape"]) == "line" and ((hz[0]["dir"] as Vector3).dot(((pans[1] as Vector3) - sc.position).normalized()) > 0.95),
+		"r3_hint: o Fiel mira o prato mais cheio")
+	ws.free()
+
+## Corte com o Altar da Guarda, cartas da origem, a missão de Brann conta todas; a história passa por todas as alas e fecha no Trono.
+func _check_r3_quests(gd, _sim, _save) -> void:
+	var court: Array = MonstersCatalog.court_ids("throne_heart")
+	var q: QuestDef = gd.quests["hx5_raid_guard"]
+	var counted: Array = [q.target_id] + q.also_counts
+	check("tribute_altar_guard" in court and court.all(func(c): return c in counted), "r3_quests: hx5_raid_guard conta as %d origens da Corte" % court.size())
+	for c in court:
+		check(gd.card_of.get(c, "") != "" and gd.card_of.get(c, "") == gd.card_of.get(MonstersCatalog.court_base(c), "-"), "r3_quests: %s tem a carta da origem" % c)
+	check(gd.quests["hx5_throne"].target_id == "boss_red_throne" and gd.quests["hx5_raid_throne"].target_id == "boss_red_throne", "r3_quests: hx5_throne e hx5_raid_throne fecham no Trono")
+	for b in R3_BOSSES:
+		check(gd.card_of.get(b, "") != "", "r3_quests: %s dá carta" % b)
+
+## R1 M5: o bloco "dungeon" do JSON da ala vira MapDef.dungeon (BotDungeon segue a rota e os bandos); índices de packs/bosses
+## = spawners do MapDef; a porta "after:<ids>" (dungeon.gates) fecha só na Heroica até os chefes caírem e fica aberta na Normal.
+func _check_r1_wing_dungeon(gd, sim, _save) -> void:
+	var maps: Array = (MapsCatalog.RAID_LADDER["rift_heart"]["wings"] as Array).map(func(w): return str(w["map"]))
+	if not MapsCatalog.r1_wings_ready() or not maps.all(func(mp): return gd.maps.has(mp)):
+		check(false, "r1_wing_dungeon: mapas das alas no catálogo")
+		return
+	for mp in maps:
+		var md: MapDef = gd.maps[mp]
+		var dg: Dictionary = md.dungeon
+		check(not dg.is_empty() and not (dg.get("route", []) as Array).is_empty() and not (dg.get("packs", []) as Array).is_empty(),
+			"r1_wing_dungeon: %s tem o bloco dungeon (rota, bandos) no MapDef" % mp)
+		check(BotDungeon.active({"def": md}) == BotDungeon.enabled, "r1_wing_dungeon: %s liga o BotDungeon" % mp)
+		var bad: Array = []
+		for b in dg.get("bosses", []):
+			var i := int(b.get("spawner", -1))
+			if i < 0 or i >= md.spawners.size() or str(md.spawners[i]["monster_id"]) != str(b["id"]):
+				bad.append(str(b["id"]))
+		for pk in dg.get("packs", []):
+			for i in pk.get("spawners", []):
+				if int(i) >= md.spawners.size() or (gd.monsters.get(str(md.spawners[int(i)]["monster_id"])) as MonsterDef).is_boss:
+					bad.append(str(pk.get("id", "?")))
+		check(bad.is_empty(), "r1_wing_dungeon: %s: índices de chefes/bandos batem com os spawners (%s)" % [mp, bad])
+		var gates: Array = md.obstacles.filter(func(o): return str(o.get("rift_gate", "")).begins_with("after:"))
+		check(gates.size() == (dg.get("gates", []) as Array).size(), "r1_wing_dungeon: %s: uma porta por dungeon.gates (%d)" % [mp, gates.size()])
+	# Normal (sem corrida de raide): portas abertas
+	_raid_clear(sim)
+	var tag := "after:boss_host_ceremony,boss_host_dancer,boss_host_maestro"
+	check(not InstanceSystem.gate_closed(sim, tag), "r1_wing_dungeon: na Normal a porta da ala fica aberta")
+	# Heroica: fechada com o Conselho de pé; abre quando ele cai; a ala NÃO vira masmorra grande (bandos e regras da raide)
+	var keep_player: SimEntity = sim.player
+	var party := _raid_party(gd, sim, "W")
+	var e: SimEntity = party[0]
+	var at := e.position
+	e.raid = {}
+	RaidLadderSystem.start(sim, e, "rift_heart", "heroic")
+	var run: Dictionary = sim.rift_run
+	check(str(run.get("map", "")) == "rift_heart_w1" and not bool(run.get("big", true)), "r1_wing_dungeon: Heroica abre a ala 1 sem as regras de masmorra grande")
+	check(InstanceSystem.gate_closed(sim, tag), "r1_wing_dungeon: Heroica: porta fechada com o Conselho de pé")
+	var m: Dictionary = sim.maps["rift_heart_w1"]
+	var gate: Dictionary = (gd.maps["rift_heart_w1"] as MapDef).obstacles.filter(func(o): return str(o.get("rift_gate", "")) == tag)[0]
+	var gp := Vector3(float(gate["pos"].x), 0, float(gate["pos"].z)) if gate.get("pos") is Vector3 else Vector3.INF
+	if gp != Vector3.INF:
+		check(not sim.is_walkable(gp, gd.maps["rift_heart_w1"], 0.3), "r1_wing_dungeon: Heroica: o vão da porta é sólido")
+	for b: Dictionary in run["bosses"]:
+		if str(b["id"]) == "boss_host_ceremony":
+			b["dead"] = true
+	MapGeometry.sync_stage(sim, m)
+	check(not InstanceSystem.gate_closed(sim, tag), "r1_wing_dungeon: Heroica: o Conselho caiu, a porta abre")
+	if gp != Vector3.INF:
+		check(sim.is_walkable(gp, gd.maps["rift_heart_w1"], 0.3), "r1_wing_dungeon: Heroica: o vão fica andável")
+	PortalSystem.change_map(sim, e, "rift_garden", at)
+	RaidLadderSystem.close(sim, "reset")
+	_raid_clear(sim)
+	sim.player = keep_player
+	for x in party:
+		if sim.entities.has(x.id):
+			sim.despawn(x)
+
+## Salões de 2 estados das raides (R1 Estufa, R2 Câmara, R3 Oferendas): o `stage_tags` do JSON vira MapDef.conquest_vis e os lotes
+## det_<tag> trocam pela marca de mundo (MapBuilder.apply_conquest -> WorldState.active com mark/no_mark).
+func _check_raid_stage_tags(gd, sim, _save) -> void:
+	var want := {"rift_heart": Balance.R1_VESS_MARK, "hive_heart": Balance.R2_CHRYS_MARK, "throne_heart": Balance.R3_HERALD_MARK}
+	for mp in want:
+		if not gd.maps.has(mp):
+			check(false, "raid_stage_tags: %s no catálogo" % mp)
+			continue
+		var mk: String = want[mp]
+		var cv: Array = (gd.maps[mp] as MapDef).conquest_vis
+		var whole: Array = cv.filter(func(c): return str(c.get("no_mark", "")) == mk)
+		var broken: Array = cv.filter(func(c): return str(c.get("mark", "")) == mk)
+		check(not whole.is_empty() and not broken.is_empty(), "raid_stage_tags: %s tem os lotes inteiro/partido pela marca %s (%s)" % [mp, mk, cv])
+		if whole.is_empty() or broken.is_empty():
+			continue
+		WorldState.clear_mark(sim, mk)
+		var before: bool = WorldState.active(sim, whole[0]) and not WorldState.active(sim, broken[0])
+		WorldState.set_mark(sim, mk, 5.0, mp)
+		var after: bool = not WorldState.active(sim, whole[0]) and WorldState.active(sim, broken[0])
+		WorldState.clear_mark(sim, mk)
+		check(before and after, "raid_stage_tags: %s: sem a marca só o inteiro aparece; com ela, só o partido" % mp)
+
+## Alas de raide (R1/R2/R3, decisão do usuário 2026-12-10): o lixo nasce na conta do JSON × Balance.RAID_TRASH_MULT (1), na Normal
+## (MapDef) e na Heroica (instância: sem RIFT_SPAWN_MULT); masmorra grande segue com os multiplicadores dela.
+func _check_raid_trash_count(gd, sim, _save) -> void:
+	check(is_equal_approx(Balance.RAID_TRASH_MULT, 1.0), "raid_trash: RAID_TRASH_MULT = 1 (bandos como o mapa foi feito)")
+	for r in MapsCatalog.RAID_LADDER:
+		for w in MapsCatalog.RAID_LADDER[r]["wings"]:
+			var mp := str(w["map"])
+			if not gd.maps.has(mp) or not FileAccess.file_exists(MapsCatalog.ZONE_PATH % mp):
+				continue
+			var raw: Array = MapsCatalog.act3_zone_data(mp).get("spawners", [])
+			var sps: Array = (gd.maps[mp] as MapDef).spawners
+			var bad: Array = []
+			for i in mini(raw.size(), sps.size()):
+				var want := int(raw[i]["count"])
+				if want > 1 and int(sps[i]["count"]) != roundi(want * Balance.RAID_TRASH_MULT):
+					bad.append("%s %d->%d" % [raw[i]["monster_id"], want, int(sps[i]["count"])])
+			check(bad.is_empty(), "raid_trash: %s: cada spawner tem a conta do JSON (%s)" % [mp, bad])
+	check(MapsCatalog.is_raid_wing("rift_heart_w1") and MapsCatalog.is_raid_wing("throne_heart") and not MapsCatalog.is_raid_wing("rift_lumeria"),
+		"raid_trash: is_raid_wing reconhece as alas e não as masmorras grandes")
+	# Heroica: a instância enche com a conta do MapDef (sem RIFT_SPAWN_MULT)
+	_raid_clear(sim)
+	var keep_player: SimEntity = sim.player
+	var party := _raid_party(gd, sim, "T")
+	var e: SimEntity = party[0]
+	var at := e.position
+	e.raid = {}
+	RaidLadderSystem.start(sim, e, "rift_heart", "heroic")
+	var mp := str(sim.rift_run.get("map", ""))
+	var want := 0
+	for sp in (gd.maps[mp] as MapDef).spawners:
+		var md: MonsterDef = gd.monsters.get(str(sp["monster_id"]))
+		if md != null and not md.is_boss and WorldState.active(sim, sp):
+			want += int(sp["count"])
+	var have := (sim.maps[mp]["entities"] as Array).filter(func(o): return o.kind == SimEntity.Kind.MONSTER and not o.monster_def.is_boss and o.boss_id < 0).size()
+	check(want > 0 and have == want, "raid_trash: Heroica em %s nasce com a conta do mapa (%d de %d)" % [mp, have, want])
+	PortalSystem.change_map(sim, e, "rift_garden", at)
+	RaidLadderSystem.close(sim, "reset")
+	_raid_clear(sim)
+	sim.player = keep_player
+	for x in party:
+		if sim.entities.has(x.id):
+			sim.despawn(x)

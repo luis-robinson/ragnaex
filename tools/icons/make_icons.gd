@@ -144,7 +144,11 @@ const ACTION_ICONS := {"mount": ["earth", "horse"], "mount_dire_wolf": ["earth",
 	"mount_armored_rhino": ["earth", "rhino"], "mount_iron_wolf": ["earth", "iron_wolf"], "mount_porcelain_stag": ["lunar", "stag"],
 	"mount_bronze_steed": ["fire", "steed"],     # Ato V: Corcel de Bronze (raide do Trono Rubro)
 	"mount_mirror_stag": ["shadow", "stag"],     # Ato III: Cervo de Espelhos (raide do Coração do Jardim)
+	"mount_black_mirror_stag": ["physical", "stag"],     # R1 Heroica: Cervo de Vidro Negro (1ª vitória Heroica do Coração da Fenda)
 	"mount_amber_scarab": ["poison", "scarab"],     # Ato IV: Escaravelho de Âmbar (raide do Coração do Coro)
+	"mount_coral_scarab": ["earth", "scarab"],
+	"mount_veiled_ash_lion": ["bone", "lion"],     # R3 Heroica: Leão de Cinza Velada (1ª vitória Heroica do Trono Rubro)
+	"mount_concord_steed": ["nature", "steed"],     # Escada Completa: Corcel da Concórdia (as 3 raides na Heroica)     # R2 Heroica: Escaravelho de Coral (1ª vitória Heroica do Coração da Colmeia)
 	"mount_ember_lion": ["fire", "lion"]}     # Ato V: Leão de Brasa (raide do Trono Rubro, missões do Desertor)
 ## classe: [tema, símbolo, símbolo de trás (ou "")]
 const CLASS_ICONS := {

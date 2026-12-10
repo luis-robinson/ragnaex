@@ -1224,16 +1224,19 @@ func _sig_spot(e: SimEntity, sim, m: Dictionary, boss: SimEntity, melee: bool) -
 func soak_spot(e: SimEntity, sim, h: Dictionary) -> Vector3:
 	if int(h.get("victim", -1)) == e.id:          # o marcado segue no que fazia e só para nos últimos segundos (o grupo chega nele)
 		return e.position if float(h["at"]) - sim.time <= Balance.BOT_SIG_SOAK_VICTIM_HOLD else Vector3.INF
-	if _role(e, sim) == "tank":
+	var split := BotDungeon.split_soak(sim, e, h)     # R3 M6 (Pesagem): duas marcas, metade em cada (a minha ignora alcance e teto de ajudantes)
+	if split == 0:
+		return Vector3.INF
+	if split < 0 and _role(e, sim) == "tank":
 		return Vector3.INF
 	var c: Vector3 = h["pos"]
 	var d := Vector2(c.x - e.position.x, c.z - e.position.z).length()
-	if d > Balance.BOT_SIG_SOAK_RANGE:
+	if split < 0 and d > Balance.BOT_SIG_SOAK_RANGE:
 		return Vector3.INF
 	var inner: float = maxf(0.0, float(h["radius"]) - e.radius - Balance.BOT_SIG_SOAK_PAD)
 	if d <= inner:
 		return e.position
-	if not _soak_helper(e, sim, h, d):
+	if split < 0 and not _soak_helper(e, sim, h, d):
 		return Vector3.INF
 	var speed: float = maxf(1.0, e.stats.move_speed if e.stats else 5.0)
 	var need := (d - inner) / speed + Balance.BOT_SIG_SOAK_MARGIN
@@ -2019,6 +2022,10 @@ func _follow(e: SimEntity, sim, m: Dictionary, leader: SimEntity, cmd: InputComm
 			cmd.move = BotDungeon.go(self, e, sim, m, back, dt)
 			cmd.aim = back
 			return cmd
+	if not in_town and e.raid_key >= 0:
+		var ch := BotDungeon.council_hold(sim, e)        # R1 M5 Heroica: cada tanque leva o seu membro do Conselho ao ponto dele
+		if not ch.is_empty():
+			return _council_hold(e, sim, m, ch, cmd, dt)
 	var foe := _loose_big(e, sim, m, members) if not in_town else null      # tanque: chefe que largou dele
 	if foe == null and not in_town and not sim.rift_run.is_empty():
 		foe = AffixSystem.bot_orb(sim, e, _role(e, sim))                      # Mítica, Explosivo: orbe vivo perto = DPS nele
@@ -2151,6 +2158,26 @@ func _taunt_party(e: SimEntity, sim, m: Dictionary, members: Array, cmd: InputCo
 				cmd.aim = o.position
 				return true
 	return false
+
+## Laço do Conselho (BotDungeon.council_hold): provoca o membro se não está nele; preso nele, anda até o ponto (o membro vem atrás).
+func _council_hold(e: SimEntity, sim, m: Dictionary, ch: Dictionary, cmd: InputCommand, dt: float) -> InputCommand:
+	var mob: SimEntity = ch["mob"]
+	var at: Vector3 = ch["at"]
+	if mob.aggro_target != e.id:
+		for i in range(e.skills.size()):
+			var s := e.skills[i]
+			if s == null or not s.effects.has("taunt") or e.level < s.unlock_level or not e.stats.meets(s.requires) or not _ready_to_cast(e, s):
+				continue
+			if mob.position.distance_to(e.position) <= maxf(s.radius, s.range):
+				cmd.skill_slot = i
+				cmd.aim = mob.position
+				return cmd
+		return _fight(e, sim, m, mob, cmd)
+	if e.position.distance_to(at) > Balance.BOT_COUNCIL_HOLD_SLACK:
+		cmd.move = _steer(e, at, dt)
+		cmd.aim = mob.position
+		return cmd
+	return _fight(e, sim, m, mob, cmd)
 
 ## Chefe/elite preso em `e` (sem provocação valendo) com alguém do grupo a BOT_TANK_RETAUNT × a ameaça de `e` ou mais.
 static func _threat_close(e: SimEntity, o: SimEntity, members: Array) -> bool:

@@ -12,6 +12,106 @@ static var enabled := true          # false = bots como antes (dungeon_probe --n
 
 const EMPTY := {}
 
+## Laço do Conselho na Heroica (R1 M5, GDD §5.4 "Bots"): os tanques do grupo de raide levam cada um o seu membro do conselho
+## para o ponto dele (boss_hint.council do mapa, MobSystem.hint_points). Tanques = membros vivos do grupo de raide com papel "tank",
+## o principal primeiro (o do grupo do jogador, depois por id); membros do conselho por id. Com menos tanques que membros, os que
+## sobram vão para o tanque principal, no ponto mais longe dos pontos dos outros tanques. Só com o conselho em luta e o Laço ligado.
+## Devolve {"mob": membro a segurar, "at": ponto} ou {} (o bot faz o de sempre).
+## Ex.: 3 tanques, conselho [cerimônias, bailarino, maestro], pontos [A, B, C] -> tanque 2 = {"mob": bailarino, "at": B}.
+static func council_hold(sim, e: SimEntity) -> Dictionary:
+	if e.raid_key < 0 or BotLeaderSystem.group_role(sim.role_of(e)) != "tank" or not sim.maps.has(e.map_id):
+		return EMPTY
+	var council: Array = []
+	for o: SimEntity in sim.maps[e.map_id]["entities"]:
+		if o.kind == SimEntity.Kind.MONSTER and o.monster_def != null and o.monster_def.council_link and o.is_alive() and o.aggro_target >= 0 \
+				and o.position.distance_to(e.position) <= Balance.BOT_COUNCIL_RANGE:
+			council.append(o)
+	if council.size() < 2:
+		return EMPTY
+	council.sort_custom(func(a, b): return a.id < b.id)
+	var tanks: Array = RaidGroupSystem.members(sim).filter(func(o): return o.is_alive() and o.map_id == e.map_id and BotLeaderSystem.group_role(sim.role_of(o)) == "tank")
+	var main_party: int = sim.player.party_id if sim.player != null else -1
+	tanks.sort_custom(func(a, b): return (a.party_id == main_party and b.party_id != main_party) or ((a.party_id == main_party) == (b.party_id == main_party) and a.id < b.id))
+	var ti := tanks.find(e)
+	if ti < 0:
+		return EMPTY
+	var pts: Array = MobSystem.hint_points(sim, council[0], "council")
+	if pts.size() < council.size():
+		return EMPTY
+	if ti >= 1:
+		return {"mob": council[ti], "at": pts[ti]} if ti < council.size() else EMPTY
+	if tanks.size() >= council.size():
+		return {"mob": council[0], "at": pts[0]}
+	var spot := _far_point(pts, tanks.size())         # tanque principal com os que sobram, no ponto mais longe dos outros tanques
+	for j in range(tanks.size(), council.size()):
+		if (council[j] as SimEntity).aggro_target != e.id:
+			return {"mob": council[j], "at": spot}
+	return {"mob": council[0], "at": spot}
+
+## Pesagem (R3 M6, P4 a; GDD m6-r2-r3-proposta §2 (4)): duas marcas de dividir da mesma leva (`split` no hazard, BossSignatures.place_marks).
+## Cada personagem que não é o alvo do chefe vai a UMA delas: a vítima fica na dela; os outros, em ordem (grupo do jogador primeiro, depois
+## por grupo de raide e id), vão para a marca com menos gente contada (empate = a mais perto). Assim 10 viram 5 + 5 e 5 viram 3 + 2.
+## Devolve 1 = esta marca é minha, 0 = é a outra, -1 = não é marca dividida (o bot faz o de sempre).
+## Ex.: marcas A (vítima x) e B (vítima y), bots p, q, r -> p vai para A (1 contra 1, a mais perto), q para B, r para a mais perto.
+static func split_soak(sim, e: SimEntity, h: Dictionary) -> int:
+	if not h.has("split") or not sim.maps.has(e.map_id):
+		return -1
+	var m: Dictionary = sim.maps[e.map_id]
+	var marks: Array = []
+	for o in m.get("hazards", []):
+		if o.get("mark", false) and not o.get("landed", false) and o.get("split", -1) == h["split"] and int(o["owner"]) == int(h["owner"]):
+			marks.append(o)
+	if marks.size() < 2:
+		return -1
+	var ow: SimEntity = sim.entities.get(int(h["owner"]))
+	var tank := ow.aggro_target if ow != null else -1
+	var counts: Array = []
+	var victims: Array = []
+	for mk in marks:
+		counts.append(1)
+		victims.append(int(mk.get("victim", -1)))
+	var mine := victims.find(e.id)
+	if mine >= 0:
+		return 1 if marks[mine] == h else 0
+	if e.id == tank:
+		return -1
+	var main_party: int = sim.player.party_id if sim.player != null else -1
+	var pool: Array = []
+	for o: SimEntity in m.get("chars", m["entities"]):
+		if o.is_character() and o.is_alive() and o.id != tank and not victims.has(o.id) and (ow == null or ow.is_hostile_to(o)):
+			pool.append(o)
+	pool.sort_custom(func(a, b): return _split_key(a, main_party) < _split_key(b, main_party))
+	for o: SimEntity in pool:
+		var best := 0
+		for i in range(1, marks.size()):
+			var ci: int = counts[i]
+			var cb: int = counts[best]
+			if ci < cb or (ci == cb and o.position.distance_squared_to(marks[i]["pos"]) < o.position.distance_squared_to(marks[best]["pos"])):
+				best = i
+		counts[best] = int(counts[best]) + 1
+		if o == e:
+			return 1 if marks[best] == h else 0
+	return -1
+
+## Ordem do split_soak: grupo do jogador, grupo de raide, id (um número só).
+static func _split_key(o: SimEntity, main_party: int) -> int:
+	return (0 if o.party_id == main_party else 1) * 100000000 + (o.raid_key + 1) * 1000000 + o.id
+
+## Ponto de `pts` mais longe dos pontos 1..n-1 (os dos outros tanques).
+static func _far_point(pts: Array, n: int) -> Vector3:
+	var best: Vector3 = pts[0]
+	var bd := -1.0
+	for i in pts.size():
+		if i >= 1 and i < n:
+			continue
+		var d := 0.0
+		for k in range(1, mini(n, pts.size())):
+			d += (pts[i] as Vector3).distance_to(pts[k])
+		if d > bd:
+			bd = d
+			best = pts[i]
+	return best
+
 ## Mapa com bloco de masmorra grande e regra ligada.
 static func active(m: Dictionary) -> bool:
 	return enabled and not (m["def"] as MapDef).dungeon.is_empty()

@@ -22,6 +22,15 @@ static func kind_source(kind: String) -> String:
 	if q != "":
 		var qd: QuestDef = GameData.quests.get(q)
 		return "Missão \"%s\" (Tratadora de Lobos, Kharzun)" % (qd.coded_title() if qd else q)
+	if bool(d.get("ladder", false)):     # Escada Completa (M6): as Heroicas de todas as raides
+		var shorts: Array = []
+		for rid in MapsCatalog.RAID_ORDER:
+			shorts.append(str((MapsCatalog.RAID_LADDER.get(rid, {}) as Dictionary).get("short", rid)))
+		return "Feito Escada Completa: vencer a Heroica das raides (%s)" % ", ".join(shorts)
+	var raid := str(d.get("raid", ""))
+	if raid != "":     # prêmio de raide (M5: 1ª vitória Heroica no último chefe)
+		var rd: Dictionary = MapsCatalog.RAID_LADDER.get(raid, {})
+		return "Raide %s (%s), Heroica: 1ª vitória sobre o último chefe" % [str(rd.get("name", raid)), str(rd.get("short", ""))] if not rd.is_empty() else "Raide %s, Heroica" % raid
 	return ""
 
 ## [{kind, name, owned, using, source}] na ordem de Balance.MOUNT_KINDS.

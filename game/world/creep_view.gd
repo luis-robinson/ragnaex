@@ -70,6 +70,15 @@ static func warn_zones_of(hazards: Array, now: float, zones: PackedVector4Array,
 			continue
 		var shape := str(h.get("shape", ""))
 		var half := 0
+		if h.get("invert", false):                 # Mel que Queima (R2): ilhas de visual "amber" = a arena inteira acende nas veias (1 por grupo)
+			if int(h.get("group", -1)) != int(h.get("id", -2)) or str(BossSigView.ISLAND_LOOKS.get(str(h.get("skill", "")), "")) != "amber":
+				continue
+			var c: Vector3 = h.get("center", h["pos"])
+			var at0 := float(h["at"])
+			zones[n] = Vector4(c.x, c.z, float(h.get("range", 0.0)), 0.0)
+			ts[n] = clampf(1.0 - (at0 - now) / maxf(0.2, at0 - float(h.get("t0", at0 - 1.5))), 0.01, 1.0)
+			n += 1
+			continue
 		if shape == "half":
 			if not h.get("on_creep", false):
 				continue

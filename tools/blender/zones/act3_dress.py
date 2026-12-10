@@ -476,10 +476,15 @@ def petal(d, p, a, hh, col, lean=24.0, g="petala"):
     d.cyl(g, d.m("petala_%d_%d" % (int(col[0] * 100), int(col[2] * 100)), col), p, 1.25, 0.0, hh, 0.0, 4, tang(a) + 45.0, (lean * 0.7, lean * 0.7))
 
 
-def heart(z, rooms, edges):
+def heart(z, rooms, edges, skip=None):
+    """`skip(p)` = não desenha a pétala da borda em `p` (boca de um corredor que o `edges` não conhece: ala 3 da raide R1,
+    raid_r1.heart_w3). A pétala pulada vai para um lote de rascunho com o MESMO sorteio: o resto sai igual."""
     _floors(z, rooms)
     d = Dress(z, 707)
     rnd = d.rnd
+    scrap = Dress(z, 0)
+    scrap.rnd = rnd
+    at = lambda p: scrap if skip and skip(p) else d
     h = Halls(d, rooms, edges)
     T = {name: h.tones(name, 0.09) for name in rooms}
     for name, room in rooms.items():                        # espelho fosco: lascas largas em dois tons do próprio chão
@@ -489,9 +494,9 @@ def heart(z, rooms, edges):
             q = P((x, y), rnd.uniform(0.5, room["r"] * 0.84), rnd.uniform(0, 360))
             d.blob(name, tones[i % 2], q, rnd.uniform(1.2, 3.0), 0.0222 + (i % 2) * 0.0004, 0.12, rnd.randint(4, 6), sx=rnd.uniform(1.0, 1.6), rot=rnd.uniform(0, 180))
         for j, (p, a) in enumerate(h.rim(name, int(room["r"] * 1.9), 1.0, 1.04, 0.36)):      # borda de pétalas (na parede)
-            petal(d, p, a, rnd.uniform(2.4, 3.6), PETALS[j % 3])
+            petal(at(p), p, a, rnd.uniform(2.4, 3.6), PETALS[j % 3])
         for j, (p, a) in enumerate(h.rim(name, int(room["r"] * 1.3), 1.1, 1.16, 0.3)):
-            petal(d, p, a, rnd.uniform(3.6, 5.0), PETALS[(j + 1) % 3], 30.0)
+            petal(at(p), p, a, rnd.uniform(3.6, 5.0), PETALS[(j + 1) % 3], 30.0)
 
     def side(q, ang):
         if rnd.random() < 0.5:

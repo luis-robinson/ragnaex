@@ -858,6 +858,9 @@ static func build(classes: Dictionary) -> Array:
 		 "effects": {"barrage": Balance.DG60_PULSE_RINGS.merged({"shape": "ring", "say": "Crescendo! Duas batidas, e a segunda vem mais longe!"})}},
 		{"id": "mob_dg60_echo_mirrors", "name": "Corredor de Espelhos", "clip": "cast_ground", "target": T_GROUND, "kind": K_MAG, "power": Balance.DG60_LU_ECHO_HALL, "cooldown": 15.0, "range": 16.0, "radius": 1.25, "startup": 0.55, "active": 0.1, "recovery": 0.45, "icon_color": Color(0.8, 0.85, 0.95), "mob_pick": "random", "vfx": "lunar",
 		 "effects": {"barrage": {"shape": "line", "count": 3, "width": 2.5, "gap": 3.0, "length": 16.0, "delay": 1.6, "stagger": 0.6, "linger": 3.0, "tick_power": 0.15, "say": "(os espelhos se alinham: o reflexo corta em fileiras)"}}},
+		# R1 M5 (GDD §5.4, Eco a 25%): o mesmo Corredor com id próprio; o da Fenda de Lumeria continua só da masmorra (dg60 mods)
+		{"id": "mob_r1_echo_mirrors", "name": "Corredor de Espelhos", "clip": "cast_ground", "target": T_GROUND, "kind": K_MAG, "power": Balance.DG60_LU_ECHO_HALL, "cooldown": 15.0, "range": 16.0, "radius": 1.25, "startup": 0.55, "active": 0.1, "recovery": 0.45, "icon_color": Color(0.8, 0.85, 0.95), "mob_pick": "random", "vfx": "lunar",
+		 "effects": {"barrage": {"shape": "line", "count": 3, "width": 2.5, "gap": 3.0, "length": 16.0, "delay": 1.6, "stagger": 0.6, "linger": 3.0, "tick_power": 0.15, "say": "(os espelhos se alinham: o reflexo corta em fileiras)"}}},
 		{"id": "mob_dg60_echo_last_sip", "name": "Gole Final", "clip": "shout", "target": T_SELF, "kind": K_MAG, "power": float(Balance.DG60_LU_ECHO_PRESS["power"]), "cooldown": 30.0, "radius": 0.0, "startup": 0.6, "active": 0.1, "recovery": 0.5, "hit_stop_frames": 6, "icon_color": Color(0.85, 0.55, 0.75), "vfx": "lunar", "boss_signature": true,
 		 "effects": {"barrage": {"count": 1, "radius": Balance.DG60_LU_ECHO_PRESS["radius"], "delay": Balance.DG60_LU_ECHO_PRESS["delay"], "on_self": true, "pull": {"radius": Balance.DG60_LU_ECHO_PRESS["pull_r"], "gap": 0.6},
 			"say": "Venham provar o último gole... de perto!"}}},
@@ -1021,7 +1024,7 @@ static func build(classes: Dictionary) -> Array:
 		 "effects": {"shield": {"amount_pct_hp": 10, "duration": 6}}},
 		{"id": "elem_tempest_chain", "clip": "elem_chain", "name": "Corrente da Tempestade", "vfx": "lightning", "target": T_TARGET, "kind": K_MAG, "power": 1.6, "cooldown": 6.0, "range": 9.0, "radius": _elem_area(4.0, 2), "max_targets": 6, "startup": 0.3, "active": 0.1, "recovery": 0.35, "hit_stop_frames": 3, "icon_color": Color(0.75, 0.75, 1.0),
 		 "effects": {"stun": {"duration": 0.4}}},
-	] + _world_boss_skills():
+	] + _world_boss_skills() + _r1_skills() + _r2_skills() + _r3_skills():
 		d["mp_cost"] = 0
 		d["mastery"] = _mastery()
 		if BOSS_PICK.has(d["id"]):
@@ -2254,6 +2257,284 @@ static func _ult_helpers_b1() -> Array:
 ## Chefes de Mundo (GDD momentos-do-mundo §3.1/§10): golpes pelos clipes dos modelos (tools/blender/world_bosses.py; impacto =
 ## EntityView.IMPACT_FRAME: atk_charge 5, slam 8, roar/shout 7, maul 7, pounce 9, brace 6, cast_ground 10; o Javali não tem
 ## cast_ground). Só efeitos que já existem; uma assinatura por chefe (chão avisado, não esquivável pela AGI).
+## R1 Coração da Fenda (M5; GDD fim-de-jogo-60-masmorras-raides §5.4): só efeitos que já existem; números em Balance.R1_*.
+## As ilhas da Noiva/Estufa vêm do boss_hint do mapa (`hint`, BossSignatures.place_islands); Heroica troca por `_cracked`/`_linger`
+## (MapsCatalog.rift_boss_mods("rift_heart_*") heroic_swap).
+static func _r1_skills() -> Array:
+	var vows := func(id: String, cd: float, halves: Array) -> Dictionary:
+		var isl := {"hint": "islands", "radius": Balance.R1_BRIDE_ISLAND_R, "delay": Balance.R1_BRIDE_ISLAND_DELAY, "slow": {"pct": 40, "duration": 3.0},
+			"say": "Votos partidos! Achem o seu altar... se couber."}
+		if not halves.is_empty():
+			isl["hint_halves"] = halves
+		return {"id": id, "name": "Votos Partidos", "clip": "shout", "target": T_SELF, "kind": K_MAG, "power": Balance.R1_BRIDE_ISLAND_POWER, "cooldown": cd, "radius": 24.0,
+			"startup": 0.6, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.82, 0.86, 0.95), "vfx": "lunar", "effects": {"islands": isl}}
+	var glass := func(id: String, linger: float) -> Dictionary:
+		var b := {"count": 4, "radius": 2.4, "delay": 1.4, "spread": 9.0, "say": "(o vidro da estufa chove em cacos)"}
+		if linger > 0.0:
+			b["linger"] = linger
+			b["tick_power"] = 0.25
+		return {"id": id, "name": "Chuva de Vidro", "clip": "cast_ground", "target": T_GROUND, "kind": K_MAG, "power": Balance.R1_VESS_GLASS_POWER, "cooldown": 9.0, "range": 18.0, "radius": 2.4,
+			"startup": 0.5, "active": 0.1, "recovery": 0.4, "icon_color": Color(0.85, 0.9, 0.95), "mob_pick": "random", "vfx": "ice", "effects": {"barrage": b}}
+	var ft: Dictionary = Balance.R1_MATRIARCH_FONT
+	return [
+		# (1) Conselho: Brinde de Honra (canal "interrompa!") do Mestre de Cerimônias; Cânone ×2 do Maestro (o Bailarino usa o Cortejo de hoje)
+		{"id": "mob_r1_council_toast", "name": "Brinde de Honra", "clip": "cast_channel", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 30.0, "radius": 0.0, "startup": 0.5,
+		 "active": Balance.R1_COUNCIL_TOAST_TIME, "recovery": 0.4, "icon_color": Color(0.95, 0.8, 0.45), "vfx": "lunar",
+		 "effects": {"boss_channel": {"say": "Um brinde aos anfitriões!", "warn": "INTERROMPAM O BRINDE!", "break_say": "(a taça cai e se parte)", "break_radius": 3.0,
+			"on_done": {"self": true, "buff": {"id": "council_toast", "atk_pct": Balance.R1_COUNCIL_TOAST_ATK, "duration": Balance.R1_COUNCIL_TOAST_S}, "radius": 30.0,
+				"heal_pct": Balance.R1_COUNCIL_TOAST_HEAL, "say": "Saúde! (o conselho bebe e se ergue)"}}}},
+		# R1 M5 (GDD §5.4, Conselho): o Bailarino tem o cortejo dele (molde mob_vess_cortege; assinatura = um chefe só)
+		{"id": "mob_r1_council_cortege", "name": "Cortejo do Bailarino", "clip": "shout", "target": T_SELF, "kind": K_PHYS, "power": Balance.ACT3_CORTEGE_POWER, "cooldown": Balance.ACT3_CORTEGE_EVERY, "radius": 0.0, "startup": 0.6, "active": 0.1, "recovery": Balance.ACT3_CORTEGE_DELAY + Balance.ACT3_CORTEGE_STAGGER * (Balance.ACT3_CORTEGE_COUNT - 1), "hit_stop_frames": 4, "icon_color": Color(0.95, 0.85, 0.8), "vfx": "blood", "boss_signature": true,
+		 "effects": {"barrage": {"shape": "cortege", "count": Balance.ACT3_CORTEGE_COUNT, "length": Balance.ACT3_CORTEGE_LEN, "width": Balance.ACT3_CORTEGE_W, "delay": Balance.ACT3_CORTEGE_DELAY,
+			"stagger": Balance.ACT3_CORTEGE_STAGGER, "linger": Balance.ACT3_CORTEGE_LINGER, "tick_power": Balance.ACT3_CORTEGE_TICK, "arena": 19.0, "say": "Abram alas! O primeiro número é MEU!"}}},
+		{"id": "mob_r1_council_canon", "name": "Cânone a Dois", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT3_CANON_POWER, "cooldown": Balance.ACT3_CANON_EVERY, "radius": 0.0,
+		 "startup": 0.5, "active": 0.1, "recovery": 0.4, "icon_color": Color(0.8, 0.6, 1.0), "vfx": "lunar",
+		 "effects": {"mark": {"mode": "spread", "count": 2, "solo_count": 1, "radius": Balance.ACT3_CANON_RADIUS, "time": Balance.ACT3_CANON_TIME, "touch": Balance.ACT3_CANON_TOUCH,
+			"touch_mult": Balance.ACT3_CANON_TOUCH_MULT, "no_tank": true, "say": "Cânone a duas vozes! Afastem-se!"}}},
+		# (2) Matriarca da Sede: Beijo (cura do dano), Taça Transbordante (dividir com need 3; falhou = vinhas), Fonte Sedenta (Heroica, canal parado: P4)
+		{"id": "mob_r1_matriarch_kiss", "name": "Beijo da Sede", "target": T_TARGET, "kind": K_MAG, "power": 1.6, "cooldown": 8.0, "range": 3.0, "radius": 0.0, "max_targets": 1, "startup": 0.45,
+		 "active": 0.1, "recovery": 0.4, "hit_stop_frames": 3, "icon_color": Color(0.85, 0.3, 0.4), "vfx": "blood", "effects": {"heal_pct_of_dmg": Balance.R1_MATRIARCH_DRAIN}},
+		{"id": "mob_r1_matriarch_goblet", "name": "Taça Transbordante", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT4_EGG_POWER, "cooldown": 22.0, "radius": 0.0,
+		 "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 4, "icon_color": Color(0.95, 0.8, 0.45), "vfx": "blood",
+		 "effects": {"mark": {"mode": "soak", "count": 1, "solo_count": 1, "radius": Balance.ACT4_EGG_RADIUS, "time": Balance.ACT4_EGG_TIME, "no_tank": true, "need": 3,
+			"fail_summon": {"id": "vine_sprout", "count": 2, "max": 6}, "say": "(a taça transborda: dividam o vinho, ou ele cria raiz!)"}}},
+		{"id": "mob_r1_matriarch_font", "name": "Fonte Sedenta", "clip": "cast_channel", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": Balance.R1_MATRIARCH_FONT_EVERY_S, "radius": 0.0,
+		 "startup": 0.5, "active": Balance.R1_MATRIARCH_FONT_S, "recovery": 0.4, "icon_color": Color(0.6, 0.12, 0.25), "vfx": "blood",
+		 "effects": {"boss_channel": {"say": "As fontes... deixem-me beber!", "warn": "INTERROMPAM!", "break_say": "(o vinho escorre pelo queixo)", "break_radius": 3.0,
+			"on_break": {"vuln": ft["vuln"], "vuln_time": ft["vuln_s"], "vuln_id": "font_vuln"},
+			"on_done": {"self": true, "buff": {"id": "font_thirst", "atk_pct": ft["atk"], "duration": ft["buff_s"]}, "radius": 4.0, "heal_pct": ft["heal"], "say": "Ahh... MAIS!"}}}},
+		# (3) Alfa do Desfile: Investida pela avenida e Uivo (cães + ATK)
+		# R1 M5: a Mordida do Alfa com gesto próprio (o bote curto do modelo; os galgos de campo seguem no golpe básico)
+		{"id": "mob_r1_alpha_bite", "name": "Mordida Sangrenta", "clip": "atk_leap", "target": T_DIR, "kind": K_PHYS, "power": 1.1, "cooldown": 8.0, "range": 2.2, "radius": 1.0, "startup": 0.3, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 3, "icon_color": Color(0.8, 0.25, 0.3), "vfx": "blood",
+		 "effects": {"dot": {"dps": 12, "duration": 4}}},
+		{"id": "mob_r1_alpha_charge", "name": "Investida do Desfile", "clip": "atk_charge", "target": T_DIR, "kind": K_PHYS, "power": 2.0, "cooldown": 12.0, "range": 14.0, "radius": 1.6, "startup": 0.8,
+		 "active": 0.15, "recovery": 0.6, "hit_stop_frames": 5, "icon_color": Color(0.95, 0.85, 0.75), "vfx": "blood", "mob_pick": "far", "effects": {"dash": 13.0, "stun": {"duration": 0.6}}},
+		{"id": "mob_r1_alpha_howl", "name": "Uivo do Desfile", "clip": "shout", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 20.0, "radius": 20.0, "startup": 0.6, "active": 0.1,
+		 "recovery": 0.4, "icon_color": Color(0.95, 0.8, 0.5), "vfx": "blood",
+		 "effects": {"rally": {"id": "war_cry", "radius": 24.0, "duration": Balance.R1_ALPHA_HOWL_S, "atk_pct": Balance.R1_ALPHA_HOWL_ATK, "speed_pct": 10.0}}},
+		# (4) Noiva dos Espelhos: Votos Partidos (ilhas do mapa), versão rápida da F 30%, Heroica = 3 de 5 alternando; Buquê/Véu (marca alternate)
+		vows.call("mob_r1_bride_vows", Balance.R1_BRIDE_ISLAND_EVERY, []),
+		vows.call("mob_r1_bride_vows_fast", Balance.R1_BRIDE_ISLAND_EVERY_FAST, []),
+		vows.call("mob_r1_bride_vows_cracked", Balance.R1_BRIDE_ISLAND_EVERY, [[0, 1, 2], [0, 3, 4]]),
+		vows.call("mob_r1_bride_vows_fast_cracked", Balance.R1_BRIDE_ISLAND_EVERY_FAST, [[0, 1, 2], [0, 3, 4]]),
+		{"id": "mob_r1_bride_bouquet", "name": "Buquê e Véu", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT3_THIRST_SOAK_POWER, "cooldown": Balance.ACT3_THIRST_EVERY,
+		 "radius": 0.0, "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 4, "icon_color": Color(0.95, 0.9, 0.85), "vfx": "lunar",
+		 "effects": {"mark": {"mode": "alternate", "spread_count": 2, "solo_count": 1, "radius": Balance.ACT3_THIRST_RADIUS, "time": Balance.ACT3_THIRST_TIME, "no_tank": true,
+			"soak_power": Balance.ACT3_THIRST_SOAK_POWER, "spread_power": Balance.ACT3_THIRST_SPREAD_POWER}}},
+		# (5) Vessaline: Chuva de Vidro (transição e Erguida; Heroica deixa cacos) e Palco Seguro nas ilhas da estufa partida
+		glass.call("mob_r1_vess_glass", 0.0),
+		glass.call("mob_r1_vess_glass_linger", Balance.R1_VESS_SHARD_LINGER),
+		{"id": "mob_r1_vess_stage", "name": "Palco Seguro", "clip": "shout", "target": T_SELF, "kind": K_PHYS, "power": Balance.ACT3_STAGE_POWER, "cooldown": Balance.ACT3_STAGE_EVERY, "radius": 22.0,
+		 "startup": 0.6, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.9, 0.86, 0.75), "vfx": "blood",
+		 "effects": {"islands": {"hint": "islands", "radius": Balance.ACT3_STAGE_ISLAND_R, "delay": Balance.ACT3_STAGE_DELAY, "slow": {"pct": 40, "duration": 3.0},
+			"say": "Ao palco! Os cacos são para quem ficou de fora."}}},
+		# (6) Eco: A Coroa Vazia (25%): dividir com need; falhou = Reflexos da Coroa
+		{"id": "mob_r1_echo_crown", "name": "A Coroa Vazia", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.R1_ECHO_CROWN_POWER, "cooldown": 20.0, "radius": 0.0,
+		 "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 4, "icon_color": Color(0.95, 0.85, 0.5), "vfx": "lunar",
+		 "effects": {"mark": {"mode": "soak", "count": 1, "solo_count": 1, "radius": Balance.ACT4_EGG_RADIUS, "time": Balance.ACT4_EGG_TIME, "no_tank": true, "need": Balance.R1_ECHO_CROWN_NEED,
+			"fail_summon": {"id": "crown_reflection", "count": 2, "max": 6}, "say": "(a coroa vazia gira) Bebam por ela."}}},
+	]
+
+## R2 Coração da Colmeia (M6; GDD design/gdd/m6-r2-r3-proposta.md §1): só efeitos que já existem; números em Balance.R2_*.
+## Ilhas da Guardiã nas placas do boss_hint "combs" (`hint`); Heroica troca por `_cracked`/`_linger`/16 s (MapsCatalog.rift_boss_mods("hive_heart*") heroic_swap).
+static func _r2_skills() -> Array:
+	var honey := func(id: String, cd: float, halves: Array) -> Dictionary:
+		var isl := {"hint": "combs", "radius": Balance.R2_COMB_ISLAND_R, "delay": Balance.R2_COMB_ISLAND_DELAY, "slow": {"pct": 40, "duration": 3.0},
+			"say": "(a biomassa da sala inteira acende: subam nas placas de âmbar!)"}
+		if not halves.is_empty():
+			isl["hint_halves"] = halves
+		return {"id": id, "name": "Mel que Queima", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.R2_COMB_ISLAND_POWER, "cooldown": cd, "radius": 24.0,
+			"startup": 0.6, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.95, 0.72, 0.3), "vfx": "nature", "effects": {"islands": isl}}
+	var dust := func(id: String, linger: float) -> Dictionary:
+		var b := {"count": 8, "radius": 3.0, "delay": 1.6, "on_creep": true, "creep_targets": true, "say": "(as asas sacodem: o pó cai em quem pisa no chão vivo)"}
+		if linger > 0.0:
+			b["linger"] = linger
+			b["tick_power"] = 0.25
+		return {"id": id, "name": "Pó das Asas", "clip": "cast", "target": T_SELF, "kind": K_MAG, "power": Balance.R2_MOTH_DUST_POWER, "cooldown": 16.0, "radius": 0.0,
+			"startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 3, "icon_color": Color(0.95, 0.8, 0.45), "vfx": "poison", "effects": {"barrage": b}}
+	var unison := func(id: String, cd: float, say: String) -> Dictionary:
+		return {"id": id, "name": "Uníssono Faminto", "clip": "cast_channel", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT4_UNISON_RING_POWER, "cooldown": cd, "radius": 0.0, "startup": 0.5, "active": Balance.ACT4_UNISON_TIME, "recovery": 0.4, "icon_color": Color(0.98, 0.72, 0.4), "vfx": "lunar", "boss_signature": true,
+			"effects": {"lobe_channel": {"id": "choir_lobe", "skill": "mob_lobe_hum", "time": Balance.ACT4_UNISON_TIME, "atk_pct": Balance.ACT4_UNISON_ATK, "max": Balance.ACT4_UNISON_MAX,
+				"buff_s": Balance.ACT4_UNISON_BUFF_S, "ring": Balance.ACT4_UNISON_RING_R, "power": Balance.ACT4_UNISON_RING_POWER, "say": say, "warn": "INTERROMPAM OS TRÊS LOBOS!"}}}
+	var roots := func(id: String) -> Dictionary:
+		return {"id": id, "name": "Raiz Que Sobe", "clip": "cast_ground", "target": T_SELF, "kind": K_PHYS, "power": Balance.ACT4_ROOT_POWER, "cooldown": Balance.ACT4_ROOT_EVERY, "radius": 0.0, "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 4, "icon_color": Color(0.55, 0.5, 0.3), "vfx": "earth",
+			"effects": {"barrage": {"count": 8, "radius": Balance.ACT4_ROOT_R, "delay": Balance.ACT4_ROOT_WARN, "on_creep": true, "creep_targets": true, "say": "(o chão escuro estala debaixo dos pés: as raízes vão subir!)"}, "root": {"duration": 1.0}}}
+	return [
+		# (1) As Três Vozes: Pulso do Elo (anéis), Couraça Partilhada (buff no corpo da Casca), Gole (cura do dano), Uníssono (canal "interrompa!", 66%)
+		{"id": "mob_r2_voice_bite", "name": "Ferrão da Voz", "target": T_TARGET, "kind": K_PHYS, "power": 1.3, "cooldown": 7.0, "range": 3.0, "radius": 0.0, "max_targets": 1, "startup": 0.4,
+		 "active": 0.1, "recovery": 0.4, "hit_stop_frames": 3, "icon_color": Color(0.85, 0.65, 0.4), "vfx": "blood"},
+		{"id": "mob_r2_voice_pulse", "name": "Pulso do Elo", "clip": "cast", "target": T_SELF, "kind": K_MAG, "power": Balance.R2_VOICE_RING_POWER, "cooldown": 15.0, "radius": 15.0, "startup": 0.5, "active": 0.1, "recovery": 0.45, "icon_color": Color(0.7, 0.9, 0.4), "vfx": "lunar",
+		 "effects": {"barrage": {"shape": "ring", "count": 2, "width": 3.0, "inner": 5.0, "spacing": 6.0, "delay": 1.6, "stagger": 0.5, "say": "(o zumbido do Elo se abre em anéis)"}}},
+		{"id": "mob_r2_voice_shell", "name": "Couraça Partilhada", "clip": "shout", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 20.0, "radius": 0.0, "startup": 0.5, "active": 0.1, "recovery": 0.4, "icon_color": Color(0.4, 0.8, 0.75), "vfx": "earth",
+		 "effects": {"buff": {"id": "coro_casca", "duration": Balance.R2_VOICE_SHELL_S, "dr_pct": Balance.R2_VOICE_SHELL_DR, "mob_stat": true}}},
+		{"id": "mob_r2_voice_gulp", "name": "Gole", "target": T_TARGET, "kind": K_MAG, "power": 1.5, "cooldown": 8.0, "range": 3.0, "radius": 0.0, "max_targets": 1, "startup": 0.45,
+		 "active": 0.1, "recovery": 0.4, "hit_stop_frames": 3, "icon_color": Color(0.9, 0.5, 0.55), "vfx": "blood", "effects": {"heal_pct_of_dmg": Balance.R2_VOICE_GULP_DRAIN}},
+		{"id": "mob_r2_voice_unison", "name": "Uníssono das Vozes", "clip": "cast_channel", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 30.0, "radius": 0.0, "startup": 0.5,
+		 "active": Balance.R2_VOICE_UNISON_TIME, "recovery": 0.4, "icon_color": Color(0.98, 0.72, 0.4), "vfx": "lunar",
+		 "effects": {"boss_channel": {"say": "(as três vozes zumbem juntas, e o tom sobe)", "warn": "INTERROMPAM AS VOZES!", "break_say": "(a voz desafina)", "break_radius": 3.0,
+			"on_done": {"self": true, "buff": {"atk_pct": Balance.R2_VOICE_UNISON_ATK, "duration": Balance.R2_VOICE_UNISON_S}, "radius": 30.0, "heal_pct": 0.0, "say": "(um acorde só: o conselho se ergue)"}}}},
+		# Heroica (P3 a): Chão que Escuta = um voice_node parado onde a Voz está (teto por Voz) + Raiz Que Sobe em quem pisa na biomassa
+		{"id": "mob_r2_voice_plant", "name": "Chão que Escuta", "clip": "summon", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": Balance.R2_VOICE_NODE_EVERY_S, "radius": 30.0, "startup": 0.6, "active": 0.1, "recovery": 0.4, "icon_color": Color(0.85, 0.6, 0.45), "vfx": "summon",
+		 "effects": {"boss_summon": {"id": "voice_node", "count": 1, "max": Balance.R2_VOICE_NODE_MAX, "own": true}}},
+		roots.call("mob_r2_voice_roots"),
+		# (2) A Boca-de-Raiz Anciã: Mordida (tanque), Varredura (leque), Raiz Que Sobe, cuspe de Roedores a cada 30 s; Heroica = Engolir
+		{"id": "mob_r2_maw_bite", "name": "Mordida da Raiz", "target": T_TARGET, "kind": K_PHYS, "power": 1.8, "cooldown": 6.0, "range": 5.0, "radius": 0.0, "max_targets": 1, "startup": 0.45,
+		 "active": 0.1, "recovery": 0.4, "hit_stop_frames": 4, "icon_color": Color(0.7, 0.45, 0.4), "vfx": "blood"},
+		{"id": "mob_r2_maw_sweep", "name": "Varredura", "clip": "atk_sweep", "target": T_CONE, "kind": K_PHYS, "power": 1.6, "cooldown": 9.0, "radius": 7.0, "cone_angle_deg": 140, "startup": 0.6, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.6, 0.45, 0.35), "vfx": "earth"},
+		roots.call("mob_r2_maw_roots"),
+		{"id": "mob_r2_maw_spit", "name": "Cuspe de Roedores", "clip": "summon", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": Balance.R2_MAW_SPIT_EVERY, "radius": 30.0, "startup": 0.8, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.8, 0.36, 0.3), "vfx": "summon",
+		 "effects": {"boss_summon": {"id": "gnawer_spawn", "count": Balance.R2_MAW_SPIT_COUNT, "max": 9}}},
+		{"id": "mob_r2_maw_swallow", "name": "Engolir", "clip": "atk_sweep", "target": T_TARGET, "kind": K_PHYS, "power": Balance.R2_MAW_SWALLOW_POWER, "cooldown": Balance.R2_MAW_SWALLOW_EVERY, "range": 24.0, "radius": 0.0, "max_targets": 1, "startup": 0.55, "active": 0.1, "recovery": 0.45, "hit_stop_frames": 3, "icon_color": Color(0.6, 0.35, 0.3), "mob_pick": "far", "vfx": "nature",
+		 "effects": {"pull": {"gap": 3.0}, "root": {"duration": Balance.R2_MAW_SWALLOW_ROOT_S}}},
+		# (3) O Primeiro Tomado: Ceifa (leque) e Semeadura (3 círculos de esporo que ficam)
+		{"id": "mob_r2_taken_reap", "name": "Ceifa", "clip": "atk_sweep", "target": T_CONE, "kind": K_PHYS, "power": 1.7, "cooldown": 7.0, "radius": 4.0, "cone_angle_deg": 130, "startup": 0.55, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.78, 0.66, 0.46), "vfx": "blood"},
+		{"id": "mob_r2_taken_sow", "name": "Semeadura", "clip": "cast_ground", "target": T_GROUND, "kind": K_MAG, "power": 1.0, "cooldown": 12.0, "range": 18.0, "radius": 2.6, "startup": 0.5, "active": 0.1, "recovery": 0.4, "icon_color": Color(0.75, 0.7, 0.4), "mob_pick": "random", "vfx": "poison",
+		 "effects": {"barrage": {"count": 3, "radius": 2.6, "delay": 1.4, "spread": 9.0, "linger": Balance.R2_TAKEN_SOW_LINGER, "tick_power": 0.2, "say": "(ele espalha esporos como quem semeia)"}}},
+		# (4) A Guardiã dos Favos: garra, Gota de Âmbar / Fio de Resina (marca alternate), Mel que Queima (ilhas); Heroica = 3 de 5 alternando
+		{"id": "mob_r2_comb_claw", "name": "Pata de Cera", "clip": "maul", "target": T_CONE, "kind": K_PHYS, "power": 1.7, "cooldown": 6.0, "radius": 3.4, "cone_angle_deg": 110, "startup": 0.5, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.85, 0.7, 0.42), "vfx": "blood"},
+		{"id": "mob_r2_comb_marks", "name": "Gota de Âmbar e Fio de Resina", "clip": "shout", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT3_THIRST_SOAK_POWER, "cooldown": Balance.ACT3_THIRST_EVERY,
+		 "radius": 0.0, "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 4, "icon_color": Color(0.95, 0.8, 0.45), "vfx": "lunar",
+		 "effects": {"mark": {"mode": "alternate", "spread_count": 2, "solo_count": 1, "radius": Balance.ACT3_THIRST_RADIUS, "time": Balance.ACT3_THIRST_TIME, "no_tank": true,
+			"soak_power": Balance.ACT3_THIRST_SOAK_POWER, "spread_power": Balance.ACT3_THIRST_SPREAD_POWER}}},
+		honey.call("mob_r2_comb_honey", Balance.R2_COMB_ISLAND_EVERY, []),
+		honey.call("mob_r2_comb_honey_fast", Balance.R2_COMB_ISLAND_EVERY_FAST, []),
+		honey.call("mob_r2_comb_honey_cracked", Balance.R2_COMB_ISLAND_EVERY, [[0, 1, 2], [0, 3, 4]]),
+		honey.call("mob_r2_comb_honey_fast_cracked", Balance.R2_COMB_ISLAND_EVERY_FAST, [[0, 1, 2], [0, 3, 4]]),
+		# (5) O Coro da raide, Heroica (P5 a): Uníssono a cada 16 s
+		unison.call("mob_r2_choir_unison_heroic", Balance.R2_CHOIR_UNISON_EVERY_HEROIC, "(os três lobos zumbem juntos, e o tom sobe)"),
+		# (6) A Crisálida: Esporos (barragem), Fio de Seda (espalhar ×2), Saltadores por ciclo (80%, teto 4)
+		{"id": "mob_r2_chrys_spores", "name": "Esporos da Crisálida", "clip": "cast_ground", "target": T_GROUND, "kind": K_MAG, "power": 1.0, "cooldown": 9.0, "range": 20.0, "radius": 2.6, "startup": 0.6, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.8, 0.72, 0.45), "mob_pick": "random", "vfx": "poison",
+		 "effects": {"barrage": {"count": 4, "radius": 2.6, "delay": 1.5, "spread": 10.0}}},
+		{"id": "mob_r2_chrys_silk", "name": "Fio de Seda", "clip": "cast", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT3_CANON_POWER, "cooldown": 18.0, "radius": 0.0,
+		 "startup": 0.5, "active": 0.1, "recovery": 0.4, "icon_color": Color(0.85, 0.8, 0.95), "vfx": "lunar",
+		 "effects": {"mark": {"mode": "spread", "count": 2, "solo_count": 1, "radius": Balance.ACT3_CANON_RADIUS, "time": Balance.ACT3_CANON_TIME, "no_tank": true, "say": "(fios de seda descem do casulo: afastem-se!)"}}},
+		{"id": "mob_r2_chrys_brood", "name": "Frestas da Casca", "clip": "summon", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 20.0, "radius": 30.0, "startup": 0.7, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.8, 0.6, 0.3), "vfx": "summon",
+		 "effects": {"boss_summon": {"id": "brood_leaper", "count": 2, "max": 4, "own": true, "pick": "soft"}}},
+		# A Mariposa: garra, Pó das Asas (em quem pisa na biomassa; Heroica deixa poça), Bater de Asas (anéis), Rasante (faixa)
+		{"id": "mob_r2_moth_claw", "name": "Garra da Mariposa", "clip": "maul", "target": T_CONE, "kind": K_PHYS, "power": 1.6, "cooldown": 6.0, "radius": 3.2, "cone_angle_deg": 110, "startup": 0.45, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.9, 0.72, 0.45), "vfx": "blood"},
+		dust.call("mob_r2_moth_dust", 0.0),
+		dust.call("mob_r2_moth_dust_linger", Balance.R2_MOTH_DUST_LINGER),
+		{"id": "mob_r2_moth_beat", "name": "Bater de Asas", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": 1.5, "cooldown": 14.0, "radius": 15.0, "startup": 0.5, "active": 0.1, "recovery": 0.45, "icon_color": Color(0.9, 0.8, 0.55), "vfx": "lunar",
+		 "effects": {"barrage": {"shape": "ring", "count": 2, "width": 3.0, "inner": 4.0, "spacing": 6.0, "delay": 1.6, "stagger": 0.6, "say": "(as asas batem: o ar vem em ondas)"}}},
+		{"id": "mob_r2_moth_swoop", "name": "Rasante", "clip": "atk_charge", "target": T_GROUND, "kind": K_PHYS, "power": 1.6, "cooldown": 16.0, "range": 24.0, "radius": 1.5, "startup": 0.6, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.85, 0.7, 0.45), "mob_pick": "far", "vfx": "blood",
+		 "effects": {"barrage": {"shape": "line", "count": 1, "width": 3.5, "gap": 2.0, "length": 26.0, "delay": 1.5, "stagger": 0.5, "say": "(a Mariposa mergulha num rasante!)"}}},
+		# (7) O Coração do Coro, O Último Batimento (25%, também na Normal; P8 a): Pulso do Coração (molde mob_mother_pulse)
+		{"id": "mob_r2_heart_pulse", "name": "O Último Batimento", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.R2_HEART_PULSE_POWER, "cooldown": Balance.R2_HEART_PULSE_EVERY, "radius": 0.0, "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 6, "icon_color": Color(0.95, 0.5, 0.3), "vfx": "blood",
+		 "effects": {"barrage": {"shape": "creep_all", "radius": 20.0, "warn": Balance.R2_HEART_PULSE_WARN, "drag": Balance.R2_HEART_PULSE_DRAG, "say": "(as veias do chão acendem: o coração vai bater pela última vez!)"}}},
+	]
+
+## R3 O Trono Rubro (M6; GDD design/gdd/m6-r2-r3-proposta.md §2): efeitos que já existem + faixas do boss_hint (`hint`, BossSignatures._hint_lines);
+## números em Balance.R3_*. Heroica troca por `_twice`/`_heroic`/`_fast`/`_linger` (MapsCatalog.rift_boss_mods("throne_heart*") heroic_swap).
+static func _r3_skills() -> Array:
+	var weigh := func(id: String, cd: float, need: int) -> Dictionary:
+		return {"id": id, "name": "Pesagem", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.R3_SCALES_POWER, "cooldown": cd, "radius": 0.0,
+			"startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 4, "icon_color": Color(0.95, 0.8, 0.45), "vfx": "lunar",
+			"effects": {"mark": {"mode": "soak", "count": 2, "solo_count": 1, "radius": Balance.R3_SCALES_MARK_R, "time": Balance.R3_SCALES_MARK_TIME, "no_tank": true,
+				"need": need, "split": true, "fail_summon": {"id": "scale_weight", "count": 1, "max": 4},
+				"say": "(os dois pratos descem ao mesmo tempo: dividam o peso, metade em cada um!)"}}}
+	var beam := func(id: String, hint: String) -> Dictionary:
+		return {"id": id, "name": "Fiel da Balança", "clip": "atk_sweep", "target": T_SELF, "kind": K_PHYS, "power": Balance.R3_SCALES_LINE_POWER, "cooldown": 14.0, "radius": 0.0,
+			"startup": 0.5, "active": 0.1, "recovery": 0.45, "icon_color": Color(0.85, 0.7, 0.4), "vfx": "earth",
+			"effects": {"barrage": {"shape": "line", "hint": hint, "pick": "fullest", "pan_r": Balance.R3_SCALES_PAN_R, "width": 3.0, "delay": 1.8,
+				"say": "(o fiel da balança aponta para o prato mais cheio)"}}}
+	var pans := func(id: String, hint: String) -> Dictionary:
+		return {"id": id, "name": "Prato Único", "clip": "shout", "target": T_SELF, "kind": K_MAG, "power": Balance.R3_SCALES_PAN_POWER, "cooldown": Balance.R3_SCALES_PAN_EVERY, "radius": 24.0,
+			"startup": 0.6, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.9, 0.6, 0.3), "vfx": "fire",
+			"effects": {"islands": {"hint": hint, "hint_halves": [[0], [1]], "radius": Balance.R3_SCALES_PAN_R, "delay": Balance.R3_SCALES_PAN_DELAY,
+				"say": "(só um prato aguenta: o outro queima!)"}}}
+	var remelt := func(id: String, cd: float) -> Dictionary:
+		return {"id": id, "name": "Refundir", "clip": "cast_channel", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": cd, "radius": 0.0, "startup": 0.5,
+			"active": Balance.R3_FURNACE_REMELT_TIME, "recovery": 0.4, "icon_color": Color(0.8, 0.5, 0.24), "vfx": "fire",
+			"effects": {"boss_channel": {"say": "(o bronze dela volta a ferver)", "warn": "INTERROMPAM A FORNALHA!", "break_say": "(o bronze esfria e racha)", "break_radius": 3.0,
+				"on_done": {"self": true, "radius": 6.0, "buff": {"atk_pct": 0.0, "duration": 1.0}, "heal_pct": Balance.R3_FURNACE_REMELT_HEAL, "summon": {"id": "molten_drop", "count": 2, "max": 4},
+					"say": "(ela se refunde inteira; duas gotas de bronze escorrem dela)"}}}}
+	var trench := func(id: String, linger: float) -> Dictionary:
+		var b := {"shape": "line", "hint": "trenches", "pick": "all", "width": 2.6, "delay": 1.8, "say": "(a brasa corre pelas valas!)"}
+		if linger > 0.0:
+			b["linger"] = linger
+			b["tick_power"] = 0.25
+		return {"id": id, "name": "Brasa nas Valas", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.R3_HERALD_TRENCH_POWER, "cooldown": 16.0, "radius": 0.0,
+			"startup": 0.5, "active": 0.1, "recovery": 0.4, "icon_color": Color(0.85, 0.45, 0.22), "vfx": "fire", "effects": {"barrage": b}}
+	var duel := func(id: String, cd: float) -> Dictionary:
+		return {"id": id, "name": "Desafio", "clip": "shout", "target": T_SELF, "kind": K_PHYS, "power": Balance.ACT5_DUEL_TICK_POWER, "cooldown": cd, "radius": 0.0, "startup": 1.5,
+			"active": 0.1, "recovery": 0.4, "icon_color": Color(0.55, 0.35, 0.75), "vfx": "shadow",
+			"effects": {"duel": {"radius": Balance.ACT5_DUEL_R, "time": Balance.ACT5_DUEL_TIME, "say": "(o anel se fecha: só o desafiado lá dentro. Quem entrar sangra!)"}}}
+	var smash := func(id: String, times: int) -> Dictionary:
+		var fx := {}
+		if times > 1:
+			fx["repeat"] = {"times": times, "gap": 0.6}
+		return {"id": id, "name": "Pancada Coroada", "clip": "slam", "target": T_TARGET, "kind": K_PHYS, "power": Balance.R3_BRUTE_SMASH_POWER, "cooldown": 9.0, "range": 3.4, "radius": 0.0,
+			"max_targets": 1, "startup": 0.6, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 5, "icon_color": Color(0.5, 0.34, 0.28), "vfx": "earth", "effects": fx}
+	return [
+		# (1) Os Três Juramentados: Saraivada (Aelira, 3 faixas), Correntes do Clã (Grusk, espalhar ×3 roxo), Leque Votivo (Celeste, cortejo de 3)
+		# os Juramentados: os Dois Golpes Votivos com os gestos do modelo (atk_1h_a/b), cada golpe no seu
+		{"id": "mob_r3_sworn_strikes", "name": "Dois Golpes Juramentados", "clip": "atk_1h_a", "target": T_CONE, "kind": K_PHYS, "power": 1.5, "cooldown": 6.0, "radius": 2.6,
+		 "cone_angle_deg": 100, "startup": 0.4, "active": 0.3, "recovery": 0.45, "hit_stop_frames": 3, "icon_color": Color(0.62, 0.46, 0.28), "vfx": "blood",
+		 "effects": {"strikes": {"weights": [0.5, 0.5], "at": [0.0, 0.25], "crit_last": false, "clips": ["atk_1h_a", "atk_1h_b"]}}},
+		{"id": "mob_r3_sworn_volley", "name": "Saraivada", "clip": "atk_thrust", "target": T_GROUND, "kind": K_PHYS, "power": Balance.R3_SWORN_VOLLEY_POWER, "cooldown": 14.0, "range": 20.0, "radius": 1.5,
+		 "startup": 0.55, "active": 0.1, "recovery": 0.45, "icon_color": Color(0.7, 0.85, 0.55), "mob_pick": "random", "vfx": "blood",
+		 "effects": {"barrage": {"shape": "line", "count": 3, "width": 2.6, "gap": 2.5, "length": 22.0, "delay": 1.6, "stagger": 0.4, "say": "Saraivada!"}}},
+		{"id": "mob_r3_sworn_chains", "name": "Correntes do Clã", "clip": "cast", "target": T_SELF, "kind": K_PHYS, "power": Balance.R3_SWORN_CHAINS_POWER, "cooldown": 18.0, "radius": 0.0,
+		 "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 3, "icon_color": Color(0.55, 0.35, 0.75), "vfx": "shadow",
+		 "effects": {"mark": {"mode": "spread", "count": 3, "solo_count": 1, "radius": 3.5, "time": 4.0, "no_tank": true, "chains": true, "say": "Correntes do clã! Afastem-se!"}}},
+		{"id": "mob_r3_sworn_fan", "name": "Leque Votivo", "clip": "atk_1h_b", "target": T_SELF, "kind": K_PHYS, "power": Balance.ACT3_CORTEGE_POWER, "cooldown": Balance.ACT3_CORTEGE_EVERY, "radius": 0.0,
+		 "startup": 0.6, "active": 0.1, "recovery": Balance.ACT3_CORTEGE_DELAY + Balance.ACT3_CORTEGE_STAGGER * 2, "hit_stop_frames": 4, "icon_color": Color(0.95, 0.85, 0.8), "vfx": "blood",
+		 "effects": {"barrage": {"shape": "cortege", "count": 3, "length": Balance.ACT3_CORTEGE_LEN, "width": Balance.ACT3_CORTEGE_W, "delay": Balance.ACT3_CORTEGE_DELAY,
+			"stagger": Balance.ACT3_CORTEGE_STAGGER, "linger": Balance.ACT3_CORTEGE_LINGER, "tick_power": Balance.ACT3_CORTEGE_TICK, "arena": 19.0, "say": "Em leque, como na festa!"}}},
+		# (2) O Bruto Coroado: Pancada no tanque (Heroica = Coroa Pesada, repeat 2), Investida Rubra (kit), Brado (lento em volta)
+		smash.call("mob_r3_brute_smash", 1),
+		smash.call("mob_r3_brute_smash_twice", 2),
+		{"id": "mob_r3_brute_roar", "name": "Brado Coroado", "clip": "shout", "target": T_SELF, "kind": K_PHYS, "power": 0.8, "cooldown": 14.0, "radius": 8.0, "startup": 0.6, "active": 0.1,
+		 "recovery": 0.4, "icon_color": Color(0.6, 0.4, 0.3), "vfx": "earth", "effects": {"slow": {"pct": 35, "duration": 3.0}}},
+		# (3) A Porta-Estandarte: Golpe de Haste e Lâminas da Bandeira (morte perto dela = Bandeira Faminta, tribute_arena.hunger)
+		{"id": "mob_r3_bearer_pole", "name": "Golpe de Haste", "clip": "atk_throw", "target": T_CONE, "kind": K_PHYS, "power": 1.8, "cooldown": 7.0, "radius": 3.6, "cone_angle_deg": 120,
+		 "startup": 0.55, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.62, 0.48, 0.3), "vfx": "blood"},
+		{"id": "mob_r3_bearer_call", "name": "Bandeira Faminta", "clip": "shout", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 26.0, "radius": 20.0, "startup": 0.8, "active": 0.1,
+		 "recovery": 0.5, "icon_color": Color(0.7, 0.5, 0.26), "vfx": "summon",
+		 "effects": {"boss_summon": {"id": "sworn_blade", "count": 2, "max": 4, "own": true}}},
+		# (4) A Balança do Tributo: varrida, Pesagem (2 marcas de dividir com need por círculo + split_soak dos bots), Fiel da Balança
+		# (faixa ao prato mais cheio; 55% os pratos trocam: pans_alt); Heroica = need 3 + Prato Único (um prato só, alternando)
+		{"id": "mob_r3_scales_sweep", "name": "Trave Varrida", "clip": "atk_sweep", "target": T_CONE, "kind": K_PHYS, "power": 1.8, "cooldown": 7.0, "radius": 5.0, "cone_angle_deg": 140,
+		 "startup": 0.6, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.6, 0.48, 0.3), "vfx": "earth"},
+		weigh.call("mob_r3_scales_weigh", Balance.R3_SCALES_EVERY, Balance.R3_SCALES_NEED_NORMAL),
+		weigh.call("mob_r3_scales_weigh_fast", Balance.R3_SCALES_EVERY_FAST, Balance.R3_SCALES_NEED_NORMAL),
+		weigh.call("mob_r3_scales_weigh_heroic", Balance.R3_SCALES_EVERY, Balance.R3_SCALES_NEED_HEROIC),
+		weigh.call("mob_r3_scales_weigh_fast_heroic", Balance.R3_SCALES_EVERY_FAST, Balance.R3_SCALES_NEED_HEROIC),
+		beam.call("mob_r3_scales_beam", "pans"),
+		beam.call("mob_r3_scales_beam_alt", "pans_alt"),
+		pans.call("mob_r3_scales_pans", "pans"),
+		pans.call("mob_r3_scales_pans_alt", "pans_alt"),
+		# (5) A Fornalha Viva: punho, Escória (poças que ficam), Refundir (canal; completo cura + 2 gotas); Heroica = Bicas Abertas
+		{"id": "mob_r3_furnace_fist", "name": "Punho de Bronze", "clip": "slam", "target": T_CONE, "kind": K_PHYS, "power": 1.8, "cooldown": 6.0, "radius": 3.8, "cone_angle_deg": 100,
+		 "startup": 0.5, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.74, 0.46, 0.24), "vfx": "fire"},
+		{"id": "mob_r3_furnace_slag", "name": "Escória", "clip": "cast_ground", "target": T_GROUND, "kind": K_MAG, "power": 1.0, "cooldown": 10.0, "range": 16.0, "radius": 2.6,
+		 "startup": 0.6, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.72, 0.44, 0.22), "mob_pick": "random", "vfx": "fire",
+		 "effects": {"barrage": {"count": 3, "radius": 2.6, "delay": 1.4, "spread": 9.0, "linger": Balance.R3_FURNACE_SLAG_LINGER, "tick_power": 0.2}}},
+		remelt.call("mob_r3_furnace_remelt", Balance.R3_FURNACE_REMELT_EVERY),
+		remelt.call("mob_r3_furnace_remelt_fast", Balance.R3_FURNACE_REMELT_EVERY_FAST),
+		{"id": "mob_r3_furnace_spouts", "name": "Bicas Abertas", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.R3_FURNACE_SPOUT_POWER, "cooldown": Balance.R3_FURNACE_SPOUT_EVERY,
+		 "radius": 0.0, "startup": 0.5, "active": 0.1, "recovery": 0.4, "icon_color": Color(0.85, 0.5, 0.2), "vfx": "fire",
+		 "effects": {"barrage": {"shape": "line", "hint": "spouts", "pick": "random", "count": 1, "width": 3.0, "delay": 2.0, "linger": Balance.R3_FURNACE_SPOUT_LINGER, "tick_power": 0.3,
+			"say": "(uma bica se abre: o bronze corre até o centro!)"}}},
+		# (6) O Executor do Trono: Machado (lento, forte), Sentença (marca roxa num não-tanque), Desafio (de hoje, 65%); Heroica = a cada 14 s
+		{"id": "mob_r3_exec_axe", "name": "Machado do Carrasco", "clip": "atk_sweep", "target": T_CONE, "kind": K_PHYS, "power": 2.4, "cooldown": 8.0, "radius": 3.4, "cone_angle_deg": 90,
+		 "startup": 0.8, "active": 0.15, "recovery": 0.6, "hit_stop_frames": 6, "icon_color": Color(0.36, 0.3, 0.26), "vfx": "blood"},
+		{"id": "mob_r3_exec_sentence", "name": "Sentença", "clip": "atk_finisher", "target": T_SELF, "kind": K_PHYS, "power": 1.6, "cooldown": 16.0, "radius": 0.0,
+		 "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 3, "icon_color": Color(0.55, 0.35, 0.75), "vfx": "shadow",
+		 "effects": {"mark": {"mode": "spread", "count": 1, "solo_count": 1, "radius": 3.5, "time": 4.0, "no_tank": true, "chains": true, "say": "Sentenciado."}}},
+		duel.call("mob_r3_exec_duel", Balance.ACT5_DUEL_EVERY),     # o Desafio do Lanista sem ser a assinatura dele (uma por chefe)
+		duel.call("mob_r3_exec_duel_fast", Balance.R3_EXEC_DUEL_EVERY_HEROIC),
+		# (7) O Arauto Desperto: Caçada (molde Matilheira), Brasa nas Valas (faixas do boss_hint "trenches"; Heroica = Cinza que Fica)
+		{"id": "mob_r3_herald_hunt", "name": "Caçada do Arauto", "clip": "shout", "target": T_SELF, "kind": K_PHYS, "power": Balance.ACT5_HUNT_POWER, "cooldown": Balance.ACT5_HUNT_EVERY, "radius": 0.0,
+		 "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 3, "icon_color": Color(0.72, 0.36, 0.2), "vfx": "blood",
+		 "effects": {"hunt": {"gap": Balance.ACT5_HUNT_GAP, "warn": Balance.ACT5_HUNT_WARN, "id": "hunt_hound", "count": Balance.ACT5_HUNT_HOUNDS, "max": 6, "width": 2.4,
+			"say": "(a corneta fareja quem ficou sozinho: fiquem juntos!)"}}},
+		trench.call("mob_r3_herald_trench", 0.0),
+		trench.call("mob_r3_herald_trench_linger", Balance.R3_HERALD_LINGER),
+		# (8) O Trono Rubro, Heroica (O Último Duelo): Desafio a cada 20 s a partir de 40%
+		duel.call("mob_r3_throne_duel", Balance.R3_THRONE_DUEL_EVERY_HEROIC),
+	]
+
 static func _world_boss_skills() -> Array:
 	return [
 		# ---- Javali Ancestral (10) ----

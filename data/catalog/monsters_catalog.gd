@@ -495,6 +495,9 @@ static func build() -> Array:
 	L.append_array(_chain_monsters())
 	L.append_array(_dawn_rests())
 	L.append_array(_dawn_echoes(L))
+	L.append_array(_r1_raid_bosses())
+	L.append_array(_r2_raid_bosses())     # R2 Coração da Colmeia (M6)
+	L.append_array(_r3_raid_bosses())     # R3 O Trono Rubro (M6)
 	L.append_array(_raid_courts(L))
 	# Afixo Explosivo da Mítica (M2, AffixSystem): orbe parado de 1 de vida que estoura; modelo reaproveitado, sem XP/saque
 	L.append({"id": "mythic_orb", "name": "Orbe Explosivo", "level": 60, "hp": 1, "atk": 1, "def": 0, "mdef": 0, "move_speed": 0.0,
@@ -1150,6 +1153,7 @@ static func _act3_wp6_bosses() -> Array:
 			{"hp": 0.7, "summon": {"id": "sense_smell", "count": 1, "max": 3, "abs": true, "at": [[-8.49, -9.01]]}},
 			{"hp": 0.7, "summon": {"id": "sense_taste", "count": 1, "max": 4, "abs": true, "at": [[-8.49, -25.99]]}},
 			{"hp": 0.4, "say": "(os espelhos do vestido se soltam e flutuam) Qual reflexo tem sede?", "skills": ["mob_echo_decoys", "mob_echo_stage"]},
+			{"hp": 0.25, "say": "(a coroa vazia gira) Bebam por ela.", "skills": ["mob_r1_echo_mirrors", "mob_r1_echo_crown"]},     # R1 M5: A Coroa Vazia (também na Normal)
 			{"hp": 0.15, "say": "(o vapor perfumado ferve)", "enrage": 1.3}]},
 		# Cópia do Eco (Reflexos do Brinde, R-F): mesmo nome, modelo e vida; morre com 1 golpe; dano = Balance.SHAZKA_DECOY_DMG
 		{"id": "echo_decoy", "name": "O Eco de Amarante", "level": 50, "stat_role": "chefe", "unit_mods": {"hp": 4.5, "atk": 1.6}, "faction": F, "decoy": true,
@@ -1616,7 +1620,7 @@ static func build_loot() -> Array:
 		_lt("lt_vessaline", [{"item": "hostess_fan", "chance": 1.0}, {"item": "weeping_porcelain", "chance": 1.0, "min": 3, "max": 4}, {"item": "festim_ribbon", "chance": 1.0, "min": 5, "max": 8}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.6}]),
 		_lt("lt_sylvare_echo", [{"item": "empty_crown", "chance": 1.0}, {"item": "weeping_porcelain", "chance": 1.0, "min": 4, "max": 5}, {"item": "festim_ribbon", "chance": 1.0, "min": 6, "max": 9}, {"item": "elixir_stone", "chance": 1.0}, {"item": "legend_coin", "chance": 1.0, "min": 1, "max": 2}]),
 		_lt("lt_dragonling", [{"item": "dragon_scale", "chance": 1.0, "min": 2, "max": 4}, {"item": "golem_core", "chance": 1.0, "min": 1, "max": 2}, {"item": "amulet_golem", "chance": 0.5}, {"item": "elixir_might", "chance": 1.0, "min": 1, "max": 2}, {"item": "crown_spectral", "chance": 0.4}]),
-	] + _act4_loot() + _act5_loot() + _act4_boss_loot() + _act5_boss_loot() + _marsh_loot() + _viveiro_loot() + _archive_loot() + _oaths_loot() + _dawn_echo_loot() + _world_boss_loot() + _chain_loot()
+	] + _r1_loot() + _r2_loot() + _r3_loot() + _act4_loot() + _act5_loot() + _act4_boss_loot() + _act5_boss_loot() + _marsh_loot() + _viveiro_loot() + _archive_loot() + _oaths_loot() + _dawn_echo_loot() + _world_boss_loot() + _chain_loot()
 
 # ======== Brejo das Teias (field_marsh, 12-16, campo opcional ao sul da Floresta; GDD design/gdd/brejo-das-teias.md §3.3) ========
 ## Modelos novos pedidos ao Blender (BLENDER REQUEST C); até o GLB existir, o monstro usa o modelo de reserva recolorido.
@@ -1872,6 +1876,400 @@ static func _dawn_rests() -> Array:
 		 "skill_ids": ["mob_shadow_bolt"] as Array[String]},
 	]
 
+## R1 Coração da Fenda (M5; GDD design/gdd/fim-de-jogo-60-masmorras-raides.md §5.4): 6 chefes em 3 alas (Normal = o catálogo, 50, grupo
+## de 5; Heroica = eco do 60 × RAID60_HEROIC + MapsCatalog.rift_boss_mods). Conselho = 3 membros com `council` (CouncilSystem): XP/saque só
+## no Mestre de Cerimônias (o 1º do RAID_LADDER). Vessaline = transição R-N2 (retreat/hold/shift_to/world_mark) para a Erguida.
+## Pontos da arena vêm do boss_hint do JSON (MobSystem.hint_xz; recuo em Balance.R1_HINT_FALLBACK). Números em Balance.R1_*.
+const R1_COUNCIL := ["boss_host_ceremony", "boss_host_dancer", "boss_host_maestro"]
+const R1_ADDS := ["parade_hound", "veil_bud", "crown_reflection"]
+## Os 5 chefes novos do R1 (o Eco já existia): a sonda boss_probe luta com eles na Normal.
+const R1_PROBE_BOSSES := ["boss_host_ceremony", "boss_thirst_matriarch", "boss_parade_alpha", "boss_mirror_bride", "boss_vessaline"]
+
+## R1 M5: uma tabela por chefe da raide (mesmos materiais; a peça vem do RAID_LADDER), como todo chefe com XP.
+const R1_LOOT_TABLES := ["lt_r1_ceremony", "lt_r1_matriarch", "lt_r1_alpha", "lt_r1_bride", "lt_r1_vessaline"]
+
+static func _r1_loot() -> Array:
+	var out: Array = []
+	for id in R1_LOOT_TABLES:
+		out.append(_lt(id, [{"item": "weeping_porcelain", "chance": 1.0, "min": 3, "max": 4}, {"item": "festim_ribbon", "chance": 1.0, "min": 5, "max": 8},
+			{"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.6}]))
+	return out
+
+static func _r1_raid_bosses() -> Array:
+	var F := Balance.ACT3_FACTION
+	var council := func(id: String, nm: String, model: String, skills: Array, main: bool, ph66: Dictionary) -> Dictionary:
+		var d := {"id": id, "name": nm, "level": 50, "stat_role": "chefe", "unit_mods": {"hp": Balance.R1_COUNCIL_HP, "atk": Balance.R1_COUNCIL_ATK}, "faction": F,
+			"move_speed": 5.0, "attack_range": 2.6, "attack_cooldown": 1.1, "attack_startup": 0.4, "xp": 9000 if main else 0, "aggro_range": 14.0, "leash_range": 40.0,
+			"radius": 0.8, "scale": 1.5, "color": Color(0.92, 0.85, 0.75), "shape": "capsule", "is_boss": true, "berserk_after": Balance.R1_COUNCIL_BERSERK_S,
+			"loot_table": "lt_r1_ceremony" if main else "", "gold_min": 900 if main else 0, "gold_max": 1300 if main else 0, "model": model, "council": "hosts",
+			"skill_ids": skills, "phases": [ph66, {"hp": 0.33, "say": "Último número.", "enrage": 1.2}]}
+		if main:
+			d.merge({"coin_chance": 1.0, "coin_min": 4, "coin_max": 6,
+				"intro": "Senhoras, senhores, convidados sem convite... o baile vai começar."})
+		if id == "boss_host_maestro":
+			d["last_words"] = "(a batuta cai) ...e ninguém aplaudiu."
+		return d
+	return [
+		council.call("boss_host_ceremony", "Mestre de Cerimônias", "mob_ceremony_master", ["mob_bell_staff", "mob_r1_council_toast"] as Array[String], true,
+			{"hp": 0.66, "say": "A segunda valsa!"}),
+		council.call("boss_host_dancer", "O Primeiro Bailarino", "mob_first_dancer", ["mob_first_fan_strikes", "mob_r1_council_cortege"] as Array[String], false,
+			{"hp": 0.66}),
+		council.call("boss_host_maestro", "O Maestro da Corte", "mob_choir_maestro", ["mob_baton_thrust", "mob_r1_council_canon"] as Array[String], false,
+			{"hp": 0.66, "summon": {"id": "chorister_echo", "count": 2, "max": 2}}),
+		{"id": "boss_thirst_matriarch", "name": "A Matriarca da Sede", "level": 50, "stat_role": "chefe", "unit_mods": {"hp": Balance.R1_MATRIARCH_HP, "atk": Balance.R1_MATRIARCH_ATK}, "faction": F,
+		 "move_speed": 5.0, "attack_range": 2.6, "attack_cooldown": 1.1, "attack_startup": 0.4, "xp": 9000, "aggro_range": 14.0, "leash_range": 36.0,
+		 "radius": 0.8, "scale": 1.6, "color": Color(0.96, 0.88, 0.8), "shape": "capsule", "is_boss": true, "berserk_after": Balance.R1_MATRIARCH_BERSERK_S,
+		 "berserk_mult": Balance.R1_MATRIARCH_BERSERK_MULT, "loot_table": "lt_r1_matriarch", "gold_min": 900, "gold_max": 1300, "model": "mob_thirst_matriarch",
+		 "skill_ids": ["mob_r1_matriarch_kiss", "mob_r1_matriarch_goblet"] as Array[String], "coin_chance": 1.0, "coin_min": 4, "coin_max": 6,
+		 "intro": "Que sede... Vocês trouxeram as taças? Não? Então vocês SÃO as taças.", "last_words": "(o vinho escorre das fontes) ...ainda... com sede...",
+		 "phases": [{"hp": 0.35, "say": "Mais! MAIS!", "enrage": 1.25}]},
+		{"id": "boss_parade_alpha", "name": "O Alfa do Desfile", "level": 50, "stat_role": "chefe", "unit_mods": {"hp": Balance.R1_ALPHA_HP, "atk": Balance.R1_ALPHA_ATK}, "faction": F,
+		 "move_speed": 6.0, "attack_range": 2.4, "attack_cooldown": 1.0, "attack_startup": 0.35, "xp": 9000, "aggro_range": 14.0, "leash_range": 40.0,
+		 "radius": 0.9, "scale": 1.6, "color": Color(0.95, 0.9, 0.82), "shape": "capsule", "is_boss": true, "berserk_after": 240.0,
+		 "loot_table": "lt_r1_alpha", "gold_min": 900, "gold_max": 1300, "model": "mob_parade_alpha",
+		 "skill_ids": ["mob_r1_alpha_bite", "mob_r1_alpha_charge", "mob_r1_alpha_howl"] as Array[String], "coin_chance": 1.0, "coin_min": 4, "coin_max": 6,
+		 "intro": "(o Alfa abana a cauda de fitas; os canis rangem)", "last_words": "(a coleira de seda solta; os cães param de latir)",
+		 "phases": [{"hp": 0.75, "say": "Matilha! Em fila!", "ward": Balance.R1_ALPHA_WARD, "ward_of": "parade_hound",
+				"summon": {"id": "parade_hound", "count": 2, "max": 2, "own": true, "hint": "kennels"}},
+			{"hp": 0.45, "say": "(os quatro canis se abrem)", "ward": Balance.R1_ALPHA_WARD, "ward_of": "parade_hound",
+				"summon": {"id": "parade_hound", "count": 3, "max": 4, "own": true, "hint": "kennels"}},
+			{"hp": 0.2, "say": "(o Alfa uiva sozinho)", "enrage": 1.3}]},
+		{"id": "boss_mirror_bride", "name": "A Noiva dos Espelhos", "level": 50, "stat_role": "chefe", "unit_mods": {"hp": Balance.R1_BRIDE_HP, "atk": Balance.R1_BRIDE_ATK}, "faction": F,
+		 "move_speed": 4.8, "attack_range": 2.6, "attack_cooldown": 1.1, "attack_startup": 0.4, "xp": 9000, "aggro_range": 14.0, "leash_range": 40.0,
+		 "radius": 0.85, "scale": 1.4, "color": Color(0.9, 0.92, 0.98), "shape": "capsule", "is_boss": true, "berserk_after": 240.0,
+		 "loot_table": "lt_r1_bride", "gold_min": 900, "gold_max": 1300, "model": "mob_mirror_bride",
+		 "skill_ids": ["mob_mirror_lunge", "mob_r1_bride_bouquet", "mob_r1_bride_vows"] as Array[String], "coin_chance": 1.0, "coin_min": 4, "coin_max": 6,
+		 "intro": "Vieram ao casamento? Fiquem para a lua de mel. Para sempre.", "last_words": "(o véu se parte em cem reflexos) ...e ninguém disse sim.",
+		 "phases": [{"hp": 0.6, "say": "Cada reflexo tem um noivo.", "summon": {"id": "crown_reflection", "count": 2, "max": 2, "hint": "islands_out"}},
+			{"hp": 0.3, "say": "Depressa! O altar não espera!", "enrage": 1.25, "skills": ["mob_r1_bride_vows_fast"], "drop": ["mob_r1_bride_vows"]}]},
+		{"id": "boss_vessaline", "name": "Vessaline, a Anfitriã Desperta", "level": 50, "stat_role": "chefe", "unit_mods": {"hp": Balance.R1_VESS_HP, "atk": Balance.R1_VESS_ATK}, "faction": F,
+		 "move_speed": 5.6, "attack_range": 2.8, "attack_cooldown": 1.0, "attack_startup": 0.35, "xp": 9000, "aggro_range": 14.0, "leash_range": 40.0,
+		 "radius": 0.9, "scale": 1.7, "color": Color(0.96, 0.9, 0.9), "shape": "capsule", "is_boss": true, "berserk_after": 300.0,
+		 "loot_table": "lt_r1_vessaline", "gold_min": 900, "gold_max": 1300, "model": "mob_vessaline",
+		 "skill_ids": ["mob_first_fan_strikes", "mob_first_fan_leap", "mob_vess_cortege"] as Array[String], "coin_chance": 1.0, "coin_min": 4, "coin_max": 6,
+		 "intro": "(a cauda de fitas se abre) De novo, queridos? A festa nunca acabou. Vocês é que saíram cedo.",
+		 "last_words": "(a lágrima dourada escorre) Ela... ainda está com sede. Vão. Ela espera por vocês.",
+		 "phases": [{"hp": 0.75, "say": "Primeiros Bailarinos, recebam os convidados!", "ward": 0.5, "summon": {"id": "dancer_escort", "count": 2, "max": 2}},
+			{"hp": 0.5, "say": "O véu se ergue. Dancem SEM mim.", "retreat": "vess_retreat", "world_mark": [Balance.R1_VESS_MARK, Balance.R1_VESS_MARK_S],
+				"hold": {"ward_of": "veil_bud", "max_s": Balance.R1_VESS_HOLD_MAX_S, "heal_each": Balance.R1_VESS_BUD_HEAL}, "shift_to": "boss_vessaline_risen",
+				"skills": ["mob_r1_vess_glass"], "summon": {"id": "veil_bud", "count": 4, "max": 4, "own": true, "hint": "buds"}}]},
+		# forma da transição (R-N2 shift_to): MonsterDef completo; as fases começam do 1º limiar abaixo de 50%
+		{"id": "boss_vessaline_risen", "name": "Vessaline Erguida", "level": 50, "stat_role": "chefe", "unit_mods": {"hp": Balance.R1_VESS_HP, "atk": Balance.R1_VESS_ATK}, "faction": F,
+		 "move_speed": 5.8, "attack_range": 3.0, "attack_cooldown": 1.0, "attack_startup": 0.35, "xp": 0, "aggro_range": 14.0, "leash_range": 40.0,
+		 "radius": 0.9, "scale": 1.25, "color": Color(0.98, 0.92, 0.85), "shape": "capsule", "is_boss": true, "berserk_after": 300.0,
+		 "loot_table": "", "gold_min": 0, "gold_max": 0, "model": "mob_vessaline_risen",
+		 "skill_ids": ["mob_first_fan_strikes", "mob_vess_cortege", "mob_sweet_smoke", "mob_r1_vess_glass", "mob_r1_vess_stage"] as Array[String],
+		 "phases": [{"hp": 0.15, "say": "Fiquem. Dancem até o fim!", "enrage": 1.3}]},
+		# lacaios (0 XP, sem saque)
+		{"id": "parade_hound", "name": "Galgo do Desfile", "level": 50, "hp": 9000, "atk": 160, "def": 40, "mdef": 30, "move_speed": 6.4, "attack_range": 1.8, "attack_cooldown": 0.9,
+		 "attack_startup": 0.3, "xp": 0, "aggro_range": 30.0, "leash_range": 60.0, "radius": 0.5, "scale": 1.0, "color": Color(0.92, 0.88, 0.8), "shape": "capsule",
+		 "loot_table": "", "gold_min": 0, "gold_max": 0, "model": "mob_silk_hound", "faction": F, "skill_ids": ["mob_silk_lunge"] as Array[String]},
+		{"id": "veil_bud", "name": "Botão do Véu", "level": 50, "hp": 12000, "atk": 1, "def": 30, "mdef": 30, "move_speed": 0.0, "attack_range": 0.5, "attack_cooldown": 999.0,
+		 "xp": 0, "aggro_range": 30.0, "radius": 0.7, "scale": 0.9, "color": Color(0.95, 0.75, 0.85), "shape": "cone", "loot_table": "", "gold_min": 0, "gold_max": 0,
+		 "model": "mob_thirsty_vine", "faction": F},
+		{"id": "crown_reflection", "name": "Reflexo da Coroa", "level": 50, "hp": 8000, "atk": 150, "def": 40, "mdef": 30, "move_speed": 5.0, "attack_range": 2.0, "attack_cooldown": 1.0,
+		 "attack_startup": 0.35, "xp": 0, "aggro_range": 30.0, "leash_range": 60.0, "radius": 0.5, "scale": 1.0, "color": Color(0.85, 0.88, 0.95), "shape": "capsule",
+		 "loot_table": "", "gold_min": 0, "gold_max": 0, "model": "mob_vain_reflection", "faction": F},
+	]
+
+## R2 Coração da Colmeia (M6; GDD design/gdd/m6-r2-r3-proposta.md §1 + decisões 2026-12-10): 7 chefes em 3 alas (Normal = o catálogo, 55,
+## grupo de 5; Heroica = eco do 60 × RAID60_HEROIC + MapsCatalog.rift_boss_mods("hive_heart*")). Elenco P1 a: modelos de monstro do Ato IV
+## em escala de chefe + o Coro Faminto, ids próprios `boss_r2_*`. Conselho "voices" (CouncilSystem): XP/saque só na Voz do Elo (o 1º do
+## RAID_LADDER). Crisálida = transição R-N2 (hold/shift_to/world_mark) para a Mariposa. Pontos do boss_hint do JSON (MobSystem.hint_xz;
+## recuo em Balance.R2_HINT_FALLBACK, chave "<chefe>:<ponto>" ou "<ponto>"). Números em Balance.R2_*. Modelos novos: r2_model (GLB ou substituto).
+const R2_COUNCIL := ["boss_r2_voice_link", "boss_r2_voice_shell", "boss_r2_voice_hunger"]
+const R2_BOSSES := ["boss_r2_voice_link", "boss_r2_root_maw", "boss_r2_first_taken", "boss_r2_comb_keeper", "boss_r2_choir", "boss_r2_chrysalis", "boss_choir_heart"]
+const R2_ADDS := ["voice_node", "taken_ox_add", "comb_larva", "chrysalis_node"]
+## Origens da Corte que só nascem nas alas novas (bandos dos JSONs das alas; sem elas, nenhum spawner).
+const R2_WING_COURT := ["synapse_link", "taken_farmer_b1", "taken_ox_b2", "root_maw_b3", "hive_node"]
+## Os chefes novos do R2 (o Coração já existia): a sonda boss_probe luta com eles na Normal.
+const R2_PROBE_BOSSES := ["boss_r2_voice_link", "boss_r2_root_maw", "boss_r2_first_taken", "boss_r2_comb_keeper", "boss_r2_choir", "boss_r2_chrysalis"]
+const R2_LOOT_TABLES := ["lt_r2_voices", "lt_r2_maw", "lt_r2_taken", "lt_r2_comb", "lt_r2_choir", "lt_r2_chrysalis"]
+## Modelo novo do R2 (Blender, §4) -> substituto que existe hoje (chefe do Ato IV com o kit de clipes de chefe).
+const R2_STANDIN := {"mob_comb_keeper": "mob_thresher", "mob_choir_moth": "mob_brood_queen"}
+
+## O GLB novo se existir, senão o substituto: nada a trocar quando o Blender entregar.
+static func r2_model(want: String) -> String:
+	if ResourceLoader.exists("res://assets/models/%s.glb" % want):
+		return want
+	return R2_STANDIN.get(want, want)
+
+static func _r2_loot() -> Array:
+	var out: Array = []
+	for id in R2_LOOT_TABLES:
+		out.append(_lt(id, [{"item": "synapse_gland", "chance": 1.0, "min": 3, "max": 5}, {"item": "living_chitin", "chance": 1.0, "min": 5, "max": 8},
+			{"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.6}]))
+	return out
+
+static func _r2_raid_bosses() -> Array:
+	var F := Balance.CREEP_SWARM_FACTION
+	var grid := {"radius": 0.0, "mother": false}     # liga a grade da biomassa do mapa (o nó de verdade é lacaio parado)
+	var boss := {"level": 55, "stat_role": "chefe", "faction": F, "is_boss": true, "shape": "box", "coin_chance": 1.0, "coin_min": 5, "coin_max": 7,
+		"gold_min": 1100, "gold_max": 1500, "aggro_range": 14.0, "leash_range": 40.0}
+	var voice := func(id: String, nm: String, model: String, skills: Array, main: bool, aura: String) -> Dictionary:
+		var d := boss.merged({"id": id, "name": nm, "unit_mods": {"hp": Balance.R2_VOICE_HP, "atk": Balance.R2_VOICE_ATK}, "move_speed": 4.6,
+			"attack_range": 2.6, "attack_cooldown": 1.2, "attack_startup": 0.4, "xp": 10000 if main else 0, "radius": 0.8, "scale": 1.8,
+			"color": Color(0.95, 0.7, 0.4), "berserk_after": Balance.R2_VOICE_BERSERK_S, "loot_table": "lt_r2_voices" if main else "", "model": model,
+			"council": "voices", "creep_node": grid, "aura": aura, "skill_ids": skills,
+			"phases": [{"hp": 0.66, "say": "Três vozes, um canto." if main else "", "skills": ["mob_r2_voice_unison"]}, {"hp": 0.33, "enrage": 1.25}]}, true)
+		if not main:
+			d.merge({"gold_min": 0, "gold_max": 0, "coin_chance": 0.0, "coin_min": 0, "coin_max": 0}, true)
+		else:
+			d["intro"] = "(três zumbidos, um por cor; depois, o mesmo zumbido)"
+		if id == "boss_r2_voice_hunger":
+			d["last_words"] = "(as três luzes se apagam ao mesmo tempo; o silêncio dura um segundo a mais que devia)"
+		if d["phases"][0]["say"] == "":
+			d["phases"][0].erase("say")
+		return d
+	var L := [
+		# (1) As Três Vozes (ala 1, Gânglio): conselho; Heroica = Chão que Escuta (voice_node parados + Raiz Que Sobe), sem Laço (P3 a)
+		voice.call("boss_r2_voice_link", "A Voz do Elo", "mob_synapse_link", ["mob_r2_voice_bite", "mob_r2_voice_pulse"] as Array[String], true, "pedestal_link"),
+		voice.call("boss_r2_voice_shell", "A Voz da Casca", "mob_synapse", ["mob_r2_voice_bite", "mob_r2_voice_shell"] as Array[String], false, ""),
+		voice.call("boss_r2_voice_hunger", "A Voz da Fome", "mob_grand_synapse", ["mob_r2_voice_gulp"] as Array[String], false, ""),
+		# (2) A Boca-de-Raiz Anciã (ala 1, Poço de Raiz): corrida de dano, PARADA, nó-mãe (a biomassa é o relógio)
+		boss.merged({"id": "boss_r2_root_maw", "name": "A Boca-de-Raiz Anciã", "unit_mods": {"hp": Balance.R2_MAW_HP, "atk": Balance.R2_MAW_ATK},
+		 "move_speed": 0.0, "attack_range": 5.0, "attack_cooldown": 1.3, "attack_startup": 0.45, "xp": 10000, "radius": 2.2, "scale": 2.6, "color": Color(0.7, 0.45, 0.4),
+		 "berserk_after": Balance.R2_MAW_BERSERK_S, "berserk_mult": Balance.R2_MAW_BERSERK_MULT, "loot_table": "lt_r2_maw", "model": "mob_root_maw_b3",
+		 "creep_node": {"radius": Balance.R2_MAW_CREEP_R, "mother": true},
+		 "skill_ids": ["mob_r2_maw_bite", "mob_r2_maw_sweep", "mob_r2_maw_roots", "mob_r2_maw_spit"] as Array[String],
+		 "intro": "(o chão do poço se abre num círculo de dentes de raiz)", "last_words": "(a boca fecha devagar; a raiz seca de fora para dentro)",
+		 "phases": [{"hp": 0.4, "say": "(a boca escancara)", "enrage": 1.25,
+			"summon": {"id": "chamber_node", "own": true, "count": 2, "max": 2, "hint": "maw_nodes"}}]}, true),
+		# (3) O Primeiro Tomado (ala 2, Campo Tomado): lacaios (bois dos currais seguram o escudo)
+		boss.merged({"id": "boss_r2_first_taken", "name": "O Primeiro Tomado", "unit_mods": {"hp": Balance.R2_TAKEN_HP, "atk": Balance.R2_TAKEN_ATK},
+		 "move_speed": 4.8, "attack_range": 2.6, "attack_cooldown": 1.1, "attack_startup": 0.4, "xp": 10000, "radius": 0.85, "scale": 1.7, "color": Color(0.78, 0.66, 0.46),
+		 "shape": "capsule", "berserk_after": 240.0, "loot_table": "lt_r2_taken", "model": "mob_taken_farmer", "creep_node": grid,
+		 "skill_ids": ["mob_r2_taken_reap", "mob_r2_taken_sow"] as Array[String],
+		 "intro": "(ele ergue a foice como quem cumprimenta um vizinho; os olhos são âmbar)", "last_words": "(a foice cai na terra; por um instante, ele olha para as mãos)",
+		 "phases": [{"hp": 0.75, "say": "Puxa, boi!", "ward": Balance.R2_TAKEN_WARD, "ward_of": "taken_ox_add",
+				"summon": {"id": "taken_ox_add", "count": 2, "max": 2, "own": true, "hint": "pens"}},
+			{"hp": 0.45, "say": "(três currais rangem ao mesmo tempo)", "ward": Balance.R2_TAKEN_WARD, "ward_of": "taken_ox_add",
+				"summon": {"id": "taken_ox_add", "count": 3, "max": 3, "own": true, "hint": "pens"}},
+			{"hp": 0.2, "say": "(ele ceifa o ar sem parar)", "enrage": 1.3}]}, true),
+		# (4) A Guardiã dos Favos (ala 2, Salão dos Favos): posicionamento (placas de âmbar = ilhas do boss_hint "combs")
+		boss.merged({"id": "boss_r2_comb_keeper", "name": "A Guardiã dos Favos", "unit_mods": {"hp": Balance.R2_COMB_HP, "atk": Balance.R2_COMB_ATK},
+		 "move_speed": 4.2, "attack_range": 3.0, "attack_cooldown": 1.2, "attack_startup": 0.45, "xp": 10000, "radius": 1.4, "scale": 1.3, "color": Color(0.85, 0.7, 0.42),
+		 "berserk_after": 240.0, "loot_table": "lt_r2_comb", "model": r2_model("mob_comb_keeper"),
+		 "creep_node": {"radius": Balance.R2_COMB_CREEP_R, "mother": false},
+		 "skill_ids": ["mob_r2_comb_claw", "mob_r2_comb_marks", "mob_r2_comb_honey"] as Array[String],
+		 "intro": "(a montanha de favos nas costas dela se mexe sozinha; algo lá dentro bate nas paredes de cera)",
+		 "last_words": "(os favos racham um a um; escorre âmbar, frio)",
+		 "phases": [{"hp": 0.6, "say": "Os favos estão cheios.", "summon": {"id": "comb_larva", "count": 4, "max": 4, "own": true, "hint": "combs_out"}},
+			{"hp": 0.3, "say": "(os favos pingam sem parar)", "enrage": 1.25, "skills": ["mob_r2_comb_honey_fast"], "drop": ["mob_r2_comb_honey"]}]}, true),
+		# (5) O Coro Faminto da raide (ala 2, Cratera Funda): o kit de hoje com id próprio, sem Chefe de Mundo nem MVP; lobos nos pontos "lobes"
+		boss.merged({"id": "boss_r2_choir", "name": "O Coro Faminto", "unit_mods": {"hp": Balance.R2_CHOIR_HP, "atk": Balance.R2_CHOIR_ATK},
+		 "move_speed": 0.0, "attack_range": 6.0, "attack_cooldown": 1.5, "attack_startup": 0.45, "xp": 10000, "aggro_range": 16.0, "radius": 3.0, "scale": 1.5,
+		 "color": Color(0.86, 0.76, 0.5), "berserk_after": 330.0, "loot_table": "lt_r2_choir", "model": "mob_hungry_choir", "aura": "choir",
+		 "creep_node": {"radius": Balance.ACT4_CHOIR_CREEP_R, "mother": true},
+		 "skill_ids": ["mob_choir_slam", "mob_choir_spores", "mob_choir_unison"] as Array[String],
+		 "intro": "(um zumbido que não vem de lugar nenhum; o cérebro-coral no fundo da cratera pulsa, e três lobos acendem fora de ritmo)",
+		 "last_words": "(os lobos se apagam juntos; o coral afunda, e o zumbido... diminui. Não acaba.)",
+		 "phases": [{"hp": 1.0, "ward": 0.3334, "ward_of": "choir_lobe", "ward_each": true,
+				"summon": {"id": "choir_lobe", "own": true, "count": 3, "max": 3, "hint": "lobes"}},
+			{"hp": 0.66, "say": "(os lobos voltam a acender, e a cratera vomita Saltadores!)", "skills": ["mob_choir_leapers"],
+				"summon": {"id": "choir_lobe", "own": true, "count": 3, "max": 3, "hint": "lobes"}},
+			{"hp": 0.33, "say": "(o zumbido vira um acorde: o Coro inteiro canta junto)", "skills": ["mob_choir_unison_f3"], "drop": ["mob_choir_unison"], "enrage": 1.3,
+				"summon": {"id": "choir_lobe", "own": true, "count": 3, "max": 3, "hint": "lobes"}}]}, true),
+		# (6) A Crisálida do Coro (ala 3, Câmara da Crisálida): PARADA, não golpeia de perto; 60% = transição R-N2 para a Mariposa
+		boss.merged({"id": "boss_r2_chrysalis", "name": "A Crisálida do Coro", "unit_mods": {"hp": Balance.R2_CHRYS_HP, "atk": Balance.R2_CHRYS_ATK},
+		 "move_speed": 0.0, "attack_range": 0.5, "attack_cooldown": 999.0, "attack_startup": 0.45, "xp": 10000, "radius": 2.2, "scale": 3.2, "color": Color(0.86, 0.8, 0.6),
+		 "berserk_after": 300.0, "loot_table": "lt_r2_chrysalis", "model": "mob_hive_egg", "creep_node": grid,
+		 "skill_ids": ["mob_r2_chrys_spores", "mob_r2_chrys_silk"] as Array[String],
+		 "intro": "(um casulo do tamanho de uma casa, preso por raízes; ele bate, devagar)",
+		 "last_words": "(as asas se fecham sobre o corpo; o pó âmbar cai como neve parada)",
+		 "phases": [{"hp": 0.8, "say": "(a casca estala: Saltadores saem das frestas)", "skills": ["mob_r2_chrys_brood"]},
+			{"hp": 0.6, "say": "(a casca range; alguma coisa lá dentro respira)", "world_mark": [Balance.R2_CHRYS_MARK, Balance.R2_CHRYS_MARK_S],
+				"hold": {"ward_of": "chrysalis_node", "max_s": Balance.R2_CHRYS_HOLD_MAX_S, "heal_each": Balance.R2_CHRYS_NODE_HEAL}, "shift_to": "boss_r2_moth",
+				"skills": ["mob_r2_chrys_spores"], "summon": {"id": "chrysalis_node", "count": 4, "max": 4, "own": true, "hint": "roots"}}]}, true),
+		# forma da transição (R-N2 shift_to): MonsterDef completo; as fases começam do 1º limiar abaixo de 60%
+		boss.merged({"id": "boss_r2_moth", "name": "A Mariposa do Coro", "unit_mods": {"hp": Balance.R2_CHRYS_HP, "atk": Balance.R2_CHRYS_ATK},
+		 "move_speed": 5.2, "attack_range": 3.0, "attack_cooldown": 1.1, "attack_startup": 0.4, "xp": 0, "radius": 1.4, "scale": 1.5, "color": Color(0.9, 0.72, 0.45),
+		 "berserk_after": 300.0, "loot_table": "", "gold_min": 0, "gold_max": 0, "coin_chance": 0.0, "coin_min": 0, "coin_max": 0, "model": r2_model("mob_choir_moth"),
+		 "creep_node": grid, "skill_ids": ["mob_r2_moth_claw", "mob_r2_moth_dust", "mob_r2_moth_beat", "mob_r2_moth_swoop"] as Array[String],
+		 "phases": [{"hp": 0.15, "say": "(as asas batem cada vez mais rápido)", "enrage": 1.3}]}, true),
+		# lacaios (0 XP, sem saque, facção do enxame). Parados = velocidade 0, não golpeiam.
+		{"id": "voice_node", "name": "Nó da Voz", "level": 55, "stat_role": "bruto", "unit_mods": {"hp": 1.2, "atk": 0.0, "def": 0.5}, "move_speed": 0.0,
+		 "attack_range": 0.5, "attack_cooldown": 999.0, "xp": 0, "aggro_range": 16.0, "leash_range": 40.0, "creep_node": {"radius": Balance.R2_VOICE_NODE_CREEP_R, "mother": false},
+		 "radius": 1.0, "scale": 1.0, "color": Color(0.85, 0.6, 0.45), "shape": "cone", "loot_table": "", "gold_min": 0, "gold_max": 0, "model": "mob_hive_node", "faction": F},
+		{"id": "taken_ox_add", "name": "Boi Tomado", "level": 55, "hp": Balance.R2_TAKEN_OX_HP, "atk": 170, "def": 44, "mdef": 30, "move_speed": 5.4, "attack_range": 2.2,
+		 "attack_cooldown": 1.3, "attack_startup": 0.4, "xp": 0, "aggro_range": 30.0, "leash_range": 60.0, "radius": 1.0, "scale": 1.2, "color": Color(0.6, 0.5, 0.4), "shape": "box",
+		 "loot_table": "", "gold_min": 0, "gold_max": 0, "model": "mob_taken_ox", "faction": F, "skill_ids": ["mob_taken_charge"] as Array[String]},
+		{"id": "comb_larva", "name": "Larva dos Favos", "level": 55, "hp": 7000, "atk": 140, "def": 30, "mdef": 30, "move_speed": 5.0, "attack_range": 1.8, "attack_cooldown": 1.0,
+		 "attack_startup": 0.35, "xp": 0, "aggro_range": 30.0, "leash_range": 60.0, "radius": 0.6, "scale": 1.1, "color": Color(0.9, 0.75, 0.45), "shape": "box",
+		 "loot_table": "", "gold_min": 0, "gold_max": 0, "model": "mob_gnawer_b2", "faction": F},
+		{"id": "chrysalis_node", "name": "Raiz da Crisálida", "level": 55, "stat_role": "bruto", "unit_mods": {"hp": 1.6, "atk": 0.0, "def": 0.5}, "move_speed": 0.0,
+		 "attack_range": 0.5, "attack_cooldown": 999.0, "xp": 0, "aggro_range": 16.0, "leash_range": 40.0, "creep_node": {"radius": Balance.R2_CHRYS_NODE_CREEP_R, "mother": true},
+		 "radius": 1.2, "scale": 1.3, "color": Color(0.9, 0.55, 0.4), "shape": "cone", "loot_table": "", "gold_min": 0, "gold_max": 0, "model": "mob_hive_node", "faction": F},
+	]
+	return L
+
+## R3 O Trono Rubro (M6; GDD design/gdd/m6-r2-r3-proposta.md §2 + decisões 2026-12-10): 8 chefes em 3 alas (Normal = o catálogo, 60,
+## grupo de 5; Heroica = eco do 60 × RAID60_HEROIC + MapsCatalog.rift_boss_mods("throne_heart*")). Elenco P1 a: Votivos do Ato V em escala
+## de chefe + o Arauto, ids próprios `boss_r3_*`. Conselho "sworn" (CouncilSystem): XP/saque só em Aelira (o 1º do RAID_LADDER).
+## Tributo na raide só pelo tribute_arena dos chefes (Bruto, Executor, Arauto, Trono; `fresh` = zera a cada luta, `hunger` = Bandeira
+## Faminta / Colheita sem Tributo de mapa: TributeSystem._hunger). Arauto = transição R-N2 para o Arauto Desperto. Pontos do boss_hint
+## (MobSystem.hint_xz; recuo em Balance.R3_HINT_FALLBACK). Números em Balance.R3_*. Modelos novos: r3_model (GLB ou substituto).
+const R3_COUNCIL := ["boss_r3_sworn_elf", "boss_r3_sworn_orc", "boss_r3_sworn_lum"]
+const R3_BOSSES := ["boss_r3_sworn_elf", "boss_r3_crowned_brute", "boss_r3_standard_bearer", "boss_r3_scales", "boss_r3_living_furnace",
+	"boss_r3_executioner", "boss_r3_herald", "boss_red_throne"]
+const R3_ADDS := ["sworn_standard", "sworn_blade", "scale_weight", "molten_drop", "offering_altar"]
+## Origens da Corte que só nascem nas alas novas (bandos dos JSONs das alas; sem elas, nenhum spawner).
+const R3_WING_COURT := ["tribute_altar"]
+## Os chefes novos do R3 (o Trono já existia): a sonda boss_probe luta com eles na Normal.
+const R3_PROBE_BOSSES := ["boss_r3_sworn_elf", "boss_r3_crowned_brute", "boss_r3_standard_bearer", "boss_r3_scales", "boss_r3_living_furnace",
+	"boss_r3_executioner", "boss_r3_herald"]
+const R3_LOOT_TABLES := ["lt_r3_sworn", "lt_r3_brute", "lt_r3_bearer", "lt_r3_scales", "lt_r3_furnace", "lt_r3_executioner", "lt_r3_herald"]
+## Modelo novo do R3 (Blender, §4) -> substituto que existe hoje (chefe do Ato V com o kit de clipes de chefe).
+const R3_STANDIN := {"mob_tribute_scales": "mob_founder", "mob_herald_risen": "mob_herald"}
+const R3_ECHO_NAMES := {"death_knight": "Sombra de Vorhag", "elf_king": "Sombra de Aelthar", "boss_ghar": "Sombra de Ghar",
+	"boss_kragmar": "Sombra de Kragmar", "boss_prima_donna": "Sombra da Prima-Donna", "boss_thresher": "Sombra da Debulhadora"}
+## Ecos dos povos de O Preço dos Cinco (Trono 25%): um por chefe de ACT5_ECHOES (modelo dele), id throne_echo_<chefe>.
+static func r3_throne_echoes() -> Array:
+	var out: Array = []
+	for b in ACT5_ECHOES:
+		out.append("throne_echo_" + str(b))
+	return out
+
+## O GLB novo se existir, senão o substituto: nada a trocar quando o Blender entregar.
+static func r3_model(want: String) -> String:
+	if ResourceLoader.exists("res://assets/models/%s.glb" % want):
+		return want
+	return R3_STANDIN.get(want, want)
+
+static func _r3_loot() -> Array:
+	var out: Array = []
+	for id in R3_LOOT_TABLES:
+		out.append(_lt(id, [{"item": "votive_ember", "chance": 1.0, "min": 3, "max": 5}, {"item": "votive_bronze", "chance": 1.0, "min": 5, "max": 8},
+			{"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.6}]))
+	return out
+
+static func _r3_raid_bosses() -> Array:
+	var F := Balance.TRIBUTE_FACTION
+	var boss := {"level": 60, "stat_role": "chefe", "faction": F, "is_boss": true, "shape": "box", "coin_chance": 1.0, "coin_min": 5, "coin_max": 8,
+		"gold_min": 1300, "gold_max": 1800, "aggro_range": 14.0, "leash_range": 40.0}
+	var none := {"gold_min": 0, "gold_max": 0, "coin_chance": 0.0, "coin_min": 0, "coin_max": 0, "loot_table": "", "xp": 0}
+	# objeto parado que segura a fase (estandarte, altar): molde do Botão do Véu do R1 = números fixos (F2 do bruto 60 × vida), sem stat_role, ATK 1
+	var obj := func(hp_mod: float) -> Dictionary:
+		var mods := {"hp": hp_mod, "def": Balance.R3_OBJECT_DEF}
+		return {"hp": roundf(Balance.horde_stat("bruto", "hp", 60, mods)), "atk": 1.0, "def": snappedf(Balance.horde_stat("bruto", "def", 60, mods), 0.1),
+			"mdef": snappedf(Balance.horde_stat("bruto", "mdef", 60, mods), 0.1)}
+	var arena := func(death: float, extra: Dictionary) -> Dictionary:
+		return {"start": 0.0, "feed": 0.0, "brazier": 0.0, "death": death, "hp_floor": 0.0, "fresh": true}.merged(extra, true)
+	var sworn := func(id: String, nm: String, model: String, skills: Array, main: bool) -> Dictionary:
+		var d := boss.merged({"id": id, "name": nm, "unit_mods": {"hp": Balance.R3_SWORN_HP, "atk": Balance.R3_SWORN_ATK}, "move_speed": 4.6,
+			"attack_range": 2.6, "attack_cooldown": 1.2, "attack_startup": 0.4, "xp": 11000 if main else 0, "radius": 0.8, "scale": 1.7,
+			"color": Color(0.66, 0.52, 0.34), "berserk_after": Balance.R3_SWORN_BERSERK_S, "loot_table": "lt_r3_sworn" if main else "", "model": model,
+			"council": "sworn", "shape": "capsule", "skill_ids": skills,
+			"phases": [{"hp": 0.66, "front_guard": Balance.VOTIVE_FRONT_GUARD}, {"hp": 0.33, "enrage": 1.25}]}, true)
+		if not main:
+			d.merge(none, true)
+		if id == "boss_r3_sworn_orc":
+			d["intro"] = "A gente também tinha fita. Ficou pequena."
+			d["phases"][0]["say"] = "Pelo Trono, não pelos nossos."
+		if id == "boss_r3_sworn_elf":
+			d["last_words"] = "(as três lâminas caem juntas; uma fita velha escapa de dentro da armadura)"
+		return d
+	var L := [
+		# (1) Os Três Juramentados (ala 1, Pátio): conselho; 66% = apara pela frente nos três; Heroica = Juramento Mútuo (Laço do R-N1, P3 a)
+		sworn.call("boss_r3_sworn_elf", "Aelira, a Juramentada", "mob_votive_blade_elf_g2", ["mob_r3_sworn_strikes", "mob_r3_sworn_volley"] as Array[String], true),
+		sworn.call("boss_r3_sworn_orc", "Grusk, o Juramentado", "mob_votive_blade_orc_g2", ["mob_r3_sworn_strikes", "mob_r3_sworn_chains"] as Array[String], false),
+		sworn.call("boss_r3_sworn_lum", "Celeste, a Juramentada", "mob_votive_blade_lum_g2", ["mob_r3_sworn_strikes", "mob_r3_sworn_fan"] as Array[String], false),
+		# (2) O Bruto Coroado (ala 1, Quartel): corrida de dano (P10 a): berserk + cada queda na arena = +ATK nele
+		boss.merged({"id": "boss_r3_crowned_brute", "name": "O Bruto Coroado", "unit_mods": {"hp": Balance.R3_BRUTE_HP, "atk": Balance.R3_BRUTE_ATK},
+		 "move_speed": 4.4, "attack_range": 3.0, "attack_cooldown": 1.4, "attack_startup": 0.45, "xp": 11000, "radius": 1.3, "scale": 2.3, "color": Color(0.5, 0.34, 0.28),
+		 "berserk_after": Balance.R3_BRUTE_BERSERK_S, "berserk_mult": Balance.R3_BRUTE_BERSERK_MULT, "loot_table": "lt_r3_brute", "model": "mob_red_brute_g2",
+		 "tribute_arena": arena.call(Balance.TRIBUTE_ARENA_DEATH, {"death_atk": Balance.R3_BRUTE_DEATH_ATK}),
+		 "skill_ids": ["mob_r3_brute_smash", "mob_rubro_charge", "mob_r3_brute_roar"] as Array[String],
+		 "intro": "(ele ajeita a coroa de lata torta na cabeça e ri)", "last_words": "(a coroa rola longe; ninguém vai buscar)",
+		 "phases": [{"hp": 0.35, "say": "(a coroa escorrega; ele nem liga)", "enrage": 1.3}]}, true),
+		# (3) A Porta-Estandarte (ala 1, Praça dos Estandartes): lacaios (estandartes fincados seguram o escudo); Bandeira Faminta = hunger
+		boss.merged({"id": "boss_r3_standard_bearer", "name": "A Porta-Estandarte", "unit_mods": {"hp": Balance.R3_BEARER_HP, "atk": Balance.R3_BEARER_ATK},
+		 "move_speed": 4.4, "attack_range": 3.0, "attack_cooldown": 1.3, "attack_startup": 0.45, "xp": 11000, "radius": 1.0, "scale": 1.9, "color": Color(0.62, 0.48, 0.3),
+		 "berserk_after": 240.0, "loot_table": "lt_r3_bearer", "model": "mob_votive_banner_g2", "shape": "capsule",
+		 "tribute_arena": arena.call(0.0, {"hunger": Balance.R3_BEARER_HUNGER}),
+		 "skill_ids": ["mob_r3_bearer_pole", "mob_r3_bearer_call"] as Array[String],
+		 "intro": "(a bandeira rasgada estala; quatro bases vazias esperam no chão da praça)", "last_words": "(o estandarte cai de lado; o pano, enfim, para de ter fome)",
+		 "phases": [{"hp": 0.7, "say": "Fincar!", "ward": Balance.R3_BEARER_WARD, "ward_of": "sworn_standard",
+				"summon": {"id": "sworn_standard", "count": 2, "max": 2, "own": true, "hint": "standards"}},
+			{"hp": 0.4, "say": "(os quatro estandartes se erguem, e Lâminas saem de trás deles)", "ward": Balance.R3_BEARER_WARD, "ward_of": "sworn_standard",
+				"summon": {"id": "sworn_standard", "count": 4, "max": 4, "own": true, "hint": "standards"}},
+			{"hp": 0.15, "say": "(ela crava a haste no chão e grita)", "enrage": 1.3}]}, true),
+		# (4) A Balança do Tributo (ala 2, Salão da Pesagem): posicionamento; Pesagem = duas marcas de dividir com need (P4 a), pratos no boss_hint
+		boss.merged({"id": "boss_r3_scales", "name": "A Balança do Tributo", "unit_mods": {"hp": Balance.R3_SCALES_HP, "atk": Balance.R3_SCALES_ATK},
+		 "move_speed": 0.0, "attack_range": 5.0, "attack_cooldown": 1.4, "attack_startup": 0.45, "xp": 11000, "radius": 2.4, "scale": 1.6, "color": Color(0.6, 0.48, 0.3),
+		 "berserk_after": 270.0, "loot_table": "lt_r3_scales", "model": r3_model("mob_tribute_scales"),
+		 "skill_ids": ["mob_r3_scales_sweep", "mob_r3_scales_weigh", "mob_r3_scales_beam"] as Array[String],
+		 "intro": "(os pratos rangem nas correntes; tudo o que já foi pago pesa num deles)", "last_words": "(a balança tomba para o lado vazio)",
+		 "phases": [{"hp": 0.55, "say": "Pesado demais de um lado.", "skills": ["mob_r3_scales_beam_alt"], "drop": ["mob_r3_scales_beam"]},
+			{"hp": 0.25, "say": "(os pratos balançam sem parar)", "enrage": 1.25, "skills": ["mob_r3_scales_weigh_fast"], "drop": ["mob_r3_scales_weigh"]}]}, true),
+		# (5) A Fornalha Viva (ala 2, Bicas de Bronze): interrupção (Refundir) + poças de escória; Heroica = Bicas Abertas
+		boss.merged({"id": "boss_r3_living_furnace", "name": "A Fornalha Viva", "unit_mods": {"hp": Balance.R3_FURNACE_HP, "atk": Balance.R3_FURNACE_ATK},
+		 "move_speed": 3.8, "attack_range": 3.2, "attack_cooldown": 1.4, "attack_startup": 0.45, "xp": 11000, "radius": 1.6, "scale": 2.4, "color": Color(0.74, 0.46, 0.24),
+		 "berserk_after": 270.0, "loot_table": "lt_r3_furnace", "model": "mob_molten_g2",
+		 "skill_ids": ["mob_r3_furnace_fist", "mob_r3_furnace_slag", "mob_r3_furnace_remelt"] as Array[String],
+		 "intro": "(o bronze dentro dela borbulha; as quatro bicas da sala respondem com um chiado)", "last_words": "(a fornalha esfria por dentro; o bronze endurece no meio de um passo)",
+		 "phases": [{"hp": 0.6, "say": "(ela ferve mais rápido)", "skills": ["mob_r3_furnace_remelt_fast"], "drop": ["mob_r3_furnace_remelt"]},
+			{"hp": 0.3, "say": "(o bronze transborda)", "enrage": 1.3}]}, true),
+		# (6) O Executor do Trono (ala 2, Cadafalso): duelo (molde Lanista: queda do desafiado = medidor + ATK)
+		boss.merged({"id": "boss_r3_executioner", "name": "O Executor do Trono", "unit_mods": {"hp": Balance.R3_EXEC_HP, "atk": Balance.R3_EXEC_ATK},
+		 "move_speed": 4.2, "attack_range": 3.0, "attack_cooldown": 1.6, "attack_startup": 0.5, "xp": 11000, "radius": 1.1, "scale": 2.0, "color": Color(0.36, 0.3, 0.26),
+		 "berserk_after": 270.0, "loot_table": "lt_r3_executioner", "model": "mob_executioner_g2", "shape": "capsule",
+		 "tribute_arena": arena.call(Balance.ACT5_DUEL_DEATH, {"death_atk": Balance.R3_EXEC_DEATH_ATK, "death_need": "duel"}),
+		 "skill_ids": ["mob_r3_exec_axe", "mob_r3_exec_sentence"] as Array[String],
+		 "intro": "(ele testa o fio do machado no polegar; o cadafalso range embaixo dele)", "last_words": "(o machado cai antes dele; o cadafalso fica em silêncio)",
+		 "phases": [{"hp": 0.65, "say": "Você. Sobe.", "skills": ["mob_r3_exec_duel"]},
+			{"hp": 0.3, "say": "(os portões do cadafalso se abrem: Carrascos!)", "enrage": 1.3,
+				"summon": {"id": "lanista_headsman", "count": 2, "max": 2, "hint": "gates"}}]}, true),
+		# (7) O Arauto do Tributo da raide (ala 3, Salão das Oferendas): 55% = transição R-N2 (altares seguram o hold) para o Desperto.
+		# O medidor de arena (vazio) só o registra para a Colheita da forma (TributeSystem._hunger; nunca no hold, D7)
+		boss.merged({"id": "boss_r3_herald", "name": "O Arauto do Tributo", "unit_mods": {"hp": Balance.R3_HERALD_HP, "atk": Balance.R3_HERALD_ATK},
+		 "move_speed": 4.4, "attack_range": 3.4, "attack_cooldown": 1.5, "attack_startup": 0.45, "xp": 11000, "radius": 1.6, "scale": 2.5, "color": Color(0.32, 0.27, 0.26),
+		 "berserk_after": 330.0, "loot_table": "lt_r3_herald", "model": "mob_herald",
+		 "tribute_arena": arena.call(0.0, {}),
+		 "skill_ids": ["mob_herald_cleave", "mob_herald_chains", "mob_herald_horn"] as Array[String],
+		 "intro": "(a corneta soa, longa; desta vez, ninguém do lado de fora ouve)",
+		 "last_words": "(as correntes caem; o Arauto, pela primeira vez, fica em silêncio)",
+		 "phases": [{"hp": 0.55, "say": "A corneta chama, e as oferendas respondem.", "retreat": "herald_retreat",
+				"world_mark": [Balance.R3_HERALD_MARK, Balance.R3_HERALD_MARK_S],
+				"hold": {"ward_of": "offering_altar", "max_s": Balance.R3_HERALD_HOLD_MAX_S, "heal_each": Balance.R3_HERALD_ALTAR_HEAL}, "shift_to": "boss_r3_herald_risen",
+				"skills": ["mob_herald_horn"], "summon": {"id": "offering_altar", "count": 4, "max": 4, "own": true, "hint": "altars"}}]}, true),
+		# forma da transição (R-N2 shift_to): Colheita (hunger all) a partir daqui; fases do 1º limiar abaixo de 55%
+		boss.merged({"id": "boss_r3_herald_risen", "name": "O Arauto Desperto", "unit_mods": {"hp": Balance.R3_HERALD_HP, "atk": Balance.R3_HERALD_ATK},
+		 "move_speed": 4.6, "attack_range": 3.4, "attack_cooldown": 1.4, "attack_startup": 0.45, "radius": 1.6, "scale": 2.6, "color": Color(0.4, 0.28, 0.24),
+		 "berserk_after": 330.0, "model": r3_model("mob_herald_risen"),
+		 "tribute_arena": arena.call(0.0, {"hunger": Balance.R3_HERALD_REAP}),
+		 "skill_ids": ["mob_herald_cleave", "mob_r3_herald_hunt", "mob_herald_chains", "mob_r3_herald_trench"] as Array[String],
+		 "phases": [{"hp": 0.15, "say": "(as correntes erguidas batem no chão, todas juntas)", "enrage": 1.3}]}, true).merged(none, true),
+		# lacaios (0 XP, sem saque, facção votiva). Parados = velocidade 0, não golpeiam.
+		{"id": "sworn_standard", "name": "Estandarte Juramentado", "level": 60}.merged(obj.call(Balance.R3_STANDARD_HP)).merged({
+		 "move_speed": 0.0, "attack_range": 0.5, "attack_cooldown": 999.0, "xp": 0, "aggro_range": 16.0, "leash_range": 40.0, "radius": 0.9, "scale": 1.3,
+		 "color": Color(0.62, 0.46, 0.3), "shape": "cone", "loot_table": "", "gold_min": 0, "gold_max": 0, "model": "mob_votive_banner", "faction": F}),
+		{"id": "sworn_blade", "name": "Lâmina Juramentada", "level": 60, "stat_role": "comum", "unit_mods": {"hp": 0.8 * float(Balance.VOTIVE_UNIT_MOD["hp"]), "atk": float(Balance.VOTIVE_UNIT_MOD["atk"])},
+		 "move_speed": 4.8, "attack_range": 2.0, "attack_cooldown": 1.3, "attack_startup": 0.4, "xp": 0, "aggro_range": 30.0, "leash_range": 60.0, "radius": 0.55, "scale": 1.2,
+		 "color": Color(0.58, 0.44, 0.3), "shape": "capsule", "loot_table": "", "gold_min": 0, "gold_max": 0, "model": votive_model("votive_blade_g2"), "faction": F,
+		 "skill_ids": ["mob_votive_strikes"] as Array[String]},
+		{"id": "scale_weight", "name": "Peso da Balança", "level": 60, "stat_role": "bruto", "unit_mods": {"hp": float(Balance.VOTIVE_UNIT_MOD["hp"]), "atk": float(Balance.VOTIVE_UNIT_MOD["atk"])},
+		 "move_speed": 4.0, "attack_range": 2.4, "attack_cooldown": 1.6, "attack_startup": 0.45, "xp": 0, "aggro_range": 30.0, "leash_range": 60.0, "radius": 0.9, "scale": 1.5,
+		 "color": Color(0.5, 0.4, 0.3), "shape": "box", "loot_table": "", "gold_min": 0, "gold_max": 0, "model": "mob_red_brute", "faction": F},
+		{"id": "molten_drop", "name": "Gota de Bronze", "level": 60, "stat_role": "comum", "unit_mods": {"hp": float(Balance.VOTIVE_UNIT_MOD["hp"]), "atk": float(Balance.VOTIVE_UNIT_MOD["atk"])},
+		 "move_speed": 3.8, "attack_range": 2.0, "attack_cooldown": 1.5, "attack_startup": 0.45, "xp": 0, "aggro_range": 30.0, "leash_range": 60.0, "radius": 0.8, "scale": 1.1,
+		 "color": Color(0.8, 0.5, 0.26), "shape": "box", "loot_table": "", "gold_min": 0, "gold_max": 0, "model": "mob_molten", "faction": F},
+		{"id": "offering_altar", "name": "Altar das Oferendas", "level": 60}.merged(obj.call(Balance.R3_ALTAR_HP)).merged({
+		 "move_speed": 0.0, "attack_range": 0.5, "attack_cooldown": 999.0, "xp": 0, "aggro_range": 16.0, "leash_range": 40.0, "radius": 1.1, "scale": 1.2,
+		 "color": Color(0.7, 0.42, 0.24), "shape": "cone", "loot_table": "", "gold_min": 0, "gold_max": 0, "model": "mob_tribute_altar", "faction": F}),
+	]
+	# O Preço dos Cinco (Trono 25%): ecos dos povos, modelo do chefe de origem (ACT5_ECHOES), 0 XP
+	for b in ACT5_ECHOES:
+		var ec: Array = ACT5_ECHOES[b]
+		var sk: Array[String] = []
+		sk.assign(ec[7])
+		L.append({"id": "throne_echo_" + str(b), "name": str(R3_ECHO_NAMES.get(b, "Sombra do Trono")),
+			"level": 60, "stat_role": "elite", "unit_mods": {"hp": float(Balance.VOTIVE_UNIT_MOD["hp"]), "atk": float(Balance.VOTIVE_UNIT_MOD["atk"])},
+			"move_speed": 4.4, "attack_range": float(ec[6]), "attack_cooldown": 1.4, "attack_startup": 0.45, "xp": 0, "aggro_range": 30.0, "leash_range": 60.0,
+			"radius": float(ec[5]), "scale": float(ec[4]), "color": Color(0.5, 0.42, 0.36), "shape": "capsule", "loot_table": "", "gold_min": 0, "gold_max": 0,
+			"model": str(ec[3]), "faction": F, "ranged": bool(ec[8]), "skill_ids": sk})
+	return L
+
 ## Eco do chefe (repetível): cópia do chefe do forte com outro nome, nível, vida/ataque/XP x Balance.DAWN_ECHO_*, sem moeda
 ## lendária e loot próprio (garante Prata Consagrada). Nasce no fundo do forte retomado (spawner `if` no catálogo, recarga
 ## Balance.DAWN_ECHO_RESPAWN); quem dá a caçada é a Capela dos Pedidos (QuestsCatalog.dawn_rests). Nenhuma regra nova na sim.
@@ -1886,12 +2284,20 @@ const DAWN_ECHOES := {
 ## mapa da raide -> {sufixo, saque, nomes {origem: nome}}; os bandos em MapsCatalog.CATALOG_SPAWNERS.
 const RAID_COURTS := {
 	"rift_heart": {"suffix": "_court", "loot": "lt_raid50_court", "names": {"veil_singer": "Carpideira da Corte", "vain_reflection": "Reflexo da Corte",
-		"first_dancer": "Primeiro Bailarino da Corte", "parade_alpha": "Galgo Alfa da Corte", "choir_maestro": "Maestro da Corte"}},
+		"first_dancer": "Primeiro Bailarino da Corte", "parade_alpha": "Galgo Alfa da Corte", "choir_maestro": "Maestro da Corte",
+		# R1 M5 (§5.4): as alas ganham as outras origens do Ato III
+		"masked_reveler": "Folião da Corte", "seductress": "Sedutora da Corte", "flayer": "Açoitadora da Corte", "silk_hound": "Galgo da Corte",
+		"veil_dancer": "Bailarino da Corte", "living_censer": "Incensário da Corte", "convert": "Convertido da Corte", "chorister": "Corista da Corte"}},
 	"hive_heart": {"suffix": "_chorus", "loot": "lt_raid55_court", "names": {"gnawer_b3": "Roedor do Coro", "leaper_b3": "Saltador do Coro",
-		"sporecaster_b3": "Esporeiro do Coro", "carapace_b3": "Couraça do Coro", "grand_synapse_b3": "Sinapse do Coro"}},
+		"sporecaster_b3": "Esporeiro do Coro", "carapace_b3": "Couraça do Coro", "grand_synapse_b3": "Sinapse do Coro",
+		# R2 M6 (§1): as alas ganham as outras origens do Ato IV
+		"synapse_link": "Sinapse-Elo do Coro", "taken_farmer_b1": "Lavrador do Coro", "taken_ox_b2": "Boi do Coro", "root_maw_b3": "Boca-de-Raiz do Coro",
+		"hive_node": "Nó do Coro"}},
 	"throne_heart": {"suffix": "_guard", "loot": "lt_raid60_court", "names": {"votive_blade_g2": "Lâmina da Guarda Rubra", "ember_hound_g2": "Cão da Guarda Rubra",
 		"rubro_brute_g2": "Bruto da Guarda Rubra", "votive_molten_g2": "Fundido da Guarda Rubra", "votive_headsman_g2": "Carrasco da Guarda Rubra",
-		"votive_bearer_g2": "Estandarte da Guarda Rubra"}},
+		"votive_bearer_g2": "Estandarte da Guarda Rubra",
+		# R3 M6 (§2): o altar parado da Galeria (sem Tributo de mapa: só um bando parado)
+		"tribute_altar": "Altar da Guarda Rubra"}},
 }
 
 ## Ids da Corte de uma raide (ou de todas, com "").
@@ -2072,6 +2478,8 @@ static func _act4_bosses() -> Array:
 			{"hp": 0.7, "summon": {"id": "pedestal_hunger", "count": 1, "max": 3, "abs": true, "at": [[-8.49, -9.01]]}},
 			{"hp": 0.7, "summon": {"id": "pedestal_echo", "count": 1, "max": 4, "abs": true, "at": [[-8.49, -25.99]]}},
 			{"hp": 0.4, "say": "(o coração bate em dois tempos: juntem-se E se espalhem!)", "skills": ["mob_heart_double_mark"]},
+			# R2 M6 (P8 a): O Último Batimento, também na Normal: Pulso do Coração em toda casa com biomassa
+			{"hp": 0.25, "say": "(a rede de raízes inteira puxa para o centro)", "skills": ["mob_r2_heart_pulse"]},
 			{"hp": 0.15, "say": "(a rede de raízes inteira se contrai)", "enrage": 1.3}]},
 	]
 	var out: Array = []
@@ -2237,12 +2645,18 @@ static func _act5_bosses() -> Array:
 		{"id": "boss_red_throne", "name": "O Trono Rubro", "move_speed": 0.0, "attack_range": 6.0, "attack_cooldown": 1.4, "attack_startup": 0.45, "xp": 14000,
 		 "aggro_range": 18.0, "leash_range": 40.0, "radius": 2.4, "scale": 2.0, "color": Color(0.6, 0.42, 0.26), "berserk_after": 225, "loot_table": "lt_red_throne",
 		 "gold_min": 1400, "gold_max": 2000, "coin_min": 5, "coin_max": 8, "creep_node": {"radius": 0.0, "mother": false},
-		 "tribute_arena": {"start": 0.0, "feed": 0.0, "brazier": 0.0, "death": Balance.TRIBUTE_ARENA_DEATH, "hp_floor": 0.0, "death_atk": Balance.ACT5_THRONE_DEATH_ATK, "death_below": Balance.ACT5_THRONE_F4},
+		 "tribute_arena": {"start": 0.0, "feed": 0.0, "brazier": 0.0, "death": Balance.TRIBUTE_ARENA_DEATH, "hp_floor": 0.0, "death_atk": Balance.ACT5_THRONE_DEATH_ATK, "death_below": Balance.ACT5_THRONE_F4,
+			"fresh": true},     # M6 R3: zera a cada luta (o Arauto luta na mesma ala)
 		 "skill_ids": ["mob_throne_slam", "mob_throne_reach", "mob_throne_wall"] as Array[String],
 		 "intro": "(o trono de bronze range; o espaldar desencosta, braços longos saem dos apoios, e a coroa de lâminas sobe sem rosto nenhum embaixo)",
 		 "last_words": "(o Trono afunda de volta no próprio assento; a coroa de lâminas cai, partida, e a gota se apaga)",
 		 "phases": [{"hp": 0.7, "say": "(o Excesso: a gota se divide! Juntem-se E se espalhem!)", "skills": ["mob_throne_marks"]},
 			{"hp": 0.4, "say": "(o Enxame: o chão da sala acorda, metade por vez!)", "skills": ["mob_throne_tide"]},
+			# M6 R3 (P8 a, também na Normal): O Preço dos Cinco = 2 ecos dos povos (sorteio do rng da sim) nos quarters; cada vivo segura o escudo
+			{"hp": Balance.R3_THRONE_PRICE_HP, "say": "(cinco sombras se erguem; cada uma já foi alguém)", "ward": Balance.R3_THRONE_PRICE_WARD,
+				"ward_of": "throne_echo_", "ward_each": true,
+				"summon": {"id": "throne_echo_" + str(ACT5_ECHOES.keys()[0]), "ids": r3_throne_echoes(), "count": Balance.R3_THRONE_PRICE_ECHOES,
+					"max": Balance.R3_THRONE_PRICE_ECHOES, "own": true, "hint": "quarters"}},
 			{"hp": Balance.ACT5_THRONE_F4, "say": "(tudo junto, e cada morte é Tributo: o deus fica mais forte com quem cai!)", "enrage": 1.3}]},
 	]
 	var out: Array = []

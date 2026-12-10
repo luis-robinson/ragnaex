@@ -20,6 +20,19 @@ Masmorra de verdade (M1: JSON com o bloco `"rift"`, ex. `rift_votive`), além do
   * `bosses`: `fork` só nos chefes 2 e 3; o bloco `rift` aponta o mesmo selo, o salão do 1º chefe e do Guardião, portal
     `rift_exit` a 5 m do `spawn`, nenhum pouso de objeto atrás do selo; um `boss_hint` por chefe, na ordem.
 `DG60_JSON_DIR=<pasta>` lê o JSON de outra pasta (o `--dump` do build_dg60).
+
+Ala de raide (R1 M5 `rift_heart*`; R2/R3 M6 `hive_heart*`/`throne_heart*`: tabela `RAIDS`): entra sozinha quando o JSON tem o bloco de ala (`raid_wing`, ou
+`raid` com `wing` e sem as chaves de rota de investida: o `MapsCatalog.wing_block`), quando o id está em `R1_WINGS`, ou com `--wing` (força o modo ala; o número da
+ala sai do bloco ou da posição em `R1_WINGS`). Imprime `DG60_WING ...` e `DG60_CHECK <id> ok|FALHA` e confere o que a sim lê:
+  * ordem: o mapa é a ala N de `R1_WINGS`; `prev`/`next` do bloco batem com a ordem; `arrive` = `spawn` (±0,5 m);
+  * `boss_hint` (+ `boss_hint_<chefe>`) achatado como `MapsCatalog.boss_points_all` tem os pontos de `WING_POINTS[N]`
+    (ala 1 `council` 3; ala 2 `kennels` 4 e `boss_mirror_bride:islands` 5; ala 3 `vess_retreat` 1, `buds` 4,
+    `boss_vessaline:islands` 4, `pedestals` 4); ala 3: o Eco em (0, -17,5) ±0,5 (boss_hint e spawner) e os 4 pedestais de hoje;
+  * lixo = spawners que não são `boss_*`, juntos pelo ponto: 8-12 bandos de 3-5, >= 14 m entre as bordas (como na masmorra);
+  * portais: o da frente `to_<próxima>` (a sim troca o id por `wing_<próxima>`, que tem de estar em `PORTAL_GATES`) e a saída
+    (ala 1: `rift_garden`; ala 2+: a ala anterior ou o `rift_garden`); os pontos de `portals` do bloco batem com os do JSON;
+  * tudo dentro do mapa e alcançável a pé do `spawn` (colisão do check_rift_json; obstáculos com `mark` ficam de fora = chão inicial):
+    spawn, `arrive_back`, bandos, chefes, portais e todo ponto exigido.
 """
 import json
 import math
@@ -350,6 +363,224 @@ def check(did):
     return not bad
 
 
+# --- Ala de raide (R1 M5) ---------------------------------------------------------------------------------------------
+R1_WINGS = ["rift_heart_w1", "rift_heart_w2", "rift_heart"]   # espelho de MapsCatalog.RAID_LADDER["rift_heart"].wings (ordem)
+RAID_EXIT = "rift_garden"                                      # de onde a raide entra e para onde a saída leva
+WING_POINTS = {                                                # chave achatada do boss_hint -> quantos pontos a sim espera
+    1: {"council": 3},
+    2: {"kennels": 4, "boss_mirror_bride:islands": 5},
+    3: {"vess_retreat": 1, "buds": 4, "boss_vessaline:islands": 4, "pedestals": 4},
+}
+ECHO_ID, ECHO_POS, ECHO_TOL = "boss_sylvare_echo", (0.0, -17.5), 0.5
+ECHO_PEDESTALS = [(8.49, -25.99), (8.49, -9.01), (-8.49, -9.01), (-8.49, -25.99)]   # GDD §5.4 "não mudar"
+WING_PACKS = (8, 12)
+# M6: as três raides em alas. `points` = chave achatada do boss_hint -> quantos pontos a sim espera, por ala; `final` = (chefe
+# final, casa, chave dos pontos que não podem mudar, pontos do mapa de antes das alas).
+RAIDS = {
+    "rift_heart": {"wings": R1_WINGS, "exit": RAID_EXIT, "points": WING_POINTS, "final": (ECHO_ID, ECHO_POS, "pedestals", ECHO_PEDESTALS)},
+    "hive_heart": {"wings": ["hive_heart_w1", "hive_heart_w2", "hive_heart"], "exit": "hive_core",
+                   "points": {1: {"council": 3, "maw_nodes": 2}, 2: {"pens": 4, "combs": 5, "lobes": 3}, 3: {"roots": 4, "pedestals": 4}},
+                   "final": ("boss_choir_heart", (0.0, -17.5), "pedestals", [(8.49, -25.99), (8.49, -9.01), (-8.49, -9.01), (-8.49, -25.99)])},
+    "throne_heart": {"wings": ["throne_heart_w1", "throne_heart_w2", "throne_heart"], "exit": "throne_citadel",
+                     "points": {1: {"council": 3, "standards": 4}, 2: {"spouts": 4, "pans": 2, "pans_alt": 2, "gates": 2},
+                                3: {"altars": 4, "trenches": 4, "herald_retreat": 1, "quarters": 4}},
+                     "final": ("boss_red_throne", (0.0, -17.5), "quarters", [(8.49, -25.99), (8.49, -9.01), (-8.49, -9.01), (-8.49, -25.99)])},
+}
+ALL_WINGS = [m for v in RAIDS.values() for m in v["wings"]]
+
+
+def is_raid_route(r):
+    return isinstance(r, dict) and all(k in r for k in ("from", "target", "radius", "route"))
+
+
+def wing_block(d):
+    """Igual a MapsCatalog.wing_block: `raid_wing`, ou `raid` com `wing` que não é rota de investida. {} = não é ala."""
+    w = d.get("raid_wing")
+    if isinstance(w, dict):
+        return w
+    r = d.get("raid")
+    if isinstance(r, dict) and "wing" in r and not is_raid_route(r):
+        return r
+    return {}
+
+
+def _num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _points_of(hint):
+    """Igual a MapsCatalog.boss_points_of: chave -> [[x, z], ...] (e "<chefe>:<chave>"); "pos" vira "<chefe>"."""
+    out = {}
+    rows = hint if isinstance(hint, list) else ([hint] if isinstance(hint, dict) else [])
+    for b in rows:
+        if not isinstance(b, dict):
+            continue
+        bid = str(b.get("id", ""))
+        for k, v in b.items():
+            if not isinstance(v, list) or not v:
+                continue
+            if isinstance(v[0], list):
+                pts = [[float(q[0]), float(q[1])] for q in v if isinstance(q, list) and len(q) >= 2 and _num(q[0])]
+            elif len(v) >= 2 and _num(v[0]) and _num(v[1]):
+                pts = [[float(v[0]), float(v[1])]]
+            else:
+                pts = []
+            if not pts:
+                continue
+            if k != "pos":
+                out[k] = pts
+                if bid:
+                    out["%s:%s" % (bid, k)] = pts
+            elif bid:
+                out[bid] = pts
+    return out
+
+
+def boss_points(d):
+    """Igual a MapsCatalog.boss_points_all: "boss_hint" e depois todo "boss_hint_<chefe>" (o de depois vence)."""
+    out = _points_of(d.get("boss_hint", []))
+    for k in d:
+        if k.startswith("boss_hint_"):
+            out.update(_points_of(d[k]))
+    return out
+
+
+def _gated_portals():
+    import re
+    with open(os.path.join(ROOT, "data", "catalog", "maps_catalog.gd"), encoding="utf-8") as f:
+        return set(re.findall(r'^\s*"(wing_[a-z0-9_]+)"\s*:', f.read(), re.M))
+
+
+def check_wing(did):
+    rid = next((r for r, v in RAIDS.items() if did in v["wings"]), None)
+    if rid is None:
+        rid = str(wing_block(cr.load(did)).get("id", ""))
+    if rid not in RAIDS:
+        print("DG60_CHECK %s FALHA: raide desconhecida (%s, fora de RAIDS)" % (did, rid))
+        return False
+    wings_, exit_, points_all = RAIDS[rid]["wings"], RAIDS[rid]["exit"], RAIDS[rid]["points"]
+    fin_id, fin_pos, fin_key, fin_pts = RAIDS[rid]["final"]
+    d = cr.load(did)
+    w = wing_block(d)
+    bad = []
+    if not w:
+        bad.append("sem bloco de ala (raid_wing / raid com wing)")
+    n = w.get("wing") if isinstance(w.get("wing"), int) else (wings_.index(did) + 1 if did in wings_ else 0)
+    if not 1 <= n <= len(wings_):
+        print("DG60_CHECK %s FALHA: ala desconhecida (wing=%s, fora de wings_)" % (did, w.get("wing")))
+        return False
+    if wings_[n - 1] != did:
+        bad.append("ala %d deveria ser o mapa %s" % (n, wings_[n - 1]))
+    prev = exit_ if n == 1 else wings_[n - 2]
+    nxt = wings_[n] if n < len(wings_) else ""
+    if w and (w.get("prev", prev) != prev or w.get("next", nxt) != nxt):
+        bad.append("prev/next do bloco %s/%s (ordem: %s/%s)" % (w.get("prev"), w.get("next"), prev, nxt or '""'))
+    # chão inicial: obstáculo com `mark` só existe com a marca ligada (ex. cacos da Estufa partida)
+    d0 = dict(d, obstacles=[o for o in d["obstacles"] if "mark" not in o])
+    half = d["size"][0] * 0.5
+    idx = lambda v: int(round((v + half) / cr.STEP))
+    grid, n_, _ = cr.grid(d0, cr.colliders(d0))
+    seen = cr.flood(grid, n_, half, d["spawn"])
+
+    def walk(label, p):
+        if abs(p[0]) > half - 1.0 or abs(p[1]) > half - 1.0:
+            bad.append("%s %s fora do mapa" % (label, [round(v, 2) for v in p[:2]]))
+        elif not seen[idx(p[1]) * n_ + idx(p[0])]:
+            bad.append("%s %s fora de alcance" % (label, [round(v, 2) for v in p[:2]]))
+
+    walk("spawn", d["spawn"])
+    if w.get("arrive") and math.dist(w["arrive"][:2], d["spawn"][:2]) > 0.5:
+        bad.append("arrive %s longe do spawn %s" % (w["arrive"], d["spawn"]))
+    if w.get("arrive_back"):
+        walk("arrive_back", w["arrive_back"])
+    # lixo: spawners que não são chefe, juntos pelo ponto (bando de 1-2 spawners no mesmo lugar)
+    sp = d["spawners"]
+    packs = []
+    for s in sp:
+        if s["monster_id"].startswith("boss_"):
+            walk("chefe %s" % s["monster_id"], s["pos"])
+            continue
+        p = next((p for p in packs if math.dist(p["pos"], s["pos"]) < 0.5), None)
+        if p is None:
+            p = {"pos": s["pos"], "n": 0, "r": 0.0, "mobs": []}
+            packs.append(p)
+        p["n"] += s["count"]
+        p["r"] = max(p["r"], float(s["radius"]))
+        p["mobs"].append(s["monster_id"])
+    if not WING_PACKS[0] <= len(packs) <= WING_PACKS[1]:
+        bad.append("%d bandos (%d-%d)" % (len(packs), WING_PACKS[0], WING_PACKS[1]))
+    for p in packs:
+        if not 3 <= p["n"] <= 5:
+            bad.append("bando em %s com %d monstros" % (p["pos"], p["n"]))
+        walk("bando", p["pos"])
+    gap_min, gap_pair = 1e9, None
+    for i in range(len(packs)):
+        for j in range(i + 1, len(packs)):
+            e = math.dist(packs[i]["pos"], packs[j]["pos"]) - packs[i]["r"] - packs[j]["r"]
+            if e < gap_min:
+                gap_min, gap_pair = e, (packs[i]["pos"], packs[j]["pos"])
+    if gap_min < PACK_GAP:
+        bad.append("bandos a %.1f m %s" % (gap_min, gap_pair))
+    dg_packs = len(d.get("dungeon", {}).get("packs", [])) if isinstance(d.get("dungeon"), dict) else None
+    # pontos da mecânica (boss_hint achatado como a sim)
+    pts = boss_points(d)
+    for key, need in points_all[n].items():
+        got = pts.get(key, [])
+        if len(got) != need:
+            bad.append("boss_hint %s com %d pontos (quer %d)" % (key, len(got), need))
+        for q in got:
+            walk("boss_hint %s" % key, q)
+    if n == 3:
+        e = pts.get(fin_id, [])
+        if len(e) != 1 or math.dist(e[0], fin_pos) > ECHO_TOL:
+            bad.append("chefe final no boss_hint em %s (quer %s +-%.1f)" % (e, list(fin_pos), ECHO_TOL))
+        es = [s for s in sp if s["monster_id"] == fin_id]
+        if len(es) != 1 or math.dist(es[0]["pos"], fin_pos) > ECHO_TOL:
+            bad.append("spawner do chefe final %s" % [s["pos"] for s in es])
+        ped = pts.get(fin_key, [])
+        if len(ped) == 4 and any(min(math.dist(q, r) for r in ped) > ECHO_TOL for q in fin_pts):
+            bad.append("pontos do chefe final (%s) mudaram: %s" % (fin_key, ped))
+    # chão com a marca ligada (ex. `r1_estufa_partida`): os cacos não podem fechar pontos, chefes nem portais
+    marks = sorted({str(o["mark"]) for o in d["obstacles"] if "mark" in o})
+    if marks:
+        gm, _, _ = cr.grid(d, cr.colliders(d))
+        sm = cr.flood(gm, n_, half, d["spawn"])
+        for label, q in ([("boss_hint %s" % k, q) for k in points_all[n] for q in pts.get(k, [])]
+                         + [("chefe %s" % s["monster_id"], s["pos"]) for s in sp if s["monster_id"].startswith("boss_")]
+                         + [("portal %s" % p["id"], p["pos"]) for p in d["portals"]]):
+            if not sm[idx(q[1]) * n_ + idx(q[0])]:
+                bad.append("com a marca %s: %s %s fora de alcance" % (marks, label, [round(v, 2) for v in q[:2]]))
+    # portais
+    portals = d["portals"]
+    for p in portals:
+        walk("portal %s" % p["id"], p["pos"])
+    if nxt:
+        fwd = [p for p in portals if p["target_map"] == nxt]
+        if len(fwd) != 1 or fwd[0]["id"] != "to_" + nxt:
+            bad.append("portal da frente para %s: %s (quer 1, id to_%s)" % (nxt, [p["id"] for p in fwd], nxt))
+        if "wing_" + nxt not in _gated_portals():
+            bad.append("wing_%s fora de PORTAL_GATES" % nxt)
+    exits = [p for p in portals if p["target_map"] in ({exit_} if n == 1 else {prev, exit_})]
+    if not exits:
+        bad.append("sem portal de saida (%s)" % (exit_ if n == 1 else prev + " ou " + exit_))
+    for pid, q in (w.get("portals") or {}).items():
+        jp = next((p for p in portals if p["id"] == pid), None)
+        if jp is None or math.dist(jp["pos"], q[:2]) > 0.5:
+            bad.append("bloco portals.%s nao bate com o portal do JSON" % pid)
+    print("DG60_WING %s ala=%d prev=%s next=%s mapa=%dx%d bandos=%d (dungeon.packs=%s) monstros=%d (por bando %d-%d) "
+          "menor_folga_bandos=%.1f m chefes=%s" % (
+              did, n, prev, nxt or "-", d["size"][0], d["size"][1], len(packs), dg_packs, sum(p["n"] for p in packs),
+              min((p["n"] for p in packs), default=0), max((p["n"] for p in packs), default=0), gap_min,
+              [s["monster_id"] for s in sp if s["monster_id"].startswith("boss_")]))
+    print("DG60_WING %s pontos: %s | portais: %s | chao_andavel=%.0f m2" % (
+        did, ", ".join("%s=%d" % (k, len(pts.get(k, []))) for k in points_all[n]),
+        ", ".join("%s->%s" % (p["id"], p["target_map"]) for p in portals), sum(seen) * cr.STEP * cr.STEP))
+    print("DG60_CHECK %s %s" % (did, "ok" if not bad else "FALHA: " + "; ".join(bad)))
+    return not bad
+
+
 if __name__ == "__main__":
-    ids = sys.argv[1:] or ["dg60_spike"]
-    sys.exit(0 if all([check(i) for i in ids]) else 1)
+    force_wing = "--wing" in sys.argv[1:]
+    ids = [a for a in sys.argv[1:] if not a.startswith("--")] or ["dg60_spike"]
+    # ala: --wing, bloco de ala no JSON, ou um mapa de R1_WINGS (sem o bloco vira falha, não KeyError do modo masmorra)
+    sys.exit(0 if all([check_wing(i) if force_wing or i in ALL_WINGS or wing_block(cr.load(i)) else check(i) for i in ids]) else 1)

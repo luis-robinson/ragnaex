@@ -18,6 +18,11 @@ extends RefCounted
 ##   Ala Heroica limpa = VaultSystem.add_mark(+N da raide, Ancestral).
 ## - Portas de ala: tag de estágio "wing:<i>" (InstanceSystem.gate_closed) fechada até os chefes das alas < i caírem nesta corrida
 ##   ou no progresso salvo; mapa de ala encadeado (M5) usa MapsCatalog.PORTAL_GATES.bosses como hoje.
+## - M5 (R1, alas = mapas, P1 a): a porta é o portal para o mapa da 1ª ala (`entry_map`); a Heroica abre a 1ª ala com chefe vivo no
+##   salvo; o portal de fim de ala (`wing_portal`, chamado do PortalSystem.check_portals) com os chefes da ala mortos fecha esta
+##   instância e abre a da próxima com o mesmo grupo de raide (`tick` -> `_advance`). Prêmios da Heroica (R-N3): `heroic_mount`
+##   (MountSystem: tipo com chave `raid`, libera em `heroic_won`) e `heroic_title` (os chefes todos na Heroica numa mesma vida do
+##   salvo: SimEntity.raid["titles"], lido por SimEntity.honor_title).
 ## - Eventos: Events.raid_changed(state): "open" | "boss_down" | "wing" | "won" | "reset" | "closed" (+ "linked"/"unlinked").
 ## API (Sim.*): raid_door_info(e, raid) -> {raid, name, short, act, error, near, running, wings: [{id, name, map, bosses: [{id, name,
 ##   dead}]}], difficulties: [{id, name, open, reason, size, shared, dead: [ids], total, cleared}]}; raid_open(e, raid, dif) -> ""
@@ -26,6 +31,26 @@ extends RefCounted
 
 const DIFF_NAMES := {"normal": "Normal", "heroic": "Heroica"}
 const DIFFS := ["normal", "heroic"]
+
+## Mapa da porta (1ª ala) de uma raide.
+static func entry_map(raid: String) -> String:
+	return str(MapsCatalog.RAID_LADDER[raid]["wings"][0]["map"]) if is_raid(raid) else ""
+
+## Raide que tem `map_id` como ala ("" = nenhuma).
+static func raid_of_map(map_id: String) -> String:
+	for r in MapsCatalog.RAID_ORDER:
+		for w in MapsCatalog.RAID_LADDER[r]["wings"]:
+			if str(w["map"]) == map_id:
+				return r
+	return ""
+
+## Índice da ala de `map_id` na raide (-1 = não é ala).
+static func wing_index(raid: String, map_id: String) -> int:
+	var ws: Array = MapsCatalog.RAID_LADDER[raid]["wings"]
+	for i in ws.size():
+		if str(ws[i]["map"]) == map_id:
+			return i
+	return -1
 
 static func is_raid(raid: String) -> bool:
 	return MapsCatalog.RAID_LADDER.has(raid)
@@ -100,7 +125,8 @@ static func door_near(sim: WorldSim, e: SimEntity, raid: String) -> bool:
 		return false
 	var def: MapDef = sim.maps[e.map_id]["def"]
 	for pt: Dictionary in def.portals:
-		if str(pt["target_map"]) == raid and (pt["pos"] as Vector3).distance_to(e.position) <= Balance.RAID60_DOOR_NEAR:
+		if str(pt["target_map"]) == entry_map(raid) and e.map_id != entry_map(raid) and raid_of_map(e.map_id) != raid \
+				and (pt["pos"] as Vector3).distance_to(e.position) <= Balance.RAID60_DOOR_NEAR:
 			return true
 	return false
 
@@ -111,8 +137,9 @@ static func door_near_any(sim: WorldSim, e: SimEntity) -> String:
 		return ""
 	var def: MapDef = sim.maps[e.map_id]["def"]
 	for pt: Dictionary in def.portals:
-		var to := str(pt["target_map"])
-		if MapsCatalog.RAID_LADDER.has(to) and (pt["pos"] as Vector3).distance_to(e.position) <= Balance.RAID60_DOOR_NEAR:
+		var to := raid_of_map(str(pt["target_map"]))
+		if to != "" and entry_map(to) == str(pt["target_map"]) and raid_of_map(e.map_id) != to \
+				and (pt["pos"] as Vector3).distance_to(e.position) <= Balance.RAID60_DOOR_NEAR:
 			return to
 	return ""
 
@@ -142,12 +169,12 @@ static func open(sim: WorldSim, e: SimEntity, raid: String, dif: String) -> Stri
 ## Abre sem conferir o acesso (sondas/testes e `open`): instância do mapa da 1ª ala, chefes salvos já mortos, grupo de raide ligado
 ## e o 2º grupo na entrada. Devolve a corrida ({} = mapa desconhecido).
 static func start(sim: WorldSim, e: SimEntity, raid: String, dif: String = "heroic") -> Dictionary:
-	var wing0: Dictionary = MapsCatalog.RAID_LADDER[raid]["wings"][0]
-	var def: MapDef = GameData.maps.get(str(wing0["map"]))
+	var dead := saved(e, raid, dif)
+	var wi := first_open_wing(raid, dead)
+	var def: MapDef = GameData.maps.get(str(MapsCatalog.RAID_LADDER[raid]["wings"][wi]["map"]))
 	if def == null:
 		return {}
 	_clear_shared(sim, def.id, e)
-	var dead := saved(e, raid, dif)
 	var extra := {"kind": "raid", "profile": "raid", "raid": raid, "final": final_boss(raid), "quests_done": 0, "quests": [],
 		"given": true, "wing_marks": []}
 	var after := func(m: Dictionary) -> void:
@@ -168,6 +195,75 @@ static func start(sim: WorldSim, e: SimEntity, raid: String, dif: String = "hero
 	Events.post(&"notification", "%s, %s: %d de %d chefes de pé." % [MapsCatalog.RAID_LADDER[raid]["name"], DIFF_NAMES[dif], left, (sim.rift_run["bosses"] as Array).size()])
 	Events.post(&"raid_changed", "open")
 	return sim.rift_run
+
+## 1ª ala com chefe vivo no salvo (todas mortas = a última).
+static func first_open_wing(raid: String, dead: Array) -> int:
+	var ws: Array = MapsCatalog.RAID_LADDER[raid]["wings"]
+	for i in ws.size():
+		if (ws[i]["bosses"] as Array).any(func(b): return not (str(b) in dead)) and GameData.maps.has(str(ws[i]["map"])):
+			return i
+	return ws.size() - 1
+
+## Portal de ala dentro da Heroica (PortalSystem.check_portals): true = o portal é da raide e a sim não troca de mapa por ele.
+## Para a ala seguinte com os chefes desta mortos, o JOGADOR pede a troca (`advance_to`, feita no tick); bots esperam.
+static func wing_portal(sim: WorldSim, e: SimEntity, pt: Dictionary) -> bool:
+	if not is_raid_run(sim) or e.map_id != str(sim.rift_run["map"]):
+		return false
+	var raid := str(sim.rift_run["raid"])
+	var to := wing_index(raid, str(pt["target_map"]))
+	if to < 0:
+		return false
+	if e != sim.player:
+		return true
+	var here := wing_index(raid, e.map_id)
+	if to != here + 1:
+		return true                                       # voltar de ala na Heroica: não (a porta da raide reabre do salvo)
+	if not wing_open(sim, to):
+		if sim.time >= e.portal_notice_at:
+			e.portal_notice_at = sim.time + Balance.PORTAL_NOTICE_CD
+			Events.post(&"notification", "Os chefes desta ala ainda estão de pé.")
+		return true
+	sim.rift_run["advance_to"] = to
+	return true
+
+## Troca de ala (P1 a): abre a instância da próxima, leva o grupo de raide inteiro (mortos renascem) e apaga a anterior.
+static func _advance(sim: WorldSim, to: int) -> void:
+	var run := sim.rift_run
+	var raid := str(run["raid"])
+	var p: SimEntity = InstanceSystem.owner_of(sim)
+	var def: MapDef = GameData.maps.get(str(MapsCatalog.RAID_LADDER[raid]["wings"][to]["map"]))
+	if p == null or def == null:
+		return
+	var old := str(run["map"])
+	var keep := {"from_map": run["from_map"], "from_pos": run["from_pos"], "t0": run["t0"], "wing_marks": run.get("wing_marks", [])}
+	var dead: Array = (run["bosses"] as Array).filter(func(b): return bool(b["dead"])).map(func(b): return str(b["id"]))
+	dead.append_array(saved(p, raid, str(run["difficulty"])))
+	_clear_shared(sim, def.id, p)
+	var extra := {"kind": "raid", "profile": "raid", "raid": raid, "final": final_boss(raid), "quests_done": 0, "quests": [],
+		"given": true, "wing_marks": keep["wing_marks"]}
+	var after := func(m: Dictionary) -> void:
+		_apply_lockout(sim, m, raid, dead)
+	for o: SimEntity in RaidGroupSystem.members(sim):
+		if not o.is_alive():
+			o.hp = o.stats.max_hp * Balance.RESPAWN_SHARE
+			o.set_state(SimEntity.State.IDLE)
+	InstanceSystem.open(sim, p, def, str(run["difficulty"]), 1, extra, after)
+	sim.rift_run.merge(keep, true)
+	if not sim.raid_group.is_empty():
+		sim.raid_group["map"] = def.id
+	var entry := InstanceSystem.entry_point(sim, def.id)
+	var i := 0
+	for o: SimEntity in RaidGroupSystem.members(sim):
+		if o.map_id == def.id:
+			continue
+		if o.mounted:
+			sim.dismount(o)
+		var a := TAU * float(i) / float(Balance.RAID_HEROIC_SIZE)
+		PortalSystem.change_map(sim, o, def.id, MapGeometry.random_walkable(sim, def, entry + Vector3(cos(a), 0.0, sin(a)) * 3.0, 0.6))
+		i += 1
+	InstanceSystem.remove_map(sim, old)
+	Events.post(&"notification", "%s: %s." % [MapsCatalog.RAID_LADDER[raid]["name"], MapsCatalog.RAID_LADDER[raid]["wings"][to]["name"]])
+	Events.post(&"raid_changed", "wing")
 
 ## A cópia compartilhada (Normal) do mapa sai para a instância: personagens dentro vão embora antes (o grupo do jogador para perto dele).
 static func _clear_shared(sim: WorldSim, map_id: String, p: SimEntity) -> void:
@@ -192,9 +288,15 @@ static func _apply_lockout(sim: WorldSim, m: Dictionary, raid: String, dead: Arr
 			"fork": false, "wing": int(b["wing"])})
 		order += 1
 	sim.rift_run["bosses"] = rows
+	var councils: Array = []                       # R1 M5: Conselho salvo morto = os três somem
+	for o: SimEntity in m["entities"]:
+		if o.kind == SimEntity.Kind.MONSTER and o.monster_def != null and o.monster_def.id in dead and o.monster_def.council != "":
+			councils.append(o.monster_def.council)
 	for o: SimEntity in (m["entities"] as Array).duplicate():
-		if o.kind == SimEntity.Kind.MONSTER and o.monster_def != null and o.monster_def.is_boss and o.monster_def.id in dead:
+		if o.kind == SimEntity.Kind.MONSTER and o.monster_def != null and o.monster_def.is_boss \
+				and (o.monster_def.id in dead or (o.monster_def.council != "" and o.monster_def.council in councils)):
 			sim.despawn(o)
+	MapGeometry.sync_stage(sim, m)                 # portas da ala (MapsCatalog._wing_dungeon) com os chefes da corrida
 
 ## Ala `i` aberta: os chefes das alas antes dela mortos (corrida ou salvo). Sem raide = fechada.
 static func wing_open(sim: WorldSim, i: int) -> bool:
@@ -208,6 +310,11 @@ static func wing_open(sim: WorldSim, i: int) -> bool:
 ## A cada tick com a raide Heroica aberta: o jogador saiu = fim; bot de fora vai embora.
 static func tick(sim: WorldSim, _dt: float) -> void:
 	if not is_raid_run(sim):
+		return
+	if sim.rift_run.has("advance_to"):
+		var to := int(sim.rift_run["advance_to"])
+		sim.rift_run.erase("advance_to")
+		_advance(sim, to)
 		return
 	if InstanceSystem.owner_left(sim):
 		close(sim, "left")
@@ -242,6 +349,8 @@ static func on_kill(sim: WorldSim, mob: SimEntity) -> void:
 	var res := InstanceSystem.boss_down(sim, mid, mob.monster_def.name)
 	if res.is_empty():
 		return
+	if sim.maps.has(str(run["map"])):
+		MapGeometry.sync_stage(sim, sim.maps[str(run["map"])])     # a porta da ala depois deste chefe abre
 	var raid := str(run["raid"])
 	var dif := str(run["difficulty"])
 	var p: SimEntity = InstanceSystem.owner_of(sim)
@@ -267,9 +376,51 @@ static func on_kill(sim: WorldSim, mob: SimEntity) -> void:
 		Events.post(&"raid_changed", "wing")
 	if bool(res["final"]):
 		run["done"] = true
+		_heroic_prizes(sim, p, raid, dif, dead)
 		row[dif] = []                              # o final caiu: o progresso daquela dificuldade zera
 		Events.post(&"notification", "%s vencida (%s)!" % [MapsCatalog.RAID_LADDER[raid]["name"], DIFF_NAMES.get(dif, dif)])
 		Events.post(&"raid_changed", "won")
+
+## R-N3 (M5): final da Heroica = montaria (`heroic_mount`, liberada por heroic_won; vira a escolhida) e, com todos os chefes mortos
+## na mesma vida do salvo, o título (`heroic_title`, SimEntity.raid["titles"]).
+static func _heroic_prizes(sim: WorldSim, p: SimEntity, raid: String, dif: String, dead: Array) -> void:
+	if dif != "heroic":
+		return
+	var r: Dictionary = MapsCatalog.RAID_LADDER[raid]
+	var mk := str(r.get("heroic_mount", ""))
+	if mk != "" and Balance.MOUNT_KINDS.has(mk) and MountSystem.set_kind(sim, p, mk, false):
+		if p == sim.player:
+			Events.post(&"notification", "Nova montaria: %s." % str(Balance.MOUNT_KINDS[mk]["name"]))
+	var t := str(r.get("heroic_title", ""))
+	if t != "" and bosses(raid).all(func(b): return str(b["id"]) in dead):
+		var ts: Array = p.raid.get("titles", [])
+		if not (t in ts):
+			ts.append(t)
+			p.raid["titles"] = ts
+			if p == sim.player:
+				Events.post(&"notification", "Título: %s." % t)
+	_ladder_feat(sim, p)
+
+## Escada Completa (M6, P7 a; m6-r2-r3-proposta §6): todas as raides de RAID_ORDER vencidas na Heroica.
+static func ladder_done(e: SimEntity) -> bool:
+	return e != null and MapsCatalog.RAID_ORDER.all(func(r): return heroic_won(e, str(r)))
+
+## Feito da Escada Completa: título Balance.LADDER_FEAT_TITLE (SimEntity.raid["titles"]) e a montaria com `ladder` (vira a escolhida).
+static func _ladder_feat(sim: WorldSim, p: SimEntity) -> void:
+	if not ladder_done(p):
+		return
+	var ts: Array = p.raid.get("titles", [])
+	if Balance.LADDER_FEAT_TITLE in ts:
+		return
+	ts.append(Balance.LADDER_FEAT_TITLE)
+	p.raid["titles"] = ts
+	for mk in Balance.MOUNT_KINDS:
+		if bool(Balance.MOUNT_KINDS[mk].get("ladder", false)):
+			MountSystem.set_kind(sim, p, str(mk), false)
+			if p == sim.player:
+				Events.post(&"notification", "Nova montaria: %s." % str(Balance.MOUNT_KINDS[mk]["name"]))
+	if p == sim.player:
+		Events.post(&"notification", "Feito: a Escada Completa! Título: %s." % Balance.LADDER_FEAT_TITLE)
 
 ## Abate de chefe da raide no mapa compartilhado (Normal): o jogador no abate (dano dele ou do grupo) ganha a 1ª vitória.
 static func on_normal_kill(sim: WorldSim, mob: SimEntity) -> void:
@@ -322,6 +473,8 @@ static func guaranteed_piece(sim: WorldSim, p: SimEntity, raid: String, mid: Str
 	var slots: Array = []
 	for w in MapsCatalog.RAID_LADDER[raid]["wings"]:
 		slots.append_array((w.get("loot", {}) as Dictionary).get(mid, []))
+	if "offhand" in slots and not pool.any(func(iid): return GameData.items.has(iid) and (GameData.items[iid] as ItemDef).slot == ItemDef.Slot.OFFHAND):
+		slots.append_array(["head", "body", "legs", "gloves", "boots"])     # R1 M5: build sem 2ª mão = qualquer armadura no lugar dela
 	if not slots.is_empty():
 		var only := pool.filter(func(iid): return GameData.items.has(iid) and str(ItemDef.Slot.keys()[(GameData.items[iid] as ItemDef).slot]).to_lower() in slots)
 		if not only.is_empty():
@@ -385,6 +538,10 @@ static func from_save(e: SimEntity, d: Dictionary) -> void:
 		return
 	for k in r:
 		var v: Variant = (r as Dictionary)[k]
+		if str(k) == "titles":
+			if v is Array:
+				e.raid["titles"] = (v as Array).map(func(x): return str(x))
+			continue
 		if str(k) == "first":
 			if v is Array:
 				var fl: Array = []

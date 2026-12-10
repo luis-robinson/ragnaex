@@ -66,6 +66,9 @@ extends Resource
 ## {halls {nome: [x, z, r, papel]}, route [salões], edges, shortcuts, packs [{id, at, pos, spawners, notable, order}],
 ## bosses [{order, hall, id, spawner}], path_len_m}. {} = mapa comum (os bots fazem como sempre).
 @export var dungeon: Dictionary = {}
+## Pontos de mecânica de chefe do JSON (boss_hint), achatados: chave -> [[x, z], ...] (também "<chefe>:<chave>"; `pos` do chefe
+## fica em "<chefe>"). Lidos por MobSystem.hint_points (R1, M5); {} = sem boss_hint (o chamador usa o recuo de Balance).
+@export var boss_points: Dictionary = {}
 @export var decor: Array = []                       ## {"kind":"grass|flower|lamp|banner|path","pos":Vector3,"size":Vector3,"color":Color}
 
 ## Dentro da cidade (sem combate de bots, troca de skills, chat de cidade)?

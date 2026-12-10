@@ -127,16 +127,28 @@ func show_boss(sim: WorldSim, e: SimEntity) -> void:
 	_style.border_color = BORDER_LOCK if e.id == lock_id else BORDER
 	_phases.text = phase_text(md, e.phase)
 	_ward.text = ("⛨ Protegido -%d%%" % roundi(e.ward * 100.0)) if e.ward > 0.0 else ""
+	var hold := BossSigView.hold_info(sim, e)            # transição (R1 R-N2): intocável até os lacaios caírem ou o tempo acabar
+	if not hold.is_empty():
+		_ward.text = hold_text(hold)
 	var pct := clampf(e.hp / maxf(1.0, e.stats.max_hp), 0.0, 1.0)
 	var fury := e.berserk or e.enrage_mult > 1.0
 	_hp.set_values(pct, HP_FURY if fury else HP_FILL, "%d%%%s" % [ceili(pct * 100.0 - 0.001), "  · Fúria" if fury else ""], phase_marks(md))
 	var c := cast_info(sim, e)
+	if c.is_empty() and not hold.is_empty():
+		c = {"name": "Transição" if not hold["running"] else "Recuando", "frac": 1.0 - float(hold["frac"]), "left": hold["left"], "mech": -1}
 	_cast.visible = not c.is_empty()
 	if not c.is_empty():
 		var txt := "%s  %.1f s" % [c["name"], maxf(0.0, float(c["left"]))]
 		if c.get("break", false):
 			txt += "  — interrompa!"
-		_cast.set_values(float(c["frac"]), mech_color(int(c["mech"])), txt)
+		_cast.set_values(float(c["frac"]), WARD_COL if int(c["mech"]) < 0 else mech_color(int(c["mech"])), txt)     # -1 = transição: o azul do véu
+
+## Texto da transição na linha de cima (puro): "✧ Intocável · mate os N lacaios" (0 = só "Intocável").
+static func hold_text(hold: Dictionary) -> String:
+	var n := int(hold.get("adds", 0))
+	if n <= 0:
+		return "✧ Intocável"
+	return "✧ Intocável · mate %s" % ("o lacaio" if n == 1 else "os %d lacaios" % n)
 
 ## Chefe a mostrar: o travado (`prefer_id`) se ainda vale; senão o mais perto que briga com o jogador ou o grupo dele.
 ## null = nenhum. Puro (o teste chama sem cena).

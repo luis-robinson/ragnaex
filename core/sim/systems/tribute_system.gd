@@ -425,6 +425,9 @@ static func _arena_on_death(sim: WorldSim, m: Dictionary, e: SimEntity) -> void:
 		if b == null or not b.is_alive() or b == e:
 			continue
 		var cfg: Dictionary = b.monster_def.tribute_arena
+		var hg: Dictionary = cfg.get("hunger", EMPTY)
+		if not hg.is_empty():
+			_hunger(sim, b, hg, e)
 		if e.is_character():
 			if b.aggro_target >= 0 and b.position.distance_to(e.position) <= Balance.TRIBUTE_ARENA_RANGE and _death_counts(b, cfg, e):
 				_arena_add(b, float(cfg.get("death", Balance.TRIBUTE_ARENA_DEATH)))
@@ -439,6 +442,34 @@ static func _arena_on_death(sim: WorldSim, m: Dictionary, e: SimEntity) -> void:
 		elif in_brazier(cfg, e.position, b.home_position if bool(cfg.get("rel", false)) else Vector3.ZERO):
 			_arena_add(b, float(cfg.get("brazier", Balance.TRIBUTE_ARENA_BRAZIER)))
 			BossSignatures.stat(sim, "arena_brazier")
+
+## Fome de arena (M6 R3; raide sem Tributo de mapa): tribute_arena.hunger = {radius, heal_pct, atk_pct, atk_max, of | all}.
+## `of` = só lacaio DELE com id que começa assim (Bandeira Faminta da Porta-Estandarte); `all` = qualquer morte que não seja lacaio
+## dele (Colheita do Arauto Desperto). Só em luta e nunca no hold da transição (MobSystem.holding): a Colheita não cura a parede.
+## Ex.: Lâmina da Porta-Estandarte morre a 5 m dela -> cura 3% e +5% ATK (Balance.R3_BEARER_HUNGER).
+static func _hunger(sim: WorldSim, b: SimEntity, hg: Dictionary, e: SimEntity) -> void:
+	if b.aggro_target < 0 or MobSystem.holding(b):
+		return
+	var r := float(hg.get("radius", Balance.TRIBUTE_FEED_RADIUS))
+	if b.position.distance_squared_to(e.position) > r * r:
+		return
+	var of := str(hg.get("of", ""))
+	if of != "":
+		if e.boss_id != b.id or e.monster_def == null or not e.monster_def.id.begins_with(of):
+			return
+	elif not bool(hg.get("all", false)) or e.boss_id == b.id:
+		return
+	_feed(b, hg)
+	BossSignatures.stat(sim, "arena_hunger")
+
+## 1º tick de luta de um chefe com `tribute_arena.fresh` (MobSystem.update_boss; M6 R3): medidor, fúria e fome da arena do começo.
+## Nada de uma luta anterior na mesma ala passa para esta (risco listado no m6-r2-r3-proposta §8).
+static func arena_fresh(e: SimEntity) -> void:
+	arena_reset(e)
+	if e.buff_stacks(ARENA_FURY) > 0 or e.buff_stacks("tribute_feed") > 0:
+		e.drop_buff(ARENA_FURY)
+		e.drop_buff("tribute_feed")
+		e.recompute_stats()
 
 ## Ponto dentro de um Braseiro (`braziers` [[x, z], ...] do tribute_arena; posições do boss_hint no WP6/WP8).
 static func in_brazier(cfg: Dictionary, p: Vector3, origin: Vector3 = Vector3.ZERO) -> bool:

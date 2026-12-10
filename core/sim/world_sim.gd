@@ -2145,6 +2145,8 @@ func _deal_damage(attacker: SimEntity, target: SimEntity, amount: int, crit: boo
 		return false
 	if target.arrive_left > 0.0 and attacker != target:          # chegando (tela de carregamento): nada pega, nem dano no tempo
 		return false
+	if attacker != target and not target.sig.is_empty() and target.sig.has("hold"):     # R1 (M5, R-N2): chefe na transição é intocável
+		return false
 	if target.iframe_left > 0.0 and attacker != target and not kind.begins_with("dot"):     # dash: invulnerável a golpe direto
 		Events.post(&"dodged", target.id)
 		return false
@@ -2165,9 +2167,9 @@ func _deal_damage(attacker: SimEntity, target: SimEntity, amount: int, crit: boo
 		blocked = true
 		amount = maxi(1, int(round(amount * (1.0 - Balance.PARRY_REDUCTION / 100.0))))
 		target.parry_left = 0.0
-	elif target.monster_def != null and target.monster_def.front_guard > 0.0 and kind == "physical" and attacker != target 			and Combat.in_guard_arc(target, attacker.position if from == null else from):
+	elif target.monster_def != null and MobSystem.front_guard_of(target) > 0.0 and kind == "physical" and attacker != target 			and Combat.in_guard_arc(target, attacker.position if from == null else from):
 		blocked = true                          # escudo de frente: pelas costas (ou com magia) o golpe passa inteiro
-		amount = maxi(1, int(round(amount * (1.0 - target.monster_def.front_guard))))
+		amount = maxi(1, int(round(amount * (1.0 - MobSystem.front_guard_of(target)))))
 	elif not target.sig.is_empty() and target.sig.has("wall") and attacker != target and not kind.begins_with("dot") 			and BossSignatures.wall_blocks(target, attacker.position if from == null else from):
 		blocked = true                          # Muralha de Escudos (Ghar): física e mágica da frente; soma fúria
 		amount = BossSignatures.wall_cut(target, amount)
@@ -2197,6 +2199,8 @@ func _deal_damage(attacker: SimEntity, target: SimEntity, amount: int, crit: boo
 		amount = NecroAscension.pact_damage(attacker, amount)       # Pacto dos Mortos: a invocação bate mais
 	if target.ward > 0.0 and attacker != target:          # chefe com lacaios vivos: escudo da fase ("ward")
 		amount = maxi(1, int(round(amount * (1.0 - target.ward))))
+	if target.monster_def != null and target.monster_def.council_link:
+		amount = CouncilSystem.damage_in(self, attacker, target, amount, kind)     # R1 (M5) Heroica: Laço do Conselho e área dividida
 	if target.stats.dr_pct != 0.0 and attacker != target:      # aura do tanque (negativo: ferino apanha mais): menos dano em quem está no grupo dele
 		amount = maxi(1, int(round(amount * (1.0 - minf(target.stats.dr_pct, Balance.DR_CAP) / 100.0))))
 	if target.is_character() and attacker != target and target.stats.low_dr > 0.0:
@@ -2253,6 +2257,8 @@ func _deal_damage(attacker: SimEntity, target: SimEntity, amount: int, crit: boo
 		amount = maxi(amount, int(ceil(target.hp)))   # cópia do Shazka (R-F): morre com 1 golpe
 	target.hp -= amount
 	target.hurt_at = time
+	if target.monster_def != null and not target.monster_def.council.is_empty():
+		CouncilSystem.after_hit(self, target, attacker)     # R1 (M5): vida do conselho é uma só (o total no zero derruba os três)
 	if target.monster_def != null and target.monster_def.dummy:
 		target.hp = maxf(target.hp, 1.0)          # boneco de treino: nunca cai
 	if target.tribute_arena > 0.0:
@@ -2388,6 +2394,10 @@ func _kill(e: SimEntity, killer: SimEntity) -> void:
 		return
 	if e.tribute_arena > 0.0 and TributeSystem.arena_floor(e):
 		return                                          # Campeão: piso de vida enquanto o medidor de arena > 0
+	if e.kind == SimEntity.Kind.MONSTER and e.monster_def != null and not e.monster_def.council.is_empty():
+		CouncilSystem.on_death(self, e, killer)        # R1 (M5): o conselho morre junto
+	if e.kind == SimEntity.Kind.MONSTER and not e.sig.is_empty() and e.sig.has("world_mark"):
+		MobSystem.clear_transition(self, e)            # R1 (M5): a Estufa volta inteira
 	if e.shift_base != null or e.shift_left > 0.0:
 		ShiftSystem.revert(self, e, true)          # morre como a forma, mas XP/saque/quest contam pela base
 	if not e.sig.is_empty():
@@ -2441,7 +2451,7 @@ func _kill(e: SimEntity, killer: SimEntity) -> void:
 			RaidLadderSystem.on_kill(self, e)          # raide Heroica do 60 (M4): progresso salvo, 1ª vitória, ala, final
 		elif not rift_run.is_empty():
 			RiftSystem.on_kill(self, e)                # Fenda do 60: o Guardião caiu = vitória (Marcas, próximo nível)
-		if e.monster_def.is_boss and MapsCatalog.RAID_LADDER.has(e.map_id):
+		if e.monster_def.is_boss and RaidLadderSystem.raid_of_map(e.map_id) != "":
 			RaidLadderSystem.on_normal_kill(self, e)   # raide Normal (mapa compartilhado): 1ª vitória do jogador
 		ClassTalentSystem.on_kill(self, killer, e)
 		_mana_on_kill(killer)

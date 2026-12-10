@@ -131,6 +131,9 @@ func _think_cmd(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 		target = null
 		ShiftSystem.revert(sim, e)          # metamorfose: o leash devolve a forma base
 
+	if target != null and not e.sig.is_empty() and e.sig.has("retreat"):
+		return _hold(e, sim, target, cmd, dt)     # R1 (M5, R-N2): transição (corre ao ponto, só as skills da fase)
+
 	if target == null:
 		opened = false
 	elif not opened:                   # começo da briga: skill especial só depois de skill_delay s (abre no golpe básico)
@@ -242,6 +245,33 @@ func _think_cmd(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 	return cmd
 
 ## Até onde a skill alcança o alvo. Chefe: invocar lacaios e se proteger valem a qualquer distância (vêm no ritmo do recarga).
+## Transição de chefe (MobSystem.start_hold): vai ao ponto do `retreat` sem golpear; lá, parado, só lança as skills da fase.
+func _hold(e: SimEntity, sim, target: SimEntity, cmd: InputCommand, dt: float) -> InputCommand:
+	state = S.CHASE
+	var to: Vector3 = e.sig["retreat"]
+	if Vector2(e.position.x - to.x, e.position.z - to.z).length() > 1.0:
+		cmd.move = _steer(e, sim, to, dt)
+		cmd.aim = to
+		return cmd
+	cmd.aim = target.position
+	if skill_timer > 0.0 or not e.can_act():
+		return cmd
+	var ids: Array = e.sig.get("hold_skills", [])
+	for i in range(e.skills.size() - 1, -1, -1):
+		var s: SkillDef = e.skills[i]
+		if not (s.id in ids) or float(e.cooldowns.get(s.id, 0.0)) > 0.0:
+			continue
+		var v := target
+		if s.mob_pick != "":
+			var pv: SimEntity = MobSystem.pick_victim(sim, e, s.mob_pick)
+			if pv:
+				v = pv
+		cmd.skill_slot = i
+		cmd.aim = v.position
+		skill_timer = minf(s.cooldown + 1.0, SKILL_GAP)
+		return cmd
+	return cmd
+
 static func _skill_reach(s: SkillDef, boss: bool) -> float:
 	if boss and (s.effects.has("boss_summon") or s.kind == SkillDef.Kind.BUFF or (s.boss_signature and s.target == SkillDef.Target.SELF)):
 		return INF                         # assinatura em volta dele / marca / canal: sai no ritmo da recarga

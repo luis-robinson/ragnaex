@@ -1403,7 +1403,8 @@ static func act4_swarm() -> Array:
 		# ---- Raide do 55 por dentro (2026-12-08): a Coletora Imara, na entrada do Coração do Coro; 3 repetíveis em corrente ----
 		# ouro + Quitina Viva / Glândula de Sinapse (materiais do lendário 55, Balance.PLUS_ACT_MATS); a 3ª libera o Escaravelho de Âmbar
 		{"id": "hx4_raid_court", "title": "O Coro Desafinado", "giver_npc": "raid55_warden", "type": KILL, "target_id": "gnawer_b3_chorus", "count": 12, "level_req": 54, "repeatable": true,
-		 "also_counts": ["leaper_b3_chorus", "sporecaster_b3_chorus", "carapace_b3_chorus", "grand_synapse_b3_chorus"],
+		 "also_counts": ["leaper_b3_chorus", "sporecaster_b3_chorus", "carapace_b3_chorus", "grand_synapse_b3_chorus",
+			"synapse_link_chorus", "taken_farmer_b1_chorus", "taken_ox_b2_chorus", "root_maw_b3_chorus", "hive_node_chorus"],     # R2 M6: as 10 origens da Corte
 		 "reward_xp": 34000, "reward_gold": 3500, "reward_items": {"living_chitin": 6}, "map_hint": "O Coração do Coro: o enxame no corredor até a arena",
 		 "description": "Cale 12 bichos do Coro que guardam o corredor do Coração. Repetível.",
 		 "dialog_offer": "Está ouvindo? Eu não. Mas vejo as antenas mexendo juntas. O corredor está cheio do Coro: doze, cale doze, e o caminho até o Coração fica aberto.",
@@ -1654,7 +1655,7 @@ static func act5_tribute() -> Array:
 		# ---- Raide do 60 por dentro (2026-12-08): Brann, o Sem-Marca, na entrada do Trono Rubro; 3 repetíveis em corrente ----
 		# ouro + Bronze Votivo / Brasa Votiva (materiais do lendário 60, Balance.PLUS_ACT_MATS); a 3ª libera o Leão de Brasa
 		{"id": "hx5_raid_guard", "title": "A Guarda Rubra", "giver_npc": "raid60_warden", "type": KILL, "target_id": "votive_blade_g2_guard", "count": 12, "level_req": 59, "repeatable": true,
-		 "also_counts": ["ember_hound_g2_guard", "rubro_brute_g2_guard", "votive_molten_g2_guard", "votive_headsman_g2_guard", "votive_bearer_g2_guard"],
+		 "also_counts": ["ember_hound_g2_guard", "rubro_brute_g2_guard", "votive_molten_g2_guard", "votive_headsman_g2_guard", "votive_bearer_g2_guard", "tribute_altar_guard"],     # R3 M6: + o Altar da Guarda (1ª ala)
 		 "reward_xp": 38000, "reward_gold": 4000, "reward_items": {"votive_bronze": 6}, "map_hint": "O Trono Rubro: a Guarda Rubra no corredor até a arena",
 		 "description": "Derrube 12 da Guarda Rubra que guarda o corredor do Trono. Repetível.",
 		 "dialog_offer": "A Guarda Rubra dorme de pé no corredor, de armadura. Eu dormi ali, do lado deles. Doze. Derrube doze, e o caminho até o Trono fica livre.",
@@ -2010,9 +2011,10 @@ static func act3_lumeria() -> Array:
 		# ---- Raide do 50 por dentro (2026-12-08): a Vigia Odete, na entrada do Coração do Jardim; 3 repetíveis em corrente ----
 		# ouro + Fita do Festim / Porcelana Chorosa (materiais do lendário 50, Balance.PLUS_ACT_MATS); a 3ª libera o Cervo de Espelhos
 		{"id": "hx3_raid_court", "title": "A Corte que Não Dorme", "giver_npc": "raid50_warden", "type": KILL, "target_id": "veil_singer_court", "count": 12, "level_req": 49, "repeatable": true,
-		 "also_counts": ["vain_reflection_court", "first_dancer_court", "parade_alpha_court", "choir_maestro_court"],
-		 "reward_xp": 30000, "reward_gold": 3000, "reward_items": {"festim_ribbon": 6}, "map_hint": "O Coração do Jardim: a Corte no corredor até a arena",
-		 "description": "Cale 12 membros da Corte que guarda o corredor do Coração do Jardim. Repetível.",
+		 "also_counts": ["vain_reflection_court", "first_dancer_court", "parade_alpha_court", "choir_maestro_court",     # R1 M5: todas as origens da Corte (3 alas)
+			"masked_reveler_court", "seductress_court", "flayer_court", "silk_hound_court", "veil_dancer_court", "living_censer_court", "convert_court", "chorister_court"],
+		 "reward_xp": 30000, "reward_gold": 3000, "reward_items": {"festim_ribbon": 6}, "map_hint": "Os Salões da Corte",
+		 "description": "Cale 12 membros da Corte que guarda os salões do Coração da Fenda. Repetível.",
 		 "dialog_offer": "Ouviu a música? A Corte ainda dança no corredor, à espera de convidados. Doze. Cale doze, e o caminho até o Eco fica limpo.",
 		 "dialog_progress": "Carpideiras e Reflexos na frente, Galgos e o Primeiro Bailarino no meio, o Maestro no gargalo. Puxe um bando de cada vez.",
 		 "dialog_complete": "Silêncio no corredor. Dura pouco: a Corte se levanta de novo. Leve a fita deles; o ferreiro sabe o que fazer com ela."},

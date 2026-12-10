@@ -16,6 +16,8 @@ static func check_portals(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 		if e.kind == SimEntity.Kind.BOT and e.brain is BotBrain and not (e.brain as BotBrain).takes_portal(pt):
 			continue                      # bot viajando: portal fora da rota não leva (BotBrain.takes_portal)
 		if Vector2(e.position.x, e.position.z).distance_to(Vector2(pos.x, pos.z)) <= float(pt.get("radius", 2.0)):
+			if RaidLadderSystem.wing_portal(sim, e, pt):
+				return                    # R1 M5: portal de ala dentro da Heroica (a troca é do RaidLadderSystem)
 			var blocked := portal_block_reason(sim, e, pt)
 			if blocked == "":
 				sim._pending_map_changes.append({"e": e, "map": pt["target_map"], "pos": pt["target_pos"]})
@@ -389,7 +391,8 @@ static func change_map(sim: WorldSim, e: SimEntity, map_id: String, pos: Vector3
 			if RangerAscension.is_turret(o):          # torreta fica onde foi montada: o dono saiu do mapa, ela some
 				sim.despawn(o)
 				continue
-			sim.maps[o.map_id]["entities"].erase(o)
+			if sim.maps.has(o.map_id):                # mapa do bicho pode não estar carregado (descarregado/teste)
+				sim.maps[o.map_id]["entities"].erase(o)
 			o.map_id = map_id
 			o.position = pos + Vector3(1, 0, 1)
 			sim.maps[map_id]["entities"].append(o)

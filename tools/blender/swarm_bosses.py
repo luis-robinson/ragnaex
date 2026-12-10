@@ -22,6 +22,12 @@ sem crista em leque, sem roxo (lista proibida do §0). Paleta D14: quitina osso-
                           4 raízes-chicote em volta.
   mob_synapse_pedestal[_link|_shell|_hunger|_echo]   Pedestais-sinapse da raide (lacaios parados): haste de quitina com uma
                           taça de coral e o núcleo aceso na cor da aura (sem sufixo = âmbar).
+  mob_comb_keeper         A Guardiã dos Favos (raide R2, M6): tatuzinho de seis patas, baixo e largo, com a MONTANHA DE FAVOS nas
+                          costas (células acesas em âmbar, larvas no osso `core`, o pico `cap` abre, fios de mel `drip`).
+                          `cast_ground` = Mel que Queima, `summon` = os favos se abrem, `shout` = os favos vibram.
+  mob_choir_moth          A Mariposa do Coro (raide R2, M6; sai da Crisálida): flutua; tórax de cérebro-coral com a fenda acesa,
+                          quatro asas com olhos de âmbar desenhados (foscos), antenas plumosas, cacos da casca nas patas, pó
+                          no `root`. `cast_ground` = Bater de Asas, `atk_charge` = Rasante, `cast` = sacode o pó.
 
 Clipes (todo osso tem chave de rot/loc/escala em todo clipe: o Godot não herda pose). Chefes: idle run hit die dash jump +
 todos os nomes do kit de chefe (ck.MOB_BOSS_KEEP + block) + os genéricos maul pounce slam roar brace, feitos de 6 gestos por
@@ -36,6 +42,7 @@ Prévia e conta de chão sem janela: tools/blender/swarm_bosses_preview.py -- --
 import math
 import random
 
+import bmesh
 import bpy
 from mathutils import Vector
 
@@ -1572,6 +1579,458 @@ def synapse_pedestal(cid="mob_synapse_pedestal", kind=""):
     return arm
 
 
+# ---------------------------------------------------------------------------
+# A Guardiã dos Favos (raide R2, ala 2): tatuzinho de seis patas com a montanha de favos nas costas
+# ---------------------------------------------------------------------------
+WAX = (0.76, 0.68, 0.47)            # cera clara e fosca (o âmbar aceso das células precisa saltar dela)
+WAX_L = (0.86, 0.79, 0.58)
+WAX_D = (0.5, 0.43, 0.28)
+KEEPER_LEGS = ("leg_fr", "leg_fl", "leg_mr", "leg_ml", "leg_br", "leg_bl")
+KEEPER_BONES = {
+    "root": ((0, 0, 0), (0, 0, 0.2), None),
+    "body": ((0, 0.1, 0.6), (0, 0.1, 0.9), "root"),                # couraça de placas
+    "hive": ((0, 0.4, 0.98), (0, 0.4, 1.18), "body"),              # a montanha de favos
+    "cap": ((0, 1.02, 1.78), (0, 1.02, 1.98), "hive"),               # o pico: tampa que abre para trás (rot x < 0)
+    "core": ((0, 0.4, 1.45), (0, 0.4, 1.65), "hive"),              # larvas e potes de mel (escala = pulso)
+    "drip": ((0, 0.4, 1.16), (0, 0.4, 1.36), "hive"),              # fios de mel pela couraça (escala y = escorre)
+    "head": ((0, -1.3, 0.56), (0, -1.3, 0.8), "body"),
+    "palp_r": ((0.2, -1.66, 0.5), (0.2, -1.66, 0.7), "head"),      # palpos: rot x > 0 = baixa
+    "palp_l": ((-0.2, -1.66, 0.5), (-0.2, -1.66, 0.7), "head"),
+    "leg_fr": ((0.78, -0.8, 0.5), (0.78, -0.8, 0.7), "root"),
+    "leg_fl": ((-0.78, -0.8, 0.5), (-0.78, -0.8, 0.7), "root"),
+    "leg_mr": ((0.94, 0.1, 0.5), (0.94, 0.1, 0.7), "root"),
+    "leg_ml": ((-0.94, 0.1, 0.5), (-0.94, 0.1, 0.7), "root"),
+    "leg_br": ((0.8, 1.0, 0.5), (0.8, 1.0, 0.7), "root"),
+    "leg_bl": ((-0.8, 1.0, 0.5), (-0.8, 1.0, 0.7), "root"),
+}
+KEEPER_LUMPS = (          # (osso, centro, meios-eixos, material, [(elevação°, células)])
+    ("hive", (0, 0.4, 0.98), (1.0, 1.16, 0.6), "wax_d", ((14, 13), (40, 10))),
+    ("hive", (0.04, 0.5, 1.4), (0.72, 0.84, 0.52), "wax", ((22, 9), (52, 6))),
+    ("cap", (0, 0.62, 1.8), (0.45, 0.52, 0.42), "wax", ((26, 6), (88, 1))),
+)
+
+
+def _cells(name, c, size, rings, M, rnd, r=0.15, lit=0.66):
+    """Células de favo na metade de cima de um calombo: tubo sextavado de cera + tampa (âmbar acesa ou vazia, escura)."""
+    out = []
+    c = V(c)
+    for j, (el, n) in enumerate(rings):
+        el = math.radians(el)
+        for i in range(n):
+            az = math.tau * (i + 0.5 * (j % 2) + 0.2 * rnd.random()) / n
+            d = V((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)))
+            p = c + V((d.x * size[0], d.y * size[1], d.z * size[2]))
+            nv = V((d.x / size[0], d.y / size[1], d.z / size[2])).normalized()
+            h = rnd.uniform(0.07, 0.17)
+            rr = r * rnd.uniform(0.85, 1.1)
+            out.append(_flat(ck.tube("%s%d_%d" % (name, j, i), p - nv * 0.08, p + nv * h, rr, rr * 0.94, M["wax_l"], 6)))
+            out.append(_flat(ck.tube("%s%d_%dc" % (name, j, i), p + nv * (h - 0.02), p + nv * (h + 0.014), rr * 0.84, rr * 0.8, M["amber" if rnd.random() < lit else "wax_k"], 6)))
+    return out
+
+
+def comb_keeper(cid="mob_comb_keeper"):
+    arm = mk.lp.make_armature("rig_" + cid, KEEPER_BONES)
+    M = _mats(cid)
+    M["wax"], M["wax_l"], M["wax_d"], M["wax_k"] = M["_m"]("wax", WAX, 0.9), M["_m"]("wax_l", WAX_L, 0.9), M["_m"]("wax_d", WAX_D, 0.95), M["_m"]("wax_k", (0.2, 0.16, 0.1), 0.95)
+    rnd = random.Random(604)
+    P = _Parts()
+    ch, chl, chd, ink = M["chitin"], M["chitin_l"], M["chitin_d"], M["ink"]
+    # ---------------- couraça: sete faixas largas que se sobrepõem (tatuzinho) ----------------
+    P.add("body", _dome("belly", (0, 0.2, 0.46), (0.96, 1.6, 0.32), chd, 2))
+    for i in range(7):
+        t = i / 6
+        y = -1.0 + 2.6 * t
+        w = 1.2 * (0.74 + 0.26 * math.sin(math.pi * (0.12 + 0.8 * t)))
+        P.add("body", _dome("band%d" % i, (0, y, 0.6 + 0.07 * math.sin(math.pi * t)), (w, 0.5, 0.42), ch if i % 2 == 0 else chl, 2))
+        P.add("body", _dome("lip%d" % i, (0, y + 0.3, 0.56 + 0.07 * math.sin(math.pi * t)), (w * 1.02, 0.2, 0.36), chd, 1))
+        for sx in (1, -1):                                                                   # bico de cada faixa na borda (serrilha da saia)
+            P.add("body", _flat(mk.cone("nub%d_%d" % (i, sx), (sx * w * 0.9, y, 0.5), (sx * (w + 0.2), y + 0.1, 0.3), 0.1, M["bone"], 4)))
+    for sx in (1, -1):
+        P.add("body", _dome("moss%d" % sx, (sx * 0.7, 1.5, 0.74), (0.3, 0.34, 0.16), M["moss"], 1, False))
+    # ---------------- a montanha de favos ----------------
+    for k, (bone, c, size, mat, rings) in enumerate(KEEPER_LUMPS):
+        P.add(bone, _dome("lump%d" % k, c, size, M[mat], 2, False), _cells("cell%d_" % k, c, size, rings, M, rnd, 0.19 - 0.02 * k))
+    P.add("hive", mk.blob("well", 1.0, (0, 0.6, 1.78), M["amber"], (0.32, 0.38, 0.16), 2))                # o mel debaixo da tampa (só aparece quando ela abre)
+    for k, (x, y, z) in enumerate(((0.62, -0.42, 1.0), (-0.66, -0.3, 1.0), (0.5, 1.36, 1.02), (-0.44, 1.4, 1.04))):      # cera escorrida que prende a montanha na couraça
+        P.add("hive", _dome("foot%d" % k, (x, y, z), (0.3, 0.3, 0.2), M["wax_d"], 1, False))
+    # larvas nas células grandes + dois potes de mel (pulsam)
+    for k, (az, el, lump) in enumerate(((-1.2, 34, 1), (0.5, 40, 1), (2.6, 30, 0), (-2.4, 34, 0), (-0.3, 28, 0))):
+        _b, c, size, _m2, _r = KEEPER_LUMPS[lump]
+        el = math.radians(el)
+        d = V((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)))
+        p = V(c) + V((d.x * size[0], d.y * size[1], d.z * size[2]))
+        P.add("core", _aim([_flat(ck.tube("grubcell%d" % k, (0, 0, -0.08), (0, 0, 0.1), 0.2, 0.19, M["wax_l"], 6)), mk.blob("grub%d" % k, 1.0, (0, 0, 0.14), M["silk"], (0.13, 0.13, 0.17), 2),
+                              mk.blob("grubring%d" % k, 1.0, (0, 0, 0.16), M["silk_d"], (0.14, 0.14, 0.035), 1), mk.blob("grubhead%d" % k, 0.06, (0, 0, 0.3), M["flesh"], (1, 1, 0.7), 1)], p, d))
+    for sx in (1, -1):
+        P.add("core", _sac("pot%d" % sx, (sx * 0.86, 0.5, 1.02), 0.2, M, (sx, 0, 0.5)))
+    # fios de mel que descem pela couraça (esticam para baixo: o pivô fica acima)
+    for k, (az, ln) in enumerate(((0.25, 0.26), (1.0, 0.18), (2.2, 0.22), (2.9, 0.28), (3.7, 0.2), (4.5, 0.24), (5.5, 0.2))):
+        a = V((math.cos(az) * 0.96, 0.4 + math.sin(az) * 1.1, 1.06))
+        b = V((math.cos(az) * 1.12, 0.4 + math.sin(az) * 1.28, 1.06 - ln))
+        P.add("drip", _vine("drip%d" % k, [a, a.lerp(b, 0.5) + V((0, 0, 0.05)), b], 0.05, 0.028, M["amber"], 5, 2), mk.blob("drop%d" % k, 1.0, b + V((0, 0, -0.04)), M["amber"], (0.06, 0.06, 0.09), 1))
+    # ---------------- cabeça pequena e cega ----------------
+    P.add("head", _dome("head", (0, -1.44, 0.5), (0.36, 0.36, 0.26), chd, 2), _dome("brow", (0, -1.5, 0.66), (0.44, 0.32, 0.11), chl, 1),
+          _dome("mouth", (0, -1.74, 0.42), (0.2, 0.1, 0.1), ink, 1))
+    for sx in (1, -1):
+        P.add("head", _limb3("feeler%d" % sx, [(sx * 0.3, -1.6, 0.68), (sx * 0.56, -1.8, 0.86), (sx * 0.8, -1.82, 0.72)], [0.035, 0.026, 0.014], chd, 4))
+    for bone, sx in (("palp_r", 1), ("palp_l", -1)):
+        tip = V((sx * 0.2, -2.1, 0.58))
+        P.add(bone, _limb3("palp", [(sx * 0.2, -1.66, 0.5), (sx * 0.28, -1.92, 0.6), tip], [0.075, 0.06, 0.035], chl, 5), mk.blob("resin", 1.0, tip, M["amber"], (0.07, 0.07, 0.085), 1),
+              mk.blob("resin_drop", 1.0, tip + V((0, 0, -0.1)), M["amber"], (0.035, 0.035, 0.06), 1))
+    # ---------------- seis patas curtas ----------------
+    for bone in KEEPER_LEGS:
+        sx = _side(bone)
+        fy = {"f": -0.34, "m": 0.02, "b": 0.36}[bone[4]]
+        hip = V(KEEPER_BONES[bone][0])
+        knee = hip + V((sx * 0.46, fy * 0.5, 0.2))
+        foot = V((hip.x + sx * 0.7, hip.y + fy, 0.0))
+        P.add(bone, _limb3("thigh", [hip + V((-sx * 0.16, 0, -0.04)), knee], [0.16, 0.12], ch, 5), _limb3("shin", [knee, foot + V((0, 0, 0.12)), foot], [0.12, 0.085, 0.02], chd, 5),
+              _dome("knee", knee, (0.15, 0.15, 0.13), chl, 1))
+    P.finish(arm, cid)
+    _keeper_clips(arm)
+    _plant(arm, cid)
+    return arm
+
+
+def _keeper_clips(arm):
+    L = KEEPER_LEGS
+    s, c = math.sin, math.cos
+    tri = {"leg_fr": 0, "leg_ml": 0, "leg_br": 0, "leg_fl": 1, "leg_mr": 1, "leg_bl": 1}
+    legs = lambda seq: {g: _leg(g, seq) for g in L}
+    palps = lambda seq: {"palp_r": [K(f, (min(a, 8), 4, 0)) for f, a in seq], "palp_l": [K(f, (min(a, 8), -4, 0)) for f, a in seq]}     # para baixo só um pouco (o chão)
+    core = lambda seq: [K(f, sc=v) for f, v in seq]
+    drip = lambda seq: [K(f, sc=(1, min(v, 2.0), 1)) for f, v in seq]                                 # escorre: estica para baixo
+    cap = lambda seq: [K(f, (-a, 0, 0)) for f, a in seq]                                    # graus que a tampa abre
+    hive = lambda seq: [K(q[0], (q[1], 0, q[2]), Z0, (1, q[3] if len(q) > 3 else 1, 1)) for q in seq]       # (quadro, frente°, lado°[, altura])
+    # idle: respira; a montanha se mexe sozinha (as larvas batem lá dentro), os palpos pingam
+    _sclip(arm, "idle", 48, {
+        "body": _lp(48, 4, lambda ph: ((1.0 * s(ph), 0, 0), (0, 0.02 * s(ph), 0), ONE)),
+        "hive": _lp(48, 2, lambda ph: ((0.8 * s(ph * 3 + 0.4), 0, 1.4 * s(ph * 2)), Z0, (1, 1 + 0.015 * s(ph * 4), 1))),
+        "cap": _lp(48, 2, lambda ph: ((-3 * max(0.0, s(ph * 2 + 1.0)), 0, 0), Z0, ONE)),
+        "core": _lp(48, 2, lambda ph: (Z0, Z0, (1 + 0.07 * s(ph * 3), 1 + 0.1 * s(ph * 3 + 1.2), 1 + 0.07 * s(ph * 3)))),
+        "drip": _lp(48, 4, lambda ph: (Z0, Z0, (1, 1 + 0.12 * s(ph), 1))),
+        "head": _lp(48, 4, lambda ph: ((3 * s(ph + 0.6), 5 * s(ph), 0), Z0, ONE)),
+        "palp_r": _lp(48, 4, lambda ph: ((-4 + 8 * s(ph * 2), 4, 0), Z0, ONE)), "palp_l": _lp(48, 4, lambda ph: ((-4 + 8 * s(ph * 2 + 1.1), -4, 0), Z0, ONE))}, loop=True)
+    # run: tripé alternado pesado, a montanha balança atrasada
+    keys = {"root": _lp(20, 2, lambda ph: (Z0, (0, 0.025 * abs(s(ph)), 0), ONE)),
+            "body": _lp(20, 2, lambda ph: ((2, 0, 2.5 * s(ph)), Z0, ONE)), "hive": _lp(20, 2, lambda ph: ((1.5 * s(ph * 2), 0, -3.5 * s(ph - 0.7)), Z0, ONE)),
+            "cap": _lp(20, 2, lambda ph: ((-4 * abs(s(ph)), 0, 0), Z0, ONE)),
+            "core": _lp(20, 2, lambda ph: (Z0, Z0, (1 + 0.08 * s(ph * 2),) * 3)), "drip": _lp(20, 2, lambda ph: (Z0, Z0, (1, 1.1 + 0.15 * s(ph * 2), 1))),
+            "head": _lp(20, 2, lambda ph: ((4, -4 * s(ph), 0), Z0, ONE)),
+            "palp_r": _lp(20, 2, lambda ph: ((-8 + 8 * s(ph * 2), 4, 0), Z0, ONE)), "palp_l": _lp(20, 2, lambda ph: ((-8 - 8 * s(ph * 2), -4, 0), Z0, ONE))}
+    for g in L:
+        o = tri[g] * math.pi
+        sd = _side(g)
+        keys[g] = _lp(20, 1, lambda ph, o=o, sd=sd: ((0, -sd * 17 * s(ph + o), sd * max(0.0, 15 * c(ph + o))), Z0, ONE))
+    _sclip(arm, "run", 20, keys, loop=True)
+    front = lambda seq: {"leg_fr": _leg("leg_fr", seq), "leg_fl": _leg("leg_fl", seq)}
+    rest = lambda seq: {g: _leg(g, seq) for g in L[2:]}
+    G = {}
+    # patada (5): empina a frente, as duas patas da frente sobem e descem juntas com a cabeça
+    G["strike"] = ({"body": [K(3, (-6, 0, 0), (0, 0.07, -0.08)), K(5, (3, 0, 0), (0, -0.02, 0.2)), K(8, (3, 0, 0), (0, -0.02, 0.14)), K(13, Z0)],
+                    "head": [K(3, (-14, 0, 0)), K(5, (6, 0, 0)), K(9, (3, 0, 0))], "hive": hive([(3, -4, 0), (5, 5, 0, 0.96), (8, -2, 0), (12, 0, 0)]),
+                    "cap": cap([(3, 0), (6, 10), (9, 0)]), "core": core([(3, 1.15), (5, 0.9), (10, 1.0)]), **palps([(3, -30), (5, 24), (10, 0)]),
+                    **front([(3, 20, 46), (5, 30, 0), (9, 8, 0), (13, 0, 0)]), **rest([(3, -6, 0), (5, 6, 0), (10, 0, 0)])}, 5, 16)
+    # investida (5): baixa a cabeça e avança de couraça
+    G["lunge"] = ({"root": [K(3, Z0, (0, 0, -0.22)), K(5, Z0, (0, 0, 0.55)), K(8, Z0, (0, 0, 0.5)), K(13, Z0, (0, 0, 0.18)), K(17, Z0, (0, 0, 0.03))],
+                   "body": [K(3, (-5, 0, 0)), K(5, (3, 0, 0), (0, -0.02, 0)), K(8, (3, 0, 0), (0, -0.02, 0)), K(13, Z0)],
+                   "head": [K(3, (-6, 0, 0)), K(5, (5, 0, 0)), K(8, (4, 0, 0)), K(13, (1, 0, 0))], "hive": hive([(3, 5, 0), (5, -7, 0), (8, 4, 0), (12, -2, 0), (16, 0, 0)]),
+                   "cap": cap([(5, 14), (8, 4), (11, 8), (14, 0)]), "core": core([(3, 1.2), (5, 0.85), (12, 1.0)]), "drip": drip([(5, 1.5), (12, 1.0)]),
+                   **palps([(3, -20), (5, 30), (12, 0)]), **legs([(3, -14, 0), (5, 22, 6), (8, 18, 0), (13, 4, 0)])}, 5, 20)
+    # pisão genérico (10): empina e desce com a couraça
+    G["ground"] = ({"body": [K(5, (-6, 0, 0), (0, 0.1, -0.04)), K(8, (-8, 0, 0), (0, 0.13, -0.05)), K(10, (2, 0, 0), (0, -0.04, 0.06)), K(13, (1, 0, 0), (0, -0.03, 0.04)), K(18, Z0)],
+                    "head": [K(5, (-10, 0, 0)), K(8, (-14, 0, 0)), K(10, (4, 0, 0)), K(15, (1, 0, 0))], "hive": hive([(5, -3, 0), (8, -4, 0), (10, 5, 0, 0.92), (13, -2, 0, 1.03), (18, 0, 0)]),
+                    "cap": cap([(8, 0), (11, 16), (14, 2), (17, 0)]), "core": core([(5, 1.2), (8, 1.3), (10, 0.8), (16, 1.0)]), "drip": drip([(8, 1.0), (10, 1.7), (16, 1.0)]),
+                    **palps([(5, -20), (10, 20), (16, 0)]), **front([(5, 12, 34), (8, 16, 44), (10, 6, 0), (15, 0, 0)]), **rest([(5, -4, 0), (8, -6, 0), (10, 0, 0)])}, 10, 22)
+    # Mel que Queima (cast_ground, 10): bate as patas uma a uma e depois todas; a montanha afunda e os favos escorrem
+    stomp = {}
+    for i, g in enumerate(L):
+        f0 = 2 + (i * 5) % 6
+        stomp[g] = sorted({q[0]: q for q in _leg(g, [(f0, 0, 0), (f0 + 1, 0, 26), (f0 + 2, 0, 0), (8, 0, 30), (10, 0, 0), (12, 0, 12), (14, 0, 0)])}.values())
+    honey = ({"body": [K(4, Z0, (0, 0.03, 0)), K(8, (-3, 0, 0), (0, 0.1, 0)), K(10, (1, 0, 0), (0, -0.07, 0)), K(13, Z0, (0, -0.04, 0)), K(20, Z0)],
+              "head": [K(4, (4, 0, 0)), K(8, (-10, 0, 0)), K(10, (6, 0, 0)), K(16, (2, 0, 0))],
+              "hive": hive([(4, 0, 2, 1.03), (6, 0, -2, 1.03), (8, 0, 0, 1.1), (10, 0, 0, 0.82), (13, 0, 0, 0.9), (17, 0, 0, 1.03), (22, 0, 0)]),
+              "cap": cap([(8, 4), (10, 0), (12, 20), (15, 4), (18, 0)]), "core": core([(4, 1.06), (8, 1.2), (10, 0.85), (16, 1.06), (22, 1.0)]),
+              "drip": drip([(4, 1.1), (8, 0.9), (10, 2.3), (15, 2.6), (20, 1.5), (24, 1.0)]), **palps([(4, 10), (8, -24), (10, 26), (16, 0)]), **stomp}, 10, 26)
+    # os favos se abrem (summon, 11): agacha, o pico abre para trás e as larvas incham para fora
+    hatch = ({"body": [K(5, (1, 0, 0), (0, -0.05, 0)), K(11, (2, 0, 0), (0, -0.07, 0)), K(17, (2, 0, 0), (0, -0.07, 0)), K(23, Z0)],
+              "head": [K(5, (4, 0, 0)), K(11, (5, 0, 0)), K(17, (4, 0, 0)), K(23, Z0)],
+              "hive": hive([(3, 0, 3), (5, 0, -3), (7, 0, 3), (9, 0, -2, 1.05), (11, 0, 0, 1.08), (17, 0, 0, 1.05), (23, 0, 0)]),
+              "cap": cap([(5, 6), (8, 12), (11, 74), (13, 66), (17, 70), (21, 14), (24, 0)]), "core": core([(5, 1.06), (9, 1.12), (11, 1.28), (14, 1.18), (17, 1.24), (23, 1.0)]),
+              "drip": drip([(11, 1.6), (17, 1.8), (24, 1.0)]), **palps([(5, 14), (11, 20), (17, 16), (23, 0)]), **legs([(5, 0, 8), (11, 0, 10), (17, 0, 10), (23, 0, 0)])}, 11, 26)
+    # os favos vibram (shout, 7): a montanha treme de um lado para o outro, a tampa chocalha, os palpos abrem
+    G["shout"] = ({"body": [K(4, (-5, 0, 0), (0, 0.03, 0)), K(7, (-7, 0, 0), (0, 0.05, 0)), K(15, (-6, 0, 0), (0, 0.04, 0)), K(20, Z0)],
+                   "head": [K(4, (-8, 0, 0)), K(7, (-16, 5, 0)), K(10, (-16, -5, 0)), K(13, (-14, 4, 0)), K(19, (-2, 0, 0))],
+                   "hive": hive([(4, 0, 0, 1.04), (7, 0, 5, 1.06), (8, 0, -5, 1.06), (9, 0, 5, 1.06), (10, 0, -5, 1.06), (11, 0, 5, 1.06), (12, 0, -5, 1.06), (13, 0, 4, 1.05), (14, 0, -4, 1.04), (15, 0, 3), (16, 0, -2), (19, 0, 0)]),
+                   "cap": cap([(4, 0), (7, 14), (8, 4), (9, 14), (10, 4), (11, 14), (12, 4), (13, 12), (14, 3), (17, 0)]),
+                   "core": core([(4, 0.94), (7, 1.22), (10, 1.12), (13, 1.22), (19, 1.03)]), "drip": drip([(7, 1.4), (13, 1.5), (20, 1.0)]),
+                   **palps([(4, -10), (7, -40), (10, -34), (13, -40), (19, 0)]), **legs([(4, 0, 0), (7, 0, 6), (13, 0, 6), (19, 0, 0)])}, 7, 22)
+    # varrida (8): gira a frente de um lado ao outro, a montanha chega atrasada
+    G["spin"] = ({"body": [K(4, (2, 24, 0)), K(8, (1, -28, 0), (0, -0.02, 0.1)), K(12, (1, -32, 0), (0, -0.02, 0.08)), K(18, (0, -6, 0))],
+                  "head": [K(4, (0, 20, 0)), K(8, (4, -24, 0)), K(12, (4, -26, 0)), K(18, (0, -4, 0))], "hive": hive([(4, 0, -5), (8, 0, 8), (12, 0, 5), (16, 0, -2), (20, 0, 0)]),
+                  "cap": cap([(8, 12), (12, 4), (16, 0)]), "core": core([(4, 1.2), (8, 0.9), (14, 1.0)]), "drip": drip([(8, 1.6), (14, 1.2), (20, 1.0)]),
+                  **palps([(4, -24), (8, 10), (14, 0)]), **legs([(4, -8, 0), (8, 10, 0), (12, 10, 0), (18, 2, 0)])}, 8, 22)
+    # guarda (6): encolhe as patas, a couraça assenta, a cabeça entra debaixo da primeira placa
+    G["brace"] = ({"body": [K(6, (1, 0, 0), (0, -0.07, 0)), K(12, (1, 0, 0), (0, -0.07, 0))], "head": [K(6, (5, 0, 0), (0, 0, -0.2)), K(12, (5, 0, 0), (0, 0, -0.2))],
+                   "hive": hive([(6, 0, 0, 0.94), (12, 0, 0, 0.94)]), "core": core([(6, 0.8), (12, 0.8)]), **palps([(6, 30), (12, 30)]),
+                   **{g: [K(6, _leg(g, [(6, 0, 12)])[0][1], (0, -0.08, 0)), K(12, _leg(g, [(12, 0, 12)])[0][1], (0, -0.08, 0))] for g in L}}, 6, 18)
+    _families(arm, G, {"cast_ground": honey, "summon": hatch})
+    _sclip(arm, "dash", 12, {"root": [K(3, Z0, (0, 0, 0.28)), K(9, Z0, (0, 0, 0.28))], "body": [K(3, (2, 0, 0), (0, -0.02, 0)), K(9, (2, 0, 0), (0, -0.02, 0))],
+                             "head": [K(3, (5, 0, 0)), K(9, (5, 0, 0))], "hive": hive([(3, -6, 0), (9, -4, 0)]), "cap": cap([(3, 12), (9, 8)]), **legs([(3, -20, 0), (6, 20, 6), (9, -16, 0)])})
+    _sclip(arm, "jump", 14, {"root": [K(3, Z0, (0, -0.05, 0)), K(7, Z0, (0, 0.36, 0)), K(11, Z0, (0, 0.04, 0))], "body": [K(3, (3, 0, 0)), K(7, (-6, 0, 0)), K(11, (3, 0, 0))],
+                             "hive": hive([(3, 0, 0, 0.94), (7, 0, 0, 1.06), (11, 0, 0, 0.92)]), "cap": cap([(7, 18), (11, 0)]), **legs([(3, 0, 4), (7, 0, -20), (11, 0, 3)])})
+    _sclip(arm, "hit", 10, {"body": [K(2, (-5, 0, 4), (0, 0, -0.07)), K(5, (3, 0, -2)), K(8, (-1, 0, 0))], "head": [K(2, (-12, 0, 6)), K(5, (5, 0, -3))],
+                            "hive": hive([(2, -5, -6), (5, 3, 4), (8, 0, -1)]), "cap": cap([(2, 16), (6, 0)]), "core": core([(2, 0.7), (6, 1.0)]), "drip": drip([(2, 1.5), (8, 1.0)]),
+                            **palps([(2, -30), (6, 0)]), **legs([(2, 0, 5), (6, 0, 0)])})
+    # die: as patas cedem, a couraça assenta de lado; os favos racham (a tampa escorrega para trás, a montanha murcha) e o âmbar escorre
+    die = {"body": [K(4, (-6, 0, -2), (0, 0.05, 0)), K(10, (2, 0, 4), (0, -0.08, 0)), K(16, (2, 0, 7), (0, -0.12, 0)), K(20, (2, 0, 8), (0, -0.13, 0)), K(23, (2, 0, 7.5), (0, -0.125, 0)), K(26, (2, 0, 8), (0, -0.13, 0))],
+           "head": [K(4, (-12, 0, 0)), K(10, (10, 6, 0)), K(16, (16, 10, 2)), K(20, (18, 12, 3))],
+           "hive": hive([(4, 0, 4, 1.06), (8, 0, -5, 1.02), (12, 3, 4, 0.94), (16, 5, -3, 0.84), (20, 6, -4, 0.74), (26, 6, -4, 0.7)]),
+           "cap": [K(4, (-10, 0, 0)), K(10, (-30, 0, 6), (0, -0.05, -0.1)), K(16, (-62, 0, 14), (0, -0.2, -0.24)), K(20, (-80, 0, 16), (0, -0.3, -0.3)), K(24, (-78, 0, 16), (0, -0.3, -0.3))],
+           "core": core([(4, 1.2), (8, 1.0), (10, 1.15), (14, 0.8), (20, 0.62), (26, 0.55)]), "drip": drip([(4, 1.2), (10, 1.9), (16, 2.5), (22, 2.9), (28, 3.0)]),
+           **palps([(4, -30), (10, 20), (16, 36), (20, 40)])}
+    for i, g in enumerate(L):
+        f0 = 5 + 2 * i
+        fw = -12 if g[4] == "b" else 12
+        die[g] = [K(4, _leg(g, [(4, 0, 6)])[0][1]), K(f0, _leg(g, [(f0, 0, 4)])[0][1]), K(f0 + 5, _leg(g, [(0, fw, 12)])[0][1], (0, -0.1, 0)),
+                  K(f0 + 8, _leg(g, [(0, fw, 14)])[0][1], (0, -0.13, 0))]
+    _sclip(arm, "die", 30, die)
+
+
+# ---------------------------------------------------------------------------
+# A Mariposa do Coro (raide R2, ala 3; forma de transição da Crisálida): flutua, tórax de cérebro-coral, quatro asas
+# ---------------------------------------------------------------------------
+MOTH_Z = 1.55                         # altura do corpo em repouso (a malha já nasce no ar: nenhum clipe precisa erguer o root)
+MOTH_S = 0.84                         # tamanho das asas (contornos abaixo em metros × MOTH_S)
+MOTH_BONES = {
+    "root": ((0, 0, 0), (0, 0, 0.2), None),
+    "body": ((0, 0, MOTH_Z), (0, 0, MOTH_Z + 0.2), "root"),
+    "core": ((0, 0, MOTH_Z + 0.4), (0, 0, MOTH_Z + 0.6), "body"),          # a fenda acesa no alto do tórax
+    "head": ((0, -0.74, MOTH_Z + 0.02), (0, -0.74, MOTH_Z + 0.22), "body"),
+    "ant_r": ((0.16, -0.98, MOTH_Z + 0.24), (0.16, -0.98, MOTH_Z + 0.44), "head"),
+    "ant_l": ((-0.16, -0.98, MOTH_Z + 0.24), (-0.16, -0.98, MOTH_Z + 0.44), "head"),
+    "tail": ((0, 0.62, MOTH_Z - 0.04), (0, 0.62, MOTH_Z + 0.16), "body"),
+    "legs": ((0, -0.1, MOTH_Z - 0.34), (0, -0.1, MOTH_Z - 0.14), "body"),  # patas penduradas com os restos da casca (rot x < 0 = para a frente)
+    "wing_fr": ((0.42, -0.22, MOTH_Z + 0.24), (0.42, -0.22, MOTH_Z + 0.44), "body"),      # rot z > 0 = a asa +X sobe; rot y > 0 = varre para trás
+    "wing_fl": ((-0.42, -0.22, MOTH_Z + 0.24), (-0.42, -0.22, MOTH_Z + 0.44), "body"),
+    "wing_br": ((0.4, 0.3, MOTH_Z + 0.18), (0.4, 0.3, MOTH_Z + 0.38), "body"),
+    "wing_bl": ((-0.4, 0.3, MOTH_Z + 0.18), (-0.4, 0.3, MOTH_Z + 0.38), "body"),
+    "dust": ((0, 0, 0.9), (0, 0, 1.1), "root"),                            # o pó das asas: flocos soltos em volta
+}
+MOTH_FORE = ((0.0, 0.3), (0.0, -0.22), (0.7, -0.78), (1.5, -1.16), (2.15, -1.22), (2.34, -0.92), (2.24, -0.36), (1.92, 0.12), (1.2, 0.36), (0.5, 0.4))
+MOTH_HIND = ((0.0, -0.16), (0.8, -0.22), (1.6, -0.1), (1.98, 0.3), (1.92, 0.86), (1.56, 1.36), (1.1, 1.62), (0.74, 1.46), (0.44, 1.1), (0.1, 0.6))
+MOTH_EYES = {"f": ((1.5, -0.52), 0.36), "b": ((1.16, 0.62), 0.31)}
+WING = (0.4, 0.38, 0.25)              # asa: oliva-terra fosca
+WING_D = (0.25, 0.25, 0.16)
+WING_L = (0.74, 0.69, 0.52)
+EYESPOT = (0.86, 0.56, 0.2)           # olho de âmbar DESENHADO (fosco, sem emissão)
+DUST = (0.9, 0.74, 0.42)
+
+
+def _wing(name, root, outline, sx, M, eye, lift=0.1, thick=0.035):
+    """Asa chata de mariposa: contorno (x para fora, y) a partir da raiz, diedro `lift` (m por m), nervuras, borda em
+    escamas claras e o olho desenhado (discos foscos empilhados). sx = lado."""
+    root = V(root)
+    pt = lambda x, y, dz=0.0: root + V((sx * x * MOTH_S, y * MOTH_S, lift * x * MOTH_S + dz))
+    pts = [pt(x, y) for x, y in outline]
+    cx, cy = sum(p[0] for p in outline) / len(outline), sum(p[1] for p in outline) / len(outline)
+    bm_ = bmesh.new()
+    n = len(pts)
+    up, dn = V((0, 0, thick * 0.5)), V((0, 0, -thick * 0.5))
+    top = [bm_.verts.new(p + up) for p in pts]
+    bot = [bm_.verts.new(p + dn) for p in pts]
+    ct, cb = bm_.verts.new(pt(cx, cy) + up), bm_.verts.new(pt(cx, cy) + dn)
+    for i in range(n):
+        j = (i + 1) % n
+        bm_.faces.new((ct, top[i], top[j]))
+        bm_.faces.new((cb, bot[j], bot[i]))
+        bm_.faces.new((top[i], bot[i], bot[j], top[j]))
+    bmesh.ops.recalc_face_normals(bm_, faces=bm_.faces[:])
+    out = [_flat(ck.mesh_from(name, bm_, M["wing"]))]
+    for k in range(2, n - 1):                                                                # nervuras da raiz até a borda
+        x, y = outline[k]
+        out.append(_sweep("%s_vein%d" % (name, k), [pt(0.05, 0.05, 0.02), pt(x * 0.5, y * 0.5 + 0.03, 0.028), pt(x * 0.96, y * 0.96, 0.02)], [0.03, 0.022, 0.01], M["wing_d"], 4))
+    for k in range(2, n - 2):                                                                # escamas claras na borda de fora
+        for t in (0.0, 0.5):
+            x = outline[k][0] + (outline[k + 1][0] - outline[k][0]) * t
+            y = outline[k][1] + (outline[k + 1][1] - outline[k][1]) * t
+            out.append(_flat(mk.blob("%s_sc%d_%d" % (name, k, int(t * 2)), 1.0, pt(cx + (x - cx) * 0.9, cy + (y - cy) * 0.9, 0.012), M["wing_l"], (0.16 * MOTH_S, 0.16 * MOTH_S, 0.022), 1)))
+    (ex, ey), er = eye
+    for k, (rr, mat) in enumerate(((1.0, "ink"), (0.82, "wing_l"), (0.62, "eyespot"), (0.24, "ink"))):
+        out.append(ck.tube("%s_eye%d" % (name, k), pt(ex, ey, 0.0), pt(ex, ey, 0.024 + 0.007 * k), er * rr * MOTH_S, er * rr * MOTH_S, M[mat], 12))
+    out.append(_dome(name + "_root", pt(0.12, 0.06, 0.0), (0.2, 0.26, 0.09), M["wing_d"], 1, False))
+    return out
+
+
+def _plume(name, pts, sx, M):
+    """Antena plumosa: haste em arco com barbas dos dois lados."""
+    cr = _cr(pts, 3)
+    out = [_sweep(name, cr, (0.035, 0.012), M["chitin_d"], 4)]
+    for i in range(2, len(cr) - 1):
+        t = (cr[i + 1] - cr[i - 1]).normalized()
+        w = t.cross(V((0, 0, 1))).normalized()
+        ln = 0.2 * math.sin(math.pi * i / (len(cr) - 1)) + 0.05
+        for sd in (1, -1):
+            out.append(_flat(ck.blade("%s_b%d_%d" % (name, i, sd), cr[i], cr[i] + w * sd * ln + t * 0.05, 0.05, 0.012, M["fungus_l"], t, 0.4)))
+    return out
+
+
+def choir_moth(cid="mob_choir_moth"):
+    arm = mk.lp.make_armature("rig_" + cid, MOTH_BONES)
+    M = _mats(cid)
+    for nm, col in (("wing", WING), ("wing_d", WING_D), ("wing_l", WING_L), ("eyespot", EYESPOT), ("dust", DUST)):
+        M[nm] = M["_m"](nm, col, 0.9)
+    rnd = random.Random(660)
+    P = _Parts()
+    Z = MOTH_Z
+    # ---------------- tórax: cérebro-coral com a fenda acesa ao comprido ----------------
+    brain = _brain("thorax", (0, 0, Z), (0.6, 0.78, 0.5), M, rnd, 9, 0.07, 1.25)
+    bpy.data.objects.remove(brain.pop())                                                     # sem o nó do alto: ali fica a fenda
+    P.add("body", brain)
+    P.add("body", _dome("belly", (0, 0.05, Z - 0.2), (0.5, 0.72, 0.34), M["flesh_d"], 2, False))
+    P.add("core", mk.blob("cleft", 1.0, (0, 0.02, Z + 0.45), M["amber"], (0.13, 0.66, 0.16), 2))
+    P.add("body", _tuft("ruff", (0, -0.62, Z + 0.12), 12, 0.36, M["silk"], rnd, (0, -0.5, 1), 1.3, 0.12))                 # gola de pelo de seda
+    # ---------------- cabeça, olhos cegos de tinta, antenas plumosas ----------------
+    P.add("head", mk.blob("head", 1.0, (0, -0.86, Z + 0.04), M["fungus_l"], (0.3, 0.28, 0.27), 2), _dome("mouth", (0, -1.1, Z - 0.1), (0.12, 0.08, 0.1), M["ink"], 1))
+    for sx in (1, -1):
+        P.add("head", mk.blob("eye%d" % sx, 1.0, (sx * 0.2, -0.98, Z + 0.1), M["ink"], (0.14, 0.13, 0.15), 2),
+              _limb3("palp%d" % sx, [(sx * 0.1, -1.08, Z - 0.08), (sx * 0.14, -1.24, Z - 0.2), (sx * 0.08, -1.22, Z - 0.36)], [0.045, 0.035, 0.015], M["fungus"], 4))
+    for bone, sx in (("ant_r", 1), ("ant_l", -1)):
+        P.add(bone, _plume("ant", [(sx * 0.16, -0.98, Z + 0.24), (sx * 0.4, -1.32, Z + 0.52), (sx * 0.78, -1.5, Z + 0.6), (sx * 1.08, -1.46, Z + 0.46)], sx, M))
+    # ---------------- abdômen em gomos ----------------
+    for k, (y, rr) in enumerate(((0.72, 0.42), (1.08, 0.37), (1.4, 0.3), (1.66, 0.21), (1.84, 0.12))):
+        z = Z - 0.06 - 0.02 * k
+        P.add("tail", mk.blob("seg%d" % k, 1.0, (0, y, z), M["fungus" if k % 2 == 0 else "flesh"], (rr, 0.26, rr * 0.9), 2))
+        if k < 4:
+            ring = _hoop("segring%d" % k, (0, 0, 0), rr * 0.86, 0.03, M["chitin_d"], 10, 4)
+            for v in ring.data.vertices:                                                     # aro deitado -> de pé em volta do abdômen
+                v.co = V((v.co.x, y + 0.2 + v.co.z, z + v.co.y * 0.9))
+            P.add("tail", ring)
+    # ---------------- patas penduradas com os restos da casca da Crisálida ----------------
+    for k, (x, y) in enumerate(((0.26, -0.5), (0.34, -0.1), (0.28, 0.3))):
+        for sx in (1, -1):
+            hip = V((sx * x, y, Z - 0.34))
+            knee = hip + V((sx * 0.2, -0.06, -0.24))
+            foot = knee + V((-sx * 0.06, -0.1 + 0.08 * k, -0.34))
+            P.add("legs", _limb3("leg%d_%d" % (k, sx), [hip, knee, foot], [0.055, 0.045, 0.02], M["chitin_d"], 4))
+            if (k + (sx > 0)) % 2 == 0:                                                      # caco de casca pendurado por um fio de seda
+                P.add("legs", _flat(ck.blade("shard%d_%d" % (k, sx), foot + V((0, 0, 0.04)), foot + V((sx * 0.05, 0.06, -0.26)), 0.24, 0.04, M["chitin_l"], (1, 0.5 * sx, 0), 0.4)),
+                      ck.tube("silk%d_%d" % (k, sx), knee, foot + V((sx * 0.03, 0.04, -0.1)), 0.014, 0.01, M["silk"], 4))
+    P.add("legs", _dome("husk", (0, 0.36, Z - 0.78), (0.3, 0.36, 0.16), M["chitin"], 1), _dome("husk_in", (0, 0.36, Z - 0.74), (0.24, 0.3, 0.1), M["silk_d"], 1, False),
+          ck.tube("husk_silk0", (0.2, 0.3, Z - 0.56), (0.12, 0.36, Z - 0.72), 0.016, 0.012, M["silk"], 4), ck.tube("husk_silk1", (-0.2, 0.3, Z - 0.56), (-0.12, 0.36, Z - 0.72), 0.016, 0.012, M["silk"], 4))
+    # ---------------- quatro asas ----------------
+    for sx, sfx in ((1, "r"), (-1, "l")):
+        P.add("wing_f" + sfx, _wing("fore", MOTH_BONES["wing_f" + sfx][0], MOTH_FORE, sx, M, MOTH_EYES["f"]))
+        P.add("wing_b" + sfx, _wing("hind", V(MOTH_BONES["wing_b" + sfx][0]) + V((0, 0, -0.05)), MOTH_HIND, sx, M, MOTH_EYES["b"], 0.07))
+    # ---------------- o pó (flocos soltos em volta, no root) ----------------
+    for k in range(18):
+        a, rr = rnd.uniform(0, math.tau), rnd.uniform(0.7, 2.0)
+        z = rnd.uniform(0.45, 1.35) if rr > 1.0 else rnd.uniform(0.3, 0.6)
+        q = rnd.uniform(0.03, 0.055)
+        P.add("dust", _flat(mk.blob("fleck%d" % k, 1.0, (math.cos(a) * rr, math.sin(a) * rr, z), M["dust"], (q, q, q * 0.5), 1)))
+    P.finish(arm, cid)
+    _moth_clips(arm)
+    _plant(arm, cid)
+    return arm
+
+
+def _moth_clips(arm):
+    s, c = math.sin, math.cos
+
+    def wings(seq):
+        """seq = [(quadro, dianteiras sobem°, traseiras sobem°[, varre para trás°[, traseiras varrem°]])]."""
+        d = {"wing_fr": [], "wing_fl": [], "wing_br": [], "wing_bl": []}
+        for q in seq:
+            sw = q[3] if len(q) > 3 else 0.0
+            sb_ = q[4] if len(q) > 4 else sw * 0.4
+            d["wing_fr"].append(K(q[0], (0, sw, q[1])))
+            d["wing_fl"].append(K(q[0], (0, -sw, -q[1])))
+            d["wing_br"].append(K(q[0], (0, sb_, q[2])))
+            d["wing_bl"].append(K(q[0], (0, -sb_, -q[2])))
+        return d
+
+    def flap(n, step, a, mid=4.0, sweep=0.0, cycles=1):
+        d = {}
+        for nm, sd, lag, k in (("wing_fr", 1, 0.0, 1.0), ("wing_fl", -1, 0.0, 1.0), ("wing_br", 1, 0.7, 0.8), ("wing_bl", -1, 0.7, 0.8)):
+            d[nm] = _lp(n, step, lambda ph, sd=sd, lag=lag, k=k: ((0, sd * sweep * (1.0 if k == 1.0 else 0.4), sd * (mid + a * k * s(ph * cycles - lag))), Z0, ONE))
+        return d
+    ants = lambda seq: {"ant_r": [K(f, (a, b, 0)) for f, a, b in seq], "ant_l": [K(f, (a, -b, 0)) for f, a, b in seq]}       # (quadro, frente°, abre°)
+    core = lambda seq: [K(f, sc=(v, 1 + (v - 1) * 0.6, v)) for f, v in seq]
+    dust = lambda seq: [K(q[0], (0, q[3] if len(q) > 3 else 0, 0), (0, q[2], 0), (q[1], q[4] if len(q) > 4 else 1, q[1])) for q in seq]              # (quadro, abre, sobe m[, gira°[, altura]])
+    # idle: bater de asas lento, o corpo sobe quando as asas descem, o pó deriva
+    _sclip(arm, "idle", 48, {
+        "body": _lp(48, 2, lambda ph: ((2 * s(ph + 0.5), 0, 0), (0, -0.07 * s(ph - 0.5), 0), ONE)), **flap(48, 2, 16),
+        "tail": _lp(48, 4, lambda ph: ((-5 * s(ph - 1.0), 0, 0), Z0, ONE)), "legs": _lp(48, 4, lambda ph: ((6 * s(ph - 1.4), 0, 0), Z0, ONE)),
+        "head": _lp(48, 4, lambda ph: ((3 * s(ph), 4 * s(ph * 2), 0), Z0, ONE)),
+        "ant_r": _lp(48, 4, lambda ph: ((6 * s(ph * 2), 5 * s(ph), 0), Z0, ONE)), "ant_l": _lp(48, 4, lambda ph: ((6 * s(ph * 2 + 0.8), -5 * s(ph), 0), Z0, ONE)),
+        "core": _lp(48, 2, lambda ph: (Z0, Z0, (1 + 0.08 * s(ph * 2), 1 + 0.05 * s(ph * 2), 1 + 0.08 * s(ph * 2)))),
+        "dust": _lp(48, 4, lambda ph: ((0, 10 * s(ph), 0), (0, 0.06 * s(ph * 2), 0), ONE))}, loop=True)
+    # run: voo para a frente, o corpo deita, batidas curtas e rápidas, o abdômen fica para trás
+    _sclip(arm, "run", 16, {
+        "body": _lp(16, 1, lambda ph: ((12 + 2 * s(ph), 0, 0), (0, -0.09 * s(ph - 0.5), 0), ONE)), **flap(16, 1, 26, 6.0, 8.0),
+        "tail": _lp(16, 2, lambda ph: ((-12 - 4 * s(ph - 1.0), 0, 0), Z0, ONE)), "legs": _lp(16, 2, lambda ph: ((22 + 6 * s(ph - 1.4), 0, 0), Z0, ONE)),
+        "head": _lp(16, 2, lambda ph: ((-8, 0, 0), Z0, ONE)), "ant_r": _lp(16, 2, lambda ph: ((-16 + 5 * s(ph), 8, 0), Z0, ONE)), "ant_l": _lp(16, 2, lambda ph: ((-16 + 5 * s(ph), -8, 0), Z0, ONE)),
+        "core": _lp(16, 2, lambda ph: (Z0, Z0, (1 + 0.08 * s(ph * 2),) * 3)), "dust": _lp(16, 2, lambda ph: ((0, 14 * s(ph), 0), (0, 0.05 * s(ph * 2), -0.2), ONE))}, loop=True)
+    G = {}
+    # patada (5): as asas sobem, o corpo mergulha e as patas da frente rasgam
+    G["strike"] = ({"body": [K(3, (-10, 0, 0), (0, 0.12, -0.1)), K(5, (20, 0, 0), (0, -0.16, 0.28)), K(8, (16, 0, 0), (0, -0.12, 0.22)), K(14, Z0)],
+                    "legs": [K(3, (24, 0, 0)), K(5, (-56, 0, 0)), K(8, (-40, 0, 0)), K(14, Z0)], "head": [K(3, (-10, 0, 0)), K(5, (12, 0, 0)), K(10, Z0)],
+                    "tail": [K(3, (8, 0, 0)), K(5, (-14, 0, 0)), K(12, Z0)], "core": core([(3, 1.2), (5, 0.9), (10, 1.0)]),
+                    **ants([(3, -14, 10), (5, 18, 0), (12, 0, 0)]), **wings([(3, 42, 34), (5, -12, -8), (8, -6, -4), (14, 4, 4)])}, 5, 16)
+    # Rasante (atk_charge, 5): recua e sobe, mergulha rente ao chão com as asas varridas para trás
+    G["lunge"] = ({"root": [K(3, Z0, (0, 0.16, -0.32)), K(5, Z0, (0, -0.3, 0.9)), K(8, Z0, (0, -0.29, 0.84)), K(13, Z0, (0, -0.1, 0.3)), K(18, Z0, (0, 0, 0.04))],
+                   "body": [K(3, (-14, 0, 0)), K(5, (20, 0, 0)), K(8, (18, 0, 0)), K(13, (4, 0, 0)), K(18, Z0)],
+                   "legs": [K(3, (10, 0, 0)), K(5, (16, 0, 0), (0, 0.16, 0), (1, 0.7, 1)), K(8, (14, 0, 0), (0, 0.16, 0), (1, 0.7, 1)), K(14, Z0)], "tail": [K(3, (10, 0, 0)), K(5, (-18, 0, 0)), K(8, (-16, 0, 0)), K(14, Z0)],
+                   "head": [K(3, (-8, 0, 0)), K(5, (-14, 0, 0)), K(8, (-12, 0, 0)), K(14, Z0)], "core": core([(3, 1.3), (5, 0.9), (12, 1.0)]),
+                   "dust": dust([(3, 1.0, -0.16), (5, 1.25, 0.3), (8, 1.2, 0.3), (13, 1.1, 0.1), (18, 1.0, 0.0)]),      # o pó é do root: compensa o mergulho
+                   **ants([(3, -10, 8), (5, -40, 4), (8, -36, 4), (14, 0, 0)]), **wings([(3, 46, 36, -8), (5, 8, 4, 38), (8, 6, 4, 36), (13, 18, 14, 10), (18, 4, 4, 0)])}, 5, 20)
+    # Bater de Asas (cast_ground, 10): as quatro asas sobem alto e descem de uma vez; o corpo sobe com o golpe, o pó salta
+    G["ground"] = ({"body": [K(5, (-6, 0, 0), (0, -0.08, 0)), K(8, (-10, 0, 0), (0, -0.14, 0)), K(10, (6, 0, 0), (0, 0.3, 0)), K(13, (4, 0, 0), (0, 0.22, 0)), K(20, Z0)],
+                    "legs": [K(8, (-12, 0, 0)), K(10, (16, 0, 0)), K(16, Z0)], "tail": [K(8, (10, 0, 0)), K(10, (-14, 0, 0)), K(16, Z0)],
+                    "head": [K(8, (-10, 0, 0)), K(10, (8, 0, 0)), K(16, Z0)], "core": core([(5, 1.2), (8, 1.5), (10, 0.8), (16, 1.0)]),
+                    "dust": dust([(5, 0.9, 0.0), (8, 0.8, 0.06), (10, 1.5, -0.2), (14, 1.7, -0.3), (19, 1.2, -0.1), (22, 1.0, 0.0)]),
+                    **ants([(8, -20, 14), (10, 16, 0), (16, 0, 0)]), **wings([(5, 50, 40), (8, 64, 54), (10, -28, -22), (13, -20, -16), (20, 4, 4)])}, 10, 24)
+    # sacode o pó (cast, 10): o corpo treme de lado a lado com as asas meio erguidas e o pó se abre e cai
+    shake = ({"body": [K(4, (-6, 0, 0), (0, 0.06, 0)), K(6, (-6, 0, 12)), K(8, (-6, 0, -12)), K(10, (-4, 0, 12)), K(12, (-4, 0, -10)), K(14, (-2, 0, 6)), K(18, Z0)],
+              "tail": [K(6, (0, 0, -10)), K(8, (0, 0, 10)), K(10, (0, 0, -10)), K(12, (0, 0, 8)), K(16, Z0)], "legs": [K(6, (0, 0, -12)), K(8, (0, 0, 12)), K(10, (0, 0, -12)), K(14, Z0)],
+              "core": core([(4, 1.2), (10, 1.5), (16, 1.0)]), "dust": dust([(4, 1.0, 0.04), (8, 1.2, 0.08, 20), (10, 1.6, -0.1, 40), (14, 1.8, -0.36, 60), (19, 1.3, -0.2, 30), (24, 1.0, 0.0, 0)]),
+              **ants([(4, -10, 10), (10, -16, 16), (16, 0, 0)]),
+              **wings([(4, 30, 24), (6, 36, 20), (8, 26, 30), (10, 36, 20), (12, 26, 30), (14, 32, 24), (20, 4, 4)])}, 10, 26)
+    # zumbido (7): empina, as asas tremem abertas no alto, a fenda acende
+    G["shout"] = ({"body": [K(4, (-10, 0, 0), (0, 0.05, 0)), K(7, (-18, 0, 0), (0, 0.1, 0)), K(15, (-16, 0, 0), (0, 0.08, 0)), K(20, Z0)],
+                   "legs": [K(7, (-20, 0, 0)), K(15, (-16, 0, 0)), K(20, Z0)], "tail": [K(7, (14, 0, 0)), K(15, (12, 0, 0)), K(20, Z0)],
+                   "head": [K(7, (-12, 0, 0)), K(15, (-10, 0, 0)), K(20, Z0)], "core": core([(4, 0.9), (7, 1.5), (9, 1.3), (11, 1.5), (13, 1.3), (15, 1.5), (20, 1.05)]),
+                   "dust": dust([(7, 1.2, 0.1), (15, 1.3, 0.14), (21, 1.0, 0.0)]),
+                   **ants([(4, -10, 8), (7, -30, 24), (15, -28, 22), (20, 0, 0)]),
+                   **wings([(4, 20, 16), (7, 34, 28), (8, 24, 20), (9, 34, 28), (10, 24, 20), (11, 34, 28), (12, 24, 20), (13, 34, 28), (14, 24, 20), (15, 32, 26), (20, 4, 4)])}, 7, 22)
+    # giro (8): uma volta inteira no ar com as asas abertas como lâminas (acaba em -360° = a mesma pose)
+    G["spin"] = ({"body": [K(4, (0, 40, -8)), K(6, (4, -70, 8)), K(8, (4, -170, 8)), K(10, (4, -270, 6)), K(13, (2, -340, 0)), K(16, (0, -360, 0)), K(22, (0, -360, 0))],
+                  "legs": [K(4, (10, 0, 0)), K(8, (30, 0, 0)), K(14, Z0)], "tail": [K(4, (-6, 0, 0)), K(8, (-14, 0, 0)), K(14, Z0)], "core": core([(4, 1.2), (8, 0.9), (14, 1.0)]),
+                  "dust": dust([(4, 1.0, 0.0, -20), (8, 1.4, 0.0, 90), (13, 1.2, 0.0, 30), (18, 1.0, 0.0, 0)]),
+                  **wings([(4, 20, 16), (6, 8, 6, -6), (10, 8, 6, -6), (14, 14, 10), (20, 4, 4)])}, 8, 22)
+    # guarda (6): as asas dianteiras fecham na frente como um biombo, o corpo recua
+    G["brace"] = ({"body": [K(6, (-12, 0, 0), (0, 0, -0.12)), K(12, (-12, 0, 0), (0, 0, -0.12))], "legs": [K(6, (20, 0, 0)), K(12, (20, 0, 0))],
+                   "core": core([(6, 0.7), (12, 0.7)]), **ants([(6, 20, -6), (12, 20, -6)]), **wings([(6, -18, 6, -44, 10), (12, -18, 6, -44, 10)])}, 6, 18)
+    _families(arm, G, {"cast": shake})
+    _sclip(arm, "dash", 12, {"root": [K(3, Z0, (0, -0.2, 0.3)), K(9, Z0, (0, -0.2, 0.3))], "body": [K(3, (18, 0, 0)), K(9, (18, 0, 0))], "legs": [K(3, (14, 0, 0), (0, 0.14, 0), (1, 0.7, 1)), K(9, (14, 0, 0), (0, 0.14, 0), (1, 0.7, 1))],
+                             "tail": [K(3, (-16, 0, 0)), K(9, (-16, 0, 0))], **ants([(3, -36, 4), (9, -36, 4)]), **wings([(3, 8, 4, 36), (9, 8, 4, 36)])})
+    _sclip(arm, "jump", 14, {"root": [K(3, Z0, (0, -0.1, 0)), K(7, Z0, (0, 0.6, 0)), K(11, Z0, (0, 0.1, 0))], "body": [K(3, (4, 0, 0)), K(7, (-8, 0, 0)), K(11, (4, 0, 0))],
+                             "legs": [K(7, (14, 0, 0)), K(11, Z0)], **wings([(3, 50, 40), (5, -24, -18), (7, 30, 24), (9, -16, -12), (12, 6, 6)])})
+    _sclip(arm, "hit", 10, {"body": [K(2, (-10, 0, 8), (0, -0.06, -0.14)), K(5, (4, 0, -4), (0, 0, -0.04)), K(8, Z0)], "legs": [K(2, (-20, 0, 0)), K(6, Z0)],
+                            "tail": [K(2, (12, 0, 6)), K(6, Z0)], "core": core([(2, 0.7), (6, 1.0)]), "dust": dust([(2, 1.2, 0.0), (7, 1.0, 0.0)]),
+                            **ants([(2, -24, 16), (6, 0, 0)]), **wings([(2, 36, 28), (5, -6, -4), (9, 4, 4)])})
+    # die: bate as asas fora de ritmo, perde altura, pousa; as asas se fecham para trás sobre o corpo e o pó cai como neve parada
+    _sclip(arm, "die", 34, {
+        "body": [K(4, (-12, 0, 6), (0, 0.14, 0)), K(9, (8, 0, -8), (0, -0.3, 0)), K(13, (-4, 0, 6), (0, -0.2, 0)), K(19, (6, 0, -3), (0, -0.86, 0)), K(23, (2, 0, 0), (0, -1.0, 0)), K(26, (2, 0, 0), (0, -0.97, 0)),
+                 K(29, (2, 0, 0), (0, -1.0, 0))],
+        "legs": [K(4, (-16, 0, 0)), K(13, (10, 0, 0)), K(19, (8, 0, 0), (0, 0.06, 0), (1.05, 0.5, 1.05)), K(23, (0, 0, 0), (0, 0.12, 0), (1.15, 0.2, 1.15)), K(29, (0, 0, 0), (0, 0.12, 0), (1.15, 0.2, 1.15))],
+        "tail": [K(4, (12, 0, 0)), K(13, (-8, 0, 0)), K(19, (4, 0, 0)), K(23, (-3, 0, 0)), K(29, (-3, 0, 0))],
+        "head": [K(4, (-14, 0, 0)), K(13, (6, 0, 0)), K(23, (16, 0, 6)), K(29, (16, 0, 6))], "core": core([(4, 1.5), (9, 1.0), (13, 1.3), (19, 0.6), (25, 0.2), (30, 0.15)]),
+        "dust": dust([(4, 1.2, 0.1), (13, 1.3, -0.1, 20), (19, 1.4, -0.4, 30, 0.6), (25, 1.5, -0.74, 36, 0.2), (30, 1.5, -0.84, 38, 0.04)]),
+        **ants([(4, -24, 16), (13, 10, 6), (23, 40, -4), (29, 40, -4)]),
+        **wings([(4, 52, 30), (7, -16, 20), (10, 40, -10), (13, 10, 30), (16, 34, 8), (19, 16, 10, 20, 6), (23, -4, -3, 52, 16), (26, -7, -5, 60, 18), (29, -8, -6, 62, 18)])})
+
+
 BUILDERS = {
     "mob_thresher": thresher,
     "mob_cocoon_grandmother": cocoon_grandmother,
@@ -1587,5 +2046,7 @@ BUILDERS = {
     "mob_synapse_pedestal_shell": lambda: synapse_pedestal("mob_synapse_pedestal_shell", "shell"),
     "mob_synapse_pedestal_hunger": lambda: synapse_pedestal("mob_synapse_pedestal_hunger", "hunger"),
     "mob_synapse_pedestal_echo": lambda: synapse_pedestal("mob_synapse_pedestal_echo", "echo"),
+    "mob_comb_keeper": comb_keeper,
+    "mob_choir_moth": choir_moth,
 }
 HUMANOIDS = set()                   # todos de peças rígidas (lp.export_glb)
