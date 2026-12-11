@@ -25499,7 +25499,20 @@ func _check_bot_unstuck(gd, sim) -> void:
 		var anchor := hb.position
 		var still := 0.0
 		var worst := 0.0
+		# só o forte roda nestes 25 s: os outros mapas também sorteiam pelo rng da sim e o resultado mudava com o que a suíte
+		# deixou no mundo (2026-12-11: o Escudo dos Mortos mudou o mundo e o bot ficava rondando a 6 m). Congela e devolve.
+		var tiers_keep: bool = sim.tiers_on
+		var booted_keep: bool = sim._tier_booted
+		var tier_t_keep: float = sim._tier_t
+		var thawed: Array = []
+		for mid2 in sim.maps:
+			if mid2 != "fort_bones" and not bool(sim.maps[mid2].get("frozen", false)):
+				sim.maps[mid2]["frozen"] = true
+				thawed.append(mid2)
+		sim.tiers_on = true
+		sim._tier_booted = true                  # sem TierSystem.boot
 		for i in range(int(25.0 * 20)):
+			sim._tier_t = -1.0e9                 # sem TierSystem.refresh (descongelaria pelo jogador)
 			sim.tick(0.05)
 			if hb.position.distance_to(mob.position) < 4.0:
 				near = true
@@ -25510,6 +25523,11 @@ func _check_bot_unstuck(gd, sim) -> void:
 			else:
 				still += 0.05
 				worst = maxf(worst, still)
+		for mid2 in thawed:
+			sim.maps[mid2].erase("frozen")
+		sim.tiers_on = tiers_keep
+		sim._tier_booted = booted_keep
+		sim._tier_t = tier_t_keep
 		check(worst < 6.0, "bot preso a um alvo atrás do muro não fica %.0f s parado empurrando a parede (ficou %.1f s; em %s)" % [6.0, worst, hb.position])
 		check(near or b2.hunt_target_id != mob.id, "... e em 25 s chega pelo portão ou larga o alvo (alvo %d, monstro %d, em %s)" % [b2.hunt_target_id, mob.id, hb.position])
 		sim.despawn(hb)
