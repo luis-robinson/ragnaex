@@ -264,7 +264,7 @@ static func _effects(sim: WorldSim, m: Dictionary, c: Dictionary) -> void:
 			if not _renew(e.buffs, Balance.CREEP_SWARM_BUFF):
 				e.put_buff({"id": Balance.CREEP_SWARM_BUFF, "remaining": Balance.CREEP_STATUS_KEEP, "speed_pct": Balance.CREEP_SWARM_SPEED_PCT, "mob_stat": true})
 				e.recompute_stats()
-			if e.hp < e.stats.max_hp and (raid_boss_regen or not md.is_boss):    # chefe de raide: sem regen (CREEP_RAID_BOSS_REGEN)
+			if e.hp < e.stats.max_hp and (raid_boss_regen or not (md.is_boss or e.boss_id >= 0)):    # chefe de raide e lacaios dele: sem regen (CREEP_RAID_BOSS_REGEN)
 				e.hp = minf(e.stats.max_hp, e.hp + e.stats.max_hp * Balance.CREEP_SWARM_REGEN_PCT / 100.0 * step)
 			continue
 		if not on or not (e.is_character() or e.kind == SimEntity.Kind.SUMMON or (e.kind == SimEntity.Kind.NPC and e.guard)):

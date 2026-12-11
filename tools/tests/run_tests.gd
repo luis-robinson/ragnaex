@@ -50347,6 +50347,8 @@ func _check_r2_heroic(gd, _sim, _save) -> void:
 	var at := Vector3(0, 0, 0)
 	var keeper: SimEntity = ws.spawn_monster(gd.monsters["boss_r2_comb_keeper"], mp, at)
 	var trash: SimEntity = ws.spawn_monster(gd.monsters["gnawer_b1"] if gd.monsters.has("gnawer_b1") else gd.monsters["comb_larva"], mp, at + Vector3(2, 0, 0))
+	var ped: SimEntity = ws.spawn_monster(gd.monsters["pedestal_link"], mp, at + Vector3(-2, 0, 0))     # lacaio do chefe (pedestal do Coração)
+	ped.boss_id = keeper.id
 	var grid: Dictionary = CreepSystem.creep_grid(ws, mp)
 	if grid.is_empty():
 		check(false, "r2_heroic: %s tem grade de biomassa" % mp)
@@ -50354,9 +50356,20 @@ func _check_r2_heroic(gd, _sim, _save) -> void:
 		CreepSystem.set_region(ws, mp, at, 12.0, "", CreepSystem.FORCE_ON)
 		keeper.hp = keeper.stats.max_hp * 0.5
 		trash.hp = trash.stats.max_hp * 0.5
+		ped.hp = ped.stats.max_hp * 0.5
 		CreepSystem._effects(ws, m, grid)
 		check(CreepSystem.creep_on(m, keeper.position) and is_equal_approx(keeper.hp, keeper.stats.max_hp * 0.5) and trash.hp > trash.stats.max_hp * 0.5 and trash.monster_def.faction == Balance.CREEP_SWARM_FACTION,
 			"r2_heroic: na biomassa da raide o chefe não regenera e o enxame comum sim (chefe %.3f, comum %.3f)" % [keeper.hp / keeper.stats.max_hp, trash.hp / trash.stats.max_hp])
+		check(ped.monster_def.faction == Balance.CREEP_SWARM_FACTION and is_equal_approx(ped.hp, ped.stats.max_hp * 0.5),
+			"r2_heroic: lacaio do chefe de raide (pedestal) também não regenera na biomassa (%.3f)" % (ped.hp / ped.stats.max_hp))
+	# pedestais do Coração na Heroica: × R2_PEDESTAL_HEROIC_HP (a Normal não muda)
+	for pid in ["pedestal_link", "pedestal_shell", "pedestal_hunger", "pedestal_echo"]:
+		var pn: MonsterDef = gd.monsters[pid].duplicate(true)
+		InstanceSystem.apply_boss_mods(pn, all.get(pid, {}), false)
+		var ph: MonsterDef = gd.monsters[pid].duplicate(true)
+		InstanceSystem.apply_boss_mods(ph, all.get(pid, {}), true)
+		check(pn.hp == gd.monsters[pid].hp and is_equal_approx(ph.hp, roundf(gd.monsters[pid].hp * Balance.R2_PEDESTAL_HEROIC_HP)),
+			"r2_heroic: %s na Heroica tem a vida × R2_PEDESTAL_HEROIC_HP (Normal igual)" % pid)
 
 ## Saque (2 posições por chefe, arma/mão secundária no Coração), Heroica +4, montaria Escaravelho de Coral e o título.
 func _check_r2_loot(gd, _sim, _save) -> void:

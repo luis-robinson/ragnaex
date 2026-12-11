@@ -130,6 +130,9 @@ func _trial(raid: String, trial: int, seed0: int, limit: float) -> bool:
 			var mobs: Array = (Sim.maps[rmap]["entities"] as Array).filter(func(o): return o.kind == SimEntity.Kind.MONSTER and o.is_alive())
 			var bs: Array = mobs.filter(func(o): return o.monster_def.id == final)
 			var bh := "-" if bs.is_empty() else "%.0f%% alvo=%d" % [100.0 * bs[0].hp / maxf(1.0, bs[0].stats.max_hp), bs[0].aggro_target]
+			if not bs.is_empty():                  # lacaios do chefe (vida %, quem bate) e o escudo dele
+				var adds: Array = mobs.filter(func(o): return o.boss_id == bs[0].id).map(func(o): return "%s:%.0f%%" % [o.monster_def.id, 100.0 * o.hp / maxf(1.0, o.stats.max_hp)])
+				bh += " ward=%.2f lacaios=%s" % [bs[0].ward, adds]
 			var dg := ""
 			if lead.map_id == rmap and BotDungeon.active(Sim.maps[rmap]):    # fase do líder e objetivo da rota (onde travou)
 				var st := BotDungeon.state(Sim, Sim.maps[rmap])

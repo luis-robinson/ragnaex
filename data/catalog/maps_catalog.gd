@@ -3722,6 +3722,10 @@ static func rift_boss_mods(rid: String) -> Dictionary:
 				"boss_choir_heart": {"heroic_phases": [{"hp": 0.4, "say": "(o Pedestal da Fome volta a acender)",
 					"summon": {"id": "pedestal_hunger", "own": true, "count": 1, "max": 1, "abs": true, "at": [[-8.49, -9.01]]}}],
 					"heroic_berserk_s": Balance.R2_HEART_HEROIC_BERSERK_S},
+				"pedestal_link": {"heroic_hp": Balance.R2_PEDESTAL_HEROIC_HP},
+				"pedestal_shell": {"heroic_hp": Balance.R2_PEDESTAL_HEROIC_HP},
+				"pedestal_hunger": {"heroic_hp": Balance.R2_PEDESTAL_HEROIC_HP},
+				"pedestal_echo": {"heroic_hp": Balance.R2_PEDESTAL_HEROIC_HP},
 			}
 		# R3 M6 (§2): 1 mecânica a mais por chefe, só na Heroica (mesmas chaves genéricas do R1)
 		"throne_heart_w1":

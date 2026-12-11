@@ -3784,7 +3784,11 @@ const R2_MAW_HEROIC_BERSERK_S := 300.0
 const R3_BRUTE_HEROIC_BERSERK_S := 300.0
 ## Coração do Coro na Heroica: fúria ×20 aos 120 s era parede (como o Eco do R1).
 const R2_HEART_HEROIC_BERSERK_S := 480.0
-## Chefe de raide não regenera na biomassa (decisão 2026-12-11, todas as dificuldades): 1%/s da vida máx. passava do dano de 10 bots.
+## Pedestais-sinapse do Coração na Heroica: × a vida do eco (o eco do 60 os deixa com 4,7% da vida do chefe; 10 bots, divididos nos 4 e
+## longe da Maré, levavam 1,5-2 min em cada enquanto a Fome curava o Coração de volta a 100%).
+const R2_PEDESTAL_HEROIC_HP := 0.3
+## Chefe de raide (e os lacaios dele: pedestais do Coração) não regenera na biomassa (decisão 2026-12-11, todas as dificuldades):
+## 1%/s da vida máx. passava do dano de 10 bots.
 const CREEP_RAID_BOSS_REGEN := false
 ## Pontos da raide sem o JSON novo (boss_hint) ainda: offsets [dx, dz] da casa do chefe. O JSON (MapDef.boss_points) sempre vence.
 const R1_HINT_FALLBACK := {
