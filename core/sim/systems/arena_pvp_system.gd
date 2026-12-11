@@ -19,11 +19,20 @@ static var probe_hp := -1.0                   # idem para PVP_HP_MULT
 static func hp_mult() -> float:
 	return probe_hp if probe_hp >= 0.0 else Balance.PVP_HP_MULT
 
-static func dmg_mult() -> float:
-	return probe_dmg if probe_dmg >= 0.0 else Balance.PVP_DMG_MULT
+## Dano PvP: PVP_DMG_MULT x o fator do formato da luta (PVP_FORMAT_MULT[fmt][0]; sem `sim`/luta = 1).
+static func dmg_mult(sim: WorldSim = null) -> float:
+	return (probe_dmg if probe_dmg >= 0.0 else Balance.PVP_DMG_MULT) * format_mult(sim, 0)
 
-static func heal_mult() -> float:
-	return probe_heal if probe_heal >= 0.0 else Balance.PVP_HEAL_MULT
+## Cura PvP: PVP_HEAL_MULT x o fator do formato (PVP_FORMAT_MULT[fmt][1]).
+static func heal_mult(sim: WorldSim = null) -> float:
+	return (probe_heal if probe_heal >= 0.0 else Balance.PVP_HEAL_MULT) * format_mult(sim, 1)
+
+## Fator do formato da luta em andamento (i: 0 = dano, 1 = cura); 1 sem luta. Ex.: `format_mult(sim, 0)` no 3x3 = 4.
+static func format_mult(sim: WorldSim, i: int) -> float:
+	if sim == null:
+		return 1.0
+	var f: Variant = Balance.PVP_FORMAT_MULT.get(str(match_of(sim).get("format", "")))
+	return float(f[i]) if f is Array else 1.0
 const INSIGNIA := "pvp_insignia"
 
 # ---------------------------------------------------------------------------

@@ -19,6 +19,10 @@ var times: Array = []
 var draws := 0
 var timeouts := 0
 var cc_max := 0.0
+var dmg_tick := {}
+var heal_tick := {}
+var hp_gain := {}
+var heal_sum := {}
 
 func _ready() -> void:
 	await get_tree().process_frame
@@ -52,6 +56,7 @@ func _ready() -> void:
 		Sim.load_map(GameData.maps[aid])
 	if trace:
 		Events.damage_dealt.connect(_on_dmg)
+		Events.healed.connect(_on_heal)
 	var n: int = Balance.PVP_FORMATS.get(fmt, 1)
 	var stats := {}
 	for b in builds:
@@ -123,7 +128,7 @@ func _ready() -> void:
 		print("PVP_PHASES " + " ".join(keys.slice(0, 12).map(func(k2): return "%s=%.0fms" % [k2, float(Sim.prof[k2]) / 1000.0])))
 	print("PVP_SUM fmt=%s lutas=%d tempo_medio=%.0f tempo_min=%.0f tempo_max=%.0f empates=%d sem_fim=%d cc_max=%.1f acima65=%d fora_60_150=%d hp=%.2f dmg=%.2f heal=%.2f" % [fmt,
 		times.size(), avg, times.min() if not times.is_empty() else 0.0, times.max() if not times.is_empty() else 0.0, draws, timeouts, cc_max, over, out,
-		ArenaPvpSystem.hp_mult(), ArenaPvpSystem.dmg_mult(), ArenaPvpSystem.heal_mult()])
+		ArenaPvpSystem.hp_mult(), ArenaPvpSystem.dmg_mult() * float(Balance.PVP_FORMAT_MULT.get(fmt, [1.0, 1.0])[0]), ArenaPvpSystem.heal_mult() * float(Balance.PVP_FORMAT_MULT.get(fmt, [1.0, 1.0])[1])])
 	get_tree().quit()
 
 ## Uma luta; devolve [1 = time de ka venceu, -1 = kb venceu, 0 = empate/sem fim, tempo da luta em s].
@@ -140,11 +145,23 @@ func _fight(ka: Array, kb: Array, fmt: String, i: int) -> Array:
 	var us0 := Time.get_ticks_usec()
 	var nt := 0
 	while str(mt["phase"]) != "end" and t < limit:
+		var hp0: Array = (team_a + team_b).map(func(e: SimEntity): return e.hp)
 		Sim.tick(dt)
+		if trace:
+			var all: Array = team_a + team_b
+			for j in all.size():
+				var en: SimEntity = all[j]
+				var gain := en.hp - float(hp0[j]) + float(dmg_tick.get(en.id, 0)) - float(heal_tick.get(en.id, 0))
+				if gain > 0.5:
+					hp_gain[en.id] = float(hp_gain.get(en.id, 0.0)) + gain
+			dmg_tick.clear()
+			heal_tick.clear()
 		t += dt
 		nt += 1
 		if trace and fmod(t, 1.0) < 1.0 / 60.0:
-			print("PVP_TRACE t=%.0f fase=%s %s" % [t, str(mt["phase"]), " | ".join((team_a + team_b).map(func(e: SimEntity): return "%s %s hp=%.0f/%.0f st=%d x=%.1f" % [e.name, e.build_id, e.hp, e.stats.max_hp, e.state, e.position.x]))])
+			print("PVP_TRACE t=%.0f fase=%s %s" % [t, str(mt["phase"]), " | ".join((team_a + team_b).map(func(e: SimEntity): return "%s %s hp=%.0f/%.0f sh=%.0f st=%d x=%.1f" % [e.name, e.build_id, e.hp, e.stats.max_hp, e.shield_hp, e.state, e.position.x]))])
+	if trace:
+		print("PVP_GAIN sem_fonte=%s curas=%s" % [str(hp_gain), str(heal_sum)])
 	var res := str(mt["result"])
 	if res == "":
 		timeouts += 1
@@ -172,7 +189,14 @@ func _bot(key: String, map_id: String) -> SimEntity:
 		RosterSystem.set_level(Sim, b, Balance.PVP_MIN_LEVEL, parts[1])
 	return b
 
+func _on_heal(src: int, t: int, amount: int) -> void:
+	heal_tick[t] = int(heal_tick.get(t, 0)) + amount
+	var es: SimEntity = Sim.entities.get(src)
+	var key := "%s->%d" % [es.build_id if es else str(src), t]
+	heal_sum[key] = int(heal_sum.get(key, 0)) + amount
+
 func _on_dmg(a: int, t: int, amount: int, crit: bool, _blocked: bool, kind: String) -> void:
+	dmg_tick[t] = int(dmg_tick.get(t, 0)) + amount
 	var ea: SimEntity = Sim.entities.get(a)
 	var sk := ea.current_skill.id if ea != null and ea.current_skill != null else "-"
 	print("PVP_DMG %s -> %d: %d %s%s skill=%s" % [ea.build_id if ea else str(a), t, amount, kind, " crit" if crit else "", sk])

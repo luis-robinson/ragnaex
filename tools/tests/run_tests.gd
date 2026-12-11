@@ -4574,6 +4574,8 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_arena(gd, sim, save)
 	_reseed(sim, "_check_pvp")
 	_check_pvp(gd, sim, save)
+	_reseed(sim, "_check_pvp_team_ai")
+	_check_pvp_team_ai(gd, sim)
 	_reseed(sim, "_check_gvg_ai")
 	_check_gvg_ai(gd, sim, save)
 	_reseed(sim, "_check_gvg_map")
@@ -51504,6 +51506,84 @@ func _check_lapidary(gd, sim, _save) -> void:
 	check(GemSystem.near_lapidary(sim, b), "lapidary: perto do Lapidário de Aldara conta como bancada")
 	sim.despawn(b)
 ## Arena PvP (design/gdd/arenas-pvp.md; ArenaPvpSystem, PvpBrain, CcDrSystem._apply_pvp).
+## IA de time na Arena (PvpBrain, GDD arenas-pvp §3.8): foco único com prioridade ao curandeiro e sem troca à toa,
+## tanque separa o aliado apertado e segura a frente, curandeiro atrás do tanque, fator do formato. `--only=pvp_team`
+func _check_pvp_team_ai(gd, sim) -> void:
+	check(is_equal_approx(ArenaPvpSystem.format_mult(sim, 0), 1.0) and is_equal_approx(ArenaPvpSystem.format_mult(null, 1), 1.0), "pvp time: sem luta o fator do formato é 1")
+	var keys := ["paladin:guardiao", "bishop:sacerdote", "berserker:punhos"]
+	var a: Array = keys.map(func(k: String): return _pvp_team_bot(gd, sim, k, "pvp_pit"))
+	var b: Array = keys.map(func(k: String): return _pvp_team_bot(gd, sim, k, "pvp_pit"))
+	var mt := ArenaPvpSystem.start_match(sim, a, b, "3x3", "pvp_pit")
+	mt["phase"] = "fight"
+	mt["t"] = 0.0
+	check(is_equal_approx(ArenaPvpSystem.dmg_mult(sim), Balance.PVP_DMG_MULT * float(Balance.PVP_FORMAT_MULT["3x3"][0]))
+		and is_equal_approx(ArenaPvpSystem.heal_mult(sim), Balance.PVP_HEAL_MULT * float(Balance.PVP_FORMAT_MULT["3x3"][1])), "pvp time: 3x3 usa PVP_FORMAT_MULT no dano e na cura")
+	var pens: Array = (a + b).map(func(x: SimEntity): return x.position)
+	var c := MapsCatalog.pvp_center("pvp_pit")
+	for i in 3:
+		a[i].position = c + Vector3(-4.0, 0, float(i) * 2.0 - 2.0)      # frente a frente, ao alcance do foco
+		b[i].position = c + Vector3(4.0, 0, float(i) * 2.0 - 2.0)
+	var roles: Array = a.map(func(x: SimEntity): return ProgressionSystem.role_of(sim, x))
+	check(roles[0] == "tank" and roles[1] == "healer", "pvp time: papéis da sonda (tanque, cura, dano): %s" % str(roles))
+	# foco do time: o curandeiro inimigo (vida cheia, peso PVP_BOT_HEALER_FOCUS), o mesmo para todos
+	var f1: SimEntity = PvpBrain.team_focus(sim, mt, "A", a, b)
+	check(f1 == b[1] and PvpBrain.team_focus(sim, mt, "A", a, b) == f1, "pvp time: foco único no curandeiro inimigo ao alcance (%s)" % (f1.build_id if f1 else "-"))
+	# só troca quando o novo vale PVP_BOT_FOCUS_STICK x o atual
+	var cur_v := PvpBrain.focus_value(sim, f1)
+	b[2].hp = cur_v * (Balance.PVP_BOT_FOCUS_STICK + 0.1)
+	mt["ai"]["A"]["focus_t"] = -INF
+	check(PvpBrain.team_focus(sim, mt, "A", a, b) == f1, "pvp time: foco não troca por pouco (pegajoso)")
+	b[2].hp = cur_v * (Balance.PVP_BOT_FOCUS_STICK - 0.2)
+	mt["ai"]["A"]["focus_t"] = -INF
+	check(PvpBrain.team_focus(sim, mt, "A", a, b) == b[2], "pvp time: foco troca para quem está bem mais fraco")
+	b[2].hp = b[2].stats.max_hp
+	# tanque separa: inimigo colado no aliado ferido
+	a[1].hp = a[1].stats.max_hp * (Balance.PVP_BOT_PEEL_HP - 0.2)
+	b[2].position = a[1].position + Vector3(Balance.PVP_BOT_PEEL_R * 0.5, 0, 0)
+	check(PvpBrain.peel_target(a[0], a, b) == b[2], "pvp time: tanque separa quem aperta o aliado ferido")
+	a[1].hp = a[1].stats.max_hp
+	check(PvpBrain.peel_target(a[0], a, b) == null, "pvp time: ninguém ferido = sem separar")
+	# lugar do curandeiro: atrás do tanque, longe do time inimigo, dentro do círculo
+	var spot := PvpBrain.healer_spot(sim, mt, a[1], a, b)
+	var foe_mid := Vector3.ZERO
+	for x: SimEntity in b:
+		foe_mid += x.position / float(b.size())
+	check(spot != Vector3.INF and spot.distance_to(foe_mid) > a[0].position.distance_to(foe_mid) and Vector2(spot.x - c.x, spot.z - c.z).length() <= PvpBrain.zone_r(mt),
+		"pvp time: curandeiro fica atrás do tanque e dentro do círculo")
+	# luta curta: o tanque avança para o time inimigo (não volta ao cercado), curandeiro na guia, ninguém fora do círculo
+	for i in 6:
+		(a + b)[i].position = pens[i]                    # de volta às largadas
+	var start0: Vector3 = a[0].position
+	mt["ai"] = {}
+	for i in 240:
+		sim.tick(0.05)
+	var foe_mid2 := Vector3.ZERO
+	var alive_b := b.filter(func(x: SimEntity): return x.is_alive())
+	for x: SimEntity in alive_b:
+		foe_mid2 += x.position / float(maxi(1, alive_b.size()))
+	check(a[0].position.distance_to(start0) > 4.0 and a[0].position.distance_to(foe_mid2) < start0.distance_to(foe_mid2),
+		"pvp time: tanque deixou o cercado e segura a frente (%.1f m andados, %.1f m do time inimigo)" % [a[0].position.distance_to(start0), a[0].position.distance_to(foe_mid2)])
+	var hs := PvpBrain.healer_spot(sim, mt, a[1], a, b)
+	check(not a[1].is_alive() or hs == Vector3.INF or a[1].position.distance_to(hs) <= Balance.PVP_BOT_HEALER_LEASH + 3.0,
+		"pvp time: curandeiro na guia atrás do tanque (%.1f m do lugar)" % (a[1].position.distance_to(hs) if hs != Vector3.INF else 0.0))
+	var out := 0
+	for x: SimEntity in a + b:
+		if x.is_alive() and ArenaPvpSystem.outside_zone(sim, x):
+			out += 1
+	check(out == 0 and int(mt["ai"]["A"]["focus"]) >= 0, "pvp time: ninguém fora do círculo e o time tem foco")
+	ArenaPvpSystem.finish(sim, "probe")
+	for x: SimEntity in a + b:
+		if sim.entities.has(x.id):
+			sim.despawn(x)
+
+func _pvp_team_bot(gd, sim, key: String, map_id: String) -> SimEntity:
+	var cls: ClassDef = gd.classes[key.get_slice(":", 0)]
+	var bot: SimEntity = sim.spawn_bot(cls, "Time%d" % sim.entities.size(), map_id, Vector3.ZERO, Balance.PVP_MIN_LEVEL)
+	var build := key.get_slice(":", 1)
+	if build != bot.build_id:
+		RosterSystem.set_level(sim, bot, Balance.PVP_MIN_LEVEL, build)
+	return bot
+
 func _check_pvp(gd, sim, save) -> void:
 	var pl: SimEntity = sim.player
 	if pl.party_id >= 0:

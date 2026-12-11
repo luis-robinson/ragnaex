@@ -4210,6 +4210,7 @@ const PVP_FORMATS := {"1x1": 1, "2x2": 2, "3x3": 3}     # formato -> jogadores p
 const PVP_HP_MULT := 6.0                      # vida máxima de quem luta na arena (decisão do usuário 2026-12-11: lutas de 60-150 s)
 const PVP_DMG_MULT := 0.06                    # dano personagem x personagem (P4; calibrado 2026-12-11 com pvp_probe: 0,5 dava lutas de 6-13 s)
 const PVP_HEAL_MULT := 0.15                   # cura em quem está na arena (calibrado: 0,4 deixava o Sacerdote invencível no 1x1)
+const PVP_FORMAT_MULT := {"1x1": [1.0, 1.0], "2x2": [4.0, 0.3], "3x3": [4.0, 0.3]}     # [dano, cura] x PVP_DMG/HEAL_MULT por formato (2026-12-11: time com curandeiro e tanque parava até o círculo, 260 s)
 const PVP_DR := [1.0, 0.5, 0.25, 0.0]         # controle: 1ª cheia, 2ª 50%, 3ª 25%, depois imune (por tipo)
 const PVP_DR_RESET_S := 15.0                  # janela/imunidade do retorno decrescente
 const ARENA_PVP_PREP_S := 15.0                # portões fechados: buffs e posição
@@ -4249,4 +4250,16 @@ const PVP_SEASON_TITLE_TIER := "Ouro"         # fim da temporada: pico nesta fai
 ## Bots no PvP (PvpBrain)
 const PVP_BOT_DASH_CC := true                 # guardam o dash para sair do controle
 const PVP_BOT_HEALER_HIDE := 6.0              # m do pilar mais perto que o curandeiro procura quando ferido
-const PVP_BOT_FOCUS_LOW := 0.45               # foco troca para quem está abaixo disto da vida
+const PVP_BOT_FOCUS_EVERY := 1.5             # s entre reavaliações do foco do time (PvpBrain.team_focus)
+const PVP_BOT_FOCUS_STICK := 0.7             # troca de foco só se o novo valer até isto x o atual (vida)
+const PVP_BOT_FOCUS_REACH := 16.0            # m do centro do time: inimigo "ao alcance" para o foco
+const PVP_BOT_HEALER_FOCUS := 0.35           # curandeiro inimigo pesa isto x a vida no foco (prioridade)
+const PVP_BOT_PEEL_HP := 0.6                 # tanque separa quem aperta o aliado abaixo disto da vida
+const PVP_BOT_PEEL_R := 5.0                  # m: inimigo tão perto do aliado ferido = apertando
+const PVP_BOT_HEALER_BACK := 4.5             # m atrás do tanque (lado oposto ao time inimigo) onde o curandeiro fica
+const PVP_BOT_HEALER_LEASH := 7.0            # m: o curandeiro não sai disto do lugar dele
+const PVP_BOT_HEALER_HIDE_HP := 0.5          # curandeiro alvo de alguém abaixo disto da vida vai ao pilar
+const PVP_BOT_HIT_WINDOW := 2.0              # s da janela de "levou dano" (alvo de alguém)
+const PVP_BOT_HIT_PCT := 0.03                # fração da vida perdida na janela = é o alvo
+const PVP_BOT_ZONE_MARGIN := 1.5             # m de folga para dentro da borda do círculo
+const PVP_BOT_BLOCK := false                  # guarda reativa dos bots na arena (true = a do PvE; tanques viviam de guarda)

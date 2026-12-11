@@ -2157,7 +2157,7 @@ func _deal_damage(attacker: SimEntity, target: SimEntity, amount: int, crit: boo
 	if not target.is_alive() or target.is_perched() or target.shade:
 		return false
 	if attacker != null and attacker != target and attacker.pvp_side != "" and target.pvp_side != "":
-		amount = maxi(1, roundi(float(amount) * ArenaPvpSystem.dmg_mult()))     # Arena PvP: dano entre personagens
+		amount = maxi(1, roundi(float(amount) * ArenaPvpSystem.dmg_mult(self)))     # Arena PvP: dano entre personagens (x fator do formato)
 	if target.arrive_left > 0.0 and attacker != target:          # chegando (tela de carregamento): nada pega, nem dano no tempo
 		return false
 	if attacker != target and not target.sig.is_empty() and target.sig.has("hold"):     # R1 (M5, R-N2): chefe na transição é intocável
@@ -2332,7 +2332,7 @@ func _heal(src: SimEntity, target: SimEntity, amount: int, share := true) -> voi
 	if not target.is_alive() or amount <= 0:
 		return
 	if target.pvp_side != "":
-		amount = roundi(float(amount) * ArenaPvpSystem.heal_mult() * (Balance.PVP_ZONE_HEAL_MULT if ArenaPvpSystem.outside_zone(self, target) else 1.0))     # Arena PvP: cura reduzida; fora do círculo, quase nada
+		amount = roundi(float(amount) * ArenaPvpSystem.heal_mult(self) * (Balance.PVP_ZONE_HEAL_MULT if ArenaPvpSystem.outside_zone(self, target) else 1.0))     # Arena PvP: cura reduzida; fora do círculo, quase nada
 		if amount <= 0:
 			return
 	var before := target.hp

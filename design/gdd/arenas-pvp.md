@@ -49,7 +49,7 @@ Entrada pelos dois lados, portões abrem depois de `ARENA_PVP_PREP_S` (15 s: buf
 Morto assiste. Poções: `ARENA_PVP_POTIONS` por luta (padrão 2). Invocações contam como do dono. Suprema (R) vale, carga
 começa em 0. Aos `ARENA_PVP_SHRINK_S` (180 s) o círculo fecha até o centro em 60 s (dano % da vida por s fora).
 
-**3.4 Regras só no PvP** (P4): dano × `PVP_DMG_MULT`, cura × `PVP_HEAL_MULT`; controle (atordoar, enraizar, lentidão,
+**3.4 Regras só no PvP** (P4): dano × `PVP_DMG_MULT`, cura × `PVP_HEAL_MULT` (× o fator do formato `PVP_FORMAT_MULT`: 2x2/3x3 dano ×4, cura ×0,3, calibrado 2026-12-11; sem ele o time com curandeiro e tanque só caía no círculo); controle (atordoar, enraizar, lentidão,
 medo) com **rendimento decrescente** por alvo: 100% → 50% → 25% → imune por `PVP_DR_RESET_S`. Execuções e
 "% da vida máxima" de monstro não valem em personagem (já é regra de chefe/elite).
 
@@ -65,7 +65,9 @@ jogo, metade. Loja: títulos por faixa, a montaria **Grifo de Bronze da Arena** 
 estandarte nas costas, poções/elixires, Pedras de Engaste (liga com `profissoes.md`).
 
 **3.8 Bots no PvP.** `PvpBrain` por cima do `BotBrain`, aproveitando o `GvgBrain` (papéis, foco de alvo): foco no curandeiro ou
-no mais fraco, tanque provoca/separa, curandeiro se esconde no pilar, guarda o dash para sair do controle. Três dificuldades
+no mais fraco, tanque provoca/separa, curandeiro se esconde no pilar, guarda o dash para sair do controle. Em time (2026-12-11):
+foco único por lado com prioridade ao curandeiro e troca pegajosa (`PvpBrain.team_focus`), tanque na frente sem voltar ao cercado e sem guarda reativa
+(`PVP_BOT_BLOCK`), curandeiro atrás do tanque (`healer_spot`), ninguém sai do círculo; números `PVP_BOT_*`. Três dificuldades
 de bot pela classificação (tempo de reação e quão bem guardam o dash).
 
 **3.9 Temporada** (P6): dura `PVP_SEASON_H` horas de jogo (save). No fim: título e montaria pelo pico; classificação volta
