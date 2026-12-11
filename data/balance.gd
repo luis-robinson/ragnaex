@@ -588,6 +588,9 @@ const CREEP_DEBUFF := "devorar"
 const VOTIVE_UNIT_MOD := {"hp": 1.3, "atk": 1.1}
 const VOTIVE_GRADE_MODS := {1: {"hp": 1.0, "atk": 1.0}, 2: {"hp": 1.15, "atk": 1.1}}     # Ungido: 1,0–1,5 (check)
 const VOTIVE_SPAWN_MULT := 0.8          # spawners votivos nascem com × isto (WP5; 0,6–1,0)
+## Mapa votivo com bando a mais (pedido 2026-12-11: Campos de Cinza com o triplo): × a contagem de todo spawner votivo comum e dos cães
+## (altar, ondas do Tributo e chefes fora); o raio não muda (bando mais denso; o lugar do Arauto fica livre).
+const VOTIVE_MAP_SPAWN_MULT := {"field_ash": 3.0}
 const VOTIVE_ELITE_HP_FLOOR := 2.0      # piso de vida do elite votivo em comuns do mesmo nível (1,5–3,0)
 ## Elite leve (Porta-Estandartes, "vida ×0,8" do GDD §3): piso menor (decisão do usuário 2026-12-03; solo perdia 1-2 de 8 duelos com 54% de vida).
 const VOTIVE_LIGHT_ELITE_HP_FLOOR := 1.6
@@ -1667,7 +1670,7 @@ const RAID_SCALE_TO_MAP := {"field_ruins": 30, "city_semeadura": 15, "city_conco
 ## Vazio desde o Cerco Vivo do Bastião (design/gdd/bastiao-cerco-vivo.md R1: o field_ruins passou para o SiegeSystem).
 const RAID_SYNC_MAPS := {}
 ## Teto de invasores por leva por mapa (no lugar de RAID_WAVE_CAP; o último front segue em RAID_WAVE_CAP_LAST).
-const RAID_WAVE_CAP_MAP := {"field_ruins": 80}
+const RAID_WAVE_CAP_MAP := {"field_ruins": 80, "city_concordia": 100}
 const RAID_SCALE_HP_PCT := 8.0
 const RAID_SCALE_ATK_PCT := 6.0
 const RAID_SCALE_DEF_PCT := 6.0
@@ -2179,11 +2182,14 @@ const SIEGE_XP_SHARE := 0.8               # meta das sondas: XP/min do cerco <= 
 ## Tabelas por pressão (S1 do design/gdd/bastiao-cerco-vivo.md; SiegeSystem.ptab): `every_mult`/`size_mult`/`big_nth`/`harass_mult`
 ## trocam SIEGE_EVERY_MULT/SIZE_MULT/BIG_NTH/HARASS_MULT inteiras no mapa. Bastião: pressão 1-4, tamanho x1,0 sempre (D4),
 ## frequência sobe a cada forte retomado (F1: 150 / 115 / 90 s); assédio 10% entre o Posto (8) e o Porto (12).
+## Investida da Concórdia: × a leva (4 Lâminas + 2 Cães = 81; a grande + Porta-Estandartes = 95). Teto em RAID_WAVE_CAP_MAP.
+const CONCORDIA_WAVE_MULT := 13.5
 const SIEGE_MAP := {
 	# Forte Semeadura (Ato IV, S0): pressão fixa 1 (Fustigar), leva inteira (sem o x0,6 da patrulha), uma a cada ~2 min, sem assédio
 	"city_semeadura": {"first_wave": 40.0, "every_mult": {1: 1.0}, "size_mult": {1: 1.0}, "big_nth": {1: 2}},
-	# Acampamento da Concórdia (Ato V, S0): o mesmo ritmo do Forte (um trecho, pressão 1)
-	"city_concordia": {"first_wave": 40.0, "every_mult": {1: 1.0}, "size_mult": {1: 1.0}, "big_nth": {1: 2}},
+	# Acampamento da Concórdia (Ato V, S0): o mesmo ritmo do Forte (um trecho, pressão 1); leva × CONCORDIA_WAVE_MULT (pedido 2026-12-11:
+	# um exército, 80+ por investida em vez de 6-7)
+	"city_concordia": {"first_wave": 40.0, "every_mult": {1: 1.0}, "size_mult": {1: CONCORDIA_WAVE_MULT}, "big_nth": {1: 2}},
 	"field_forest": {"first_wave": 60.0, "first_harass": 40.0, "harass_every": 60.0, "harass_dmg_pct": 8.0, "harass_shooters": 2},
 	"field_ruins": {"first_wave": 60.0, "first_harass": 40.0, "harass_every": 55.0, "harass_dmg_pct": 10.0, "harass_shooters": 3,
 		"every_mult": {1: 2.0, 2: 1.0, 3: 0.77, 4: 0.6}, "size_mult": {1: 0.6, 2: 1.0, 3: 1.0, 4: 1.0},
@@ -2200,6 +2206,9 @@ const SIEGE_STAGGER := {
 	"field_ruins": {"gap": 5.0, "arc": 14.0, "lane": 3.0, "muster": 4.0,
 		"order": {"larva": 0, "rot_wolf": 0, "tower_bat": 0, "rot_zombie": 1, "skeleton": 1, "cultist": 1, "rot_ghoul": 2, "skel_guard": 2, "ghost": 2,
 			"skel_archer": 3, "citadel_adept": 3, "rot_bear": 3, "citadel_knight": 3, "citadel_horror": 3}},
+	# Concórdia (exército de 80+, 2026-12-11): cães na frente, a fila de Lâminas, os estandartes atrás
+	"city_concordia": {"gap": 4.0, "arc": 18.0, "lane": 4.0, "muster": 4.0,
+		"order": {"ember_hound_g1": 0, "votive_blade_g1": 1, "votive_bearer_g1": 2}},
 }
 ## Guarnição do Acampamento Avançado (Kharzun 40-45): vida e ataque dos soldados da Aurora x isto. Regra: o acampamento segura
 ## o Contra-ataque (K0, Canil + Cidadela) sozinho em >= 75% (raid_probe --map=field_kharzun --bots=0).
@@ -3769,6 +3778,14 @@ const R1_COUNCIL_HEROIC_HP := 0.48
 ## Eco na Heroica: fúria (×20) aos 120 s era parede (a luta com 10 bots passa de 5 min) -> enlouquece aos R1_ECHO_HEROIC_BERSERK_S.
 const R1_ECHO_HEROIC_BERSERK_S := 480.0
 const R1_PACKS := {"w1": 10, "w2": 10, "w3": 8}
+## R2/R3 Heroica com bots (2026-12-11, o molde do R1): a Normal não muda.
+## Corrida de dano (fúria ×6 aos 150 s) que 10 bots não fecham: a Boca e o Coroado levam ~230 s na Heroica.
+const R2_MAW_HEROIC_BERSERK_S := 300.0
+const R3_BRUTE_HEROIC_BERSERK_S := 300.0
+## Coração do Coro na Heroica: fúria ×20 aos 120 s era parede (como o Eco do R1).
+const R2_HEART_HEROIC_BERSERK_S := 480.0
+## Chefe de raide não regenera na biomassa (decisão 2026-12-11, todas as dificuldades): 1%/s da vida máx. passava do dano de 10 bots.
+const CREEP_RAID_BOSS_REGEN := false
 ## Pontos da raide sem o JSON novo (boss_hint) ainda: offsets [dx, dz] da casa do chefe. O JSON (MapDef.boss_points) sempre vence.
 const R1_HINT_FALLBACK := {
 	"council": [[0.0, 9.0], [7.79, -4.5], [-7.79, -4.5]],
@@ -3801,6 +3818,8 @@ const R2_MAW_HP := 5.5
 const R2_MAW_ATK := 1.5
 const R2_MAW_BERSERK_S := 150.0
 const R2_MAW_BERSERK_MULT := 6.0
+## Heroica (2026-12-11): × a vida de cada Voz = a razão Voz/Boca da Normal (o conselho = 1,42× um chefe da Heroica, como o R1).
+const R2_VOICE_HEROIC_HP := R2_VOICE_HP / R2_MAW_HP
 const R2_MAW_CREEP_R := 9.0                  # nó-mãe da Boca: a biomassa cresce do centro e come a arena
 const R2_MAW_SPIT_EVERY := 30.0              # cospe R2_MAW_SPIT_COUNT gnawer_spawn
 const R2_MAW_SPIT_COUNT := 3

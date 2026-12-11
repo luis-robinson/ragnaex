@@ -130,7 +130,13 @@ func _trial(raid: String, trial: int, seed0: int, limit: float) -> bool:
 			var mobs: Array = (Sim.maps[rmap]["entities"] as Array).filter(func(o): return o.kind == SimEntity.Kind.MONSTER and o.is_alive())
 			var bs: Array = mobs.filter(func(o): return o.monster_def.id == final)
 			var bh := "-" if bs.is_empty() else "%.0f%% alvo=%d" % [100.0 * bs[0].hp / maxf(1.0, bs[0].stats.max_hp), bs[0].aggro_target]
-			print("  t=%.0f monstros=%d chefe=%s lider=%s vivos=%d" % [t, mobs.size(), bh, lead.position, ms.filter(func(o): return o.is_alive()).size()])
+			var dg := ""
+			if lead.map_id == rmap and BotDungeon.active(Sim.maps[rmap]):    # fase do líder e objetivo da rota (onde travou)
+				var st := BotDungeon.state(Sim, Sim.maps[rmap])
+				var cur := int(st["cur"])
+				var obj: Dictionary = {} if cur < 0 else st["info"]["objs"][cur]
+				dg = " fase=%s obj=%d pos=%s vivos_obj=%d" % [lb.dg_phase, cur, obj.get("pos", "-"), 0 if cur < 0 else (st["live"][cur] as Array).size()]
+			print("  t=%.0f monstros=%d chefe=%s lider=%s vivos=%d%s" % [t, mobs.size(), bh, lead.position, ms.filter(func(o): return o.is_alive()).size(), dg])
 		if ticks % 60 == 0 and Sim.maps.has(rmap):
 			for o: SimEntity in Sim.maps[rmap]["entities"]:
 				if o.kind == SimEntity.Kind.MONSTER and o.monster_def != null and o.monster_def.id == final:

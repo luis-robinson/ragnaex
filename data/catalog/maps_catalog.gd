@@ -864,6 +864,10 @@ static func _dungeon(id: String) -> MapDef:
 	var raw := act3_zone_data(id) if FileAccess.file_exists(ZONE_PATH % id) else {}
 	if r1_wings_ready() and (id in R1_WING_MAPS or id == "rift_heart"):
 		_wing_dungeon(md, raw)
+	elif r2_wings_ready() and (id in R2_WING_MAPS or id == "hive_heart"):     # R2/R3 M6: o mesmo molde (sem isso os bots não têm rota)
+		_wing_dungeon(md, raw)
+	elif r3_wings_ready() and (id in R3_WING_MAPS or id == "throne_heart"):
+		_wing_dungeon(md, raw)
 	if md.conquest_vis.is_empty():          # salão de 2 estados (Estufa R1, Câmara R2, Oferendas R3): lotes det_<tag> por marca de mundo
 		md.conquest_vis = (raw.get("stage_tags", []) as Array).duplicate(true)
 	return md
@@ -3699,10 +3703,10 @@ static func rift_boss_mods(rid: String) -> Dictionary:
 		# R2 M6 (§1): 1 mecânica a mais por chefe, só na Heroica (mesmas chaves genéricas do R1)
 		"hive_heart_w1":
 			return {
-				"boss_r2_voice_link": {"heroic_skills": ["mob_r2_voice_plant", "mob_r2_voice_roots"]},
-				"boss_r2_voice_shell": {"heroic_skills": ["mob_r2_voice_plant", "mob_r2_voice_roots"]},
-				"boss_r2_voice_hunger": {"heroic_skills": ["mob_r2_voice_plant", "mob_r2_voice_roots"]},
-				"boss_r2_root_maw": {"heroic_skills": ["mob_r2_maw_swallow"]},
+				"boss_r2_voice_link": {"heroic_skills": ["mob_r2_voice_plant", "mob_r2_voice_roots"], "heroic_hp": Balance.R2_VOICE_HEROIC_HP},
+				"boss_r2_voice_shell": {"heroic_skills": ["mob_r2_voice_plant", "mob_r2_voice_roots"], "heroic_hp": Balance.R2_VOICE_HEROIC_HP},
+				"boss_r2_voice_hunger": {"heroic_skills": ["mob_r2_voice_plant", "mob_r2_voice_roots"], "heroic_hp": Balance.R2_VOICE_HEROIC_HP},
+				"boss_r2_root_maw": {"heroic_skills": ["mob_r2_maw_swallow"], "heroic_berserk_s": Balance.R2_MAW_HEROIC_BERSERK_S},
 			}
 		"hive_heart_w2":
 			return {
@@ -3716,7 +3720,8 @@ static func rift_boss_mods(rid: String) -> Dictionary:
 			return {
 				"boss_r2_moth": {"heroic_swap": {"mob_r2_moth_dust": "mob_r2_moth_dust_linger"}},
 				"boss_choir_heart": {"heroic_phases": [{"hp": 0.4, "say": "(o Pedestal da Fome volta a acender)",
-					"summon": {"id": "pedestal_hunger", "own": true, "count": 1, "max": 1, "abs": true, "at": [[-8.49, -9.01]]}}]},
+					"summon": {"id": "pedestal_hunger", "own": true, "count": 1, "max": 1, "abs": true, "at": [[-8.49, -9.01]]}}],
+					"heroic_berserk_s": Balance.R2_HEART_HEROIC_BERSERK_S},
 			}
 		# R3 M6 (§2): 1 mecânica a mais por chefe, só na Heroica (mesmas chaves genéricas do R1)
 		"throne_heart_w1":
@@ -3724,7 +3729,7 @@ static func rift_boss_mods(rid: String) -> Dictionary:
 				"boss_r3_sworn_elf": {"heroic_set": {"council_link": true}},
 				"boss_r3_sworn_orc": {"heroic_set": {"council_link": true}},
 				"boss_r3_sworn_lum": {"heroic_set": {"council_link": true}},
-				"boss_r3_crowned_brute": {"heroic_swap": {"mob_r3_brute_smash": "mob_r3_brute_smash_twice"}},
+				"boss_r3_crowned_brute": {"heroic_swap": {"mob_r3_brute_smash": "mob_r3_brute_smash_twice"}, "heroic_berserk_s": Balance.R3_BRUTE_HEROIC_BERSERK_S},
 				"boss_r3_standard_bearer": {"heroic_patch": [
 					{"at": 0.7, "set": {"ward": Balance.R3_BEARER_WARD_EACH, "ward_each": true}},
 					{"at": 0.4, "set": {"ward": Balance.R3_BEARER_WARD_EACH, "ward_each": true}}]},
@@ -4627,7 +4632,8 @@ const CONCORDIA_RAIDS := {
 ## - `unless` em lista vira "a|b" (qualquer uma; o WorldState lê lista como "todas"): guardas de altar somem com a Unção OU o S3/S4;
 ## - bandos votivos (count > 1) × Balance.VOTIVE_SPAWN_MULT (raio × √mult: mesma densidade); Cães de Brasa em matilha de 3;
 ## - altar renasce em TRIBUTE_ALTAR_RESPAWN_S e ondas do Tributo em TRIBUTE_SPAWN_RESPAWN_S (sem o × de respawn dos campos).
-static func _votive_spawners(z: Dictionary, raw: Dictionary, as_built: bool = false) -> void:     # as_built = ala de raide (conta do mapa)
+static func _votive_spawners(z: Dictionary, raw: Dictionary, as_built: bool = false, map_id: String = "") -> void:     # as_built = ala de raide (conta do mapa)
+	var map_k := float(Balance.VOTIVE_MAP_SPAWN_MULT.get(map_id, 1.0))
 	var src: Array = raw.get("spawners", [])
 	var sps: Array = z["spawners"]
 	for i in mini(src.size(), sps.size()):
@@ -4653,6 +4659,9 @@ static func _votive_spawners(z: Dictionary, raw: Dictionary, as_built: bool = fa
 		elif md.faction == Balance.TRIBUTE_FACTION and int(sp["count"]) > 1:
 			sp["count"] = maxi(2, int(round(int(sp["count"]) * Balance.VOTIVE_SPAWN_MULT)))
 			sp["radius"] = float(sp["radius"]) * sqrt(Balance.VOTIVE_SPAWN_MULT)
+		if map_k != 1.0 and not as_built and not s.has("tribute_min") and md.tribute_altar.is_empty() and not md.is_boss \
+				and (md.faction == Balance.TRIBUTE_FACTION or mid.begins_with("ember_hound")):   # mapa com bando a mais (VOTIVE_MAP_SPAWN_MULT)
+			sp["count"] = maxi(1, int(round(int(sp["count"]) * map_k)))    # mesmo raio: bando mais denso (raio maior invadia o lugar do Arauto)
 
 ## Volta para o hub sem portão (ids reaproveitados: `to_city_semeadura` é também o postigo de Lumeria, `to_city_concordia` a porta
 ## norte de Semeadura).
@@ -4760,7 +4769,7 @@ static func _ash_fields() -> MapDef:
 	npcs.append_array(crystal_npc("field_ash"))
 	_act3_finish(z, "field_ash", npcs, raw)
 	_act5_free_back(z)
-	_votive_spawners(z, raw)
+	_votive_spawners(z, raw, false, "field_ash")
 	_field_bosses(z, raw)
 	z.merge({"id": "field_ash", "name": "Campos de Cinza", "is_town": false, "hub": true, "level_range": Vector2i(55, 57),
 		"tribute": {"herald": true, "herald_at": [0.0, -66.0], "gain_unless": Q5_CHAMPION},

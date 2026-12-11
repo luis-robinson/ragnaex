@@ -46101,7 +46101,8 @@ func _check_act5_maps(gd, sim) -> void:
 				continue
 			if sp.get("unless") is Array:
 				bad.append("%s/%s unless em lista" % [md.id, mid])
-			if mid.begins_with("ember_hound") and int(sp["count"]) != MapsCatalog.VOTIVE_HOUND_PACK:
+			var pack := MapsCatalog.VOTIVE_HOUND_PACK if sp.has("tribute_min") else int(round(MapsCatalog.VOTIVE_HOUND_PACK * float(Balance.VOTIVE_MAP_SPAWN_MULT.get(md.id, 1.0))))   # Campos de Cinza: matilha × o triplo (ondas do Tributo iguais)
+			if mid.begins_with("ember_hound") and int(sp["count"]) != pack:
 				bad.append("%s/%s matilha de %d" % [md.id, mid, int(sp["count"])])
 			if not mdef.tribute_altar.is_empty() and not mdef.is_boss and not is_equal_approx(float(sp["respawn"]), Balance.TRIBUTE_ALTAR_RESPAWN_S):
 				bad.append("%s altar renasce em %.0f" % [md.id, float(sp["respawn"])])
@@ -46113,6 +46114,25 @@ func _check_act5_maps(gd, sim) -> void:
 					bad.append("%s/%s eco sem tribute_min" % [md.id, mid])
 	check(bad.is_empty(), "Ato V: spawners votivos válidos (monstro existe, unless em texto, Cães em matilha, renascer de altar/onda) %s" % [bad])
 	check(int(echoes.get("field_ash", 0)) >= 3 and int(echoes.get("field_forge", 0)) >= 3, "Ato V: ecos do Tributo (monster_ids) nos dois campos (%s)" % [echoes])
+	# pedido 2026-12-11: Campos de Cinza com o triplo de inimigos (votivos comuns e Cães; altar, ondas do Tributo e chefes iguais)
+	check(float(Balance.VOTIVE_MAP_SPAWN_MULT.get("field_ash", 1.0)) == 3.0 and not Balance.VOTIVE_MAP_SPAWN_MULT.has("field_forge"),
+		"Ato V: Campos de Cinza com o triplo de votivos (Forjas iguais)")
+	var ash_n := 0
+	var frg_n := 0
+	var ash_fixed := 0
+	for pair in [[ash, true], [frg, false]]:
+		for sp in (pair[0] as MapDef).spawners:
+			var mdef2: MonsterDef = gd.monsters.get(str(sp["monster_id"]))
+			if mdef2 == null or mdef2.is_boss or not mdef2.tribute_altar.is_empty() or sp.has("tribute_min"):
+				if pair[1] and sp.has("tribute_min") and int(sp["count"]) > 0:
+					ash_fixed += 1
+				continue
+			if mdef2.faction == Balance.TRIBUTE_FACTION:
+				if pair[1]:
+					ash_n += int(sp["count"])
+				else:
+					frg_n += int(sp["count"])
+	check(ash_n >= 3 * 40 and ash_fixed > 0, "Ato V: Campos de Cinza com %d votivos comuns (Forjas %d); ondas do Tributo continuam no mapa" % [ash_n, frg_n])
 	# altares longe (TRIBUTE_ALTAR_SAFE_R) de cristal, chegada/portal e lugar com NPC (§7.2)
 	var arrivals := {}
 	for mid in gd.maps:
@@ -46183,6 +46203,20 @@ func _check_act5_maps(gd, sim) -> void:
 		if not gate_n.is_empty():
 			pl.gates_open.clear()
 			check((PortalSystem.portal_block_reason(sim, pl, gate_n) == "") == (n_st >= 1), "Ato V %s: portão norte (Forjas) só abre com hx5_line" % st)
+	# investida da Concórdia = um exército (pedido 2026-12-11): leva comum 80+ e a grande dentro do teto do mapa; em escalões
+	var cw: Array = MapsCatalog.CONCORDIA_RAIDS["cerco_estacas"]["waves"]
+	var cm := float((Balance.SIEGE_MAP["city_concordia"]["size_mult"] as Dictionary)[1])
+	var c_small := 0
+	var c_big := 0
+	for w in cw:
+		for mid in w["mobs"]:
+			var nn := int(round(int(w["mobs"][mid]) * cm))
+			c_big += nn
+			if int(w.get("every_nth", 1)) == 1:
+				c_small += nn
+	var c_cap := int(Balance.RAID_WAVE_CAP_MAP.get("city_concordia", Balance.RAID_WAVE_CAP))
+	check(c_small >= 80 and c_big <= c_cap and Balance.SIEGE_STAGGER.has("city_concordia"),
+		"Ato V: investida da Concórdia com %d por leva (%d na grande, teto %d), em escalões" % [c_small, c_big, c_cap])
 	pl.quests_completed.clear()
 	sim.despawn(pl)
 	sim.player = old_player
@@ -50289,6 +50323,40 @@ func _check_r2_heroic(gd, _sim, _save) -> void:
 	var vl: MonsterDef = gd.monsters["boss_r2_voice_link"].duplicate(true)
 	InstanceSystem.apply_boss_mods(vl, all["boss_r2_voice_link"], true)
 	check("mob_r2_voice_plant" in vl.skill_ids and "mob_r2_voice_roots" in vl.skill_ids and not vl.council_link, "r2_heroic: Vozes Heroicas = Chão que Escuta, sem Laço (P3 a)")
+	# ajuste da Heroica com bots (2026-12-11, molde do R1): Vozes × R2_VOICE_HEROIC_HP; fúria da Boca e do Coração mais tarde; a Normal não muda
+	for b in ["boss_r2_voice_link", "boss_r2_voice_shell", "boss_r2_voice_hunger"]:
+		var vn: MonsterDef = gd.monsters[b].duplicate(true)
+		InstanceSystem.apply_boss_mods(vn, all[b], false)
+		var vh: MonsterDef = gd.monsters[b].duplicate(true)
+		InstanceSystem.apply_boss_mods(vh, all[b], true)
+		check(vn.hp == gd.monsters[b].hp and is_equal_approx(vh.hp, roundf(gd.monsters[b].hp * Balance.R2_VOICE_HEROIC_HP)),
+			"r2_heroic: %s na Heroica tem a vida × R2_VOICE_HEROIC_HP (Normal igual)" % b)
+	check(is_equal_approx(3.0 * Balance.R2_VOICE_HEROIC_HP, 3.0 * Balance.R2_VOICE_HP / Balance.R2_MAW_HP),
+		"r2_heroic: Vozes Heroicas = razão Vozes/Boca da Normal (%.2f)" % (3.0 * Balance.R2_VOICE_HEROIC_HP))
+	for pair in [["boss_r2_root_maw", Balance.R2_MAW_HEROIC_BERSERK_S], ["boss_choir_heart", Balance.R2_HEART_HEROIC_BERSERK_S]]:
+		var bn: MonsterDef = gd.monsters[pair[0]].duplicate(true)
+		InstanceSystem.apply_boss_mods(bn, all[pair[0]], false)
+		var bh: MonsterDef = gd.monsters[pair[0]].duplicate(true)
+		InstanceSystem.apply_boss_mods(bh, all[pair[0]], true)
+		check(bn.berserk_after == gd.monsters[pair[0]].berserk_after and bh.berserk_after == float(pair[1]) and bh.berserk_after > bn.berserk_after,
+			"r2_heroic: %s Heroico enlouquece aos %.0f s (Normal %.0f s)" % [pair[0], bh.berserk_after, bn.berserk_after])
+	# chefe de raide não regenera na biomassa (CREEP_RAID_BOSS_REGEN, todas as dificuldades); o enxame comum na mesma biomassa sim
+	var ws := WorldSim.new()
+	var mp := "hive_heart_w2" if gd.maps.has("hive_heart_w2") else "hive_heart"
+	var m: Dictionary = ws.load_map(gd.maps[mp])
+	var at := Vector3(0, 0, 0)
+	var keeper: SimEntity = ws.spawn_monster(gd.monsters["boss_r2_comb_keeper"], mp, at)
+	var trash: SimEntity = ws.spawn_monster(gd.monsters["gnawer_b1"] if gd.monsters.has("gnawer_b1") else gd.monsters["comb_larva"], mp, at + Vector3(2, 0, 0))
+	var grid: Dictionary = CreepSystem.creep_grid(ws, mp)
+	if grid.is_empty():
+		check(false, "r2_heroic: %s tem grade de biomassa" % mp)
+	else:
+		CreepSystem.set_region(ws, mp, at, 12.0, "", CreepSystem.FORCE_ON)
+		keeper.hp = keeper.stats.max_hp * 0.5
+		trash.hp = trash.stats.max_hp * 0.5
+		CreepSystem._effects(ws, m, grid)
+		check(CreepSystem.creep_on(m, keeper.position) and is_equal_approx(keeper.hp, keeper.stats.max_hp * 0.5) and trash.hp > trash.stats.max_hp * 0.5 and trash.monster_def.faction == Balance.CREEP_SWARM_FACTION,
+			"r2_heroic: na biomassa da raide o chefe não regenera e o enxame comum sim (chefe %.3f, comum %.3f)" % [keeper.hp / keeper.stats.max_hp, trash.hp / trash.stats.max_hp])
 
 ## Saque (2 posições por chefe, arma/mão secundária no Coração), Heroica +4, montaria Escaravelho de Coral e o título.
 func _check_r2_loot(gd, _sim, _save) -> void:
@@ -50622,6 +50690,13 @@ func _check_r3_heroic(gd, _sim, _save) -> void:
 	var ex: MonsterDef = gd.monsters["boss_r3_executioner"].duplicate(true)
 	InstanceSystem.apply_boss_mods(ex, all["boss_r3_executioner"], true)
 	check(float(ex.tribute_arena["death_atk"]) == Balance.R3_EXEC_DEATH_ATK_HEROIC, "r3_heroic: Fila do Cadafalso = +%.0f%% ATK por desafiado que cai" % Balance.R3_EXEC_DEATH_ATK_HEROIC)
+	# ajuste da Heroica com bots (2026-12-11): corrida de dano do Coroado com a fúria mais tarde; a Normal não muda
+	var bn: MonsterDef = gd.monsters["boss_r3_crowned_brute"].duplicate(true)
+	InstanceSystem.apply_boss_mods(bn, all["boss_r3_crowned_brute"], false)
+	var bh: MonsterDef = gd.monsters["boss_r3_crowned_brute"].duplicate(true)
+	InstanceSystem.apply_boss_mods(bh, all["boss_r3_crowned_brute"], true)
+	check(bn.berserk_after == Balance.R3_BRUTE_BERSERK_S and bh.berserk_after == Balance.R3_BRUTE_HEROIC_BERSERK_S,
+		"r3_heroic: Coroado Heroico enlouquece aos %.0f s (Normal %.0f s)" % [bh.berserk_after, bn.berserk_after])
 
 func R3_COUNCIL_AND_BOSSES() -> Array:
 	return ["boss_r3_sworn_elf", "boss_r3_sworn_orc", "boss_r3_sworn_lum", "boss_r3_crowned_brute", "boss_r3_standard_bearer", "boss_r3_scales",
@@ -50735,7 +50810,13 @@ func _check_r1_wing_dungeon(gd, sim, _save) -> void:
 	if not MapsCatalog.r1_wings_ready() or not maps.all(func(mp): return gd.maps.has(mp)):
 		check(false, "r1_wing_dungeon: mapas das alas no catálogo")
 		return
-	for mp in maps:
+	# R2/R3 (M6, 2026-12-11): o mesmo molde; sem o bloco no MapDef os bots da Heroica não tinham rota (nunca chegavam ao chefe)
+	var all_maps: Array = maps.duplicate()
+	for rid in ["hive_heart", "throne_heart"]:
+		var ready: bool = MapsCatalog.r2_wings_ready() if rid == "hive_heart" else MapsCatalog.r3_wings_ready()
+		if ready:
+			all_maps.append_array((MapsCatalog.RAID_LADDER[rid]["wings"] as Array).map(func(w): return str(w["map"])))
+	for mp in all_maps:
 		var md: MapDef = gd.maps[mp]
 		var dg: Dictionary = md.dungeon
 		check(not dg.is_empty() and not (dg.get("route", []) as Array).is_empty() and not (dg.get("packs", []) as Array).is_empty(),
