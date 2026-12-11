@@ -170,7 +170,7 @@ static func _arrived(e: SimEntity, target: String) -> bool:
 	var def: MapDef = GameData.maps.get(e.map_id)
 	if def:
 		for pl in def.places:
-			if pl["id"] == target and e.position.distance_to(pl["pos"]) <= REACH_RANGE:
+			if pl["id"] == target and e.position.distance_to(pl["pos"]) <= float(pl.get("reach", REACH_RANGE)):     # lugar de masmorra: até a porta (MapsCatalog._place_reach)
 				return true
 	return false
 

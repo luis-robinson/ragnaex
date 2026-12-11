@@ -238,6 +238,15 @@ static func _step(sim: WorldSim, c: Dictionary) -> void:
 		nodes.erase(nid)
 	_drop.clear()
 
+## Chefe de Mundo (MonstersCatalog.WORLD_BOSSES) ou lacaio dele: nunca regenera na biomassa (pedido 2026-12-11, CREEP_WORLD_BOSS_REGEN).
+static func _world_boss_side(sim: WorldSim, e: SimEntity) -> bool:
+	if Balance.CREEP_WORLD_BOSS_REGEN:
+		return false
+	if MonstersCatalog.WORLD_BOSSES.has(e.monster_def.id):
+		return true
+	var b: SimEntity = sim.entities.get(e.boss_id) if e.boss_id >= 0 else null
+	return b != null and b.monster_def != null and MonstersCatalog.WORLD_BOSSES.has(b.monster_def.id)
+
 ## Efeito em quem está em cima (só entidades acordadas vivas). Renova pelo id; nada acontece fora da biomassa
 ## (o buff/debuff cai sozinho CREEP_STATUS_KEEP s depois).
 static func _effects(sim: WorldSim, m: Dictionary, c: Dictionary) -> void:
@@ -264,7 +273,7 @@ static func _effects(sim: WorldSim, m: Dictionary, c: Dictionary) -> void:
 			if not _renew(e.buffs, Balance.CREEP_SWARM_BUFF):
 				e.put_buff({"id": Balance.CREEP_SWARM_BUFF, "remaining": Balance.CREEP_STATUS_KEEP, "speed_pct": Balance.CREEP_SWARM_SPEED_PCT, "mob_stat": true})
 				e.recompute_stats()
-			if e.hp < e.stats.max_hp and (raid_boss_regen or not (md.is_boss or e.boss_id >= 0)):    # chefe de raide e lacaios dele: sem regen (CREEP_RAID_BOSS_REGEN)
+			if e.hp < e.stats.max_hp and (raid_boss_regen or not (md.is_boss or e.boss_id >= 0)) and not _world_boss_side(sim, e):    # chefe de raide/de mundo e lacaios: sem regen
 				e.hp = minf(e.stats.max_hp, e.hp + e.stats.max_hp * Balance.CREEP_SWARM_REGEN_PCT / 100.0 * step)
 			continue
 		if not on or not (e.is_character() or e.kind == SimEntity.Kind.SUMMON or (e.kind == SimEntity.Kind.NPC and e.guard)):

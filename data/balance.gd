@@ -590,7 +590,7 @@ const VOTIVE_GRADE_MODS := {1: {"hp": 1.0, "atk": 1.0}, 2: {"hp": 1.15, "atk": 1
 const VOTIVE_SPAWN_MULT := 0.8          # spawners votivos nascem com × isto (WP5; 0,6–1,0)
 ## Mapa votivo com bando a mais (pedido 2026-12-11: Campos de Cinza com o triplo): × a contagem de todo spawner votivo comum e dos cães
 ## (altar, ondas do Tributo e chefes fora); o raio não muda (bando mais denso; o lugar do Arauto fica livre).
-const VOTIVE_MAP_SPAWN_MULT := {"field_ash": 3.0}
+const VOTIVE_MAP_SPAWN_MULT := {"field_ash": 3.0, "field_forge": 3.0}
 const VOTIVE_ELITE_HP_FLOOR := 2.0      # piso de vida do elite votivo em comuns do mesmo nível (1,5–3,0)
 ## Elite leve (Porta-Estandartes, "vida ×0,8" do GDD §3): piso menor (decisão do usuário 2026-12-03; solo perdia 1-2 de 8 duelos com 54% de vida).
 const VOTIVE_LIGHT_ELITE_HP_FLOOR := 1.6
@@ -627,7 +627,9 @@ const TRIBUTE_FACTION := "votive"       # facção que recebe o tribute_fervor
 const TRIBUTE_FEED_RADIUS := 8.0        # m do alimentador mais perto (5–12)
 const TRIBUTE_FEED_GAIN := 2.0          # W do lacaio que alimenta (1–4)
 ## Efeito no chefe alimentador por id (WP8 preenche: Hargo {heal_pct 3, atk_pct 5, atk_max 6}); `reap` = Colheita (toda vítima).
-const TRIBUTE_FEED := {"herald": {"heal_pct": 5.0, "atk_pct": 0.0, "atk_max": 0, "reap": true},
+## Arauto (Chefe de Mundo): a Colheita não cura (pedido 2026-12-11: chefe de mundo não se cura; com o triplo de votivos dos
+## Campos de Cinza, 5% por morte a 30 m o punha de volta a 100%); continua contando para o medidor.
+const TRIBUTE_FEED := {"herald": {"heal_pct": 0.0, "atk_pct": 0.0, "atk_max": 0, "reap": true},
 	"boss_hargo": {"heal_pct": 3.0, "atk_pct": 5.0, "atk_max": 6}}     # Bandeira Faminta (§4.1)
 const TRIBUTE_HERALD_ID := "herald"     # Chefe de Mundo que o 100 chama (D12)
 const TRIBUTE_HERALD_WARN_S := 20.0     # s de aviso antes de o Arauto nascer (10–60)
@@ -3790,6 +3792,10 @@ const R2_PEDESTAL_HEROIC_HP := 0.3
 ## Chefe de raide (e os lacaios dele: pedestais do Coração) não regenera na biomassa (decisão 2026-12-11, todas as dificuldades):
 ## 1%/s da vida máx. passava do dano de 10 bots.
 const CREEP_RAID_BOSS_REGEN := false
+const CREEP_WORLD_BOSS_REGEN := false       # Chefe de Mundo (e lacaios) também não regenera na biomassa (Coro Faminto)
+## Chegada de missão (REACH) em lugar de masmorra: vale até a porta (portal a até PLACE_DOOR_MAX m do lugar) + PLACE_DOOR_PAD m.
+const PLACE_DOOR_MAX := 25.0
+const PLACE_DOOR_PAD := 4.0
 ## Pontos da raide sem o JSON novo (boss_hint) ainda: offsets [dx, dz] da casa do chefe. O JSON (MapDef.boss_points) sempre vence.
 const R1_HINT_FALLBACK := {
 	"council": [[0.0, 9.0], [7.79, -4.5], [-7.79, -4.5]],

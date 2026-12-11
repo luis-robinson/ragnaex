@@ -872,6 +872,20 @@ static func _dungeon(id: String) -> MapDef:
 		md.conquest_vis = (raw.get("stage_tags", []) as Array).duplicate(true)
 	return md
 
+## Lugar de masmorra (boca de caverna, coliseu): a chegada de missão (REACH) vale até a porta dele. O centro do lugar fica dentro
+## do prédio/rocha, e a porta pode estar além de QuestSystem.REACH_RANGE (Coliseu dos Campos de Cinza: 15,6 m, o chão andável
+## mais perto a 13,7 m: a missão nunca fechava e a porta pedia a missão). `reach` = distância até o portal mais perto
+## (a até Balance.PLACE_DOOR_MAX m) + Balance.PLACE_DOOR_PAD; lido por QuestSystem._arrived.
+static func _place_reach(places: Array, portals: Array) -> void:
+	for pl: Dictionary in places:
+		if str(pl["type"]) != "dungeon":
+			continue
+		var best := INF
+		for pt: Dictionary in portals:
+			best = minf(best, (pt["pos"] as Vector3).distance_to(pl["pos"]))
+		if best <= Balance.PLACE_DOOR_MAX and best + Balance.PLACE_DOOR_PAD > QuestSystem.REACH_RANGE:
+			pl["reach"] = best + Balance.PLACE_DOOR_PAD
+
 ## Ala de raide (R1 M5): o bloco "dungeon" do JSON vira MapDef.dungeon (rota, bandos, salões: BotDungeon segue a rota) e cada
 ## `gates[]` vira um colisor de estágio "after:<ids>" (InstanceSystem.gate_closed: fechado só na Heroica, até os chefes caírem).
 ## Índices de packs/bosses = os spawners do JSON, que vêm primeiro no MapDef (os do catálogo entram depois).
@@ -2625,6 +2639,7 @@ static func load_zone(id: String) -> Dictionary:
 			if mk.has(k):
 				d[k] = mk[k]
 		fx.append(d)
+	_place_reach(places, portals)
 	return {"size": Vector2(float(z["size"][0]), float(z["size"][1])), "spawn_point": _v3(z["spawn"]), "obstacles": obs, "raid": raid,
 		"raids": raids, "assaults": assaults, "fx": fx,
 		"portals": portals, "spawners": spawners, "bot_hangouts": hangouts, "npc_pos": z["npcs"],
@@ -4792,7 +4807,7 @@ static func _bronze_forges() -> MapDef:
 	npcs.append_array(crystal_npc("field_forge"))
 	_act3_finish(z, "field_forge", npcs, raw)
 	_act5_free_back(z)
-	_votive_spawners(z, raw)
+	_votive_spawners(z, raw, false, "field_forge")
 	_field_bosses(z, raw)
 	z.merge({"id": "field_forge", "name": "Forjas de Bronze", "is_town": false, "hub": true, "level_range": Vector2i(57, 59),
 		"tribute": {"herald": true, "herald_at": [6.0, -53.0], "gain_unless": Q5_CHAMPION},

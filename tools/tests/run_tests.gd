@@ -3978,7 +3978,7 @@ const TEST_SLOT := 90       # espaço só dos testes (fora dos SLOTS da tela ini
 # (ms / lentidão): 43,5 s (master 2faccd2), 41,7 e 41,2 s → limite 48 s (pior + ~10%).
 # 2026-12-04 (decisão do usuário, WP13 do Ato V): os 7 mapas do Ato V somam ~+31% no tick com todos os mapas rodando (WP0 16,2 ms,
 # hoje 21,2 ms); no jogo (TierSystem) o tick segue 3,2-3,5 ms. Medidas normalizadas: 49,2 / 50,1 / 49,8 / 51,4 s → limite 57 s (pior + ~10%).
-const PERF_SIM_LIMIT_MS := 57000.0
+const PERF_SIM_LIMIT_MS := 60000.0     # decisão do usuário 2026-12-11 (antes 57 s): triplo dos Campos de Cinza e Forjas, +~180 monstros
 const PERF_CAL_QUIET_MS := 36.0      # mediana do laço de calibração com a máquina quieta (medida nesta máquina, 2026-11-12)
 const PERF_MAX_SLOWDOWN := 3.0       # teto: máquina mais de 3x mais lenta já não é um teste justo
 
@@ -5879,6 +5879,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_bot_leader(gd, sim)
 	_check_roster(gd, sim, save_ref)
 	_check_guild_growth(gd, sim, save_ref)
+	_reseed(sim, "_check_guild_bank")      # 1 h de pulsos: o sorteio não pode depender do que rodou antes (triplo das Forjas mudou)
 	_check_guild_bank(gd, sim, save_ref)
 	_check_roster_rival_invite(gd, sim, save_ref)
 	_check_guild_bank_bot_stash(gd, sim, save_ref)
@@ -30791,6 +30792,24 @@ func _check_act2_playtest(gd, sim, save) -> void:
 ## Chegou ao lugar sem pegar a missão de chegada (REACH): quem a recebe também oferece e ela fecha na hora
 ## (pedido do usuário 2026-12-07: chegou a Kharzun no 40 sem "A Ponta de Lança" e a história toda travou).
 func _check_reach_turnin_offer(gd, sim) -> void:
+	# lugar de masmorra: a chegada vale até a porta (Coliseu dos Campos de Cinza: porta a 15,6 m do centro, chão andável a 13,7 m)
+	var ash: MapDef = gd.maps["field_ash"]
+	var col := {}
+	for pl in ash.places:
+		if pl["id"] == "coliseu_enterrado":
+			col = pl
+	var door := Vector3.INF
+	for pt in ash.portals:
+		if pt["id"] == "to_dg_arena":
+			door = pt["pos"]
+	check(not col.is_empty() and door != Vector3.INF and float(col.get("reach", QuestSystem.REACH_RANGE)) >= door.distance_to(col["pos"]) + 1.0,
+		"chegada: o Coliseu Enterrado conta até a porta da Arena (reach %.1f, porta a %.1f m)" % [float(col.get("reach", 0.0)), door.distance_to(col.get("pos", Vector3.ZERO))])
+	var cp: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["berserker"], "Coliseu56", "field_ash", door + (col.get("pos", door) - door).normalized() * -1.0)
+	cp.level = 56
+	cp.quests_active["hx5_colosseum"] = 0
+	QuestSystem.on_position(cp)
+	check(int(cp.quests_active["hx5_colosseum"]) == 1, "chegada: na porta do Coliseu a missão O Coliseu Enterrado fecha")
+	sim.despawn(cp)
 	var q: QuestDef = gd.quests["hx_kh_arrival"]
 	check(q.type == QuestDef.Type.REACH and q.turnin_npc == "kharzun_commander" and q.giver_npc != q.turnin_npc, "chegada: A Ponta de Lança é REACH entregue à Isolda")
 	var p: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["berserker"], "Chegou40", "field_kharzun", Vector3(0, 0, 0))
@@ -45524,7 +45543,7 @@ func _check_tribute(gd, sim) -> void:
 	sim.player = fake
 	sim._kill(_trib_mob(gd, sim, "test_votive_mob", "trib_g", Vector3(20, 0, 0)), null)
 	sim.player = null
-	check(is_equal_approx(_trib_lv(sim, "trib_g"), 0.5) and herald.hp > herald.stats.max_hp * 0.54, "tributo: Colheita do Arauto (≤ 30 m) cura 5%% e soma mesmo com o estágio seco (%.2f)" % _trib_lv(sim, "trib_g"))
+	check(is_equal_approx(_trib_lv(sim, "trib_g"), 0.5) and is_equal_approx(herald.hp, herald.stats.max_hp * 0.5), "tributo: Colheita do Arauto (≤ 30 m) soma mesmo com o estágio seco e não cura (Chefe de Mundo, 2026-12-11) (%.2f)" % _trib_lv(sim, "trib_g"))
 	var hp0 := herald.hp
 	sim._kill(_trib_mob(gd, sim, "test_votive_mob", "trib_g", Vector3(45, 0, 0)), null)
 	check(herald.hp == hp0, "tributo: fora dos 30 m a Colheita não cura")
@@ -45625,6 +45644,11 @@ func _check_tribute_herald(gd, sim) -> void:
 	check(h != null and h.map_id == "trib_f" and h.position.distance_to(Vector3(10, 0, 60)) < 0.01, "tributo: o Arauto nasce em herald_at do mapa chamado")
 	var st: Dictionary = sim.tribute_of("trib_f")
 	check(h != null and (st["feeders"] as Array).has(h.id), "tributo: o Arauto entra como alimentador (Colheita)")
+	if h != null:                       # pedido 2026-12-11: Chefe de Mundo não se cura (Colheita não cura o Arauto)
+		h.hp = h.stats.max_hp * 0.5
+		sim._kill(_trib_mob(gd, sim, "test_votive_mob", "trib_f", h.position + Vector3(3, 0, 0)), null)
+		check(is_equal_approx(h.hp, h.stats.max_hp * 0.5), "tributo: morte perto do Arauto (Colheita) não o cura (%.3f)" % (h.hp / h.stats.max_hp))
+		h.hp = h.stats.max_hp
 	sim.tribute_set("trib_f", 40.0)
 	var altars: Array = _trib_find(sim, "trib_f", "test_votive_altar")
 	if h != null:
@@ -46115,8 +46139,8 @@ func _check_act5_maps(gd, sim) -> void:
 	check(bad.is_empty(), "Ato V: spawners votivos válidos (monstro existe, unless em texto, Cães em matilha, renascer de altar/onda) %s" % [bad])
 	check(int(echoes.get("field_ash", 0)) >= 3 and int(echoes.get("field_forge", 0)) >= 3, "Ato V: ecos do Tributo (monster_ids) nos dois campos (%s)" % [echoes])
 	# pedido 2026-12-11: Campos de Cinza com o triplo de inimigos (votivos comuns e Cães; altar, ondas do Tributo e chefes iguais)
-	check(float(Balance.VOTIVE_MAP_SPAWN_MULT.get("field_ash", 1.0)) == 3.0 and not Balance.VOTIVE_MAP_SPAWN_MULT.has("field_forge"),
-		"Ato V: Campos de Cinza com o triplo de votivos (Forjas iguais)")
+	check(float(Balance.VOTIVE_MAP_SPAWN_MULT.get("field_ash", 1.0)) == 3.0 and float(Balance.VOTIVE_MAP_SPAWN_MULT.get("field_forge", 1.0)) == 3.0,
+		"Ato V: Campos de Cinza e Forjas de Bronze com o triplo de votivos")
 	var ash_n := 0
 	var frg_n := 0
 	var ash_fixed := 0
@@ -46132,6 +46156,7 @@ func _check_act5_maps(gd, sim) -> void:
 					ash_n += int(sp["count"])
 				else:
 					frg_n += int(sp["count"])
+	check(frg_n >= 3 * 40, "Ato V: Forjas de Bronze com o triplo de votivos comuns (%d)" % frg_n)
 	check(ash_n >= 3 * 40 and ash_fixed > 0, "Ato V: Campos de Cinza com %d votivos comuns (Forjas %d); ondas do Tributo continuam no mapa" % [ash_n, frg_n])
 	# altares longe (TRIBUTE_ALTAR_SAFE_R) de cristal, chegada/portal e lugar com NPC (§7.2)
 	var arrivals := {}
@@ -50362,6 +50387,18 @@ func _check_r2_heroic(gd, _sim, _save) -> void:
 			"r2_heroic: na biomassa da raide o chefe não regenera e o enxame comum sim (chefe %.3f, comum %.3f)" % [keeper.hp / keeper.stats.max_hp, trash.hp / trash.stats.max_hp])
 		check(ped.monster_def.faction == Balance.CREEP_SWARM_FACTION and is_equal_approx(ped.hp, ped.stats.max_hp * 0.5),
 			"r2_heroic: lacaio do chefe de raide (pedestal) também não regenera na biomassa (%.3f)" % (ped.hp / ped.stats.max_hp))
+		# Chefe de Mundo (Coro Faminto) e o lacaio dele: sem regen na biomassa em qualquer mapa (pedido 2026-12-11)
+		var wb: SimEntity = ws.spawn_monster(gd.monsters["boss_choir"], mp, at + Vector3(0, 0, 3))
+		var wl: SimEntity = ws.spawn_monster(gd.monsters["choir_lobe"], mp, at + Vector3(0, 0, -3))
+		wl.boss_id = wb.id
+		ws.maps[mp]["def"] = gd.maps["field_spore"]       # fora de raide: só a regra do Chefe de Mundo vale
+		wb.hp = wb.stats.max_hp * 0.5
+		wl.hp = wl.stats.max_hp * 0.5
+		trash.hp = trash.stats.max_hp * 0.5
+		CreepSystem._effects(ws, m, grid)
+		ws.maps[mp]["def"] = gd.maps[mp]
+		check(is_equal_approx(wb.hp, wb.stats.max_hp * 0.5) and is_equal_approx(wl.hp, wl.stats.max_hp * 0.5) and trash.hp > trash.stats.max_hp * 0.5,
+			"r2_heroic: Chefe de Mundo e lacaio não regeneram na biomassa fora da raide; o enxame comum sim (%.3f/%.3f/%.3f)" % [wb.hp / wb.stats.max_hp, wl.hp / wl.stats.max_hp, trash.hp / trash.stats.max_hp])
 	# pedestais do Coração na Heroica: × R2_PEDESTAL_HEROIC_HP (a Normal não muda)
 	for pid in ["pedestal_link", "pedestal_shell", "pedestal_hunger", "pedestal_echo"]:
 		var pn: MonsterDef = gd.monsters[pid].duplicate(true)
