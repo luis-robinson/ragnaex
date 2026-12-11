@@ -1023,7 +1023,8 @@ const MOUNT_KINDS := {"horse": {"name": "Cavalo", "quest": "", "mvp": ""}, "dire
 	"black_mirror_stag": {"name": "Cervo de Vidro Negro", "quest": "", "mvp": "", "raid": "rift_heart"},
 	"coral_scarab": {"name": "Escaravelho de Coral", "quest": "", "mvp": "", "raid": "hive_heart"},
 	"veiled_ash_lion": {"name": "Leão de Cinza Velada", "quest": "", "mvp": "", "raid": "throne_heart"},     # M6 R3 (R-N3): 1ª vitória Heroica do Trono Rubro; recolor do ember_lion
-	"concord_steed": {"name": "Corcel da Concórdia", "quest": "", "mvp": "", "ladder": true}}     # M6 (Escada Completa, P7 a): as 3 Heroicas vencidas; recolor do bronze_steed     # M5 (R-N3): 1ª vitória Heroica do final da R1; recolor do mirror_stag     # Ato V (2026-12-08): 3ª missão do Desertor na raide do Trono Rubro     # Ato III (2026-12-08): 3ª missão da Vigia na raide do Coração do Jardim     # Ato V (§15 #2, D13 b): 1ª vitória na raide do Trono Rubro
+	"concord_steed": {"name": "Corcel da Concórdia", "quest": "", "mvp": "", "ladder": true},
+	"arena_steed": {"name": "Corcel da Arena", "quest": "", "mvp": "", "pvp": true}}     # M6 (Escada Completa, P7 a): as 3 Heroicas vencidas; recolor do bronze_steed     # M5 (R-N3): 1ª vitória Heroica do final da R1; recolor do mirror_stag     # Ato V (2026-12-08): 3ª missão do Desertor na raide do Trono Rubro     # Ato III (2026-12-08): 3ª missão da Vigia na raide do Coração do Jardim     # Ato V (§15 #2, D13 b): 1ª vitória na raide do Trono Rubro
 ## Cores por tipo (índice 0 = pelagem padrão; cavalo/lobo: todas livres; tipo de MVP: a 0 vem com o tipo, as outras são prêmio)
 const MOUNT_DYES := {
 	"horse": [Color(0.55, 0.38, 0.24), Color(0.25, 0.18, 0.14), Color(0.9, 0.88, 0.84), Color(0.7, 0.45, 0.25), Color(0.5, 0.5, 0.52), Color(0.85, 0.7, 0.45)],
@@ -1041,6 +1042,7 @@ const MOUNT_DYES := {
 	"black_mirror_stag": [Color(0.12, 0.12, 0.16), Color(0.2, 0.18, 0.26), Color(0.16, 0.2, 0.24), Color(0.3, 0.3, 0.34)],     # vidro negro (filete de ouro e lágrima dourada no modelo), noite-violeta, azul-fundo, grafite
 	"bronze_steed": [Color(0.64, 0.54, 0.31), Color(0.48, 0.45, 0.3), Color(0.78, 0.66, 0.38), Color(0.46, 0.44, 0.42)],     # bronze/latão (amarelo, não marrom), velho (verdete), latão polido, cinza de brasa
 	"veiled_ash_lion": [Color(0.7, 0.68, 0.64), Color(0.24, 0.22, 0.21), Color(0.78, 0.58, 0.32), Color(0.5, 0.48, 0.46)],     # M6 R3: cinza claro (crina de fuligem, brasa âmbar baixa no modelo), fuligem, âmbar baixo, cinza de vela
+	"arena_steed": [Color(0.42, 0.3, 0.22), Color(0.6, 0.5, 0.3), Color(0.3, 0.2, 0.2), Color(0.55, 0.55, 0.5)],     # Arena PvP: bronze-couro (recolor do bronze_steed)
 	"concord_steed": [Color(0.2, 0.36, 0.3), Color(0.72, 0.62, 0.36), Color(0.16, 0.26, 0.24), Color(0.4, 0.46, 0.4)],     # M6 Escada: jade escuro com latão (P7), latão, jade fundo, verdete
 }
 ## Armaduras de montaria (só aparência; mvp-premios.md §9.1): estilo -> nome. Servem em todo tipo que tem os nós barding_<estilo>_*.
@@ -4102,3 +4104,149 @@ const MYTHIC_AFFIX_EXPLOSIVE := {"every": 9.0, "fuse": 6.0, "hp_pct": 25.0, "rad
 ## Tributo: cada morte de alguém do grupo = +`atk_pct` % de ataque em todos os monstros até o fim da corrida (soma).
 ## Teto `max_pct` (2026-12-08): sem ele a Mítica L10 da Arena virou espiral (161 mortes = monstros +805% de ataque, dungeon_probe).
 const MYTHIC_AFFIX_TRIBUTE := {"atk_pct": 5.0, "max_pct": 50.0}
+
+# ---------------------------------------------------------------------------
+# Mineração / Lapidação / Gemas (GDD profissoes.md §3.2-§3.4, §7; agente de gemas 2026-12-11; números provisórios)
+## Veios (pontos `ore` da colheita): tier pela faixa do mapa (level_range.x >= `level`). `prof` = nível de Mineração para
+## tirar pedra bruta e o bônus do veio rico (abaixo dele o veio dá só o minério: as missões de coleta continuam abertas).
+## `ore` = minério dos veios novos (os pontos antigos mantêm o item deles); `name` = nome do veio; `key` = modelo prop_vein_<key>.glb.
+const MINE_TIERS := [   # prof = nível de Mineração do veio (teto 60, decisão 2026-12-11)
+	{"level": 1, "prof": 1, "ore": "copper_ore", "name": "Cobre", "key": "copper"},
+	{"level": 10, "prof": 9, "ore": "iron_ore", "name": "Ferro", "key": "iron"},
+	{"level": 20, "prof": 18, "ore": "silver_ore", "name": "Prata", "key": "silver"},
+	{"level": 30, "prof": 28, "ore": "mithril_ore", "name": "Mitril", "key": "mithril"},
+	{"level": 45, "prof": 42, "ore": "adamantite_ore", "name": "Adamantina", "key": "adamantite"},
+	{"level": 50, "prof": 51, "ore": "aurora_ore", "name": "Aurorita", "key": "aurora"},
+	{"level": 55, "prof": 60, "ore": "votive_bronze", "name": "Bronze Jurado", "key": "bronze"},
+]
+const MINE_TIME := 2.5                  # s minerando (barra; andar/atacar/apanhar cancela)
+const MINE_RESPAWN := 120.0             # s até o veio voltar
+const MINE_GEM_CHANCE := 0.08           # pedra bruta por veio minerado (AC4: ~1 a cada 12)
+const MINE_RICH_CHANCE := 0.12          # veio rico (sorteio fixo por mapa, brilha)
+const MINE_RICH_MULT := 3.0             # rico: × minério e × chance de pedra bruta
+const MINE_PICK_SPEED := [0.0, 0.15, 0.3, 0.45]     # picareta 1..4 na bolsa: −% do tempo de minerar (a melhor que tem e pode usar)
+const MINE_PICK_PROF := [1, 20, 40, 60]             # nível de Mineração para usar a picareta 1..4
+const MINE_PICK_PRICE := [60, 400, 2000, 8000]      # ouro (o Lapidário vende)
+const MINE_PROF_XP := 10                # XP de Mineração por veio (× escala do alvo, ProfessionSystem.add_xp)
+const LAPIDARY_PROF_XP := 12            # XP de Lapidação por gema lapidada/juntada
+const MINE_PROF_XP_BONUS := 5           # XP de Mineração: alvo = prof do tier + isto (veio rico: + o dobro)
+## Tier da gema pelo nível do mapa: < 20 Lascada (1), < 40 Polida (2), < 55 Brilhante (3), senão Perfeita (4).
+const GEM_TIER_LEVELS := [20, 40, 55]
+const GEM_TIER_CHAR_LEVEL := [1, 20, 40, 55]        # nível do personagem para lapidar/juntar no tier 1..4
+const LAPIDARY_TIER_PROF := [1, 20, 40, 60]         # nível de Lapidação para lapidar/juntar no tier 1..4
+const GEM_CUT_ROUGH := 1                # pedras brutas por gema
+const GEM_CUT_GOLD := [30, 150, 600, 2000]          # ouro por lapidação (tier 1..4)
+const GEM_UPGRADE_COUNT := 3            # gemas iguais para subir um tier
+const GEM_UPGRADE_GOLD := [100, 400, 1500]          # ouro para juntar 3 do tier 1..3 em 1 do tier seguinte
+const GEM_REMOVE_GOLD := 50             # tirar uma gema no Lapidário: × tier (P4 = b)
+const GEM_ROUGH_PRICE := [15, 60, 200, 600]         # preço base (o mercador paga MERCHANT_SELL_PCT)
+const GEM_PRICE := [60, 240, 800, 2400]
+## Engastes por raridade da peça (0 comum .. 5 ancestral). Mão secundária com arma de 2 mãos = 0.
+const SOCKETS_BY_RARITY := [0, 1, 1, 2, 2, 3]
+const GEM_SLOT_MAX := 3                 # gemas guardadas por slot do personagem (= mais engastes de uma peça)
+## Stat por gema e tier (chaves de Stats.STAT_KEYS, %): Rubi ATK/MATK, Safira MP e regen de MP, Esmeralda crítico,
+## Topázio velocidade de ataque, Ametista DEF/MDEF, Diamante HP. 24 Perfeitas iguais ≈ +34% (todos os engastes de um 60 lendário).
+const GEM_STATS := {
+	"ruby": [{"atk_pct": 0.4, "matk_pct": 0.4}, {"atk_pct": 0.7, "matk_pct": 0.7}, {"atk_pct": 1.0, "matk_pct": 1.0}, {"atk_pct": 1.4, "matk_pct": 1.4}],
+	"sapphire": [{"mp_pct": 1.0, "mp_regen_pct": 1.0}, {"mp_pct": 1.8, "mp_regen_pct": 1.8}, {"mp_pct": 2.6, "mp_regen_pct": 2.6}, {"mp_pct": 3.5, "mp_regen_pct": 3.5}],
+	"emerald": [{"crit": 0.2}, {"crit": 0.35}, {"crit": 0.5}, {"crit": 0.7}],
+	"topaz": [{"aspd_pct": 0.4}, {"aspd_pct": 0.7}, {"aspd_pct": 1.0}, {"aspd_pct": 1.4}],
+	"amethyst": [{"def_pct": 0.8}, {"def_pct": 1.4}, {"def_pct": 2.0}, {"def_pct": 2.8}],
+	"diamond": [{"hp_pct": 0.6}, {"hp_pct": 1.0}, {"hp_pct": 1.4}, {"hp_pct": 2.0}],
+}
+## Bots: gema pelo atributo principal da build; o resto (pedra bruta, gema de outro tipo) vai ao leilão como material.
+const BOT_GEM_BY_ATTR := {"FOR": "ruby", "AGI": "emerald", "INT": "ruby", "WILL": "sapphire", "VIT": "diamond"}
+const BOT_MINE_CHANCE := 0.3            # bot sem alvo que passa a BOT_MINE_RANGE m de um veio pronto: chance de minerar
+const BOT_MINE_RANGE := 10.0
+const BOT_MINE_RETRY_S := 30.0          # s até o bot sortear de novo depois de passar reto por um veio
+const LAPIDARY_NPC_ROLE := "lapidary"   # papel do Lapidário (NpcServices, npc_ui)
+const LAPIDARY_NEAR := 6.0              # m até o Lapidário para tirar gema
+# ---- Pesca/Profissões (design/gdd/profissoes.md §7; ProfessionSystem, FishingSystem, CookingSystem) ----
+const PROF_MAX_LEVEL := 100
+const PROF_XP_LEVEL_BASE := 40.0     # XP do nível 1 -> 2
+const PROF_XP_LEVEL_STEP := 6.0      # + passo × (nível−1)^POW
+const PROF_XP_LEVEL_POW := 1.35
+const PROF_XP_SCALE_MIN := 0.1       # alvo bem abaixo: quase nada
+const PROF_XP_SCALE_MAX := 2.0       # alvo bem acima: dobro
+const PROF_XP_FISH := {"common": 10, "uncommon": 16, "rare": 30, "junk": 4, "chest": 24, "legend": 120}
+const PROF_XP_COOK := 12             # por prato (× escala pelo nível da receita)
+const FISH_NEAR := 3.0               # m: até onde o personagem pode estar da borda do ponto (raio + isso)
+const FISH_WAIT_MIN := 4.0           # s até "Fisgou!" (× (1 − bônus da vara))
+const FISH_WAIT_MAX := 12.0
+const FISH_HOOK_WINDOW := 0.8        # s para apertar F depois do "Fisgou!"
+const FISH_NPC_NEAR := 2.0           # m: NPC mais perto que isto vence o F (senão, olhando a água dentro de um ponto, F pesca)
+const FISH_LUCK_PER_LEVEL := 0.03    # × peso de incomum/raro por nível de profissão acima do da água (só para cima)
+const FISH_LUCK_MAX := 1.5           # teto desse bônus
+const FISH_LEGEND_CHANCE := 0.004    # por fisgada, só na água do peixe-lenda do ato e com nível >= o dele
+## Varas: [id, nome, nível de pesca, preço, bônus de espera (0..1), sorte extra].
+const FISH_RODS := [["rod_t1", "Vara de Bambu", 1, 30, 0.0, 0.0], ["rod_t2", "Vara de Freixo", 15, 400, 0.1, 0.1],
+	["rod_t3", "Vara de Teixo Élfico", 30, 2500, 0.2, 0.2], ["rod_t4", "Vara da Maré Antiga", 50, 12000, 0.3, 0.35]]
+const FOOD_BUFF_S := 1800.0          # s de jogo (30 min); uma comida por vez, morrer não tira
+const FOOD_CD := 6.0                 # s de recarga do atalho depois de comer
+const BOT_FISH_CHANCE := 0.15        # por decisão de bot à toa numa cidade com ponto de pesca perto
+const BOT_FISH_RANGE := 70.0         # m até o ponto de pesca para o bot ir
+const BOT_FISH_CASTS := 6            # lançadas por pausa de pesca
+const BOT_FISH_SELL_KEEP := 2        # peixes de cada tipo que o bot guarda; o resto vai ao leilão
+const BOT_FISH_AUCTION_MULT := 0.8   # × preço do item no leilão (barato)
+## Faixa por ato (índice = ato − 1): nível de Pesca mínimo da água, nível de personagem das receitas do ato.
+const FISH_ACT_PROF_LEVEL := [1, 10, 20, 30, 40]
+const COOK_CHAR_LEVELS := [1, 30, 45, 50, 55]
+const COOK_PROF_LEVELS := [1, 10, 20, 30, 40]   # nível de Culinária para cozinhar os pratos do ato
+## Pesos da fisgada por categoria (comum, incomum, raro, lixo, baú afundado); sorte sobe incomum/raro/baú.
+const FISH_WEIGHTS := {"common": 60.0, "uncommon": 18.0, "rare": 4.0, "junk": 12.0, "chest": 3.0}
+const FISH_PRICES := [[3, 10, 60], [8, 25, 150], [14, 45, 300], [20, 70, 500], [28, 95, 700]]   # [comum, incomum, raro] por ato
+const FISH_CHEST_GOLD := [[20, 60], [80, 200], [150, 400], [250, 600], [350, 800]]          # ouro do baú afundado por ato
+const FISH_CHEST_POTIONS := ["potion_hp_s", "potion_mp_s"]                        # consumível às vezes no baú
+const FISH_CHEST_ITEM_CHANCE := 0.4
+## Prato: [a xp%, b ouro%, c xp%, c ouro%, c atk/matk%] por ato.
+const FOOD_STATS := [[3.0, 8.0, 4.0, 10.0, 2.0], [4.0, 10.0, 5.0, 12.0, 3.0], [5.0, 12.0, 6.0, 14.0, 4.0], [6.0, 15.0, 8.0, 18.0, 5.0], [7.0, 18.0, 9.0, 21.0, 6.0]]
+const FOOD_PRICES := [6, 20, 35, 50, 70]
+const FISH_LAVA_ROD_TIER := 3         # lava (Ato V): só a vara de índice >= isto em FISH_RODS (a Maré Antiga)
+const BOT_FISH_HOOK_CHANCE := 0.8    # bot pega a fisgada (senão escapa)
+# PvP — Arenas (design/gdd/arenas-pvp.md; decisões do usuário 2026-12-11: só no 60, sem escala, Insígnias + loja)
+const PVP_NPC_ROLE := "pvp"                  # papel do Mestre da Arena (NpcServices "pvp")
+const PVP_MIN_LEVEL := 60                     # a janela da Arena abre neste nível (P2)
+const PVP_FORMATS := {"1x1": 1, "2x2": 2, "3x3": 3}     # formato -> jogadores por lado (P1)
+const PVP_HP_MULT := 6.0                      # vida máxima de quem luta na arena (decisão do usuário 2026-12-11: lutas de 60-150 s)
+const PVP_DMG_MULT := 0.06                    # dano personagem x personagem (P4; calibrado 2026-12-11 com pvp_probe: 0,5 dava lutas de 6-13 s)
+const PVP_HEAL_MULT := 0.15                   # cura em quem está na arena (calibrado: 0,4 deixava o Sacerdote invencível no 1x1)
+const PVP_DR := [1.0, 0.5, 0.25, 0.0]         # controle: 1ª cheia, 2ª 50%, 3ª 25%, depois imune (por tipo)
+const PVP_DR_RESET_S := 15.0                  # janela/imunidade do retorno decrescente
+const ARENA_PVP_PREP_S := 15.0                # portões fechados: buffs e posição
+const ARENA_PVP_SHRINK_S := 180.0             # s de luta até o círculo começar a fechar
+const ARENA_PVP_SHRINK_DUR_S := 60.0          # o círculo leva isto para chegar ao centro
+const PVP_ZONE_PCT := 5.0                     # % da vida máxima por s fora do círculo
+const PVP_ZONE_HEAL_MULT := 0.0               # cura recebida fora do círculo (calibração 2026-12-11: sem isto o curandeiro vencia todo 1x1 no círculo)
+const ARENA_PVP_POTIONS := 2                  # poções por luta (cada uma)
+const ARENA_PVP_STEALTH_REVEAL_S := 150.0     # furtividade cai sozinha a partir daqui
+const ARENA_PVP_END_S := 10.0                 # placar na tela antes de voltar
+const ARENA_PVP_RADIUS := 18.0                # raio do círculo no começo (mapa provisório)
+const PVP_RATING_START := 1500
+const PVP_RATING_K := 32.0
+const PVP_RATING_TIERS := [[1600, "Bronze"], [1800, "Prata"], [2000, "Ouro"], [2200, "Mestre"], [999999, "Grão-Mestre"]]
+const ARENA_PVP_MATCH_SPREAD := 150           # adversário: classificação a até isto da sua
+const ARENA_PVP_RIVAL_EVERY := 5              # o rival entra em 1 a cada N lutas
+const PVP_COIN_WIN := 30
+const PVP_COIN_LOSS := 10
+const PVP_COIN_DAILY_FULL := 10               # depois desta luta do dia de jogo, metade (P7)
+const PVP_DAY_S := 3600.0                     # "dia de jogo" = 1 h de jogo (relógio da sim)
+const PVP_SEASON_H := 20.0                    # temporada em horas de jogo (P6)
+const PVP_SEASON_RESET := 0.7                 # no fim: classificação volta 70% para PVP_RATING_START
+const PVP_BOT_PULSE_S := 60.0                 # pulso da tabela dos bots (lutas fora da tela)
+const PVP_BOT_TABLE := 24                     # bots na tabela
+const PVP_INSIGNIA_MAX := 9999
+## Loja da Arena (Insígnias): id -> {cost, kind: item|title|mount, item/title/mount, tier (faixa mínima pelo pico da temporada)}
+const PVP_SHOP := {
+	"potion": {"cost": 4, "kind": "item", "item": "potion_hp_m", "count": 5, "tier": ""},
+	"elixir": {"cost": 12, "kind": "item", "item": "elixir_stone", "count": 1, "tier": ""},
+	"title_bronze": {"cost": 40, "kind": "title", "title": "Gladiador de Bronze", "tier": "Bronze"},
+	"title_silver": {"cost": 80, "kind": "title", "title": "Gladiador de Prata", "tier": "Prata"},
+	"title_gold": {"cost": 160, "kind": "title", "title": "Gladiador de Ouro", "tier": "Ouro"},
+	"title_master": {"cost": 300, "kind": "title", "title": "Mestre da Arena", "tier": "Mestre"},
+	"title_grand": {"cost": 500, "kind": "title", "title": "Grão-Mestre da Arena", "tier": "Grão-Mestre"},
+	"mount": {"cost": 600, "kind": "mount", "mount": "arena_steed", "tier": "Prata"}}
+const PVP_SEASON_TITLE_TIER := "Ouro"         # fim da temporada: pico nesta faixa ou acima = título da temporada
+## Bots no PvP (PvpBrain)
+const PVP_BOT_DASH_CC := true                 # guardam o dash para sair do controle
+const PVP_BOT_HEALER_HIDE := 6.0              # m do pilar mais perto que o curandeiro procura quando ferido
+const PVP_BOT_FOCUS_LOW := 0.45               # foco troca para quem está abaixo disto da vida

@@ -5,9 +5,9 @@ extends RefCounted
 ## Ícones `assets/icons/service_<serviço>.png`, feitos por `tools/icons/make_icons.tscn -- --only=service` (SERVICE_ICONS).
 
 ## Papéis que viram serviço (a ordem é a da legenda).
-const SERVICES := ["merchant", "storage", "smith", "alchemy", "trainer", "relic", "crystal", "board", "mount", "hunt", "auction", "rift", "rift_vendor"]
+const SERVICES := ["merchant", "storage", "smith", "alchemy", "trainer", "relic", "crystal", "board", "mount", "hunt", "auction", "rift", "rift_vendor", "lapidary", "pvp"]
 const LABELS := {"merchant": "Mercador", "storage": "Depósito", "smith": "Ferreiro", "alchemy": "Alquimista", "trainer": "Mestre de Skills",
-	"relic": "Relicária", "crystal": "Cristal", "board": "Quadro", "mount": "Montarias", "hunt": "Caçadas", "auction": "Leiloeiro", "rift": "Fendas", "rift_vendor": "Mestre das Fendas"}
+	"relic": "Relicária", "crystal": "Cristal", "board": "Quadro", "mount": "Montarias", "hunt": "Caçadas", "auction": "Leiloeiro", "rift": "Fendas", "rift_vendor": "Mestre das Fendas", "lapidary": "Lapidário", "pvp": "Arena"}
 const NAME_COLOR := Color(1.0, 0.84, 0.42)       # nome de quem presta serviço (morador fica verde)
 const HEAD_SIZE := 0.5                           # m: largura do ícone sobre a cabeça
 const HEAD_GAP := 0.05                           # m no plano da tela: vão entre o topo do nome e o "!"/"?" ou o ícone (e entre os dois)

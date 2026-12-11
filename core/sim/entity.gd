@@ -192,6 +192,9 @@ var paragon_level: int = 0
 var paragon_alloc: Dictionary = {}   # stat (Balance.PARAGON_STEP) -> pontos
 var paragon_bonus: Dictionary = {}   # soma em formato de buff (ParagonSystem.refresh), entra no recompute_stats
 var rift_best: Dictionary = {}       # Fendas do 60: id da Fenda -> maior nível aberto (save "rift"; RiftSystem)
+## Profissões (ProfessionSystem; GDD profissoes): prof -> {"level", "xp", ...} (save "professions")
+var professions: Dictionary = {}
+var fish_state: Dictionary = {}     # pesca em andamento (FishingSystem): {} = não pescando; fora do save
 var dungeon60: Dictionary = {}       # masmorra grande do 60: id da Fenda -> {"normal": bool, "heroic": bool} vencidas (save "dungeon60")
 var raid: Dictionary = {}            # raides do 60: {<raide>: {"heroic": [chefes mortos]}, "first": ["<chefe>|<dif>"]} (save "raid"; RaidLadderSystem)
 var vault: Dictionary = {}           # Cofre da Concórdia: {marks, best_plus, source, ancestral, choices, carry} (save "vault"; VaultSystem)
@@ -207,6 +210,9 @@ var unlocked: Dictionary = {}        # sistema (Balance.UNLOCK_LEVELS) -> true: 
 var inventory: Dictionary = {}       # item_id -> count
 ## Cartas de Monstro (CardSystem; GDD cartas.md): encaixe (Balance.CARD_SLOTS) -> id da carta. Só o jogador encaixa.
 var cards: Dictionary = {}
+## Gemas por slot do personagem (GemSystem; GDD profissoes §3.4): ItemDef.Slot -> [gem_id, ...]. Valem tantas quanto
+## os engastes da peça vestida no slot. Salvo (campo `gems`).
+var gems: Dictionary = {}
 ## Bestiário: monster_id -> bits (1 = visto, 2 = carta achada). Salvo.
 var bestiary: Dictionary = {}
 ## Efeitos somados das cartas encaixadas + combos (CardSystem.refresh; fora do save). Vazio = nenhuma carta.
@@ -245,6 +251,7 @@ var road_grace := false              # graça dos bots: bot de fora do grupo `ro
 var road_grace_party: int = -1
 var world_boss := false              # Chefe de Mundo do evento (WorldBossSystem): prêmio por participação, não pelo abate
 var gvg_side: String = ""            # Guerra de Guildas (GvgSystem): lado "N"/"S" do combatente/objeto; "" = fora da guerra
+var pvp_side: String = ""            # Arena PvP (ArenaPvpSystem): lado "A"/"B" do lutador e das invocações dele; "" = fora da arena
 var gvg_obj: String = ""             # objeto de cerco: "gate" | "ram" | "cannon" | "crystal" ("" = combatente)
 var gvg_inv := false                 # objeto intocável (canhão, portão/cristal do castelo de quem ataca)
 var war_insignias: int = 0           # Insígnias de Guerra (moeda da loja de guerra, fora da bolsa)
@@ -294,6 +301,8 @@ func is_dummy() -> bool:
 func is_hostile_to(other: SimEntity) -> bool:
 	if other == null or other == self or shade or other.shade or spirit or other.spirit:
 		return false                        # clone de sombra / espírito (Anjo Guardião): ninguém os mira nem acerta, e eles não miram ninguém
+	if pvp_side != "" and other.pvp_side != "":     # Arena PvP: o outro lado é hostil, o seu não
+		return pvp_side != other.pvp_side
 	if gvg_side != "" and other.gvg_side != "":     # Guerra de Guildas: lados contrários; canhão/objeto intocável fora
 		return gvg_side != other.gvg_side and not gvg_inv and not other.gvg_inv and (gvg_obj == "" or other.gvg_obj == "")
 	if is_dummy() or other.is_dummy():      # boneco de treino: só contra o jogador e as invocações dele (simétrico)
@@ -363,6 +372,8 @@ func is_friend(other: SimEntity) -> bool:
 		return false                        # espírito: cura e buff de área não gastam alvo nele
 	if gvg_obj != "" or other.gvg_obj != "":
 		return false                        # objeto de cerco não recebe cura nem buff
+	if pvp_side != "" and other.pvp_side != "":
+		return pvp_side == other.pvp_side     # Arena PvP: o time inteiro é aliado
 	if gvg_side != "" and other.gvg_side != "":
 		return gvg_side == other.gvg_side     # Guerra de Guildas: o lado inteiro é aliado
 	if kind == Kind.MONSTER or other.kind == Kind.MONSTER:
@@ -427,15 +438,19 @@ func recompute_stats() -> void:
 			extra.append(paragon_bonus)             # Maestria do 60 (ParagonSystem)
 		if not card_fx.is_empty():
 			extra.append(card_fx["stats"])          # cartas encaixadas + combos (CardSystem)
+		if not gems.is_empty():
+			extra.append(GemSystem.stats_of(self))  # gemas nos engastes (GemSystem)
 		if form != "":
 			extra.append(scaled_bonus(Balance.FORM_STATS[form], form_mult))
 			if ct.has("form_stats"):
 				extra.append(ct["form_stats"])          # talento que só vale na forma (Uivo da Lua)
 			extra.append_array(PieceEffects.form_extra(self))     # peças do 50 (form_up)
 		stats = Stats.compute(class_def, level, equipment, buffs + extra)
+		if pvp_side != "":
+			stats.max_hp *= ArenaPvpSystem.hp_mult()     # Arena PvP: vida x PVP_HP_MULT só na luta
 		if form != "" and not stats.meets([Balance.FORM_REQUIRES[form]]):
 			form = ""                # trocou de arma: volta à forma humana
-			stats = Stats.compute(class_def, level, equipment, buffs + ([tree_bonus] if not tree_bonus.is_empty() else []) + ([paragon_bonus] if not paragon_bonus.is_empty() else []) + ([card_fx["stats"]] if not card_fx.is_empty() else []))
+			stats = Stats.compute(class_def, level, equipment, buffs + ([tree_bonus] if not tree_bonus.is_empty() else []) + ([paragon_bonus] if not paragon_bonus.is_empty() else []) + ([card_fx["stats"]] if not card_fx.is_empty() else []) + ([GemSystem.stats_of(self)] if not gems.is_empty() else []))
 		TitanSystem.apply(self, stats)          # Garras de Titã (Punhos ascendido)
 		if ct.has("a5_fx"):
 			stats.piece_fx.append_array(ct["a5_fx"])     # Ato V: gatilhos dos passivos de ascensão (N2, motor do PieceEffects)
@@ -556,7 +571,7 @@ func honor_title() -> String:
 		var ct: Dictionary = Balance.QUEST_COUNT_TITLES.get(quests_completed[i], {})     # título por repetições (Quebra-Altares)
 		if not ct.is_empty() and quests_completed.count(quests_completed[i]) >= int(ct["count"]):
 			return str(ct["title"])
-	return ""
+	return FishingSystem.legend_title(self)     # peixe-lenda: prioridade mais baixa
 
 func display_title() -> String:
 	if class_def:

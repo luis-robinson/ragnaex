@@ -480,6 +480,8 @@ static func item_tooltip(it: ItemDef) -> String:
 			if int(it.attributes[a]) != 0:
 				t += "\n[color=#ffd966]%s +%d[/color]" % [a, int(b.attributes.get(a, 0))] + _plus_txt(int(it.attributes[a]) - int(b.attributes.get(a, 0)))
 		t += item_bonus_text(it.bonus)
+		if it.sockets() > 0:                     # engastes de gema (GemSystem; profissoes.md §3.4)
+			t += "\n[color=#9fd0ff]Engastes: %d[/color]" % it.sockets()
 		if it.slot == ItemDef.Slot.WEAPON and it.weapon_type in Balance.VIT_SWORD_WEAPONS:
 			t += "\n" + vit_sword_text(it.weapon_type == "sword2h")
 	elif it.type == ItemDef.Type.CONSUMABLE:

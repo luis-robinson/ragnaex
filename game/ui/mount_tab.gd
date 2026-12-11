@@ -31,6 +31,8 @@ static func kind_source(kind: String) -> String:
 	if raid != "":     # prêmio de raide (M5: 1ª vitória Heroica no último chefe)
 		var rd: Dictionary = MapsCatalog.RAID_LADDER.get(raid, {})
 		return "Raide %s (%s), Heroica: 1ª vitória sobre o último chefe" % [str(rd.get("name", raid)), str(rd.get("short", ""))] if not rd.is_empty() else "Raide %s, Heroica" % raid
+	if bool(d.get("pvp", false)):     # Arena PvP: Loja de Insígnias
+		return "Loja de Insígnias do Mestre da Arena (Aldara)"
 	return ""
 
 ## [{kind, name, owned, using, source}] na ordem de Balance.MOUNT_KINDS.

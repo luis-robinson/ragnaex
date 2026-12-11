@@ -7,6 +7,8 @@ extends RefCounted
 static func unlocked(e: SimEntity, kind: String) -> bool:
 	if not Balance.MOUNT_KINDS.has(kind):
 		return false
+	if bool(Balance.MOUNT_KINDS[kind].get("pvp", false)):            # Arena PvP: comprada com Insígnias (ArenaPvpSystem.shop_buy)
+		return e.mount_cosmetics.has("kind:" + kind)
 	if str(Balance.MOUNT_KINDS[kind].get("mvp", "")) != "":         # tipo de Chefe de Mundo: só pela coleção (MvpSystem)
 		return e.mount_cosmetics.has("kind:" + kind)
 	if str(Balance.MOUNT_KINDS[kind].get("raid", "")) != "":         # R1 M5 (R-N3): 1ª vitória Heroica do final da raide

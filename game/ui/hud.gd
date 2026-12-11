@@ -80,6 +80,7 @@ var gather_label: Label              # "[F] Colher ..." perto de um ponto; "Colh
 var lock_tag: PanelContainer        # Tab: "Travado: <chefe>" no topo enquanto a trava no chefe vale (BossLock)
 var lock_label: Label
 var boss_bar: BossBar                 # barra do chefe no topo central (vida, fases, conjuração; C4 2026-11-23)
+var pvp_hud: PvpHud                   # Arena PvP: placar e tempo (arenas-pvp.md)
 var arena_hud: ArenaHud               # Campo de Caça da Guilda: leva/pausa/Próxima/Sair + resumo no fim
 var gvg_hud: GvgHud                   # Guerra de Guildas: preparação, faixa da guerra, roda de ordens, canhão, resumo
 var mvp_ui: MvpUi                     # Prêmios de MVP: resumo do prêmio e escolha do Baú do MVP (mvp-premios.md)
@@ -538,6 +539,8 @@ func _build_notifications() -> void:
 	arena_hud = ArenaHud.new()
 	root.add_child(arena_hud)
 	arena_hud.make_summary(root)
+	pvp_hud = PvpHud.new()
+	root.add_child(pvp_hud)
 	mvp_ui = MvpUi.new(self)
 	root.add_child(mvp_ui)
 	gvg_hud = GvgHud.new()
@@ -635,6 +638,7 @@ func _hud_process(_delta: float) -> void:
 		_update_moment_banner(p)
 	boss_bar.update(Sim, p, _delta)
 	arena_hud.update(_delta)
+	pvp_hud.update(_delta)
 	lock_tag.visible = boss_bar.lock_id >= 0 and not boss_bar.visible     # com a barra, o "Travado" vai nela
 	_stack_top_lane()
 	if _boss_left > 0.0:
@@ -1541,8 +1545,9 @@ func _update_gather_prompt(p: SimEntity) -> void:
 	if gather_label == null:
 		return
 	if p.gather_left > 0.0:
-		var k := 1.0 - p.gather_left / Balance.GATHER_TIME
-		gather_label.text = "%s %s %s" % ["Usando" if p.gather_node.has("rift") else "Colhendo", "▮".repeat(int(k * 10.0)), "▯".repeat(10 - int(k * 10.0))]
+		var vein := MiningSystem.is_vein(p.gather_node)
+		var k := clampf(1.0 - p.gather_left / (MiningSystem.mine_time(p) if vein else Balance.GATHER_TIME), 0.0, 1.0)     # veio: tempo da Mineração
+		gather_label.text = "%s %s %s" % ["Usando" if p.gather_node.has("rift") else ("Minerando" if vein else "Colhendo"), "▮".repeat(int(k * 10.0)), "▯".repeat(10 - int(k * 10.0))]
 		return
 	var node := Sim.nearest_gather(p)
 	raid_door = Sim.raid_door_near(p) if node.is_empty() and Sim.maps.has(p.map_id) else ""      # a sim decide a porta (RaidLadderSystem)

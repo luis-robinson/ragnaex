@@ -20,7 +20,8 @@ extends RefCounted
 const LOOKS := {
 	# defesa
 	"frost_armor": ["armor", "ice"], "crystal_ward": ["armor", "ice"],
-	"hunt_xp": ["armor", "lunar"], "hunt_drop": ["armor", "holy"],      # Poções de Caça: motas leves na cor da poção (HUNT)
+	"hunt_xp": ["armor", "lunar"], "hunt_drop": ["armor", "holy"], "food": ["armor", "nature"],   # comida (CookingSystem)
+	      # Poções de Caça: motas leves na cor da poção (HUNT)
 	"stoneskin": ["armor", "earth"], "shell_hide": ["armor", "earth"],      # Concha (Caranguejo-Eremita)
 	"bark": ["armor", "nature"], "oak_skin": ["armor", "nature"], "bellow": ["armor", "nature"],
 	"bone_armor": ["armor", "bone"], "bonewall": ["armor", "bone"],

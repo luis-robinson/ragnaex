@@ -36,7 +36,7 @@ const SLOT_ART := {ItemDef.Slot.HEAD: "head", ItemDef.Slot.BODY: "body", ItemDef
 	ItemDef.Slot.RING2: "ring", ItemDef.Slot.ACCESSORY: "ring"}
 ## material: palavra no id -> arte (o primeiro que bater)
 const MATERIAL_ART := [["mvp_chest", "chest"], ["hargo_flag", "flag"], ["_chain", "chain"], ["lanista_mask", "mask"], ["founder_mold", "mold"], ["champion_sword", "trophy_sword"], ["herald_horn", "horn"], ["throne_crown", "crown_split"], ["petal", "petal"], ["chitin", "chitin"], ["gland", "gland"], ["valve", "valve"], ["_lobe", "gland"], ["sickle", "tusk"], ["nest_heart", "core"], ["refine_scroll", "scroll"], ["goblet", "goblet"], ["frame", "frame"], ["baton", "baton"], ["_fan", "fan"], ["grapes", "grapes"], ["legend_coin", "legend_coin"], ["rift_mark", "rift_mark"], ["rift_key", "rift_mark"], ["honey", "sap"], ["stinger", "tusk"], ["shell", "shell"], ["mushroom", "mushroom"], ["relic", "relic"], ["basket", "basket"],
-	["letter", "letter"], ["report", "letter"], ["orders", "letter"], ["oath_seal", "badge"], ["standard", "silk"], ["banner_scrap", "silk"], ["star_ore", "star"], ["goods", "basket"], ["gel", "gel"], ["pelt", "pelt"], ["hide", "pelt"], ["tusk", "tusk"], ["fang", "tusk"], ["herb", "herb"],
+	["letter", "letter"], ["report", "letter"], ["orders", "letter"], ["oath_seal", "badge"], ["insignia", "badge"], ["standard", "silk"], ["banner_scrap", "silk"], ["star_ore", "star"], ["goods", "basket"], ["gel", "gel"], ["pelt", "pelt"], ["hide", "pelt"], ["tusk", "tusk"], ["fang", "tusk"], ["herb", "herb"],
 	["ore", "ore"], ["silk", "silk"], ["bark", "bark"], ["badge", "badge"], ["bone", "bone"], ["dust", "dust"],
 	["essence", "essence"], ["core", "core"], ["scale", "scale"], ["feather", "feather"], ["steel", "ingot"], ["sap", "sap"], ["heartwood", "bark"], ["_log", "bark"], ["ribbon", "silk"], ["porcelain", "shell"], ["crown", "crown"], ["skin", "pelt"], ["bog_heart", "core"], ["ledger", "ledger"], ["vel_ink", "gel"], ["_page", "letter"]]
 ## inclinação da arte (rad): armas na diagonal, como na mão
@@ -67,11 +67,27 @@ static func art_key(it: ItemDef) -> String:
 			return "fortune"            # Elixir da Fortuna
 		if it.id.begins_with("elixir"):
 			return "elixir"
+		if it.id.begins_with("food_"):
+			return "dish"               # Cozinha: prato (cor = assado/ensopado/banquete)
 		if it.id.contains("wine"):
 			return "wine"
 		return "potion_m" if it.id.ends_with("_m") or it.id.ends_with("_l") else "potion_s"
 	if it.type == ItemDef.Type.QUEST:
 		return "letter"
+	if it.id.begins_with("rough_"):
+		return "gem_rough"            # pedra bruta (GemsCatalog)
+	if it.id.begins_with("gem_"):
+		return "gem_cut"              # gema lapidada (cor = tipo, acabamento = tier pela raridade)
+	if it.id.begins_with("pickaxe_"):
+		return "pickaxe"
+	if it.id.begins_with("fish_"):
+		return "fish"                   # Pesca (profissoes.md): peixe na cor do item
+	if it.id.begins_with("rod_t"):
+		return "rod"
+	if it.id == "junk_boot":
+		return "boot_old"
+	if it.id == "junk_branch":
+		return "branch"
 	for kw in MATERIAL_ART:
 		if it.id.contains(kw[0]):
 			return kw[1]
@@ -1209,6 +1225,36 @@ func _a_ore() -> void:
 		_poly([x, y - s, x + s * 0.9, y - s * 0.1, x + s * 0.4, y + s, x - s * 0.6, y + s * 0.7, x - s * 0.9, y - s * 0.3], "blade", 0.035, s * 0.4)
 		_dot(x - s * 0.3, y - s * 0.3, s * 0.18, Color(1, 1, 1, 0.8))
 
+## Pedra bruta: rocha cinza rachada com a gema (cor do item) aparecendo em dois cristais.
+func _a_gem_rough() -> void:
+	_poly([-0.84, 0.5, -0.7, -0.24, -0.26, -0.7, 0.36, -0.66, 0.84, -0.16, 0.86, 0.5, 0.3, 0.86, -0.46, 0.84], "stone", 0.06, 0.22)
+	_poly([-0.7, -0.24, -0.26, -0.7, 0.36, -0.66, 0.1, -0.1, -0.46, 0.02], PAL["stone"][0] as Color, 0.0, 0.0)
+	_poly([-0.16, 0.42, 0.02, -0.34, 0.34, -0.42, 0.5, 0.1, 0.2, 0.5], "tint", 0.05, 0.16)
+	_poly([0.02, -0.34, 0.34, -0.42, 0.18, -0.04], _pal("tint")[0] as Color, 0.0, 0.0)
+	_poly([-0.56, 0.38, -0.44, 0.0, -0.24, 0.08, -0.3, 0.44], "tint", 0.04, 0.08)
+	_mark([-0.6, -0.1, -0.3, 0.2, -0.36, 0.5], PAL["stone"][2] as Color, 0.03)
+	_dot(0.12, -0.24, 0.06, Color(1, 1, 1, 0.85))
+
+## Gema lapidada: facetas (coroa e pavilhão) na cor do item; tier alto = mais facetas e brilho.
+func _a_gem_cut() -> void:
+	_poly([-0.82, -0.2, -0.46, -0.66, 0.46, -0.66, 0.82, -0.2, 0.0, 0.86], "tint", 0.06, 0.2)
+	_poly([-0.46, -0.66, 0.46, -0.66, 0.3, -0.2, -0.3, -0.2], _pal("tint")[0] as Color, 0.0, 0.0)
+	_mark([-0.82, -0.2, 0.82, -0.2], _pal("tint")[2], 0.035)
+	_mark([-0.3, -0.2, 0.0, 0.86], _pal("tint")[2], 0.03)
+	_mark([0.3, -0.2, 0.0, 0.86], _pal("tint")[2], 0.03)
+	if _r >= 3:
+		_mark([-0.46, -0.66, -0.3, -0.2, 0.0, -0.66, 0.3, -0.2, 0.46, -0.66], _pal("tint")[2], 0.025)
+	_dot(-0.24, -0.46, 0.07, Color(1, 1, 1, 0.9))
+	if _r >= 4:
+		for q in [[-0.7, -0.78], [0.72, 0.3], [0.5, -0.86]]:
+			_dot(q[0], q[1], 0.05, Color(1, 1, 0.9, 0.9))
+
+## Picareta: cabo de madeira na diagonal, cabeça de duas pontas na cor do item.
+func _a_pickaxe() -> void:
+	_line([-0.62, 0.82, 0.36, -0.36], "wood", 0.09)
+	_poly([-0.86, -0.36, -0.2, -0.74, 0.3, -0.62, 0.78, -0.02, 0.56, 0.06, 0.2, -0.36, -0.2, -0.5, -0.8, -0.24], "blade", 0.055, 0.12)
+	_poly([0.2, -0.56, 0.4, -0.5, 0.34, -0.3, 0.14, -0.36], "metal", 0.04, 0.04)
+
 func _a_silk() -> void:
 	_poly([-0.62, -0.84, 0.62, -0.84, 0.62, -0.62, -0.62, -0.62], "wood", 0.05, 0.05)
 	_poly([-0.62, 0.62, 0.62, 0.62, 0.62, 0.84, -0.62, 0.84], "wood", 0.05, 0.05)
@@ -1578,3 +1624,42 @@ func _a_scale() -> void:
 		_mark(_arc(0, y - 0.34, 0.54 - k * 0.06, 0.4, PI - 0.4, 10), _pal("tint")[2], 0.05)
 	_mark([0, -0.9, 0, 0.9], _pal("tint")[0], 0.04)
 	_shine(-0.3, -0.42, 0.1, 0.2, 0.55)
+
+# ---- Pesca/Cozinha (profissoes.md §3.1) ----
+func _a_fish() -> void:
+	_poly([-0.92, 0.0, -0.5, -0.4, 0.1, -0.46, 0.56, -0.2, 0.72, 0.0, 0.56, 0.2, 0.1, 0.46, -0.5, 0.4], "tint", 0.055, 0.14)   # corpo
+	_poly([0.62, 0.0, 0.98, -0.42, 0.9, 0.0, 0.98, 0.42], "tint", 0.05, 0.08)       # rabo
+	_poly([-0.2, -0.42, 0.0, -0.72, 0.24, -0.4], "tint", 0.045, 0.05)                # barbatana
+	_mark([-0.42, -0.3, -0.3, 0.0, -0.42, 0.3], _pal("tint")[2], 0.035)              # guelra
+	_dot(-0.66, -0.1, 0.07, Color(0.08, 0.08, 0.1)); _dot(-0.68, -0.12, 0.025, Color(1, 1, 1, 0.8))
+	for q in [[0.0, 0.0], [0.22, -0.12], [0.22, 0.12], [0.0, 0.22]]:
+		_mark([q[0] - 0.06, q[1] - 0.06, q[0] + 0.02, q[1], q[0] - 0.06, q[1] + 0.06], _pal("tint")[0], 0.025)
+	_shine(-0.3, -0.26, 0.24, 0.06, 0.55)
+
+func _a_rod() -> void:
+	_line([-0.8, 0.9, 0.82, -0.92], "wood", 0.09)                                     # vara
+	_line([-0.8, 0.9, -0.5, 0.56], "leather", 0.14)                                  # cabo
+	_ell(-0.36, 0.42, 0.14, 0.14, "iron")                                             # molinete
+	_line([0.82, -0.92, 0.86, 0.3], Color(0.9, 0.9, 0.88), 0.025, false)              # linha
+	_ell(0.86, 0.38, 0.1, 0.1, "tint")                                                # boia
+
+func _a_boot_old() -> void:
+	_poly([-0.4, -0.9, 0.2, -0.9, 0.24, 0.32, 0.86, 0.5, 0.86, 0.86, -0.46, 0.86], "leather", 0.06, 0.15)
+	_poly([-0.46, 0.66, 0.86, 0.66, 0.86, 0.86, -0.46, 0.86], "dark", 0.045, 0.04)
+	_mark([-0.1, -0.5, 0.1, -0.2, -0.12, 0.1], Color(0.25, 0.18, 0.12), 0.035)
+	_dot(0.5, 0.2, 0.08, Color(0.4, 0.55, 0.65, 0.8)); _dot(-0.3, -0.62, 0.06, Color(0.4, 0.55, 0.65, 0.8))
+
+func _a_branch() -> void:
+	_line([-0.86, 0.7, 0.0, 0.0, 0.86, -0.6], "darkwood", 0.16)
+	_line([0.0, 0.0, 0.1, -0.7], "darkwood", 0.09)
+	_line([-0.4, 0.34, -0.7, -0.1], "darkwood", 0.07)
+	_dot(0.2, 0.3, 0.07, Color(0.4, 0.55, 0.65, 0.8)); _dot(-0.5, 0.6, 0.05, Color(0.4, 0.55, 0.65, 0.8))
+
+func _a_dish() -> void:
+	_ell(0.0, 0.3, 0.94, 0.5, "bone", 0.06)                                            # prato
+	_ell(0.0, 0.26, 0.7, 0.34, "paper", 0.0)
+	_poly([-0.6, 0.2, -0.2, -0.16, 0.36, -0.2, 0.6, 0.06, 0.4, 0.34, -0.2, 0.4], "tint", 0.05, 0.12)   # comida
+	_poly([0.48, 0.06, 0.74, -0.18, 0.72, 0.3], "tint", 0.04, 0.05)
+	_dot(-0.3, 0.06, 0.07, Color(0.35, 0.6, 0.25)); _dot(0.1, 0.0, 0.05, Color(0.35, 0.6, 0.25))
+	for x in [-0.3, 0.0, 0.3]:                                                         # vapor
+		_line([x, -0.4, x + 0.1, -0.6, x - 0.04, -0.82], Color(1, 1, 1, 0.55), 0.04, false)

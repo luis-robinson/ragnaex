@@ -61,6 +61,8 @@ static func build() -> Array:
 		if did in R3_WING_MAPS and not r3_wings_ready():   # R3 M6: idem
 			continue
 		out.append(_dungeon(did))
+	for aid in PVP_ARENAS:
+		out.append(_pvp_arena(aid))          # Arena PvP (ArenaPvpSystem): instância da luta
 	out.append(_guild_grounds())             # Campo de Caça da Guilda (instância só do grupo do jogador)
 	out.append(_gvg_field())                 # Guerra de Guildas: dois castelos (instância da guerra)
 	for rid in RIFTS:
@@ -170,6 +172,47 @@ const AUCTIONEERS := {
 	"city_semeadura": ["Leiloeiro Custódio", -5.48, 8.12, -34.0, ["Em cerco, até casca de bicho tem freguês. Anuncie, que alguém de Lumeria compra."]],
 	"city_concordia": ["Leiloeira Quitéria", -5.48, 8.12, -34.0, ["Cinco povos, uma moeda. Até o bronze dos Votivos tem preço aqui."]],     # Ato V: auction_hint
 }
+
+## Lapidário (GDD profissoes §3.3, P7 = a): um por capital, ao lado do Leiloeiro (posição conferida em chão livre, sonda 2026-12-11).
+## map -> [nome, x, z, olhar, falas extras]. Vende as picaretas (GemsCatalog.pick_id).
+const LAPIDARIES := {
+	"city_aldara": ["Lapidária Celeste", 17.5, -7.0, 180.0, ["Cobre na Colina, prata nas Ruínas. Pedra bruta, qualquer uma, eu sei abrir."]],
+	"city_port": ["Lapidário Joaquim", -1.0, 9.0, 180.0, ["O mitril das montanhas chega aqui sujo de orc. Sai daqui brilhando."]],
+	"city_lumeria": ["Lapidária Flávia", -84.0, 0.0, 180.0, ["Em Lumeria toda máscara tinha uma pedra. As pedras eu guardei."]],
+	"city_semeadura": ["Lapidário Ezequiel", -2.5, 8.0, 180.0, ["Aurorita cresce onde o enxame não pisou. Traga que eu corto."]],
+	"city_concordia": ["Lapidária Rosalina", -2.5, 8.0, 180.0, ["Cinco povos, uma bancada. Gema perfeita não tem bandeira."]],
+}
+const LAPIDARY_COLOR := Color(0.55, 0.72, 0.9)
+const LAPIDARY_LINES := ["Pedra bruta mais um pouco de ouro: a gema sai daqui. Três iguais, eu junto numa melhor.",
+	"Engastar é com você, na sua ficha. Tirar a gema da peça, só comigo: cobro pelo cuidado."]
+
+## O Lapidário do hub `map_id` (lista vazia se o mapa não tem).
+static func lapidary_npc(map_id: String) -> Array:
+	if not LAPIDARIES.has(map_id):
+		return []
+	var t: Array = LAPIDARIES[map_id]
+	var shop: Array = []
+	for n in range(1, Balance.MINE_PICK_PRICE.size() + 1):
+		shop.append(GemsCatalog.pick_id(n))
+	var d := _npc("lapidary_" + map_id, t[0], float(t[1]), float(t[2]), Balance.LAPIDARY_NPC_ROLE, LAPIDARY_COLOR, LAPIDARY_LINES + (t[4] as Array), float(t[3]), shop)
+	d["look_seed"] = 1700 + map_id.length() * 23
+	return [d]
+
+## Mestre da Arena PvP (arenas-pvp.md §3.1): [nome, x, z, virado]. Aldara: ao lado do pátio de treino do Quartel.
+const ARENA_MASTERS := {
+	"city_aldara": ["Mestre da Arena Brásio", -2.0, -18.6, 200.0],
+}
+const ARENA_MASTER_COLOR := Color(0.85, 0.62, 0.3)
+const ARENA_MASTER_LINES := ["No Fosso, na Ponte ou no Jardim: aqui ninguém luta contra monstro. Só contra quem treinou tanto quanto você.",
+	"Venceu, ganha Insígnia. Perdeu, ganha Insígnia também, só que menos. E aprende."]
+
+static func arena_master_npc(map_id: String) -> Array:
+	if not ARENA_MASTERS.has(map_id):
+		return []
+	var t: Array = ARENA_MASTERS[map_id]
+	var d := _npc("arena_master_" + map_id, t[0], float(t[1]), float(t[2]), Balance.PVP_NPC_ROLE, ARENA_MASTER_COLOR, ARENA_MASTER_LINES, float(t[3]))
+	d["look_seed"] = 1700
+	return [d]
 
 ## O Leiloeiro do hub `map_id` (lista vazia se o mapa não tem).
 static func auction_npc(map_id: String) -> Array:
@@ -596,6 +639,38 @@ const INTERIORS := {
 }
 
 ## Pontos de colheita (F): item, forma, centro [x, z], raio e quantos. A sim espalha em chão livre (sempre igual por mapa).
+## Pesca (design/gdd/profissoes.md §3.1; FishingSystem): pontos por mapa. `at` = centro (lago: centro do lago;
+## rio: ponto no rio), `radius` = raio da água (o personagem pesca a até radius + Balance.FISH_NEAR do centro),
+## `water` lake|river|sea|swamp|acid, `act` = faixa (peixes do ato, nível de Pesca de Balance.FISH_ACT_PROF_LEVEL).
+## Sem pontos em masmorra/instância. Ato V: lava (`water: "lava"`), só com a vara do topo (Balance.FISH_LAVA_ROD_TIER).
+const FISHING := {
+	"city_aldara": [{"at": Vector2(6.66, 88.82), "radius": 16.0, "water": "lake", "act": 1},
+		{"at": Vector2(-63.57, -54.59), "radius": 7.5, "water": "river", "act": 1}],
+	"field_forest": [{"at": Vector2(-30.0, 84.0), "radius": 10.0, "water": "lake", "act": 1}],
+	"field_grove": [{"at": Vector2(-22.0, -36.0), "radius": 6.2, "water": "river", "act": 1}],
+	"field_marsh": [{"at": Vector2(8.0, 48.0), "radius": 16.0, "water": "swamp", "act": 1}],
+	"field_crab_beach": [{"at": Vector2(-58.0, 0.0), "radius": 62.0, "water": "sea", "act": 1}],
+	"field_ruins": [{"at": Vector2(125.8, -33.7), "radius": 22.0, "water": "lake", "act": 1}],
+	"city_port": [{"at": Vector2(0.0, 172.0), "radius": 105.0, "water": "sea", "act": 2}],
+	"field_coast": [{"at": Vector2(30.0, 200.0), "radius": 125.0, "water": "sea", "act": 2}],
+	"field_steppe": [{"at": Vector2(-47.42, -24.71), "radius": 8.0, "water": "river", "act": 2}],
+	"fort_frost": [{"at": Vector2(82.0, -10.0), "radius": 8.5, "water": "lake", "act": 2}],
+	"fort_ghoul": [{"at": Vector2(66.0, 0.0), "radius": 10.0, "water": "lake", "act": 2}],
+	"rift_garden": [{"at": Vector2(66.0, 54.0), "radius": 11.0, "water": "lake", "act": 3}],
+	"field_perfume": [{"at": Vector2(50.79, -40.07), "radius": 7.5, "water": "river", "act": 3}],
+	"field_parade": [{"at": Vector2(-66.0, 68.0), "radius": 9.0, "water": "lake", "act": 3}],
+	"field_oaths": [{"at": Vector2(48.18, 41.33), "radius": 6.2, "water": "river", "act": 3}],
+	"city_semeadura": [{"at": Vector2(-98.06, -24.0), "radius": 7.5, "water": "river", "act": 4}],
+	"field_living": [{"at": Vector2(-27.0, 80.0), "radius": 8.0, "water": "swamp", "act": 4}],
+	"field_spore": [{"at": Vector2(44.0, 52.0), "radius": 8.0, "water": "swamp", "act": 4}],
+	"hive_core": [{"at": Vector2(0.0, 4.0), "radius": 15.0, "water": "acid", "act": 4}],
+	# Ato V: rio de lava das Forjas (só a vara do topo; os outros mapas do ato não têm lava na sim)
+	"field_forge": [{"at": Vector2(-90.0, -39.48), "radius": 7.5, "water": "lava", "act": 5},
+		{"at": Vector2(-30.12, -36.75), "radius": 7.5, "water": "lava", "act": 5},
+		{"at": Vector2(30.24, -31.61), "radius": 7.5, "water": "lava", "act": 5},
+		{"at": Vector2(93.9, -28.52), "radius": 7.5, "water": "lava", "act": 5}],
+}
+
 const GATHER := {
 	"city_aldara": [["herb_green", "herb", [-34.0, 48.0], 12.0, 6], ["herb_green", "herb", [42.0, 46.0], 12.0, 5], ["herb_blue", "herb_blue", [6.7, 88.8], 23.0, 7],
 		["iron_ore", "ore", [-6.7, -93.6], 18.0, 6]],
@@ -698,10 +773,24 @@ const AMBIENT_LIFE := {
 	"field_parade": [["crow", [0.0, 0.0], 16.0, 3], ["crow", [-75.0, 24.0], 18.0, 4], ["moth", [30.0, 71.0], 10.0, 8], ["moth", [10.0, -75.0], 10.0, 6]],
 }
 
+## Veios novos da Mineração (GDD profissoes §3.2, AC2: >= 6 veios por ato): mesmo formato do GATHER, somados DEPOIS dos pontos
+## de sempre (as posições espalhadas dos antigos não mudam). Minério = o do tier da faixa (Balance.MINE_TIERS); centros conferidos
+## em chão livre (sonda do agente de gemas, 2026-12-11).
+const MINE_VEINS := {
+	"field_hollow": [["copper_ore", "ore", [-58.0, 46.0], 6.0, 3], ["copper_ore", "ore", [22.0, -42.0], 6.0, 3]],
+	"field_forest": [["iron_ore", "ore", [-62.0, 18.0], 6.0, 3]],
+	"field_grove": [["iron_ore", "ore", [46.0, -42.0], 6.0, 3]],
+	"field_ruins": [["silver_ore", "ore", [58.0, 26.0], 6.0, 3], ["silver_ore", "ore", [-30.0, -86.0], 6.0, 3]],
+	"field_perfume": [["adamantite_ore", "ore", [-62.0, 42.0], 6.0, 3], ["adamantite_ore", "ore", [34.0, -30.0], 6.0, 3]],
+	"field_parade": [["adamantite_ore", "ore", [-94.0, -46.0], 6.0, 3], ["adamantite_ore", "ore", [26.0, -30.0], 6.0, 3]],
+	"field_living": [["aurora_ore", "ore", [-76.0, -28.0], 6.0, 3], ["aurora_ore", "ore", [44.0, 44.0], 6.0, 3]],
+	"field_spore": [["aurora_ore", "ore", [-60.0, 20.0], 6.0, 3], ["aurora_ore", "ore", [36.0, -4.0], 6.0, 3]],
+}
+
 ## Ponto de colheita: [item, forma, centro, raio, quantos, (opcional) {"if"/"unless": quest}] (estágio por WorldState).
 static func gather_rules(map_id: String) -> Array:
 	var out: Array = []
-	for g in GATHER.get(map_id, []):
+	for g in GATHER.get(map_id, []) + MINE_VEINS.get(map_id, []):
 		var r := {"item": g[0], "kind": g[1], "at": Vector3(g[2][0], 0, g[2][1]), "radius": g[3], "count": g[4]}
 		if g.size() > 5:
 			for k in ["if", "unless"]:
@@ -2452,7 +2541,8 @@ const PORTAL_GATES := {
 	"to_field_forge": {"level": 57, "quest": Q5_LINE, "text": "O portão norte fica fechado enquanto a Linha de Estacas não estiver segura (nível 57). Fale com o Sargento Aragão."},
 	"door_in_duke_hall": {"level": 48, "quest": "hx3_duke_hall", "text": "A porta lateral do Palácio está trancada. O Duque Leopoldo só reabre o salão quando as máscaras forem quebradas."},
 }
-const MERCHANT_SHOP := ["potion_hp_s", "potion_mp_s", "potion_hp_m", "potion_mp_m", "elixir_might", "elixir_stone", "cap_leather", "boots_leather"]
+const MERCHANT_SHOP := ["potion_hp_s", "potion_mp_s", "potion_hp_m", "potion_mp_m", "elixir_might", "elixir_stone", "cap_leather", "boots_leather",
+	"rod_t1", "rod_t2", "rod_t3", "rod_t4"]     # varas de pesca (profissoes.md §3.1)
 const ZONE_PATH := "res://data/zones/%s.json"
 
 ## Masmorra = prefixo dg_ OU entrada em DUNGEON_DEFS (a sala da raide `rift_heart` não tem o prefixo). Densidade de spawn de masmorra.
@@ -2714,6 +2804,8 @@ static func _aldara() -> MapDef:
 	npcs.append_array(trainer_npc("city_aldara"))
 	npcs.append_array(intendant_npc("city_aldara"))
 	npcs.append_array(auction_npc("city_aldara"))
+	npcs.append_array(lapidary_npc("city_aldara"))     # Lapidário (gems)
+	npcs.append_array(arena_master_npc("city_aldara"))     # Arena PvP (ArenaPvpSystem)
 	npcs.append_array(villagers())
 	npcs.append_array(living_npcs(LIVING_NPCS["city_aldara"]))
 	npcs.append_array(festival("city_aldara"))
@@ -3103,6 +3195,7 @@ static func _port() -> MapDef:
 		npcs.append(d)
 	npcs.append_array(trainer_npc("city_port"))
 	npcs.append_array(auction_npc("city_port"))
+	npcs.append_array(lapidary_npc("city_port"))     # Lapidário (gems)
 	npcs.append_array(festival("city_port", FESTIVAL_ACT2, VICTORY2_QUEST))   # fim do Ato II
 	for d in dawn_garrison(npc_pos, "port_g_"):           # guarnição: Balance.PORT_GUARD_POWER (vida ainda x PORT_GUARD_HP)
 		d["hp_power"] = Balance.PORT_GUARD_HP
@@ -3528,6 +3621,7 @@ static func _lumeria() -> MapDef:
 	npcs.append_array(trainer_npc("city_lumeria"))
 	npcs.append_array(intendant_npc("city_lumeria"))
 	npcs.append_array(auction_npc("city_lumeria"))
+	npcs.append_array(lapidary_npc("city_lumeria"))     # Lapidário (gems)
 	npcs.append_array(living_npcs(LIVING_NPCS["city_lumeria"]))
 	npcs.append_array(festival("city_lumeria", MANHA_LUMERIA, VICTORY3_QUEST))   # L4: Manhã em Lumeria
 	z["portals"] = (z["portals"] as Array) + _door_portals(_interior_doors(z, "city_lumeria"), "city_lumeria")   # Salão do Duque
@@ -4417,6 +4511,7 @@ static func _semeadura() -> MapDef:
 	npcs.append_array(trainer_npc("city_semeadura"))
 	npcs.append_array(intendant_npc("city_semeadura"))
 	npcs.append_array(auction_npc("city_semeadura"))
+	npcs.append_array(lapidary_npc("city_semeadura"))     # Lapidário (gems)
 	npcs.append_array(living_npcs(LIVING_NPCS["city_semeadura"]))
 	_act3_finish(z, "city_semeadura", npcs, raw)
 	_act4_free_back(z)
@@ -4766,6 +4861,7 @@ static func _concordia() -> MapDef:
 	npcs.append_array(trainer_npc("city_concordia"))
 	npcs.append_array(intendant_npc("city_concordia"))
 	npcs.append_array(auction_npc("city_concordia"))
+	npcs.append_array(lapidary_npc("city_concordia"))     # Lapidário (gems)
 	npcs.append_array(rift_stone_npc("city_concordia"))       # Pedra das Fendas (fim de jogo do 60, RiftSystem)
 	npcs.append_array(rift_vendor_npc("city_concordia"))      # Mestre das Fendas (E5, AncestralSystem)
 	npcs.append_array(living_npcs(LIVING_NPCS["city_concordia"]))
@@ -4931,3 +5027,106 @@ const CONCORDIA_LIVING := {
 	"plaza_child_a": ["Menino Pedro", Color(0.86, 0.72, 0.5), ["A guerra acabou! O vigia disse que agora eu posso correr na praça!", "Quando crescer vou ser emissário dos cinco povos!"],
 		["Pega-pega!", "Não me pega!", "Hihi!"], [-3.98, 2.3], [[-3.98, 2.3], [3.1, 5.37], [4.51, -1.64], [0.5, -4.6], [-5.37, -3.1]], {"if": Q5_EPILOGUE, "flow": true}],
 }
+
+# ---------------------------------------------------------------------------
+# Arenas PvP (design/gdd/arenas-pvp.md §3.2). Mapa PROVISÓRIO plano com pilares até o JSON do Blender chegar
+# (data/zones/<id>.json, tools/blender/zones/build_pvp.py): o JSON vale quando tem o bloco "arena" = {spawns: {a, b}, rune,
+# fire: {center, radius}, gates: {a|b: {choke, grate}}, catalog_hint: {ground, ambient, sun, music}} e as chaves de zona.
+# Portões sem colisor: o preparo segura cada um a até 4 m da largada (ArenaPvpSystem._hold).
+const PVP_ARENAS := ["pvp_pit", "pvp_bridge", "pvp_garden"]
+const PVP_ARENA_INFO := {
+	"pvp_pit": {"name": "Fosso de Aldara", "shape": "round", "r": 20.0, "ground": Color(0.58, 0.5, 0.4), "start": 12.0,
+		"pillars": [[7.0, 45.0], [7.0, 135.0], [7.0, 225.0], [7.0, 315.0]]},
+	"pvp_bridge": {"name": "Ponte de Kharzun", "shape": "long", "w": 50.0, "h": 14.0, "ground": Color(0.5, 0.45, 0.42), "start": 18.0,
+		"pillars": [[0.0, 0.0], [-9.0, 3.5], [9.0, -3.5]]},
+	"pvp_garden": {"name": "Jardim de Lumeria", "shape": "round", "r": 21.0, "ground": Color(0.5, 0.62, 0.45), "start": 13.0,
+		"hedges": [[0.0, 6.0, 6.0, 0.0], [0.0, -6.0, 6.0, 0.0], [6.5, 0.0, 4.0, 90.0], [-6.5, 0.0, 4.0, 90.0]]}}
+const PVP_ZONE_KEYS := ["size", "spawn", "obstacles", "arena"]
+
+static var _pvp_cache: Dictionary = {}       # id -> JSON da arena ({} = sem): lido uma vez (a IA pede o centro a cada pensamento)
+
+static func _pvp_raw(id: String) -> Dictionary:
+	if _pvp_cache.has(id):
+		return _pvp_cache[id]
+	var out: Dictionary = {}
+	if FileAccess.file_exists(ZONE_PATH % id):
+		var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(ZONE_PATH % id))
+		if v is Dictionary and PVP_ZONE_KEYS.all(func(k): return (v as Dictionary).has(k)):
+			out = v
+	_pvp_cache[id] = out
+	return out
+
+static func _pvp_arena(id: String) -> MapDef:
+	var info: Dictionary = PVP_ARENA_INFO[id]
+	var g: Color = info["ground"]
+	var d := {"id": id, "name": str(info["name"]), "is_town": false, "instance": true, "level_range": Vector2i(60, 60),
+		"size": Vector2(60, 60), "ground_color": g, "ground_color_alt": g.darkened(0.08), "ambient": Color(0.95, 0.92, 0.85),
+		"sun_energy": 1.15, "spawn_point": Vector3.ZERO, "bot_population": 0}
+	var raw := _pvp_raw(id)
+	if not raw.is_empty():
+		var hint: Dictionary = raw["arena"].get("catalog_hint", {})
+		if hint.get("ground") is Array:
+			var gc := Color(float(hint["ground"][0]), float(hint["ground"][1]), float(hint["ground"][2]))
+			d["ground_color"] = gc
+			d["ground_color_alt"] = gc.darkened(0.08)
+		if hint.get("ambient") is Array:
+			d["ambient"] = Color(float(hint["ambient"][0]), float(hint["ambient"][1]), float(hint["ambient"][2]))
+		d["sun_energy"] = float(hint.get("sun", 1.0))
+		var z := load_zone(id)
+		z.erase("npc_pos")
+		for k in ["portals", "spawners", "raids", "bot_hangouts"]:
+			z[k] = []
+		z["raid"] = {}
+		d.merge(z, true)
+		d["spawn_point"] = Vector3.ZERO
+		return _mk(d)
+	var obs: Array = []
+	if str(info["shape"]) == "round":
+		var r: float = info["r"]
+		var n := 28
+		for i in n:
+			var a := TAU * (i + 0.5) / n
+			obs.append(_ob("wall", cos(a) * r, sin(a) * r, TAU * r / n + 0.3, 2.4, 0.8, C_STONE, -rad_to_deg(a) + 90.0))
+	else:
+		var w: float = info["w"]
+		var h: float = info["h"]
+		obs.append(_ob("wall", 0.0, -h * 0.5, w, 2.4, 0.8, C_STONE))
+		obs.append(_ob("wall", 0.0, h * 0.5, w, 2.4, 0.8, C_STONE))
+		obs.append(_ob("wall", -w * 0.5, 0.0, 0.8, 2.4, h, C_STONE))
+		obs.append(_ob("wall", w * 0.5, 0.0, 0.8, 2.4, h, C_STONE))
+	for pl in info.get("pillars", []):
+		var px: float = float(pl[0]) * cos(deg_to_rad(float(pl[1]))) if str(info["shape"]) == "round" else float(pl[0])
+		var pz: float = float(pl[0]) * sin(deg_to_rad(float(pl[1]))) if str(info["shape"]) == "round" else float(pl[1])
+		obs.append(_ob("pillar", px, pz, 1.6, 3.0, 1.6, C_RUIN))
+	for hd in info.get("hedges", []):
+		obs.append(_ob("hedge", float(hd[0]), float(hd[1]), float(hd[2]), 1.1, 1.0, Color(0.3, 0.45, 0.28), float(hd[3])))
+	d["obstacles"] = obs
+	return _mk(d)
+
+## Raio do círculo no começo da luta.
+static func pvp_radius(id: String) -> float:
+	var raw := _pvp_raw(id)
+	if not raw.is_empty():
+		return float((raw["arena"].get("fire", {}) as Dictionary).get("radius", Balance.ARENA_PVP_RADIUS))
+	var info: Dictionary = PVP_ARENA_INFO.get(id, {})
+	return float(info.get("r", float(info.get("w", 36.0)) * 0.5)) - 1.0 if not info.is_empty() else Balance.ARENA_PVP_RADIUS
+
+static func pvp_center(id: String) -> Vector3:
+	var raw := _pvp_raw(id)
+	if not raw.is_empty() and raw["arena"].get("rune") is Array:
+		return Vector3(float(raw["arena"]["rune"][0]), 0.0, float(raw["arena"]["rune"][1]))
+	return Vector3.ZERO
+
+## Pontos de largada do lado "A" (oeste) ou "B" (leste), 5 por lado.
+static func pvp_spawns(id: String, side: String) -> Array:
+	var raw := _pvp_raw(id)
+	var key := "a" if side == "A" else "b"
+	var sp: Dictionary = raw["arena"].get("spawns", {}) if not raw.is_empty() else {}
+	if sp.get(key) is Array and not (sp[key] as Array).is_empty():
+		return (sp[key] as Array).map(func(p): return Vector3(float(p[0]), 0.0, float(p[1])))
+	var info: Dictionary = PVP_ARENA_INFO.get(id, {"start": 12.0})
+	var x: float = float(info["start"]) * (-1.0 if side == "A" else 1.0)
+	var out: Array = []
+	for i in 5:
+		out.append(Vector3(x, 0.0, (float(i) - 2.0) * 1.6))
+	return out

@@ -6,9 +6,13 @@ extends RefCounted
 ## Punhos de Fúria ascendido: Garras de Titã — as duas garras viram arma pesada (básico +TITAN_CLAW_POWER, empurra,
 ## −TITAN_CLAW_ASPD_PEN de velocidade). A 2ª arma não soma ATK de arma; os atributos dela contam × Balance.TITAN_OFFHAND_ATTR_MULT.
 
+## A classe de `e` põe `item` na mão secundária pela Empunhadura de Titã (só classe e tipo; a ascensão é à parte).
+static func offhand_kind(e: SimEntity, item: ItemDef) -> bool:
+	return e.class_def != null and e.class_def.id == "berserker" and item.weapon_type in Balance.TITAN_WEAPONS
+
 ## Por que `e` não pode pôr `item` (2 mãos) na mão secundária ("" = pode).
 static func offhand_error(e: SimEntity, item: ItemDef) -> String:
-	if e.class_def == null or e.class_def.id != "berserker" or not (item.weapon_type in Balance.TITAN_WEAPONS):
+	if not offhand_kind(e, item):
 		return "Sua classe não usa isso na mão secundária"
 	if not ProgressionSystem.has_ascension(e):
 		return "Requer Empunhadura de Titã"

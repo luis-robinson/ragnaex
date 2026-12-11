@@ -37,6 +37,8 @@ var cur_sim = null             # para desviar da água pelas pontes
 var water_path: Array = []     # pontos até atravessar a água pela ponte
 var water_goal := Vector3.INF
 var water_timer: float = 0.0
+var fish_left := 0             # pausa de pesca (BotFishing): lançadas que faltam
+var fish_at := Vector3.ZERO     # ponto da margem onde pesca
 var recent_lines: Array = []   # falas recentes (BotChat não repete)
 var shop_timer: float = 0.0    # seguidor: reabastece na vila a cada tanto
 var defend_wave := -1          # leva da investida que este bot decidiu defender (-1 = nenhuma)
@@ -134,13 +136,13 @@ func think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 		BotDungeon.guard(sim, m, e, cmd)       # masmorra grande: ninguém pisa no aggro de bando quieto de outro objetivo
 	if not sim.rift_run.is_empty():
 		BotDungeon.event_guard(sim, m, e, cmd)     # Dança dos Espelhos: nenhum passo no espelho errado (com ou sem o jogador)
-	if portal_via == "" and (state == S.TRAVEL or state == S.RETURN) and lead.is_empty():
+	if portal_via == "" and (state == S.TRAVEL or state == S.RETURN) and lead.is_empty() and e.pvp_side == "":     # Arena PvP: sem rota
 		portal_via = _route_via(e, sim, m["def"])     # luta reativa no caminho: a rota continua valendo (takes_portal)
 	if cmd.dash and ult_committed(e):
 		cmd.dash = false           # a própria Suprema em andamento: o dash cortaria a mira ou os saltos
 	# andando fora de combate: às vezes monta (atacar desmonta sozinho, na sim)
 	if not e.mounted and e.mount_left <= 0.0 and e.combat_timer <= 0.0 and cmd.move.length_squared() > 0.25 and not cmd.has_action() and sim.rng.randf() < Balance.BOT_MOUNT_CHANCE \
-			and m["def"].parent_map == "" and not RiftSystem.is_rift(m["def"].id) and war.is_empty():
+			and m["def"].parent_map == "" and not RiftSystem.is_rift(m["def"].id) and war.is_empty() and e.pvp_side == "":
 		cmd.mount = true
 	return cmd
 
@@ -170,12 +172,16 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 	# --- sobrevivência: poção ---
 	var potion_at: float = 0.35 if e.class_def == null or e.class_def.basic_attack_is_ranged else Balance.BOT_POTION_HP_MELEE
 	potion_at += BotTribute.safe_bonus(sim, m)           # Ato V: medidor >= 75, morrer alimenta o Tributo
-	if e.hp < e.stats.max_hp * potion_at and e.potion_cds[0] <= 0.0 and _has_potion(e, 0):
+	if e.hp < e.stats.max_hp * potion_at and e.potion_cds[0] <= 0.0 and _has_potion(e, 0) and ArenaPvpSystem.potions_left(sim, e) > 0:
 		cmd.potion_slot = 0
 		return cmd
-	if e.mp < e.stats.max_mp * 0.15 and e.potion_cds[1] <= 0.0 and _has_potion(e, 1):
+	if e.mp < e.stats.max_mp * 0.15 and e.potion_cds[1] <= 0.0 and _has_potion(e, 1) and ArenaPvpSystem.potions_left(sim, e) > 0:
 		cmd.potion_slot = 1
 		return cmd
+
+	# --- Arena PvP (instância): o PvpBrain escolhe alvo/cura/pilar e devolve para a luta daqui ---
+	if def.instance and PvpBrain.active(sim, e):
+		return PvpBrain.think(sim, e, self, m, cmd, dt)
 
 	# --- Guerra de Guildas (instância): o GvgBrain escolhe objetivo/alvo/lugar e devolve para a luta daqui ---
 	if def.instance and GvgBrain.in_war(sim, e):
@@ -234,6 +240,9 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 		if lcmd != null:
 			return lcmd
 
+	if state == S.TOWN_IDLE and (fish_left > 0 or not e.fish_state.is_empty()):
+		if BotFishing.step(self, e, sim, cmd, dt):     # pausa de pesca (profissoes.md §3.7)
+			return cmd
 	match state:
 		S.TOWN_IDLE:
 			if timer <= 0.0:
@@ -241,6 +250,8 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 				var away := BotBandSystem.below_band(e, def) and e.party_id < 0
 				if away or (rng.randf() < 0.45 + personality * 0.3 and e.hp > e.stats.max_hp * 0.8):
 					_plan_trip(e, sim)
+				elif BotFishing.maybe_start(self, e, sim, def):
+					timer = 60.0
 				else:
 					state = S.TOWN_WALK
 					if def.bot_hangouts.size() > 0:
@@ -289,6 +300,8 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 					mob = _pick_monster(e, m)
 				if mob:
 					return _fight(e, sim, m, mob, cmd)
+				if _mine(e, sim, m, cmd, dt):           # Mineração: veio pronto no caminho (profissoes §3.7)
+					return cmd
 				# procurar: anda até um spawner aleatório
 				if target_pos == Vector3.ZERO or e.position.distance_to(target_pos) < 2.0:
 					if def.spawners.size() > 0:
@@ -331,6 +344,7 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 				cmd.aim = target_pos
 			elif timer <= 0.0:
 				GuildBankSystem.bot_stash(sim, e)       # membro da guilda do jogador: põe no banco parte do que achou (antes de vender)
+				GemSystem.bot_socket(sim, e)            # gemas da build nos engastes; o resto vende
 				_sell_materials(e)
 				_restock(e)
 				e.hp = e.stats.max_hp
@@ -341,6 +355,39 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 				if e.party_id >= 0 and not _party_has_player(e, sim) and rng.randf() < 0.5:
 					sim.party_leave(e)
 	return cmd
+
+var mine_node: Dictionary = {}       # veio que o bot escolheu minerar ({} = nenhum)
+var mine_next := 0.0                 # sim.time da próxima chance de escolher um veio (sorteio falhou: espera)
+
+## Bot sem monstro à vista: às vezes para num veio pronto a BOT_MINE_RANGE m (anda até ele e aperta F). true = cuidou do comando.
+func _mine(e: SimEntity, sim, m: Dictionary, cmd: InputCommand, dt: float) -> bool:
+	if e.gather_left > 0.0:
+		cmd.move = Vector2.ZERO                  # minerando: parado até a barra acabar
+		return true
+	if not mine_node.is_empty() and not GatherSystem.node_ready(sim, mine_node):
+		mine_node = {}
+	if mine_node.is_empty() and sim.time >= mine_next:
+		for g in m.get("gather", []):
+			if MiningSystem.is_vein(g) and GatherSystem.node_ready(sim, g) \
+					and Vector2(g["pos"].x - e.position.x, g["pos"].z - e.position.z).length() < Balance.BOT_MINE_RANGE:
+				if rng.randf() < Balance.BOT_MINE_CHANCE and not e.bag_full_for(str(g["item"])):
+					mine_node = g
+				else:
+					mine_next = sim.time + Balance.BOT_MINE_RETRY_S
+				break
+	if mine_node.is_empty():
+		return false
+	var p: Vector3 = mine_node["pos"]
+	if Vector2(p.x - e.position.x, p.z - e.position.z).length() > Balance.GATHER_RANGE * 0.7:
+		cmd.move = _steer(e, p, dt)
+		cmd.aim = p
+		if _stalled(e, -3, p):
+			mine_node = {}
+		return true
+	cmd.move = Vector2.ZERO
+	cmd.interact = true
+	mine_node = {}
+	return true
 
 ## Chefe de Mundo (WorldBossSystem.bot_goal): no mapa dele corre até lá e briga a WORLD_BOSS_BOT_ENGAGE m (o lacaio que
 ## bate em mim vem antes, pelo combate reativo); no mapa vizinho anda até o portal. Depois volta à rotina (estado HUNT).
@@ -2058,6 +2105,7 @@ func _follow(e: SimEntity, sim, m: Dictionary, leader: SimEntity, cmd: InputComm
 	if in_town and shop_timer <= 0.0:
 		shop_timer = 20.0
 		GuildBankSystem.bot_stash(sim, e)
+		GemSystem.bot_socket(sim, e)
 		_sell_materials(e)
 		_restock(e)
 	# formação: leque atrás do líder

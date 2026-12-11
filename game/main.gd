@@ -75,6 +75,10 @@ func _ready() -> void:
 	hit_react.name = "HitReact"
 	hit_react.main = self
 	add_child(hit_react)
+	var fishing_fx := FishingFx.new()        # pesca: vara, linha, boia e "Fisgou!" (profissoes.md §3.1)
+	fishing_fx.name = "FishingFx"
+	fishing_fx.main = self
+	add_child(fishing_fx)
 	var music := Music.new()                # música por lugar, chefe e investida (assets/audio/music, volume no Esc)
 	music.name = "Music"
 	music.main = self

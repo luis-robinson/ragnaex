@@ -28,6 +28,10 @@ const MINE := [
 		"upper_arm.L": Vector3(-80, 0, 8), "upper_arm.R": Vector3(-80, 0, -8), "forearm.L": Vector3(-50, 0, 0), "forearm.R": Vector3(-50, 0, 0)}],
 ]
 const MINE_KINDS := ["ore", "star"]
+const PICK_PROP := "res://assets/models/prop_pickaxe.glb"   # origem = pega
+const PICK_AXIS := Vector3(-0.183, -0.753, -0.632)           # cabo do machado de 1 mão no espaço do hand.R (kit_male, repouso)
+const PICK_SPIKE := Vector3(-0.026, 0.644, -0.76)            # ponta: para a frente do boneco, perpendicular ao cabo
+const PICK_WRAP := Color(0.42, 0.27, 0.16)                   # tint2 = tiras do cabo
 
 ## Nome do clipe para a forma do ponto de colheita.
 static func clip_for(kind: String) -> String:
@@ -100,9 +104,37 @@ static func make_pickaxe(sk: Skeleton3D) -> BoneAttachment3D:
 	ba.name = "GatherTool"
 	ba.bone_name = "hand.R"
 	sk.add_child(ba)
+	var tool: Node3D = MountGear.make(PICK_PROP)
+	if tool:
+		tool.name = "Pickaxe"
+		tool.transform = pick_grip()
+		ba.add_child(tool)
+		paint_pick(ba, 0)
+	else:
+		tool = _drawn_pickaxe()
+		ba.add_child(tool)
+	ba.visible = false
+	return ba
+
+## Pega da picareta na mão direita, no mesmo encaixe do machado de 1 mão do kit (medido no kit_male: cabo ao longo de
+## PICK_AXIS no espaço do osso hand.R, ponta da cabeça para a frente/baixo no golpe).
+static func pick_grip() -> Transform3D:
+	var y := PICK_AXIS.normalized()
+	var z := (PICK_SPIKE - y * PICK_SPIKE.dot(y)).normalized()
+	return Transform3D(Basis(y.cross(z), y, z), Vector3.ZERO)
+
+## Cor da cabeça pela melhor picareta da bolsa (0 = sem picareta: ferro).
+static func paint_pick(ba: Node3D, pick: int) -> void:
+	var tool := ba.get_node_or_null("Pickaxe") as Node3D
+	if tool == null or tool.get_child_count() == 0:
+		return
+	var head: Color = GemsCatalog.PICK_COLORS[clampi(pick - 1, 0, GemsCatalog.PICK_COLORS.size() - 1)]
+	MountGear.paint(tool, [head, PICK_WRAP])
+
+## Picareta desenhada (sem o GLB).
+static func _drawn_pickaxe() -> Node3D:
 	var tool := Node3D.new()
-	tool.name = "Pickaxe"
-	ba.add_child(tool)
+	tool.name = "PickaxeDrawn"
 	var handle := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = 0.025
@@ -121,5 +153,4 @@ static func make_pickaxe(sk: Skeleton3D) -> BoneAttachment3D:
 	head.position = Vector3(0, 0.7, 0)
 	head.rotation = Vector3(0, 0, PI)
 	tool.add_child(head)
-	ba.visible = false
-	return ba
+	return tool

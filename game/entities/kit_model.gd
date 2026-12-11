@@ -256,6 +256,7 @@ static func create(body: String, hair: Color, outline_width: float = 0.025, clas
 
 ## Colhendo: esconde as armas da mão e mostra a picareta se for minério ("" volta ao normal).
 var _tool: BoneAttachment3D = null
+var _rod: BoneAttachment3D = null      # vara de pesca na mão (FishingFx.make_rod; set_gathering("fish"))
 var _hidden_wpns: Array = []
 
 ## Brilho do aprimoramento: nada até +4; +5..+8 azul-claro leve; +9 dourado forte.
@@ -292,7 +293,8 @@ func set_main_stowed(on: bool) -> void:
 			_show(n, true)
 		_stowed.clear()
 
-func set_gathering(kind: String) -> void:
+## `pick` = melhor picareta da bolsa (cor da cabeça; 0 = ferro).
+func set_gathering(kind: String, pick: int = 0) -> void:
 	if kind != "" and _hidden_wpns.is_empty():
 		for n in _nodes:
 			if String(n).begins_with("wpn_") and _vis.get(n, false):
@@ -307,6 +309,13 @@ func set_gathering(kind: String) -> void:
 		_tool = GatherPose.make_pickaxe(skeleton)
 	if _tool:
 		_tool.visible = mine
+		if mine:
+			GatherPose.paint_pick(_tool, pick)
+	var fish := kind == "fish"                # pesca (profissoes.md §3.1): vara no lugar das armas
+	if fish and _rod == null and skeleton:
+		_rod = FishingFx.make_rod(skeleton)
+	if _rod:
+		_rod.visible = fish
 
 func _make_trail_node() -> void:
 	_trail_mesh = ImmediateMesh.new()

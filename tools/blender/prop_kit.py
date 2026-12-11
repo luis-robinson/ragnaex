@@ -937,6 +937,9 @@ BUILDERS.update(mount_props.BUILDERS)
 import gvg_props                       # Guerra de Guildas: estandarte de guilda em tamanho real (os objetos de cerco saem pelo mob_kit)
 importlib.reload(gvg_props)
 BUILDERS.update(gvg_props.PROP_BUILDERS)
+import prof_props                      # Profissões: vara, boia, picareta, veios, pedras brutas, bancada do Lapidário, posto do Cozinheiro
+importlib.reload(prof_props)
+BUILDERS.update(prof_props.BUILDERS)
 
 
 def build(kind):

@@ -135,6 +135,9 @@ static func build() -> Array:
 		# Fendas do 60 (fim-de-jogo-60 §4, D7): moeda das Fendas; o mercador não compra (preço 0). Gasta no Mestre das Fendas (E5).
 		{"id": "rift_mark", "name": "Marca da Fenda", "type": MAT, "price": 0, "stack_max": Balance.RIFT_MARK_MAX, "rarity": 4, "icon_color": Color(0.25, 1.0, 0.6),
 		 "description": "Eco de um inimigo derrotado de novo numa Fenda. Ganha ao vencer uma Fenda (Pedra das Fendas, Concórdia); o Mestre das Fendas troca por Sets Ancestrais."},
+		# Arena PvP (arenas-pvp.md §3.7): moeda da Arena; o mercador não compra. Gasta no Mestre da Arena (Aldara).
+		{"id": "pvp_insignia", "name": "Insígnia da Arena", "type": MAT, "price": 0, "stack_max": Balance.PVP_INSIGNIA_MAX, "rarity": 4, "icon_color": Color(0.85, 0.62, 0.3),
+		 "description": "Ganha lutando na Arena (nível 60). O Mestre da Arena, em Aldara, troca por títulos, montaria e consumíveis."},
 		{"id": "rift_key", "name": "Chave da Fenda", "type": MAT, "price": 0, "stack_max": 99, "rarity": 4, "icon_color": Color(0.55, 0.95, 0.75),
 		 "description": "Abre direto, numa Fenda, um nível até 5 abaixo do maior que você abriu em outra. Gasta ao entrar. Vendida pelo Mestre das Fendas."},
 		# Prêmios de MVP (mvp-premios.md §3.2/§3.3): pergaminhos de refino (o mercador não compra: preço 0) e o Baú do MVP por faixa
@@ -357,6 +360,8 @@ static func build() -> Array:
 	]
 	L.append_array(_starter_items())
 	L.append_array(hunt_potions())
+	L.append_array(GemsCatalog.items())          # Mineração/Lapidação (gems_catalog.gd)
+	L.append_array(FishingCatalog.items())     # Pesca/Cozinha: peixes, lixo, varas, pratos
 	var out: Array = []
 	for d in L:
 		var it := _mk(d)

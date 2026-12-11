@@ -17,7 +17,9 @@ func _ready() -> void:
 	if not Sim.maps.has(map_id):
 		return
 	for g in Sim.maps[map_id].get("gather", []):
-		var n := _make(str(g["kind"]))
+		var n := _make_vein(g) if MiningSystem.is_vein(g) else null       # veio da Mineração: modelo do Blender (cheio/vazio/rico)
+		if n == null:
+			n = _make(str(g["kind"]))
 		n.position = g["pos"]
 		n.rotation.y = float(absi(hash(g["pos"])) % 360) * PI / 180.0
 		add_child(n)
@@ -27,7 +29,52 @@ func _ready() -> void:
 
 func _on_gathered(mid: String, idx: int, _eid: int) -> void:
 	if mid == map_id and idx >= 0 and idx < _nodes.size():
-		_nodes[idx].visible = false
+		_show(_nodes[idx], false)
+
+## Ponto pronto ou não: veio com modelo troca para a pedra esgotada (`Empty`); o resto some.
+func _show(n: Node3D, ready: bool) -> void:
+	var full: Node3D = n.get_node_or_null("Full")
+	if full == null:
+		n.visible = ready
+		return
+	full.visible = ready
+	var empty: Node3D = n.get_node_or_null("Empty")
+	if empty:
+		empty.visible = not ready
+
+## Veio com os modelos prop_vein_<tipo>[_rich].glb + prop_vein_empty.glb (tools/blender; null = sem arquivo, fica o desenho).
+func _make_vein(g: Dictionary) -> Node3D:
+	var key := str(MiningSystem.tier_def(g).get("key", ""))
+	var rich: bool = g.get("rich", false)
+	var path := "res://assets/models/prop_vein_%s%s.glb" % [key, "_rich" if rich else ""]
+	if not ResourceLoader.exists(path):
+		path = "res://assets/models/prop_vein_rich.glb" if rich else ""
+	if path == "" or not ResourceLoader.exists(path):
+		return null
+	var n := Node3D.new()
+	var full: Node3D = (load(path) as PackedScene).instantiate()
+	full.name = "Full"
+	n.add_child(full)
+	var ep := "res://assets/models/prop_vein_empty.glb"
+	if ResourceLoader.exists(ep):
+		var empty: Node3D = (load(ep) as PackedScene).instantiate()
+		empty.name = "Empty"
+		empty.visible = false
+		n.add_child(empty)
+	if rich:                                  # veio rico: brilho dourado no chão que pulsa
+		var gl := MeshInstance3D.new()
+		gl.name = "Glow"
+		var disc := CylinderMesh.new()
+		disc.top_radius = 1.0
+		disc.bottom_radius = 1.0
+		disc.height = 0.02
+		disc.radial_segments = 16
+		gl.mesh = disc
+		gl.position.y = 0.02
+		gl.material_override = Materials.glow(Color(1.0, 0.82, 0.4, 0.35), 1.0)
+		gl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		full.add_child(gl)
+	return n
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -37,6 +84,8 @@ func _process(delta: float) -> void:
 	for n in _nodes:
 		if n.visible:
 			var glow: MeshInstance3D = n.get_node_or_null("Glow")
+			if glow == null and n.has_node("Full/Glow"):
+				glow = n.get_node("Full/Glow")
 			if glow:
 				glow.scale = Vector3.ONE * (0.9 + pulse * 0.25)
 
@@ -45,7 +94,7 @@ func _refresh() -> void:
 		return
 	var list: Array = Sim.maps[map_id].get("gather", [])
 	for i in range(mini(list.size(), _nodes.size())):
-		_nodes[i].visible = Sim.gather_ready(list[i])      # rebrotou e vale no estágio (brasa de Kharzun só depois do K1c)
+		_show(_nodes[i], Sim.gather_ready(list[i]))      # rebrotou e vale no estágio (brasa de Kharzun só depois do K1c)
 
 func _mesh(m: Mesh, col: Color, pos: Vector3, scl: Vector3 = Vector3.ONE, glow := false) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()

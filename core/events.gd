@@ -45,12 +45,15 @@ signal item_removed(entity_id: int, item_id: String, count: int)
 signal loot_dropped(map_id: String, position: Vector3, item_id: String, count: int)
 signal equipment_changed(entity_id: int)
 signal paragon_changed(entity_id: int)     # Maestria do 60: nível ou pontos mudaram (ParagonSystem)
+signal profession_changed(entity_id: int, prof: String, level: int, levels_gained: int)     # ProfessionSystem.add_xp
+signal fishing_changed(entity_id: int, state: String)     # FishingSystem: "cast" | "bite" | "caught" | "early" | "escaped" | "cancel"
 signal rift_changed(map_id: String, state: String)     # Fendas do 60 (RiftSystem): "open" | "won" | "closed"
 signal raid_changed(state: String)     # raides do 60 (M4; RaidGroupSystem/RaidLadderSystem): linked, unlinked, open, boss_down, wing, won, reset, closed
 signal boss_transition(entity_id: int, state: String)     # R1 (M5, R-N2): chefe entra na transição ("hold") / volta ("done"; Vessaline Erguida)
 signal council_changed(group: String, state: String)     # R1 (M5, CouncilSystem): "link" (Laço liga/desliga na Heroica), "reset", "down"
 signal vault_changed(entity_id: int, state: String)    # Cofre da Concórdia (VaultSystem): "mark" | "open" | "claimed"
 signal cards_changed(entity_id: int)       # Cartas de Monstro: encaixe mudou (CardSystem)
+signal gems_changed(entity_id: int)        # gemas: engaste mudou (GemSystem)
 signal card_found(entity_id: int, card_id: String)     # carta caiu para alguém no mapa do jogador (baú brilhante)
 signal quest_accepted(entity_id: int, quest_id: String)
 signal quest_progress(entity_id: int, quest_id: String, current: int, needed: int)
@@ -105,6 +108,7 @@ signal guild_bank_changed()                  # itens, ouro, patente, encomendas 
 signal guild_mission_back(notice: Dictionary)     # encomenda voltou: cartão à esquerda do minimapa (formato GuildBankSystem.notice_of)
 # Campo de Caça da Guilda (ArenaSystem; design/gdd/arena-da-guilda.md)
 signal arena_wave(wave: int, info: Dictionary)   # leva começou: {size, elite, boss, mod, mod_label}
+signal pvp_changed(what: String)                   # Arena PvP: "start" | "fight" | "end" | "closed" | "shop" | "season"
 signal arena_ended(summary: Dictionary)          # corrida acabou: {wave, reason, gold, cards, time, record, new_record, names}
 # Prêmios de MVP (MvpSystem; design/gdd/mvp-premios.md)
 signal mvp_award(entity_id: int, summary: Dictionary)     # o que um participante ganhou do Chefe de Mundo (MvpSystem.award)

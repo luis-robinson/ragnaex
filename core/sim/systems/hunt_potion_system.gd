@@ -35,7 +35,7 @@ static func weaker(e: SimEntity, b: Dictionary) -> bool:
 
 ## Buff de caça (fica na morte e vai no save)?
 static func is_hunt_buff(b: Dictionary) -> bool:
-	return bool(b.get("keep_death", false))
+	return bool(b.get("keep_death", false)) and not bool(b.get("food", false))     # comida (CookingSystem) é outra vaga
 
 ## Save: o que sobra de cada buff de caça (o relógio só anda com o jogo aberto).
 static func to_save(e: SimEntity) -> Array:

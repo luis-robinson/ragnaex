@@ -68,6 +68,14 @@ static func _build() -> void:
 		var md: MapDef = GameData.maps[mid]
 		for g in md.gather:
 			_add(str(g["item"]), "gather", "Colheita: %s (%s)" % [md.name, GATHER_NAMES.get(str(g.get("kind", "herb")), "colheita")])
+			if str(g.get("kind", "")) == "ore":       # Mineração: pedra bruta do tier do mapa (MiningSystem)
+				var gt := MiningSystem.gem_tier_for_level(md.level_range.x)
+				for t in GemsCatalog.TYPES:
+					_add(GemsCatalog.rough_id(str(t), gt), "gather", "Mineração: %s (pedra bruta, veio)" % md.name, int(md.level_range.x))
+		for spot in MapsCatalog.FISHING.get(mid, []):      # Pesca (FishingSystem)
+			var act := int(spot.get("act", 1))
+			for k in (FishingCatalog.FISH.get(act, {}) as Dictionary):
+				_add(FishingCatalog.fish_id(act, str(k)), "gather", "Pesca: %s (%s)" % [md.name, FishingCatalog.WATER_NAMES.get(str(spot.get("water", "")), "água")])
 		for sp in md.spawners:
 			var mon := str(sp.get("monster_id", ""))
 			if mon != "" and not mob_maps.has(mon):
@@ -87,7 +95,7 @@ static func _build() -> void:
 			_add(str(e["item"]), "monster", "%s (Lv %d%s)" % [m.name, m.level, (", " + where) if where != "" else ""], m.level)
 	for rid in GameData.recipes:
 		var r: RecipeDef = GameData.recipes[rid]
-		var st := "forja" if r.station == "smith" else "caldeirão"
+		var st: String = {"smith": "forja", "lapidary": "Lapidário", "cook": "cozinha"}.get(r.station, "caldeirão")
 		_add(r.result_item, "recipe", "Receita: %s (Lv %d)" % [st, r.level_req], r.level_req)
 	for qid in GameData.quests:
 		var q: QuestDef = GameData.quests[qid]

@@ -120,6 +120,8 @@ static func start_error(sim: WorldSim, enemy: String) -> String:
 	var p := sim.player
 	if p == null or not p.is_alive():
 		return "Indisponível agora."
+	if not (sim.pvp.get("match", {}) as Dictionary).is_empty():
+		return "Termine a luta da Arena antes."
 	if GuildSystem.player_guild(sim).is_empty():
 		return "Só para quem está numa guilda."
 	if p.level < Balance.GVG_MIN_LEVEL:

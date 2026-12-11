@@ -42,6 +42,7 @@ const MAP_THEME := {"city_aldara": "aldara", "field_hollow": "campo", "field_cra
 	"city_concordia": "concordia", "field_ash": "ash", "field_forge": "forge",
 	"dg_arena": "votive_arena", "dg_foundry": "votive_arena", "throne_citadel": "citadel", "throne_heart": "throne", "throne_heart_w1": "throne", "throne_heart_w2": "throne",
 	"guild_grounds": "arena", "gvg_field": "guerra",
+	"pvp_pit": "arena", "pvp_bridge": "arena", "pvp_garden": "lumeria",     # Arena PvP (catalog_hint.music do build_pvp.py)
 	# Fendas do 60 (E2): o tema da masmorra de origem até o E6 dar faixa própria
 	"rift_velthar": "masmorra", "rift_kharzun": "kharzun", "rift_lumeria": "espelhos", "rift_hive": "hive", "rift_votive": "votive_arena"}
 ## Tema por estágio (só lê `quests_completed` do jogador): mapa -> [missão, tema depois dela]. Manhã em Lumeria (L4, GDD ato3 §2.3).

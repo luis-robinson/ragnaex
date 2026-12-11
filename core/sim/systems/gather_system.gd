@@ -22,6 +22,8 @@ static func spread_gather(sim: WorldSim, def: MapDef) -> Array:
 			for k in ["if", "unless"]:                # estágio (WorldState): brasa só depois da Forja Negra
 				if rule.has(k):
 					node[k] = rule[k]
+			if node["kind"] == "ore":
+				MiningSystem.setup_node(def, node, out.size())     # veio: tier, rico, gema (MiningSystem)
 			out.append(node)
 	return out
 
@@ -60,7 +62,7 @@ static func start_gather(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 			Events.post(&"notification", "Bolsa cheia (%d/%d)" % [e.inventory.size(), e.bag_capacity()])
 		return
 	e.face_towards(node["pos"])
-	e.gather_left = Balance.GATHER_TIME
+	e.gather_left = MiningSystem.mine_time(e) if MiningSystem.is_vein(node) else Balance.GATHER_TIME
 	e.gather_node = node
 	e.gather_hp = e.hp
 
@@ -80,6 +82,11 @@ static func update_gather(sim: WorldSim, e: SimEntity, cmd: InputCommand, action
 	e.gather_node = {}
 	if node.has("rift"):
 		RiftSystem.use_object(sim, e, node)
+		return
+	if MiningSystem.is_vein(node):              # veio: minério, pedra bruta e XP de Mineração
+		MiningSystem.finish(sim, e, node)
+		node["ready_at"] = sim.time + Balance.MINE_RESPAWN
+		Events.post(&"gathered", e.map_id, (sim.maps[e.map_id]["gather"] as Array).find(node), e.id)
 		return
 	var n := sim.rng.randi_range(int(node["min"]), int(node["max"]))
 	e.add_item(node["item"], n)

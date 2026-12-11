@@ -438,6 +438,8 @@ static func use_potion(sim: WorldSim, e: SimEntity, slot: int) -> bool:
 		if e == sim.player:                 # Poção de Caça mais fraca que a ativa: recusa, não gasta (decisão 2026-11-26)
 			Events.post(&"notification", "Você já está sob um efeito mais forte")
 		return false
+	if e.pvp_side != "" and not ArenaPvpSystem.take_potion(sim, e):
+		return false                        # Arena PvP: ARENA_PVP_POTIONS por luta
 	e.remove_item(item_id, 1)
 	e.potion_cds[slot] = item.consume_cooldown          # recarga só deste atalho (F1/F2/F3 são independentes)
 	var c := item.consume

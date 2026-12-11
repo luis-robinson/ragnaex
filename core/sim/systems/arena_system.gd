@@ -170,6 +170,8 @@ static func enter_error(sim: WorldSim, p: SimEntity) -> String:
 		return "Campo de Caça a partir do nível %d." % Balance.ARENA_LEVEL
 	if not (sim.arena.get("run", {}) as Dictionary).is_empty():
 		return "Já há uma corrida em andamento."
+	if not (sim.pvp.get("match", {}) as Dictionary).is_empty():
+		return "Termine a luta da Arena antes."
 	var def: MapDef = sim.map_def(p.map_id)
 	if def != null and (def.instance or def.parent_map != ""):
 		return "Saia da masmorra antes."

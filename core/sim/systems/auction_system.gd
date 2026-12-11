@@ -587,6 +587,10 @@ static func band_pool(sim: WorldSim, b: int) -> Dictionary:
 		var cid := str(GameData.card_of.get(md.id, ""))
 		if cid != "" and not cid in cards and sellable(GameData.items.get(cid)) == "":
 			cards.append(cid)
+	for iid in MiningSystem.band_materials(lo, hi):     # bots mineram e lapidam (profissoes §3.7): minério, pedra bruta e gema da faixa
+		var gi: ItemDef = GameData.items.get(iid)
+		if gi and sellable(gi) == "":
+			mats[iid] = true
 	var gear: Array = []
 	for t in range(Balance.COMMON_TIER_LEVELS.size()):
 		for it: ItemDef in LootSystem.gear_pool(sim, t):
@@ -838,3 +842,20 @@ static func from_save(sim: WorldSim, d: Dictionary) -> void:
 			"gold": int(o.get("gold", 0)), "text": str(o.get("text", ""))}
 		a["next_mail"] = maxi(int(a["next_mail"]), int(e["id"]) + 1)
 		(a["mail"] as Array).append(e)
+
+## Bot põe o que pescou/minerou no leilão, barato (profissoes.md §3.7): `Balance.BOT_FISH_AUCTION_MULT` × preço do
+## mercador, nunca abaixo do piso. Tira da bolsa do bot. false = mercado fechado / item que não vende.
+static func bot_sell(sim: WorldSim, e: SimEntity, item_id: String, count: int) -> bool:
+	var it: ItemDef = GameData.items.get(item_id)
+	if not sim.auction_on or it == null or sellable(it) != "" or count < 1 or int(e.inventory.get(item_id, 0)) < count:
+		return false
+	count = mini(count, it.stack_max)
+	_defaults(sim)
+	var a := sim.auction
+	var unit := maxi(floor_bot(it), roundi(float(it.price) * Balance.BOT_FISH_AUCTION_MULT))
+	e.remove_item(item_id, count)
+	(a["listings"] as Array).append({"id": int(a["next_id"]), "item": item_id, "count": count, "unit": unit,
+		"seller": e.name, "rid": e.roster_id, "eid": e.id, "mood": 0.0, "mine": false,
+		"ends": float(a["clock"]) + float(Balance.AUCTION_BOT_LISTING_S[1]), "band": band_of(it.level_req), "ref": float(unit)})
+	a["next_id"] = int(a["next_id"]) + 1
+	return true

@@ -35,6 +35,8 @@ static func build() -> Array:
 	L.append_array(semeadura_recipes())
 	L.append_array(concordia_recipes())
 	L.append_array(hunt_recipes())
+	L.append_array(GemsCatalog.recipes())        # Lapidação (gems_catalog.gd)
+	L.append_array(FishingCatalog.recipes())   # Cozinha (estação "cook", no Alquimista)
 	var out: Array = []
 	for d in L:
 		out.append(_mk(d))

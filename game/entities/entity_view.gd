@@ -2873,11 +2873,13 @@ func _animate_glb(st: int) -> void:
 	_act_skill = null
 	# colheita: agacha e puxa (planta, concha...) ou picareta (minério); armas somem enquanto colhe
 	var gkind: String = str(entity.gather_node.get("kind", "")) if entity.gather_left > 0.0 else ""
+	if gkind == "" and not entity.fish_state.is_empty():
+		gkind = "fish"                         # pesca: vara na mão, parado olhando a boia
 	if kit and form_view == null and gkind != _gather_shown:
 		_gather_shown = gkind
-		kit.set_gathering(gkind)
+		kit.set_gathering(gkind, MiningSystem.best_pick(entity) if gkind != "" else 0)
 	if gkind != "":
-		var gc := _clip(GatherPose.clip_for(gkind))
+		var gc := _clip("idle") if gkind == "fish" else _clip(GatherPose.clip_for(gkind))
 		if gc != "" and anim.current_animation != gc:
 			_play(gc, 0.15)
 			anim.speed_scale = 1.0

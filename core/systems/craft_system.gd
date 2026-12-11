@@ -29,6 +29,8 @@ static func can_craft(e: SimEntity, r: RecipeDef) -> bool:
 		return false
 	if e.level < r.level_req or e.gold < r.gold_cost:
 		return false
+	if r.station == "cook" and ProfessionSystem.level(e, "cooking") < CookingSystem.prof_req(r):
+		return false                         # Cozinha: nível de Culinária do ato
 	for item_id in r.ingredients:
 		if not e.has_item(item_id, int(r.ingredients[item_id])):
 			return false
@@ -60,6 +62,7 @@ static func craft(e: SimEntity, r: RecipeDef, notify: bool = true) -> bool:
 		e.remove_item(item_id, int(r.ingredients[item_id]))
 	e.gold -= r.gold_cost
 	e.add_item(r.result_item, r.result_count)
+	CookingSystem.on_cooked(e, r, 1)          # Culinária: XP por prato
 	QuestSystem.on_craft(e, r.result_item, r.result_count)
 	QuestSystem.on_item_changed(e, r.result_item)
 	Events.post(&"crafted", e.id, r.result_item, r.result_count)

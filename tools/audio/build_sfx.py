@@ -209,6 +209,32 @@ def s_ice(rng):
 	return out
 
 
+def s_fish_cast(rng):
+	# Pesca: assobio da linha + plop da boia na água
+	out = zeros(0.9)
+	add(out, highpass(noise(0.35, rng, decay=6), 2500), 0, 0.25)
+	add(out, tone(0.25, 900, 380, decay=14), 0.45, 0.5)
+	add(out, lowpass(noise(0.2, rng, decay=18), 900), 0.45, 0.6)
+	return out
+
+
+def s_fish_bite(rng):
+	# Fisgou!: dois blub fundos e um tlim alto (tem de se ouvir no meio da cidade)
+	out = zeros(0.6)
+	add(out, tone(0.18, 260, 140, decay=16), 0, 0.8)
+	add(out, tone(0.18, 300, 160, decay=16), 0.12, 0.7)
+	add(out, tone(0.3, 1760, decay=10, harm=[(2, 0.4), (3, 0.2)]), 0.05, 0.45)
+	return out
+
+
+def s_fish_catch(rng):
+	# puxou: espirro d'água + gota
+	out = zeros(0.8)
+	add(out, lowpass(noise(0.45, rng, decay=7), 2600), 0, 0.7)
+	add(out, tone(0.15, 1200, 600, decay=20), 0.25, 0.35)
+	return out
+
+
 def s_lightning(rng):
 	out = zeros(0.55)
 	nz = noise(0.5, rng, decay=5)
@@ -1630,6 +1656,7 @@ def s_ancestral_forge(rng):
 
 
 SYNTH = {
+	"fish_cast": (s_fish_cast, 2), "fish_bite": (s_fish_bite, 1), "fish_catch": (s_fish_catch, 2),
 	"ice": (s_ice, 3), "lightning": (s_lightning, 3), "holy": (s_holy, 3), "shadow": (s_shadow, 2),
 	"poison": (s_poison, 3), "nature": (s_nature, 2), "wind": (s_wind, 2), "earth": (s_earth, 2),
 	"blood": (s_blood, 3), "lunar": (s_lunar, 2), "summon": (s_summon, 2), "heal": (s_heal, 2),

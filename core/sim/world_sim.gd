@@ -54,6 +54,7 @@ var arena: Dictionary = {}         # Campo de Caça da Guilda (ArenaSystem): ent
 var world_boss: Dictionary = {}    # Chefes de Mundo com hora marcada (WorldBossSystem): relógios por faixa, aviso, chefe vivo
 var chains: Dictionary = {}        # cadeias de eventos (ChainSystem): passo ativo, relógio, acampamento/feirantes por cadeia
 var world_marks: Dictionary = {}   # marcas de mundo com prazo (WorldState.set_mark): {id: {left, map}}
+var pvp: Dictionary = {}           # Arena PvP (ArenaPvpSystem): classificação, temporada, Insígnias, luta em andamento ("match")
 var gvg: Dictionary = {}           # Guerra de Guildas (GvgSystem): a partida em andamento ({} = nenhuma); formato no wave6-contract
 var gvg_meta: Dictionary = {}      # Guerra de Guildas: recorde, por guilda, loja comprada (vai no save)
 var loot_shout_world := -1e9       # último grito de moeda lendária de bot no canal global (LootSystem.loot_shout_ok)
@@ -168,6 +169,7 @@ func reset_world() -> void:
 	social.clear()
 	arena.clear()
 	gvg.clear()
+	pvp.clear()
 	gvg_meta.clear()
 	gbank.clear()
 	auction_on = false
@@ -320,6 +322,7 @@ func spawn_summon(owner: SimEntity, mdef: MonsterDef, pos: Vector3, duration: fl
 	e.party_id = owner.party_id
 	e.raid_key = owner.raid_key                  # grupo de raide (RaidGroupSystem)
 	e.player_owned = owner.kind == SimEntity.Kind.PLAYER or owner.player_owned     # boneco de treino aceita
+	e.pvp_side = owner.pvp_side                  # Arena PvP: a invocação luta pelo time do dono
 	e.gvg_side = owner.gvg_side                  # Guerra de Guildas: a invocação luta pelo lado do dono
 	e.position = pos
 	e.home_position = pos
@@ -721,6 +724,8 @@ func tick(dt: float) -> void:
 		ChainSystem.tick_marks(self, dt)     # marcas de mundo das cadeias: prazo de jogo
 	if player != null or not arena.is_empty():
 		ArenaSystem.tick(self, dt)           # Campo de Caça: entradas (1 por hora) e a corrida em andamento
+	if player != null or not pvp.is_empty():
+		ArenaPvpSystem.tick(self, dt)        # Arena PvP: luta, temporada, tabela dos bots
 	if not gvg.is_empty():
 		GvgSystem.tick(self, dt)             # Guerra de Guildas: preparação, relógio, objetos de cerco, renascer, fim
 	if roster_on:
@@ -808,6 +813,8 @@ func _apply_command(e: SimEntity, cmd: InputCommand, m: Dictionary, dt: float) -
 		PortalSystem.update_recall(self, e, cmd, action_cmd, dt)
 	if e.gather_left > 0.0:
 		GatherSystem.update_gather(self, e, cmd, action_cmd, dt)
+	if not e.fish_state.is_empty():
+		FishingSystem.update(self, e, cmd, action_cmd, dt)     # Pesca: espera, fisgada, cancelamentos
 	# atacar, usar skill, dash ou bloquear: desce do cavalo e a ação acontece (Combate Montado: só dash e bloqueio descem;
 	# golpe e skill montável saem a cavalo, a não montável é recusada em try_cast)
 	if e.mounted and (action_cmd.attack or action_cmd.skill_slot >= 0 or action_cmd.dash or cmd.block):
@@ -1075,7 +1082,13 @@ func _interact(e: SimEntity, m: Dictionary) -> void:
 			if d < best_d:
 				best_d = d
 				best = o
+	if FishingSystem.prefers_fishing(e, best_d if best != null else INF):
+		FishingSystem.press(self, e)              # Pesca: linha na água ou olhando a água (NPC a < FISH_NPC_NEAR m vence)
+		return
 	if best == null:
+		if GatherSystem.nearest_gather(self, e).is_empty() and not FishingSystem.spot_at(e).is_empty():
+			FishingSystem.start(self, e)          # sem nada para colher e perto da água: lança a linha
+			return
 		GatherSystem.start_gather(self, e, m)
 		return
 	e.face_towards(best.position)
@@ -2143,6 +2156,8 @@ func consume_burns(src: SimEntity, t: SimEntity) -> float:
 func _deal_damage(attacker: SimEntity, target: SimEntity, amount: int, crit: bool, blocked: bool, kind: String, from: Variant = null, dodgeable := true) -> bool:
 	if not target.is_alive() or target.is_perched() or target.shade:
 		return false
+	if attacker != null and attacker != target and attacker.pvp_side != "" and target.pvp_side != "":
+		amount = maxi(1, roundi(float(amount) * ArenaPvpSystem.dmg_mult()))     # Arena PvP: dano entre personagens
 	if target.arrive_left > 0.0 and attacker != target:          # chegando (tela de carregamento): nada pega, nem dano no tempo
 		return false
 	if attacker != target and not target.sig.is_empty() and target.sig.has("hold"):     # R1 (M5, R-N2): chefe na transição é intocável
@@ -2316,6 +2331,10 @@ func _deal_damage(attacker: SimEntity, target: SimEntity, amount: int, crit: boo
 func _heal(src: SimEntity, target: SimEntity, amount: int, share := true) -> void:
 	if not target.is_alive() or amount <= 0:
 		return
+	if target.pvp_side != "":
+		amount = roundi(float(amount) * ArenaPvpSystem.heal_mult() * (Balance.PVP_ZONE_HEAL_MULT if ArenaPvpSystem.outside_zone(self, target) else 1.0))     # Arena PvP: cura reduzida; fora do círculo, quase nada
+		if amount <= 0:
+			return
 	var before := target.hp
 	var raw := target.hp + amount * target.heal_factor()
 	target.hp = minf(target.stats.max_hp, raw)
@@ -2427,7 +2446,7 @@ func _kill(e: SimEntity, killer: SimEntity) -> void:
 	if e.falcon:
 		FalconSystem.dismiss(e)
 	if e.is_character() and not e.buffs.is_empty():
-		e.buffs = e.buffs.filter(HuntPotionSystem.is_hunt_buff)     # Poções de Caça: morrer não tira
+		e.buffs = e.buffs.filter(func(b): return bool(b.get("keep_death", false)))     # Poções de Caça: morrer não tira
 	else:
 		e.buffs.clear()
 	e.debuffs.clear()
@@ -2460,8 +2479,9 @@ func _kill(e: SimEntity, killer: SimEntity) -> void:
 		ElementalSystem.on_died(self, e)
 	elif e.kind == SimEntity.Kind.PLAYER:
 		var reborn: String = map_def(e.map_id if RiftSystem.holds(self, e) else PortalSystem.home_of(e)["map"]).name     # Fenda: renasce na entrada dela
-		Events.post(&"notification", "Você morreu. Renascendo %s..." % BotsCatalog.place_words(reborn)["em"])
-		if not ArenaSystem.in_run(self, e) and e.gvg_side == "":     # Campo de Caça / Guerra de Guildas: sem perder XP
+		if e.pvp_side == "":
+			Events.post(&"notification", "Você morreu. Renascendo %s..." % BotsCatalog.place_words(reborn)["em"])
+		if not ArenaSystem.in_run(self, e) and e.gvg_side == "" and e.pvp_side == "":     # Campo de Caça / Guerra de Guildas: sem perder XP
 			var loss := int(e.xp * Balance.DEATH_XP_PENALTY)
 			e.xp = maxi(0, e.xp - loss)
 		BotChat.party_event(self, e, "player_died")
@@ -2560,6 +2580,8 @@ func _update_entity(e: SimEntity, m: Dictionary, dt: float) -> void:
 				e.threat.clear()
 				e.heal_full()
 				Events.post(&"entity_respawned", e.id)
+		elif e.pvp_side != "" and not pvp.is_empty():
+			pass                                         # Arena PvP: morto assiste até o fim da luta
 		elif e.gvg_side != "" and not gvg.is_empty():
 			pass                                         # Guerra de Guildas: o GvgSystem renasce no ponto do lado
 		elif not arena.is_empty() and ArenaSystem.holds(self, e):
@@ -3651,3 +3673,59 @@ func raid_reset(e: SimEntity, raid: String, dif: String) -> String:
 ## Sai da raide Heroica (volta à porta; a instância fecha no tick seguinte). false = não está numa.
 func raid_leave(e: SimEntity) -> bool:
 	return RaidLadderSystem.leave(self, e)
+
+# --- Gemas e Lapidação (GemSystem / MiningSystem; GDD profissoes.md §3.2-§3.4) ---
+## Engastes que valem no slot (peça vestida) e as gemas guardadas nele.
+func gem_sockets(e: SimEntity, slot: int) -> int:
+	return GemSystem.sockets_of(e, slot)
+func gem_list(e: SimEntity, slot: int) -> Array:
+	return GemSystem.gems_in(e, slot)
+## Põe uma gema da bolsa no próximo engaste livre do slot. "" = feito; senão o motivo.
+func gem_socket(e: SimEntity, slot: int, gem_id: String) -> String:
+	return GemSystem.socket(self, e, slot, gem_id)
+func gem_socket_error(e: SimEntity, slot: int, gem_id: String) -> String:
+	return GemSystem.socket_error(self, e, slot, gem_id)
+## Tira a gema `index` do slot no Lapidário (ouro × tier). "" = feito.
+func gem_remove(e: SimEntity, slot: int, index: int) -> String:
+	return GemSystem.remove(self, e, slot, index)
+func gem_remove_error(e: SimEntity, slot: int, index: int) -> String:
+	return GemSystem.remove_error(self, e, slot, index)
+func gem_remove_cost(e: SimEntity, slot: int, index: int) -> int:
+	return GemSystem.remove_cost(e, slot, index)
+## Lapida/junta pela receita `recipe_id` (station lapidary). "" = feito.
+func gem_cut(e: SimEntity, recipe_id: String) -> String:
+	return GemSystem.cut(self, e, recipe_id)
+func gem_cut_error(e: SimEntity, recipe_id: String) -> String:
+	return GemSystem.cut_error(self, e, recipe_id)
+## Profissões (ProfessionSystem; GDD profissoes): nível e XP. API compartilhada com a Mineração/Lapidação.
+func profession_info(e: SimEntity) -> Array:
+	return ProfessionSystem.info(e)
+## Pesca: F perto da água (lança / puxa / assusta). Motivo para não lançar: fishing_error.
+func fish_press(e: SimEntity) -> void:
+	FishingSystem.press(self, e)
+func fishing_error(e: SimEntity) -> String:
+	return FishingSystem.start_error(e)
+## Come um prato (buff "food", uma comida por vez). false = não tem / não é comida.
+func eat_food(e: SimEntity, item_id: String) -> bool:
+	return CookingSystem.eat(self, e, item_id)
+# --- Arena PvP (ArenaPvpSystem; design/gdd/arenas-pvp.md) ---
+## Estado da janela do Mestre da Arena e do placar (formato em ArenaPvpSystem.status).
+func pvp_status() -> Dictionary:
+	return ArenaPvpSystem.status(self)
+## "" = pode entrar no formato ("1x1" | "2x2" | "3x3"); senão, o motivo.
+func pvp_enter_error(fmt: String) -> String:
+	return ArenaPvpSystem.enter_error(self, player, fmt)
+## Entra na fila do formato e a luta começa. "" = começou.
+func pvp_enter(fmt: String) -> String:
+	return ArenaPvpSystem.enter(self, fmt)
+## Sai da luta (no meio = derrota) ou fecha o placar.
+func pvp_leave() -> void:
+	ArenaPvpSystem.leave(self)
+## Tabela de classificação do formato.
+func pvp_table(fmt: String = "1x1") -> Array:
+	return ArenaPvpSystem.table(self, fmt)
+## Loja de Insígnias: "" = comprou.
+func pvp_shop_error(item_id: String) -> String:
+	return ArenaPvpSystem.shop_error(self, player, item_id)
+func pvp_shop_buy(item_id: String) -> String:
+	return ArenaPvpSystem.shop_buy(self, player, item_id)

@@ -167,8 +167,10 @@ func _set_pref(key: String, on: bool) -> void:
 	ui._scroll = null                     # filtro novo: lista do topo
 	ui._rebuild()
 
+var station_override := ""     # "cook" = Cozinhar no Alquimista (profissoes.md §3.1); "" = estação do papel do NPC
+
 func station() -> String:
-	return ui.npc.get("role", "smith")
+	return station_override if station_override != "" else ui.npc.get("role", "smith")
 
 func build(body: VBoxContainer, compact: bool) -> void:
 	ui.craft_cards.clear()

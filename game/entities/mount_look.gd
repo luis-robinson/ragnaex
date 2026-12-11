@@ -12,7 +12,8 @@ const MODELS := {"horse": "mob_horse", "dire_wolf": "mob_dire_wolf_mount", "war_
 	"amber_scarab": "mob_mount_amber_scarab", "ember_lion": "mob_mount_ember_lion",
 	"black_mirror_stag": "mob_mount_mirror_stag",
 	"coral_scarab": "mob_mount_amber_scarab",
-	"veiled_ash_lion": "mob_mount_ember_lion", "concord_steed": "mob_mount_bronze_steed"}     # R3 Heroica / Escada Completa (M6): recolores     # R2 Heroica (M6): o Escaravelho de Âmbar pintado de coral-cérebro (Balance.MOUNT_DYES); sem malha própria     # R1 Heroica (M5): o Cervo de Espelhos pintado de vidro negro (Balance.MOUNT_DYES); sem malha própria     # Ato V: prêmio da 1ª vitória na raide (missão hx5_throne)
+	"veiled_ash_lion": "mob_mount_ember_lion", "concord_steed": "mob_mount_bronze_steed",
+	"arena_steed": "mob_mount_bronze_steed"}     # Arena PvP: recolor do Corcel de Bronze (loja de Insígnias)     # R3 Heroica / Escada Completa (M6): recolores     # R2 Heroica (M6): o Escaravelho de Âmbar pintado de coral-cérebro (Balance.MOUNT_DYES); sem malha própria     # R1 Heroica (M5): o Cervo de Espelhos pintado de vidro negro (Balance.MOUNT_DYES); sem malha própria     # Ato V: prêmio da 1ª vitória na raide (missão hx5_throne)
 
 static func path_of(model: String) -> String:
 	return "res://assets/models/%s.glb" % model

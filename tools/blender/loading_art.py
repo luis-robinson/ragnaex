@@ -283,6 +283,13 @@ ZONES = {
     # Campo de Caça da Guilda (arena de hordas, build_guild_grounds.py): pátio de treino ao entardecer, visto do sul
     "guild_grounds": {"name": "Campo de Caça da Guilda", "ground": (0.5, 0.66, 0.4), "mood": "steppe",
                       "cam": {"at": (0, 2), "az": -24, "dist": 62, "elev": 30, "pitch": 22, "fov": 46}},
+    # Arenas PvP (build_pvp.py): cada uma vista do sul, por cima do muro (jpg: agente do Blender)
+    "pvp_pit": {"name": "Fosso de Aldara", "ground": (0.5, 0.66, 0.4), "mood": "steppe",
+                "cam": {"at": (0, 0), "az": -20, "dist": 64, "elev": 32, "pitch": 24, "fov": 46}},
+    "pvp_bridge": {"name": "Ponte de Kharzun", "ground": (0.17, 0.14, 0.16), "mood": "steppe",
+                   "cam": {"at": (0, 0), "az": -20, "dist": 76, "elev": 30, "pitch": 22, "fov": 46}},
+    "pvp_garden": {"name": "Jardim de Lumeria", "ground": (0.72, 0.78, 0.7), "mood": "steppe",
+                   "cam": {"at": (0, 0), "az": -20, "dist": 72, "elev": 32, "pitch": 24, "fov": 46}},
     # Campo da Guerra (Guerra de Guildas, build_gvg_field.py): o castelo do norte visto por cima do reduto, do sudoeste;
     # os portões quebrados (`_broken`) são do jogo, fora da foto
     "gvg_field": {"name": "Campo da Guerra", "ground": (0.46, 0.58, 0.36), "mood": "steppe", "hide": ["_broken"],

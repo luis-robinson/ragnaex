@@ -136,6 +136,8 @@ static func _fix_class_weapons(p: SimEntity) -> void:
 		if it == null:
 			continue
 		var ok: bool = it.weapon_type in (p.class_def.weapon_types if slot == ItemDef.Slot.WEAPON else p.class_def.offhand_types)
+		# Empunhadura de Titã: o 2º machado de 2 mãos fica (a ascensão ainda não foi lida aqui; sem ela o par não liga)
+		ok = ok or (slot == ItemDef.Slot.OFFHAND and TitanSystem.offhand_kind(p, it))
 		if not ok:
 			p.inventory[it.id] = int(p.inventory.get(it.id, 0)) + 1
 			p.equipment.erase(slot)
@@ -250,7 +252,9 @@ func save_player(p: SimEntity) -> void:
 	for slot in p.equipment:
 		if p.equipment[slot] != null:
 			eq[str(int(slot))] = p.equipment[slot].id
-	var place := RiftSystem.save_place(p) if RiftSystem.is_rift(p.map_id) else ArenaSystem.save_place(Sim, p)     # Fenda: a frente da Pedra; Campo de Caça: o lugar de onde entrou
+	var place := RiftSystem.save_place(p) if RiftSystem.is_rift(p.map_id) else ArenaSystem.save_place(Sim, p)
+	if ArenaPvpSystem.is_pvp_map(p.map_id) and not ArenaPvpSystem.save_place(Sim, p).is_empty():
+		place = ArenaPvpSystem.save_place(Sim, p)     # Arena PvP: luta no meio nunca vai no save     # Fenda: a frente da Pedra; Campo de Caça: o lugar de onde entrou
 	if p.gvg_side != "" and not Sim.gvg.is_empty():
 		place = GvgSystem.save_place(Sim, p)       # Guerra de Guildas: a guerra não vai no save (volta para onde estava)
 	var data := {
@@ -266,8 +270,10 @@ func save_player(p: SimEntity) -> void:
 		"elemental": ElementalSystem.to_save(p),
 		"auto_potion": ItemSystem.auto_potion_config(p),
 		"knows_game": p.knows_game, "unlocked": p.unlocked.keys(),     # introdução dos sistemas (UnlockSystem)
+		"professions": ProfessionSystem.to_save(p),    # Profissões (Pesca/Mineração/...) + comida ativa (campo opcional)
 		"hunt_buffs": HuntPotionSystem.to_save(p),     # Poções de Caça: o tempo que sobra (campo opcional)
 		"cards": p.cards.duplicate(), "bestiary": p.bestiary.duplicate(),     # Cartas de Monstro (campos opcionais)
+		"gems": GemSystem.to_save(p),          # gemas nos engastes (GemSystem; opcional)
 		"game_end_seen": p.game_end_seen,     # tela "Fim do Jogo" vista até o fim (Ato V §8.5; save antigo sem o campo = false)
 		"paragon": ParagonSystem.to_save(p),     # Maestria do 60 (campo opcional; save antigo = 0)
 		"rift": RiftSystem.to_save(p),           # Fendas do 60: maior nível aberto por Fenda (campo opcional; a Fenda em andamento não vai)
@@ -280,6 +286,7 @@ func save_player(p: SimEntity) -> void:
 		data["roster"] = RosterSystem.to_save(Sim)
 		data["guild"] = GuildSystem.to_save(Sim)
 	if p == Sim.player:
+		data["pvp"] = ArenaPvpSystem.to_save(Sim)      # Arena PvP: classificação, temporada, tabela (campo opcional)
 		data["arena"] = ArenaSystem.to_save(Sim)       # Campo de Caça: entradas e recordes (campo opcional)
 		data["gvg"] = GvgSystem.to_save(Sim)           # Guerra de Guildas: recorde, loja (opcional; guerra no meio conta como derrota)
 		data["war_insignias"] = p.war_insignias
@@ -431,7 +438,9 @@ func apply_to(p: SimEntity, d: Dictionary) -> void:
 	UnlockSystem.from_save(p, d)              # save antigo: tudo até o nível dele aberto
 	ElementalSystem.from_save(p, d)            # save antigo (< 5): experiência 0, forma = a do último elemental
 	HuntPotionSystem.from_save(p, d)           # Poções de Caça: save sem o campo = sem poção
+	ProfessionSystem.from_save(p, d)           # Profissões: save sem o campo = tudo no 1
 	CardSystem.from_save(p, d)                 # Cartas de Monstro: save sem os campos = vazio
+	GemSystem.from_save(p, d.get("gems"))      # gemas (opcional; save antigo = nenhuma)
 	RiftSystem.from_save(p, d)                 # Fendas do 60: save sem o campo = só o nível 1
 	RiftSystem.dungeon_from_save(p, d)         # masmorra grande do 60: save sem o campo = nada vencido
 	RaidLadderSystem.from_save(p, d)           # raides do 60: save sem o campo = nada salvo
@@ -440,6 +449,7 @@ func apply_to(p: SimEntity, d: Dictionary) -> void:
 	p.game_end_seen = bool(d.get("game_end_seen", false))     # Fim do Jogo (Ato V): save antigo = ainda não viu
 	if p == Sim.player:
 		RosterSystem.from_save(Sim, d)         # Bots com Memória: guarda o elenco para o Sim.roster_start (sem o campo = sorteia)
+		ArenaPvpSystem.from_save(Sim, d)       # Arena PvP: save sem o campo = 1500 em tudo
 		ArenaSystem.from_save(Sim, d)          # Campo de Caça: save sem o campo = ARENA_CHARGES_START entradas
 		GvgSystem.from_save(Sim, d)            # Guerra de Guildas: save sem o campo = sem recorde
 		p.war_insignias = maxi(0, int(d.get("war_insignias", 0)))

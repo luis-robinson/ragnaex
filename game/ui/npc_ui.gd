@@ -5,7 +5,7 @@ var hud
 var win: PanelContainer = null
 var npc_id := ""
 var npc: Dictionary = {}
-var mode := "dialog"   # dialog | shop | craft | enhance | storage | relic | trainer | hunt | auction | rift | vault | raid_door
+var mode := "dialog"   # dialog | shop | craft | enhance | storage | relic | trainer | hunt | auction | rift | vault | raid_door | lapidary
 var craft_panel: CraftPanel       # forja/caldeirão (game/ui/craft_panel.gd)
 var refine_panel: RefinePanel     # refino (game/ui/refine_panel.gd)
 var hold_refresh := false         # lote da forja/refino: reconstrói uma vez só no fim
@@ -88,11 +88,14 @@ func close() -> void:
 
 var _scroll: ScrollContainer = null
 var _scroll_mode := ""
+var _scroll_pending := 0             # rolagem a devolver na lista nova (enquanto ela não tem altura)
 
 func _rebuild() -> void:
 	var keep := 0                      # mesma tela (ex.: craftou algo): volta para onde estava a rolagem
 	if _scroll and is_instance_valid(_scroll) and _scroll_mode == mode:
-		keep = _scroll.scroll_vertical
+		# a troca refaz a janela e o aviso de bolsa refaz de novo no mesmo quadro: a 2ª vez lê a lista nova (ainda em 0)
+		keep = maxi(_scroll.scroll_vertical, _scroll_pending)
+	_scroll_pending = 0
 	if win:
 		win.queue_free()
 	var compact := _is_compact()
@@ -131,6 +134,8 @@ func _rebuild() -> void:
 		"rift": RiftUi.build(self, body)
 		"ancestral": AncestralUi.build(self, body)
 		"vault": VaultUi.build(self, body)
+		"lapidary": LapidaryUi.build(self, body)
+		"pvp": ArenaPvpUi.build(self, body)
 		"raid_door": RaidDoorUi.build(self, body)
 	win.reset_size()
 	win.position = (get_viewport_rect().size - win.size) * 0.5
@@ -138,6 +143,7 @@ func _rebuild() -> void:
 		win.modulate.a = 0.0                   # mede depois de um quadro (texto quebrado só tem altura com largura)
 		_fit_compact.call_deferred(win, scroll, body)
 	if keep > 0:
+		_scroll_pending = keep
 		_restore_scroll.call_deferred(_scroll, keep)      # forja/refino: _scroll é a lista da coluna da esquerda
 
 ## Diálogo curto (tratador de montarias): sem cartões de quest a janela fica do tamanho do conteúdo, até a altura
@@ -161,9 +167,19 @@ func _fit_compact(w: PanelContainer, scroll: ScrollContainer, body: VBoxContaine
 	w.modulate.a = 1.0
 
 func _restore_scroll(scroll: ScrollContainer, v: int) -> void:
-	await get_tree().process_frame          # a lista nova só tem altura depois de um quadro
-	if is_instance_valid(scroll):
+	# a lista nova só ganha altura depois de alguns quadros (a Relicária, com ícones, levava mais de um: a rolagem
+	# ficava presa em 0 e a troca voltava para o começo); tenta até a barra deixar chegar lá
+	for i in range(RESTORE_SCROLL_FRAMES):
+		await get_tree().process_frame
+		if not is_instance_valid(scroll):
+			return
 		scroll.scroll_vertical = v
+		if scroll.scroll_vertical >= v:
+			break
+	if is_instance_valid(scroll) and scroll == _scroll:
+		_scroll_pending = 0
+
+const RESTORE_SCROLL_FRAMES := 8
 
 var relic_tab := ""           # build da aba aberta na Relicária ("shields" = escudos avulsos; "" = escolher ao abrir)
 const RELIC_CELL := 50
@@ -503,18 +519,25 @@ func _dialog(body: VBoxContainer) -> void:
 		"merchant":
 			actions.add_child(UiKit.button("Abrir loja", func(): mode = "shop"; _rebuild(), 140))
 		"smith":
-			actions.add_child(UiKit.button("Usar a forja", func(): mode = "craft"; _rebuild(), 140))
+			actions.add_child(UiKit.button("Usar a forja", func(): mode = "craft"; craft_panel.station_override = ""; _rebuild(), 140))
 			actions.add_child(UiKit.button("Aprimorar (+1 a +9)", func(): mode = "enhance"; _rebuild(), 170))
 			if not (npc.get("shop", []) as Array).is_empty():     # Balin (Lumeria): Aço Anão e Brasa com frete
 				actions.add_child(UiKit.button("Comprar materiais", func(): mode = "shop"; shop_tab = "all"; _rebuild(), 170))
 		"alchemy":
-			actions.add_child(UiKit.button("Usar o caldeirão", func(): mode = "craft"; _rebuild(), 140))
+			actions.add_child(UiKit.button("Usar o caldeirão", func(): mode = "craft"; craft_panel.station_override = ""; _rebuild(), 140))
+			actions.add_child(UiKit.button("Cozinhar", func(): mode = "craft"; craft_panel.station_override = "cook"; _rebuild(), 120))
 		"trainer":
 			actions.add_child(UiKit.button("Aprimorar skills", func(): mode = "trainer"; _rebuild(), 170))
 		"storage":
 			actions.add_child(UiKit.button("Abrir o depósito", func(): mode = "storage"; _rebuild(), 160))
 		"auction":                                # Leiloeiro (casa-de-leiloes.md)
 			actions.add_child(UiKit.button("Abrir o leilão", func(): mode = "auction"; AuctionUi.msg = ""; _rebuild(), 160))
+		"lapidary":                               # Lapidário (profissoes.md §3.3)
+			actions.add_child(UiKit.button("Bancada de lapidação", func(): mode = "lapidary"; LapidaryUi.msg = ""; _rebuild(), 190))
+			actions.add_child(UiKit.button("Comprar picaretas", func(): mode = "shop"; shop_tab = "all"; _rebuild(), 170))
+		"pvp":                                    # Mestre da Arena (arenas-pvp.md)
+			actions.add_child(UiKit.button("Arena", func(): mode = "pvp"; ArenaPvpUi.msg = ""; ArenaPvpUi.tab = "queue"; _rebuild(), 120))
+			actions.add_child(UiKit.button("Loja de Insígnias", func(): mode = "pvp"; ArenaPvpUi.msg = ""; ArenaPvpUi.tab = "shop"; _rebuild(), 170))
 		"rift":                                   # Pedra das Fendas (fim-de-jogo-60 §2)
 			actions.add_child(UiKit.button("Ver as Fendas", func(): mode = "rift"; RiftUi.msg = ""; _rebuild(), 150))
 		"rift_vendor":                            # Mestre das Fendas (fim-de-jogo-60 §4/§6, E5)

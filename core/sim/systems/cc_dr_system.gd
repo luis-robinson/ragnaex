@@ -14,6 +14,8 @@ static var enabled := true                   # só sondas (boss_probe --no_cc_dr
 
 ## Multiplicador de duração desta aplicação (0 = imune) e conta a aplicação. Personagem/NPC: sempre 1.
 static func apply(sim: WorldSim, t: SimEntity, category: String) -> float:
+	if t.pvp_side != "":
+		return _apply_pvp(sim, t, category)
 	if t.kind != SimEntity.Kind.MONSTER or not enabled:
 		return 1.0
 	var now: float = sim.time
@@ -38,9 +40,29 @@ static func slow_exempt(src: SimEntity, slow: Dictionary) -> bool:
 
 ## Só lê (sem contar): quanto a próxima aplicação valeria agora. Ficha/IA/testes.
 static func peek(sim: WorldSim, t: SimEntity, category: String) -> float:
+	if t.pvp_side != "":
+		var ps: Array = t.cc_dr.get(category, [0, 0.0])
+		var pn: int = 0 if sim.time >= float(ps[1]) else int(ps[0])
+		return 0.0 if pn >= Balance.PVP_DR.size() else float(Balance.PVP_DR[pn])
 	if t.kind != SimEntity.Kind.MONSTER:
 		return 1.0
 	var st: Array = t.cc_dr.get(category, [0, 0.0])
 	var n: int = 0 if sim.time >= float(st[1]) else int(st[0])
 	var mults: Array = Balance.CC_DR_MULTS
 	return 0.0 if n >= mults.size() else float(mults[n])
+
+## Arena PvP (arenas-pvp.md §3.4/§4): personagem com pvp_side também tem retorno decrescente, com Balance.PVP_DR e
+## PVP_DR_RESET_S (a contagem é a mesma de `cc_dr`; zera no começo da luta, ArenaPvpSystem).
+static func _apply_pvp(sim: WorldSim, t: SimEntity, category: String) -> float:
+	var now: float = sim.time
+	var st: Array = t.cc_dr.get(category, [0, 0.0])
+	var n: int = int(st[0])
+	if now >= float(st[1]):
+		n = 0
+	var mults: Array = Balance.PVP_DR
+	if n >= mults.size() or float(mults[n]) <= 0.0:
+		return 0.0                             # imune até st[1]
+	var mult: float = float(mults[n])
+	n += 1
+	t.cc_dr[category] = [n, now + Balance.PVP_DR_RESET_S]
+	return mult

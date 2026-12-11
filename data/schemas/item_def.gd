@@ -79,5 +79,12 @@ func is_legendary() -> bool:
 func is_ancestral() -> bool:
 	return rarity >= RARITY_ANCESTRAL
 
+## Engastes de gema da peça (GDD profissoes §3.4): pela raridade (Balance.SOCKETS_BY_RARITY); 0 fora de equipamento.
+func sockets() -> int:
+	if not is_equipment():
+		return 0
+	var t: Array = Balance.SOCKETS_BY_RARITY
+	return int(t[clampi(rarity, 0, t.size() - 1)])
+
 func attr(name: String) -> int:
 	return int(attributes.get(name, 0))

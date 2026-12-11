@@ -137,7 +137,9 @@ const SERVICE_ICONS := {"merchant": ["holy", "coin"], "smith": ["fire", "anvil"]
 	"hunt": ["blood", "flag"],     # Intendente das Caçadas (mvp-premios.md §3.6)
 	"auction": ["holy", "gavel"],  # Leiloeiro (casa-de-leiloes.md §3.1)
 	"rift": ["nature", "portal"],  # Pedra das Fendas (fim-de-jogo-60 §2, D8)
-	"rift_vendor": ["nature", "gem"]}  # Mestre das Fendas (fim-de-jogo-60 §4, E5)  # Pedra das Fendas (fim-de-jogo-60 §2, D8)
+	"rift_vendor": ["nature", "gem"],
+	"lapidary": ["ice", "chisel_gem"],
+	"pvp": ["blood", "crossed_swords"]}  # Lapidário (profissoes.md §3.3)  # Mestre das Fendas (fim-de-jogo-60 §4, E5)  # Pedra das Fendas (fim-de-jogo-60 §2, D8)
 const ACTION_ICONS := {"mount": ["earth", "horse"], "mount_dire_wolf": ["earth", "wolf"], "recall": ["lunar", "portal"], "dash": ["wind", "dash"],
 	# montarias dos Chefes de Mundo (mvp-premios.md §3.4; ActionBar.mount_icon)
 	"mount_war_boar": ["earth", "boar"], "mount_forest_elk": ["nature", "elk"], "mount_ruins_lizard": ["earth", "lizard"],
@@ -148,6 +150,7 @@ const ACTION_ICONS := {"mount": ["earth", "horse"], "mount_dire_wolf": ["earth",
 	"mount_amber_scarab": ["poison", "scarab"],     # Ato IV: Escaravelho de Âmbar (raide do Coração do Coro)
 	"mount_coral_scarab": ["earth", "scarab"],
 	"mount_veiled_ash_lion": ["bone", "lion"],     # R3 Heroica: Leão de Cinza Velada (1ª vitória Heroica do Trono Rubro)
+	"mount_arena_steed": ["blood", "steed"],     # Arena PvP: Corcel da Arena (loja de Insígnias)
 	"mount_concord_steed": ["nature", "steed"],     # Escada Completa: Corcel da Concórdia (as 3 raides na Heroica)     # R2 Heroica: Escaravelho de Coral (1ª vitória Heroica do Coração da Colmeia)
 	"mount_ember_lion": ["fire", "lion"]}     # Ato V: Leão de Brasa (raide do Trono Rubro, missões do Desertor)
 ## classe: [tema, símbolo, símbolo de trás (ou "")]
@@ -1342,6 +1345,16 @@ func _g_gem() -> void:
 	_l([-0.86, -0.28, 0.86, -0.28], 3, 0.05)
 	_l([-0.3, -0.28, 0.0, 0.92], 3, 0.04)
 	_l([0.3, -0.28, 0.0, 0.92], 3, 0.04)
+
+## Lapidário: gema menor embaixo e um cinzel inclinado batendo nela.
+func _g_chisel_gem() -> void:
+	_p([-0.72, 0.1, -0.4, -0.16, 0.4, -0.16, 0.72, 0.1, 0.0, 0.94])
+	_p([-0.4, -0.16, 0.0, -0.16, -0.24, 0.1, -0.72, 0.1], 4, 0.0)
+	_l([-0.72, 0.1, 0.72, 0.1], 3, 0.05)
+	_l([-0.24, 0.1, 0.0, 0.94], 3, 0.04)
+	_l([0.24, 0.1, 0.0, 0.94], 3, 0.04)
+	_p(_turn([-0.07, -0.55, 0.07, -0.55, 0.07, 0.3, -0.07, 0.3], 0.7, Vector2(0.45, -0.62)), Color(0.55, 0.36, 0.22))     # cabo
+	_p(_turn([-0.05, 0.3, 0.05, 0.3, 0.0, 0.5, ], 0.7, Vector2(0.45, -0.62)), Color(0.8, 0.82, 0.86))                     # ponta
 
 # --- Berserker: um símbolo próprio por skill (pedido 2026-12-05: nada de duas skills da classe com o mesmo símbolo) ---
 ## Peças reaproveitáveis: _axe_at/_fist_at/_sword_at (a peça de sempre, escalada e girada), _slash (corte em crescente),

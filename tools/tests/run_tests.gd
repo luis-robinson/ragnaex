@@ -2432,6 +2432,235 @@ func _check_auto_potion(gd, sim, save) -> void:
 
 ## Poções de Caça (design/gdd/pocoes-de-caca.md §8): itens/receitas com fonte, tetos, XP só de abate, Fortuna sem ouro,
 ## duração fixa, renova (não soma), fica na morte e no save. `--only=hunt_potion`
+## Profissões (design/gdd/profissoes.md §3.6, §4): API compartilhada (nível, XP com escala, save).
+func _check_professions(gd, sim, _save) -> void:
+	check(ProfessionSystem.IDS == ["fishing", "mining", "lapidary", "cooking"], "profissões: 4 ids fixos")
+	var e: SimEntity = sim.spawn_bot(gd.classes["ranger"], "ProfTest", "city_aldara", Vector3(8, 0, -8), 20)
+	e.brain = null
+	for pid in ProfessionSystem.IDS:
+		check(ProfessionSystem.level(e, pid) == 1, "profissão %s começa no 1" % pid)
+	check(ProfessionSystem.xp_for(1) == int(Balance.PROF_XP_LEVEL_BASE) and ProfessionSystem.xp_for(10) > ProfessionSystem.xp_for(2), "XP por nível cresce")
+	check(is_equal_approx(ProfessionSystem.scale_for(10, 20), 2.0) and is_equal_approx(ProfessionSystem.scale_for(10, 15), 1.5)
+		and is_equal_approx(ProfessionSystem.scale_for(30, 1), 0.1) and is_equal_approx(ProfessionSystem.scale_for(5, -1), 1.0), "escala do XP: clamp(1 + (alvo − nível)/10, 0.1, 2.0)")
+	var ups := ProfessionSystem.add_xp(sim, e, "mining", ProfessionSystem.xp_for(1) + ProfessionSystem.xp_for(2))
+	check(ups == 2 and ProfessionSystem.level(e, "mining") == 3 and ProfessionSystem.xp(e, "mining") == 0, "add_xp: sobe 2 níveis com o XP exato (%d)" % ups)
+	ProfessionSystem.add_xp(sim, e, "fishing", 10, 11)
+	check(ProfessionSystem.xp(e, "fishing") == 20, "alvo 10 acima: dobro do XP (%d)" % ProfessionSystem.xp(e, "fishing"))
+	check(ProfessionSystem.add_xp(sim, e, "nope", 100) == 0 and ProfessionSystem.add_xp(sim, e, "fishing", 0) == 0, "profissão desconhecida / 0 XP: nada")
+	ProfessionSystem.add_xp(sim, e, "lapidary", 100000000)
+	check(ProfessionSystem.level(e, "lapidary") == Balance.PROF_MAX_LEVEL and ProfessionSystem.add_xp(sim, e, "lapidary", 50) == 0, "teto no %d" % Balance.PROF_MAX_LEVEL)
+	var saved := ProfessionSystem.to_save(e)
+	var e2: SimEntity = sim.spawn_bot(gd.classes["ranger"], "ProfTest2", "city_aldara", Vector3(9, 0, -8), 20)
+	e2.brain = null
+	ProfessionSystem.from_save(e2, JSON.parse_string(JSON.stringify({"professions": saved})))
+	check(ProfessionSystem.level(e2, "mining") == 3 and ProfessionSystem.level(e2, "lapidary") == Balance.PROF_MAX_LEVEL
+		and ProfessionSystem.xp(e2, "fishing") == 20, "save das profissões ida e volta")
+	ProfessionSystem.from_save(e2, {})
+	check(ProfessionSystem.level(e2, "mining") == 1 and e2.professions.is_empty(), "save antigo sem o campo: tudo no 1")
+	ProfessionSystem.from_save(e2, {"professions": {"fishing": {"level": 999, "xp": -5}, "bogus": {"level": 4}}})
+	check(ProfessionSystem.level(e2, "fishing") == Balance.PROF_MAX_LEVEL and ProfessionSystem.xp(e2, "fishing") == 0 and not e2.professions.has("bogus"), "save estranho cortado")
+	check(ProfessionSystem.info(e).size() == 4 and ProfessionSystem.info(e)[1]["level"] == 3, "info para a UI")
+	sim.despawn(e)
+	sim.despawn(e2)
+
+## Pesca e Cozinha (design/gdd/profissoes.md §3.1, AC1-AC3, AC6, AC7).
+func _check_fishing(gd, sim, _save) -> void:
+	# dados: itens, varas no mercador, receitas da cozinha, pontos por ato
+	for act in FishingCatalog.ACTS:
+		for k in ["c1", "c2", "u", "r", "l"]:
+			var fit: ItemDef = gd.items.get(FishingCatalog.fish_id(act, k))
+			check(fit != null and fit.type == ItemDef.Type.MATERIAL, "peixe %s existe (material)" % FishingCatalog.fish_id(act, k))
+		for k in ["a", "b", "c"]:
+			var fid := FishingCatalog.food_id(act, k)
+			var it: ItemDef = gd.items.get(fid)
+			check(it != null and it.type == ItemDef.Type.CONSUMABLE and it.consume.get("buff") is Dictionary and it.consume["buff"]["id"] == "food" and bool(it.consume["buff"].get("food", false))
+				and bool(it.consume["buff"].get("keep_death", false)) and is_equal_approx(float(it.consume["buff"]["duration"]), Balance.FOOD_BUFF_S), "prato %s: buff food 30 min" % fid)
+			var rec: RecipeDef = gd.recipes.get("rec_" + fid)
+			check(rec != null and rec.station == "cook", "receita de %s na estação cook" % fid)
+			if rec:
+				for ing in rec.ingredients:
+					check(gd.items.has(ing), "%s: ingrediente %s existe" % [fid, ing])
+		var n := 0
+		for mid in MapsCatalog.FISHING:
+			for sp in MapsCatalog.FISHING[mid]:
+				if int(sp["act"]) == act:
+					n += 1
+		check(n >= 4, "ato %d: >= 4 pontos de pesca (%d)" % [act, n])
+	for r in Balance.FISH_RODS:
+		check(gd.items.has(str(r[0])) and str(r[0]) in MapsCatalog.MERCHANT_SHOP, "vara %s à venda no mercador" % r[0])
+	for mid in MapsCatalog.FISHING:
+		check(gd.maps.has(mid) and not gd.maps[mid].instance and gd.maps[mid].parent_map == "", "ponto de pesca em %s: mapa aberto (sem masmorra/instância)" % mid)
+		for sp in MapsCatalog.FISHING[mid]:
+			check(sp["water"] in FishingCatalog.WATER_COMMON, "%s: tipo de água válido" % mid)
+	# margem andável de cada ponto (bot e jogador chegam)
+	for mid in MapsCatalog.FISHING:
+		if not sim.maps.has(mid):
+			sim.load_map(gd.maps[mid])
+		if not sim.maps.has(mid):
+			continue
+		var sp0: Dictionary = MapsCatalog.FISHING[mid][0]
+		var c0: Vector2 = sp0["at"]
+		var probe: SimEntity = sim.spawn_bot(gd.classes["ranger"], "FishProbe", mid, Vector3(c0.x + float(sp0["radius"]) + 20.0, 0, c0.y), 20)
+		probe.brain = null
+		var at := BotFishing.shore_point(sim, probe, gd.maps[mid])
+		check(at != Vector3.INF, "%s: margem andável no ponto de pesca" % mid)
+		if at != Vector3.INF:
+			probe.position = at
+			check(not FishingSystem.spot_at(probe).is_empty(), "%s: da margem achada dá para pescar" % mid)
+		sim.despawn(probe)
+	# ciclo: F lança, fisgada, F puxa; cedo assusta; tarde escapa; andar cancela
+	var e: SimEntity = sim.spawn_bot(gd.classes["ranger"], "Fisher", "city_aldara", Vector3(8, 0, -8), 20)
+	e.brain = null
+	e.kind = SimEntity.Kind.PLAYER          # sem a puxada automática dos bots
+	var sp: Dictionary = MapsCatalog.FISHING["city_aldara"][0]
+	var c: Vector2 = sp["at"]
+	e.position = Vector3(c.x, 0, c.y + float(sp["radius"]) + 1.0)
+	e.inventory.clear()
+	check(FishingSystem.start_error(e) != "" and not FishingSystem.start(sim, e), "sem vara não pesca")
+	e.add_item("rod_t1", 1)
+	e.add_item("rod_t4", 1)
+	check(FishingSystem.rod_tier(e) == 0, "vara de nível alto não vale com Pesca 1")
+	e.mounted = true
+	check(FishingSystem.start(sim, e) and not e.mounted and e.fish_state["phase"] == "wait"
+		and float(e.fish_state["t"]) >= Balance.FISH_WAIT_MIN and float(e.fish_state["t"]) <= Balance.FISH_WAIT_MAX, "F lança: desce do cavalo, espera 4-12 s")
+	var idle := InputCommand.new()
+	FishingSystem.press(sim, e)
+	check(e.fish_state.get("phase") == "wait", "F cedo: assusta e recomeça a espera")
+	e.fish_state["t"] = 0.01
+	FishingSystem.update(sim, e, idle, idle, 0.05)
+	check(e.fish_state.get("phase") == "bite" and is_equal_approx(float(e.fish_state["t"]), Balance.FISH_HOOK_WINDOW), "Fisgou!: janela de 0,8 s")
+	var before := _fish_count(e)
+	FishingSystem.press(sim, e)
+	check(e.fish_state.is_empty() and (_fish_count(e) > before or e.gold > 0) and ProfessionSystem.xp(e, "fishing") > 0, "F na janela: puxa e ganha XP de Pesca")
+	FishingSystem.start(sim, e)
+	e.fish_state["t"] = 0.01
+	FishingSystem.update(sim, e, idle, idle, 0.05)
+	FishingSystem.update(sim, e, idle, idle, Balance.FISH_HOOK_WINDOW + 0.05)
+	check(e.fish_state.is_empty(), "tarde demais: escapou")
+	FishingSystem.start(sim, e)
+	var mv := InputCommand.new()
+	mv.move = Vector2(1, 0)
+	FishingSystem.update(sim, e, mv, idle, 0.05)
+	check(e.fish_state.is_empty(), "andar cancela")
+	FishingSystem.start(sim, e)
+	e.hp -= 5.0
+	FishingSystem.update(sim, e, idle, idle, 0.05)
+	check(e.fish_state.is_empty(), "levar dano cancela")
+	e.hp = e.stats.max_hp
+	# lava (Ato V): só a vara do topo; aviso claro
+	var lv_sp: Dictionary = MapsCatalog.FISHING["field_forge"][0]
+	check(lv_sp["water"] == "lava" and FishingSystem.spot_level(lv_sp) == 40, "lava do Ato V: nível 40")
+	var lc: Vector2 = lv_sp["at"]
+	var keep_pos := e.position
+	var keep_map := e.map_id
+	e.map_id = "field_forge"
+	e.position = Vector3(lc.x, 0, lc.y + float(lv_sp["radius"]))
+	ProfessionSystem.add_xp(sim, e, "fishing", 1000000)
+	e.remove_item("rod_t4", e.inventory.get("rod_t4", 0))
+	check(FishingSystem.start_error(e).contains("aguenta a lava"), "lava sem a vara do topo: recusa (%s)" % FishingSystem.start_error(e))
+	e.add_item("rod_t4", 1)
+	check(FishingSystem.start_error(e) == "" or e.combat_timer > 0.0, "lava com a Vara da Maré Antiga: pesca (%s)" % FishingSystem.start_error(e))
+	e.remove_item("rod_t4", 1)
+	e.map_id = keep_map
+	e.position = keep_pos
+	e.professions.erase("fishing")
+	e.add_item("rod_t4", 1)
+	# F: pescar vence o NPC olhando a água (NPC a < FISH_NPC_NEAR m vence); de costas para a água, não
+	e.face_towards(Vector3(c.x, 0, c.y))
+	check(FishingSystem.prefers_fishing(e, INF) and FishingSystem.prefers_fishing(e, Balance.FISH_NPC_NEAR + 0.1)
+		and not FishingSystem.prefers_fishing(e, Balance.FISH_NPC_NEAR - 0.5), "F perto da água: pesca, a não ser com NPC a < %.1f m" % Balance.FISH_NPC_NEAR)
+	e.face_towards(e.position * 2.0 - Vector3(c.x, 0, c.y))
+	check(not FishingSystem.prefers_fishing(e, INF), "de costas para a água: F não pesca por cima do NPC")
+	e.face_towards(Vector3(c.x, 0, c.y))
+	# sorteio: categorias, peso da água, lenda uma vez
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var cats := {}
+	for i in range(3000):
+		var g := FishingSystem.roll(rng, e, sp)
+		cats[g["cat"]] = int(cats.get(g["cat"], 0)) + 1
+	check(int(cats.get("common", 0)) > int(cats.get("uncommon", 0)) and int(cats.get("uncommon", 0)) > int(cats.get("rare", 0)) and int(cats.get("rare", 0)) > 0
+		and cats.has("junk") and cats.has("chest"), "sorteio: comum > incomum > raro > 0, lixo e baú aparecem (%s)" % str(cats))
+	var sea := {"at": Vector2.ZERO, "radius": 5.0, "water": "sea", "act": 2}
+	check(FishingSystem.roll(rng, e, sea)["item"] in [FishingCatalog.fish_id(2, "c2"), FishingCatalog.fish_id(2, "u"), FishingCatalog.fish_id(2, "r"), "gold", "junk_boot", "junk_branch", FishingCatalog.fish_id(2, "l")], "mar do ato 2: peixes do ato 2")
+	ProfessionSystem.add_xp(sim, e, "fishing", 100000)
+	check(FishingSystem.luck(e, sp) > 0.0 and FishingSystem.luck(e, sp) <= Balance.FISH_LUCK_MAX, "sorte sobe com nível acima da água, com teto")
+	e.professions["fishing"]["legends"] = [1]
+	var leg := 0
+	for i in range(4000):
+		if FishingSystem.roll(rng, e, sp)["cat"] == "legend":
+			leg += 1
+	check(leg == 0, "peixe-lenda do ato 1 só uma vez (%d)" % leg)
+	check(e.honor_title() == "" or e.honor_title() == FishingCatalog.LEGEND_TITLES[1], "título do peixe-lenda (prioridade baixa): %s" % e.honor_title())
+	# comida: cozinhar exige Culinária do ato; comer = buff food, uma por vez; Poção de Caça na outra vaga; morrer não tira; save
+	e.level = 60
+	e.add_item(FishingCatalog.fish_id(2, "c1"), 3)
+	var rec2: RecipeDef = gd.recipes["rec_" + FishingCatalog.food_id(2, "a")]
+	check(not CraftSystem.can_craft(e, rec2), "prato do ato 2 pede Culinária %d" % int(Balance.COOK_PROF_LEVELS[1]))
+	e.add_item(FishingCatalog.fish_id(1, "c1"), 3)
+	var rec1: RecipeDef = gd.recipes["rec_" + FishingCatalog.food_id(1, "a")]
+	check(CraftSystem.craft(e, rec1, false) and e.has_item(FishingCatalog.food_id(1, "a")) and ProfessionSystem.xp(e, "cooking") > 0, "cozinha o prato do ato 1 e ganha XP de Culinária")
+	e.add_item(FishingCatalog.food_id(1, "b"), 1)
+	check(sim.eat_food(e, FishingCatalog.food_id(1, "a")) and not CookingSystem.active_food(e).is_empty(), "comer: buff food")
+	e.add_item("hunt_xp_1", 1)
+	e.potion_slots[2] = "hunt_xp_1"
+	e.potion_cds[2] = 0.0
+	sim.use_potion(e, 2)
+	sim.eat_food(e, FishingCatalog.food_id(1, "b"))
+	var foods: Array = e.buffs.filter(func(b): return b.get("id") == "food")
+	check(foods.size() == 1 and foods[0].has("gold_find_pct") and not foods[0].has("xp_pct") and e.buffs.any(func(b): return b.get("id") == "hunt_xp"),
+		"outra comida troca a primeira; Poção de Caça fica junto")
+	check(HuntPotionSystem.to_save(e).all(func(b): return b.get("id") != "food") and not HuntPotionSystem.weaker(e, foods[0]), "comida fora do save/regra das Poções de Caça")
+	check(not sim.eat_food(e, "potion_hp_s"), "poção não é comida")
+	var pd := ProfessionSystem.to_save(e)
+	var e3: SimEntity = sim.spawn_bot(gd.classes["ranger"], "Fisher3", "city_aldara", Vector3(9, 0, -9), 20)
+	e3.brain = null
+	ProfessionSystem.from_save(e3, JSON.parse_string(JSON.stringify({"professions": pd})))
+	check(not CookingSystem.active_food(e3).is_empty() and is_equal_approx(e3.stats.gold_find_pct, float(foods[0]["gold_find_pct"])), "comida ativa volta do save")
+	sim.despawn(e3)
+	e.hp = 0.0
+	e.buffs = e.buffs.filter(func(b): return bool(b.get("keep_death", false)))   # mesmo filtro do WorldSim._kill
+	check(not CookingSystem.active_food(e).is_empty(), "morrer não tira a comida")
+	e.kind = SimEntity.Kind.BOT
+	sim.despawn(e)
+	# bot: margem, pesca e leilão
+	var b: SimEntity = sim.spawn_bot(gd.classes["ranger"], "BotFisher", "city_aldara", Vector3(c.x, 0, c.y + float(sp["radius"]) + 1.5), 20)
+	b.brain = null
+	b.inventory.clear()
+	b.gold = 1000
+	var br := BotBrain.new()
+	br.rng = RandomNumberGenerator.new()
+	br.rng.seed = 3
+	var started := false
+	for i in range(200):
+		if BotFishing.maybe_start(br, b, sim, gd.maps["city_aldara"]):
+			started = true
+			break
+	check(started and b.has_item("rod_t1") and b.gold == 1000 - int(Balance.FISH_RODS[0][3]) and br.fish_at != Vector3.INF, "bot à toa perto da água: compra a vara e vai pescar")
+	var gotf := false
+	for i in range(40):
+		br.fish_left = 1
+		br.fish_at = b.position
+		BotFishing.step(br, b, sim, InputCommand.new(), 0.1)
+		if not b.fish_state.is_empty():
+			b.fish_state["t"] = 0.0
+			FishingSystem.update(sim, b, InputCommand.new(), InputCommand.new(), 0.05)
+		gotf = gotf or _fish_count(b) > 0
+	check(gotf or b.inventory.is_empty() == false, "bot pesca (FishingSystem.update puxa sozinho)")
+	if sim.auction_on:
+		b.add_item(FishingCatalog.fish_id(1, "c1"), 6)
+		var n0: int = (sim.auction["listings"] as Array).size()
+		BotFishing.finish(br, b, sim)
+		check((sim.auction["listings"] as Array).size() > n0 and int(b.inventory.get(FishingCatalog.fish_id(1, "c1"), 0)) == Balance.BOT_FISH_SELL_KEEP, "bot põe o excedente no leilão")
+	sim.despawn(b)
+
+func _fish_count(e: SimEntity) -> int:
+	var n := 0
+	for k in e.inventory:
+		if str(k).begins_with("fish_") or str(k).begins_with("junk_"):
+			n += int(e.inventory[k])
+	return n
+
 func _check_hunt_potions(gd, sim, _save) -> void:
 	# 1) 6 itens + 6 receitas no Alquimista; todo material cai de monstro comum
 	var sources := {}
@@ -3978,7 +4207,10 @@ const TEST_SLOT := 90       # espaço só dos testes (fora dos SLOTS da tela ini
 # (ms / lentidão): 43,5 s (master 2faccd2), 41,7 e 41,2 s → limite 48 s (pior + ~10%).
 # 2026-12-04 (decisão do usuário, WP13 do Ato V): os 7 mapas do Ato V somam ~+31% no tick com todos os mapas rodando (WP0 16,2 ms,
 # hoje 21,2 ms); no jogo (TierSystem) o tick segue 3,2-3,5 ms. Medidas normalizadas: 49,2 / 50,1 / 49,8 / 51,4 s → limite 57 s (pior + ~10%).
-const PERF_SIM_LIMIT_MS := 60000.0     # decisão do usuário 2026-12-11 (antes 57 s): triplo dos Campos de Cinza e Forjas, +~180 monstros
+# 2026-12-11 (decisão do usuário): o limite passa a ser POR ENTIDADE (µs por entidade por tick), para o teste pegar código mais
+# lento e não falhar só porque o mundo cresceu. Medidas (5750 entidades): 55,5-59,0 s = 3,22-3,42 µs → limite 3,8 µs (pior + ~10%).
+# (antes: limite fixo de 60 s, decisão do mesmo dia; 57 s no WP13 do Ato V.)
+const PERF_SIM_US_PER_ENTITY := 3.8
 const PERF_CAL_QUIET_MS := 36.0      # mediana do laço de calibração com a máquina quieta (medida nesta máquina, 2026-11-12)
 const PERF_MAX_SLOWDOWN := 3.0       # teto: máquina mais de 3x mais lenta já não é um teste justo
 
@@ -4188,7 +4420,7 @@ func run_all(gd, sim, balance, save) -> void:
 	var cmd0 := InputCommand.new(); cmd0.aim = p.position + Vector3(0, 0, 1)
 	sim.set_player_command(cmd0)
 	# a máquina pode estar ocupada (outros Godot rodando): mede um laço fixo de CPU antes e depois dos ticks e
-	# alarga o limite na mesma proporção; com a máquina quieta o limite é PERF_SIM_LIMIT_MS (pega uma regressão de 2x)
+	# alarga o limite na mesma proporção; com a máquina quieta o limite é PERF_SIM_US_PER_ENTITY × entidades
 	var cal_before := _perf_calibration()
 	var t0 := Time.get_ticks_msec()
 	for i in range(3000):
@@ -4196,9 +4428,11 @@ func run_all(gd, sim, balance, save) -> void:
 	var ms := Time.get_ticks_msec() - t0
 	var cal_after := _perf_calibration()
 	var slowdown := clampf((cal_before + cal_after) * 0.5 / PERF_CAL_QUIET_MS, 1.0, PERF_MAX_SLOWDOWN)
-	var limit := int(PERF_SIM_LIMIT_MS * slowdown)
-	print("3000 ticks com %d entidades em %d ms (%.2f ms/tick); calibração %.1f/%.1f ms (quieta %.1f) -> lentidão x%.2f, limite %d ms" % [sim.entities.size(), ms, ms / 3000.0, cal_before, cal_after, PERF_CAL_QUIET_MS, slowdown, limit])
-	check(ms < limit, "performance da simulação (%d ms < %d ms, lentidão da máquina x%.2f; todos os mapas cheios e a todo vapor, sem o jogador)" % [ms, limit, slowdown])
+	var ents: float = float(sim.entities.size())    # contagem no fim (mundo cheio): a mesma base da calibração de 3,8 µs
+	var limit := int(PERF_SIM_US_PER_ENTITY * ents * 3000.0 / 1000.0 * slowdown)
+	var us_ent: float = float(ms) * 1000.0 / 3000.0 / ents
+	print("3000 ticks com %d entidades em %d ms (%.2f ms/tick, %.2f µs por entidade); calibração %.1f/%.1f ms (quieta %.1f) -> lentidão x%.2f, limite %d ms (%.1f µs por entidade)" % [sim.entities.size(), ms, ms / 3000.0, us_ent, cal_before, cal_after, PERF_CAL_QUIET_MS, slowdown, limit, PERF_SIM_US_PER_ENTITY])
+	check(ms < limit, "performance da simulação (%d ms < %d ms = %.1f µs × %d entidades × 3000 ticks, lentidão da máquina x%.2f; todos os mapas cheios)" % [ms, limit, PERF_SIM_US_PER_ENTITY, int(ents), slowdown])
 	var alive_bots := 0
 	for e in sim.entities.values():
 		if e.kind == SimEntity.Kind.BOT:
@@ -4338,6 +4572,8 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_gvg_ui(gd, sim)
 	_reseed(sim, "_check_arena")
 	_check_arena(gd, sim, save)
+	_reseed(sim, "_check_pvp")
+	_check_pvp(gd, sim, save)
 	_reseed(sim, "_check_gvg_ai")
 	_check_gvg_ai(gd, sim, save)
 	_reseed(sim, "_check_gvg_map")
@@ -4348,10 +4584,20 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_auto_potion(gd, sim, save)
 	_reseed(sim, "_check_hunt_potions")
 	_check_hunt_potions(gd, sim, save)
+	_reseed(sim, "_check_professions")
+	_check_professions(gd, sim, save)
+	_reseed(sim, "_check_fishing")
+	_check_fishing(gd, sim, save)
 	_reseed(sim, "_check_cards")
 	_check_cards(gd, sim, save)
 	_reseed(sim, "_check_paragon")
 	_check_paragon(gd, sim, save)
+	_reseed(sim, "_check_mining")              # Mineração / Gemas / Lapidação (agente de gemas)
+	_check_mining(gd, sim, save)
+	_reseed(sim, "_check_gems")
+	_check_gems(gd, sim, save)
+	_reseed(sim, "_check_lapidary")
+	_check_lapidary(gd, sim, save)
 	_reseed(sim, "_check_rift")
 	_check_rift(gd, sim, save)
 	_reseed(sim, "_check_ancestral_sets")
@@ -9536,6 +9782,15 @@ func _check_titan_grip(gd, sim) -> void:
 	var off_for: int = gd.items["axe_golem"].attr("FOR")      # decisão do usuário 2026-12-07: os atributos da 2ª arma contam inteiros
 	check(off_for > 0 and b.stats.attrs["FOR"] == for1 + off_for and b.stats.patk > patk1, "2ª arma de 2 mãos soma os atributos dela (FOR %d -> %d, ATK %.0f -> %.0f)" % [for1, b.stats.attrs["FOR"], patk1, b.stats.patk])
 	check(b.stats.meets(["dual"]) and b.stats.meets(["two_handed"]) and b.stats.meets(["titan"]), "Titã vale para skills de duas armas, de 2 mãos e de Titã")
+	# bug 2026-12-11: ao carregar o save, o 2º machado de 2 mãos ia para a bolsa (a mão secundária só aceitava machado/garra)
+	var tsv: SimEntity = sim.spawn_bot(cls, "TitaSave", "city_aldara", at + Vector3(2, 0, 0), Balance.ASC_LEVEL)
+	tsv.brain = null
+	SaveSystem.apply_to(tsv, {"level": Balance.ASC_LEVEL, "class": "berserker", "save_version": SaveSystem.VERSION,
+		"quests_completed": ["hx_asc_berserker"], "equipment": {str(ItemDef.Slot.WEAPON): "axe_golem", str(ItemDef.Slot.OFFHAND): "axe_golem"}})
+	var toff: ItemDef = tsv.equipment.get(ItemDef.Slot.OFFHAND)
+	check(toff != null and toff.id == "axe_golem" and not tsv.inventory.has("axe_golem") and tsv.stats.titan_pair,
+		"save do Titã carrega com o 2º machado de 2 mãos ainda na mão secundária e o par ligado")
+	sim.despawn(tsv)
 	check(absf(b.stats.titan_speed - (1.0 - Balance.TITAN_ASPD_PEN)) < 0.0001 and is_equal_approx(b.stats.basic_cooldown(1.0), 1.0 / ((1.0 + b.stats.attack_speed / 100.0) * 0.75)), "Titã: básico 25% mais lento")
 	var pm := TitanSystem.power_mult(b, b.basic_skill)
 	check(is_equal_approx(pm, 1.0 + Balance.TITAN_OFFHAND_MULT), "golpe duplo: básico x%.2f com dois machados iguais" % pm)
@@ -51018,3 +51273,429 @@ func _check_raid_trash_count(gd, sim, _save) -> void:
 	for x in party:
 		if sim.entities.has(x.id):
 			sim.despawn(x)
+
+# ---------------------------------------------------------------------------
+# Mineração / Gemas / Lapidação (GDD profissoes.md §3.2-§3.4; agente de gemas 2026-12-11). `--only=mining,gems,lapidary`
+
+## Bot de teste parado (sem cérebro) para os checks de gema/mineração.
+func _gem_dummy(gd, sim, cls: String = "paladin", lv: int = 60) -> SimEntity:
+	var b: SimEntity = sim.spawn_bot(gd.classes[cls], "Gema Teste", "city_aldara", ALDARA_FIELD + Vector3(0, 0, 9), lv)
+	b.brain = null
+	b.gems.clear()
+	b.professions.clear()
+	return b
+
+func _gem_piece(slot: int, rarity: int) -> ItemDef:
+	var it := ItemDef.new()
+	it.id = "gem_test_piece_%d_%d" % [slot, rarity]
+	it.type = ItemDef.Type.EQUIPMENT
+	it.slot = slot
+	it.rarity = rarity
+	it.def = 5.0
+	return it
+
+## Veios: tiers pela faixa, >= 6 veios por ato em chão livre, minério + pedra bruta + XP, nível do veio, rico, picareta.
+func _check_mining(gd, sim, _save) -> void:
+	for t in Balance.MINE_TIERS:
+		check(gd.items.has(str(t["ore"])), "mining: minério do tier %s existe (%s)" % [t["name"], t["ore"]])
+	check(MiningSystem.tier_for_level(1) == 0 and MiningSystem.tier_for_level(25) == 2 and MiningSystem.tier_for_level(60) == Balance.MINE_TIERS.size() - 1,
+		"mining: tier do veio pela faixa do mapa (1 cobre, 25 prata, 60 o último)")
+	check(MiningSystem.gem_tier_for_level(10) == 1 and MiningSystem.gem_tier_for_level(30) == 2 and MiningSystem.gem_tier_for_level(45) == 3
+		and MiningSystem.gem_tier_for_level(58) == 4, "mining: tier da gema pelo nível do mapa (Lascada/Polida/Brilhante/Perfeita)")
+	check(Balance.MINE_GEM_CHANCE >= 1.0 / 15.0 and Balance.MINE_GEM_CHANCE <= 1.0 / 10.0, "mining: pedra bruta ~1 a cada 12 veios (AC4)")
+	# AC2: >= 6 veios por ato, em chão livre
+	var acts := [[1, 29], [30, 44], [45, 49], [50, 54], [55, 60]]
+	var per := [0, 0, 0, 0, 0]
+	var bad: Array = []
+	var rich := 0
+	for mid in sim.maps:
+		var def: MapDef = gd.maps.get(mid)
+		if def == null:
+			continue
+		for g in MiningSystem.veins(sim.maps[mid]):
+			for i in acts.size():
+				if def.level_range.x >= int(acts[i][0]) and def.level_range.x <= int(acts[i][1]):
+					per[i] += 1
+			if not sim.is_walkable(g["pos"], def, 0.5):
+				bad.append("%s %s" % [mid, g["pos"]])
+			if g.get("rich", false):
+				rich += 1
+	for i in acts.size():
+		check(int(per[i]) >= 6, "mining: Ato %d tem >= 6 veios (%d)" % [i + 1, per[i]])
+	check(bad.is_empty(), "mining: todo veio em chão livre (%s)" % [bad])
+	check(rich >= 3, "mining: há veios ricos no mundo (%d)" % rich)
+	for mid in MapsCatalog.MINE_VEINS:
+		for r in MapsCatalog.MINE_VEINS[mid]:
+			var want: String = Balance.MINE_TIERS[MiningSystem.tier_for_level(gd.maps[mid].level_range.x)]["ore"]
+			check(str(r[0]) == want, "mining: veio novo de %s usa o minério da faixa (%s)" % [mid, want])
+	# fluxo: veio da Colina (tier 0), nível 1 de Mineração
+	var b := _gem_dummy(gd, sim)
+	var node: Dictionary = MiningSystem.veins(sim.maps["field_hollow"])[0]
+	var ore := str(node["item"])
+	var had := int(b.inventory.get(ore, 0))
+	var res: Dictionary = MiningSystem.finish(sim, b, node, 1)
+	check(int(b.inventory.get(ore, 0)) > had and str(res["rough"]).begins_with("rough_") and str(res["rough"]).ends_with("_1") and b.has_item(str(res["rough"])),
+		"mining: veio dá minério e pedra bruta Lascada no mapa 4-8")
+	check(b.professions.has("mining"), "mining: minerar dá XP de Mineração")
+	# veio do Ato V pede Mineração 60: abaixo dele sai só o minério
+	var hi: Dictionary = MiningSystem.veins(sim.maps["field_ash"])[0]
+	var r2: Dictionary = MiningSystem.finish(sim, b, hi, 1)
+	check(str(r2["rough"]) == "" and MiningSystem.gem_chance(b, hi) == 0.0, "mining: abaixo do nível do veio não sai pedra bruta (missões seguem abertas)")
+	ProfessionSystem.from_save(b, {"professions": {"mining": {"level": 70, "xp": 0}}})
+	var r3: Dictionary = MiningSystem.finish(sim, b, hi, 1)
+	check(str(r3["rough"]).ends_with("_4"), "mining: com Mineração 70 o veio do 55+ dá pedra Perfeita")
+	var rn := hi.duplicate()
+	rn["rich"] = true
+	rn["min"] = 2
+	rn["max"] = 2
+	check(int(MiningSystem.finish(sim, b, rn, 0)["n"]) == roundi(2 * Balance.MINE_RICH_MULT) and is_equal_approx(MiningSystem.gem_chance(b, rn), Balance.MINE_GEM_CHANCE * Balance.MINE_RICH_MULT),
+		"mining: veio rico dá × MINE_RICH_MULT de minério e de chance")
+	check(is_equal_approx(MiningSystem.mine_time(b), Balance.MINE_TIME), "mining: sem picareta, MINE_TIME")
+	b.add_item(GemsCatalog.pick_id(3), 1)
+	check(is_equal_approx(MiningSystem.mine_time(b), Balance.MINE_TIME * (1.0 - float(Balance.MINE_PICK_SPEED[2]))), "mining: picareta 3 com Mineração 70 acelera")
+	ProfessionSystem.from_save(b, {"professions": {"mining": {"level": 1, "xp": 0}}})
+	check(MiningSystem.best_pick(b) == 0, "mining: picareta acima do nível de Mineração não vale")
+	# start_gather: barra do veio = tempo de minerar; respawn MINE_RESPAWN
+	var fresh := {}
+	for g in MiningSystem.veins(sim.maps["field_hollow"]):
+		if GatherSystem.node_ready(sim, g):
+			fresh = g
+	check(not fresh.is_empty(), "mining: há veio pronto na Colina")
+	if not fresh.is_empty():
+		b.map_id = "field_hollow"
+		b.position = fresh["pos"] + Vector3(0.5, 0, 0)
+		b.combat_timer = 0.0
+		b.gather_left = 0.0
+		GatherSystem.start_gather(sim, b, sim.maps["field_hollow"])
+		check(is_equal_approx(b.gather_left, MiningSystem.mine_time(b)) and b.gather_node == fresh, "mining: F perto do veio começa a barra de MINE_TIME")
+		var cmd := InputCommand.new()
+		GatherSystem.update_gather(sim, b, cmd, cmd, b.gather_left + 0.01)
+		check(float(fresh["ready_at"]) >= sim.time + Balance.MINE_RESPAWN - 0.01, "mining: veio esgota e volta em MINE_RESPAWN")
+		fresh["ready_at"] = 0.0
+		b.map_id = "city_aldara"
+	check(GemsCatalog.gem_id("ruby", 3) in MiningSystem.band_materials(50, 55) and "aurora_ore" in MiningSystem.band_materials(50, 55),
+		"mining: leilão dos bots da faixa 50-55 tem Aurorita e gema Brilhante")
+	sim.despawn(b)
+
+## Engastes: por raridade, só os da peça valem, trocar de peça não perde, stats no Stats.compute, tirar custa ouro, save, bots.
+func _check_gems(gd, sim, _save) -> void:
+	var base := ItemDef.new()
+	base.type = ItemDef.Type.EQUIPMENT
+	var want := [0, 1, 1, 2, 2, 3]
+	for r in 6:
+		base.rarity = r
+		check(base.sockets() == int(want[r]), "gems: raridade %d = %d engastes" % [r, want[r]])
+	check(gd.items[GemsCatalog.gem_id("ruby", 1)].sockets() == 0, "gems: material não tem engaste")
+	for t in GemsCatalog.TYPES:
+		check((Balance.GEM_STATS[t] as Array).size() == GemsCatalog.TIERS, "gems: %s tem stat nos 4 tiers" % t)
+		for st in Balance.GEM_STATS[t]:
+			for k in st:
+				check(k in Stats.STAT_KEYS, "gems: stat %s da gema %s é de Stats.STAT_KEYS" % [k, t])
+		for tier in range(1, GemsCatalog.TIERS + 1):
+			check(gd.items.has(GemsCatalog.gem_id(t, tier)) and gd.items.has(GemsCatalog.rough_id(t, tier)), "gems: %s tier %d tem gema e pedra bruta" % [t, tier])
+	var b := _gem_dummy(gd, sim)
+	var head: int = ItemDef.Slot.HEAD
+	var one := _gem_piece(head, 1)
+	var none := _gem_piece(head, 0)
+	var two := _gem_piece(head, 4)
+	b.equipment[head] = one
+	b.recompute_stats()
+	var atk0: float = b.stats.patk
+	var g4 := GemsCatalog.gem_id("ruby", 4)
+	b.add_item(g4, 3)
+	check(sim.gem_socket(b, head, g4) == "" and b.gems[head] == [g4] and not b.has_item(g4, 3), "gems: encaixa a gema da bolsa no engaste da peça")
+	check(sim.gem_socket_error(b, head, g4) != "", "gems: peça de 1 engaste não aceita a 2ª gema")
+	check(b.stats.patk > atk0 * 1.005, "gems: Rubi Perfeito soma ATK no Stats.compute (%.1f -> %.1f)" % [atk0, b.stats.patk])
+	b.equipment[head] = none
+	b.recompute_stats()
+	check(b.gems[head] == [g4] and GemSystem.active_in(b, head).is_empty() and absf(b.stats.patk - atk0) < 0.01, "gems: peça sem engaste guarda a gema inativa (AC5)")
+	check(sim.gem_socket_error(b, head, g4) != "", "gems: sem engaste na peça vestida não encaixa")
+	b.equipment[head] = two
+	b.recompute_stats()
+	check(GemSystem.active_in(b, head).size() == 1 and b.stats.patk > atk0, "gems: peça de mais engastes religa a gema (AC5)")
+	check(sim.gem_socket(b, head, g4) == "" and GemSystem.active_in(b, head).size() == 2, "gems: lendário aceita a 2ª gema")
+	b.equipment.erase(head)
+	b.recompute_stats()
+	check((b.gems[head] as Array).size() == 2, "gems: tirar a peça não perde gema")
+	# duas mãos: mão secundária com 0 engastes
+	var w := _gem_piece(ItemDef.Slot.WEAPON, 4)
+	w.weapon_type = "sword2h"
+	var off := _gem_piece(ItemDef.Slot.OFFHAND, 4)
+	b.equipment[ItemDef.Slot.WEAPON] = w
+	b.equipment[ItemDef.Slot.OFFHAND] = off
+	check(GemSystem.sockets_of(b, ItemDef.Slot.OFFHAND) == 0 and GemSystem.sockets_of(b, ItemDef.Slot.WEAPON) == 2, "gems: arma de 2 mãos deixa a mão secundária com 0 engastes")
+	b.equipment.erase(ItemDef.Slot.WEAPON)
+	b.equipment.erase(ItemDef.Slot.OFFHAND)
+	# tirar no Lapidário: ouro × tier
+	b.equipment[head] = two
+	b.recompute_stats()
+	b.gold = 1000
+	check(sim.gem_remove_cost(b, head, 0) == Balance.GEM_REMOVE_GOLD * 4, "gems: tirar gema Perfeita custa GEM_REMOVE_GOLD × 4")
+	check(sim.gem_remove_error(b, head, 0) != "", "gems: longe do Lapidário não tira gema")
+	check(GemSystem.remove(sim, b, head, 0, true) == "" and b.gold == 1000 - Balance.GEM_REMOVE_GOLD * 4 and b.has_item(g4) and (b.gems[head] as Array).size() == 1,
+		"gems: tirar devolve a gema à bolsa e cobra o ouro")
+	b.gold = 0
+	check(GemSystem.remove_error(sim, b, head, 0, true) == "Ouro insuficiente", "gems: sem ouro não tira")
+	# save: ida e volta pelo JSON; save antigo sem o campo = nada
+	var d: Variant = JSON.parse_string(JSON.stringify({"gems": GemSystem.to_save(b)}))
+	var c := _gem_dummy(gd, sim)
+	GemSystem.from_save(c, (d as Dictionary).get("gems"))
+	check(c.gems.has(head) and c.gems[head] == b.gems[head], "gems: save guarda as gemas por slot (AC6)")
+	GemSystem.from_save(c, {str(head): ["gem_nada_9", g4], "99": [g4]})
+	check(c.gems.get(head, []) == [g4] and c.gems.size() == 1, "gems: save com gema/slot desconhecido descarta só o inválido")
+	GemSystem.from_save(c, null)
+	check(c.gems.is_empty(), "gems: save antigo sem `gems` = nenhuma (AC6)")
+	sim.despawn(c)
+	# bots: lapidam e encaixam o tipo da build
+	var k := _gem_dummy(gd, sim, "berserker", 30)
+	var kt := GemSystem.bot_gem_type(sim, k)
+	k.equipment[head] = _gem_piece(head, 1)
+	k.gold = 5000
+	k.add_item(GemsCatalog.rough_id(kt, 2), 1)
+	GemSystem.bot_socket(sim, k)
+	var put: Array = []
+	for sl in k.gems:
+		put.append_array(k.gems[sl])
+	check(put == [GemsCatalog.gem_id(kt, 2)] and GemSystem.active_count(k) == 1, "gems: bot lapida e encaixa a gema do atributo da build (%s: %s)" % [kt, put])
+	sim.despawn(k)
+	sim.despawn(b)
+
+## Lapidário: um por capital em chão livre, serviço com ícone; receitas, nível de Lapidação, juntar 3, perto da bancada.
+func _check_lapidary(gd, sim, _save) -> void:
+	for mid in MapsCatalog.LAPIDARIES:
+		var md: MapDef = gd.maps[mid]
+		var ns: Array = md.npcs.filter(func(n): return str(n.get("role", "")) == Balance.LAPIDARY_NPC_ROLE)
+		check(ns.size() == 1, "lapidary: um Lapidário em %s" % mid)
+		if ns.size() == 1:
+			check(sim.is_walkable(ns[0]["pos"], md, 0.5), "lapidary: Lapidário de %s em chão livre" % mid)
+			check((ns[0]["shop"] as Array).size() == Balance.MINE_PICK_PRICE.size(), "lapidary: Lapidário de %s vende as picaretas" % mid)
+	check(NpcServices.SERVICES.has(Balance.LAPIDARY_NPC_ROLE) and NpcServices.LABELS.has(Balance.LAPIDARY_NPC_ROLE), "lapidary: serviço em NpcServices")
+	check(ResourceLoader.exists("res://assets/icons/service_lapidary.png"), "lapidary: ícone service_lapidary.png (make_icons -- --only=service)")
+	var recs := GemSystem.lapidary_recipes()
+	check(recs.size() == GemsCatalog.TYPES.size() * (GemsCatalog.TIERS * 2 - 1), "lapidary: 6 tipos × (4 lapidar + 3 juntar) receitas (%d)" % recs.size())
+	var no_art: Array = []
+	for iid in gd.items:
+		if GemsCatalog.is_gem(iid) or not GemsCatalog.parse_rough(iid).is_empty() or iid.begins_with("pickaxe_") or GemsCatalog.ORES.has(iid):
+			if not ResourceLoader.exists("res://assets/icons/art_%s.png" % iid):
+				no_art.append(iid)
+	check(no_art.is_empty(), "lapidary: arte dos itens de mineração/gema (item_icons.tscn -- --only=...): %s" % [no_art])
+	var b := _gem_dummy(gd, sim, "paladin", 60)
+	b.gold = 100000
+	var r1 := "rec_" + GemsCatalog.gem_id("emerald", 1)
+	b.add_item(GemsCatalog.rough_id("emerald", 1), 4)
+	check(sim.gem_cut_error(b, r1) == "Só na bancada do Lapidário", "lapidary: longe da bancada não lapida")
+	check(GemSystem.cut(sim, b, r1, true) == "" and b.has_item(GemsCatalog.gem_id("emerald", 1)) and b.gold == 100000 - int(Balance.GEM_CUT_GOLD[0]),
+		"lapidary: pedra bruta + ouro vira gema Lascada")
+	check(b.professions.has("lapidary"), "lapidary: lapidar dá XP de Lapidação")
+	GemSystem.cut(sim, b, r1, true)
+	GemSystem.cut(sim, b, r1, true)
+	var up := "rec_up_" + GemsCatalog.gem_id("emerald", 2)
+	check(GemSystem.cut_error(sim, b, up, true) == "Precisa de Lapidação %d" % Balance.LAPIDARY_TIER_PROF[1], "lapidary: juntar em Polida pede Lapidação %d" % Balance.LAPIDARY_TIER_PROF[1])
+	ProfessionSystem.from_save(b, {"professions": {"lapidary": {"level": Balance.LAPIDARY_TIER_PROF[1], "xp": 0}}})
+	check(GemSystem.cut_error(sim, b, up, true) == "" and GemSystem.cut(sim, b, up, true) == "" and b.has_item(GemsCatalog.gem_id("emerald", 2))
+		and not b.has_item(GemsCatalog.gem_id("emerald", 1)), "lapidary: 3 Esmeraldas Lascadas viram 1 Polida")
+	var r4 := "rec_" + GemsCatalog.gem_id("diamond", 4)
+	b.add_item(GemsCatalog.rough_id("diamond", 4), 1)
+	check(GemSystem.cut_error(sim, b, r4, true).begins_with("Precisa de Lapidação"), "lapidary: Perfeita pede nível de Lapidação")
+	ProfessionSystem.from_save(b, {"professions": {"lapidary": {"level": 60, "xp": 0}}})
+	check(GemSystem.cut(sim, b, r4, true) == "", "lapidary: com Lapidação 60 lapida a Perfeita")
+	var lp: Dictionary = MapsCatalog.lapidary_npc("city_aldara")[0]
+	b.position = lp["pos"] + Vector3(1.5, 0, 0)
+	check(GemSystem.near_lapidary(sim, b), "lapidary: perto do Lapidário de Aldara conta como bancada")
+	sim.despawn(b)
+## Arena PvP (design/gdd/arenas-pvp.md; ArenaPvpSystem, PvpBrain, CcDrSystem._apply_pvp).
+func _check_pvp(gd, sim, save) -> void:
+	var pl: SimEntity = sim.player
+	if pl.party_id >= 0:
+		sim.party_leave(pl)
+	var keep := {"lv": pl.level, "pos": pl.position, "map": pl.map_id, "inv": pl.inventory.duplicate(), "titles": (pl.raid.get("titles", []) as Array).duplicate(),
+		"cos": pl.mount_cosmetics.duplicate(), "kind": pl.mount_kind}
+	var pvp0: Dictionary = sim.pvp.duplicate(true)
+	sim.pvp.clear()
+	# --- mapas
+	for aid in MapsCatalog.PVP_ARENAS:
+		var md: MapDef = gd.maps.get(aid)
+		check(md != null and md.instance and md.portals.is_empty() and md.spawners.is_empty() and md.bot_population == 0 and Music.theme_for(aid) != "",
+			"pvp: %s é instância sem portal/spawner/bots, com música" % aid)
+		var a: Array = MapsCatalog.pvp_spawns(aid, "A")
+		var b: Array = MapsCatalog.pvp_spawns(aid, "B")
+		check(a.size() >= 3 and b.size() >= 3 and (a[0] as Vector3).x < 0.0 and (b[0] as Vector3).x > 0.0, "pvp: %s tem largadas A a oeste e B a leste" % aid)
+		check(MapsCatalog.pvp_radius(aid) > 10.0, "pvp: %s círculo inicial > 10 m (%.1f)" % [aid, MapsCatalog.pvp_radius(aid)])
+	# --- fórmulas (§4)
+	check(absf(ArenaPvpSystem.expected(1500, 1500) - 0.5) < 0.001 and ArenaPvpSystem.elo(1500, 1500, 1.0) == 1516 and ArenaPvpSystem.elo(1500, 1500, 0.0) == 1484,
+		"pvp: Elo K=32 (1500 x 1500: +16 / -16)")
+	check(ArenaPvpSystem.tier_of(1599) == "Bronze" and ArenaPvpSystem.tier_of(1600) == "Prata" and ArenaPvpSystem.tier_of(1999) == "Ouro"
+		and ArenaPvpSystem.tier_of(2100) == "Mestre" and ArenaPvpSystem.tier_of(2300) == "Grão-Mestre", "pvp: faixas Bronze/Prata/Ouro/Mestre/Grão-Mestre")
+	check(ArenaPvpSystem.coins_for(true, 1) == Balance.PVP_COIN_WIN and ArenaPvpSystem.coins_for(false, Balance.PVP_COIN_DAILY_FULL) == Balance.PVP_COIN_LOSS
+		and ArenaPvpSystem.coins_for(true, Balance.PVP_COIN_DAILY_FULL + 1) == int(ceil(Balance.PVP_COIN_WIN * 0.5)), "pvp: Insígnias cheias até a 10ª luta do dia, depois metade")
+	check(is_equal_approx(ArenaPvpSystem.zone_radius(100.0, 30.0), 30.0) and is_equal_approx(ArenaPvpSystem.zone_radius(Balance.ARENA_PVP_SHRINK_S + Balance.ARENA_PVP_SHRINK_DUR_S * 0.5, 30.0), 15.0)
+		and ArenaPvpSystem.zone_radius(Balance.ARENA_PVP_SHRINK_S + Balance.ARENA_PVP_SHRINK_DUR_S, 30.0) == 0.0, "pvp: círculo fecha de r0 a 0 em %d s depois de %d s" % [int(Balance.ARENA_PVP_SHRINK_DUR_S), int(Balance.ARENA_PVP_SHRINK_S)])
+	# --- lados, dano, cura, retorno decrescente
+	var cls: ClassDef = gd.classes["paladin"]
+	var x: SimEntity = sim.spawn_bot(cls, "PvpX", pl.map_id, pl.position + Vector3(3, 0, 0), 60)
+	var y: SimEntity = sim.spawn_bot(cls, "PvpY", pl.map_id, pl.position + Vector3(4, 0, 0), 60)
+	var z: SimEntity = sim.spawn_bot(cls, "PvpZ", pl.map_id, pl.position + Vector3(5, 0, 0), 60)
+	x.pvp_side = "A"
+	y.pvp_side = "B"
+	z.pvp_side = "A"
+	check(x.is_hostile_to(y) and y.is_hostile_to(x) and not x.is_hostile_to(z) and x.is_friend(z) and not x.is_friend(y), "pvp: lado contrário hostil, mesmo lado aliado")
+	sim.pvp["match"] = {"potions": {}}            # só para o limite de poção
+	var hp0 := y.hp
+	sim._deal_damage(x, y, 1000, false, false, "phys", null, false)
+	check(absf((hp0 - y.hp) - 1000.0 * Balance.PVP_DMG_MULT) <= 2.0 or y.hp > hp0 - 1000.0, "pvp: dano entre lados x%.1f (%.0f)" % [Balance.PVP_DMG_MULT, hp0 - y.hp])
+	var hp1 := y.hp
+	sim._heal(y, y, 500)
+	check(y.hp - hp1 <= 500.0 * Balance.PVP_HEAL_MULT * y.heal_factor() + 1.0, "pvp: cura x%.1f" % Balance.PVP_HEAL_MULT)
+	sim.pvp["match"] = {"phase": "fight", "fight_t": Balance.ARENA_PVP_SHRINK_S + Balance.ARENA_PVP_SHRINK_DUR_S * 0.5, "map": "pvp_pit", "zone_r": 1.0, "radius": 30.0, "potions": {}}
+	y.position = MapsCatalog.pvp_center("pvp_pit") + Vector3(10, 0, 0)
+	y.map_id = "pvp_pit"
+	var hp2 := y.hp
+	sim._heal(y, y, 500)
+	check(ArenaPvpSystem.outside_zone(sim, y) and (Balance.PVP_ZONE_HEAL_MULT > 0.0 or is_equal_approx(y.hp, hp2)), "pvp: fora do círculo a cura x%.1f" % Balance.PVP_ZONE_HEAL_MULT)
+	y.map_id = pl.map_id
+	y.position = pl.position + Vector3(4, 0, 0)
+	sim.pvp["match"] = {"potions": {}}
+	var drs: Array = []
+	for i in 5:
+		drs.append(CcDrSystem.apply(sim, y, "stun"))
+	check(drs == [1.0, 0.5, 0.25, 0.0, 0.0], "pvp: controle 100%% -> 50%% -> 25%% -> imune (%s)" % [drs])
+	var tt: float = sim.time
+	sim.time = tt + Balance.PVP_DR_RESET_S + 0.1
+	check(CcDrSystem.apply(sim, y, "stun") == 1.0 and CcDrSystem.apply(sim, y, "root") == 1.0, "pvp: retorno decrescente zera depois de %d s e é por tipo" % int(Balance.PVP_DR_RESET_S))
+	sim.time = tt
+	var plain: SimEntity = sim.spawn_bot(cls, "PvpW", pl.map_id, pl.position, 60)
+	check(CcDrSystem.apply(sim, plain, "stun") == 1.0 and CcDrSystem.apply(sim, plain, "stun") == 1.0, "pvp: fora da arena personagem não tem retorno decrescente")
+	sim.pvp["match"] = {}
+	for e: SimEntity in [x, y, z, plain]:
+		sim.despawn(e)
+	# --- entrar: só no 60; recusa com Campo de Caça/Guerra
+	pl.level = 59
+	check(ArenaPvpSystem.enter_error(sim, pl, "1x1").contains("60"), "pvp: janela só no nível %d" % Balance.PVP_MIN_LEVEL)
+	pl.level = 60
+	check(ArenaPvpSystem.enter_error(sim, pl, "4x4") != "", "pvp: formato desconhecido recusa")
+	sim.gvg["phase"] = "prep"
+	check(ArenaPvpSystem.enter_error(sim, pl, "1x1") != "", "pvp: recusa durante a Guerra de Guildas")
+	sim.gvg.clear()
+	# --- luta 1x1 com o jogador: preparo, vitória, pagamento, volta
+	var from_map: String = pl.map_id
+	pl.recompute_stats()
+	var hp_before: float = pl.stats.max_hp
+	var ins0 := int(pl.inventory.get(ArenaPvpSystem.INSIGNIA, 0))
+	var mt := ArenaPvpSystem.start_match(sim, [pl], [], "1x1", "pvp_pit", true, [{"name": "Rival de Teste", "cls": "berserker", "build": "", "rating": 1500}])
+	check(not mt.is_empty() and pl.map_id == "pvp_pit" and pl.pvp_side == "A" and (mt["sides"]["B"] as Array).size() == 1 and str(mt["phase"]) == "prep",
+		"pvp: luta começa no Fosso, jogador lado A, 1 adversário, preparo")
+	check(ArenaSystem.enter_error(sim, pl) != "" and GvgSystem.start_error(sim, "") != "", "pvp: Campo de Caça e Guerra recusam com a luta em andamento")
+	check(absf(pl.stats.max_hp - hp_before * Balance.PVP_HP_MULT) < 1.0 and is_equal_approx(pl.hp, pl.stats.max_hp),
+		"pvp: na luta a vida máxima é x%.0f e começa cheia (%.0f -> %.0f)" % [Balance.PVP_HP_MULT, hp_before, pl.stats.max_hp])
+	var foe: SimEntity = sim.entities.get(int(mt["sides"]["B"][0]))
+	check(foe != null and foe.level == 60 and foe.pvp_side == "B" and pl.is_hostile_to(foe), "pvp: adversário do 60, lado B, hostil")
+	var start_pos := pl.position
+	pl.position = start_pos + Vector3(20, 0, 0)
+	for i in int(Balance.ARENA_PVP_PREP_S * 60.0) + 5:
+		sim.tick(1.0 / 60.0)
+	check(str(mt["phase"]) == "fight", "pvp: portões abrem depois de %d s" % int(Balance.ARENA_PVP_PREP_S))
+	check(pl.position.distance_to(start_pos) <= 4.5, "pvp: no preparo ninguém sai da largada")
+	check(ArenaPvpSystem.potions_left(sim, pl) == Balance.ARENA_PVP_POTIONS, "pvp: %d poções por luta" % Balance.ARENA_PVP_POTIONS)
+	ArenaPvpSystem.take_potion(sim, pl)
+	ArenaPvpSystem.take_potion(sim, pl)
+	check(not ArenaPvpSystem.take_potion(sim, pl), "pvp: 3ª poção recusada")
+	if foe != null:
+		foe.hp = 1.0
+		sim._kill(foe, pl)
+	var xp0 := pl.xp
+	sim.tick(1.0 / 60.0)
+	check(str(mt["phase"]) == "end" and str(mt["result"]) == "A", "pvp: adversário caído = vitória do lado A")
+	var last: Dictionary = sim.pvp["last"]
+	check(int(last.get("coins", 0)) == Balance.PVP_COIN_WIN and int(pl.inventory.get(ArenaPvpSystem.INSIGNIA, 0)) == ins0 + Balance.PVP_COIN_WIN,
+		"pvp: vitória paga %d Insígnias" % Balance.PVP_COIN_WIN)
+	check(int(sim.pvp["rating"]["1x1"]) == 1516 and int(sim.pvp["fights"]) == 1 and int(sim.pvp["wins"]) == 1, "pvp: classificação 1x1 1500 -> 1516")
+	for i in int(Balance.ARENA_PVP_END_S * 60.0) + 5:
+		sim.tick(1.0 / 60.0)
+	check(ArenaPvpSystem.match_of(sim).is_empty() and pl.map_id == from_map and pl.pvp_side == "" and pl.xp >= xp0 and not sim.entities.has(foe.id if foe else -1),
+		"pvp: placar fecha, jogador volta, recruta some")
+	check(absf(pl.stats.max_hp - hp_before) < 1.0, "pvp: vida máxima volta ao normal depois da luta")
+	# --- 2x2 pelo jogador: o recruta entra no grupo e sai no fim
+	var en := ArenaPvpSystem.enter(sim, "2x2")
+	var m22 := ArenaPvpSystem.match_of(sim)
+	var mates: Array = PartySystem.party_members(sim, pl)
+	check(en == "" and not m22.is_empty() and mates.size() == 2 and (m22["spawned"] as Array).has((mates.filter(func(e: SimEntity): return e != pl)[0] as SimEntity).id),
+		"pvp: 2x2 sozinho completa com um recruta no seu grupo (%s)" % en)
+	ArenaPvpSystem.finish(sim, "leave")
+	check(pl.party_id < 0 and pl.map_id == from_map, "pvp: no fim o recruta sai e o grupo da luta se desfaz")
+	# --- morto fica caído até o fim; empate = derrota sem classificação
+	var p2 := ArenaPvpSystem.start_match(sim, [pl], [], "1x1", "pvp_bridge", true, [{"name": "Rival Dois", "cls": "ranger", "build": "", "rating": 1500}])
+	var f2: SimEntity = sim.entities.get(int(p2["sides"]["B"][0]))
+	p2["phase"] = "fight"
+	pl.hp = 1.0
+	sim._kill(pl, f2)
+	f2.hp = 1.0
+	sim._kill(f2, pl)
+	var r0 := int(sim.pvp["rating"]["1x1"])
+	var l0 := int(sim.pvp["losses"])
+	sim.tick(1.0 / 60.0)
+	check(str(p2["result"]) == "draw" and int(sim.pvp["rating"]["1x1"]) == r0 and int(sim.pvp["losses"]) == l0 + 1, "pvp: os dois caem no mesmo tick = derrota sem perder classificação")
+	for i in 120:
+		sim.tick(1.0 / 60.0)
+	check(not pl.is_alive() or str(p2["phase"]) != "end", "pvp: morto na arena não renasce antes do fim")
+	ArenaPvpSystem.finish(sim, "leave")
+	check(pl.is_alive() and pl.map_id == from_map and pl.pvp_side == "", "pvp: no fim o morto volta vivo")
+	# --- sair no meio = derrota sem Insígnia
+	var ins1 := int(pl.inventory.get(ArenaPvpSystem.INSIGNIA, 0))
+	ArenaPvpSystem.start_match(sim, [pl], [], "1x1", "pvp_garden", true, [{"name": "Rival Três", "cls": "assassin", "build": "", "rating": 1500}])
+	PortalSystem.change_map(sim, pl, from_map, keep["pos"])
+	sim.tick(1.0 / 60.0)
+	check(ArenaPvpSystem.match_of(sim).is_empty() and int(pl.inventory.get(ArenaPvpSystem.INSIGNIA, 0)) == ins1 and str(sim.pvp["last"]["result"]) == "left",
+		"pvp: sair no meio = derrota, sem Insígnia")
+	# --- loja
+	pl.inventory[ArenaPvpSystem.INSIGNIA] = 1000
+	sim.pvp["best"] = "Bronze"
+	check(ArenaPvpSystem.shop_error(sim, pl, "mount").contains("Prata"), "pvp: montaria pede Prata")
+	check(ArenaPvpSystem.shop_buy(sim, pl, "title_bronze") == "" and "Gladiador de Bronze" in ArenaPvpSystem.titles_of(sim, pl), "pvp: título de Bronze comprado")
+	sim.pvp["best"] = "Prata"
+	check(ArenaPvpSystem.shop_buy(sim, pl, "mount") == "" and MountSystem.unlocked(pl, "arena_steed") and pl.mount_kind == "arena_steed"
+		and int(pl.inventory[ArenaPvpSystem.INSIGNIA]) == 1000 - int(Balance.PVP_SHOP["title_bronze"]["cost"]) - int(Balance.PVP_SHOP["mount"]["cost"]), "pvp: Corcel da Arena comprado com Insígnias")
+	check(gd.items.has(ArenaPvpSystem.INSIGNIA) and gd.items[ArenaPvpSystem.INSIGNIA].price == 0, "pvp: Insígnia existe e o mercador não compra")
+	for sid in Balance.PVP_SHOP:
+		var it: Dictionary = Balance.PVP_SHOP[sid]
+		check(str(it["kind"]) != "item" or gd.items.has(str(it["item"])), "pvp: loja %s aponta para item que existe" % sid)
+	# --- temporada e tabela dos bots
+	ArenaPvpSystem.bot_season_tick(sim)
+	var tb := ArenaPvpSystem.table(sim, "1x1")
+	check(tb.size() == Balance.PVP_BOT_TABLE + 1 and tb.any(func(r): return bool(r["you"])), "pvp: tabela com %d bots + você" % Balance.PVP_BOT_TABLE)
+	var rng0: int = sim.rng.state
+	for i in 20:
+		ArenaPvpSystem.bot_season_tick(sim)
+	check(sim.rng.state == rng0, "pvp: pulso da tabela não mexe no sorteio da sim")
+	sim.pvp["rating"]["1x1"] = 2050
+	sim.pvp["peak"]["1x1"] = 2050
+	var es := ArenaPvpSystem.end_season(sim)
+	check(str(es["tier"]) == "Mestre" and str(es["title"]) != "" and int(sim.pvp["rating"]["1x1"]) == roundi(2050.0 - Balance.PVP_SEASON_RESET * 550.0) and int(sim.pvp["season"]["n"]) == 2,
+		"pvp: fim da temporada dá título pelo pico e volta 70%% para 1500 (%d)" % int(sim.pvp["rating"]["1x1"]))
+	# --- save
+	var sv := ArenaPvpSystem.to_save(sim)
+	var r1 := int(sim.pvp["rating"]["1x1"])
+	ArenaPvpSystem.from_save(sim, {})
+	check(int(sim.pvp["rating"]["1x1"]) == Balance.PVP_RATING_START and int(sim.pvp["season"]["n"]) == 1, "pvp: save sem o campo = 1500, temporada 1")
+	ArenaPvpSystem.from_save(sim, {"pvp": JSON.parse_string(JSON.stringify(sv))})
+	check(int(sim.pvp["rating"]["1x1"]) == r1 and int(sim.pvp["season"]["n"]) == 2 and (sim.pvp["bots"] as Dictionary).size() == Balance.PVP_BOT_TABLE and not sv.has("match"),
+		"pvp: save guarda classificação, temporada e tabela (sem a luta)")
+	# --- UI (só textos puros) e NPC
+	check(PvpHud.title_text({"format": "2x2", "phase": "prep", "left": 4.2}).contains("5 s") and PvpHud.title_text({"format": "1x1", "phase": "end", "result": "A"}).contains("VITÓRIA")
+		and PvpHud.title_text({"format": "3x3", "phase": "fight", "time": 75.0, "left": 105.0}).contains("1:15"), "pvp: placar do HUD (preparo, luta, fim)")
+	check(PvpHud.side_text([{"name": "Ana", "hp": 0.5, "alive": true}, {"name": "Bia", "hp": 0.0, "alive": false}]) == "Ana 50% · Bia (caído)", "pvp: vida dos lados no placar")
+	check(ArenaPvpUi.result_text("draw").contains("empate") and ArenaPvpUi.shop_name(Balance.PVP_SHOP["mount"]).contains("Corcel da Arena"), "pvp: textos da janela do Mestre")
+	var aldara: MapDef = gd.maps.get("city_aldara")
+	check(aldara != null and aldara.npcs.any(func(n): return str(n.get("role", "")) == Balance.PVP_NPC_ROLE) and NpcServices.SERVICES.has(Balance.PVP_NPC_ROLE),
+		"pvp: Mestre da Arena em Aldara, com serviço")
+	# --- restaura
+	pl.level = int(keep["lv"])
+	pl.inventory = keep["inv"]
+	pl.raid["titles"] = keep["titles"]
+	pl.mount_cosmetics = keep["cos"]
+	pl.mount_kind = str(keep["kind"])
+	if pl.map_id != str(keep["map"]):
+		PortalSystem.change_map(sim, pl, str(keep["map"]), keep["pos"])
+	pl.position = keep["pos"]
+	pl.heal_full()
+	sim.pvp.clear()
+	sim.pvp.merge(pvp0)

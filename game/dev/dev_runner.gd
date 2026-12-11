@@ -281,6 +281,8 @@ func before_start(returning: bool) -> String:
 		_boot_left = float(DevArgs.value("--boot_trace"))
 	if DevArgs.flag("--soak"):        # joga sozinho (cérebro de bot) por N s e imprime FPS/nós/memória a cada 5 s
 		_soak_left = float(DevArgs.value("--soak"))
+	if DevArgs.flag("--fish_shot"):     # pesca (profissoes.md §3.1): <pasta>/a_cast.png, b_bite.png, c_caught.png
+		_fish_shot.call_deferred(DevArgs.value("--fish_shot"))
 	if DevArgs.flag("--gather_shot"):   # colhendo minério e erva (fotos <png>_ore.png / <png>_herb.png)
 		_gather_shot.call_deferred(DevArgs.value("--gather_shot"))
 	if DevArgs.flag("--recall_shot"):   # --recall_shot=<png> [--recall_close]: barreira nas barras, F1-F3 com recargas próprias, volta à cidade (quadros) e interrupção
@@ -3132,6 +3134,54 @@ func _gather_shot(path: String) -> void:
 		await get_tree().create_timer(1.0).timeout
 	get_tree().quit()
 
+## Pesca: põe o jogador na margem do 1º ponto do mapa (Aldara), lança, força a fisgada e puxa (só dev).
+func _fish_shot(dir: String) -> void:
+	await get_tree().create_timer(3.0).timeout
+	_smoke_test = false
+	DirAccess.make_dir_recursive_absolute(dir)
+	var p := Sim.player
+	p.mounted = false
+	p.add_item("rod_t1", 1)
+	var at := BotFishing.shore_point(Sim, p, GameData.maps[p.map_id]) if not FishingSystem.spots_of(p.map_id).is_empty() else Vector3.INF
+	if at == Vector3.INF:
+		print("FISH_SHOT sem ponto de pesca em %s" % p.map_id)
+		get_tree().quit()
+		return
+	_place(p, at)
+	if DevArgs.has("--fish_close"):
+		main.camera.distance = 10.0
+	await get_tree().create_timer(1.0).timeout
+	p.combat_timer = 0.0
+	var cmd := InputCommand.new()
+	cmd.interact = true
+	cmd.aim = p.position
+	Sim.set_player_command(cmd)
+	await get_tree().process_frame
+	Sim.set_player_command(InputCommand.new())
+	await get_tree().create_timer(1.0).timeout
+	if p.fish_state.is_empty():                  # F caiu num NPC/colheita perto: lança direto
+		p.combat_timer = 0.0
+		Sim.fish_press(p)
+		await get_tree().create_timer(0.8).timeout
+	print("FISH_SHOT cast state=%s err=%s combat=%.1f gather=%.1f" % [str(p.fish_state.get("phase", "")), Sim.fishing_error(p), p.combat_timer, p.gather_left])
+	get_viewport().get_texture().get_image().save_png(dir.path_join("a_cast.png"))
+	if not p.fish_state.is_empty():
+		p.fish_state["t"] = 0.05
+	if DevArgs.has("--fish_close"):
+		main.camera.distance = 7.0
+	await get_tree().create_timer(0.35).timeout
+	var ffx = main.get_node_or_null("FishingFx")
+	var kv = main.views[p.id].kit if main.views.has(p.id) else null
+	print("FISH_SHOT bite state=%s rigs=%d rod=%s bobber=%s" % [str(p.fish_state.get("phase", "")), ffx._rigs.size() if ffx else -1,
+		str(kv._rod.visible) if kv and kv._rod else "none", str(ffx._rigs.values()[0]["at"] if ffx and not ffx._rigs.is_empty() else Vector3.INF)])
+	get_viewport().get_texture().get_image().save_png(dir.path_join("b_bite.png"))
+	Sim.fish_press(p)
+	await get_tree().create_timer(0.8).timeout
+	print("FISH_SHOT stations=%d" % (ffx.station_count() if ffx else -1))
+	print("FISH_SHOT caught fishing_lv=%d xp=%d" % [ProfessionSystem.level(p, "fishing"), ProfessionSystem.xp(p, "fishing")])
+	get_viewport().get_texture().get_image().save_png(dir.path_join("c_caught.png"))
+	get_tree().quit()
+
 func _recall_shot(path: String) -> void:
 	await get_tree().create_timer(3.0).timeout
 	_smoke_test = false
@@ -3985,6 +4035,64 @@ func _web_click_check(path: String) -> void:
 			print("WEB_CLICK comprado=%s zoom=%.2f" % [nid, ws._web_zoom])
 			break
 	await get_tree().create_timer(0.4).timeout
+## --mine_pose: linha MINE_POSE com o clipe do jogador e onde está a picareta (conferir sem foto).
+func _mine_pose_report() -> void:
+	var v = main.views.get(Sim.player.id)
+	if v == null or v.kit == null:
+		print("MINE_POSE sem boneco")
+		return
+	var tool: Node3D = v.kit._tool
+	var tip := Vector3.ZERO
+	if tool:
+		var pk := tool.get_node_or_null("Pickaxe") as Node3D
+		tip = (pk.global_transform * Vector3(0, 0.45, 0)) if pk else tool.global_position
+	print("MINE_POSE clip=%s tool=%s hand=%s head=%s player=%s" % [v.anim.current_animation if v.anim else "-", tool != null and tool.visible,
+		tool.global_position if tool else Vector3.ZERO, tip, v.global_position])
+
+## --gems: amostra de engastes e gemas para as fotos (janela C aba Gemas, bancada do Lapidário). Só dev: troca peças sem regra.
+func _gem_demo() -> void:
+	var p: SimEntity = Sim.player
+	var lv := p.level
+	for slot in GemSystem.SLOTS:
+		var cur: ItemDef = p.equipment.get(slot)
+		if cur != null and cur.sockets() >= 2:
+			continue
+		var best: ItemDef = null
+		for iid in GameData.items:
+			var it: ItemDef = GameData.items[iid]
+			if it.type != ItemDef.Type.EQUIPMENT or it.slot != slot or it.base_id != "" or it.level_req > lv or it.sockets() < 1:
+				continue
+			if cur != null and slot in [ItemDef.Slot.WEAPON, ItemDef.Slot.OFFHAND] and it.weapon_type != cur.weapon_type:
+				continue
+			if best == null or it.rarity > best.rarity or (it.rarity == best.rarity and it.level_req > best.level_req):
+				best = it
+		if best != null:
+			p.equipment[slot] = best
+	var kinds: Array = GemsCatalog.TYPES.keys()
+	var k := 0
+	for slot in GemSystem.SLOTS:
+		var n := GemSystem.sockets_of(p, slot)
+		if n <= 0 or slot == ItemDef.Slot.RING2:
+			continue
+		var row: Array = []
+		for i in n:
+			row.append(GemsCatalog.gem_id(kinds[k % kinds.size()], 1 + (k % 4)))
+			k += 1
+		if n == 1 and slot == ItemDef.Slot.AMULET:
+			row.append(GemsCatalog.gem_id("diamond", 4))      # sobra: fica guardada, inativa
+		p.gems[slot] = row
+	for t in kinds:
+		p.add_item(GemsCatalog.rough_id(t, 2), 2)
+	p.add_item(GemsCatalog.gem_id("ruby", 2), 3)
+	p.add_item(GemsCatalog.gem_id("emerald", 1), 4)
+	p.add_item(GemsCatalog.gem_id("topaz", 3), 1)
+	p.add_item(GemsCatalog.pick_id(2))
+	ProfessionSystem.from_save(p, {"professions": {"mining": {"level": 32, "xp": 40}, "lapidary": {"level": 41, "xp": 90}}})
+	p.gold = maxi(p.gold, 8000)
+	p.recompute_stats()
+	Events.post(&"gems_changed", p.id)
+	Events.post(&"equipment_changed", p.id)
+
 
 func _bag_shot(path: String) -> void:
 	var seen := {}
@@ -4212,6 +4320,21 @@ func _bag_shot(path: String) -> void:
 		ui._rebuild()
 		if DevArgs.has("--new_skill_demo"):   # cartão de skill nova do level-up
 			main.hud._notify("Nova skill: %s (tecla K)" % GameData.skills[sks[0]].name)
+	if DevArgs.has("--gems"):             # gemas de amostra: peças com engastes, gemas engastadas (uma sobrando, inativa), brutas e gemas na bolsa
+		_gem_demo()
+	if DevArgs.has("--lapidary"):         # bancada do Lapidário (com --gems): lapidar, juntar e tirar gemas
+		LapidaryUi.free = true
+		main.hud.windows_script.close_all()
+		main.hud.npc_ui.open("lapidary_" + str(Sim.player.map_id))
+		main.hud.npc_ui.mode = "lapidary"
+		main.hud.npc_ui._rebuild()
+	if DevArgs.has("--mine_pose"):        # minerando parado (picareta na mão direita, arma guardada): --mine_pose[=<s> no clipe antes da foto]
+		Sim.player.gather_node = {"kind": "ore", "item": "copper_ore", "tier": 0}
+		Sim.player.gather_left = 9999.0
+		Sim.player.facing = deg_to_rad(float(DevArgs.value("--mine_face", "0")))      # para onde o boneco olha (0 = +Z)
+		main.camera.distance = float(DevArgs.value("--mine_dist", "10"))
+		main.camera.pitch_deg = float(DevArgs.value("--mine_pitch", "52"))      # mais baixo (ex. 25) para ver a picareta de lado
+		main.camera._target_yaw = deg_to_rad(float(DevArgs.value("--mine_yaw", "0")))
 	if DevArgs.has("--shop"):             # loja do mercador com a bolsa de amostra (revisar compra/venda)
 		Sim.player.gold = 350
 		main.hud.windows_script.close_all()
@@ -4261,6 +4384,14 @@ func _bag_shot(path: String) -> void:
 	if not cw.is_empty():               # tamanho da janela C (unidades da tela base 1600×900)
 		var cr: Rect2 = (cw["panel"] as Control).get_global_rect()
 		print("CHARWIN size=%dx%d pos=%d,%d vp=%s" % [cr.size.x, cr.size.y, cr.position.x, cr.position.y, get_viewport().get_visible_rect().size])
+	if DevArgs.has("--mine_pose"):
+		var mv = main.views.get(Sim.player.id)
+		if DevArgs.flag("--mine_phase") and mv != null and mv.anim != null:     # quadro fixo do clipe (s): 0 = no alto, 0,32 = golpe
+			mv.anim.seek(float(DevArgs.value("--mine_phase")), true)
+			mv.anim.pause()
+			await get_tree().process_frame
+			await get_tree().process_frame
+		_mine_pose_report()
 	get_viewport().get_texture().get_image().save_png(path)
 	print("bag_shot: " + path)
 	get_tree().quit()

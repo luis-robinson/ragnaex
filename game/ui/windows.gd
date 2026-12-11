@@ -18,7 +18,7 @@ const TITLES := {"inventory": "Bolsa", "character": "Personagem", "skills": "Tei
 ## Janela -> ação do InputMap que a abre (a tecla de agora sai de KeyBindings).
 const KEYS := {"inventory": "ui_inventory", "character": "ui_character", "skills": "ui_skills", "quests": "ui_quests", "party": "ui_party", "book": "ui_book", "guild": "ui_guild", "paragon": "ui_paragon", "journal": "ui_journal"}
 ## tamanho do conteúdo (a moldura soma título e bordas); base 1600×900
-const SIZES := {"inventory": Vector2(392, 470), "character": Vector2(566, 340), "skills": Vector2(1110, 720), "quests": Vector2(620, 600), "party": Vector2(430, 480), "book": Vector2(1010, 690), "bestiary": Vector2(520, 560), "guild": Vector2(580, 520), "paragon": Vector2(560, 450), "journal": Vector2(820, 640)}
+const SIZES := {"inventory": Vector2(392, 470), "character": Vector2(558, 361), "skills": Vector2(1110, 720), "quests": Vector2(620, 600), "party": Vector2(430, 480), "book": Vector2(1010, 690), "bestiary": Vector2(520, 560), "guild": Vector2(580, 520), "paragon": Vector2(560, 450), "journal": Vector2(820, 640)}
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -46,6 +46,7 @@ func _ready() -> void:
 	Events.quest_completed.connect(func(id, _q): _maybe_refresh(id, ["quests"]))
 	Events.quest_abandoned.connect(func(id, _q): _maybe_refresh(id, ["quests"]))
 	Events.cards_changed.connect(func(id): _maybe_refresh(id, ["character", "inventory", "bestiary"]))     # Cartas de Monstro
+	Events.gems_changed.connect(func(id): _maybe_refresh(id, ["character", "inventory"]))     # gemas nos engastes (GemTab)
 	Events.mvp_changed.connect(func(id): _maybe_refresh(id, ["character"]))     # coleção/escolha da montaria (aba Montaria)
 	Events.party_changed.connect(func(_p): _maybe_refresh(Sim.player.id if Sim.player else -1, ["party"]))
 
@@ -403,6 +404,11 @@ func _drag_preview(it: ItemDef) -> Control:
 	return wrap
 
 func _drag_from_bag(_at: Vector2, it: ItemDef) -> Variant:
+	if GemsCatalog.is_gem(it.id):               # gema: para um engaste (aba Gemas ou o quadrado da peça, janela C)
+		_dragging = true
+		hide_tip()
+		set_drag_preview(_drag_preview(it))
+		return {"rx_drag": "gem", "item": it.id}
 	if it.type == ItemDef.Type.CARD:            # carta: para o encaixe dela na aba Cartas (janela C)
 		_dragging = true
 		hide_tip()
@@ -435,6 +441,15 @@ func _drop_on_bag(_at: Vector2, data: Variant) -> void:
 		return
 	Sim.unequip(Sim.player, int(data["slot"]))
 
+## Gema da bolsa num engaste do slot (GemTab): a sim decide (Sim.gem_socket_error).
+func _can_drop_gem(_at: Vector2, data: Variant, slot: int) -> bool:
+	return data is Dictionary and data.get("rx_drag") == "gem" and Sim.gem_socket_error(Sim.player, slot, str(data["item"])) == ""
+
+func _drop_gem(_at: Vector2, data: Variant, slot: int) -> void:
+	var err := Sim.gem_socket(Sim.player, slot, str(data["item"]))
+	if err != "":
+		Events.notification.emit(err)
+
 ## O item cabe nesse slot do boneco? (mesmo slot; anel em qualquer dos dois; arma de 1 mão na secundária se a classe usa)
 func _fits_slot(it: ItemDef, slot: int) -> bool:
 	if it == null or not it.is_equipment():
@@ -446,11 +461,16 @@ func _fits_slot(it: ItemDef, slot: int) -> bool:
 	return it.slot == slot and Sim.equip_error(Sim.player, it) == ""
 
 func _can_drop_on_slot(_at: Vector2, data: Variant, slot: int) -> bool:
+	if data is Dictionary and data.get("rx_drag") == "gem":
+		return _can_drop_gem(_at, data, slot)
 	if not (data is Dictionary) or data.get("rx_drag") != "bag":
 		return false
 	return _fits_slot(GameData.items.get(str(data["item"])), slot)
 
 func _drop_on_slot(_at: Vector2, data: Variant, slot: int) -> void:
+	if data.get("rx_drag") == "gem":
+		_drop_gem(_at, data, slot)
+		return
 	var it: ItemDef = GameData.items.get(str(data["item"]))
 	if it == null:
 		return
@@ -476,6 +496,8 @@ func _bag_hint(it: ItemDef) -> String:
 		return KeyBindings.fill("Clique: usar  ·  arraste para {potion_1} {potion_2} {potion_3} (ou Shift+clique)")
 	if it.type == ItemDef.Type.CARD:
 		return KeyBindings.fill("Clique ou arraste para a aba Cartas ({ui_character}): encaixar  ·  repetida: venda no mercador")
+	if GemsCatalog.is_gem(it.id):
+		return KeyBindings.fill("Arraste para um engaste ({ui_character}, aba Gemas ou o quadrado da peça)")
 	return "Material (venda no mercador ou use na forja)"
 
 func _on_item_click(it: ItemDef) -> void:
@@ -504,6 +526,9 @@ func _on_item_click(it: ItemDef) -> void:
 	elif it.consume.has("bag"):
 		Sim.equip_bag(p, it.id)
 		_rebuild("inventory")
+	elif it.consume.get("buff") is Dictionary and bool(it.consume["buff"].get("food", false)):
+		Sim.eat_food(p, it.id)                 # comida: come direto, não ocupa F1-F3
+		_rebuild("inventory")
 	elif it.type == ItemDef.Type.CONSUMABLE:
 		for i in range(3):
 			if p.potion_slots[i] == it.id:
@@ -527,9 +552,10 @@ const SLOT_SHORT := {ItemDef.Slot.WEAPON: "Arma", ItemDef.Slot.OFFHAND: "Mão se
 	ItemDef.Slot.AMULET: "Amuleto", ItemDef.Slot.RING: "Anel", ItemDef.Slot.RING2: "Anel"}
 const ATTR_DESC := {"FOR": "+ATK físico · bloqueio", "AGI": "+arco/adaga · +crítico físico · +esquiva", "VIT": "+HP · +DEF física",
 	"WILL": "+cura · +MP · +DEF mágica", "INT": "+dano mágico · +crítico mágico"}
-var _char_tab := "status"           # "status" | "sets" | "cards" | "mount"
+var _char_tab := "status"           # "status" | "sets" | "cards" | "gems" | "mount"
 var char_slots := {}                # slot -> quadrado do boneco (checks e revisão)
 var card_sockets := {}              # encaixe de carta -> quadrado (aba Cartas; checks e revisão)
+var gem_sockets := {}               # "<slot>:<i>" -> engaste de gema (aba Gemas; checks e revisão)
 
 func _character(body: VBoxContainer) -> void:
 	var p: SimEntity = Sim.player
@@ -577,14 +603,17 @@ func _character(body: VBoxContainer) -> void:
 	side.custom_minimum_size.x = CHAR_STATS_W
 	side.add_theme_constant_override("separation", 3)
 	row.add_child(side)
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 4)
+	var tabs := GridContainer.new()                 # 6 abas em 2 linhas de 3 (cabe na largura do painel)
+	tabs.columns = 3
+	tabs.add_theme_constant_override("h_separation", 3)
+	tabs.add_theme_constant_override("v_separation", 3)
 	side.add_child(tabs)
 	var n_sets := p.stats.active_sets.size()          # só conjuntos (a arma lendária não é conjunto nem peça)
 	var n_cards := p.cards.size()
-	for t in [["status", "Status"], ["sets", "Conjuntos" + (" (%d)" % n_sets if n_sets > 0 else "")], ["cards", "Cartas" + (" (%d)" % n_cards if n_cards > 0 else "")], ["mount", "Montaria"]]:
-		var tb := UiKit.button(t[1], _set_char_tab.bind(t[0]), 64)
+	for t in [["status", "Status"], ["sets", "Conjuntos" + (" (%d)" % n_sets if n_sets > 0 else "")], ["cards", "Cartas" + (" (%d)" % n_cards if n_cards > 0 else "")], ["gems", "Gemas"], ["mount", "Montaria"], ["prof", "Profissões"]]:
+		var tb := UiKit.button(t[1], _set_char_tab.bind(t[0]), 0)
 		tb.add_theme_font_size_override("font_size", 12)
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.toggle_mode = true
 		tb.button_pressed = _char_tab == t[0]
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -593,8 +622,12 @@ func _character(body: VBoxContainer) -> void:
 		_char_sets(p, side)
 	elif _char_tab == "cards":
 		CardUi.sockets_tab(self, p, side)
+	elif _char_tab == "gems":                   # aba Gemas (profissoes.md §3.4)
+		GemTab.build(self, p, side)
 	elif _char_tab == "mount":                  # aba Montaria (mvp-premios.md §3.5)
 		MountTab.build(self, p, side)
+	elif _char_tab == "prof":                   # Profissões (profissoes.md §3.6)
+		ProfessionsUi.build(self, p, side)
 	else:
 		_char_status(p, side)
 
@@ -631,6 +664,9 @@ func _char_slot(p: SimEntity, slot: int) -> Control:
 			box.add_child(tag)
 		box.mouse_entered.connect(func(): show_tip(UiKit.item_tooltip(it) + "\n[color=#9f9]Clique ou arraste para a bolsa: desequipar[/color]"))
 		box.gui_input.connect(_on_slot_input.bind(slot))
+		var gp := GemTab.pips(p, slot)           # engastes de gema da peça (cheio/vazio)
+		if gp:
+			box.add_child(gp)
 	else:
 		var tag := UiKit.label(SLOT_SHORT.get(slot, "-"), 9, Color(0.5, 0.48, 0.55), false)
 		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

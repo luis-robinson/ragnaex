@@ -2419,3 +2419,34 @@ sonda `tools/tests/auction_probe.tscn`; fotos `-- --auction_shot=<pasta>`.
   sondas `raid10_probe.tscn -- --raid=rift_heart --wing=0|1|2 [--boss=<id>] [--minutes=N]` (Heroica de 10) e
   `boss_probe.tscn -- --party=5 --boss=boss_host_ceremony,boss_thirst_matriarch,boss_parade_alpha,boss_mirror_bride,boss_vessaline` (Normal; o
   Conselho nasce inteiro).
+
+## Mineração, Lapidação e Gemas (2026-12-11)
+
+GDD `design/gdd/profissoes.md`. F num veio minera (2,5 s; picareta acelera): sai o minério e, com o nível de Mineração do veio, às vezes uma
+pedra bruta do tier do mapa (Lascada < 20, Polida < 40, Brilhante < 55, Perfeita). Veio rico (brilha) dá 3× minério e 3× chance. O Lapidário
+(Aldara, Porto, Lumeria, Semeadura, Concórdia) lapida a pedra com ouro e junta 3 gemas iguais numa do tier seguinte; tier maior pede nível de
+Lapidação. Engastes: a peça vestida diz quantos valem (comum 0, incomum/rara 1, épica/lendária 2, ancestral 3); as gemas ficam no personagem por
+slot e trocar de peça nunca perde gema (as a mais ficam inativas). Tirar custa 50 ouro × tier no Lapidário. Rubi ATK/MATK, Safira MP/regen,
+Esmeralda crítico, Topázio velocidade de ataque, Ametista DEF/MDEF, Diamante HP (`Balance.GEM_STATS`). Bots mineram no caminho, lapidam e encaixam
+a gema do atributo da build; o resto vai ao leilão.
+
+## Profissões: Pesca e Cozinha (2026-12-11)
+
+GDD `design/gdd/profissoes.md`. Profissões 1-100 (Pesca, Mineração, Lapidação, Culinária), XP por ação escalado pelo nível do alvo
+(clamp(1 + (alvo − nível)/10, 0,1, 2,0)). Pesca: 23 pontos (Atos I-IV na água; Ato V = 4 na lava das Forjas, nível 40 e só com a Vara da Maré Antiga, peixes de brasa e o peixe-lenda "O Coração da Forja"), vara do mercador (4 graus: espera
+menor e mais sorte), F lança / F no "Fisgou!" (0,8 s) puxa; comum, incomum, raro, lixo, baú afundado (ouro) e um peixe-lenda por ato
+(título uma vez). Cozinha no Alquimista: 3 pratos por ato (XP de monstro, ouro achado, banquete com ATK/MATK), buff de 30 min de jogo,
+um por vez, não ocupa a vaga das Poções de Caça, morrer não tira. Bots pescam à toa e vendem o excedente barato no leilão.
+
+## Arena PvP (2026-12-11; GDD `design/gdd/arenas-pvp.md`) — `ArenaPvpSystem`, `PvpBrain`, `Balance.PVP_*`/`ARENA_PVP_*`
+
+- Só no nível 60, sem escala: cada um luta com o que tem. Formatos 1x1, 2x2 e 3x3 contra times de bots; o seu time completa
+  com os bots do grupo e recrutas pelo papel que falta (cura no 2x2, tanque + cura no 3x3).
+- Regras só na arena (decisão do usuário 2026-12-11 + calibração com `pvp_probe`): vida máxima × 6 (`PVP_HP_MULT`, só na luta),
+  dano × 0,06 e cura × 0,15 (os golpes do 60 tiram ~6 vezes a vida de um personagem: com 0,5 as lutas duravam 6-13 s);
+  atordoar/enraizar/lentidão rendem 100% → 50% → 25% → imune por 15 s; 2 poções por luta; morto assiste até o fim;
+  aos 180 s o círculo fecha até o centro em 60 s (5% da vida máxima por s fora, e fora dele a cura não pega: `PVP_ZONE_HEAL_MULT` 0,
+  senão o Sacerdote vencia todo 1x1 no círculo). Empate = derrota sem perder classificação. Recrutas do seu lado entram no seu grupo na luta.
+- Classificação Elo por formato (começa 1500, K 32), faixas Bronze/Prata/Ouro/Mestre/Grão-Mestre; temporada de 20 h de jogo (título pelo pico, volta 70% para 1500).
+- Insígnias: vitória 30, derrota 10, metade depois da 10ª luta do dia de jogo (1 h). Loja do Mestre da Arena (Aldara): títulos por faixa, Corcel da Arena, poções/elixir.
+- Bots: foco no inimigo fraco ou no curandeiro, tanque separa quem bate no aliado fraco, curandeiro ferido se esconde no pilar, dash guardado para sair do controle.
