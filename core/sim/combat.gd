@@ -232,6 +232,7 @@ static func core_redirect(sim: WorldSim, attacker: SimEntity, target: SimEntity,
 					best = o
 		if best != null:
 			var part := int(round(amount * target.stats.summon_guard / 100.0))
+			part = mini(part, maxi(0, int(floor(best.hp - best.stats.max_hp * Balance.SUMMON_GUARD_STOP))))     # nunca cai por proteger (o Servo Escudo ainda o acha)
 			if part > 0:
 				sim._deal_damage(attacker, best, part, false, false, "intercept")
 				amount -= part

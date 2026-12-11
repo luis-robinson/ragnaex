@@ -1221,7 +1221,11 @@ const CORE_RING_R := 1.15                 # raio do anel em volta do Início (un
 const MATK_TO_HP_CAP := 50.0             # "matk_to_hp" (Vida da Fé, conjunto do Templário): +HP máximo = % do MATK (teto)
 const LEGION_RAISE_RADIUS := 8.0         # Legião (arma do Invocador): morte de inimigo ou de morto-vivo seu a até N m levanta um esqueleto
 const MP_TO_HP_CAP := 20.0                # "mp_to_hp" (Mana em Carne): +HP máximo = % do MP máximo (teto)
-const SUMMON_GUARD_CAP := 30.0            # "summon_guard" (Escudo de Carne): % do dano recebido que vai para a invocação mais perto
+const SUMMON_GUARD_CAP := 40.0            # "summon_guard" (Escudo de Carne): % do dano recebido que vai para a invocação mais perto (era 30; inato do Necromante + nó)
+## Escudo dos Mortos (pedido 2026-12-11: o Necromante alto morria em 3-4 golpes, DEF ~80-105 e 25-30% da vida por golpe):
+## summon_guard inato da classe por nível (o maior degrau <= nível); soma com o nó Escudo de Carne e o equipamento até SUMMON_GUARD_CAP.
+const NEC_SOUL_GUARD := {40: 10.0, 50: 20.0}
+const NEC_SOUL_GUARD_CLASS := "necromancer"
 const SUMMON_GUARD_RANGE := 12.0          # m até a invocação
 const SUMMON_GUARD_STOP := 0.2            # invocação abaixo disto da vida não recebe mais (não some só por proteger)
 const SUMMON_FRENZY_HP := 0.5             # "summon_frenzy" (Fúria dos Mortos): invocação abaixo disto da vida bate +% do stat

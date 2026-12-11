@@ -188,7 +188,7 @@ static func build() -> Array:
 					"of": "do Raio", "signature": {"skill": "ele_chain", "look": "lightning"}, "legend": {"kind": "chain", "name": "Arco Voltaico"}, "element": ["storm"]}),
 			]}),
 		_mk({"id": "necromancer", "body_type": "male", "hair_color": Color(0.85, 0.85, 0.9), "name": "Necromancer", "role": "caster", "color": Color(0.4, 0.85, 0.65),
-			"description": "Morte, de foice. Ergue mortos-vivos (esqueletos, cães, lich, rei), amaldiçoa e canaliza sombras, ou vira fantasma e demônio.",
+			"description": "Morte, de foice. Ergue mortos-vivos (esqueletos, cães, lich, rei), amaldiçoa e canaliza sombras, ou vira fantasma e demônio. Do nível 40 em diante, parte do dano que leva vai para os mortos-vivos (Escudo dos Mortos).",
 			"weapon_types": _s(["scythe"]), "offhand_types": _s([]),
 			"base_hp": 95.0, "base_mp": 95.0, "hp_per_level": 10.25, "mp_per_level": 10.0, "move_speed": 5.2,
 			"basic_attack_power": 0.95, "basic_attack_cooldown": 0.7, "basic_attack_range": 7.5, "basic_attack_is_ranged": true, "basic_attack_kind": 1,

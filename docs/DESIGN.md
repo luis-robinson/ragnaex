@@ -684,6 +684,9 @@ que Sobra (`leech_shield`, roubo que passa do máximo vira barreira), Escudo dos
 até 8 m vai para você), Firme na Queda (`low_dr`, menos dano abaixo de 50%), Fúria da Beira (`low_hp_atk`, mais dano quanto menor a vida),
 Graça Transbordante (`overheal_share`, a cura que passa do máximo vai ao aliado do grupo mais ferido). O "% da DEF em ATK" é extra (a DEF fica).
 O anel soma ~+5% de HP em todas as classes: `WEB_GAIN_HP` 1,35 -> 1,42 e teto próprio do Elementalista (`WEB_GAIN_BUILD_CLASS`).
+**Escudo dos Mortos (2026-12-11)**: o Necromante ganha `summon_guard` inato por nível (`Balance.NEC_SOUL_GUARD`: 10% no 40, 20% no 50;
+`Stats.soul_guard`), somado ao nó Escudo de Carne e ao equipamento até `SUMMON_GUARD_CAP` (30 -> 40%). Motivo: no 50-60 ele tinha a menor DEF
+do jogo (~80-105) e cada golpe forte tirava 25-30% da vida; com 3 Necromantes num grupo de 5 as mortes nos chefes do Ato V caíram ~20%.
 Check `_check_core_notables`; testes de outras mecânicas tiram o anel do bot (`_strip_core`).
 
 **Vida tardia dos conjuradores de pano (2026-12-04)**: no Trono Rubro (60) o Invocador tinha ~910 de vida e a Mão do Trono o derrubava

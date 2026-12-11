@@ -176,6 +176,16 @@ static func convert_attrs(s: Stats, class_id: String) -> void:
 		s.attrs[rule[a]] += n
 		s.attr_converted[a] = {"to": rule[a], "n": n}
 
+## Escudo dos Mortos: % inato de summon_guard da classe no nível (Balance.NEC_SOUL_GUARD). Ex.: soul_guard(necro, 52) = 20; (necro, 39) = 0.
+static func soul_guard(cls: ClassDef, level: int) -> float:
+	if cls == null or cls.id != Balance.NEC_SOUL_GUARD_CLASS:
+		return 0.0
+	var v := 0.0
+	for lv in Balance.NEC_SOUL_GUARD:
+		if level >= int(lv):
+			v = maxf(v, float(Balance.NEC_SOUL_GUARD[lv]))
+	return v
+
 static func compute(cls: ClassDef, level: int, equipment: Dictionary, buffs: Array) -> Stats:
 	var s := Stats.new()
 	# 0) conjuntos: peças distintas equipadas por set_id -> bônus ativos (formato de buff)
@@ -417,7 +427,7 @@ static func compute(cls: ClassDef, level: int, equipment: Dictionary, buffs: Arr
 	s.mana_guard_eff = minf(s.mana_guard_eff, Balance.LEG50_MANA_EFF_CAP)
 	s.crit_leech = minf(s.crit_leech, Balance.ROLE_LEECH_CAP)
 	s.low_leech = minf(s.low_leech, Balance.ROLE_LEECH_CAP)
-	s.summon_guard = minf(s.summon_guard, Balance.SUMMON_GUARD_CAP)
+	s.summon_guard = minf(s.summon_guard + soul_guard(cls, level), Balance.SUMMON_GUARD_CAP)
 	s.leech_shield = minf(s.leech_shield, Balance.LEECH_SHIELD_CAP)
 	s.ally_guard = minf(s.ally_guard, Balance.ALLY_GUARD_CAP)
 	s.low_dr = minf(s.low_dr, Balance.LOW_DR_CAP)

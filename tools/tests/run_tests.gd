@@ -16539,6 +16539,24 @@ func _core_notables_body(gd, sim) -> void:
 	var mhp := minion.hp
 	sim._deal_damage(mob, nec, 1000, false, false, "physical", null, false)
 	check(nhp - nec.hp <= 850.0 and is_equal_approx(mhp - minion.hp, 150.0), "Escudo de Carne: 15%% do dano vai para a invocação (%.0f / %.0f)" % [nhp - nec.hp, mhp - minion.hp])
+	# Escudo dos Mortos (2026-12-11): Necromante 40+/50+ leva NEC_SOUL_GUARD inato; outras classes não; soma com o nó até o teto
+	check(Stats.soul_guard(gd.classes["necromancer"], 39) == 0.0 and Stats.soul_guard(gd.classes["necromancer"], 40) == 10.0
+		and Stats.soul_guard(gd.classes["necromancer"], 55) == 20.0 and Stats.soul_guard(gd.classes["elementalist"], 60) == 0.0,
+		"Escudo dos Mortos: Necromante 10%% no 40, 20%% no 50; outras classes 0")
+	var nec55: SimEntity = mk.call("necromancer", at + Vector3(-3, 0, 3), {"summon_guard": 15})
+	nec55.level = 55
+	nec55.recompute_stats()
+	nec55.heal_full()
+	var bone: SimEntity = sim.spawn_summon(nec55, gd.monsters["skeleton_minion"], nec55.position + Vector3(1.5, 0, 0), 0.0)
+	bone.brain = null
+	made.append(bone)
+	bone.stats.max_hp = 999999.0
+	bone.hp = 999999.0
+	check(is_equal_approx(nec55.stats.summon_guard, minf(15.0 + 20.0, Balance.SUMMON_GUARD_CAP)), "Escudo dos Mortos: inato 20%% + nó 15%% no 55 (%.0f)" % nec55.stats.summon_guard)
+	nhp = nec55.hp
+	mhp = bone.hp
+	sim._deal_damage(mob, nec55, 1000, false, false, "physical", null, false)
+	check(is_equal_approx(mhp - bone.hp, 350.0) and nhp - nec55.hp <= 650.0, "Escudo dos Mortos: no 55, 35%% do dano vai para a invocação (%.0f / %.0f)" % [nhp - nec55.hp, mhp - bone.hp])
 	# Escudo dos Irmãos: aliado do grupo a até 8 m leva parte do seu dano
 	var tank: SimEntity = mk.call("paladin", at + Vector3(0, 0, 6), {"ally_guard": 15})
 	var ally: SimEntity = mk.call("ranger", at + Vector3(2, 0, 6), {})
