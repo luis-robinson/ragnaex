@@ -3150,6 +3150,14 @@ def build_all(out_dir, only=None, list_only=False):
     import votive_bosses
     importlib.reload(votive_bosses)
     builders.update(votive_bosses.BUILDERS)
+    # Masmorras Temáticas (GDD masmorras-tematicas §3.2/§11): chefes finais e secretos, lote A (Vasthra, Primeiro Abade, Morwen Breu, A Viúva, Selen Vaux), de peças rígidas (theme_bosses_a.py)
+    import theme_bosses_a
+    importlib.reload(theme_bosses_a)
+    builders.update(theme_bosses_a.BUILDERS)
+    # Masmorras Temáticas, metade B (theme_bosses_b.py): O Índice, Nhaal, O Peixe Que Sonha, Durgrim, O Rei Sob a Pedra (peças rígidas)
+    import theme_bosses_b
+    importlib.reload(theme_bosses_b)
+    builders.update(theme_bosses_b.BUILDERS)
     # Estágios do elemental do Elementalista (Salamandra/Ifrit, Golem de Gelo/Ondina, Silfo/Tempestade): mesmo rig e clipes do base (elemental_stages.py)
     import elemental_stages
     importlib.reload(elemental_stages)

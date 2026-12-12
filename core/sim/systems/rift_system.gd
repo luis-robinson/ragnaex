@@ -238,7 +238,7 @@ static func shift_phases(phases: Array, shift: Vector3) -> Array:
 ## Abate no mapa da Fenda (WorldSim._kill): o Guardião caiu = vitória.
 static func on_kill(sim: WorldSim, mob: SimEntity) -> void:
 	var run := sim.rift_run
-	if run.is_empty() or mob.map_id != str(run["map"]) or bool(run["done"]) or mob.monster_def == null or RaidLadderSystem.is_raid_run(sim):
+	if run.is_empty() or mob.map_id != str(run["map"]) or bool(run["done"]) or mob.monster_def == null or RaidLadderSystem.is_raid_run(sim) or ThemeDungeonSystem.is_run(sim):
 		return
 	var r: Dictionary = MapsCatalog.RIFTS[str(run["map"])]
 	var mid := ShiftSystem.base_def(mob).id if mob.shift_base != null else mob.monster_def.id
@@ -474,7 +474,7 @@ static func leave(sim: WorldSim, e: SimEntity) -> bool:
 ## A cada tick (WorldSim.tick, só com Fenda aberta): o jogador saiu = fim; bot de fora no mapa = vai embora.
 static func tick(sim: WorldSim, _dt: float) -> void:     # _dt: só o evento da masmorra grande usa
 	var run := sim.rift_run
-	if run.is_empty() or RaidLadderSystem.is_raid_run(sim):
+	if run.is_empty() or RaidLadderSystem.is_raid_run(sim) or ThemeDungeonSystem.is_run(sim):
 		return
 	var rid := str(run["map"])
 	var p: SimEntity = sim.entities.get(int(run["player"]))
@@ -566,7 +566,9 @@ static func info(sim: WorldSim, e: SimEntity) -> Dictionary:
 			"guardian": g.name if g else "", "big": is_big(rid), "normal_done": cleared(e, rid, "normal"), "heroic_done": cleared(e, rid, "heroic"),
 			"difficulties": difficulties(rid)})
 	var run := {}
-	if not sim.rift_run.is_empty() and not RaidLadderSystem.is_raid_run(sim):     # raide Heroica: janela da porta (RaidLadderSystem)
+	if ThemeDungeonSystem.is_run(sim):
+		run = ThemeDungeonSystem.run_info(sim)     # Masmorra Temática: o rastreador lê "tracker"
+	elif not sim.rift_run.is_empty() and not RaidLadderSystem.is_raid_run(sim):     # raide Heroica: janela da porta (RaidLadderSystem)
 		run = {"map": str(sim.rift_run["map"]), "level": int(sim.rift_run["level"]), "done": bool(sim.rift_run["done"]),
 			"quests": quest_rows(sim), "quests_done": int(sim.rift_run["quests_done"]), "seal_open": bool(sim.rift_run["seal_open"]),
 			"boss_down": bool(sim.rift_run["boss_down"]), "seal_hint": _seal_hint(sim), "difficulty": str(sim.rift_run.get("difficulty", "mythic")),

@@ -142,7 +142,7 @@ const SERVICE_ICONS := {"merchant": ["holy", "coin"], "smith": ["fire", "anvil"]
 	"pvp": ["blood", "crossed_swords"]}  # Lapidário (profissoes.md §3.3)  # Mestre das Fendas (fim-de-jogo-60 §4, E5)  # Pedra das Fendas (fim-de-jogo-60 §2, D8)
 const ACTION_ICONS := {"mount": ["earth", "horse"], "mount_dire_wolf": ["earth", "wolf"], "recall": ["lunar", "portal"], "dash": ["wind", "dash"],
 	# montarias dos Chefes de Mundo (mvp-premios.md §3.4; ActionBar.mount_icon)
-	"mount_war_boar": ["earth", "boar"], "mount_forest_elk": ["nature", "elk"], "mount_ruins_lizard": ["earth", "lizard"],
+	"mount_war_boar": ["earth", "boar"], "mount_forest_elk": ["nature", "elk"], "mount_ruins_lizard": ["earth", "lizard"], "mount_frost_wyrmling": ["ice", "lizard"],
 	"mount_armored_rhino": ["earth", "rhino"], "mount_iron_wolf": ["earth", "iron_wolf"], "mount_porcelain_stag": ["lunar", "stag"],
 	"mount_bronze_steed": ["fire", "steed"],     # Ato V: Corcel de Bronze (raide do Trono Rubro)
 	"mount_mirror_stag": ["shadow", "stag"],     # Ato III: Cervo de Espelhos (raide do Coração do Jardim)

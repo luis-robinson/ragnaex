@@ -44,7 +44,8 @@ const MAP_THEME := {"city_aldara": "aldara", "field_hollow": "campo", "field_cra
 	"guild_grounds": "arena", "gvg_field": "guerra",
 	"pvp_pit": "arena", "pvp_bridge": "arena", "pvp_garden": "lumeria",     # Arena PvP (catalog_hint.music do build_pvp.py)
 	# Fendas do 60 (E2): o tema da masmorra de origem até o E6 dar faixa própria
-	"rift_velthar": "masmorra", "rift_kharzun": "kharzun", "rift_lumeria": "espelhos", "rift_hive": "hive", "rift_votive": "votive_arena"}
+	"rift_velthar": "masmorra", "dg_frost_abbey": "masmorra", "dg_ghost_ship": "masmorra", "dg_veiled_library": "masmorra",
+	"dg_drowned_temple": "masmorra", "dg_dwarf_deep": "masmorra", "rift_kharzun": "kharzun", "rift_lumeria": "espelhos", "rift_hive": "hive", "rift_votive": "votive_arena"}
 ## Tema por estágio (só lê `quests_completed` do jogador): mapa -> [missão, tema depois dela]. Manhã em Lumeria (L4, GDD ato3 §2.3).
 ## Forte Semeadura em S4 (hx4_epilogue): a colheita volta, a mesma família calma (GDD ato4 §10.1).
 ## Concórdia: tensa em S0 (cerco), calma depois da Linha de Estacas (hx5_line, S1; GDD ato5 §10.1/§2.3).

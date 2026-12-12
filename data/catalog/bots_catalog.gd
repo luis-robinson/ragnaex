@@ -290,6 +290,9 @@ const LEADER_LINES := {
 	"return_hurt": ["Estou mal de vida, voltando à cidade para me recuperar.", "Muito dano por hoje: voltando à cidade."],
 	"return_bag": ["Bolsa cheia: voltando à cidade para vender.", "Sem espaço na bolsa, voltando à cidade."],
 	"wait": ["Esperando {p} alcançar o grupo.", "{p}, te espero aqui, vem com a gente.", "Parando para {p} chegar."],
+	"wing_next": ["Próxima: {wing}. Vamos juntos.", "Agora a {wing}. Fiquem perto.", "Rumo à {wing}!"],
+	"wing_seal": ["O Selo cedeu: rumo ao Salão!", "Selo aberto. Agora o Salão, preparem-se."],
+	"wing_final": ["Só falta o chefe final. Recargas prontas!", "Antessala adiante: o chefe final nos espera."],
 	"wait_over": ["Vou na frente, {p}; alcança a gente.", "Seguindo, {p}. Te espero mais adiante."],
 }
 

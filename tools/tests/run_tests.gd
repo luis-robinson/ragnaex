@@ -3461,7 +3461,7 @@ func _check_cards(gd, sim, save) -> void:
 	var want: Array = []
 	for mid in gd.monsters:
 		var md: MonsterDef = gd.monsters[mid]
-		if md.xp <= 0 or md.level > Balance.MAX_LEVEL or md.dummy or forms.has(mid) or CardsCatalog.ECHOES.has(mid) or CardsCatalog.VARIANTS.has(mid) or md.elite_of != "" or md.is_boss and md.level > 55 and md.faction != Balance.TRIBUTE_FACTION:
+		if md.xp <= 0 or md.level > Balance.MAX_LEVEL or md.dummy or forms.has(mid) or CardsCatalog.ECHOES.has(mid) or CardsCatalog.VARIANTS.has(mid) or md.elite_of != "" or md.is_boss and md.level > 55 and md.faction != Balance.TRIBUTE_FACTION and not mid.begins_with("tdg_"):
 			continue
 		var ok := true
 		for m in CardSystem.maps_of(mid):
@@ -3520,7 +3520,8 @@ func _check_cards(gd, sim, save) -> void:
 		if not groups.has(g):
 			bad_g.append(g)
 	check(bad_g.is_empty(), "cards: todo grupo tem 3 comuns em encaixes diferentes e bônus de 2/3 (%s)" % [bad_g])
-	check(n_common == 132 and n_core == 89 and groups.size() == 44, "cards: Ato I (75 comuns, 37 núcleos, 25 grupos) + Ato II (18, 19, 6) + Ato III (12, 12, 4) + Ato IV (18, 10, 6) + Ato V (9, 11 = 4 + 7 chefes, 3) = 132/89/44 (%d/%d/%d)" % [n_common, n_core, groups.size()])
+	# Masmorras Temáticas (2026-12-11): por masmorra 6 comuns em 2 grupos + 2 notáveis e 6 chefes de núcleo = +30 comuns, +40 núcleos, +10 grupos
+	check(n_common == 162 and n_core == 129 and groups.size() == 54, "cards: Ato I (75 comuns, 37 núcleos, 25 grupos) + Ato II (18, 19, 6) + Ato III (12, 12, 4) + Ato IV (18, 10, 6) + Ato V (9, 11 = 4 + 7 chefes, 3) + Masmorras Temáticas (30, 40, 10) = 162/129/54 (%d/%d/%d)" % [n_common, n_core, groups.size()])
 	# Ato II (cartas-ato2.md, critérios 1-3): 24 comuns + 13 chefes de 31-45 com carta, lacaios/estandartes/iscas/wb_* sem
 	var act2: Array = ["goblin_lancer", "goblin_impaler", "goblin_agitator", "wolf_rider", "wolf_raider", "dire_wolf_rider", "naga_tide",
 		"naga_warrior", "orc_recruit", "troll_whelp", "troll", "troll_thrower", "orc_archer", "orc_crossbow", "orc_fire_archer", "dire_wolf",
@@ -3899,8 +3900,11 @@ func _check_card_icons(gd) -> void:
 		return
 	var ids: Array = tool.card_monsters(1, 55)
 	check(ids.size() > 0, "card_icons: há monstros com carta nos Atos I-IV")
-	check(tool.card_monsters(31, 45).size() == 37 and ids.has("goblin_lancer"), "card_icons: 31-45 = os 36 do Ato II (+ o Lanceiro, nível 30) e o Folião do Ato III, nível 45 (%d)" % tool.card_monsters(31, 45).size())
-	check(tool.card_monsters(46, 55).size() == 51, "card_icons: 46-55 = os outros 23 do Ato III e os 28 do Ato IV (%d)" % tool.card_monsters(46, 55).size())
+	# + Masmorras Temáticas (2026-12-11): 14 cartas por masmorra (Navio 37-40 em 31-45; Biblioteca 46-48 e Santuário 52-53 em 46-55)
+	check(tool.card_monsters(31, 45).size() == 37 + 14 and ids.has("goblin_lancer"), "card_icons: 31-45 = os 36 do Ato II (+ o Lanceiro, nível 30), o Folião do Ato III, nível 45, e as 14 do Navio (%d)" % tool.card_monsters(31, 45).size())
+	check(tool.card_monsters(46, 55).size() == 51 + 28, "card_icons: 46-55 = os outros 23 do Ato III, os 28 do Ato IV e as 28 da Biblioteca e do Santuário (%d)" % tool.card_monsters(46, 55).size())
+	var tdg_miss: Array = gd.cards.keys().filter(func(c): return str(c).begins_with("card_tdg_") and not ResourceLoader.exists("res://assets/icons/%s.png" % c))
+	check(tdg_miss.is_empty(), "card_icons: toda carta das Masmorras Temáticas (Profundas, 57-58, inclusa) tem arte (%s)" % [tdg_miss])
 	var missing: Array = []
 	for mid in ids:
 		if not ResourceLoader.exists("res://assets/icons/card_%s.png" % mid):
@@ -4630,6 +4634,14 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_mythic_affixes(gd, sim, save)
 	_reseed(sim, "_check_instance_system")
 	_check_instance_system(gd, sim, save)
+	_reseed(sim, "_check_theme_dg_maps")
+	_check_theme_dg_maps(gd, sim)
+	_reseed(sim, "_check_theme_dg_run")
+	_check_theme_dg_run(gd, sim, save)
+	_reseed(sim, "_check_theme_dg_json")
+	_check_theme_dg_json(gd, sim)
+	_reseed(sim, "_check_theme_dg_door_ui")
+	_check_theme_dg_door_ui(gd, sim, save)
 	_reseed(sim, "_check_raid_group")
 	_check_raid_group(gd, sim, save)
 	_reseed(sim, "_check_raid_lockout")
@@ -4946,6 +4958,7 @@ func _check_zone(gd, sim) -> void:
 	_check_act5_wp12(gd, sim)
 	_check_act5_colours(gd)
 	_check_island_looks(gd)
+	_check_theme_dg_content(gd)
 	_check_act5_open(gd, sim)
 	_check_epilogue(gd)
 	_check_tips()
@@ -13806,6 +13819,117 @@ func _check_act5_colours(gd) -> void:
 ## Toda skill com `islands` tem visual próprio em BossSigView.ISLAND_LOOKS (o mar da Maré Cheia é só da Mãe das Marés);
 ## cada visual existe no desenho e as cores seguem a gramática (dano = carmim fraco + borda creme; seguro = frio/areia).
 ## `--only=island_looks`
+
+## Masmorras Temáticas (P2/P4, GDD masmorras-tematicas §3-§4): os 30 chefes por vaga, mecânicas mínimas (ala >= 2, salão >= 3,
+## final/secreto >= 3 fases), som de aviso das assinaturas, cartas, saque, missões completáveis e prêmios. `--only=theme_dg_content`
+func _check_theme_dg_content(gd) -> void:
+	# quem dá/recebe as missões existe: guardião dentro da masmorra, NPC da cidade no mapa de entrada (2026-12-11)
+	var npc_map := {}
+	for mid in gd.maps:
+		for n in gd.maps[mid].npcs:
+			npc_map[str(n["id"])] = mid
+	for dg in ThemeDungeonsCatalog.DUNGEONS:
+		for kid in ThemeDungeonsCatalog.NPCS.get(dg, {}):
+			check(npc_map.get(kid, "") == dg, "theme_dg_content: guardião %s no MapDef de %s (%s)" % [kid, dg, npc_map.get(kid, "-")])
+		var cg: String = ThemeDungeonsCatalog.CITY_GIVER[dg]
+		check(npc_map.has(cg), "theme_dg_content: NPC da cidade %s (%s) existe em algum MapDef" % [cg, dg])
+		for qid in ThemeDungeonsCatalog.QUESTS[dg]:
+			var q: QuestDef = gd.quests.get(qid)
+			check(q != null and npc_map.has(q.giver_npc) and (q.turnin_npc == "" or npc_map.has(q.turnin_npc)), "theme_dg_content: %s com quem dá/recebe nos mapas (%s/%s)" % [qid, q.giver_npc if q else "-", q.turnin_npc if q else "-"])
+	var seen := {}
+	for mid in ThemeDungeonsCatalog.DUNGEONS:
+		check(ThemeDungeonsCatalog.SHORT.has(mid) and ThemeDungeonsCatalog.BOSSES.has(mid) and ThemeDungeonsCatalog.PACKS.has(mid), "tdg %s: tabelas de chefes e bandos" % mid)
+		for slot in ThemeDungeonsCatalog.SLOTS:
+			var ids: Array = ThemeDungeonsCatalog.BOSSES[mid].get(slot, [])
+			check(not ids.is_empty(), "tdg %s: vaga %s tem chefe" % [mid, slot])
+			if ids.is_empty():
+				continue
+			var main := str(ids[0])
+			check(ThemeDungeonsCatalog.slot_of(main).get("slot", "") == slot and ThemeDungeonsCatalog.boss_of(mid, slot) == main, "tdg %s: %s na vaga %s" % [mid, main, slot])
+			for bid in ids:
+				check(gd.monsters.has(bid) and gd.monsters[bid].is_boss, "tdg %s: chefe %s existe" % [mid, bid])
+				check(not seen.has(bid), "tdg: %s só em uma vaga" % bid)
+				seen[bid] = true
+			if not gd.monsters.has(main):
+				continue
+			var d: MonsterDef = gd.monsters[main]
+			var mech := {}
+			for bid in ids:                 # conselho: as mecânicas dos três contam juntas
+				if gd.monsters.has(bid):
+					for sid in gd.monsters[bid].skill_ids:
+						mech[sid] = true
+						check(gd.skills.has(sid), "tdg %s: skill %s existe" % [bid, sid])
+			for ph: Dictionary in d.phases:
+				for sid in ph.get("skills", []):
+					mech[sid] = true
+					check(gd.skills.has(sid), "tdg %s: skill de fase %s existe" % [main, sid])
+				if ph.has("summon"):
+					mech["summon:" + str(ph["summon"].get("id", ""))] = true
+					check(gd.monsters.has(str(ph["summon"].get("id", ""))), "tdg %s: lacaio %s existe" % [main, ph["summon"].get("id", "")])
+			if ids.size() > 1:
+				mech["council"] = true
+			var mechs := 0
+			for k in mech:
+				var sd: SkillDef = gd.skills.get(k)
+				if sd == null or not sd.effects.is_empty() or sd.boss_signature:
+					mechs += 1      # golpe sem efeito (só dano) não conta como mecânica
+			var need := 2 if slot in ThemeDungeonsCatalog.WING_SLOTS else 3
+			check(mechs >= need, "tdg %s (%s): %d mecânicas (>= %d)" % [main, slot, mechs, need])
+			if slot in ["final", "secret"]:
+				check(d.phases.size() >= 2, "tdg %s: 3 fases (abertura + %d mudanças)" % [main, d.phases.size()])
+				var mods: Dictionary = ThemeDungeonsCatalog.boss_mods(mid).get(main, {})
+				check(not mods.get("heroic_skills", []).is_empty(), "tdg %s: Heroica soma 1 mecânica" % main)
+				for sid in mods.get("heroic_skills", []):
+					check(gd.skills.has(sid), "tdg %s: skill Heroica %s existe" % [main, sid])
+			check(d.loot_table != "" and gd.loot_tables.has(d.loot_table), "tdg %s: tabela de saque %s" % [main, d.loot_table])
+			check(d.xp > 0, "tdg %s: dá XP" % main)
+			for sid in mech:
+				var s: SkillDef = gd.skills.get(sid)
+				if s != null and s.boss_signature:
+					check(Sfx.SIG_WARN.has(sid), "tdg %s: assinatura %s tem SIG_WARN" % [main, sid])
+		var packs: Array = ThemeDungeonsCatalog.PACKS[mid]
+		check(packs.size() >= 12, "tdg %s: %d bandos" % [mid, packs.size()])
+		for p: Dictionary in packs:
+			check(str(p.get("zone", "")) in ThemeDungeonsCatalog.PACK_ZONES, "tdg %s: bando na zona %s" % [mid, p.get("zone", "")])
+			for row: Array in p.get("mobs", []):
+				var mob := str(row[0])
+				check(gd.monsters.has(mob) and int(row[1]) > 0, "tdg %s: bando %s existe" % [mid, mob])
+				if gd.monsters.has(mob):
+					var md: MonsterDef = gd.monsters[mob]
+					check(md.loot_table == "" or gd.loot_tables.has(md.loot_table), "tdg %s: saque de %s" % [mid, mob])
+		var qs: Array = ThemeDungeonsCatalog.QUESTS[mid]
+		check(qs.size() == 3, "tdg %s: 3 missões" % mid)
+		for qid in qs:
+			var q: QuestDef = gd.quests.get(qid)
+			check(q != null and q.code != "", "tdg %s: missão %s com código" % [mid, qid])
+			if q != null and q.type == QuestDef.Type.KILL:
+				check(seen.has(q.target_id) or gd.monsters.has(q.target_id), "tdg %s: alvo de %s existe" % [qid, q.target_id])
+		var t: Dictionary = ThemeDungeonsCatalog.TITLES[mid]
+		check(str(t.get("normal", "")) != "" and str(t.get("heroic", "")) != "" and t["normal"] != t["heroic"], "tdg %s: títulos Normal e Heroico" % mid)
+		check(ThemeDungeonsCatalog.SECRET_OBJECT.has(mid) and ThemeDungeonsCatalog.EVENTS.has(mid), "tdg %s: objeto secreto e evento" % mid)
+	check(seen.size() >= 30, "tdg: %d chefes (>= 30)" % seen.size())
+	# cartas: todo monstro tdg com XP tem carta
+	var carded := {}
+	for row: Array in CardsCatalog.COMMONS:
+		carded[str(row[0])] = true
+	for row: Array in CardsCatalog.CORES:
+		carded[str(row[0])] = true
+	for m: MonsterDef in gd.monsters.values():
+		if m.id.begins_with("tdg_") and m.xp > 0:
+			check(carded.has(m.id), "tdg: %s tem carta" % m.id)
+	# prêmios do secreto
+	check(Balance.MOUNT_KINDS.has("frost_wyrmling") and Balance.MOUNT_DYES.has("frost_wyrmling") and MountLook.has_model("frost_wyrmling"), "tdg: Wyrm-Filhote de Geada (montaria + cores + modelo substituto)")
+	check(Balance.MOUNT_KINDS.has(Balance.THEME_DG_DYE_KIND), "tdg: tingimento Barco-Espectro numa montaria que existe")
+	# Barco-Espectro: cor travada até o 1º secreto da Viúva de Breu (2026-12-11)
+	var dsim := WorldSim.new()
+	var dp := SimEntity.new()
+	dsim.player = dp
+	var di: int = Balance.THEME_DG_DYE_INDEX
+	check((Balance.MOUNT_DYES[Balance.THEME_DG_DYE_KIND][di] as Color).is_equal_approx(Balance.THEME_DG_DYE_COLOR) and not MountSystem.dye_owned(dp, Balance.THEME_DG_DYE_KIND, di)
+		and MountSystem.dye_owned(dp, Balance.THEME_DG_DYE_KIND, di - 1), "tdg: Barco-Espectro é a cor %d do cavalo e começa travada" % di)
+	ThemeDungeonSystem.secret_prize(dsim, dp, "dg_ghost_ship", "normal")
+	check(MountSystem.dye_owned(dp, Balance.THEME_DG_DYE_KIND, di), "tdg: o secreto da Viúva de Breu libera o Barco-Espectro")
+	dsim.free()
 func _check_island_looks(gd) -> void:
 	const SEA_SKILLS := ["mob_tide_flood"]
 	var n := 0
@@ -51779,3 +51903,330 @@ func _check_pvp(gd, sim, save) -> void:
 	pl.heal_full()
 	sim.pvp.clear()
 	sim.pvp.merge(pvp0)
+
+# ----------------------------------------------------------------------------
+# Masmorras Temáticas (GDD design/gdd/masmorras-tematicas.md, P0): `--only=theme_dg`
+# ----------------------------------------------------------------------------
+## Busca em largura por casas de `step` m (MapGeometry.is_walkable) de `a` até a `r` m de `b`, dentro do mapa.
+func _tdg_reach(sim, def: MapDef, a: Vector3, b: Vector3, r: float = 3.0, step: float = 2.0) -> bool:
+	var hx := def.size.x * 0.5
+	var hz := def.size.y * 0.5
+	var key := func(p: Vector3) -> Vector2i: return Vector2i(roundi(p.x / step), roundi(p.z / step))
+	var seen := {}
+	var start: Vector3 = MapGeometry.random_walkable(sim, def, a, 0.5)
+	var open: Array = [start]
+	seen[key.call(start)] = true
+	var dirs := [Vector3(step, 0, 0), Vector3(-step, 0, 0), Vector3(0, 0, step), Vector3(0, 0, -step)]
+	while not open.is_empty():
+		var p: Vector3 = open.pop_back()
+		if Vector2(p.x - b.x, p.z - b.z).length() <= r:
+			return true
+		for d: Vector3 in dirs:
+			var q: Vector3 = p + d
+			if absf(q.x) > hx - 1.0 or absf(q.z) > hz - 1.0:
+				continue
+			var k: Vector2i = key.call(q)
+			if seen.has(k):
+				continue
+			seen[k] = true
+			if MapGeometry.is_walkable(sim, q, def, 0.45):
+				open.append(q)
+	return false
+
+## Os 5 mapas existem como instância; portal tdg_<curto> no mapa de entrada, alcançável a pé da chegada; saída de dentro.
+func _check_theme_dg_maps(gd, sim) -> void:
+	for id in MapsCatalog.THEME_DUNGEONS:
+		var t: Dictionary = MapsCatalog.THEME_DUNGEONS[id]
+		var def: MapDef = gd.maps.get(id)
+		check(def != null and def.instance and def.parent_map == "" and def.bot_population == 0 and def.level_range == t["levels"]
+			and InstanceSystem.is_instance(id) and not def.dungeon.is_empty(), "theme_dg: %s é instância com bloco dungeon" % id)
+		var host: MapDef = gd.maps.get(str(t["entrance"]))
+		var pts: Array = host.portals.filter(func(p): return str(p.get("id", "")) == "tdg_" + str(t["short"])) if host != null else []
+		check(pts.size() == 1 and str(pts[0]["target_map"]) == id and str(pts[0].get("theme_dg", "")) == id,
+			"theme_dg: portal tdg_%s em %s" % [t["short"], t["entrance"]])
+		if def == null or pts.is_empty():
+			continue
+		check(def.portals.size() == 1 and str(def.portals[0]["target_map"]) == host.id, "theme_dg: %s tem a saída para %s" % [id, host.id])
+		if not sim.maps.has(host.id):
+			sim.load_map(host)
+		var pp: Vector3 = pts[0]["pos"]
+		check(MapGeometry.is_walkable(sim, pp, host) and _tdg_reach(sim, host, host.spawn_point, pp, 2.5),
+			"theme_dg: portal de %s em chão andável e alcançável a pé da chegada de %s (%s)" % [id, host.id, pp])
+		var back: Array = ThemeDungeonSystem.layout(id).get("back", [])
+		check(back.size() == 2 and MapGeometry.is_walkable(sim, back[1], host) and (back[1] as Vector3).distance_to(pp) > float(pts[0]["radius"]),
+			"theme_dg: a volta de %s fica fora do portal, em chão andável" % id)
+	check(ThemeDungeonsCatalog.BOSSES is Dictionary and ThemeDungeonsCatalog.PACKS is Dictionary and ThemeDungeonsCatalog.QUESTS is Dictionary
+		and ThemeDungeonsCatalog.TITLES is Dictionary and ThemeDungeonsCatalog.SECRET_OBJECT is Dictionary and ThemeDungeonsCatalog.BOSS_MODS is Dictionary,
+		"theme_dg: API do catálogo (BOSSES, PACKS, QUESTS, TITLES, SECRET_OBJECT, BOSS_MODS)")
+	var pg := {"id": "__tdg_gate", "label": "Selo", "gate": {"bosses": ["__a", "__b", "__c"], "bosses_min": 2, "text": "fechado"}}
+	var pl: SimEntity = sim.player
+	if pl != null:
+		var keep: Dictionary = pl.bosses_killed.duplicate()
+		var keep_g: Dictionary = pl.gates_open.duplicate()
+		pl.bosses_killed["__a"] = 1
+		var one := PortalSystem.portal_block_reason(sim, pl, pg)
+		pl.bosses_killed["__c"] = 1
+		var two := PortalSystem.portal_block_reason(sim, pl, pg)
+		pl.bosses_killed = keep
+		pl.gates_open = keep_g
+		check(one != "" and two == "", "theme_dg: PORTAL_GATES bosses_min = 2 de 3 abre com dois")
+
+## Instância, selo 2/3, atalhos, porta secreta, gradiente, Heroica, lendário, diário ???, save, caminho do provisório.
+func _check_theme_dg_run(gd, sim, _save) -> void:
+	var id := "dg_frost_abbey"
+	var def: MapDef = gd.maps[id]
+	if not sim.rift_run.is_empty():
+		InstanceSystem.close(sim)
+	var keep_player: SimEntity = sim.player
+	var host: MapDef = gd.maps["field_ruins"]
+	if not sim.maps.has(host.id):
+		sim.load_map(host)
+	var at: Vector3 = ThemeDungeonSystem.layout(id)["back"][1]
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Temático", host.id, at)
+	sim.player = e
+	e.level = 24
+	e.build_id = "guardiao"
+	e.recompute_stats()
+	e.heal_full()
+	var b: SimEntity = sim.spawn_bot(gd.classes["bishop"], "Parceiro", host.id, at + Vector3(1.5, 0, 0), 24)
+	var o: SimEntity = sim.spawn_bot(gd.classes["ranger"], "Forasteiro", host.id, at + Vector3(-3.0, 0, 0), 24)
+	ArenaSystem._form_party(sim, e, [b])
+	# chefes com MonsterDef de teste (o conteúdo ainda não existe): as 6 vagas nascem; a oeste cai de verdade
+	var west_id: String = MapsCatalog.theme_slot_ids(id, "west")[0]
+	var injected: Array = []
+	for s in MapsCatalog.THEME_DG_SLOTS:
+		for sid in MapsCatalog.theme_slot_ids(id, s):
+			if not gd.monsters.has(sid):
+				var md: MonsterDef = gd.monsters["bone_captain"].duplicate()
+				md.id = str(sid)
+				gd.monsters[sid] = md
+				injected.append(sid)
+	check(ThemeDungeonSystem.difficulty_error(e, id, "heroic") != "" and ThemeDungeonSystem.difficulty_error(e, id, "normal") == ""
+		and sim.load_map(def).is_empty(), "theme_dg: Heroica fechada sem a Normal/nível 60; mapa não existe fora da instância")
+	ThemeDungeonSystem.set_pick(id, "normal")
+	var pt: Dictionary = host.portals.filter(func(p): return str(p.get("theme_dg", "")) == id)[0]
+	check(ThemeDungeonSystem.portal(sim, b, pt) and b.map_id == host.id, "theme_dg: bot não abre nem entra pelo portal sozinho")
+	e.portal_notice_at = 0.0
+	var doors: Array = []
+	var on_door := func(i: String) -> void: doors.append(i)
+	Events.theme_dg_door.connect(on_door)
+	check(ThemeDungeonSystem.portal(sim, e, pt) and not ThemeDungeonSystem.is_run(sim), "theme_dg: o portal só pede a janela da porta (não abre sozinho)")
+	Events.flush(sim)
+	Events.theme_dg_door.disconnect(on_door)
+	check(doors == [id], "theme_dg: Events.theme_dg_door chega com a masmorra (%s)" % [doors])
+	check(ThemeDungeonSystem.open(sim, e, id, "normal") == "" and ThemeDungeonSystem.is_run(sim), "theme_dg: Entrar (theme_dg_open) abre a instância")
+	var plan := str((b.brain as BotBrain).lead.get("plan", "")) if b.brain is BotBrain else ""
+	check(plan.contains("Ala"), "theme_dg: um bot do grupo anuncia a próxima ala (%s)" % plan)
+	sim.tick(1.0 / 60.0)
+	var run: Dictionary = sim.rift_run
+	var m: Dictionary = sim.maps.get(id, {})
+	check(not m.is_empty() and e.map_id == id and b.map_id == id and o.map_id == host.id and InstanceSystem.admits(sim, id, b)
+		and not InstanceSystem.admits(sim, id, o) and str(run["difficulty"]) == "normal", "theme_dg: instância só do grupo do jogador")
+	if m.is_empty():
+		_tdg_cleanup(sim, gd, keep_player, [e, b, o], injected)
+		return
+	# gradiente §4: entrada 22, ala 23, salão 24, final 25 (Mosteiro 22-25)
+	var lay := ThemeDungeonSystem.layout(id)
+	check(ThemeDungeonSystem.level_at(id, def.spawn_point) == 22 and ThemeDungeonSystem.level_at(id, lay["slots"]["west"]) == 23
+		and ThemeDungeonSystem.level_at(id, lay["slots"]["hall"]) == 24 and ThemeDungeonSystem.level_at(id, lay["slots"]["final"]) == 25,
+		"theme_dg: nível = faixa.x + floor(progresso × faixa) (22/23/24/25)")
+	var west: Array = (m["entities"] as Array).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER and x.monster_def != null and x.monster_def.id == west_id)
+	var wb: MonsterDef = gd.monsters[west_id]
+	check(west.size() == 1 and (west[0] as SimEntity).level == 23 and is_equal_approx((west[0] as SimEntity).monster_def.hp,
+		roundf(roundf(wb.hp * pow(1.0 + Balance.THEME_DG_LEVEL_STEP["hp"], 23 - wb.level)) * Balance.THEME_DG_BOSS_HP["west"])),
+		"theme_dg: chefe da ala nasce no nível da vaga com a vida × THEME_DG_BOSS_HP (%s)" % [west.map(func(w): return [w.level, w.monster_def.hp, w.position])])
+	var n_boss := 0
+	for s in MapsCatalog.THEME_DG_SLOTS:
+		n_boss += MapsCatalog.theme_slot_ids(id, s).size()
+	check(not bool(run["slots"]["final"]["dead"]) and n_boss >= 8 and (m["entities"] as Array).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER and x.monster_def.is_boss).size() == n_boss,
+		"theme_dg: as 6 vagas de chefe (conselho = 3) nascem quando o MonsterDef existe (%d)" % n_boss)
+	# portas fechadas no começo; caminho só até as alas
+	var sp := def.spawn_point
+	check(ThemeDungeonSystem.gate_closed(sim, "tdg_seal") and ThemeDungeonSystem.gate_closed(sim, "tdg_short:west") and ThemeDungeonSystem.gate_closed(sim, "tdg_secret")
+		and ThemeDungeonSystem.tracker_text(sim) == "Alas: 0/3 · Selo fechado · Secreto: ?", "theme_dg: começo com selo, atalhos e porta secreta fechados (%s %s %s %s)" % [ThemeDungeonSystem.gate_closed(sim, "tdg_seal"), ThemeDungeonSystem.gate_closed(sim, "tdg_short:west"), ThemeDungeonSystem.gate_closed(sim, "tdg_secret"), ThemeDungeonSystem.tracker_text(sim)])
+	var wings_ok := true
+	for w in MapsCatalog.THEME_DG_WINGS:
+		wings_ok = wings_ok and _tdg_reach(sim, def, sp, lay["slots"][w])
+	check(wings_ok and not _tdg_reach(sim, def, sp, lay["slots"]["hall"]) and not _tdg_reach(sim, def, sp, lay["slots"]["secret"]),
+		"theme_dg: anda da entrada às 3 alas; Salão e sala secreta fechados (%s)" % [MapsCatalog.THEME_DG_SLOTS.map(func(w): return _tdg_reach(sim, def, sp, lay["slots"][w]))])
+	# mata o chefe oeste de verdade: atalho abre
+	if not west.is_empty():
+		sim._kill(west[0], e)
+	check(bool(run["slots"]["west"]["dead"]) and not ThemeDungeonSystem.gate_closed(sim, "tdg_short:west") and ThemeDungeonSystem.gate_closed(sim, "tdg_seal"),
+		"theme_dg: chefe da ala cai = atalho dela aberto; 1 ala não abre o Selo")
+	ThemeDungeonSystem.slot_down(sim, "east")
+	var plan2 := str((b.brain as BotBrain).lead.get("plan", "")) if b.brain is BotBrain else ""
+	check(plan2.contains("Ala Norte"), "theme_dg: depois de 2 alas o bot anuncia a que falta (%s)" % plan2)
+	check(ThemeDungeonSystem.seal_open(sim) and not ThemeDungeonSystem.gate_closed(sim, "tdg_seal") and _tdg_reach(sim, def, sp, lay["slots"]["hall"])
+		and _tdg_reach(sim, def, sp, lay["slots"]["final"]) and ThemeDungeonSystem.tracker_text(sim) == "Alas: 2/3 · Selo aberto · Secreto: ?",
+		"theme_dg: 2 de 3 alas abrem o Selo; Salão e arena final alcançáveis")
+	var sec: Array = (m["gather"] as Array).filter(func(n): return n.has("secret"))
+	check(sec.size() == 1 and not GatherSystem.node_ready(sim, sec[0]) and not ThemeDungeonSystem.use_secret(sim, e, sec[0]) and ThemeDungeonSystem.gate_closed(sim, "tdg_secret"),
+		"theme_dg: objeto secreto apagado e inútil com 2 alas")
+	ThemeDungeonSystem.slot_down(sim, "north")
+	check(GatherSystem.node_ready(sim, sec[0]) and not ThemeDungeonSystem.use_secret(sim, b, sec[0]) and ThemeDungeonSystem.gate_closed(sim, "tdg_secret"),
+		"theme_dg: 3 alas acendem o objeto; bot não o usa")
+	b.position = (sec[0]["pos"] as Vector3) + Vector3(0.5, 0, 0)
+	check(GatherSystem.nearest_gather(sim, b).is_empty() or not GatherSystem.nearest_gather(sim, b).has("secret"), "theme_dg: bot nem enxerga o objeto secreto")
+	EncounterJournal.reader = e
+	var rows_before: Array = EncounterJournal.boss_rows(id).filter(func(r): return str(r.get("slot", "")) == "secret")
+	check(ThemeDungeonSystem.use_secret(sim, e, sec[0]) and not ThemeDungeonSystem.gate_closed(sim, "tdg_secret") and _tdg_reach(sim, def, sp, lay["slots"]["secret"])
+		and ThemeDungeonSystem.secret_found(e, id), "theme_dg: o jogador usa o objeto e a porta secreta abre (achado vai no save)")
+	var rows_after: Array = EncounterJournal.boss_rows(id).filter(func(r): return str(r.get("slot", "")) == "secret")
+	check(rows_before.size() >= 1 and str(rows_before[0]["name"]) == "???" and str(rows_after[0]["name"]) != "???",
+		"theme_dg: diário mostra o secreto como ??? até ser achado")
+	EncounterJournal.reader = null
+	# final: 1ª vitória dá o lendário da build; Heroica abre com a Normal + nível 60
+	var got := ThemeDungeonSystem.final_prize(sim, e, id, "normal")
+	var it: ItemDef = gd.items.get(str(got[0])) if not got.is_empty() else null
+	check(got.size() == 1 and it != null and it.level_req <= 25 and InstanceSystem.cleared(e, id, "normal"), "theme_dg: 1ª vitória do final = lendário da build da faixa (%s)" % [got])
+	check(ThemeDungeonSystem.difficulty_error(e, id, "heroic") != "", "theme_dg: Heroica ainda fechada abaixo do 60")
+	e.level = Balance.THEME_DG_HEROIC_LEVEL
+	check(ThemeDungeonSystem.difficulty_error(e, id, "heroic") == "", "theme_dg: Heroica abre com a Normal vencida e o nível 60")
+	var hp := ThemeDungeonSystem.legend_piece(sim, e, id, "heroic")
+	check(hp != "" and (gd.items[hp] as ItemDef).plus == Balance.THEME_DG_HEROIC_PLUS, "theme_dg: Heroica dá lendário do 60 +%d" % Balance.THEME_DG_HEROIC_PLUS)
+	# secreto: título (com TITLES vazio no stub: nada; com título de teste: dá uma vez)
+	check(ThemeDungeonSystem.secret_prize(sim, e, id, "normal") == str((ThemeDungeonsCatalog.TITLES.get(id, {}) as Dictionary).get("normal", "")),
+		"theme_dg: secreto dá o título do catálogo")
+	# save roundtrip (dungeon60 com a chave da masmorra; save antigo sem nada)
+	var sv := InstanceSystem.to_save(e)
+	var x: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Lido", host.id, at)
+	InstanceSystem.from_save(x, {"dungeon60": sv})
+	var y: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Antigo", host.id, at)
+	InstanceSystem.from_save(y, {})
+	check(InstanceSystem.cleared(x, id, "normal") and ThemeDungeonSystem.secret_found(x, id) and y.dungeon60.is_empty(),
+		"theme_dg: dungeon60 guarda vitória e secreto achado; save antigo sem nada")
+	check(ThemeDungeonSystem.save_place(e)["map"] == host.id and ThemeDungeonSystem.loaded_place(id, Vector3.ZERO)[0] == host.id,
+		"theme_dg: a instância nunca vai no save (volta à frente do portal)")
+	sim.despawn(x)
+	sim.despawn(y)
+	# sair fecha
+	ThemeDungeonSystem.leave(sim, e)
+	sim.tick(1.0 / 60.0)
+	sim.tick(1.0 / 60.0)
+	check(sim.rift_run.is_empty() and not sim.maps.has(id) and e.map_id == host.id and b.map_id == host.id, "theme_dg: sair fecha a instância e o grupo volta")
+	_tdg_cleanup(sim, gd, keep_player, [e, b, o], injected)
+
+## Os 5 JSONs reais: 14 salões, 17 bandos sem respawn, conselho de 3; a pé da entrada só as 3 alas; 2 alas abrem Salão e final;
+## a porta secreta só com 3 alas + o objeto.
+func _check_theme_dg_json(gd, sim) -> void:
+	var keep_player: SimEntity = sim.player
+	for id in MapsCatalog.THEME_DUNGEONS:
+		if not FileAccess.file_exists(MapsCatalog.ZONE_PATH % id):
+			check(false, "theme_dg_json: %s sem JSON" % id)
+			continue
+		var def: MapDef = gd.maps[id]
+		var lay := ThemeDungeonSystem.layout(id)
+		var slots: Dictionary = lay["slots"]
+		var council := 0
+		var boss_ids: Array = []
+		for s in MapsCatalog.THEME_DG_SLOTS:
+			var ids := MapsCatalog.theme_slot_ids(id, s)
+			boss_ids.append_array(ids)
+			if ids.size() == 3:
+				council += 1
+		var packs := def.spawners.filter(func(sp): return not (str(sp["monster_id"]) in boss_ids))
+		var tags := def.obstacles.filter(func(o): return o.has("rift_gate")).map(func(o): return str(o["rift_gate"]))
+		check(slots.size() == 6 and council == 1 and (def.dungeon.get("halls", {}) as Dictionary).size() == 14 and (def.dungeon.get("packs", []) as Array).size() == 17
+			and (def.dungeon.get("packs", []) as Array).filter(func(k): return bool(k.get("patrol", false))).size() == 3
+			and packs.filter(func(sp): return sp.get("route") is Array and not (sp["route"] as Array).is_empty() and sp["route"][0] is Vector3).size() == 3 and packs.all(func(sp): return float(sp["respawn"]) >= 9999.0) and "tdg_seal" in tags and "tdg_secret" in tags
+			and MapsCatalog.THEME_DG_WINGS.all(func(w): return ("tdg_short:" + w) in tags) and lay["secret_object"] != null,
+			"theme_dg_json: %s com 6 vagas, 1 conselho, 14 salões, 17 bandos (3 patrulhas) sem respawn, portas selo/secreta/atalhos (%d %d %d %d %s)" % [id, slots.size(), council,
+			(def.dungeon.get("halls", {}) as Dictionary).size(), (def.dungeon.get("packs", []) as Array).size(), tags])
+		var host: MapDef = gd.maps[str(MapsCatalog.THEME_DUNGEONS[id]["entrance"])]
+		if not sim.maps.has(host.id):
+			sim.load_map(host)
+		var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Andarilho", host.id, lay["back"][1])
+		sim.player = e
+		e.level = (def.level_range as Vector2i).x
+		e.recompute_stats()
+		var injected: Array = []
+		for sid in boss_ids:
+			if not gd.monsters.has(sid):
+				var md: MonsterDef = gd.monsters["bone_captain"].duplicate()
+				md.id = str(sid)
+				gd.monsters[sid] = md
+				injected.append(sid)
+		var why := ThemeDungeonSystem.open(sim, e, id, "normal")
+		if why != "" or not sim.maps.has(id):
+			check(false, "theme_dg_json: %s não abriu (%s)" % [id, why])
+			_tdg_cleanup(sim, gd, keep_player, [e], injected)
+			continue
+		var sp := def.spawn_point
+		var r0 := MapsCatalog.THEME_DG_SLOTS.map(func(s): return _tdg_reach(sim, def, sp, slots[s]))
+		var ex: Vector3 = def.portals[0]["pos"]
+		check(r0 == [true, true, true, false, false, false] and _tdg_reach(sim, def, sp, ex),
+			"theme_dg_json: %s a pé da entrada = 3 alas e a saída; Salão/final/secreta fechados (%s)" % [id, r0])
+		ThemeDungeonSystem.slot_down(sim, "west")
+		ThemeDungeonSystem.slot_down(sim, "east")
+		var r2 := MapsCatalog.THEME_DG_SLOTS.map(func(s): return _tdg_reach(sim, def, sp, slots[s]))
+		check(r2 == [true, true, true, true, true, false], "theme_dg_json: %s com 2 alas o Selo abre Salão e final; secreta fechada (%s)" % [id, r2])
+		ThemeDungeonSystem.slot_down(sim, "north")
+		var shut := _tdg_reach(sim, def, sp, slots["secret"])
+		var sec: Array = (sim.maps[id]["gather"] as Array).filter(func(n): return n.has("secret"))
+		var used := not sec.is_empty() and ThemeDungeonSystem.use_secret(sim, e, sec[0])
+		check(not shut and used and _tdg_reach(sim, def, sp, slots["secret"]) and _tdg_reach(sim, def, sp, lay["secret_object"]),
+			"theme_dg_json: %s porta secreta só com 3 alas + objeto (antes=%s usou=%s)" % [id, shut, used])
+		_tdg_cleanup(sim, gd, keep_player, [e], injected)
+
+func _tdg_cleanup(sim, gd, keep_player, ents: Array, injected: Array) -> void:
+	if not sim.rift_run.is_empty():
+		InstanceSystem.close(sim)
+	for x in ents:
+		sim.despawn(x)
+	sim.player = keep_player
+	for sid in injected:
+		gd.monsters.erase(sid)
+	ThemeDungeonSystem.pick.clear()
+
+## Janela da porta (game/ui/theme_dg_door_ui.gd): nome, recomendado, Normal/Heroica com motivo, Entrar.
+class TdgDoorSpy:
+	var player: SimEntity = null
+	var info: Dictionary = {}
+	var opened: Array = []
+	var picks: Array = []
+	func theme_dg_info(_p, _i) -> Dictionary:
+		return info
+	func theme_dg_open_error(_p, _i, _d) -> String:
+		return ""
+	func theme_dg_pick(i, d) -> void:
+		picks.append([i, d])
+	func theme_dg_open(_p, i, d) -> String:
+		opened.append([i, d])
+		return ""
+
+func _check_theme_dg_door_ui(gd, _sim, _save) -> void:
+	var host: MapDef = gd.maps["field_ruins"]
+	var pt: Dictionary = host.portals.filter(func(p): return str(p.get("theme_dg", "")) == "dg_frost_abbey")[0]
+	check(ThemeDgDoorUi.prompt_text("dg_frost_abbey", "F") == "[F] Porta: Mosteiro do Pico Gelado", "theme_dg_door_ui: aviso no chão")
+	var old: Object = ThemeDgDoorUi.src
+	var spy := TdgDoorSpy.new()
+	ThemeDgDoorUi.src = spy
+	var why := "Heroica: vença a Normal e chegue ao nível 60."
+	spy.info = {"id": "dg_frost_abbey", "name": "Mosteiro do Pico Gelado", "act": 1, "recommended": "Recomendado: nível 22–25", "pick": "normal",
+		"secret_found": false, "error": "", "difficulties": [{"id": "normal", "name": "Normal", "open": true, "reason": "", "cleared": false},
+		{"id": "heroic", "name": "Heroica", "open": false, "reason": why, "cleared": false}]}
+	ThemeDgDoorUi.reset_for("dg_frost_abbey", spy.info)
+	var ui := RiftUiHost.new()
+	var body := VBoxContainer.new()
+	ThemeDgDoorUi.build(ui, body)
+	var hb: Button = null
+	for n in _rui_nodes(body, []):
+		if n is Button and str((n as Button).get_meta("tdg_diff", "")) == "heroic":
+			hb = n
+	var enter := _rui_button(body, "Entrar")
+	check(_rui_has_text(body, "Mosteiro do Pico Gelado") and _rui_has_text(body, "Recomendado: nível 22–25") and _rui_has_text(body, why)
+		and hb != null and hb.disabled and enter != null and not enter.disabled, "theme_dg_door_ui: nome, recomendado, Heroica trancada com motivo, Entrar aceso")
+	ThemeDgDoorUi._enter(ui)
+	check(spy.opened == [["dg_frost_abbey", "normal"]] and spy.picks == [["dg_frost_abbey", "normal"]] and ThemeDgDoorUi.msg == "", "theme_dg_door_ui: Entrar guarda a escolha e abre")
+	spy.info["difficulties"][1]["open"] = true
+	spy.info["difficulties"][1]["reason"] = ""
+	ThemeDgDoorUi.sel = "heroic"
+	var body2 := VBoxContainer.new()
+	ThemeDgDoorUi.build(ui, body2)
+	check(_rui_has_text(body2, "eco do nível 60") and not _rui_button(body2, "Entrar").disabled, "theme_dg_door_ui: Heroica aberta marcada mostra o eco do 60")
+	body.free()
+	body2.free()
+	ThemeDgDoorUi.src = old
+	ThemeDgDoorUi.sel = "normal"
+	check(Sim.theme_dg_door_near(null) == "" and (pt["pos"] as Vector3) != Vector3.ZERO, "theme_dg_door_ui: door_near sem jogador = nada")

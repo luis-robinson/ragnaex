@@ -1024,7 +1024,7 @@ static func build(classes: Dictionary) -> Array:
 		 "effects": {"shield": {"amount_pct_hp": 10, "duration": 6}}},
 		{"id": "elem_tempest_chain", "clip": "elem_chain", "name": "Corrente da Tempestade", "vfx": "lightning", "target": T_TARGET, "kind": K_MAG, "power": 1.6, "cooldown": 6.0, "range": 9.0, "radius": _elem_area(4.0, 2), "max_targets": 6, "startup": 0.3, "active": 0.1, "recovery": 0.35, "hit_stop_frames": 3, "icon_color": Color(0.75, 0.75, 1.0),
 		 "effects": {"stun": {"duration": 0.4}}},
-	] + _world_boss_skills() + _r1_skills() + _r2_skills() + _r3_skills():
+	] + _world_boss_skills() + _r1_skills() + _r2_skills() + _r3_skills() + _theme_dg_skills():
 		d["mp_cost"] = 0
 		d["mastery"] = _mastery()
 		if BOSS_PICK.has(d["id"]):
@@ -2623,4 +2623,199 @@ static func _world_boss_skills() -> Array:
 		{"id": "mob_wb_stag_flare", "name": "Clarão das Lanternas", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": 1.8, "cooldown": 28.0, "radius": 0.0, "startup": 0.7, "active": 0.1, "recovery": 0.5, "hit_stop_frames": 5, "icon_color": Color(1.0, 0.85, 0.5), "vfx": "lunar", "boss_signature": true,
 		 "effects": {"islands": {"radius": 3.5, "delay": 3.0, "near_min": 6.0, "near_max": 12.0, "count_min": 4, "slow": {"pct": 40, "duration": 3.0},
 			"say": "(o gamo se curva; as lanternas caem e só a luz delas fica acesa: ENTREM NA LUZ!)"}}},
+	]
+
+## Masmorras Temáticas (design/gdd/masmorras-tematicas.md §3.2, P2): skills dos 30 chefes e dos bandos, só com efeitos que já
+## existem (barrage círculo/anel/faixa, islands, pull, boss_summon, boss_channel, mark, lay_eggs). Aviso pela gramática de cor; dano de
+## chão avisado não é esquivável (BossSignatures._hit). Ids mob_tdg_<curto>_<vaga>_<mecânica>; números em Balance.THEME_DG_*.
+static func _theme_dg_skills() -> Array:
+	var melee := func(id: String, nm: String, power: float, radius: float, cone: int, vfx: String) -> Dictionary:
+		return {"id": id, "name": nm, "clip": "atk_sweep", "target": T_CONE, "kind": K_PHYS, "power": power, "cooldown": 7.0, "radius": radius, "cone_angle_deg": cone,
+			"startup": 0.5, "active": 0.15, "recovery": 0.5, "hit_stop_frames": 4, "icon_color": Color(0.75, 0.6, 0.5), "vfx": vfx}
+	var rings := func(id: String, nm: String, cd: float, n: int, say: String, vfx: String) -> Dictionary:
+		return {"id": id, "name": nm, "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.THEME_DG_RING_POWER, "cooldown": cd, "radius": 18.0,
+			"startup": 0.6, "active": 0.1, "recovery": 0.45, "icon_color": Color(0.85, 0.75, 0.6), "vfx": vfx,
+			"effects": {"barrage": {"shape": "ring", "count": n, "width": 3.0, "inner": 4.0, "spacing": 5.5, "delay": 1.7, "stagger": 0.6, "say": say}}}
+	var lines := func(id: String, nm: String, cd: float, n: int, say: String, vfx: String) -> Dictionary:
+		return {"id": id, "name": nm, "clip": "cast", "target": T_SELF, "kind": K_MAG, "power": Balance.THEME_DG_LINE_POWER, "cooldown": cd, "radius": 24.0,
+			"startup": 0.6, "active": 0.1, "recovery": 0.45, "icon_color": Color(0.85, 0.7, 0.55), "vfx": vfx,
+			"effects": {"barrage": {"shape": "line", "count": n, "width": 3.5, "length": 26.0, "gap": 3.0, "delay": 1.8, "stagger": 0.6, "say": say}}}
+	var circles := func(id: String, nm: String, cd: float, n: int, linger: float, say: String, vfx: String) -> Dictionary:
+		var b := {"count": n, "radius": 2.6, "delay": 1.5, "spread": 10.0, "say": say}
+		if linger > 0.0:
+			b["linger"] = linger
+			b["tick_power"] = 0.2
+		return {"id": id, "name": nm, "clip": "cast_ground", "target": T_GROUND, "kind": K_MAG, "power": Balance.THEME_DG_CIRCLE_POWER, "cooldown": cd, "range": 20.0,
+			"radius": 2.6, "startup": 0.6, "active": 0.1, "recovery": 0.45, "icon_color": Color(0.8, 0.7, 0.6), "mob_pick": "random", "vfx": vfx, "effects": {"barrage": b}}
+	var islands := func(id: String, nm: String, cd: float, say: String, vfx: String) -> Dictionary:
+		return {"id": id, "name": nm, "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.THEME_DG_ISLAND_POWER, "cooldown": cd, "radius": 24.0,
+			"startup": 0.6, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.7, 0.8, 0.9), "vfx": vfx,
+			"effects": {"islands": {"radius": Balance.THEME_DG_ISLAND_R, "delay": Balance.THEME_DG_ISLAND_DELAY, "near_min": 5.0, "near_max": 11.0,
+				"slow": {"pct": 40, "duration": 3.0}, "say": say}}}
+	var hook := func(id: String, nm: String, cd: float, vfx: String) -> Dictionary:
+		return {"id": id, "name": nm, "clip": "atk_throw", "target": T_TARGET, "kind": K_PHYS, "power": 0.9, "cooldown": cd, "range": 20.0, "radius": 0.0, "max_targets": 1,
+			"startup": 0.55, "active": 0.1, "recovery": 0.45, "hit_stop_frames": 3, "icon_color": Color(0.6, 0.55, 0.5), "mob_pick": "far", "vfx": vfx,
+			"effects": {"pull": {"gap": 2.5}, "root": {"duration": 1.0}}}
+	var summon := func(id: String, nm: String, add: String, n: int, mx: int, cd: float) -> Dictionary:
+		return {"id": id, "name": nm, "clip": "summon", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": cd, "radius": 30.0, "startup": 0.8, "active": 0.1,
+			"recovery": 0.5, "icon_color": Color(0.7, 0.6, 0.7), "vfx": "summon", "effects": {"boss_summon": {"id": add, "count": n, "max": mx, "own": true}}}
+	var channel := func(id: String, nm: String, cd: float, say: String, warn: String) -> Dictionary:
+		return {"id": id, "name": nm, "clip": "cast_channel", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": cd, "radius": 0.0, "startup": 0.5,
+			"active": Balance.THEME_DG_CHANNEL_S, "recovery": 0.4, "icon_color": Color(0.6, 0.5, 0.85), "vfx": "lunar",
+			"effects": {"boss_channel": {"say": say, "warn": warn, "break_say": "(o canto se quebra)", "break_radius": 3.0,
+				"on_done": {"self": true, "buff": {"atk_pct": Balance.THEME_DG_CHANNEL_ATK, "duration": Balance.THEME_DG_CHANNEL_BUFF_S}, "radius": 30.0, "heal_pct": 0.0,
+					"say": "(ninguém interrompeu: ele fica mais forte)"}}}}
+	var spread := func(id: String, nm: String, cd: float, say: String) -> Dictionary:
+		return {"id": id, "name": nm, "clip": "cast", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT3_CANON_POWER, "cooldown": cd, "radius": 0.0,
+			"startup": 0.5, "active": 0.1, "recovery": 0.4, "icon_color": Color(0.85, 0.8, 0.95), "vfx": "lunar",
+			"effects": {"mark": {"mode": "spread", "count": 2, "solo_count": 1, "radius": Balance.ACT3_CANON_RADIUS, "time": Balance.ACT3_CANON_TIME, "no_tank": true, "say": say}}}
+	var soak := func(id: String, nm: String, cd: float) -> Dictionary:
+		return {"id": id, "name": nm, "clip": "shout", "target": T_SELF, "kind": K_MAG, "power": Balance.ACT3_THIRST_SOAK_POWER, "cooldown": cd,
+			"radius": 0.0, "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 4, "icon_color": Color(0.95, 0.8, 0.45), "vfx": "holy",
+			"effects": {"mark": {"mode": "alternate", "spread_count": 2, "solo_count": 1, "radius": Balance.ACT3_THIRST_RADIUS, "time": Balance.ACT3_THIRST_TIME, "no_tank": true,
+				"soak_power": Balance.ACT3_THIRST_SOAK_POWER, "spread_power": Balance.ACT3_THIRST_SPREAD_POWER}}}
+	var burst := func(id: String, nm: String, cd: float, radius: float, power: float, vfx: String) -> Dictionary:
+		return {"id": id, "name": nm, "clip": "slam", "target": T_SELF, "kind": K_PHYS, "power": power, "cooldown": cd, "radius": radius, "startup": 1.3,
+			"active": 0.15, "recovery": 0.6, "hit_stop_frames": 5, "icon_color": Color(0.7, 0.5, 0.45), "vfx": vfx}
+	var mend := func(id: String, nm: String, vfx: String) -> Dictionary:
+		return {"id": id, "name": nm, "clip": "shout", "target": T_SELF, "kind": K_HEAL, "power": 1.0, "cooldown": Balance.THEME_DG_MEND_CD, "radius": 10.0,
+			"startup": Balance.THEME_DG_MEND_STARTUP, "active": 0.1, "recovery": 0.4, "icon_color": Color(0.7, 0.85, 0.7), "vfx": vfx}
+	var eggs := {"id": "mob_tdg_temple_h_eggs", "name": "Ovos na Corrente", "clip": "summon", "target": T_SELF, "kind": K_BUFF, "power": 0.0, "cooldown": 24.0, "radius": 30.0,
+		"startup": 0.8, "active": 0.1, "recovery": 0.5, "icon_color": Color(0.85, 0.75, 0.45), "vfx": "summon",
+		"effects": {"lay_eggs": {"id": "hive_egg", "count": Balance.ACT4_HATCH_EGGS, "hatch_s": Balance.ACT4_HATCH_S, "into": "hatched_carapace", "open": "mob_egg_hatch",
+			"ring": Balance.ACT4_HATCH_RING, "say": "(o Arauto solta ovos na corrente: quebrem antes que choquem!)"}}}
+	return [
+		# ---- bandos: Prece do notável (interrompível; cura os vizinhos) ----
+		mend.call("mob_tdg_frost_mend", "Prece Gelada", "ice"), mend.call("mob_tdg_ship_mend", "Canto do Afogado", "shadow"),
+		mend.call("mob_tdg_library_mend", "Leitura que Remenda", "lunar"), mend.call("mob_tdg_temple_mend", "Prece da Maré", "nature"),
+		mend.call("mob_tdg_deep_mend", "Solda de Campo", "fire"),
+		# ---- Mosteiro do Pico Gelado (22-25) ----
+		melee.call("mob_tdg_frost_w_strike", "Badalada no Peito", 1.5, 3.4, 110, "blood"),
+		rings.call("mob_tdg_frost_w_peal", "Badalo", 14.0, 2, "(o sino do Irmão Sineiro badala: anéis de gelo se abrem)", "ice"),
+		rings.call("mob_tdg_frost_w_peal_fast", "Badalo Rachado", 9.0, 3, "(o sino rachou: a badalada não para)", "ice"),
+		circles.call("mob_tdg_frost_w_crack", "Gelo que Racha", 11.0, 3, 5.0, "(o gelo racha debaixo dos pés)", "ice"),
+		islands.call("mob_tdg_frost_e_floes", "Ilhas de Gelo", Balance.THEME_DG_ISLAND_EVERY, "(o chão vira água gelada: subam nas placas de gelo!)", "ice"),
+		islands.call("mob_tdg_frost_e_floes_fast", "Degelo", Balance.THEME_DG_ISLAND_EVERY * 0.7, "(as placas derretem mais rápido)", "ice"),
+		melee.call("mob_tdg_frost_n_strike", "Bordão do Abade", 1.4, 3.2, 100, "blood"),
+		lines.call("mob_tdg_frost_n_lines", "Procissão Fria", 15.0, 3, "(os monges andam em fila: saiam do caminho!)", "ice"),
+		hook.call("mob_tdg_frost_n_hook", "Corrente do Prior", 14.0, "ice"),
+		circles.call("mob_tdg_frost_n_chant", "Salmo de Granizo", 12.0, 3, 0.0, "(o salmo chama granizo)", "ice"),
+		melee.call("mob_tdg_frost_h_slam", "Punho do Claustro", 1.7, 3.6, 110, "earth"),
+		rings.call("mob_tdg_frost_h_stomp", "Pisão do Claustro", 15.0, 2, "(o Guardião pisa: o chão treme em anéis)", "earth"),
+		circles.call("mob_tdg_frost_h_hail", "Granizo do Telhado", 12.0, 4, 0.0, "(o telhado do claustro despeja gelo)", "ice"),
+		melee.call("mob_tdg_frost_f_claw", "Garra de Geada", 1.7, 3.8, 120, "blood"),
+		melee.call("mob_tdg_frost_f_tail", "Cauda de Gelo", 1.4, 4.4, 160, "ice"),
+		lines.call("mob_tdg_frost_f_breath", "Sopro em Faixa", 16.0, 2, "(Vasthra enche o peito: o sopro vai cortar o salão)", "ice"),
+		lines.call("mob_tdg_frost_f_breath_fast", "Sopro do Voo", 11.0, 3, "(do alto, ela sopra em faixas!)", "ice"),
+		circles.call("mob_tdg_frost_f_hail", "Neve que Cai", 10.0, 6, 0.0, "(as asas sacodem neve pesada)", "ice"),
+		islands.call("mob_tdg_frost_f_thin_ice", "Gelo Fino", 18.0, "(o gelo fino do lago cede: só as placas grossas aguentam!)", "ice"),
+		hook.call("mob_tdg_frost_final_hug", "Abraço de Gelo", 16.0, "ice"),
+		melee.call("mob_tdg_frost_s_strike", "Mão do Primeiro Abade", 1.5, 3.4, 110, "shadow"),
+		rings.call("mob_tdg_frost_s_peal", "Sino Eterno", 13.0, 3, "(o sino toca sozinho)", "ice"),
+		channel.call("mob_tdg_frost_s_time", "Tempo Congelado", 26.0, "(o Primeiro Abade reza, e o tempo desacelera)", "INTERROMPAM A PRECE!"),
+		channel.call("mob_tdg_frost_s_time_fast", "Tempo Parado", 18.0, "(a terceira badalada: o tempo quase para)", "INTERROMPAM A PRECE!"),
+		lines.call("mob_tdg_frost_s_lines", "Fila dos Irmãos", 14.0, 3, "(os irmãos de gelo marcham em fila)", "ice"),
+		summon.call("mob_tdg_frost_s_echo", "Irmãos Que Voltam", "tdg_frost_echo_monk", 2, 3, 28.0),
+		spread.call("mob_tdg_frost_secret_vow", "Voto de Silêncio", 20.0, "(fios de geada descem: afastem-se uns dos outros!)"),
+		# ---- A Viúva de Breu (37-40) ----
+		melee.call("mob_tdg_ship_w_sweep", "Corda que Varre", 1.5, 4.2, 160, "blood"),
+		hook.call("mob_tdg_ship_w_hook", "Gancho Podre", 11.0, "shadow"),
+		hook.call("mob_tdg_ship_w_hook_fast", "Gancho Duplo", 7.0, "shadow"),
+		circles.call("mob_tdg_ship_w_tar", "Piche no Convés", 13.0, 3, 5.0, "(baldes de piche viram no convés)", "shadow"),
+		melee.call("mob_tdg_ship_e_ladle", "Concha Fervente", 1.6, 3.4, 110, "fire"),
+		circles.call("mob_tdg_ship_e_cauldron", "Caldeirão Virado", 12.0, 3, 6.0, "(o caldeirão transborda: poças ferventes!)", "poison"),
+		circles.call("mob_tdg_ship_e_cauldron_fast", "Sopa do Fundo", 8.0, 4, 6.0, "(ela joga a sopa inteira no chão)", "poison"),
+		rings.call("mob_tdg_ship_e_steam", "Vapor da Panela", 16.0, 2, "(o vapor sobe em anéis)", "fire"),
+		circles.call("mob_tdg_ship_n_volley", "Barragem de Balas", 10.0, 6, 0.0, "(o Canhoneiro mira em todos: balas vão cair!)", "fire"),
+		lines.call("mob_tdg_ship_n_chain", "Bala Encadeada", 14.0, 2, "(bala encadeada: a corrente corta o convés)", "fire"),
+		circles.call("mob_tdg_ship_n_volley_fast", "Fogo à Vontade", 7.0, 6, 0.0, "(FOGO À VONTADE!)", "fire"),
+		melee.call("mob_tdg_ship_h_strike", "Sabre do Imediato", 1.4, 3.2, 100, "blood"),
+		spread.call("mob_tdg_ship_h_mark", "Marca do Motim", 18.0, "(os imediatos marcam a tripulação: espalhem-se!)"),
+		hook.call("mob_tdg_ship_h_hook", "Arpão do Imediato", 13.0, "shadow"),
+		melee.call("mob_tdg_ship_f_cutlass", "Sabre do Capitão", 1.7, 3.6, 120, "blood"),
+		hook.call("mob_tdg_ship_f_hook", "Gancho de Abordagem", 12.0, "shadow"),
+		summon.call("mob_tdg_ship_f_crew", "Todos ao Convés", "tdg_ship_crew", 2, 4, 26.0),
+		islands.call("mob_tdg_ship_f_flood", "Porão Inundando", 20.0, "(a água sobe no porão: fiquem nas lanternas penduradas!)", "shadow"),
+		lines.call("mob_tdg_ship_f_mast", "Mastro em Chamas", 13.0, 3, "(o mastro em chamas tomba: saiam da linha!)", "fire"),
+		circles.call("mob_tdg_ship_f_embers", "Velas Caindo", 10.0, 5, 5.0, "(pedaços de vela em chamas caem no convés)", "fire"),
+		soak.call("mob_tdg_ship_final_anchor", "Âncora Dividida", 22.0),
+		melee.call("mob_tdg_ship_s_wail", "Lamento da Viúva", 1.5, 3.6, 120, "shadow"),
+		rings.call("mob_tdg_ship_s_tide", "Maré que Volta", 13.0, 3, "(a maré volta em anéis)", "shadow"),
+		islands.call("mob_tdg_ship_s_rise", "A Maré Sobe", 18.0, "(a maré sobe pelo casco: subam nas lanternas!)", "shadow"),
+		summon.call("mob_tdg_ship_s_drowned", "Os Que Ela Levou", "tdg_ship_crew", 3, 4, 24.0),
+		hook.call("mob_tdg_ship_secret_hook", "Rede da Viúva", 14.0, "shadow"),
+		# ---- Biblioteca Velada (46-48) ----
+		burst.call("mob_tdg_library_w_gulp", "Engolir", 14.0, 6.0, 3.0, "shadow"),
+		circles.call("mob_tdg_library_w_pages", "Páginas Soltas", 11.0, 4, 0.0, "(páginas afiadas caem do teto)", "lunar"),
+		melee.call("mob_tdg_library_w_bite", "Mordida de Capa", 1.5, 3.2, 100, "blood"),
+		hook.call("mob_tdg_library_w_tongue", "Marcador de Página", 15.0, "shadow"),
+		melee.call("mob_tdg_library_e_cane", "Bengala da Leitora", 1.4, 3.0, 100, "blood"),
+		channel.call("mob_tdg_library_e_silence", "Silêncio", 22.0, "(a Leitora Cega pede silêncio: o ar pesa)", "INTERROMPAM A LEITORA!"),
+		lines.call("mob_tdg_library_e_lines", "Linhas Lidas", 13.0, 3, "(ela lê em voz alta, linha por linha: saiam das linhas!)", "lunar"),
+		melee.call("mob_tdg_library_n_slam", "Estante que Tomba", 1.5, 3.6, 120, "earth"),
+		circles.call("mob_tdg_library_n_books", "Livros Atirados", 11.0, 4, 0.0, "(as estantes atiram livros)", "lunar"),
+		lines.call("mob_tdg_library_n_fall", "Fileira Caindo", 15.0, 2, "(uma fileira de estantes cai em linha)", "earth"),
+		melee.call("mob_tdg_library_h_quill", "Pena Afiada", 1.5, 3.2, 100, "blood"),
+		soak.call("mob_tdg_library_h_mark", "Marca de Página", 18.0),
+		rings.call("mob_tdg_library_h_revise", "Revisão", 15.0, 2, "(o Revisor risca o salão em anéis)", "lunar"),
+		summon.call("mob_tdg_library_h_errata", "Errata", "tdg_library_errata", 2, 3, 26.0),
+		melee.call("mob_tdg_library_f_staff", "Cajado do Arquimago", 1.5, 3.4, 110, "lunar"),
+		rings.call("mob_tdg_library_f_spin", "Biblioteca Girando", 12.0, 3, "(as estantes giram em volta do Arquimago!)", "lunar"),
+		lines.call("mob_tdg_library_f_shelves", "Corredores que Fecham", 13.0, 3, "(os corredores entre as estantes se fecham)", "earth"),
+		islands.call("mob_tdg_library_f_page", "A Página Final", 18.0, "(a página final se abre: só as letras acesas são chão!)", "lunar"),
+		spread.call("mob_tdg_library_final_note", "Nota de Rodapé", 18.0, "(notas de rodapé presas em vocês: afastem-se!)"),
+		melee.call("mob_tdg_library_s_strike", "Toque do Índice", 1.5, 3.4, 110, "lunar"),
+		summon.call("mob_tdg_library_s_copies", "Cópias do Grupo", "tdg_library_copy", 3, 4, 24.0),
+		rings.call("mob_tdg_library_s_rings", "Remissão", 13.0, 3, "(o Índice remete a todos: anéis de tinta)", "lunar"),
+		lines.call("mob_tdg_library_s_lines", "Verbete", 12.0, 3, "(verbetes cortam o salão em linhas)", "lunar"),
+		hook.call("mob_tdg_library_secret_hook", "Marcador", 13.0, "lunar"),
+		# ---- Santuário Afogado (52-53) ----
+		melee.call("mob_tdg_temple_w_strike", "Lança de Escama", 1.5, 3.4, 100, "blood"),
+		lines.call("mob_tdg_temple_w_current", "Corrente", 12.0, 3, "(a Sacerdotisa ergue a mão: correntes de água varrem o templo)", "nature"),
+		rings.call("mob_tdg_temple_w_tide", "Maré Rasa", 15.0, 2, "(a maré rasa se espalha em anéis)", "nature"),
+		melee.call("mob_tdg_temple_e_bite", "Coral que Morde", 1.6, 4.0, 140, "blood"),
+		circles.call("mob_tdg_temple_e_grasp", "Coral que Prende", 11.0, 3, 4.0, "(o coral cresce no chão e prende quem fica)", "nature"),
+		summon.call("mob_tdg_temple_e_sprout", "Brotos de Coral", "tdg_temple_sprout", 2, 4, 22.0),
+		melee.call("mob_tdg_temple_n_strike", "Tridente da Tríade", 1.4, 3.2, 100, "blood"),
+		circles.call("mob_tdg_temple_n_spray", "Jato da Maré", 11.0, 3, 0.0, "(jatos de água caem do teto)", "nature"),
+		hook.call("mob_tdg_temple_n_hook", "Rede da Tríade", 14.0, "nature"),
+		melee.call("mob_tdg_temple_h_sting", "Ferrão do Arauto", 1.6, 3.4, 110, "blood"),
+		eggs,
+		circles.call("mob_tdg_temple_h_acid", "Ácido na Água", 12.0, 4, 5.0, "(o Arauto cospe ácido na corrente)", "poison"),
+		melee.call("mob_tdg_temple_f_slap", "Nadadeira de Coral", 1.6, 4.0, 140, "blood"),
+		islands.call("mob_tdg_temple_f_hightide", "Maré Alta", 18.0, "(a maré alta toma o templo: subam nos altares!)", "nature"),
+		circles.call("mob_tdg_temple_f_bubbles", "Bolhas", 9.0, 5, 5.0, "(bolhas estouram e deixam a água fervendo)", "poison"),
+		summon.call("mob_tdg_temple_f_faithful", "Os Fiéis", "tdg_temple_faithful", 2, 4, 26.0),
+		lines.call("mob_tdg_temple_f_collapse", "O Templo Desaba", 11.0, 3, "(as colunas do templo caem em fileira!)", "earth"),
+		soak.call("mob_tdg_temple_final_tithe", "Dízimo da Deusa", 22.0),
+		rings.call("mob_tdg_temple_s_dream", "Sonho que Ondula", 12.0, 3, "(o Peixe sonha, e o sonho ondula pelo chão)", "lunar"),
+		hook.call("mob_tdg_temple_s_pull", "Puxão do Sono", 12.0, "lunar"),
+		summon.call("mob_tdg_temple_s_dreamers", "Sonhados", "tdg_temple_dreamer", 2, 4, 24.0),
+		circles.call("mob_tdg_temple_s_drops", "Gotas de Sonho", 9.0, 5, 0.0, "(gotas pesadas caem do sonho)", "lunar"),
+		spread.call("mob_tdg_temple_secret_ripple", "Ondulação", 18.0, "(ondulações em vocês: afastem-se!)"),
+		# ---- Profundas de Durgrim (57-58) ----
+		melee.call("mob_tdg_deep_w_hammer", "Martelo do Capataz", 1.6, 3.6, 110, "earth"),
+		lines.call("mob_tdg_deep_w_carts", "Carrinhos nos Trilhos", 11.0, 3, "(carrinhos de mina descem os trilhos: saiam dos trilhos!)", "earth"),
+		circles.call("mob_tdg_deep_w_ore", "Minério que Cai", 12.0, 3, 0.0, "(o teto da galeria solta minério)", "earth"),
+		melee.call("mob_tdg_deep_e_fist", "Punho de Escória", 1.7, 3.6, 110, "earth"),
+		islands.call("mob_tdg_deep_e_lava", "Lava Controlada", Balance.THEME_DG_ISLAND_EVERY, "(as comportas de lava abrem: subam nas bigornas!)", "fire"),
+		rings.call("mob_tdg_deep_e_quake", "Tremor de Escória", 15.0, 2, "(o Golem bate no chão: anéis de escória)", "fire"),
+		melee.call("mob_tdg_deep_n_wrench", "Chave de Engrenagem", 1.4, 3.2, 100, "earth"),
+		circles.call("mob_tdg_deep_n_mines", "Minas de Pólvora", 11.0, 4, 0.0, "(os Engenheiros jogam minas)", "fire"),
+		hook.call("mob_tdg_deep_n_hook", "Guincho", 14.0, "earth"),
+		circles.call("mob_tdg_deep_h_shot", "Disparo da Máquina", 9.0, 4, 0.0, "(a máquina do elevador dispara)", "fire"),
+		summon.call("mob_tdg_deep_h_wave", "Próxima Parada", "tdg_deep_rider", 3, 6, 30.0),
+		rings.call("mob_tdg_deep_h_steam", "Vapor da Caldeira", 14.0, 2, "(a caldeira solta vapor em anéis)", "fire"),
+		melee.call("mob_tdg_deep_f_hammer", "Martelo-Coração", 1.8, 3.8, 120, "fire"),
+		rings.call("mob_tdg_deep_f_strike", "Golpe na Bigorna", 13.0, 3, "(Durgrim bate na bigorna: ondas de fogo)", "fire"),
+		islands.call("mob_tdg_deep_f_forge", "Forja Aberta", 18.0, "(a forja abre: a lava toma o chão, subam nas bigornas!)", "fire"),
+		summon.call("mob_tdg_deep_f_sparks", "Gotas da Forja", "tdg_deep_spark", 2, 4, 24.0),
+		circles.call("mob_tdg_deep_f_collapse", "Colapso da Mina", 8.0, 6, 0.0, "(a mina desaba: pedras caem por toda parte!)", "earth"),
+		lines.call("mob_tdg_deep_f_beams", "Vigas Caindo", 12.0, 3, "(as vigas do teto caem em fila)", "earth"),
+		hook.call("mob_tdg_deep_final_hook", "Corrente da Forja", 14.0, "fire"),
+		melee.call("mob_tdg_deep_s_axe", "Machado do Rei", 1.7, 3.6, 120, "blood"),
+		soak.call("mob_tdg_deep_s_levers", "Alavanca Dupla", 20.0),
+		lines.call("mob_tdg_deep_s_lines", "Veios que Racham", 12.0, 3, "(os veios da rocha racham em linhas)", "earth"),
+		summon.call("mob_tdg_deep_s_guard", "Guarda de Pedra", "tdg_deep_stoneguard", 2, 4, 26.0),
+		islands.call("mob_tdg_deep_secret_slag", "Escória do Rei", 18.0, "(escória sobe do chão: subam nas pedras!)", "fire"),
 	]

@@ -498,6 +498,7 @@ static func build() -> Array:
 	L.append_array(_r1_raid_bosses())
 	L.append_array(_r2_raid_bosses())     # R2 Coração da Colmeia (M6)
 	L.append_array(_r3_raid_bosses())     # R3 O Trono Rubro (M6)
+	L.append_array(_theme_dg_monsters())   # Masmorras Temáticas (P2 + P4)
 	L.append_array(_raid_courts(L))
 	# Afixo Explosivo da Mítica (M2, AffixSystem): orbe parado de 1 de vida que estoura; modelo reaproveitado, sem XP/saque
 	L.append({"id": "mythic_orb", "name": "Orbe Explosivo", "level": 60, "hp": 1, "atk": 1, "def": 0, "mdef": 0, "move_speed": 0.0,
@@ -1620,7 +1621,7 @@ static func build_loot() -> Array:
 		_lt("lt_vessaline", [{"item": "hostess_fan", "chance": 1.0}, {"item": "weeping_porcelain", "chance": 1.0, "min": 3, "max": 4}, {"item": "festim_ribbon", "chance": 1.0, "min": 5, "max": 8}, {"item": "elixir_might", "chance": 1.0}, {"item": "legend_coin", "chance": 0.6}]),
 		_lt("lt_sylvare_echo", [{"item": "empty_crown", "chance": 1.0}, {"item": "weeping_porcelain", "chance": 1.0, "min": 4, "max": 5}, {"item": "festim_ribbon", "chance": 1.0, "min": 6, "max": 9}, {"item": "elixir_stone", "chance": 1.0}, {"item": "legend_coin", "chance": 1.0, "min": 1, "max": 2}]),
 		_lt("lt_dragonling", [{"item": "dragon_scale", "chance": 1.0, "min": 2, "max": 4}, {"item": "golem_core", "chance": 1.0, "min": 1, "max": 2}, {"item": "amulet_golem", "chance": 0.5}, {"item": "elixir_might", "chance": 1.0, "min": 1, "max": 2}, {"item": "crown_spectral", "chance": 0.4}]),
-	] + _r1_loot() + _r2_loot() + _r3_loot() + _act4_loot() + _act5_loot() + _act4_boss_loot() + _act5_boss_loot() + _marsh_loot() + _viveiro_loot() + _archive_loot() + _oaths_loot() + _dawn_echo_loot() + _world_boss_loot() + _chain_loot()
+	] + _r1_loot() + _r2_loot() + _r3_loot() + _act4_loot() + _act5_loot() + _act4_boss_loot() + _act5_boss_loot() + _marsh_loot() + _viveiro_loot() + _archive_loot() + _oaths_loot() + _dawn_echo_loot() + _world_boss_loot() + _chain_loot() + _theme_dg_loot()
 
 # ======== Brejo das Teias (field_marsh, 12-16, campo opcional ao sul da Floresta; GDD design/gdd/brejo-das-teias.md §3.3) ========
 ## Modelos novos pedidos ao Blender (BLENDER REQUEST C); até o GLB existir, o monstro usa o modelo de reserva recolorido.
@@ -2855,3 +2856,287 @@ static func _chain_loot() -> Array:
 		_lt("lt_camp_bandit", [{"item": "bandit_badge", "chance": 0.4}, {"item": "potion_hp_s", "chance": 0.15}]),
 		_lt("lt_camp_bandit_boss", [{"item": "bandit_badge", "chance": 1.0, "min": 2, "max": 4}, {"item": "potion_hp_s", "chance": 1.0, "min": 2, "max": 3}, {"item": "elixir_might", "chance": 0.3}]),
 	]
+
+## Masmorras Temáticas (design/gdd/masmorras-tematicas.md §3.2/§3.4/§4, P2 + P4): 30 chefes (6 por masmorra; conselho = 3 ids),
+## 4 famílias de bando × (comum, notável) por masmorra e os lacaios. Tabelas em ThemeDungeonsCatalog; números em Balance.THEME_DG_*.
+## Chefes: F2 chefe do nível × THEME_DG_PARTY_HP (a instância × THEME_DG_BOSS_HP[vaga], não aqui); final/secreto usam modelos novos (tdg_model: GLB ou substituto).
+const TDG_STANDIN := {"mob_tdg_frost_final": "mob_dragon", "mob_tdg_frost_secret": "mob_lich_king", "mob_tdg_ship_final": "mob_death_knight",
+	"mob_tdg_ship_secret": "mob_tide_mother", "mob_tdg_library_final": "mob_ceremony_master", "mob_tdg_library_secret": "mob_sylvare_echo",
+	"mob_tdg_temple_final": "mob_choir_heart", "mob_tdg_temple_secret": "mob_grand_valve", "mob_tdg_deep_final": "mob_founder", "mob_tdg_deep_secret": "mob_durgash"}
+
+## O GLB novo se existir, senão o substituto: nada a trocar quando o Blender entregar.
+## Escala dos modelos novos dos chefes (sugestão do modelador; os que faltam ficam na escala do substituto)
+const TDG_MODEL_SCALE := {"mob_tdg_frost_final": 1.5, "mob_tdg_frost_secret": 1.3, "mob_tdg_ship_final": 1.2, "mob_tdg_ship_secret": 1.3,
+	"mob_tdg_library_final": 1.2, "mob_tdg_library_secret": 1.3, "mob_tdg_temple_final": 1.0, "mob_tdg_temple_secret": 1.0, "mob_tdg_deep_final": 1.2, "mob_tdg_deep_secret": 1.0}
+static func tdg_model(want: String) -> String:
+	if ResourceLoader.exists("res://assets/models/%s.glb" % want):
+		return want
+	return TDG_STANDIN.get(want, want)
+
+## Bando por família: [modelo, cor, skills do comum, à distância]. O notável soma a Prece da masmorra (mob_tdg_<curto>_mend).
+const TDG_PACK_LOOK := {
+	"frost_monk": ["mob_cultist", Color(0.7, 0.82, 0.92), ["mob_whirl"], false], "frost_bellringer": ["mob_skel_guard", Color(0.6, 0.7, 0.8), ["mob_charge"], false],
+	"frost_hound": ["mob_dire_wolf", Color(0.8, 0.86, 0.92), ["mob_charge"], false], "frost_shade": ["mob_ghost", Color(0.7, 0.85, 1.0), ["mob_frost_shard"], true],
+	"ship_drowned": ["mob_zombie", Color(0.4, 0.55, 0.5), ["mob_whirl"], false], "ship_gunner": ["mob_skel_archer", Color(0.5, 0.55, 0.5), [], true],
+	"ship_rat": ["mob_crab_hermit", Color(0.4, 0.45, 0.4), ["mob_charge"], false], "ship_wisp": ["mob_naga_tide", Color(0.35, 0.5, 0.55), ["mob_shadow_bolt"], true],
+	"library_tome": ["mob_name_ledger", Color(0.6, 0.45, 0.7), ["mob_charge"], false], "library_golem": ["mob_archive_shelf", Color(0.55, 0.4, 0.3), ["mob_whirl"], false],
+	"library_scribe": ["mob_blind_copyist", Color(0.7, 0.65, 0.8), ["mob_shadow_bolt"], true], "library_quill": ["mob_living_censer", Color(0.85, 0.75, 0.95), ["mob_shadow_bolt"], true],
+	"temple_acolyte": ["mob_naga_warrior", Color(0.35, 0.6, 0.55), ["mob_whirl"], false], "temple_coral": ["mob_carapace_b2", Color(0.8, 0.5, 0.45), ["mob_charge"], false],
+	"temple_eel": ["mob_leaper_b3", Color(0.4, 0.6, 0.6), ["mob_charge"], false], "temple_spawn": ["mob_sporecaster_b2", Color(0.5, 0.65, 0.45), ["mob_wasp_sting"], true],
+	"deep_automaton": ["mob_forge_golem", Color(0.6, 0.5, 0.35), ["mob_whirl"], false], "deep_slag": ["mob_basalt_golem", Color(0.4, 0.3, 0.25), ["mob_charge"], false],
+	"deep_miner": ["mob_clan_guard", Color(0.55, 0.45, 0.35), ["mob_whirl"], false], "deep_bat": ["mob_lava_salamander", Color(0.9, 0.5, 0.25), ["mob_shadow_bolt"], true],
+}
+## Material do tier de cada masmorra (saque garantido do chefe; bando dá com 0,3-0,4): [material A, material B]
+const TDG_MATS := {"frost": ["holy_silver", "ghost_essence"], "ship": ["orc_steel", "ghost_essence"], "library": ["festim_ribbon", "weeping_porcelain"],
+	"temple": ["living_chitin", "synapse_gland"], "deep": ["votive_bronze", "votive_ember"]}
+
+static func _theme_dg_monsters() -> Array:
+	var L: Array = []
+	for mid in ThemeDungeonsCatalog.DUNGEONS:
+		var s: String = ThemeDungeonsCatalog.SHORT[mid]
+		var lo: int = ThemeDungeonsCatalog.LEVELS[mid][0]
+		var hi: int = ThemeDungeonsCatalog.LEVELS[mid][1]
+		var fi := 0
+		for f: Array in ThemeDungeonsCatalog.FAMILIES[mid]:
+			var key := "%s_%s" % [s, f[0]]
+			var look: Array = TDG_PACK_LOOK[key]
+			for notable in [false, true]:
+				var lv: int = maxi(lo, hi - 1) if notable else mini(lo + (1 if fi >= 2 else 0), hi)
+				var mods: Dictionary = Balance.THEME_DG_PACK_MODS["notable" if notable else "common"]
+				var skills: Array[String] = []
+				skills.assign(look[2])
+				if notable:
+					skills.append("mob_tdg_%s_mend" % s)
+				var ranged: bool = look[3]
+				L.append({"id": "tdg_" + key + ("_n" if notable else ""), "name": f[2] if notable else f[1], "level": lv,
+					"stat_role": "elite" if notable else "comum", "unit_mods": mods.duplicate(), "matk_mult": 1.0,
+					"move_speed": 4.4, "attack_range": 8.0 if ranged else 1.8, "ranged": ranged, "attack_cooldown": 1.4, "attack_startup": 0.35,
+					"xp": roundi(Balance.mob_xp(lv) * (3.0 if notable else 1.3)), "aggro_range": 10.0, "leash_range": 28.0,
+					"radius": 0.6 if notable else 0.5, "scale": 1.25 if notable else 1.0, "color": look[1], "shape": "capsule",
+					"loot_table": "lt_tdg_%s_pack" % s, "gold_min": lv, "gold_max": lv * 3, "model": look[0], "skill_ids": skills})
+			fi += 1
+	L.append_array(_theme_dg_bosses())
+	return L
+
+## Um chefe: F2 chefe no nível da vaga; `extra` vence o padrão.
+static func _tdg_boss(mid: String, slot: String, id: String, nm: String, model: String, skills: Array, phases: Array, extra: Dictionary) -> Dictionary:
+	var s: String = ThemeDungeonsCatalog.SHORT[mid]
+	var band := "wing" if slot in ThemeDungeonsCatalog.WING_SLOTS else ("hall" if slot == "hall" else "final")
+	var lv: int = ThemeDungeonsCatalog.BOSS_LEVEL[mid][band]
+	var council := str(extra.get("council", "")) != ""
+	var main := id == ThemeDungeonsCatalog.boss_of(mid, slot)
+	var hp: float = float(Balance.THEME_DG_PARTY_HP[s]) * (Balance.THEME_DG_COUNCIL_HP if council else 1.0)   # a instância multiplica por THEME_DG_BOSS_HP[vaga]
+	var sk: Array[String] = []
+	sk.assign(skills)
+	var big: bool = slot in ["final", "secret"]
+	var d := {"id": id, "name": nm, "level": lv, "stat_role": "chefe", "unit_mods": {"hp": hp, "atk": float(Balance.THEME_DG_ATK[s]) * (Balance.THEME_DG_COUNCIL_ATK if council else 1.0)}, "matk_mult": 1.0,
+		"is_boss": true, "shape": "capsule", "xp": roundi(Balance.mob_xp(lv) * float(Balance.THEME_DG_BOSS_XP[slot])) if main else 0,
+		"loot_table": ("lt_tdg_%s_%s" % [s, slot]) if main else "", "gold_min": lv * 20 if main else 0, "gold_max": lv * 32 if main else 0,
+		"coin_chance": 1.0 if main else 0.0, "coin_min": (3 if big else 1) if main else 0, "coin_max": (5 if big else 2) if main else 0,
+		"aggro_range": 13.0, "leash_range": 34.0, "berserk_after": float(Balance.THEME_DG_BERSERK[slot]), "move_speed": 4.4, "attack_range": 2.8,
+		"attack_cooldown": 1.3, "attack_startup": 0.45, "radius": 0.9, "scale": 1.6, "color": Color(0.7, 0.7, 0.75), "model": model,
+		"skill_ids": sk, "phases": phases}
+	d.merge(extra, true)
+	return d
+
+## Lacaio (0 XP, sem saque): F2 bruto do nível × THEME_DG_ADD_HP (× unit_mods.hp do `extra`).
+static func _tdg_add(id: String, nm: String, lv: int, model: String, extra: Dictionary) -> Dictionary:
+	var hpm: float = float(extra.get("hp_mult", 1.0))
+	extra.erase("hp_mult")
+	var d := {"id": id, "name": nm, "level": lv, "stat_role": "bruto", "unit_mods": {"hp": Balance.THEME_DG_ADD_HP * hpm}, "move_speed": 4.6, "attack_range": 1.8,
+		"attack_cooldown": 1.3, "attack_startup": 0.35, "xp": 0, "aggro_range": 30.0, "leash_range": 60.0, "radius": 0.5, "scale": 1.0,
+		"color": Color(0.7, 0.7, 0.75), "shape": "capsule", "loot_table": "", "gold_min": 0, "gold_max": 0, "model": model}
+	d.merge(extra, true)
+	return d
+
+static func _theme_dg_bosses() -> Array:
+	var W := Balance.THEME_DG_WARD
+	var F := "dg_frost_abbey"
+	var S := "dg_ghost_ship"
+	var B := "dg_veiled_library"
+	var T := "dg_drowned_temple"
+	var D := "dg_dwarf_deep"
+	var L := [
+		# ===== Mosteiro do Pico Gelado (22-25) =====
+		_tdg_boss(F, "west", "tdg_frost_west", "Irmão Sineiro", "mob_skel_guard", ["mob_tdg_frost_w_strike", "mob_tdg_frost_w_peal", "mob_tdg_frost_w_crack"],
+			[{"hp": 0.5, "say": "(o sino rachou: a badalada não para)", "skills": ["mob_tdg_frost_w_peal_fast"], "drop": ["mob_tdg_frost_w_peal"]}, {"hp": 0.25, "enrage": 1.25}],
+			{"color": Color(0.7, 0.8, 0.9), "intro": "Quem chegou atrasado para as matinas?", "last_words": "(o sino cai e não toca)"}),
+		_tdg_boss(F, "east", "tdg_frost_east", "A Noviça de Gelo", "mob_frost_mage", ["mob_frost_shard", "mob_tdg_frost_e_floes", "mob_frost_ring"],
+			[{"hp": 0.5, "say": "O gelo derrete quando eu quiser.", "skills": ["mob_tdg_frost_e_floes_fast"], "drop": ["mob_tdg_frost_e_floes"]}, {"hp": 0.25, "enrage": 1.25}],
+			{"ranged": true, "attack_range": 8.0, "scale": 1.3, "color": Color(0.75, 0.88, 1.0), "intro": "Eu ainda nem fiz os votos.", "last_words": "(ela vira água no chão)"}),
+		_tdg_boss(F, "north", "tdg_frost_north_a", "Abade Ossogelo", "mob_lich", ["mob_tdg_frost_n_strike", "mob_tdg_frost_n_lines"],
+			[{"hp": 0.5, "say": "Irmãos, em fila.", "enrage": 1.2}], {"council": "tdg_frost_abbots", "intro": "O capítulo está reunido.", "last_words": "(os três caem ajoelhados)"}),
+		_tdg_boss(F, "north", "tdg_frost_north_b", "Prior Ossogelo", "mob_skeleton_king", ["mob_tdg_frost_n_strike", "mob_tdg_frost_n_hook"],
+			[{"hp": 0.5, "enrage": 1.2}], {"council": "tdg_frost_abbots"}),
+		_tdg_boss(F, "north", "tdg_frost_north_c", "Irmão Cantor", "mob_cultist", ["mob_tdg_frost_n_chant"],
+			[{"hp": 0.5, "enrage": 1.2}], {"council": "tdg_frost_abbots", "ranged": true, "attack_range": 7.0}),
+		_tdg_boss(F, "hall", "tdg_frost_hall", "Guardião do Claustro", "mob_golem_ancient", ["mob_tdg_frost_h_slam", "mob_tdg_frost_h_stomp", "mob_tdg_frost_h_hail"],
+			[{"hp": 0.75, "say": "(monges presos no gelo acordam em volta)", "ward": W, "ward_of": "tdg_frost_frozen", "summon": {"id": "tdg_frost_frozen", "count": 2, "max": 2, "own": true}},
+			 {"hp": 0.4, "say": "(mais gelo racha nas paredes)", "ward": W, "ward_of": "tdg_frost_frozen", "summon": {"id": "tdg_frost_frozen", "count": 3, "max": 3, "own": true}},
+			 {"hp": 0.15, "enrage": 1.3}],
+			{"scale": 1.4, "radius": 1.2, "move_speed": 3.8, "intro": "(o Guardião se solta da parede do claustro)", "last_words": "(ele desmorona em blocos de gelo)"}),
+		_tdg_boss(F, "final", "tdg_frost_final", "Vasthra, o Wyrm de Geada", tdg_model("mob_tdg_frost_final"),
+			["mob_tdg_frost_f_claw", "mob_tdg_frost_f_tail", "mob_tdg_frost_f_breath"],
+			[{"hp": 0.66, "say": "(Vasthra levanta voo: o sopro vem de cima!)", "skills": ["mob_tdg_frost_f_breath_fast", "mob_tdg_frost_f_hail"], "drop": ["mob_tdg_frost_f_breath"],
+				"summon": {"id": "tdg_frost_wyrmling", "count": 2, "max": 3, "own": true}},
+			 {"hp": 0.33, "say": "(ela pousa no lago: o gelo fino geme)", "skills": ["mob_tdg_frost_f_thin_ice"], "enrage": 1.25}],
+			{"scale": 1.4, "radius": 1.5, "move_speed": 4.2, "attack_range": 3.4, "color": Color(0.8, 0.9, 1.0),
+			 "intro": "(um rugido que congela a respiração; Vasthra abre as asas sobre o lago)", "last_words": "(o wyrm deita no gelo; a neve para de cair)"}),
+		_tdg_boss(F, "secret", "tdg_frost_secret", "O Primeiro Abade", tdg_model("mob_tdg_frost_secret"),
+			["mob_tdg_frost_s_strike", "mob_tdg_frost_s_peal", "mob_tdg_frost_s_time"],
+			[{"hp": 0.75, "say": "(primeira badalada: os irmãos voltam)", "skills": ["mob_tdg_frost_s_echo"], "summon": {"id": "tdg_frost_echo_monk", "count": 2, "max": 3, "own": true}},
+			 {"hp": 0.5, "say": "(segunda badalada: os irmãos marcham)", "skills": ["mob_tdg_frost_s_lines"]},
+			 {"hp": 0.25, "say": "(terceira badalada: o tempo quase para)", "skills": ["mob_tdg_frost_s_time_fast"], "drop": ["mob_tdg_frost_s_time"], "enrage": 1.3}],
+			{"scale": 1.5, "radius": 1.0, "intro": "Três vezes. Alguém tocou três vezes.", "last_words": "Enfim... o silêncio que eu pedi."}),
+		# ===== A Viúva de Breu (37-40) =====
+		_tdg_boss(S, "west", "tdg_ship_west", "Contramestre Corda-Podre", "mob_bandit_chief", ["mob_tdg_ship_w_sweep", "mob_tdg_ship_w_hook", "mob_tdg_ship_w_tar"],
+			[{"hp": 0.5, "say": "Mais corda!", "skills": ["mob_tdg_ship_w_hook_fast"], "drop": ["mob_tdg_ship_w_hook"]}, {"hp": 0.25, "enrage": 1.25}],
+			{"color": Color(0.45, 0.5, 0.45), "intro": "Ninguém desce do navio sem a minha corda.", "last_words": "(a corda arrebenta)"}),
+		_tdg_boss(S, "east", "tdg_ship_east", "A Cozinheira Afogada", "mob_troll", ["mob_tdg_ship_e_ladle", "mob_tdg_ship_e_cauldron", "mob_tdg_ship_e_steam"],
+			[{"hp": 0.5, "say": "Sopa do fundo, para todos!", "skills": ["mob_tdg_ship_e_cauldron_fast"], "drop": ["mob_tdg_ship_e_cauldron"]}, {"hp": 0.25, "enrage": 1.25}],
+			{"scale": 1.4, "radius": 1.1, "intro": "Chegaram na hora da janta.", "last_words": "(o caldeirão tomba)"}),
+		_tdg_boss(S, "north", "tdg_ship_north", "Canhoneiro Sem-Olho", "mob_orc_crossbow", ["mob_tdg_ship_n_volley", "mob_tdg_ship_n_chain"],
+			[{"hp": 0.5, "say": "FOGO À VONTADE!", "skills": ["mob_tdg_ship_n_volley_fast"], "drop": ["mob_tdg_ship_n_volley"]}, {"hp": 0.25, "enrage": 1.25}],
+			{"ranged": true, "attack_range": 9.0, "intro": "Não preciso de olho. Preciso de pólvora.", "last_words": "(o pavio apaga)"}),
+		_tdg_boss(S, "hall", "tdg_ship_hall_a", "Primeiro Imediato Vargas", "mob_bandit_thug", ["mob_tdg_ship_h_strike", "mob_tdg_ship_h_mark"],
+			[{"hp": 0.5, "say": "Motim? Neste navio, não.", "enrage": 1.2}], {"council": "tdg_ship_mates", "intro": "Os três imediatos, às ordens do capitão.", "last_words": "(os três caem no convés)"}),
+		_tdg_boss(S, "hall", "tdg_ship_hall_b", "Segundo Imediato Rook", "mob_bandit_poacher", ["mob_tdg_ship_h_hook"],
+			[{"hp": 0.5, "enrage": 1.2}], {"council": "tdg_ship_mates", "ranged": true, "attack_range": 8.0}),
+		_tdg_boss(S, "hall", "tdg_ship_hall_c", "Terceira Imediata Salga", "mob_naga_warrior", ["mob_tdg_ship_h_strike", "mob_tdg_ship_h_mark"],
+			[{"hp": 0.5, "enrage": 1.2}], {"council": "tdg_ship_mates"}),
+		_tdg_boss(S, "final", "tdg_ship_final", "Capitão Morwen Breu", tdg_model("mob_tdg_ship_final"),
+			["mob_tdg_ship_f_cutlass", "mob_tdg_ship_f_hook", "mob_tdg_ship_f_crew"],
+			[{"hp": 0.66, "say": "(o casco racha: o porão está inundando!)", "skills": ["mob_tdg_ship_f_flood"]},
+			 {"hp": 0.33, "say": "(o mastro pega fogo: o capitão ri)", "skills": ["mob_tdg_ship_f_mast", "mob_tdg_ship_f_embers"], "drop": ["mob_tdg_ship_f_flood"], "enrage": 1.25}],
+			{"scale": 1.5, "radius": 1.0, "intro": "Bem-vindos a bordo. Ninguém desembarca.", "last_words": "(o capitão afunda no convés como se fosse água)"}),
+		_tdg_boss(S, "secret", "tdg_ship_secret", "A Viúva", tdg_model("mob_tdg_ship_secret"),
+			["mob_tdg_ship_s_wail", "mob_tdg_ship_s_tide"],
+			[{"hp": 0.75, "say": "(a maré começa a subir)", "skills": ["mob_tdg_ship_s_rise"]},
+			 {"hp": 0.5, "say": "Vocês viram o meu marido?", "skills": ["mob_tdg_ship_s_drowned"], "summon": {"id": "tdg_ship_crew", "count": 3, "max": 4, "own": true}},
+			 {"hp": 0.25, "say": "(a água chega à cintura)", "enrage": 1.3}],
+			{"scale": 1.0, "radius": 1.2, "move_speed": 3.6, "attack_range": 3.4, "intro": "Quem girou o timão do meu navio?", "last_words": "(a Viúva se desfaz em espuma)"}),
+		# ===== Biblioteca Velada (46-48) =====
+		_tdg_boss(B, "west", "tdg_library_west", "Tomo Faminto", "mob_name_ledger", ["mob_tdg_library_w_bite", "mob_tdg_library_w_gulp", "mob_tdg_library_w_pages"],
+			[{"hp": 0.5, "say": "(as páginas batem como dentes)", "skills": ["mob_tdg_library_w_tongue"], "enrage": 1.15}, {"hp": 0.25, "enrage": 1.3}],
+			{"scale": 1.8, "radius": 1.1, "intro": "(o livro se abre sozinho; as páginas têm dentes)", "last_words": "(o tomo se fecha de vez)"}),
+		_tdg_boss(B, "east", "tdg_library_east", "A Leitora Cega", "mob_blind_copyist", ["mob_tdg_library_e_cane", "mob_tdg_library_e_silence", "mob_tdg_library_e_lines"],
+			[{"hp": 0.5, "say": "Silêncio na sala de leitura.", "enrage": 1.15}, {"hp": 0.25, "enrage": 1.3}],
+			{"scale": 1.4, "intro": "Eu ouço as páginas virando. Quem está lendo sem licença?", "last_words": "(ela fecha os olhos que não tinha)"}),
+		_tdg_boss(B, "north", "tdg_library_north_a", "Estante Vetusta", "mob_archive_shelf", ["mob_tdg_library_n_slam", "mob_tdg_library_n_fall"],
+			[{"hp": 0.5, "say": "(as três estantes rangem juntas)", "enrage": 1.2}], {"council": "tdg_library_shelves", "scale": 1.5, "move_speed": 3.6,
+			 "intro": "(três estantes descolam da parede)", "last_words": "(as estantes caem, e os livros se espalham)"}),
+		_tdg_boss(B, "north", "tdg_library_north_b", "Estante Proibida", "mob_archive_shelf", ["mob_tdg_library_n_slam", "mob_tdg_library_n_books"],
+			[{"hp": 0.5, "enrage": 1.2}], {"council": "tdg_library_shelves", "scale": 1.5, "move_speed": 3.6}),
+		_tdg_boss(B, "north", "tdg_library_north_c", "Estante dos Mapas", "mob_archive_shelf", ["mob_tdg_library_n_books"],
+			[{"hp": 0.5, "enrage": 1.2}], {"council": "tdg_library_shelves", "scale": 1.5, "move_speed": 3.6}),
+		_tdg_boss(B, "hall", "tdg_library_hall", "O Revisor", "mob_azhar_scribe", ["mob_tdg_library_h_quill", "mob_tdg_library_h_mark", "mob_tdg_library_h_revise"],
+			[{"hp": 0.6, "say": "Errata!", "skills": ["mob_tdg_library_h_errata"], "summon": {"id": "tdg_library_errata", "count": 2, "max": 3, "own": true}},
+			 {"hp": 0.25, "say": "Tudo isso precisa ser reescrito.", "enrage": 1.3}],
+			{"scale": 1.5, "intro": "Vocês têm erros. Muitos.", "last_words": "(a pena quebra)"}),
+		_tdg_boss(B, "final", "tdg_library_final", "Arquimago Selen Vaux", tdg_model("mob_tdg_library_final"),
+			["mob_tdg_library_f_staff", "mob_tdg_library_f_spin"],
+			[{"hp": 1.0, "ward": 0.3334, "ward_each": true, "ward_of": "tdg_library_portal", "summon": {"id": "tdg_library_portal", "count": 3, "max": 3, "own": true}},
+			 {"hp": 0.6, "say": "(a biblioteca começa a girar em volta dele)", "skills": ["mob_tdg_library_f_shelves"]},
+			 {"hp": 0.3, "say": "A página final. A sua.", "skills": ["mob_tdg_library_f_page"], "enrage": 1.25}],
+			{"scale": 1.6, "ranged": true, "attack_range": 7.0, "intro": "Selen Vaux. Arquimago, bibliotecário, e o último leitor desta casa.",
+			 "last_words": "(os portais se fecham como livros)"}),
+		_tdg_boss(B, "secret", "tdg_library_secret", "O Índice", tdg_model("mob_tdg_library_secret"),
+			["mob_tdg_library_s_strike", "mob_tdg_library_s_rings"],
+			[{"hp": 0.75, "say": "(o Índice copia vocês)", "skills": ["mob_tdg_library_s_copies"], "summon": {"id": "tdg_library_copy", "count": 3, "max": 4, "own": true}},
+			 {"hp": 0.5, "say": "(verbetes cortam o salão)", "skills": ["mob_tdg_library_s_lines"]},
+			 {"hp": 0.25, "say": "Ver também: o fim.", "enrage": 1.3}],
+			{"scale": 1.3, "radius": 1.0, "intro": "Vocês tiraram o livro certo. Eu sou a lista de todos.", "last_words": "(as letras do Índice se apagam uma a uma)"}),
+		# ===== Santuário Afogado (52-53) =====
+		_tdg_boss(T, "west", "tdg_temple_west", "Sacerdotisa de Escama", "mob_naga_tide", ["mob_tdg_temple_w_strike", "mob_tdg_temple_w_current", "mob_tdg_temple_w_tide"],
+			[{"hp": 0.5, "say": "A corrente me escuta.", "enrage": 1.15}, {"hp": 0.25, "enrage": 1.3}],
+			{"scale": 1.5, "intro": "A deusa ainda reza por nós. Vocês, não.", "last_words": "(a água para de correr)"}),
+		_tdg_boss(T, "east", "tdg_temple_east", "O Coral que Come", "mob_root_maw_b2", ["mob_tdg_temple_e_bite", "mob_tdg_temple_e_grasp", "mob_tdg_temple_e_sprout"],
+			[{"hp": 0.5, "say": "(o coral cresce mais rápido)", "enrage": 1.15}, {"hp": 0.25, "enrage": 1.3}],
+			{"scale": 2.0, "radius": 1.6, "move_speed": 0.0, "attack_range": 4.2, "intro": "(o chão de coral se abre num círculo de dentes)", "last_words": "(o coral fica cinza)"}),
+		_tdg_boss(T, "north", "tdg_temple_north_a", "Voz da Maré Alta", "mob_naga_warrior", ["mob_tdg_temple_n_strike", "mob_tdg_temple_n_hook"],
+			[{"hp": 0.5, "say": "Três marés, uma só.", "enrage": 1.2}], {"council": "tdg_temple_triad", "intro": "A Tríade da Maré recebe os afogados.", "last_words": "(as três vozes viram espuma)"}),
+		_tdg_boss(T, "north", "tdg_temple_north_b", "Voz da Maré Baixa", "mob_synapse_link", ["mob_tdg_temple_n_spray"],
+			[{"hp": 0.5, "enrage": 1.2}], {"council": "tdg_temple_triad", "ranged": true, "attack_range": 7.0}),
+		_tdg_boss(T, "north", "tdg_temple_north_c", "Voz da Ressaca", "mob_sporecaster_b3", ["mob_tdg_temple_n_spray", "mob_tdg_temple_n_hook"],
+			[{"hp": 0.5, "enrage": 1.2}], {"council": "tdg_temple_triad", "ranged": true, "attack_range": 7.0}),
+		_tdg_boss(T, "hall", "tdg_temple_hall", "Arauto do Enxame", "mob_brood_queen", ["mob_tdg_temple_h_sting", "mob_tdg_temple_h_eggs", "mob_tdg_temple_h_acid"],
+			[{"hp": 0.5, "say": "(o Arauto mergulha e volta mais rápido)", "enrage": 1.15, "summon": {"id": "tdg_temple_sprout", "count": 2, "max": 3}, "ward": W}, {"hp": 0.2, "enrage": 1.3}],
+			{"scale": 1.1, "radius": 1.3, "intro": "(algo zumbe debaixo da água)", "last_words": "(o zumbido afunda)"}),
+		_tdg_boss(T, "final", "tdg_temple_final", "Nhaal, a Deusa de Coral", tdg_model("mob_tdg_temple_final"),
+			["mob_tdg_temple_f_slap", "mob_tdg_temple_f_hightide"],
+			[{"hp": 0.66, "say": "(bolhas sobem do fundo do templo)", "skills": ["mob_tdg_temple_f_bubbles", "mob_tdg_temple_f_faithful"],
+				"summon": {"id": "tdg_temple_faithful", "count": 2, "max": 4, "own": true}},
+			 {"hp": 0.33, "say": "(as colunas do templo racham: o teto vai cair!)", "skills": ["mob_tdg_temple_f_collapse"], "drop": ["mob_tdg_temple_f_hightide"], "enrage": 1.25}],
+			{"scale": 1.3, "radius": 2.0, "move_speed": 0.0, "attack_range": 5.0, "intro": "(a deusa de coral abre os olhos; a água inteira se curva)",
+			 "last_words": "(Nhaal se fecha como um botão de coral)"}),
+		_tdg_boss(T, "secret", "tdg_temple_secret", "O Peixe Que Sonha", tdg_model("mob_tdg_temple_secret"),
+			["mob_tdg_temple_s_dream", "mob_tdg_temple_s_pull"],
+			[{"hp": 0.75, "say": "(o Peixe sonha com vocês)", "skills": ["mob_tdg_temple_s_dreamers"], "summon": {"id": "tdg_temple_dreamer", "count": 2, "max": 4, "own": true}},
+			 {"hp": 0.5, "say": "(o sonho pinga do teto)", "skills": ["mob_tdg_temple_s_drops"]},
+			 {"hp": 0.25, "say": "(o Peixe se mexe: está acordando)", "enrage": 1.3}],
+			{"scale": 1.2, "radius": 2.0, "move_speed": 0.0, "attack_range": 5.0, "intro": "(algo enorme respira devagar no fundo do altar)", "last_words": "(o Peixe fecha os olhos e não sonha mais)"}),
+		# ===== Profundas de Durgrim (57-58) =====
+		_tdg_boss(D, "west", "tdg_deep_west", "Capataz Autômato", "mob_forge_golem", ["mob_tdg_deep_w_hammer", "mob_tdg_deep_w_carts", "mob_tdg_deep_w_ore"],
+			[{"hp": 0.5, "say": "TURNO. DOBRADO.", "enrage": 1.15}, {"hp": 0.25, "enrage": 1.3}],
+			{"scale": 1.5, "radius": 1.1, "intro": "PONTO. BATIDO. VOCÊS. ATRASADOS.", "last_words": "(as engrenagens param)"}),
+		_tdg_boss(D, "east", "tdg_deep_east", "Golem de Escória", "mob_basalt_golem", ["mob_tdg_deep_e_fist", "mob_tdg_deep_e_lava", "mob_tdg_deep_e_quake"],
+			[{"hp": 0.5, "say": "(a escória do corpo dele escorre mais quente)", "enrage": 1.15}, {"hp": 0.25, "enrage": 1.3}],
+			{"scale": 1.5, "radius": 1.2, "move_speed": 3.8, "intro": "(o monte de escória se levanta)", "last_words": "(a escória esfria e trinca)"}),
+		_tdg_boss(D, "north", "tdg_deep_north_a", "Engenheira-Chefe Hilda", "mob_clan_guard", ["mob_tdg_deep_n_wrench", "mob_tdg_deep_n_hook"],
+			[{"hp": 0.5, "say": "Pressão no máximo!", "enrage": 1.2}], {"council": "tdg_deep_engineers", "intro": "Os Engenheiros não abandonam a mina.", "last_words": "(os três baixam as ferramentas)"}),
+		_tdg_boss(D, "north", "tdg_deep_north_b", "Engenheiro Torvald", "mob_stone_shaman", ["mob_tdg_deep_n_mines"],
+			[{"hp": 0.5, "enrage": 1.2}], {"council": "tdg_deep_engineers", "ranged": true, "attack_range": 7.0}),
+		_tdg_boss(D, "north", "tdg_deep_north_c", "Engenheira Sigrun", "mob_loyal_crossbow", ["mob_tdg_deep_n_mines", "mob_tdg_deep_n_hook"],
+			[{"hp": 0.5, "enrage": 1.2}], {"council": "tdg_deep_engineers", "ranged": true, "attack_range": 8.0}),
+		_tdg_boss(D, "hall", "tdg_deep_hall", "Máquina do Elevador", "mob_siege_cannon", ["mob_tdg_deep_h_shot", "mob_tdg_deep_h_steam"],
+			[{"hp": 0.75, "say": "(primeira parada: algo sobe pelo poço)", "ward": W, "ward_of": "tdg_deep_rider", "summon": {"id": "tdg_deep_rider", "count": 3, "max": 3, "own": true}},
+			 {"hp": 0.5, "say": "(segunda parada)", "ward": W, "ward_of": "tdg_deep_rider", "summon": {"id": "tdg_deep_rider", "count": 3, "max": 3, "own": true}},
+			 {"hp": 0.25, "say": "(terceira parada: a caldeira ferve)", "skills": ["mob_tdg_deep_h_wave"], "ward": W, "ward_of": "tdg_deep_rider",
+				"summon": {"id": "tdg_deep_rider", "count": 4, "max": 4, "own": true}, "enrage": 1.2}],
+			{"scale": 1.4, "radius": 1.4, "move_speed": 0.0, "attack_range": 6.0, "ranged": true, "intro": "(a plataforma range e começa a descer)", "last_words": "(o elevador para no fundo)"}),
+		_tdg_boss(D, "final", "tdg_deep_final", "Durgrim, o Coração-Forja", tdg_model("mob_tdg_deep_final"),
+			["mob_tdg_deep_f_hammer", "mob_tdg_deep_f_strike"],
+			[{"hp": 0.66, "say": "(Durgrim abre a forja do peito)", "skills": ["mob_tdg_deep_f_forge", "mob_tdg_deep_f_sparks"], "summon": {"id": "tdg_deep_spark", "count": 2, "max": 4, "own": true}},
+			 {"hp": 0.33, "say": "A mina é minha. Ela cai comigo.", "skills": ["mob_tdg_deep_f_collapse", "mob_tdg_deep_f_beams"], "drop": ["mob_tdg_deep_f_forge"], "enrage": 1.25}],
+			{"scale": 1.3, "radius": 1.8, "move_speed": 3.6, "attack_range": 3.4, "intro": "Fechei o poço por dentro. Para vocês não saírem.",
+			 "last_words": "(a forja do peito apaga; a mina fica em silêncio)"}),
+		_tdg_boss(D, "secret", "tdg_deep_secret", "O Rei Sob a Pedra", tdg_model("mob_tdg_deep_secret"),
+			["mob_tdg_deep_s_axe", "mob_tdg_deep_s_levers"],
+			[{"hp": 0.75, "say": "(a guarda de pedra acorda)", "skills": ["mob_tdg_deep_s_guard"], "summon": {"id": "tdg_deep_stoneguard", "count": 2, "max": 4, "own": true}},
+			 {"hp": 0.5, "say": "(a rocha racha em veios)", "skills": ["mob_tdg_deep_s_lines"]},
+			 {"hp": 0.25, "say": "Nenhum anão ajoelha. Nem morto.", "enrage": 1.3}],
+			{"scale": 1.4, "radius": 1.1, "intro": "Duas mãos na alavanca. Vocês aprenderam alguma coisa.", "last_words": "(o Rei senta no trono de pedra e não levanta)"}),
+	]
+	# lacaios (0 XP, sem saque)
+	L.append_array([
+		_tdg_add("tdg_frost_frozen", "Monge Preso no Gelo", 24, "mob_cultist", {"move_speed": 0.0, "attack_range": 0.5, "attack_cooldown": 999.0, "color": Color(0.7, 0.85, 1.0)}),
+		_tdg_add("tdg_frost_wyrmling", "Filhote de Geada", 25, "mob_lava_salamander", {"color": Color(0.75, 0.88, 1.0), "hp_mult": 0.8}),
+		_tdg_add("tdg_frost_echo_monk", "Irmão Que Voltou", 25, "mob_ghost", {"color": Color(0.7, 0.85, 1.0), "hp_mult": 0.8}),
+		_tdg_add("tdg_ship_crew", "Tripulante Afogado", 40, "mob_zombie", {"color": Color(0.4, 0.55, 0.5), "hp_mult": 0.8}),
+		_tdg_add("tdg_library_errata", "Errata", 47, "mob_name_ledger", {"color": Color(0.6, 0.45, 0.7), "hp_mult": 0.8}),
+		_tdg_add("tdg_library_portal", "Portal de Leitura", 48, "mob_throne_crystal", {"move_speed": 0.0, "attack_range": 0.5, "attack_cooldown": 999.0, "color": Color(0.8, 0.7, 1.0)}),
+		_tdg_add("tdg_library_copy", "Cópia Mal Lida", 48, "mob_vain_reflection", {"color": Color(0.7, 0.7, 0.85), "hp_mult": 0.7}),
+		_tdg_add("tdg_temple_sprout", "Broto de Coral", 52, "mob_root_maw", {"move_speed": 0.0, "attack_range": 3.0, "color": Color(0.85, 0.5, 0.45), "hp_mult": 0.6}),
+		_tdg_add("tdg_temple_faithful", "Fiel Afogado", 53, "mob_naga_warrior", {"color": Color(0.35, 0.6, 0.55), "hp_mult": 0.8}),
+		_tdg_add("tdg_temple_dreamer", "Sonhado", 53, "mob_ghost", {"color": Color(0.5, 0.7, 0.8), "hp_mult": 0.7}),
+		_tdg_add("tdg_deep_rider", "Passageiro do Poço", 58, "mob_forge_golem", {"color": Color(0.6, 0.5, 0.35), "hp_mult": 0.8, "scale": 0.8}),
+		_tdg_add("tdg_deep_spark", "Gota da Forja", 58, "mob_molten", {"color": Color(0.95, 0.55, 0.2), "hp_mult": 0.7}),
+		_tdg_add("tdg_deep_stoneguard", "Guarda de Pedra", 58, "mob_basalt_golem", {"color": Color(0.5, 0.45, 0.4), "hp_mult": 0.9, "scale": 0.9}),
+	])
+	for d: Dictionary in L:          # modelo novo da masmorra: escala sugerida pelo modelador (substituto fica com a dele)
+		if TDG_MODEL_SCALE.has(str(d.get("model", ""))):
+			d["scale"] = TDG_MODEL_SCALE[d["model"]]
+	return L
+
+static func _theme_dg_loot() -> Array:
+	var out: Array = []
+	for mid in ThemeDungeonsCatalog.DUNGEONS:
+		var s: String = ThemeDungeonsCatalog.SHORT[mid]
+		var m: Array = TDG_MATS[s]
+		out.append(_lt("lt_tdg_%s_pack" % s, [{"item": m[0], "chance": 0.4}, {"item": m[1], "chance": 0.3}, {"item": "potion_hp_m", "chance": 0.1}]))
+		for slot in ThemeDungeonsCatalog.SLOTS:
+			var big: bool = slot in ["final", "secret"]
+			out.append(_lt("lt_tdg_%s_%s" % [s, slot], [{"item": m[0], "chance": 1.0, "min": 4 if big else 2, "max": 6 if big else 4},
+				{"item": m[1], "chance": 1.0, "min": 2 if big else 1, "max": 4 if big else 2}, {"item": "elixir_might", "chance": 1.0 if big else 0.5},
+				{"item": "legend_coin", "chance": 0.5 if big else 0.15}]))
+	return out

@@ -52,6 +52,7 @@ var elem_buttons: Dictionary = {}   # "form:fire" / "mode:attack" -> Button
 var _elem_t := 0.0
 var party_frames: Array = []    # [{id, name, hp, mp, info}]
 var raid_frames: Array = []     # grupo de raide de 10 (RaidFrames): linhas compactas no lugar dos quadros do grupo
+var tdg_door := ""              # Masmorra Temática cuja porta está perto (aviso "[F] Porta: <nome>"; Sim.theme_dg_door_near)
 var raid_door := ""             # raide cuja porta está perto (aviso "[F] Porta da raide"; RaidDoorUi.door_at)
 var invite_panel: Control = null
 var invite_from := -1
@@ -1063,6 +1064,11 @@ func _refresh_hotbar_names() -> void:
 
 ## Tecla de interagir perto do portal de entrada de uma raide: abre a porta (antes do PlayerController mandar o interact à sim).
 func _input(event: InputEvent) -> void:
+	if tdg_door != "" and root.visible and Sim.player != null and not _chat_focus and not npc_ui.is_open() \
+			and event.is_action_pressed("interact") and not event.is_echo():
+		npc_ui.open_theme_dg_door(tdg_door)
+		get_viewport().set_input_as_handled()
+		return
 	if raid_door == "" or not root.visible or Sim.player == null or _chat_focus or npc_ui.is_open():
 		return
 	if event.is_action_pressed("interact") and not event.is_echo():
@@ -1547,14 +1553,18 @@ func _update_gather_prompt(p: SimEntity) -> void:
 	if p.gather_left > 0.0:
 		var vein := MiningSystem.is_vein(p.gather_node)
 		var k := clampf(1.0 - p.gather_left / (MiningSystem.mine_time(p) if vein else Balance.GATHER_TIME), 0.0, 1.0)     # veio: tempo da Mineração
-		gather_label.text = "%s %s %s" % ["Usando" if p.gather_node.has("rift") else ("Minerando" if vein else "Colhendo"), "▮".repeat(int(k * 10.0)), "▯".repeat(10 - int(k * 10.0))]
+		gather_label.text = "%s %s %s" % ["Usando" if p.gather_node.has("rift") or p.gather_node.has("secret") else ("Minerando" if vein else "Colhendo"), "▮".repeat(int(k * 10.0)), "▯".repeat(10 - int(k * 10.0))]
 		return
 	var node := Sim.nearest_gather(p)
 	raid_door = Sim.raid_door_near(p) if node.is_empty() and Sim.maps.has(p.map_id) else ""      # a sim decide a porta (RaidLadderSystem)
 	if raid_door != "":
 		gather_label.text = RaidDoorUi.prompt_text(raid_door, KeyBindings.label("interact"))
 		return
-	if not node.is_empty() and node.has("rift"):          # objeto de missão da Fenda (RiftSystem)
+	tdg_door = Sim.theme_dg_door_near(p) if node.is_empty() and Sim.maps.has(p.map_id) else ""
+	if tdg_door != "":
+		gather_label.text = ThemeDgDoorUi.prompt_text(tdg_door, KeyBindings.label("interact"))
+		return
+	if not node.is_empty() and (node.has("rift") or node.has("secret")):     # objeto da Fenda (RiftSystem) / secreto da Masmorra Temática
 		gather_label.text = "[%s] %s" % [KeyBindings.label("interact"), node["label"]]
 		return
 	gather_label.text = "" if node.is_empty() else "[%s] Colher %s" % [KeyBindings.label("interact"), GameData.items[node["item"]].name]

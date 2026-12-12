@@ -190,6 +190,8 @@ func load_map(def: MapDef) -> Dictionary:
 		return maps[def.id]
 	if def.instance and RiftSystem.is_rift(def.id) and (rift_run.is_empty() or str(rift_run["map"]) != def.id):
 		return {}                                  # Fenda: o mapa só existe aberto pelo RiftSystem (mundo carregado inteiro não a cria)
+	if ThemeDungeonSystem.is_theme(def.id) and (rift_run.is_empty() or str(rift_run["map"]) != def.id):
+		return {}                                  # Masmorra Temática: idem (ThemeDungeonSystem.start)
 	var m := {"def": def, "entities": [], "projectiles": [], "loot": [], "spawners": [], "grid": {}, "colliders": [], "traps": [], "hazards": [],
 		"kills": {}, "elites": {}}         # abates por monstro e o Rei vivo de cada um (Balance.ELITE_*)
 	maps[def.id] = m
@@ -711,6 +713,8 @@ func tick(dt: float) -> void:
 	if not rift_run.is_empty():
 		if RaidLadderSystem.is_raid_run(self):
 			RaidLadderSystem.tick(self, dt)  # raide Heroica do 60 (M4): mesma instância, regra da escada
+		elif ThemeDungeonSystem.is_run(self):
+			ThemeDungeonSystem.tick(self, dt)  # Masmorra Temática: fim quando o jogador sai, evento, bots de fora
 		else:
 			RiftSystem.tick(self, dt)        # Fenda do 60: o jogador saiu = fim (apaga o mapa); bot de fora vai embora
 	if tiers_on:
@@ -2468,6 +2472,8 @@ func _kill(e: SimEntity, killer: SimEntity) -> void:
 		LootSystem.on_monster_killed(self, e, killer)
 		if RaidLadderSystem.is_raid_run(self):
 			RaidLadderSystem.on_kill(self, e)          # raide Heroica do 60 (M4): progresso salvo, 1ª vitória, ala, final
+		elif ThemeDungeonSystem.is_run(self):
+			ThemeDungeonSystem.on_kill(self, e)        # Masmorra Temática: vagas, selo, atalhos, prêmios
 		elif not rift_run.is_empty():
 			RiftSystem.on_kill(self, e)                # Fenda do 60: o Guardião caiu = vitória (Marcas, próximo nível)
 		if e.monster_def.is_boss and RaidLadderSystem.raid_of_map(e.map_id) != "":
@@ -3612,6 +3618,21 @@ func rift_info(e: SimEntity) -> Dictionary:
 ## Sai da Fenda (volta para a frente da Pedra; a Fenda se fecha). false = não está numa.
 func rift_leave(e: SimEntity) -> bool:
 	return RiftSystem.leave(self, e)
+## Masmorras Temáticas (ThemeDungeonSystem; contrato no topo de lá).
+func theme_dg_open(e: SimEntity, id: String, dif: String = "normal") -> String:
+	return ThemeDungeonSystem.open(self, e, id, dif)
+func theme_dg_open_error(e: SimEntity, id: String, dif: String = "normal") -> String:
+	return ThemeDungeonSystem.open_error(self, e, id, dif)
+func theme_dg_info(e: SimEntity, id: String) -> Dictionary:
+	return ThemeDungeonSystem.door_info(self, e, id)
+func theme_dg_pick(id: String, dif: String) -> void:
+	ThemeDungeonSystem.set_pick(id, dif)
+func theme_dg_door_near(e: SimEntity) -> String:
+	return ThemeDungeonSystem.door_near(self, e)
+func theme_dg_leave(e: SimEntity) -> bool:
+	return ThemeDungeonSystem.leave(self, e)
+func theme_dg_tracker() -> String:
+	return ThemeDungeonSystem.tracker_text(self)
 ## Afixos da Mítica no nível `level` (AffixSystem.rows): [{id, name, text}], o mesmo em toda Fenda.
 func rift_affixes(level: int) -> Array:
 	return AffixSystem.rows(level)

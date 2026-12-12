@@ -1,0 +1,466 @@
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+19:45:31 | INFO: Starting glTF 2.0 export
+19:45:31 | INFO: Extracting primitive: mob_tdg_library_secret_body_mesh
+19:45:32 | INFO: Primitives created: 7
+19:45:32 | INFO: Extracting primitive: mob_tdg_library_secret_chest_mesh
+19:45:32 | INFO: Primitives created: 6
+19:45:32 | INFO: Extracting primitive: mob_tdg_library_secret_arm_l_mesh
+19:45:32 | INFO: Primitives created: 3
+19:45:32 | INFO: Extracting primitive: mob_tdg_library_secret_fore_l_mesh
+19:45:32 | INFO: Primitives created: 8
+19:45:32 | INFO: Extracting primitive: mob_tdg_library_secret_arm_r_mesh
+19:45:32 | INFO: Primitives created: 3
+19:45:32 | INFO: Extracting primitive: mob_tdg_library_secret_fore_r_mesh
+19:45:32 | INFO: Primitives created: 8
+19:45:32 | INFO: Extracting primitive: mob_tdg_library_secret_cape_mesh
+19:45:32 | INFO: Primitives created: 4
+19:45:32 | INFO: Extracting primitive: mob_tdg_library_secret_head_mesh
+19:45:32 | INFO: Primitives created: 3
+19:45:32 | INFO: Extracting primitive: mob_tdg_library_secret_core_mesh
+19:45:32 | INFO: Primitives created: 1
+19:45:32 | INFO: Extracting primitive: mob_tdg_library_secret_cover_l_mesh
+19:45:32 | INFO: Primitives created: 4
+19:45:32 | INFO: Extracting primitive: mob_tdg_library_secret_cover_r_mesh
+19:45:32 | INFO: Primitives created: 4
+19:45:32 | INFO: Extracting primitive: mob_tdg_library_secret_leg_l_mesh
+19:45:32 | INFO: Primitives created: 6
+19:45:32 | INFO: Extracting primitive: mob_tdg_library_secret_leg_r_mesh
+19:45:32 | INFO: Primitives created: 6
+19:45:32 | INFO: Extracting primitive: mob_tdg_library_secret_pages_mesh
+19:45:32 | INFO: Primitives created: 3
+19:45:33 | INFO: Finished glTF 2.0 export in 1.0690534114837646 s
+00:05.719  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_0.png'
+00:05.750  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_1.png'
+00:05.797  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_2.png'
+00:05.844  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_3.png'
+00:05.875  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_4.png'
+00:05.922  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_5.png'
+00:05.984  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_6.png'
+00:06.687  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_p0.png'
+00:06.734  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_q0.png'
+00:06.781  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_p1.png'
+00:06.812  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_q1.png'
+00:06.859  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_p2.png'
+00:06.891  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_q2.png'
+00:06.922  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_p3.png'
+00:06.969  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_q3.png'
+00:07.000  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_p4.png'
+00:07.031  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_q4.png'
+00:07.078  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_p5.png'
+00:07.109  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_q5.png'
+00:07.156  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_p6.png'
+00:07.187  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_q6.png'
+00:07.219  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_p7.png'
+00:07.266  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_q7.png'
+00:07.297  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_p8.png'
+00:07.328  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_q8.png'
+00:07.359  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_p9.png'
+00:07.391  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_library_secret_q9.png'
+
+exported C:/Users/luisf/Desktop/projects/ragnaex/.claude/worktrees/wt-tdg-boss-b/assets/models\mob_tdg_library_secret.glb
+MODEL mob_tdg_library_secret 14 malhas 2948 tris clipes: atk_charge atk_claw atk_leap atk_spin atk_sweep atk_throw attack block brace buff_focus buff_guard cast cast_bolt cast_channel cast_fire cast_ground cast_holy cast_ice cast_nature cast_shadow cast_target dash die hit idle jump maul pounce roar run shout slam summon
+BOUNDS mob_tdg_library_secret [-1.75, -1.75, -0.01] [1.75, 1.75, 2.98]
+GROUND mob_tdg_library_secret atk_charge     -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret atk_claw       -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret atk_leap       -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret atk_spin       -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret atk_sweep      -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret atk_throw      -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret attack         -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret block          -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret brace          -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret buff_focus     -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret buff_guard     -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret cast           -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret cast_bolt      -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret cast_channel   -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret cast_fire      -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret cast_ground    -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret cast_holy      -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret cast_ice       -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret cast_nature    -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret cast_shadow    -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret cast_target    -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret dash           -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret die            -0.014 (quadro 16) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret hit            -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret idle           -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret jump           -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret maul           -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret pounce         -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret roar           -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret run            -0.010 (quadro 14) mob_tdg_library_secret_leg_r/?
+GROUND mob_tdg_library_secret shout          -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret slam           -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+GROUND mob_tdg_library_secret summon         -0.008 (quadro 1) mob_tdg_library_secret_leg_l/?
+19:45:43 | INFO: Starting glTF 2.0 export
+19:45:43 | INFO: Extracting primitive: mob_tdg_temple_final_root_mesh
+19:45:43 | INFO: Primitives created: 9
+19:45:43 | INFO: Extracting primitive: mob_tdg_temple_final_body_mesh
+19:45:43 | INFO: Primitives created: 8
+19:45:43 | INFO: Extracting primitive: mob_tdg_temple_final_arm_l_mesh
+19:45:43 | INFO: Primitives created: 1
+19:45:43 | INFO: Extracting primitive: mob_tdg_temple_final_fore_l_mesh
+19:45:43 | INFO: Primitives created: 4
+19:45:43 | INFO: Extracting primitive: mob_tdg_temple_final_pearl_mesh
+19:45:43 | INFO: Primitives created: 2
+19:45:43 | INFO: Extracting primitive: mob_tdg_temple_final_arm_r_mesh
+19:45:43 | INFO: Primitives created: 1
+19:45:43 | INFO: Extracting primitive: mob_tdg_temple_final_fore_r_mesh
+19:45:43 | INFO: Primitives created: 6
+19:45:43 | INFO: Extracting primitive: mob_tdg_temple_final_head_mesh
+19:45:43 | INFO: Primitives created: 8
+19:45:43 | INFO: Extracting primitive: mob_tdg_temple_final_hair_mesh
+19:45:43 | INFO: Primitives created: 2
+19:45:43 | INFO: Extracting primitive: mob_tdg_temple_final_bubbles_mesh
+19:45:43 | INFO: Primitives created: 1
+19:45:43 | INFO: Extracting primitive: mob_tdg_temple_final_fin_mesh
+19:45:43 | INFO: Primitives created: 3
+19:45:43 | INFO: Extracting primitive: mob_tdg_temple_final_tide_mesh
+19:45:43 | INFO: Primitives created: 2
+19:45:43 | INFO: Finished glTF 2.0 export in 0.938910722732544 s
+00:16.078  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_0.png'
+00:16.141  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_1.png'
+00:16.187  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_2.png'
+00:16.250  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_3.png'
+00:16.297  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_4.png'
+00:16.359  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_5.png'
+00:16.406  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_6.png'
+00:17.109  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_p0.png'
+00:17.172  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_q0.png'
+00:17.234  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_p1.png'
+00:17.281  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_q1.png'
+00:17.328  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_p2.png'
+00:17.375  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_q2.png'
+00:17.422  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_p3.png'
+00:17.469  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_q3.png'
+00:17.516  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_p4.png'
+00:17.547  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_q4.png'
+00:17.594  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_p5.png'
+00:17.641  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_q5.png'
+00:17.687  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_p6.png'
+00:17.734  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_q6.png'
+00:17.781  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_p7.png'
+00:17.812  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_q7.png'
+00:17.859  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_p8.png'
+00:17.906  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_q8.png'
+00:17.953  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_p9.png'
+00:18.000  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_final_q9.png'
+
+exported C:/Users/luisf/Desktop/projects/ragnaex/.claude/worktrees/wt-tdg-boss-b/assets/models\mob_tdg_temple_final.glb
+MODEL mob_tdg_temple_final 12 malhas 6938 tris clipes: atk_charge atk_claw atk_leap atk_spin atk_sweep atk_throw attack block brace buff_focus buff_guard cast cast_bolt cast_channel cast_fire cast_ground cast_holy cast_ice cast_nature cast_shadow cast_target dash die hit idle jump maul pounce roar run shout slam summon
+BOUNDS mob_tdg_temple_final [-1.77, -1.75, 0.0] [2.02, 1.85, 4.57]
+GROUND mob_tdg_temple_final atk_charge     0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final atk_claw       0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final atk_leap       0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final atk_spin       0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final atk_sweep      0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final atk_throw      0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final attack         0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final block          0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final brace          0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final buff_focus     0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final buff_guard     0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast           0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_bolt      0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_channel   0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_fire      0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_ground    0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_holy      0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_ice       0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_nature    0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_shadow    0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_target    0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final dash           0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final die            0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final hit            0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final idle           0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final jump           0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final maul           0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final pounce         0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final roar           0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final run            0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final shout          0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final slam           0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final summon         0.000 (quadro 1) mob_tdg_temple_final_root/?
+PLANT mob_tdg_temple_secret die+0.10
+19:45:54 | INFO: Starting glTF 2.0 export
+19:45:54 | INFO: Extracting primitive: mob_tdg_temple_secret_body_mesh
+19:45:54 | INFO: Primitives created: 12
+19:45:54 | INFO: Extracting primitive: mob_tdg_temple_secret_dorsal_mesh
+19:45:54 | INFO: Primitives created: 2
+19:45:54 | INFO: Extracting primitive: mob_tdg_temple_secret_fin_l_mesh
+19:45:54 | INFO: Primitives created: 3
+19:45:54 | INFO: Extracting primitive: mob_tdg_temple_secret_fin_r_mesh
+19:45:54 | INFO: Primitives created: 3
+19:45:54 | INFO: Extracting primitive: mob_tdg_temple_secret_head_mesh
+19:45:54 | INFO: Primitives created: 6
+19:45:54 | INFO: Extracting primitive: barb_mesh.001
+19:45:54 | INFO: Primitives created: 1
+19:45:54 | INFO: Extracting primitive: barb_mesh
+19:45:54 | INFO: Primitives created: 1
+19:45:54 | INFO: Extracting primitive: mob_tdg_temple_secret_core_mesh
+19:45:54 | INFO: Primitives created: 1
+19:45:54 | INFO: Extracting primitive: mob_tdg_temple_secret_jaw_mesh
+19:45:54 | INFO: Primitives created: 2
+19:45:54 | INFO: Extracting primitive: mob_tdg_temple_secret_lids_mesh
+19:45:54 | INFO: Primitives created: 1
+19:45:54 | INFO: Extracting primitive: mob_tdg_temple_secret_tail1_mesh
+19:45:54 | INFO: Primitives created: 2
+19:45:54 | INFO: Extracting primitive: mob_tdg_temple_secret_tail2_mesh
+19:45:54 | INFO: Primitives created: 3
+19:45:54 | INFO: Extracting primitive: mob_tdg_temple_secret_dream_mesh
+19:45:54 | INFO: Primitives created: 2
+19:45:55 | INFO: Finished glTF 2.0 export in 0.9855563640594482 s
+00:27.781  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_0.png'
+00:27.828  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_1.png'
+00:27.891  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_2.png'
+00:27.953  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_3.png'
+00:28.016  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_4.png'
+00:28.078  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_5.png'
+00:28.125  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_6.png'
+00:28.828  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_p0.png'
+00:28.875  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_q0.png'
+00:28.922  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_p1.png'
+00:28.969  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_q1.png'
+00:29.031  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_p2.png'
+00:29.078  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_q2.png'
+00:29.125  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_p3.png'
+00:29.156  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_q3.png'
+00:29.203  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_p4.png'
+00:29.250  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_q4.png'
+00:29.297  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_p5.png'
+00:29.344  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_q5.png'
+00:29.391  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_p6.png'
+00:29.437  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_q6.png'
+00:29.469  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_p7.png'
+00:29.516  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_q7.png'
+00:29.562  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_p8.png'
+00:29.594  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_q8.png'
+00:29.656  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_p9.png'
+00:29.703  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_temple_secret_q9.png'
+
+exported C:/Users/luisf/Desktop/projects/ragnaex/.claude/worktrees/wt-tdg-boss-b/assets/models\mob_tdg_temple_secret.glb
+MODEL mob_tdg_temple_secret 13 malhas 5622 tris clipes: atk_charge atk_claw atk_leap atk_spin atk_sweep atk_throw attack block brace buff_focus buff_guard cast cast_bolt cast_channel cast_fire cast_ground cast_holy cast_ice cast_nature cast_shadow cast_target dash die hit idle jump maul pounce roar run shout slam summon
+BOUNDS mob_tdg_temple_secret [-1.62, -2.11, 0.33] [1.55, 3.28, 3.49]
+GROUND mob_tdg_temple_secret atk_charge     0.172 (quadro 3) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret atk_claw       0.260 (quadro 4) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret atk_leap       0.172 (quadro 6) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret atk_spin       0.223 (quadro 7) barb/?
+GROUND mob_tdg_temple_secret atk_sweep      0.223 (quadro 7) barb/?
+GROUND mob_tdg_temple_secret atk_throw      0.260 (quadro 4) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret attack         0.260 (quadro 3) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret block          0.306 (quadro 8) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret brace          0.306 (quadro 6) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret buff_focus     0.136 (quadro 8) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret buff_guard     0.306 (quadro 6) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret cast           0.048 (quadro 10) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret cast_bolt      0.136 (quadro 7) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret cast_channel   0.136 (quadro 14) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret cast_fire      0.136 (quadro 8) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret cast_ground    0.048 (quadro 10) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret cast_holy      0.136 (quadro 8) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret cast_ice       0.136 (quadro 8) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret cast_nature    0.048 (quadro 9) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret cast_shadow    0.136 (quadro 8) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret cast_target    0.136 (quadro 8) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret dash           0.333 (quadro 1) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret die            -0.030 (quadro 29) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret hit            0.246 (quadro 2) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret idle           0.228 (quadro 65) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret jump           0.235 (quadro 3) barb/?
+GROUND mob_tdg_temple_secret maul           0.260 (quadro 4) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret pounce         0.172 (quadro 5) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret roar           0.136 (quadro 7) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret run            0.197 (quadro 35) barb/?
+GROUND mob_tdg_temple_secret shout          0.136 (quadro 7) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret slam           0.048 (quadro 8) mob_tdg_temple_secret_body/?
+GROUND mob_tdg_temple_secret summon         0.225 (quadro 11) mob_tdg_temple_secret_body/?
+PLANT mob_tdg_deep_final die+0.06
+19:46:06 | INFO: Starting glTF 2.0 export
+19:46:06 | INFO: Extracting primitive: mob_tdg_deep_final_body_mesh
+19:46:06 | INFO: Primitives created: 7
+19:46:06 | INFO: Extracting primitive: mob_tdg_deep_final_arm_l_mesh
+19:46:06 | INFO: Primitives created: 3
+19:46:06 | INFO: Extracting primitive: mob_tdg_deep_final_fore_l_mesh
+19:46:06 | INFO: Primitives created: 3
+19:46:06 | INFO: Extracting primitive: mob_tdg_deep_final_arm_r_mesh
+19:46:06 | INFO: Primitives created: 3
+19:46:06 | INFO: Extracting primitive: mob_tdg_deep_final_fore_r_mesh
+19:46:06 | INFO: Primitives created: 5
+19:46:06 | INFO: Extracting primitive: mob_tdg_deep_final_bellow_l_mesh
+19:46:06 | INFO: Primitives created: 4
+19:46:06 | INFO: Extracting primitive: mob_tdg_deep_final_bellow_r_mesh
+19:46:06 | INFO: Primitives created: 4
+19:46:06 | INFO: Extracting primitive: mob_tdg_deep_final_core_mesh
+19:46:06 | INFO: Primitives created: 1
+19:46:06 | INFO: Extracting primitive: mob_tdg_deep_final_door_l_mesh
+19:46:06 | INFO: Primitives created: 4
+19:46:06 | INFO: Extracting primitive: mob_tdg_deep_final_door_r_mesh
+19:46:06 | INFO: Primitives created: 4
+19:46:06 | INFO: Extracting primitive: mob_tdg_deep_final_head_mesh
+19:46:06 | INFO: Primitives created: 5
+19:46:06 | INFO: Extracting primitive: mob_tdg_deep_final_leg_l_mesh
+19:46:06 | INFO: Primitives created: 4
+19:46:06 | INFO: Extracting primitive: mob_tdg_deep_final_leg_r_mesh
+19:46:06 | INFO: Primitives created: 4
+19:46:07 | INFO: Finished glTF 2.0 export in 0.9356906414031982 s
+00:39.828  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_0.png'
+00:39.875  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_1.png'
+00:39.937  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_2.png'
+00:40.000  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_3.png'
+00:40.062  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_4.png'
+00:40.109  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_5.png'
+00:40.172  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_6.png'
+00:40.875  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_p0.png'
+00:40.922  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_q0.png'
+00:40.969  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_p1.png'
+00:41.016  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_q1.png'
+00:41.062  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_p2.png'
+00:41.094  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_q2.png'
+00:41.156  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_p3.png'
+00:41.187  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_q3.png'
+00:41.250  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_p4.png'
+00:41.281  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_q4.png'
+00:41.328  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_p5.png'
+00:41.375  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_q5.png'
+00:41.437  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_p6.png'
+00:41.484  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_q6.png'
+00:41.516  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_p7.png'
+00:41.562  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_q7.png'
+00:41.609  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_p8.png'
+00:41.656  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_q8.png'
+00:41.703  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_p9.png'
+00:41.750  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_final_q9.png'
+
+exported C:/Users/luisf/Desktop/projects/ragnaex/.claude/worktrees/wt-tdg-boss-b/assets/models\mob_tdg_deep_final.glb
+MODEL mob_tdg_deep_final 13 malhas 3836 tris clipes: atk_charge atk_claw atk_leap atk_spin atk_sweep atk_throw attack block brace buff_focus buff_guard cast cast_bolt cast_channel cast_fire cast_ground cast_holy cast_ice cast_nature cast_shadow cast_target dash die hit idle jump maul pounce roar run shout slam summon
+BOUNDS mob_tdg_deep_final [-1.81, -1.03, 0.0] [1.76, 1.21, 3.08]
+GROUND mob_tdg_deep_final atk_charge     0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final atk_claw       0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final atk_leap       0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final atk_spin       0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final atk_sweep      0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final atk_throw      0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final attack         0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final block          0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final brace          0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final buff_focus     0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final buff_guard     0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final cast           0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final cast_bolt      0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final cast_channel   0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final cast_fire      0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final cast_ground    0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final cast_holy      0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final cast_ice       0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final cast_nature    0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final cast_shadow    0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final cast_target    0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final dash           0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final die            -0.030 (quadro 25) mob_tdg_deep_final_fore_r/?
+GROUND mob_tdg_deep_final hit            0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final idle           0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final jump           0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final maul           0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final pounce         0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final roar           0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final run            -0.009 (quadro 14) mob_tdg_deep_final_leg_r/?
+GROUND mob_tdg_deep_final shout          0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final slam           0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+GROUND mob_tdg_deep_final summon         0.000 (quadro 1) mob_tdg_deep_final_leg_l/?
+19:46:16 | INFO: Starting glTF 2.0 export
+19:46:16 | INFO: Extracting primitive: mob_tdg_deep_secret_root_mesh
+19:46:16 | INFO: Primitives created: 7
+19:46:16 | INFO: Extracting primitive: mob_tdg_deep_secret_body_mesh
+19:46:16 | INFO: Primitives created: 6
+19:46:16 | INFO: Extracting primitive: mob_tdg_deep_secret_arm_l_mesh
+19:46:16 | INFO: Primitives created: 2
+19:46:16 | INFO: Extracting primitive: mob_tdg_deep_secret_fore_l_mesh
+19:46:16 | INFO: Primitives created: 4
+19:46:16 | INFO: Extracting primitive: mob_tdg_deep_secret_arm_r_mesh
+19:46:16 | INFO: Primitives created: 2
+19:46:16 | INFO: Extracting primitive: mob_tdg_deep_secret_fore_r_mesh
+19:46:16 | INFO: Primitives created: 4
+19:46:16 | INFO: Extracting primitive: mob_tdg_deep_secret_head_mesh
+19:46:16 | INFO: Primitives created: 5
+19:46:16 | INFO: Extracting primitive: mob_tdg_deep_secret_beard_mesh
+19:46:16 | INFO: Primitives created: 3
+19:46:16 | INFO: Extracting primitive: mob_tdg_deep_secret_crown_mesh
+19:46:16 | INFO: Primitives created: 1
+19:46:16 | INFO: Extracting primitive: mob_tdg_deep_secret_lever_l_mesh
+19:46:16 | INFO: Primitives created: 4
+19:46:16 | INFO: Extracting primitive: mob_tdg_deep_secret_lever_r_mesh
+19:46:16 | INFO: Primitives created: 4
+19:46:16 | INFO: Extracting primitive: mob_tdg_deep_secret_rubble_mesh
+19:46:16 | INFO: Primitives created: 2
+19:46:17 | INFO: Finished glTF 2.0 export in 1.0105326175689697 s
+00:50.047  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_0.png'
+00:50.094  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_1.png'
+00:50.141  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_2.png'
+00:50.187  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_3.png'
+00:50.234  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_4.png'
+00:50.281  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_5.png'
+00:50.328  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_6.png'
+00:51.047  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_p0.png'
+00:51.078  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_q0.png'
+00:51.109  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_p1.png'
+00:51.156  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_q1.png'
+00:51.187  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_p2.png'
+00:51.219  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_q2.png'
+00:51.250  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_p3.png'
+00:51.297  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_q3.png'
+00:51.375  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_p4.png'
+00:51.406  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_q4.png'
+00:51.469  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_p5.png'
+00:51.500  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_q5.png'
+00:51.531  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_p6.png'
+00:51.562  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_q6.png'
+00:51.609  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_p7.png'
+00:51.641  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_q7.png'
+00:51.672  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_p8.png'
+00:51.703  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_q8.png'
+00:51.750  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_p9.png'
+00:51.781  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-boss-b\production\qa\evidence\theme_dg\bosses_b\_mob_tdg_deep_secret_q9.png'
+
+exported C:/Users/luisf/Desktop/projects/ragnaex/.claude/worktrees/wt-tdg-boss-b/assets/models\mob_tdg_deep_secret.glb
+MODEL mob_tdg_deep_secret 12 malhas 3440 tris clipes: atk_charge atk_claw atk_leap atk_spin atk_sweep atk_throw attack block brace buff_focus buff_guard cast cast_bolt cast_channel cast_fire cast_ground cast_holy cast_ice cast_nature cast_shadow cast_target dash die hit idle jump maul pounce roar run shout slam summon
+BOUNDS mob_tdg_deep_secret [-3.18, -2.95, 0.0] [2.79, 2.54, 3.81]
+GROUND mob_tdg_deep_secret atk_charge     0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret atk_claw       0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret atk_leap       0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret atk_spin       0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret atk_sweep      0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret atk_throw      0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret attack         0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret block          0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret brace          0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret buff_focus     0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret buff_guard     0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret cast           0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret cast_bolt      0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret cast_channel   0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret cast_fire      0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret cast_ground    0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret cast_holy      0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret cast_ice       0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret cast_nature    0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret cast_shadow    0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret cast_target    0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret dash           0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret die            0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret hit            0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret idle           0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret jump           0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret maul           0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret pounce         0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret roar           0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret run            0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret shout          0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret slam           0.000 (quadro 1) mob_tdg_deep_secret_root/?
+GROUND mob_tdg_deep_secret summon         0.000 (quadro 1) mob_tdg_deep_secret_root/?
+preview done
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

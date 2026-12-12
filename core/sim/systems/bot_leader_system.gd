@@ -278,6 +278,37 @@ static func _trip_vars(b: BotBrain, e: SimEntity) -> Dictionary:
 # ---------------------------------------------------------------------------
 # FALA DO PLANO (canal do grupo)
 
+## Masmorra Temática (ThemeDungeonSystem): um bot do grupo de `p` anuncia no canal do grupo para onde vão agora: a ala não limpa
+## mais perto de `p` ("wing_next"), o Salão com o Selo aberto ("wing_seal") ou o final ("wing_final"). Devolve o texto ("" = nada).
+static func announce_wing(sim, p: SimEntity) -> String:
+	if p == null or not ThemeDungeonSystem.is_run(sim):
+		return ""
+	var speaker: SimEntity = null
+	for o: SimEntity in PartySystem.party_members(sim, p):
+		if o != p and o.kind == SimEntity.Kind.BOT and o.is_alive() and o.brain is BotBrain:
+			speaker = o
+			break
+	if speaker == null:
+		return ""
+	var run: Dictionary = sim.rift_run
+	var lay := ThemeDungeonSystem.layout(str(run["tdg"]))
+	var kind := ""
+	var vars := {}
+	var best := INF
+	for w in MapsCatalog.THEME_DG_WINGS:
+		if not bool(run["slots"][w]["dead"]) and (lay["slots"] as Dictionary).has(w):
+			var d: float = (lay["slots"][w] as Vector3).distance_to(p.position)
+			if d < best:
+				best = d
+				kind = "wing_next"
+				vars = {"wing": MapsCatalog.THEME_DG_SLOT_NAMES[w]}
+	if kind == "":
+		kind = "wing_seal" if not bool(run["slots"]["hall"]["dead"]) else ("wing_final" if not bool(run["slots"]["final"]["dead"]) else "")
+	if kind == "":
+		return ""
+	var L: Dictionary = (speaker.brain as BotBrain).lead
+	return str(L.get("plan", "")) if say(sim, speaker, L, kind, vars, kind + str(vars.get("wing", ""))) else ""
+
 ## Diz uma fala do tipo `kind` (BotsCatalog.LEADER_LINES). `key` = o que não se repete antes de BOT_LEADER_SAY_REPEAT
 ## (padrão: o próprio tipo). Devolve se a fala foi aceita (dita agora ou guardada para a próxima vez).
 static func say(sim, e: SimEntity, L: Dictionary, kind: String, vars: Dictionary = {}, key: String = "") -> bool:

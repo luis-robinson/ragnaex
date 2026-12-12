@@ -95,6 +95,8 @@ func load_all() -> void:
 	for f in CardsCatalog.FAMILY:
 		for fm in CardsCatalog.FAMILY[f]:
 			card_family[fm] = f
+	for fm in CardsCatalog.TDG_FAMILY:              # Masmorras Temáticas
+		card_family[fm] = CardsCatalog.TDG_FAMILY[fm]
 	for echo in CardsCatalog.ECHOES:
 		if card_of.has(CardsCatalog.ECHOES[echo]):
 			card_of[echo] = card_of[CardsCatalog.ECHOES[echo]]

@@ -281,6 +281,8 @@ static func event_line(ev: Dictionary) -> String:
 static func _tracker(run: Dictionary) -> String:
 	if run.is_empty():
 		return ""
+	if bool(run.get("theme", false)):           # Masmorra Temática: "Alas: n/3 · Selo ... · Secreto: ?"
+		return "[b][color=#59ffa0]%s[/color][/b]\n   %s\n" % [str(run.get("name", "")), str(run.get("tracker", ""))]
 	var big := run.has("bosses") and not (run["bosses"] as Array).is_empty()
 	if not big and (run.get("quests", []) as Array).is_empty():
 		return ""

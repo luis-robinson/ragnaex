@@ -47,6 +47,7 @@ signal equipment_changed(entity_id: int)
 signal paragon_changed(entity_id: int)     # Maestria do 60: nível ou pontos mudaram (ParagonSystem)
 signal profession_changed(entity_id: int, prof: String, level: int, levels_gained: int)     # ProfessionSystem.add_xp
 signal fishing_changed(entity_id: int, state: String)     # FishingSystem: "cast" | "bite" | "caught" | "early" | "escaped" | "cancel"
+signal theme_dg_door(map_id: String)     # Masmorra Temática: o jogador andou no portal (ThemeDungeonSystem.portal): abre a janela da porta
 signal rift_changed(map_id: String, state: String)     # Fendas do 60 (RiftSystem): "open" | "won" | "closed"
 signal raid_changed(state: String)     # raides do 60 (M4; RaidGroupSystem/RaidLadderSystem): linked, unlinked, open, boss_down, wing, won, reset, closed
 signal boss_transition(entity_id: int, state: String)     # R1 (M5, R-N2): chefe entra na transição ("hold") / volta ("done"; Vessaline Erguida)

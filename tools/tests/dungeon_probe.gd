@@ -4,6 +4,7 @@ extends Node
 ##   godot --headless --path . tools/tests/dungeon_probe.tscn -- --dg=dg60_spike [--trials=3] [--level=60]
 ##       [--comp=paladin:guardiao,bishop:sacerdote,berserker:,elementalist:,ranger:] [--seed=1] [--minutes=60]
 ##       [--no_bot_dungeon] [--verbose] [--dt=0.0166667] [--diff=normal|base|heroic|mythic] [--mythic_level=L]
+## Masmorra Temática (--dg=dg_frost_abbey ...): abre pela ThemeDungeonSystem.start (normal/heroic); passe --level da faixa (ex. 25).
 ## --diff=mythic (só com Fenda do catálogo): Mítica no nível --mythic_level (padrão 1) com os afixos (AffixSystem); linha AFFIX por corrida.
 ## --diff=normal (padrão): vida × Balance.DG60_NORMAL por entidade (bando pack_hp, chefe boss_hp; pelo rift_hp_mult, como a Fenda);
 ##   base = ×1 (como antes da decisão de 2026-12-08), para comparar.
@@ -227,10 +228,16 @@ func _trial(def: MapDef, trial: int, comp: Array, level: int, seed0: int, limit:
 			Sim.party_invite(lead, party[i])
 			Sim.party_accept(party[i])
 		Sim.player = lead
-		RiftSystem.start(Sim, lead, def.id, _mlevel if _diff == "mythic" else 1, _diff)
-		m = Sim.maps[def.id]
-		_scale_probe(m)
-		entry = RiftSystem.entry_point(Sim, def.id)
+		if def.id in ThemeDungeonsCatalog.DUNGEONS:      # Masmorra Temática (2026-12-11): ThemeDungeonSystem, use --level da faixa
+			ThemeDungeonSystem.start(Sim, lead, def.id, "heroic" if _diff == "heroic" else "normal")
+			m = Sim.maps[def.id]
+			_scale_probe(m)
+			entry = def.spawn_point
+		else:
+			RiftSystem.start(Sim, lead, def.id, _mlevel if _diff == "mythic" else 1, _diff)
+			m = Sim.maps[def.id]
+			_scale_probe(m)
+			entry = RiftSystem.entry_point(Sim, def.id)
 	else:
 		m = Sim.load_map(def)
 		_fill(m)

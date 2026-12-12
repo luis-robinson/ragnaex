@@ -252,7 +252,7 @@ func save_player(p: SimEntity) -> void:
 	for slot in p.equipment:
 		if p.equipment[slot] != null:
 			eq[str(int(slot))] = p.equipment[slot].id
-	var place := RiftSystem.save_place(p) if RiftSystem.is_rift(p.map_id) else ArenaSystem.save_place(Sim, p)
+	var place := RiftSystem.save_place(p) if RiftSystem.is_rift(p.map_id) else (ThemeDungeonSystem.save_place(p) if ThemeDungeonSystem.is_theme(p.map_id) else ArenaSystem.save_place(Sim, p))
 	if ArenaPvpSystem.is_pvp_map(p.map_id) and not ArenaPvpSystem.save_place(Sim, p).is_empty():
 		place = ArenaPvpSystem.save_place(Sim, p)     # Arena PvP: luta no meio nunca vai no save     # Fenda: a frente da Pedra; Campo de Caça: o lugar de onde entrou
 	if p.gvg_side != "" and not Sim.gvg.is_empty():

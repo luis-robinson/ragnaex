@@ -25,7 +25,7 @@ func _ready() -> void:
 		var q: QuestDef = GameData.quests[qid]
 		var act: int = act_of.get(qid, 0)
 		if act == 0:                     # resto do catálogo = Ato I; introdução, caçadas geradas e nível 50+ vão pela faixa de nível
-			var by_level: bool = QuestsCatalog.is_intro(qid) or qid.begins_with("h_") or q.level_req >= 50
+			var by_level: bool = QuestsCatalog.is_intro(qid) or qid.begins_with("h_") or qid.begins_with("tdg_") or q.level_req >= 50   # Masmorras Temáticas: ato pela faixa
 			act = QuestCodes.act_of_level(q.level_req) if by_level else 1
 		var key := str(act) + ("R" if q.repeatable else "")
 		var n: int = int(next.get(key, 0)) + 1

@@ -428,6 +428,9 @@ func after_start() -> void:
 	if DevArgs.flag("--vault_shot"):    # --vault_shot=<pasta>: Cofre da Concórdia (M2) em 3/8, aberto com 3 peças e depois de escolher; sai
 		_smoke_test = false
 		_vault_shot(DevArgs.value("--vault_shot"))
+	if DevArgs.flag("--theme_dg_shot"):  # --theme_dg_shot=<pasta>: porta da Masmorra Temática (Heroica trancada/aberta) e o rastreador dentro; sai
+		_smoke_test = false
+		_theme_dg_shot(DevArgs.value("--theme_dg_shot"))
 	if DevArgs.flag("--raid60_shot"):   # --raid60_shot=<pasta>: porta da raide do 60 (trancada/aberta), os 10 quadros dentro da Heroica e o /r; sai
 		_smoke_test = false
 		_raid60_shot(DevArgs.value("--raid60_shot"))
@@ -5892,4 +5895,64 @@ func _game_end_shot(path: String) -> void:
 	scr._on_continue()
 	await get_tree().process_frame
 	print("GAME_END_SHOT continuar seen_after=%s screen=%s" % [Sim.player.game_end_seen, hud.game_end_screen != null])
+	get_tree().quit()
+
+## --theme_dg_shot=<pasta> (masmorras-tematicas §3.7): jogador 24 com grupo na porta do Mosteiro do Pico Gelado (field_ruins):
+## a_door_locked (Heroica trancada), b_door_heroic (Normal vencida + nível 60, Heroica marcada; só foto), c_inside (Entrar na Normal:
+## rastreador "Alas" e o anúncio da ala no chat). Imprime THEME_DG_SHOT.
+func _theme_dg_shot(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var p := Sim.player
+	var hud = main.hud
+	await get_tree().create_timer(2.0).timeout
+	Sim.sync()
+	var id := "dg_frost_abbey"
+	var host := str(MapsCatalog.THEME_DUNGEONS[id]["entrance"])
+	p.level = 24
+	if p.build_id == "":
+		p.build_id = str(p.class_def.builds[0]["id"])
+	p.recompute_stats()
+	p.heal_full()
+	var back: Array = ThemeDungeonSystem.layout(id)["back"]
+	var spot: Vector3 = back[1]
+	if p.map_id != host:
+		PortalSystem.change_map(Sim, p, host, spot)
+	p.position = spot
+	for b: SimEntity in Sim.entities.values():
+		if Sim.party_members(p).size() >= 3:
+			break
+		if b.kind == SimEntity.Kind.BOT and b.party_id < 0 and b.is_alive():
+			Sim.party_invite(p, b)
+			PartySystem.party_accept(Sim, b)
+	p.dungeon60 = {}
+	Events.flush(Sim)
+	main.camera.distance = 14.0
+	var shot := func(n: String) -> void:
+		await get_tree().create_timer(0.8).timeout
+		get_viewport().get_texture().get_image().save_png(dir.path_join(n + ".png"))
+		print("THEME_DG_SHOT %s" % n)
+	await get_tree().create_timer(2.5).timeout
+	var ui = hud.npc_ui
+	print("THEME_DG_SHOT door=%s near=%s party=%d" % [hud.tdg_door, Sim.theme_dg_door_near(p), Sim.party_members(p).size()])
+	ui.open_theme_dg_door(id)
+	await shot.call("a_door_locked")
+	Sim.sync()
+	p.dungeon60 = {id: {"normal": true, "heroic": false}}
+	p.level = Balance.THEME_DG_HEROIC_LEVEL
+	ThemeDgDoorUi.sel = "heroic"
+	ui._rebuild()
+	await shot.call("b_door_heroic")
+	Sim.sync()
+	p.dungeon60 = {}
+	p.level = 24
+	p.recompute_stats()
+	ThemeDgDoorUi.sel = "normal"
+	ThemeDgDoorUi._enter(ui)
+	print("THEME_DG_SHOT enter msg=\"%s\" run=%s" % [ThemeDgDoorUi.msg, ThemeDungeonSystem.is_run(Sim)])
+	Events.flush(Sim)
+	await get_tree().create_timer(3.0).timeout
+	Sim.sync()
+	print("THEME_DG_SHOT tracker=\"%s\"" % Sim.theme_dg_tracker())
+	await shot.call("c_inside")
+	print("THEME_DG_SHOT ok")
 	get_tree().quit()

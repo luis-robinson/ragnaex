@@ -140,6 +140,17 @@ const COMMONS := [
 	["rubro_brute_g2", "head", "cc_resist_pct", "", "bronze_forges"],
 	["votive_molten_g1", "offhand", "ranged_def", "", "bronze_forges"],
 	["votive_molten_g2", "accessory", "heal_taken_pct", "", "bronze_forges"],
+	# Masmorras Temáticas (P4): 6 comuns por masmorra em 2 grupos de 3 (D7); os outros 2 notáveis viram núcleo (lista CORES)
+	["tdg_frost_monk", "chest", "hp_pct", "", "tdg_frost_a"], ["tdg_frost_bellringer", "offhand", "thorns", "", "tdg_frost_a"], ["tdg_frost_hound", "boots", "speed_pct", "", "tdg_frost_a"],
+	["tdg_frost_shade", "weapon", "proc_slow", "", "tdg_frost_b"], ["tdg_frost_monk_n", "head", "cc_resist_pct", "", "tdg_frost_b"], ["tdg_frost_bellringer_n", "accessory", "mp_regen_combat", "", "tdg_frost_b"],
+	["tdg_ship_drowned", "chest", "heal_taken_pct", "", "tdg_ship_a"], ["tdg_ship_gunner", "weapon", "crit", "", "tdg_ship_a"], ["tdg_ship_rat", "offhand", "thorns", "", "tdg_ship_a"],
+	["tdg_ship_wisp", "head", "mp_regen_combat", "", "tdg_ship_b"], ["tdg_ship_gunner_n", "accessory", "gold_pct", "", "tdg_ship_b"], ["tdg_ship_wisp_n", "boots", "dash_pct", "", "tdg_ship_b"],
+	["tdg_library_tome", "accessory", "xp_pct", "", "tdg_library_a"], ["tdg_library_golem", "chest", "def_pct", "", "tdg_library_a"], ["tdg_library_scribe", "head", "mp_regen_combat", "", "tdg_library_a"],
+	["tdg_library_quill", "boots", "evasion", "", "tdg_library_b"], ["tdg_library_tome_n", "weapon", "proc_poison", "", "tdg_library_b"], ["tdg_library_golem_n", "offhand", "thorns", "", "tdg_library_b"],
+	["tdg_temple_acolyte", "chest", "heal_taken_pct", "", "tdg_temple_a"], ["tdg_temple_coral", "offhand", "thorns", "", "tdg_temple_a"], ["tdg_temple_eel", "boots", "speed_pct", "", "tdg_temple_a"],
+	["tdg_temple_spawn", "weapon", "proc_poison", "", "tdg_temple_b"], ["tdg_temple_acolyte_n", "head", "cc_resist_pct", "", "tdg_temple_b"], ["tdg_temple_spawn_n", "accessory", "xp_pct", "", "tdg_temple_b"],
+	["tdg_deep_automaton", "chest", "def_pct", "", "tdg_deep_a"], ["tdg_deep_miner", "accessory", "gold_pct", "", "tdg_deep_a"], ["tdg_deep_bat", "weapon", "crit", "", "tdg_deep_a"],
+	["tdg_deep_slag", "chest", "hp_pct", "", "tdg_deep_b"], ["tdg_deep_slag_n", "head", "cc_resist_pct", "", "tdg_deep_b"], ["tdg_deep_miner_n", "boots", "speed_pct", "", "tdg_deep_b"],
 ]
 
 ## Núcleos: [monstro, encaixe, efeito]. Chefe ou monstro comum (o MonsterDef diz).
@@ -184,6 +195,21 @@ const CORES := [
 	["boss_hargo", "accessory", "kill_heal"], ["boss_houndmistress", "boots", "speed_pct"], ["boss_lanista", "weapon", "crit_dmg_pct"],
 	["boss_founder", "chest", "def_pct"], ["boss_eternal_champion", "weapon", "atk_pct"], ["herald", "head", "cdr"],
 	["boss_red_throne", "chest", "dr_pct"],
+	# Masmorras Temáticas (P4): 2 notáveis de bando por masmorra ("~2-3 núcleos por zona", cartas.md §3.2)
+	["tdg_frost_hound_n", "weapon", "crit"], ["tdg_frost_shade_n", "boots", "evasion"], ["tdg_ship_drowned_n", "head", "cc_resist_pct"], ["tdg_ship_rat_n", "chest", "def_pct"],
+	["tdg_library_scribe_n", "accessory", "mp_cost_pct"], ["tdg_library_quill_n", "weapon", "crit"], ["tdg_temple_coral_n", "chest", "hp_pct"], ["tdg_temple_eel_n", "boots", "evasion"],
+	["tdg_deep_automaton_n", "offhand", "thorns"], ["tdg_deep_bat_n", "accessory", "kill_heal"],
+	# Masmorras Temáticas (P4): núcleo de cada chefe (o conselho conta pelo 1º membro)
+	["tdg_frost_west", "accessory", "mp_regen_combat"], ["tdg_frost_east", "weapon", "frost_pct"], ["tdg_frost_north_a", "head", "cdr"],
+	["tdg_frost_hall", "chest", "dr_pct"], ["tdg_frost_final", "weapon", "crit_dmg_pct"], ["tdg_frost_secret", "offhand", "block"],
+	["tdg_ship_west", "boots", "speed_pct"], ["tdg_ship_east", "chest", "heal_pct"], ["tdg_ship_north", "weapon", "crit"],
+	["tdg_ship_hall_a", "head", "threat_pct"], ["tdg_ship_final", "weapon", "lifesteal"], ["tdg_ship_secret", "accessory", "kill_heal"],
+	["tdg_library_west", "accessory", "mp_cost_pct"], ["tdg_library_east", "head", "cdr"], ["tdg_library_north_a", "offhand", "dr_pct"],
+	["tdg_library_hall", "head", "buff_pct"], ["tdg_library_final", "weapon", "matk_pct"], ["tdg_library_secret", "accessory", "summon_time_pct"],
+	["tdg_temple_west", "boots", "evasion"], ["tdg_temple_east", "chest", "low_dr"], ["tdg_temple_north_a", "accessory", "heal_taken_pct"],
+	["tdg_temple_hall", "weapon", "dot_pct"], ["tdg_temple_final", "chest", "hp_pct"], ["tdg_temple_secret", "head", "cc_resist_pct"],
+	["tdg_deep_west", "chest", "def_pct"], ["tdg_deep_east", "weapon", "fire_pct"], ["tdg_deep_north_a", "offhand", "thorns"],
+	["tdg_deep_hall", "weapon", "aspd_pct"], ["tdg_deep_final", "weapon", "atk_pct"], ["tdg_deep_secret", "offhand", "block"],
 ]
 
 ## Eco de chefe dá a carta do chefe original (com Balance.CARD_CHANCE_ECHO).
@@ -286,7 +312,10 @@ const GROUP_NAMES := {
 	"revelers": "Foliões", "parade": "Desfile", "senses": "Os Sentidos", "veiled": "Veladas",
 	"gnawers": "Roedores", "leapers": "Saltadores", "sporecasters": "Esporeiros", "carapaces": "Couraças",
 	"root_maws": "Bocas-de-Raiz", "taken_fields": "Lavoura Tomada",
-	"votive_line": "Linha Votiva", "rubro_pack": "Matilha Rubra", "bronze_forges": "Forjas de Bronze"}
+	"votive_line": "Linha Votiva", "rubro_pack": "Matilha Rubra", "bronze_forges": "Forjas de Bronze",
+	"tdg_frost_a": "Claustro Gelado", "tdg_frost_b": "Coro do Pico", "tdg_ship_a": "Tripulação de Breu", "tdg_ship_b": "Luzes do Porão",
+	"tdg_library_a": "Estantes Vivas", "tdg_library_b": "Penas e Tomos", "tdg_temple_a": "Fiéis da Lagoa", "tdg_temple_b": "Crias do Fundo",
+	"tdg_deep_a": "Galerias de Durgrim", "tdg_deep_b": "Escória e Basalto"}
 const SLOT_NAMES := {"weapon": "Arma", "offhand": "Mão secundária", "head": "Cabeça", "chest": "Peito", "boots": "Botas",
 	"accessory": "Acessório"}
 
@@ -364,6 +393,26 @@ static func describe_bonus(b: Dictionary) -> String:
 	return ", ".join(parts)
 
 ## Faixa pelo nível do monstro.
+
+## Família (family_dmg/family_def) dos monstros das Masmorras Temáticas, à parte para não inchar FAMILY (GameData junta as duas).
+const TDG_FAMILY := {
+	"tdg_frost_monk": "humanoid", "tdg_frost_monk_n": "humanoid", "tdg_frost_bellringer": "humanoid", "tdg_frost_bellringer_n": "humanoid",
+	"tdg_frost_hound": "beast", "tdg_frost_hound_n": "beast", "tdg_frost_shade": "undead", "tdg_frost_shade_n": "undead",
+	"tdg_frost_west": "undead", "tdg_frost_east": "humanoid", "tdg_frost_north_a": "undead", "tdg_frost_hall": "construct", "tdg_frost_final": "beast", "tdg_frost_secret": "undead",
+	"tdg_ship_drowned": "undead", "tdg_ship_drowned_n": "undead", "tdg_ship_gunner": "undead", "tdg_ship_gunner_n": "undead",
+	"tdg_ship_rat": "beast", "tdg_ship_rat_n": "beast", "tdg_ship_wisp": "undead", "tdg_ship_wisp_n": "undead",
+	"tdg_ship_west": "undead", "tdg_ship_east": "undead", "tdg_ship_north": "undead", "tdg_ship_hall_a": "undead", "tdg_ship_final": "undead", "tdg_ship_secret": "undead",
+	"tdg_library_tome": "construct", "tdg_library_tome_n": "construct", "tdg_library_golem": "construct", "tdg_library_golem_n": "construct",
+	"tdg_library_scribe": "festim", "tdg_library_scribe_n": "festim", "tdg_library_quill": "construct", "tdg_library_quill_n": "construct",
+	"tdg_library_west": "construct", "tdg_library_east": "festim", "tdg_library_north_a": "construct", "tdg_library_hall": "festim", "tdg_library_final": "festim", "tdg_library_secret": "construct",
+	"tdg_temple_acolyte": "humanoid", "tdg_temple_acolyte_n": "humanoid", "tdg_temple_coral": "swarm", "tdg_temple_coral_n": "swarm",
+	"tdg_temple_eel": "beast", "tdg_temple_eel_n": "beast", "tdg_temple_spawn": "swarm", "tdg_temple_spawn_n": "swarm",
+	"tdg_temple_west": "humanoid", "tdg_temple_east": "swarm", "tdg_temple_north_a": "humanoid", "tdg_temple_hall": "swarm", "tdg_temple_final": "swarm", "tdg_temple_secret": "beast",
+	"tdg_deep_automaton": "construct", "tdg_deep_automaton_n": "construct", "tdg_deep_slag": "construct", "tdg_deep_slag_n": "construct",
+	"tdg_deep_miner": "humanoid", "tdg_deep_miner_n": "humanoid", "tdg_deep_bat": "beast", "tdg_deep_bat_n": "beast",
+	"tdg_deep_west": "construct", "tdg_deep_east": "construct", "tdg_deep_north_a": "humanoid", "tdg_deep_hall": "construct", "tdg_deep_final": "construct", "tdg_deep_secret": "humanoid",
+}
+
 static func tier_of(level: int) -> int:
 	var t := 0
 	for lv in Balance.CARD_TIER_LEVELS:

@@ -75,6 +75,9 @@ static func family_of(mdef: MonsterDef) -> String:
 			for f in fam:
 				if FAMILY_COLOR.has(str(f)) and (fam[f] as Array).has(mdef.id):
 					return str(f)
+		var tdg: Variant = script.get_script_constant_map().get("TDG_FAMILY")      # Masmorras Temáticas
+		if tdg is Dictionary and FAMILY_COLOR.has(str((tdg as Dictionary).get(mdef.id, ""))):
+			return str(tdg[mdef.id])
 	for pair in FAMILY_WORDS:
 		if mdef.id.contains(pair[0]) or mdef.model.contains(pair[0]):
 			return pair[1]

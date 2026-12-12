@@ -33,6 +33,10 @@ const SEG := 40
 ## Marés: água, areia, prop_tide_island) e só ela; os outros dizem o chefe pela FORMA, sempre com a moldura de dano
 ## (_tide_frame: carmim fraco em toda a arena + borda creme na frente que fecha) e ilha fria/areia/pedra.
 const ISLAND_LOOKS := {
+	# Masmorras Temáticas (P2): gelo = espelho frio, navio/biblioteca = lanternas, templo = ácido, Durgrim = escória
+	"mob_tdg_frost_e_floes": "mirror", "mob_tdg_frost_e_floes_fast": "mirror", "mob_tdg_frost_f_thin_ice": "mirror",
+	"mob_tdg_ship_f_flood": "lantern", "mob_tdg_ship_s_rise": "lantern", "mob_tdg_library_f_page": "lantern", "mob_tdg_temple_f_hightide": "acid",
+	"mob_tdg_deep_e_lava": "slag", "mob_tdg_deep_f_forge": "slag", "mob_tdg_deep_secret_slag": "slag",
 	"mob_tide_flood": "sea",                                  # Mãe das Marés (Ato II): o mar original
 	"mob_founder_tide": "slag", "mob_founder_tide_f3": "slag",   # Fundidora (Ato V): escória e bigornas
 	"mob_valve_tide": "acid", "mob_valve_tide_f3": "acid",       # Válvula-Mor (Ato IV): ácido na biomassa, placas de quitina

@@ -137,6 +137,62 @@ static func provisional_arenas() -> void:
 		GameData.maps[mid] = d
 ## Chefe sem spawner no mapa da sonda luta no lugar deste (arena provisória). Vazio: todos têm a sala deles.
 const ARENA_AT := {}
+
+## Masmorras Temáticas (P2): uma arena plana por chefe (`tdgp_<chefe>`, o conselho nasce junto). Como a instância, a vida do chefe
+## × Balance.THEME_DG_BOSS_HP[vaga]. `--tdg_heroic` = Heroica do 60: eco F2 do 60 × THEME_DG_HEROIC + ThemeDungeonsCatalog.boss_mods
+## (use com --lvl=60). Ex.: `-- --party=5 --trials=20 --boss=tdg_frost_west,tdg_frost_final`.
+static var TDG_MAPS := {}
+
+static func tdg_arenas(heroic: bool) -> void:
+	for mid in ThemeDungeonsCatalog.DUNGEONS:
+		for slot in ThemeDungeonsCatalog.SLOTS:
+			var ids: Array = ThemeDungeonsCatalog.BOSSES[mid][slot]
+			for bid in ids:
+				_tdg_scale(GameData.monsters[bid], mid, slot, heroic)
+			var main := str(ids[0])
+			var d := MapDef.new()
+			d.id = "tdgp_" + main
+			d.name = "%s (arena provisória)" % main
+			d.size = Vector2(200, 200)
+			var lv: Array = ThemeDungeonsCatalog.LEVELS[mid]
+			d.level_range = Vector2i(int(lv[0]), int(lv[1]))
+			d.spawn_point = Vector3(0, 0, 30)
+			for i in ids.size():
+				d.spawners.append({"monster_id": str(ids[i]), "pos": Vector3(-6.0 + 6.0 * i, 0, 0) if ids.size() > 1 else Vector3.ZERO, "radius": 2.0, "count": 1, "respawn": 600.0})
+			GameData.maps[d.id] = d
+			TDG_MAPS[main] = d.id
+	if heroic:                      # lacaios também viram o eco do 60
+		for m: MonsterDef in GameData.monsters.values():
+			if m.id.begins_with("tdg_") and m.xp == 0 and not m.is_boss:
+				m.level = Balance.THEME_DG_HEROIC_LEVEL
+				m.hp = roundf(Balance.horde_stat("bruto", "hp", m.level, m.unit_mods))
+				m.atk = snappedf(Balance.horde_stat("bruto", "atk", m.level), 0.1)
+				m.matk = m.atk
+
+static func _tdg_scale(d: MonsterDef, mid: String, slot: String, heroic: bool) -> void:
+	var k := float(Balance.THEME_DG_BOSS_HP[slot])
+	if not heroic:
+		d.hp = roundf(d.hp * k)
+		return
+	var hpm := float(d.unit_mods.get("hp", 1.0)) * k * float(Balance.THEME_DG_HEROIC["boss_hp"])
+	var lv := Balance.THEME_DG_HEROIC_LEVEL
+	var ratio := d.matk / d.atk if d.atk > 0.0 else 1.0
+	d.level = lv
+	d.hp = roundf(Balance.horde_stat("chefe", "hp", lv, {"hp": hpm}))
+	d.atk = snappedf(Balance.horde_stat("chefe", "atk", lv) * float(Balance.THEME_DG_HEROIC["atk"]), 0.1)
+	d.matk = snappedf(d.atk * ratio, 0.1)
+	d.def = snappedf(Balance.horde_stat("chefe", "def", lv), 0.1)
+	d.mdef = snappedf(Balance.horde_stat("chefe", "mdef", lv), 0.1)
+	InstanceSystem.apply_boss_mods(d, ThemeDungeonsCatalog.boss_mods(mid).get(d.id, {}), true)
+
+## Chefes da sonda: os de BOSSES + os 30 das Masmorras Temáticas.
+static func _boss_list() -> Array:
+	var out: Array = BOSSES.keys()
+	out.append_array(TDG_MAPS.keys())
+	return out
+
+static func _boss_map(bid: String) -> String:
+	return str(TDG_MAPS.get(bid, BOSSES.get(bid, "")))
 ## field = chefe de campo (dá para solar); elite = monstro forte de missão (sem fases); group = conteúdo de grupo.
 const GROUPS := {"crab_king": "field", "bear_mother": "field", "boar_brute": "field", "boar_king": "field", "slime_king": "field",
 	"trent": "elite", "elf_warden": "elite"}          # o resto: group
@@ -335,6 +391,7 @@ func _ready() -> void:
 	WorldSim.bot_gear_legacy = DevArgs.has("--old_gear")
 	Sim.load_map(GameData.maps[GameData.town_map_id()])      # bot que morre renasce na cidade
 	provisional_arenas()
+	tdg_arenas(OS.get_cmdline_user_args().has("--tdg_heroic"))
 	var parties := [1, 3]
 	var trials := 12
 	var only: Array = []
@@ -404,7 +461,7 @@ func _ready() -> void:
 					sk.effects["mark"][k] = val
 			print("SIG_TUNE %s power=%.2f cooldown=%.0f mark=%s" % [sk.id, sk.power, sk.cooldown, str(sk.effects.get("mark", {}))])
 	if OS.get_cmdline_user_args().has("--comp_stats"):      # só o sorteio, sem luta: cobertura de cada sorteador
-		for bid in BOSSES:
+		for bid in _boss_list():
 			if only.is_empty() or bid in only:
 				for kind in ["deck", "free", "rotation"]:
 					var st := comp_stats(kind, bid, trials, _seed, parties[0])
@@ -413,11 +470,11 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	var out_of_band: Array = []
-	for bid in BOSSES:
+	for bid in _boss_list():
 		if not (only.is_empty() or bid in only):
 			continue
-		if not GameData.maps.has(str(BOSSES[bid])):     # R2 M6: ala nova sem o JSON do Blender ainda
-			print("SKIP %s: mapa %s ainda não existe" % [bid, BOSSES[bid]])
+		if not GameData.maps.has(str(_boss_map(bid))):     # R2 M6: ala nova sem o JSON do Blender ainda
+			print("SKIP %s: mapa %s ainda não existe" % [bid, _boss_map(bid)])
 			continue
 		if bands:
 			var why := _band(bid, trials)
@@ -428,7 +485,7 @@ func _ready() -> void:
 				out_of_band.append(bid)
 			continue
 		for n in parties:
-			var r := _run(bid, BOSSES[bid], n, trials, _kite)
+			var r := _run(bid, _boss_map(bid), n, trials, _kite)
 			_print(bid, n, trials, r)
 	if bands:
 		print("OUT_OF_BAND: %s" % ",".join(out_of_band))
@@ -513,9 +570,9 @@ func _print(bid: String, n: int, trials: int, r: Dictionary) -> void:
 ## Solo, trio e kite contra as faixas do grupo do chefe. Devolve os motivos de estar fora (vazio = dentro).
 func _band(bid: String, trials: int) -> Array:
 	var b: Dictionary = BANDS[GROUPS.get(bid, "group")]
-	var solo := _run(bid, BOSSES[bid], 1, trials, "")
-	var trio := _run(bid, BOSSES[bid], 3, trials, "")
-	var kite := _run(bid, BOSSES[bid], 1, maxi(4, trials / 3), "ranger:cacador")
+	var solo := _run(bid, _boss_map(bid), 1, trials, "")
+	var trio := _run(bid, _boss_map(bid), 3, trials, "")
+	var kite := _run(bid, _boss_map(bid), 1, maxi(4, trials / 3), "ranger:cacador")
 	_print(bid, 1, trials, solo)
 	_print(bid, 3, trials, trio)
 	_print(bid, 1, maxi(4, trials / 3), kite)

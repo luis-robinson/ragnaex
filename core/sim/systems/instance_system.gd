@@ -28,7 +28,7 @@ extends RefCounted
 
 ## O mapa `map_id` é uma instância do catálogo (hoje as Fendas; raides Heroicas entram aqui).
 static func is_instance(map_id: String) -> bool:
-	return MapsCatalog.RIFTS.has(map_id)
+	return MapsCatalog.RIFTS.has(map_id) or MapsCatalog.is_theme_dg(map_id)     # + Masmorras Temáticas (ThemeDungeonSystem)
 
 ## A instância aberta ({} = nenhuma).
 static func run_of(sim: WorldSim) -> Dictionary:
@@ -191,6 +191,9 @@ static func prepare(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 	var lv := int(m.get("rift", 0))
 	if lv <= 0 or sim.rift_run.is_empty():
 		return
+	if profile_of(sim) == "theme":             # Masmorra Temática: gradiente de nível (Normal) ou eco do 60 (Heroica)
+		ThemeDungeonSystem.prepare(sim, e, m)
+		return
 	var src_id := e.monster_def.id
 	var d := echo_def(sim, e.monster_def)
 	e.monster_def = d
@@ -282,7 +285,8 @@ static func echo_def(sim: WorldSim, base: MonsterDef) -> MonsterDef:
 	if shift is Vector3:                    # pontos ABSOLUTOS do mapa de origem (lacaios da Mãe-Ninho): levados ao salão da Fenda
 		d.phases = shift_phases(base.phases, shift)
 	if bool(sim.rift_run.get("big", false)) or raid:      # R1 M5: a raide também (mapas de ala sem bloco "dungeon")
-		apply_boss_mods(d, MapsCatalog.rift_boss_mods(str(sim.rift_run["map"])).get(base.id, {}), str(sim.rift_run.get("difficulty", "mythic")) != "normal")
+		var mods: Dictionary = ThemeDungeonsCatalog.BOSS_MODS.get(str(sim.rift_run["map"]), {}) if profile_of(sim) == "theme" else MapsCatalog.rift_boss_mods(str(sim.rift_run["map"]))
+		apply_boss_mods(d, mods.get(base.id, {}), str(sim.rift_run.get("difficulty", "mythic")) != "normal")
 	cache[base.id] = d
 	sim.rift_run["defs"] = cache
 	return d
@@ -418,6 +422,8 @@ static func gate_closed(sim: WorldSim, tag: String) -> bool:
 		return (run["bosses"] as Array).any(func(b): return str(b["id"]) in ids and not bool(b["dead"]))
 	if run.is_empty():
 		return true
+	if tag.begins_with("tdg_"):              # Masmorra Temática: selo 2/3, atalhos de ala, porta secreta
+		return ThemeDungeonSystem.gate_closed(sim, tag)
 	if tag == "event":
 		return DungeonEventSystem.doors_closed(sim)
 	if tag.begins_with("wing:"):
@@ -514,3 +520,5 @@ static func from_save(e: SimEntity, d: Dictionary) -> void:
 		var row: Variant = (r as Dictionary)[k]
 		if is_instance(str(k)) and row is Dictionary:
 			e.dungeon60[str(k)] = {"normal": bool((row as Dictionary).get("normal", false)), "heroic": bool((row as Dictionary).get("heroic", false))}
+			if bool((row as Dictionary).get("secret", false)):
+				e.dungeon60[str(k)]["secret"] = true     # Masmorra Temática: secreto achado (diário sem "???")

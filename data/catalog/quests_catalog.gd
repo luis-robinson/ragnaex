@@ -64,7 +64,7 @@ static func hunts(monsters: Dictionary, maps: Dictionary, existing: Dictionary) 
 	var open_lv := {}         # monstro -> menor nível de portão entre os mapas onde nasce (0 = algum sem portão)
 	for mid in maps:
 		var md: MapDef = maps[mid]
-		if mid in HUNT_PENDING_MAPS or MapsCatalog.RIFTS.has(mid):     # Fenda do 60: ecos de monstros de outros mapas, sem caçada própria
+		if mid in HUNT_PENDING_MAPS or MapsCatalog.RIFTS.has(mid) or mid in ThemeDungeonsCatalog.DUNGEONS:     # Fenda do 60 e Masmorras Temáticas: instância, sem caçada própria
 			continue
 		for sp in md.spawners:
 			open_lv[sp["monster_id"]] = mini(int(open_lv.get(sp["monster_id"], 999)), int(gate_lv.get(mid, 0)))
@@ -1166,6 +1166,7 @@ static func build() -> Array:
 	L.append_array(trials45())
 	L.append_array(act3_lumeria())
 	L.append_array(act4_swarm())        # depois de tudo: a ordem dá os códigos Q4-01.. (principais primeiro, GDD ato4 §5)
+	L.append_array(theme_dg())          # Masmorras Temáticas (códigos pela faixa de nível: tools/tests/quest_codes.gd)
 	L.append_array(act5_tribute())      # Ato V por último: a ordem dá os códigos Q5-01.. (principais primeiro, GDD ato5 §5)
 	var out: Array = []
 	for d in L:
@@ -2943,3 +2944,98 @@ static func ascensions() -> Array:
 				d["prereq_quest"] = ids[i - 1]
 			out.append(d)
 	return out
+
+## Masmorras Temáticas (design/gdd/masmorras-tematicas.md §3.5): 3 missões por masmorra. A 1ª na cidade/campo do ato (leva ao guia
+## da entrada), as outras 2 no guia (ThemeDungeonsCatalog.NPCS: o mapa da masmorra põe o NPC). Códigos Q<ato>-NN pela faixa de nível.
+static func theme_dg() -> Array:
+	return [
+		# ---- Mosteiro do Pico Gelado (22-25) ----
+		{"id": "tdg_frost_q1", "title": "Sinos Que Ninguém Toca", "giver_npc": "ruins_scholar", "turnin_npc": "tdg_frost_keeper", "type": TALK, "target_id": "tdg_frost_keeper", "count": 1,
+		 "level_req": 22, "reward_xp": 400, "reward_gold": 120, "reward_items": {"potion_hp_m": 3}, "map_hint": "Mosteiro do Pico Gelado (garganta nas montanhas das Ruínas)",
+		 "description": "Suba a garganta das montanhas e fale com a Irmã Velda na porta do Mosteiro do Pico Gelado.",
+		 "dialog_offer": "Os pastores ouvem sinos lá no pico, à noite. O mosteiro está vazio há cem anos. Vá ver, e leve um grupo.",
+		 "dialog_progress": "A garganta fica na borda das Ruínas. Monte um grupo de cinco (P) antes de subir.", "dialog_complete": "Você ouviu também? Então não sou só eu."},
+		{"id": "tdg_frost_q2", "title": "O Wyrm do Lago", "giver_npc": "tdg_frost_keeper", "type": KILL, "target_id": "tdg_frost_final", "count": 1, "level_req": 23,
+		 "prereq_quest": "tdg_frost_q1", "reward_xp": 900, "reward_gold": 300, "reward_items": {"elixir_might": 2}, "map_hint": "Mosteiro do Pico Gelado: lago do salão final",
+		 "description": "Derrote Vasthra, o Wyrm de Geada, no lago gelado depois do Salão do Claustro.",
+		 "dialog_offer": "Os irmãos congelaram rezando para ela ir embora. Ela não foi. Abra o Selo (dois chefes de ala) e desça ao lago.",
+		 "dialog_progress": "No gelo fino, fique sobre as placas grossas quando o chão acender. No voo, saia das faixas do sopro com Shift.",
+		 "dialog_complete": "O lago está quieto. Pela primeira vez, ouço o vento e não o sino."},
+		{"id": "tdg_frost_q3", "title": "Três Badaladas", "giver_npc": "tdg_frost_keeper", "type": KILL, "target_id": "tdg_frost_secret", "count": 1, "level_req": 24,
+		 "prereq_quest": "tdg_frost_q2", "reward_xp": 1000, "reward_gold": 360, "reward_items": {"legend_coin": 1}, "map_hint": "Mosteiro do Pico Gelado: sala atrás do sino rachado",
+		 "description": "Limpe as três alas, toque o Sino do Primeiro Abade (F) e enfrente quem acorda.",
+		 "dialog_offer": "Dizem que o primeiro abade não morreu: só esperou alguém tocar o sino três vezes. Eu não tive coragem.",
+		 "dialog_progress": "As três alas precisam estar limpas para o sino acender. Quando ele rezar, interrompa (atordoar, empurrar) antes que o tempo pare.",
+		 "dialog_complete": "Ele pediu silêncio. Agora tem."},
+		# ---- A Viúva de Breu (37-40) ----
+		{"id": "tdg_ship_q1", "title": "O Navio Que Não Afunda", "giver_npc": "port_sailor", "turnin_npc": "tdg_ship_keeper", "type": TALK, "target_id": "tdg_ship_keeper", "count": 1,
+		 "level_req": 37, "reward_xp": 600, "reward_gold": 400, "reward_items": {"potion_hp_m": 5}, "map_hint": "Porto Esperança: cais quebrado (barco espectral ancorado)",
+		 "description": "Vá ao cais quebrado do Porto Esperança e fale com o Grumete Tobias, ao lado da Viúva de Breu.",
+		 "dialog_offer": "Tem um navio preto ancorado no cais quebrado. Ninguém ancorou. Um moleque diz que era o grumete dele.",
+		 "dialog_progress": "O cais quebrado fica no fim do Porto. Leve um grupo: aquilo não é passeio.", "dialog_complete": "Vocês vieram. Ele ainda me procura, sabia?"},
+		{"id": "tdg_ship_q2", "title": "Ninguém Desembarca", "giver_npc": "tdg_ship_keeper", "type": KILL, "target_id": "tdg_ship_final", "count": 1, "level_req": 38,
+		 "prereq_quest": "tdg_ship_q1", "reward_xp": 1300, "reward_gold": 800, "reward_items": {"elixir_might": 2}, "map_hint": "A Viúva de Breu: tombadilho",
+		 "description": "Derrote o Capitão Morwen Breu no tombadilho.",
+		 "dialog_offer": "O capitão prendeu todo mundo no navio, até ele mesmo. Derrube ele e talvez os outros descansem.",
+		 "dialog_progress": "Quando o porão inundar, fique sob as lanternas. Com o mastro em chamas, saia da linha do mastro.", "dialog_complete": "Ouvi o sino de bordo tocar o fim do turno."},
+		{"id": "tdg_ship_q3", "title": "O Timão da Viúva", "giver_npc": "tdg_ship_keeper", "type": KILL, "target_id": "tdg_ship_secret", "count": 1, "level_req": 39,
+		 "prereq_quest": "tdg_ship_q2", "reward_xp": 1400, "reward_gold": 900, "reward_items": {"legend_coin": 1}, "map_hint": "A Viúva de Breu: casa do leme",
+		 "description": "Com as três alas limpas, gire o Timão da Viúva (F) e enfrente a dona do navio.",
+		 "dialog_offer": "O navio tem nome de mulher por um motivo. O timão ninguém gira. Eu sei por quê.",
+		 "dialog_progress": "As três alas limpas acendem o timão. Quando a maré subir, fique nas lanternas e derrube os afogados primeiro.",
+		 "dialog_complete": "Ela foi embora com a maré. Acho que finalmente encontrou o marido."},
+		# ---- Biblioteca Velada de Lumeria (46-48) ----
+		{"id": "tdg_library_q1", "title": "A Porta Lacrada", "giver_npc": "lumeria_alchemist", "turnin_npc": "tdg_library_keeper", "type": TALK, "target_id": "tdg_library_keeper", "count": 1,
+		 "level_req": 46, "reward_xp": 800, "reward_gold": 700, "reward_items": {"potion_hp_m": 5}, "map_hint": "Lumeria: porta lacrada sob a cidade",
+		 "description": "Desça à porta lacrada sob Lumeria e fale com a Bibliotecária Auren.",
+		 "dialog_offer": "Meus reagentes somem e voltam com notas na margem. Alguém lê lá embaixo. Vá perguntar à bibliotecária.",
+		 "dialog_progress": "A porta fica sob a cidade. Fale baixo lá dentro.", "dialog_complete": "Silêncio... por favor. Eles ouvem."},
+		{"id": "tdg_library_q2", "title": "O Último Leitor", "giver_npc": "tdg_library_keeper", "type": KILL, "target_id": "tdg_library_final", "count": 1, "level_req": 47,
+		 "prereq_quest": "tdg_library_q1", "reward_xp": 1600, "reward_gold": 1200, "reward_items": {"elixir_might": 2}, "map_hint": "Biblioteca Velada: sala de leitura do Arquimago",
+		 "description": "Derrote o Arquimago Selen Vaux na sala de leitura.",
+		 "dialog_offer": "Selen Vaux catalogou a cidade inteira, e depois a si mesmo. Feche o livro dele.",
+		 "dialog_progress": "Derrube os três portais primeiro: cada um protege o Arquimago. Na página final, fique nas letras acesas.",
+		 "dialog_complete": "A biblioteca respira. Os livros voltaram a ser só livros."},
+		{"id": "tdg_library_q3", "title": "O Livro Certo", "giver_npc": "tdg_library_keeper", "type": KILL, "target_id": "tdg_library_secret", "count": 1, "level_req": 48,
+		 "prereq_quest": "tdg_library_q2", "reward_xp": 1700, "reward_gold": 1300, "reward_items": {"legend_coin": 1}, "map_hint": "Biblioteca Velada: estante sem título",
+		 "description": "Com as três alas limpas, tire O Livro Certo da estante (F) e enfrente o Índice.",
+		 "dialog_offer": "Toda biblioteca tem um livro que lista todos os outros. Este lista também quem os leu.",
+		 "dialog_progress": "As três alas limpas acendem a estante. O Índice copia o grupo: derrube as cópias antes que se juntem.",
+		 "dialog_complete": "O Índice apagou. Pela primeira vez, ninguém está catalogado."},
+		# ---- Santuário Afogado (52-53) ----
+		{"id": "tdg_temple_q1", "title": "Orações Debaixo da Água", "giver_npc": "mycologist", "turnin_npc": "tdg_temple_keeper", "type": TALK, "target_id": "tdg_temple_keeper", "count": 1,
+		 "level_req": 52, "reward_xp": 900, "reward_gold": 900, "reward_items": {"potion_hp_m": 5}, "map_hint": "Lagoa ácida do Brejo: santuário submerso",
+		 "description": "Vá à lagoa ácida e fale com a Mergulhadora Iolanda, na escada do santuário.",
+		 "dialog_offer": "Os esporos da lagoa respondem a um canto. Canto de templo. Uma mergulhadora sabe onde fica.",
+		 "dialog_progress": "A lagoa ácida fica no Brejo. Não beba a água.", "dialog_complete": "Você também ouviu a reza? Então desça comigo."},
+		{"id": "tdg_temple_q2", "title": "A Deusa de Coral", "giver_npc": "tdg_temple_keeper", "type": KILL, "target_id": "tdg_temple_final", "count": 1, "level_req": 52,
+		 "prereq_quest": "tdg_temple_q1", "reward_xp": 1700, "reward_gold": 1500, "reward_items": {"elixir_might": 2}, "map_hint": "Santuário Afogado: nave central",
+		 "description": "Derrote Nhaal, a Deusa de Coral, na nave central do santuário.",
+		 "dialog_offer": "Nhaal era a deusa dos pescadores. O Enxame a encontrou primeiro. Liberte-a, do jeito que der.",
+		 "dialog_progress": "Na maré alta, suba nos altares. Quando o templo desabar, saia das fileiras de colunas.",
+		 "dialog_complete": "A água ficou clara. Dá para ver o fundo."},
+		{"id": "tdg_temple_q3", "title": "O Peixe Que Sonha", "giver_npc": "tdg_temple_keeper", "type": KILL, "target_id": "tdg_temple_secret", "count": 1, "level_req": 53,
+		 "prereq_quest": "tdg_temple_q2", "reward_xp": 1800, "reward_gold": 1600, "reward_items": {"legend_coin": 1}, "map_hint": "Santuário Afogado: altar do ídolo",
+		 "description": "Com as três alas limpas, devolva o Ídolo de Coral ao altar (F) e enfrente o que dorme embaixo.",
+		 "dialog_offer": "O ídolo do altar foi roubado há muito tempo. Quem devolver acorda... alguma coisa.",
+		 "dialog_progress": "As três alas limpas acendem o altar. Derrube os Sonhados que nascem em volta antes de bater no Peixe.",
+		 "dialog_complete": "Ele não sonha mais. O templo, enfim, dorme."},
+		# ---- Profundas de Durgrim (57-58) ----
+		{"id": "tdg_deep_q1", "title": "O Poço Fechado por Dentro", "giver_npc": "forge_charcoaler", "turnin_npc": "tdg_deep_keeper", "type": TALK, "target_id": "tdg_deep_keeper", "count": 1,
+		 "level_req": 57, "reward_xp": 1000, "reward_gold": 1100, "reward_items": {"potion_hp_m": 5}, "map_hint": "Forjas de Bronze: poço do elevador anão",
+		 "description": "Vá ao poço do elevador nas Forjas e fale com a Mestra-Mineira Brunhild.",
+		 "dialog_offer": "O carvão de lá de baixo era o melhor. Até a mina fechar sozinha. Uma anã ainda vigia o poço.",
+		 "dialog_progress": "O poço do elevador fica nas Forjas. Leve um grupo e poções de vida.", "dialog_complete": "Ninguém fecha um poço por dentro. Vamos descobrir quem fechou."},
+		{"id": "tdg_deep_q2", "title": "O Coração-Forja", "giver_npc": "tdg_deep_keeper", "type": KILL, "target_id": "tdg_deep_final", "count": 1, "level_req": 57,
+		 "prereq_quest": "tdg_deep_q1", "reward_xp": 1900, "reward_gold": 1800, "reward_items": {"elixir_might": 2}, "map_hint": "Profundas de Durgrim: forja do fundo",
+		 "description": "Derrote Durgrim, o Coração-Forja, no fundo da mina.",
+		 "dialog_offer": "Durgrim era o mestre da forja. Agora a forja é ele. Apague o coração.",
+		 "dialog_progress": "Com a forja aberta, suba nas bigornas. No colapso, saia das vigas que caem em fila.",
+		 "dialog_complete": "A mina esfriou. Ouço os autômatos parando, um a um."},
+		{"id": "tdg_deep_q3", "title": "Duas Mãos na Alavanca", "giver_npc": "tdg_deep_keeper", "type": KILL, "target_id": "tdg_deep_secret", "count": 1, "level_req": 58,
+		 "prereq_quest": "tdg_deep_q2", "reward_xp": 2000, "reward_gold": 2000, "reward_items": {"legend_coin": 1}, "map_hint": "Profundas de Durgrim: Alavanca Dupla",
+		 "description": "Com as três alas limpas, puxe a Alavanca Dupla (F) e enfrente o Rei Sob a Pedra.",
+		 "dialog_offer": "Os anões antigos deixaram uma porta que só abre com duas mãos. Atrás dela, o rei que ninguém enterrou.",
+		 "dialog_progress": "As três alas limpas acendem a alavanca. Quando ele marcar alguém, o grupo divide o golpe juntos.",
+		 "dialog_complete": "O rei sentou. Acho que esperava alguém que pedisse licença."},
+	]

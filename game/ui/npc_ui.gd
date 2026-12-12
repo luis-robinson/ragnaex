@@ -24,6 +24,7 @@ func _ready() -> void:
 	Events.mastery_changed.connect(func(id, _s, _l): _refresh_if_mine(id))   # rank subiu (Mestre de Skills)
 	Events.auction_changed.connect(_on_auction_changed)                     # Leiloeiro: pulso/compra/venda mexeu no mercado
 	Events.raid_changed.connect(_on_raid_changed)                           # porta da raide: abriu/caiu chefe/recomeçou
+	Events.theme_dg_door.connect(_on_theme_dg_door)                         # Masmorra Temática: andou no portal
 
 func _process(_delta: float) -> void:
 	if win != null and npc_id != "":
@@ -42,6 +43,21 @@ func _refresh_if_mine(entity_id: int) -> void:
 func _on_raid_changed(_state: String) -> void:
 	if mode == "raid_door":
 		_refresh_if_open()
+
+func _on_theme_dg_door(id: String) -> void:
+	if not is_open():
+		open_theme_dg_door(id)
+
+## Porta da Masmorra Temática (ThemeDgDoorUi): sem NPC; portal ou tecla de interagir perto dele.
+func open_theme_dg_door(id: String) -> void:
+	npc_id = ""
+	var info := ThemeDgDoorUi.info_of(Sim.player, id)
+	npc = {"name": "Porta · %s" % str(info.get("name", id))}
+	mode = "theme_dg_door"
+	ThemeDgDoorUi.reset_for(id, info)
+	hud.windows_script.close_all()
+	_rebuild()
+	hud._update_blocking()
 
 func _on_auction_changed() -> void:
 	if mode == "auction":
@@ -137,6 +153,7 @@ func _rebuild() -> void:
 		"lapidary": LapidaryUi.build(self, body)
 		"pvp": ArenaPvpUi.build(self, body)
 		"raid_door": RaidDoorUi.build(self, body)
+		"theme_dg_door": ThemeDgDoorUi.build(self, body)
 	win.reset_size()
 	win.position = (get_viewport_rect().size - win.size) * 0.5
 	if compact:

@@ -23,7 +23,16 @@ static func bal(name: String, dflt: Variant) -> Variant:
 
 ## As Fendas na ordem do catálogo (todas viram masmorra grande; só as com dados abrem no Diário).
 static func dungeon_ids() -> Array:
-	return MapsCatalog.RIFTS.keys()
+	return MapsCatalog.RIFTS.keys() + MapsCatalog.THEME_DUNGEONS.keys()     # + Masmorras Temáticas (uma por ato)
+
+static func is_theme(rid: String) -> bool:
+	return MapsCatalog.is_theme_dg(rid)
+
+## Quem lê o diário (o secreto fica "???" até ele achar). Testes trocam.
+static var reader: SimEntity = null
+
+static func _reader() -> SimEntity:
+	return reader if reader != null else Sim.player
 
 ## Bloco "dungeon" da masmorra ({} = ainda não existe: "em breve").
 static func dungeon_of(rid: String) -> Dictionary:
@@ -37,9 +46,11 @@ static func has_data(rid: String) -> bool:
 
 ## Mecânicas a mais dos chefes da masmorra (MapsCatalog.rift_boss_mods; {} sem entrada).
 static func mods_of(rid: String) -> Dictionary:
-	return MapsCatalog.rift_boss_mods(rid)
+	return ThemeDungeonsCatalog.BOSS_MODS.get(rid, {}) if is_theme(rid) else MapsCatalog.rift_boss_mods(rid)
 
 static func name_of(rid: String) -> String:
+	if is_theme(rid):
+		return str(MapsCatalog.THEME_DUNGEONS[rid]["name"])
 	return str((MapsCatalog.RIFTS.get(rid, {}) as Dictionary).get("short", rid))
 
 ## Chefes na ordem: [{id, name, order, fork, role, skills: [{id, name, tag, mech, text}], phases: [{text, tag}]}].
@@ -59,9 +70,24 @@ static func boss_rows(rid: String) -> Array:
 		var order := int(b.get("order", i + 1))
 		var fork: bool = bool(b.get("fork", false)) if has_fork else order in [2, 3]
 		var mod: Dictionary = mods.get(bid, {})
+		if is_theme(rid):                      # Masmorra Temática: papel pela vaga; o secreto é "???" até ser achado
+			var slot := str(b.get("slot", ""))
+			var hidden := slot == "secret" and not ThemeDungeonSystem.secret_found(_reader(), rid)
+			out.append({"id": bid, "name": "???" if hidden else (md.name if md else bid), "order": order, "fork": false, "slot": slot,
+				"role": theme_role(slot), "skills": [] if hidden else _skill_rows(md, mod), "phases": [] if hidden else _phase_rows(md, mod)})
+			continue
 		out.append({"id": bid, "name": md.name if md else bid, "order": order, "fork": fork,
 			"role": _role(order, fork, i == list.size() - 1, md, shortcuts), "skills": _skill_rows(md, mod), "phases": _phase_rows(md, mod)})
 	return out
+
+## Papel do chefe da Masmorra Temática pela vaga. Ex.: theme_role("west") = "Ala Oeste · abre o atalho · conta para o Selo".
+static func theme_role(slot: String) -> String:
+	var t := str(MapsCatalog.THEME_DG_SLOT_NAMES.get(slot, slot))
+	if slot in MapsCatalog.THEME_DG_WINGS:
+		return t + " · abre o atalho · conta para o Selo (%d de 3)" % Balance.THEME_DG_SEAL_WINGS
+	if slot == "secret":
+		return t + " · as 3 alas e o objeto escondido"
+	return t
 
 ## Papel do chefe na corrida: "Chefe 1 · eco do nível 60 · abre o atalho 1".
 static func _role(order: int, fork: bool, last: bool, _md: MonsterDef, shortcuts: Array) -> String:
@@ -250,6 +276,12 @@ static func _detail(win, v: VBoxContainer, rid: String) -> void:
 		return
 	var dg := dungeon_of(rid)
 	var rows := boss_rows(rid)
+	if is_theme(rid):
+		v.add_child(UiKit.para("Ato %s · %s · %d chefes · Normal e Heroica do 60" % [RiftUi._roman(int(MapsCatalog.THEME_DUNGEONS[rid]["act"])),
+			ThemeDungeonSystem.recommended(rid), rows.size()], 12, UiKit.MUTED))
+		for b: Dictionary in rows:
+			v.add_child(_boss_card(b))
+		return
 	v.add_child(UiKit.para("Ato %s · eco do nível %d · %d chefes · %d bandos" % [RiftUi._roman(int(r.get("act", 0))), Balance.RIFT_LEVEL,
 		rows.size(), (dg.get("packs", []) as Array).size()], 12, UiKit.MUTED))
 	var fork_said := false

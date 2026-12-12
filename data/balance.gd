@@ -1024,10 +1024,11 @@ const MOUNT_KINDS := {"horse": {"name": "Cavalo", "quest": "", "mvp": ""}, "dire
 	"coral_scarab": {"name": "Escaravelho de Coral", "quest": "", "mvp": "", "raid": "hive_heart"},
 	"veiled_ash_lion": {"name": "Leão de Cinza Velada", "quest": "", "mvp": "", "raid": "throne_heart"},     # M6 R3 (R-N3): 1ª vitória Heroica do Trono Rubro; recolor do ember_lion
 	"concord_steed": {"name": "Corcel da Concórdia", "quest": "", "mvp": "", "ladder": true},
-	"arena_steed": {"name": "Corcel da Arena", "quest": "", "mvp": "", "pvp": true}}     # M6 (Escada Completa, P7 a): as 3 Heroicas vencidas; recolor do bronze_steed     # M5 (R-N3): 1ª vitória Heroica do final da R1; recolor do mirror_stag     # Ato V (2026-12-08): 3ª missão do Desertor na raide do Trono Rubro     # Ato III (2026-12-08): 3ª missão da Vigia na raide do Coração do Jardim     # Ato V (§15 #2, D13 b): 1ª vitória na raide do Trono Rubro
+	"arena_steed": {"name": "Corcel da Arena", "quest": "", "mvp": "", "pvp": true},
+	"frost_wyrmling": {"name": "Wyrm-Filhote de Geada", "quest": "tdg_frost_q3", "mvp": ""}}     # M6 (Escada Completa, P7 a): as 3 Heroicas vencidas; recolor do bronze_steed     # M5 (R-N3): 1ª vitória Heroica do final da R1; recolor do mirror_stag     # Ato V (2026-12-08): 3ª missão do Desertor na raide do Trono Rubro     # Ato III (2026-12-08): 3ª missão da Vigia na raide do Coração do Jardim     # Ato V (§15 #2, D13 b): 1ª vitória na raide do Trono Rubro
 ## Cores por tipo (índice 0 = pelagem padrão; cavalo/lobo: todas livres; tipo de MVP: a 0 vem com o tipo, as outras são prêmio)
 const MOUNT_DYES := {
-	"horse": [Color(0.55, 0.38, 0.24), Color(0.25, 0.18, 0.14), Color(0.9, 0.88, 0.84), Color(0.7, 0.45, 0.25), Color(0.5, 0.5, 0.52), Color(0.85, 0.7, 0.45)],
+	"horse": [Color(0.55, 0.38, 0.24), Color(0.25, 0.18, 0.14), Color(0.9, 0.88, 0.84), Color(0.7, 0.45, 0.25), Color(0.5, 0.5, 0.52), Color(0.85, 0.7, 0.45), Color(0.36, 0.46, 0.5)],     # o 7º (= THEME_DG_DYE_COLOR) = Barco-Espectro, travado até o secreto da Viúva de Breu
 	"dire_wolf": [Color(0.56, 0.56, 0.6), Color(0.68, 0.67, 0.66), Color(0.36, 0.36, 0.4), Color(0.82, 0.83, 0.86), Color(0.6, 0.57, 0.53)],
 	"war_boar": [Color(0.45, 0.3, 0.2), Color(0.28, 0.2, 0.15), Color(0.62, 0.46, 0.3), Color(0.5, 0.36, 0.34)],
 	"forest_elk": [Color(0.55, 0.4, 0.26), Color(0.4, 0.3, 0.2), Color(0.72, 0.6, 0.44), Color(0.5, 0.62, 0.66)],
@@ -1044,6 +1045,7 @@ const MOUNT_DYES := {
 	"veiled_ash_lion": [Color(0.7, 0.68, 0.64), Color(0.24, 0.22, 0.21), Color(0.78, 0.58, 0.32), Color(0.5, 0.48, 0.46)],     # M6 R3: cinza claro (crina de fuligem, brasa âmbar baixa no modelo), fuligem, âmbar baixo, cinza de vela
 	"arena_steed": [Color(0.42, 0.3, 0.22), Color(0.6, 0.5, 0.3), Color(0.3, 0.2, 0.2), Color(0.55, 0.55, 0.5)],     # Arena PvP: bronze-couro (recolor do bronze_steed)
 	"concord_steed": [Color(0.2, 0.36, 0.3), Color(0.72, 0.62, 0.36), Color(0.16, 0.26, 0.24), Color(0.4, 0.46, 0.4)],     # M6 Escada: jade escuro com latão (P7), latão, jade fundo, verdete
+	"frost_wyrmling": [Color(0.72, 0.84, 0.92), Color(0.86, 0.9, 0.95), Color(0.46, 0.58, 0.7), Color(0.6, 0.66, 0.74)],     # Masmorras Temáticas (secreto do Mosteiro): gelo azulado (recolor do lagarto até o modelo próprio), neve, gelo fundo, ardósia
 }
 ## Armaduras de montaria (só aparência; mvp-premios.md §9.1): estilo -> nome. Servem em todo tipo que tem os nós barding_<estilo>_*.
 const MOUNT_BARDINGS := {"barding_iron": "Barda de Ferro", "barding_war_boar": "Barda do Javali", "barding_forest_elk": "Barda do Alce",
@@ -3028,7 +3030,13 @@ const CARD_GROUP_BONUS := {
 	# Ato V (ato5 §6.6, WP3): Votivos; bônus de 2 ≈ uma comum de T8, de 3 ≈ duas
 	"votive_line": [{"def_pct": 6.0}, {"low_dr": 10.0, "family_def": {"votive": 8.0}}],
 	"rubro_pack": [{"speed_pct": 5.0}, {"aspd_pct": 7.0, "crit": 2.0}],
-	"bronze_forges": [{"hp_pct": 6.0}, {"cc_resist_pct": 10.0, "heal_taken_pct": 7.0}]}
+	"bronze_forges": [{"hp_pct": 6.0}, {"cc_resist_pct": 10.0, "heal_taken_pct": 7.0}],
+	# Masmorras Temáticas (2 grupos por masmorra): bônus na faixa do ato da masmorra (T3 Ato I .. T8 Ato V), como os grupos de campo
+	"tdg_frost_a": [{"hp_pct": 3.0}, {"cc_resist_pct": 10.0}], "tdg_frost_b": [{"mp_pct": 5.0}, {"hit_slow": 15.0}],
+	"tdg_ship_a": [{"crit": 2.0}, {"heal_taken_pct": 6.0, "thorns": 10.0}], "tdg_ship_b": [{"speed_pct": 4.0}, {"gold_pct": 10.0, "dash_pct": 10.0}],
+	"tdg_library_a": [{"mp_pct": 7.0}, {"cdr": 3.0, "matk_pct": 3.0}], "tdg_library_b": [{"evasion": 1.5}, {"dot_pct": 14.0, "def_pct": 4.0}],
+	"tdg_temple_a": [{"heal_taken_pct": 7.0}, {"hp_pct": 4.0, "speed_pct": 4.0}], "tdg_temple_b": [{"xp_pct": 7.0}, {"dot_pct": 16.0, "cc_resist_pct": 10.0}],
+	"tdg_deep_a": [{"def_pct": 6.0}, {"atk_pct": 3.0, "matk_pct": 3.0, "gold_pct": 10.0}], "tdg_deep_b": [{"hp_pct": 6.0}, {"low_dr": 10.0, "speed_pct": 5.0}]}
 
 # --- Bots com Memória: elenco, rival, guilda, socorro (design/gdd/bots-com-memoria.md; RosterSystem/GuildSystem) ---
 const ROSTER_SIZE := 10                  # bots do elenco por save (§9.1)
@@ -4263,3 +4271,55 @@ const PVP_BOT_HIT_WINDOW := 2.0              # s da janela de "levou dano" (alvo
 const PVP_BOT_HIT_PCT := 0.03                # fração da vida perdida na janela = é o alvo
 const PVP_BOT_ZONE_MARGIN := 1.5             # m de folga para dentro da borda do círculo
 const PVP_BOT_BLOCK := false                  # guarda reativa dos bots na arena (true = a do PvE; tanques viviam de guarda)
+
+# ---------------------------------------------------------------- Masmorras Temáticas (GDD design/gdd/masmorras-tematicas.md §4/§7)
+const THEME_DG_SEAL_WINGS := 2                 # chefes de ala mortos para abrir o Selo do Salão (1-3)
+const THEME_DG_BOSS_HP := {"west": 1.0, "east": 1.0, "north": 1.0, "hall": 1.6, "final": 1.8, "secret": 2.3}     # × vida do chefe por vaga (±0,3)
+const THEME_DG_XP_LEVELS := 1.5                # níveis da faixa que a masmorra inteira dá (1,0-2,5; conteúdo usa para o XP dos monstros)
+const THEME_DG_LEGEND_REPEAT := 0.08           # chance do lendário do final depois da 1ª vitória (0-0,2)
+const THEME_DG_PACKS := 18                     # bandos por masmorra (12-24; o provisório tem 20 vagas)
+const THEME_DG_NOTABLE_FROM := 5               # bando a partir do qual entram notáveis (3-8)
+const THEME_DG_DIFFICULTIES := ["normal", "heroic"]
+const THEME_DG_HEROIC_LEVEL := 60              # Heroica abre com a Normal vencida e este nível
+const THEME_DG_HEROIC_PLUS := 3                # lendário do 60 dado na 1ª vitória da Heroica: +N
+# progresso (0 entrada .. 1 final) de cada vaga: nível = faixa.x + floor(progresso × (faixa.y − faixa.x)) (§4)
+const THEME_DG_PROGRESS := {"hub": 0.0, "west": 0.45, "east": 0.45, "north": 0.45, "hall": 0.75, "ante": 0.9, "final": 1.0, "secret": 1.0}
+const THEME_DG_LEVEL_STEP := {"hp": 0.06, "atk": 0.04, "def": 0.03}     # por nível do gradiente: × (1 + passo)^(nível − nível do catálogo)
+const THEME_DG_PORTAL_INSET := 14.0            # m para dentro do 1º portal do mapa de entrada (portal provisório)
+const THEME_DG_DOOR_NEAR := 8.0                # m do portal em que a janela da porta (dificuldade) é oferecida
+const THEME_DG_SIZE := 260.0                   # lado do mapa provisório (m)
+# --- Masmorras Temáticas — conteúdo (design/gdd/masmorras-tematicas.md §3.2/§3.4/§3.5/§4; P2 + P4) ---
+## Vida do chefe = F2(chefe, nível) × THEME_DG_PARTY_HP[masmorra] no catálogo; a instância (sim) multiplica por THEME_DG_BOSS_HP[vaga] (§4; 5 bots do nível,
+## calibrado na boss_probe com --party=5). Conselho: cada membro × THEME_DG_COUNCIL_HP (as 3 vidas somam ~1,35 de um chefe de ala).
+const THEME_DG_PARTY_HP := {"frost": 6.5, "ship": 6.5, "library": 8.0, "temple": 6.0, "deep": 9.0}     # boss_probe 2026-12-11, 5 lutas por chefe (ver docs/notes/tdg-content-notes.md)
+const THEME_DG_ATK := {"frost": 0.5, "ship": 0.6, "library": 0.6, "temple": 0.5, "deep": 0.6}     # boss_probe 2026-12-11 20 lutas: salão ×1,6 e secreto ×2,3 (curtos); Santuário +vida -ATK (alas 60-80 s, secreto 65%)
+const THEME_DG_COUNCIL_HP := 0.45
+const THEME_DG_COUNCIL_ATK := 0.45     # cada membro do conselho bate × isto (os três juntos ~1,35 de um chefe de ala)
+## XP do chefe = Balance.mob_xp(nível) × isto (alas/salão/final/secreto; §4: chefes = 30% do XP da masmorra)
+const THEME_DG_BOSS_XP := {"west": 18.0, "east": 18.0, "north": 18.0, "hall": 24.0, "final": 36.0, "secret": 40.0}
+## Fúria por tempo (s de luta): ala 1,5-2,5 min, final/secreto 2,5-4 min (§3.2)
+const THEME_DG_BERSERK := {"west": 200.0, "east": 200.0, "north": 200.0, "hall": 230.0, "final": 300.0, "secret": 300.0}
+## Bandos: comum e notável (F2 comum/elite × mod). O notável cura os outros (Prece, interrompível) a cada THEME_DG_MEND_CD s.
+const THEME_DG_PACK_MODS := {"common": {"hp": 1.4, "atk": 1.1}, "notable": {"hp": 0.9, "atk": 1.0}}
+const THEME_DG_MEND_CD := 9.0
+const THEME_DG_MEND_STARTUP := 1.2           # s de preparo da Prece (janela para interromper)
+## Lacaios (0 XP): F2 bruto do nível × isto
+const THEME_DG_ADD_HP := 1.6
+const THEME_DG_WARD := 0.6                   # corte de dano no chefe enquanto um lacaio de escudo vive
+## Mecânicas (multiplicadores do ATK/MATK do chefe; ilhas e faixas não são esquiváveis: BossSignatures._hit)
+const THEME_DG_RING_POWER := 1.6
+const THEME_DG_LINE_POWER := 1.8
+const THEME_DG_CIRCLE_POWER := 1.3
+const THEME_DG_ISLAND_POWER := 2.4
+const THEME_DG_ISLAND_R := 2.8
+const THEME_DG_ISLAND_DELAY := 3.2
+const THEME_DG_ISLAND_EVERY := 22.0
+const THEME_DG_CHANNEL_S := 4.0              # canal "interrompa!" (Silêncio, Tempo Congelado)
+const THEME_DG_CHANNEL_ATK := 40.0           # +% ATK do chefe se o canal termina
+const THEME_DG_CHANNEL_BUFF_S := 12.0
+## Heroica do 60 (T3 b): o chefe vira o eco do 60 (F2 chefe no 60) × isto; +1 mecânica no final e no secreto (ThemeDungeonsCatalog.HEROIC_MODS)
+const THEME_DG_HEROIC := {"boss_hp": 1.0, "pack_hp": 1.0, "atk": 1.0}
+## Prêmio do secreto (§3.5): tingimento "Barco-Espectro" (Viúva de Breu) = cor nova na montaria `THEME_DG_DYE_KIND`
+const THEME_DG_DYE_KIND := "horse"
+const THEME_DG_DYE_INDEX := 6                # índice em MOUNT_DYES[THEME_DG_DYE_KIND] (cosmético "dye:horse:6")
+const THEME_DG_DYE_COLOR := Color(0.36, 0.46, 0.5)     # verde-cinza de casco velho, brilho de espectro no modelo

@@ -190,7 +190,7 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 	# --- grupo: quem não é líder segue o líder; o líder também cura, provoca e segura o chefe solto ---
 	if e.party_id >= 0:
 		var leader: SimEntity = RaidGroupSystem.leader_of(sim, e)     # raide Heroica: os 10 seguem o jogador
-		if leader and leader != e and (leader.is_alive() or not def.instance or RiftSystem.is_rift(def.id) or e.raid_key >= 0):     # Fenda: segue como numa masmorra
+		if leader and leader != e and (leader.is_alive() or not def.instance or InstanceSystem.is_instance(def.id) or e.raid_key >= 0):     # Fenda: segue como numa masmorra
 			return _follow(e, sim, m, leader, cmd, dt)
 		if not in_town:
 			var members: Array = RaidGroupSystem.mates(sim, e)
@@ -210,7 +210,7 @@ func _think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 			return _fight(e, sim, m, web, cmd)
 
 	# --- Campo de Caça da Guilda (instância): luta com a leva, entre levas espera no centro ---
-	if def.instance and not RiftSystem.is_rift(def.id):
+	if def.instance and not InstanceSystem.is_instance(def.id):
 		return _arena(e, sim, m, cmd)
 
 	# --- investida no mapa: defende o portão do povoado ---

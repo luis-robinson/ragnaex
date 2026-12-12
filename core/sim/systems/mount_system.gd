@@ -50,6 +50,8 @@ static func dyes_of(kind: String) -> Array:
 static func dye_owned(e: SimEntity, kind: String, i: int) -> bool:
 	if i < 0 or i >= dyes_of(kind).size():
 		return false
+	if kind == Balance.THEME_DG_DYE_KIND and i == Balance.THEME_DG_DYE_INDEX:      # Barco-Espectro: só do secreto da Viúva de Breu
+		return e.mount_cosmetics.has("dye:%s:%d" % [kind, i])
 	return i == 0 or str(Balance.MOUNT_KINDS.get(kind, {}).get("mvp", "")) == "" or e.mount_cosmetics.has("dye:%s:%d" % [kind, i])
 
 ## Armadura de montaria na coleção ("" = nenhuma, sempre vale).

@@ -18,6 +18,8 @@ static func check_portals(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 		if Vector2(e.position.x, e.position.z).distance_to(Vector2(pos.x, pos.z)) <= float(pt.get("radius", 2.0)):
 			if RaidLadderSystem.wing_portal(sim, e, pt):
 				return                    # R1 M5: portal de ala dentro da Heroica (a troca é do RaidLadderSystem)
+			if ThemeDungeonSystem.portal(sim, e, pt):
+				return                    # Masmorra Temática: o jogador abre a instância (o grupo vai junto)
 			var blocked := portal_block_reason(sim, e, pt)
 			if blocked == "":
 				sim._pending_map_changes.append({"e": e, "map": pt["target_map"], "pos": pt["target_pos"]})
@@ -43,9 +45,13 @@ static func portal_block_reason(sim: WorldSim, e: SimEntity, pt: Dictionary) -> 
 	if missing > 0:
 		var all: int = (g["quests"] as Array).size()
 		return "%s (%d de %d)" % [g.get("text", "%s: ainda fechado." % pt["label"]), all - missing, all]
+	var need := int(g.get("bosses_min", (g.get("bosses", []) as Array).size()))     # bosses_min: basta N da lista (Selo 2 de 3)
+	var have := 0
 	for boss in g.get("bosses", []):
-		if not e.bosses_killed.has(boss):
-			return g.get("text", "%s: ainda fechado." % pt["label"])
+		if e.bosses_killed.has(boss):
+			have += 1
+	if have < need:
+		return g.get("text", "%s: ainda fechado." % pt["label"])
 	e.gates_open[pt["id"]] = true
 	return ""
 

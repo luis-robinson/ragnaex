@@ -67,6 +67,9 @@ static func build() -> Array:
 	out.append(_gvg_field())                 # Guerra de Guildas: dois castelos (instância da guerra)
 	for rid in RIFTS:
 		out.append(_rift(rid))                   # Fendas do 60 (instância só do grupo; RiftSystem cria/apaga o mapa na sim)
+	for tid in THEME_DUNGEONS:
+		out.append(_theme_dg(tid))               # Masmorras Temáticas (instância do grupo; ThemeDungeonSystem)
+	_theme_portals(out)                          # portal tdg_<curto> no mapa de entrada + saída de dentro
 	var doors := {}
 	for host in interior_hosts():
 		doors.merge(_interior_doors(load_zone(host), host))
@@ -5130,3 +5133,351 @@ static func pvp_spawns(id: String, side: String) -> Array:
 	for i in 5:
 		out.append(Vector3(x, 0.0, (float(i) - 2.0) * 1.6))
 	return out
+
+# ----------------------------------------------------------------------------
+# MASMORRAS TEMÁTICAS (GDD design/gdd/masmorras-tematicas.md §1/§11; pacote P0). Instância do grupo do jogador (ThemeDungeonSystem).
+# Mapa: data/zones/<id>.json (bloco "dungeon" + "theme_dg" do build_theme_dg.py) ou o PROVISÓRIO plano daqui (_tdg_provisional).
+# ----------------------------------------------------------------------------
+## Vagas de chefe, na ordem do diário. Chefe = tdg_<curto>_<vaga> (conselho: ThemeDungeonsCatalog.BOSSES).
+const THEME_DG_SLOTS := ["west", "east", "north", "hall", "final", "secret"]
+const THEME_DG_WINGS := ["west", "east", "north"]
+const THEME_DG_SLOT_NAMES := {"west": "Ala Oeste", "east": "Ala Leste", "north": "Ala Norte", "hall": "Salão", "final": "Chefe Final", "secret": "Secreto",
+	"hub": "Entrada", "ante": "Antessala"}
+## id -> short, name, act, levels (faixa §1), entrance (mapa do portal), ground/ambient/sun (provisório); `portal` [x, z] opcional
+## (ponto do agente de mapas no mapa de entrada; sem ele, ponto provisório calculado em _tdg_portal_pos).
+const THEME_DUNGEONS := {
+	"dg_frost_abbey": {"short": "frost", "name": "Mosteiro do Pico Gelado", "act": 1, "levels": Vector2i(22, 25), "entrance": "field_ruins",
+		"ground": Color(0.66, 0.72, 0.78), "ambient": Color(0.82, 0.9, 1.0), "sun": 1.0},
+	"dg_ghost_ship": {"short": "ship", "name": "A Viúva de Breu", "act": 2, "levels": Vector2i(37, 40), "entrance": "city_port",
+		"ground": Color(0.36, 0.31, 0.27), "ambient": Color(0.7, 0.8, 0.85), "sun": 0.8},
+	"dg_veiled_library": {"short": "library", "name": "Biblioteca Velada de Lumeria", "act": 3, "levels": Vector2i(46, 48), "entrance": "city_lumeria",
+		"ground": Color(0.5, 0.42, 0.5), "ambient": Color(0.92, 0.85, 1.0), "sun": 0.9},
+	"dg_drowned_temple": {"short": "temple", "name": "Santuário Afogado", "act": 4, "levels": Vector2i(52, 53), "entrance": "field_spore",
+		"ground": Color(0.36, 0.48, 0.46), "ambient": Color(0.75, 0.95, 0.9), "sun": 0.8},
+	"dg_dwarf_deep": {"short": "deep", "name": "Profundas de Durgrim", "act": 5, "levels": Vector2i(57, 58), "entrance": "field_forge",
+		"ground": Color(0.4, 0.36, 0.33), "ambient": Color(1.0, 0.85, 0.7), "sun": 0.85},
+}
+## Mapa PROVISÓRIO (sem JSON): 260 × 260, entrada ao sul. Hub ao sul; alas Oeste/Leste em salas nas laterais e Norte no meio;
+## muro do Selo em z = 0 (vão em x = 0); Salão ao norte dele, Antessala atrás do muro z = -65, arena final em z -125..-85;
+## sala secreta no canto sudeste. Pontos [x, z]; bandos = vagas por zona (o k-ésimo bando de PACKS da zona vai na vaga k).
+const TDG_LAYOUT := {
+	"entry": [0, 116], "exit": [0, 125],
+	"bosses": {"west": [-100, 40], "east": [100, 40], "north": [0, 28], "hall": [0, -40], "final": [0, -108], "secret": [114, 110]},
+	"secret_object": [32, 44],
+	"packs": {"hub": [[-18, 96], [18, 96]], "west": [[-45, 86], [-52, 58], [-85, 70], [-112, 66], [-80, 34]],
+		"east": [[45, 86], [52, 58], [85, 70], [112, 66], [80, 34]], "north": [[-52, 30], [52, 30], [-24, 42], [22, 20]],
+		"hall": [[-30, -18], [30, -18], [-32, -52]], "ante": [[25, -75]]},
+}
+
+static func is_theme_dg(map_id: String) -> bool:
+	return THEME_DUNGEONS.has(map_id)
+
+## Ids de MonsterDef de uma vaga (conselho = vários). Ex.: theme_slot_ids("dg_frost_abbey", "final") = ["tdg_frost_final"].
+static var _tdg_hint_ids := {}           # "<id>|<vaga>" -> ids do boss_hint do JSON (conselho = _a/_b/_c), lido no _tdg_from_json
+
+static func theme_slot_ids(id: String, slot: String) -> Array:
+	var b: Dictionary = ThemeDungeonsCatalog.BOSSES.get(id, {})
+	if b.has(slot) and not (b[slot] as Array).is_empty():
+		return (b[slot] as Array).map(func(x): return str(x))
+	if _tdg_hint_ids.has(id + "|" + slot):
+		return (_tdg_hint_ids[id + "|" + slot] as Array).duplicate()
+	return ["tdg_%s_%s" % [str(THEME_DUNGEONS[id]["short"]), slot]]
+
+static func _tdg_xz(v: Variant) -> Variant:
+	if v is Array and (v as Array).size() >= 2:
+		return Vector3(float(v[0]), 0.0, float(v[1]))
+	if v is Dictionary:
+		for k in ["at", "boss", "pos"]:
+			if (v as Dictionary).has(k):
+				return _tdg_xz(v[k])
+	return null
+
+## MapDef da masmorra temática (instância; ThemeDungeonSystem cria/apaga o mapa na sim).
+static func _theme_dg(id: String) -> MapDef:
+	var t: Dictionary = THEME_DUNGEONS[id]
+	var md: MapDef
+	var lay := {"tdg": id, "slots": {}, "secret_object": null, "anchors": []}
+	if FileAccess.file_exists(ZONE_PATH % id):
+		md = _tdg_from_json(id, lay)
+	else:
+		md = _tdg_provisional(id, lay)
+	md.id = id
+	md.name = str(t["name"])
+	md.is_town = false
+	md.instance = true
+	md.parent_map = ""
+	md.level_range = t["levels"]
+	md.bot_hangouts = []
+	md.bot_population = 0
+	md.npcs = _tdg_keepers(id, md.spawn_point)
+	var hint: Dictionary = lay.get("hint", {})          # theme_dg.catalog_hint do JSON vence (igual ao loading_art.ZONES)
+	lay.erase("hint")
+	md.ground_color = _tdg_color(hint.get("ground"), t["ground"])
+	md.ground_color_alt = md.ground_color.darkened(0.08)
+	md.ambient = _tdg_color(hint.get("ambient"), t["ambient"])
+	md.sun_energy = float(hint.get("sun", t["sun"]))
+	# âncoras do gradiente de nível (§4): entrada (0) e cada vaga de chefe (Balance.THEME_DG_PROGRESS)
+	var anchors: Array = [[md.spawn_point, 0.0]]
+	for s in lay["slots"]:
+		anchors.append([lay["slots"][s], float(Balance.THEME_DG_PROGRESS.get(s, 0.5))])
+	lay["anchors"] = anchors
+	md.rift_layout = {"theme_dg": lay}
+	return md
+
+## Guardião(ões) da masmorra (ThemeDungeonsCatalog.NPCS) no ponto do eco do JSON (theme_dg.echo_npc = [x, z, frente]);
+## sem JSON, ao lado da chegada. Dá/recebe as missões 2-3 (§3.6).
+static func _tdg_keepers(id: String, arrive: Vector3) -> Array:
+	var at: Array = [arrive.x + 4.0, arrive.z + 3.0, 180.0]
+	if FileAccess.file_exists(ZONE_PATH % id):
+		var tv: Variant = act3_zone_data(id).get("theme_dg", {})
+		if tv is Dictionary and (tv as Dictionary).get("echo_npc") is Array and ((tv as Dictionary)["echo_npc"] as Array).size() >= 2:
+			at = tv["echo_npc"]
+	var out: Array = []
+	var tab: Dictionary = ThemeDungeonsCatalog.NPCS.get(id, {})
+	for nid in tab:
+		var n: Array = tab[nid]
+		out.append(_npc(nid, n[0], float(at[0]), float(at[1]), n[1], n[2], n[3], float(at[2]) if at.size() > 2 else 180.0))
+	return out
+
+static func _tdg_color(v: Variant, fallback: Color) -> Color:
+	return Color(float(v[0]), float(v[1]), float(v[2])) if v is Array and (v as Array).size() >= 3 else fallback
+
+static func _tdg_provisional(id: String, lay: Dictionary) -> MapDef:
+	var L := TDG_LAYOUT
+	var h := Balance.THEME_DG_SIZE * 0.5
+	var obs: Array = []
+	# muro do Selo (z = 0) e muro da Antessala (z = -65), de borda a borda
+	obs.append_array(_tdg_line(true, 0.0, -h, h, [[0.0, 8.0, "tdg_seal"]]))
+	obs.append_array(_tdg_line(true, -65.0, -h, h, [[0.0, 8.0, ""]]))
+	# salas: [x0, z0, x1, z1] + portas [lado n|s|w|e, ponto, largura, tag ("" = aberta)]
+	obs.append_array(_tdg_room(-125, 20, -65, 80, [["e", 70.0, 8.0, ""], ["e", 32.0, 6.0, "tdg_short:west"]]))
+	obs.append_array(_tdg_room(65, 20, 125, 80, [["w", 70.0, 8.0, ""], ["w", 32.0, 6.0, "tdg_short:east"]]))
+	obs.append_array(_tdg_room(-40, 12, 40, 50, [["s", 0.0, 8.0, ""], ["n", 25.0, 6.0, "tdg_short:north"]]))
+	obs.append_array(_tdg_room(-40, -125, 40, -85, [["s", 0.0, 8.0, ""]]))
+	obs.append_array(_tdg_room(100, 95, 125, 125, [["w", 110.0, 5.0, "tdg_secret"]]))
+	var sps: Array = []
+	var packs: Array = []
+	var by_zone := {}
+	for pk in ThemeDungeonsCatalog.PACKS.get(id, []):
+		var z := str(pk.get("zone", "hub"))
+		var k := int(by_zone.get(z, 0))
+		by_zone[z] = k + 1
+		var slots: Array = L["packs"].get(z, L["packs"]["hub"])
+		var q: Array = slots[k % slots.size()]
+		var at := Vector3(float(q[0]), 0, float(q[1])) + (Vector3(4.0 * float(k / slots.size()), 0, 0))
+		var idx: Array = []
+		for mob in pk.get("mobs", []):
+			idx.append(sps.size())
+			sps.append(_sp(str(mob[0]), at.x, at.z, 5.0, int(mob[1]), 9999.0))
+		packs.append({"spawners": idx, "zone": z})
+	var bosses: Array = []
+	var order := 1
+	for s in THEME_DG_SLOTS:
+		var p: Array = L["bosses"][s]
+		var at := Vector3(float(p[0]), 0, float(p[1]))
+		lay["slots"][s] = at
+		var ids := theme_slot_ids(id, s)
+		for i in ids.size():
+			var off := Vector3(4.0 * cos(TAU * i / ids.size()), 0, 4.0 * sin(TAU * i / ids.size())) if ids.size() > 1 else Vector3.ZERO
+			sps.append(_sp(str(ids[i]), at.x + off.x, at.z + off.z, 1.5, 1, 9999.0))
+			bosses.append({"id": str(ids[i]), "order": order, "fork": false, "slot": s})
+		order += 1
+	lay["secret_object"] = Vector3(float(L["secret_object"][0]), 0, float(L["secret_object"][1]))
+	var en: Array = L["entry"]
+	var ex: Array = L["exit"]
+	var md := _mk({"id": id, "name": id, "size": Vector2(Balance.THEME_DG_SIZE, Balance.THEME_DG_SIZE), "spawn_point": Vector3(float(en[0]), 0, float(en[1])),
+		"obstacles": obs, "spawners": sps, "portals": []})
+	md.dungeon = {"bosses": bosses, "packs": packs, "halls": [], "route": [], "shortcuts": [], "provisional": true}
+	lay["exit"] = Vector3(float(ex[0]), 0, float(ex[1]))
+	return md
+
+## Muro reto com vãos. `along_x` = o muro corre em x na linha z = `at` (senão corre em z na linha x = `at`), de `a` a `b`.
+## Vão = [centro, largura, tag]: tag "" = aberto; com tag = porta de estágio (colisor `rift_gate`, InstanceSystem.gate_closed).
+static func _tdg_line(along_x: bool, at: float, a: float, b: float, gaps: Array) -> Array:
+	var out: Array = []
+	var cur := a
+	var gs := gaps.duplicate()
+	gs.sort_custom(func(p, q): return float(p[0]) < float(q[0]))
+	for g in gs:
+		var g0 := float(g[0]) - float(g[1]) * 0.5
+		var g1 := float(g[0]) + float(g[1]) * 0.5
+		if g0 > cur:
+			out.append(_tdg_wall(along_x, at, cur, g0, ""))
+		if str(g[2]) != "":
+			out.append(_tdg_wall(along_x, at, g0, g1, str(g[2])))
+		cur = g1
+	if b > cur:
+		out.append(_tdg_wall(along_x, at, cur, b, ""))
+	return out
+
+static func _tdg_wall(along_x: bool, at: float, a: float, b: float, tag: String) -> Dictionary:
+	var mid := (a + b) * 0.5
+	var ln := b - a + (0.0 if tag == "" else 0.6)
+	var o := _ob("wall", mid if along_x else at, at if along_x else mid, ln if along_x else 2.0, 3.0 if tag == "" else 2.6, 2.0 if along_x else ln, C_STONE)
+	if tag != "":
+		o["hidden"] = true
+		o["rift_gate"] = tag
+	return o
+
+static func _tdg_room(x0: float, z0: float, x1: float, z1: float, doors: Array) -> Array:
+	var out: Array = []
+	for side in ["n", "s", "w", "e"]:
+		var gaps: Array = []
+		for d in doors:
+			if str(d[0]) == side:
+				gaps.append([float(d[1]), float(d[2]), str(d[3])])
+		match side:
+			"n": out.append_array(_tdg_line(true, z0, x0 - 1.0, x1 + 1.0, gaps))
+			"s": out.append_array(_tdg_line(true, z1, x0 - 1.0, x1 + 1.0, gaps))
+			"w": out.append_array(_tdg_line(false, x0, z0, z1, gaps))
+			"e": out.append_array(_tdg_line(false, x1, z0, z1, gaps))
+	return out
+
+## Mapa do Blender (§11): `dungeon` (formato do build_dg60) + `theme_dg` {wings: {west|east|north: {hall, boss}}, seal: {at, gate},
+## hall, final, secret: {room, object [x,z], door}, event, shortcuts: [{from_boss, gate}], exit}. Porta = [x, z, rot°, largura].
+## Ponto de chefe = `boss` [x, z] da vaga ou o spawner do id da vaga; vaga sem spawner e com ponto ganha um.
+static func _tdg_from_json(id: String, lay: Dictionary) -> MapDef:
+	var z := load_zone(id)
+	z.erase("npc_pos")
+	var full := act3_zone_data(id)
+	var db: Variant = full.get("dungeon", {})
+	var dg: Dictionary = (db as Dictionary).duplicate(true) if db is Dictionary else {}
+	var tv: Variant = full.get("theme_dg", {})
+	var tb: Dictionary = tv if tv is Dictionary else {}
+	var sps: Array = z["spawners"]
+	var rs: Array = full.get("spawners", [])
+	for i in mini(sps.size(), rs.size()):          # índices = os de dungeon.packs/bosses: sem SPAWN_COUNT_MULT
+		sps[i]["count"] = int(rs[i]["count"])
+		sps[i]["radius"] = float(rs[i]["radius"])
+		if rs[i].get("route") is Array:          # patrulha (3 por mapa): MobSystem quer Vector3
+			sps[i]["route"] = (rs[i]["route"] as Array).map(func(q): return Vector3(float(q[0]), 0.0, float(q[1])))
+	var md := _mk(z)
+	md.model = "map_" + id
+	md.boss_points = boss_points_all(full)
+	# boss_hint = lista, um item por vaga (pos, arena_r, ids do conselho e os pontos da mecânica)
+	var hint_pos := {}
+	var slot_of_id := {}
+	var bh: Variant = full.get("boss_hint", [])
+	for h in (bh if bh is Array else []):
+		if not (h is Dictionary) or not (h as Dictionary).has("slot"):
+			continue
+		var s := str(h["slot"])
+		var ids: Array = (h.get("ids", []) as Array).map(func(x): return str(x)) if h.get("ids") is Array else [str(h.get("id", ""))]
+		_tdg_hint_ids[id + "|" + s] = ids
+		hint_pos[s] = _tdg_xz(h.get("pos"))
+		for x in ids:
+			slot_of_id[x] = s
+	var ch: Variant = tb.get("catalog_hint", {})
+	lay["hint"] = ch if ch is Dictionary else {}
+	# portas: dungeon.gates[] (choke = [x, z, rot, largura]); atalho = vaga do 1º after_ids, selo/secreta pelas regras da sim
+	var gates: Array = []
+	for g in dg.get("gates", []):
+		if not (g is Dictionary) or not (g["choke"] is Array):
+			continue
+		var kind := str(g.get("kind", ""))
+		var tag := "tdg_seal" if kind == "seal" else ("tdg_secret" if kind == "secret" else "")
+		if kind == "shortcut":
+			var a: Array = g.get("after_ids", [])
+			tag = "tdg_short:" + str(slot_of_id.get(str(a[0]) if not a.is_empty() else "", ""))
+		if tag != "" and tag != "tdg_short:":
+			gates.append(_gate_wall(g["choke"], tag))
+	var sec: Dictionary = tb.get("secret", {}) if tb.get("secret") is Dictionary else {}
+	lay["secret_object"] = _tdg_xz(sec.get("object"))
+	var dg_ev := dg.duplicate()
+	dg_ev.erase("shortcuts")                    # atalhos já viraram tdg_short:<vaga> (não as portas genéricas da DG60)
+	md.obstacles = md.obstacles + gates + dungeon_gate_obstacles(dg_ev)
+	var pts := {}
+	for s in THEME_DG_SLOTS:
+		var p: Variant = hint_pos.get(s)
+		var ids := theme_slot_ids(id, s)
+		for sp in md.spawners:
+			if str(sp["monster_id"]) in ids and p == null:
+				p = sp["pos"]
+		if p == null:
+			continue
+		pts[s] = p
+		for i in ids.size():
+			if not md.spawners.any(func(sp): return str(sp["monster_id"]) == str(ids[i])):
+				md.spawners.append(_sp(str(ids[i]), (p as Vector3).x + 4.0 * i, (p as Vector3).z, 1.5, 1, 9999.0))
+	lay["slots"] = pts
+	var bosses: Array = []
+	var order := 1
+	for s in THEME_DG_SLOTS:
+		for bid in theme_slot_ids(id, s):
+			bosses.append({"id": str(bid), "order": order, "fork": false, "slot": s})
+		order += 1
+	dg["bosses"] = bosses                     # a ordem/vaga do contrato vence (o JSON pode não ter `slot`)
+	md.dungeon = dg
+	var ex: Variant = _tdg_xz(tb.get("exit"))
+	lay["exit"] = ex if ex != null else md.spawn_point + Vector3(0, 0, 8)
+	return md
+
+## Portais: `tdg_<curto>` no mapa de entrada (ponto do agente de mapas ou provisório) e `tdg_exit` dentro, de volta à frente dele.
+static func _theme_portals(out: Array) -> void:
+	var by_id := {}
+	for md in out:
+		by_id[(md as MapDef).id] = md
+	for id in THEME_DUNGEONS:
+		var t: Dictionary = THEME_DUNGEONS[id]
+		var host: MapDef = by_id.get(str(t["entrance"]))
+		var inst: MapDef = by_id.get(id)
+		if host == null or inst == null:
+			continue
+		var p := _tdg_portal_pos(host, t)
+		var back := _tdg_free(host, p + (Vector3(-p.x, 0, -p.z).normalized() * 5.0 if p.length() > 1.0 else Vector3(0, 0, 5)))
+		var pt := _portal("tdg_" + str(t["short"]), p.x, p.z, id, inst.spawn_point.x, inst.spawn_point.z, str(t["name"]))
+		pt["radius"] = 2.0
+		pt["theme_dg"] = id
+		host.portals.append(pt)
+		var lay: Dictionary = inst.rift_layout["theme_dg"]
+		var ex: Vector3 = lay["exit"]
+		inst.portals = [_portal("tdg_exit", ex.x, ex.z, host.id, back.x, back.z, "Sair: " + host.name)]
+		lay["back"] = [host.id, back]
+
+## Ponto provisório do portal: 1º portal do mapa de entrada, THEME_DG_PORTAL_INSET m para o centro e 6 m de lado, num lugar livre.
+static func _tdg_portal_pos(host: MapDef, t: Dictionary) -> Vector3:
+	var fixed: Variant = _tdg_xz(t.get("portal"))
+	if fixed != null:
+		return fixed
+	var base: Vector3 = host.portals[0]["pos"] if not host.portals.is_empty() else host.spawn_point
+	var dir := Vector3(-base.x, 0, -base.z).normalized() if base.length() > 1.0 else Vector3(0, 0, 1)
+	return _tdg_free(host, base + dir * Balance.THEME_DG_PORTAL_INSET + Vector3(dir.z, 0, -dir.x) * 6.0)
+
+## Ponto livre perto de `p` (sem obstáculo sólido, água nem outro portal; dentro do mapa). Busca em espiral até 40 m.
+static func _tdg_free(md: MapDef, p: Vector3) -> Vector3:
+	for r in range(0, 42, 2):
+		for k in (1 if r == 0 else 12):
+			var c := p + Vector3(cos(TAU * k / 12.0), 0, sin(TAU * k / 12.0)) * float(r)
+			if not _tdg_blocked(md, c):
+				return c
+	return p
+
+static func _tdg_blocked(md: MapDef, c: Vector3) -> bool:
+	if absf(c.x) > md.size.x * 0.5 - 8.0 or absf(c.z) > md.size.y * 0.5 - 8.0:
+		return true
+	for ob in md.obstacles:
+		if not bool(ob.get("solid", true)):
+			continue
+		var s: Vector3 = ob.get("size", Vector3.ONE)
+		var pos: Vector3 = ob["pos"]
+		var rr := maxf(s.x, s.z) * 0.5 + 2.5
+		if Vector2(c.x - pos.x, c.z - pos.z).length() < rr:
+			return true
+	for w in md.water:
+		if str(w.get("kind", "")) == "lake":
+			var lp: Variant = w.get("pos")
+			var l2: Vector2 = lp if lp is Vector2 else Vector2((lp as Vector3).x, (lp as Vector3).z) if lp is Vector3 else Vector2.ZERO
+			if l2.distance_to(Vector2(c.x, c.z)) < float(w.get("r", 0.0)) + 4.0:
+				return true
+		else:
+			var pts: Variant = w.get("pts", [])
+			var arr: Array = Array(pts) if pts is PackedVector2Array else pts
+			for i in arr.size() - 1:
+				var a: Vector2 = arr[i]
+				var b: Vector2 = arr[i + 1]
+				if Geometry2D.get_closest_point_to_segment(Vector2(c.x, c.z), a, b).distance_to(Vector2(c.x, c.z)) < float(w.get("w", 6.0)) * 0.5 + 4.0:
+					return true
+	for pt in md.portals:
+		if (pt["pos"] as Vector3).distance_to(c) < 8.0:
+			return true
+	return false
