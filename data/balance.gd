@@ -3887,21 +3887,24 @@ const R2_HINT_FALLBACK := {
 const R2_HEROIC_TITLE := "Quem Calou o Coro"     # os 7 chefes na Heroica numa mesma "vida" do progresso salvo (R-N3)
 ## R3 O Trono Rubro em 3 alas (M6, GDD design/gdd/m6-r2-r3-proposta.md §2 + decisões 2026-12-10). TODOS PROVISÓRIOS
 ## (o usuário calibra no teste de jogo). Vida/ataque = unit_mods da F2 "chefe" no 60 (Normal); a Heroica = eco do 60 × RAID60_HEROIC.
-const R3_SWORN_HP := 2.6                     # cada um dos 3 Juramentados (vida do conselho somada = 3×)
-const R3_SWORN_ATK := 1.4
+## Normal calibrada 2026-12-14 (boss_probe --party=5, alvo 90-150 s / 80-95% vitórias): com 2,6/5,5/4,8/5,0 os chefes das alas 1-2
+## caíam em 36-64 s. A Heroica não lê estes números (eco do 60), então o teto do mod de vida deles é R3_BOSS_HP_MOD_MAX.
+const R3_BOSS_HP_MOD_MAX := 16.0             # teto do mod_unidade de vida dos chefes boss_r3_* (o check F2 usa)
+const R3_SWORN_HP := 5.4                     # cada um dos 3 Juramentados (vida do conselho somada = 3×); era 2,6 (46,6 s)
+const R3_SWORN_ATK := 0.85                   # era 1,4 (com a vida nova: 2/8, 4,1 mortes)
 const R3_SWORN_BERSERK_S := 240.0
 const R3_SWORN_LINK_M := 8.0                 # Heroica (Juramento Mútuo = Laço do R-N1): membros a até isto um do outro
 const R3_SWORN_LINK_WARD := 0.5              # ... corte de dano enquanto o laço vale
 const R3_SWORN_AOE_SPLIT := 0.5              # ... golpe em área que pega 2+ membros rende × isto em cada
 const R3_SWORN_VOLLEY_POWER := 1.6           # Saraivada de Aelira (3 faixas)
 const R3_SWORN_CHAINS_POWER := 1.5           # Correntes do Clã de Grusk (espalhar ×3, roxo)
-const R3_BRUTE_HP := 5.5
-const R3_BRUTE_ATK := 1.6
+const R3_BRUTE_HP := 9.5                     # era 5,5 (63,7 s)
+const R3_BRUTE_ATK := 1.15                   # era 1,6 (cada queda ainda soma R3_BRUTE_DEATH_ATK)
 const R3_BRUTE_BERSERK_S := 150.0            # corrida de dano (P10 a)
 const R3_BRUTE_BERSERK_MULT := 6.0
 const R3_BRUTE_DEATH_ATK := 15.0             # % de ATK por queda na arena (tribute_arena death_atk): morrer encurta a luta
 const R3_BRUTE_SMASH_POWER := 2.4            # Pancada (tanque; Heroica = repeat 2, troca de tanque no 2º golpe)
-const R3_BEARER_HP := 4.8
+const R3_BEARER_HP := 10.5                   # era 4,8 (48,6 s)
 const R3_BEARER_ATK := 1.5
 const R3_BEARER_WARD := 0.6                  # estandartes fincados seguram o escudo (ward_of sworn_standard)
 const R3_BEARER_WARD_EACH := 0.2             # Heroica (Estandartes em Linha): cada estandarte vivo vale isto (ward_each)
@@ -3911,8 +3914,8 @@ const R3_BEARER_HUNGER := {"radius": 8.0, "heal_pct": 3.0, "atk_pct": 5.0, "atk_
 const R3_STANDARD_HP := 1.4                  # sworn_standard: × vida do bruto 60 (F2); número fixo, sem stat_role (molde do veil_bud do R1)
 const R3_ALTAR_HP := 1.6                     # offering_altar (idem)
 const R3_OBJECT_DEF := 0.5                   # DEF/MDEF dos dois (× bruto 60)
-const R3_SCALES_HP := 5.0
-const R3_SCALES_ATK := 1.5
+const R3_SCALES_HP := 13.5                   # era 5,0 (36,4 s)
+const R3_SCALES_ATK := 1.3                   # era 1,5
 const R3_SCALES_EVERY := 24.0                # Pesagem: duas marcas de dividir ao mesmo tempo
 const R3_SCALES_EVERY_FAST := 16.0           # a partir de 25%
 const R3_SCALES_NEED_NORMAL := 2             # Normal = 5 (3 + 2 erraria com 3)
@@ -3925,8 +3928,8 @@ const R3_SCALES_PAN_R := 4.5                 # pratos (ilhas)
 const R3_SCALES_PAN_EVERY := 12.0            # Heroica (Prato Único): entre as Pesagens, fora de um prato queima
 const R3_SCALES_PAN_DELAY := 3.5
 const R3_SCALES_PAN_POWER := 1.2
-const R3_FURNACE_HP := 5.0
-const R3_FURNACE_ATK := 1.5
+const R3_FURNACE_HP := 13.0                  # era 5,0 (42,4 s)
+const R3_FURNACE_ATK := 1.15                 # era 1,5
 const R3_FURNACE_REMELT_EVERY := 30.0        # Refundir (canal "INTERROMPAM!")
 const R3_FURNACE_REMELT_EVERY_FAST := 20.0   # a partir de 60%
 const R3_FURNACE_REMELT_TIME := 4.0
@@ -3935,19 +3938,20 @@ const R3_FURNACE_SLAG_LINGER := 5.0          # poças da Escória
 const R3_FURNACE_SPOUT_EVERY := 30.0         # Heroica (Bicas Abertas): uma bica derrama até o centro
 const R3_FURNACE_SPOUT_LINGER := 8.0
 const R3_FURNACE_SPOUT_POWER := 1.4
-const R3_EXEC_HP := 5.0
-const R3_EXEC_ATK := 1.6
+const R3_EXEC_HP := 13.0                     # era 5,0 (37,2 s)
+const R3_EXEC_ATK := 1.35                    # era 1,6
 const R3_EXEC_DEATH_ATK := 10.0              # % de ATK por desafiado que cai (molde Lanista)
 const R3_EXEC_DEATH_ATK_HEROIC := 20.0       # Heroica (Fila do Cadafalso)
 const R3_EXEC_DUEL_EVERY_HEROIC := 14.0
 const R3_HERALD_HP := 6.0
-const R3_HERALD_ATK := 1.4
+const R3_HERALD_ATK := 1.25                  # era 1,4 (13/18, 3 mortes: a Colheita cura com elas)
 const R3_HERALD_HOLD_MAX_S := 45.0
 const R3_HERALD_ALTAR_HEAL := 0.03           # cada offering_altar vivo no fim do hold cura × a vida máxima
 ## Colheita do Arauto Desperto na raide (sem Tributo de mapa: tribute_arena.hunger com `all`): morte a até `radius` m cura `heal_pct`%.
 ## Nunca no hold (MobSystem.holding) nem pelos lacaios dele (o grupo mata os altares sem curá-lo).
 const R3_HERALD_REAP := {"radius": 30.0, "heal_pct": 2.0, "atk_pct": 0.0, "atk_max": 0, "all": true}
-const R3_HERALD_TRENCH_POWER := 1.4          # Brasa nas Valas (faixas)
+const R3_HERALD_TRENCH_POWER := 1.15         # Brasa nas Valas (faixas); era 1,4 (matava de um golpe quem tem ~1300 de vida na Normal)
+const R3_HERALD_TRENCH_POWER_HEROIC := 1.4   # Heroica (Cinza que Fica, a versão que fica): o número de antes
 const R3_HERALD_LINGER := 6.0                # Heroica (Cinza que Fica): as faixas das valas ficam
 const R3_HERALD_MARK := "r3_oferendas_rachado"
 const R3_HERALD_MARK_S := 1800.0

@@ -2448,12 +2448,12 @@ static func _r3_skills() -> Array:
 			"effects": {"boss_channel": {"say": "(o bronze dela volta a ferver)", "warn": "INTERROMPAM A FORNALHA!", "break_say": "(o bronze esfria e racha)", "break_radius": 3.0,
 				"on_done": {"self": true, "radius": 6.0, "buff": {"atk_pct": 0.0, "duration": 1.0}, "heal_pct": Balance.R3_FURNACE_REMELT_HEAL, "summon": {"id": "molten_drop", "count": 2, "max": 4},
 					"say": "(ela se refunde inteira; duas gotas de bronze escorrem dela)"}}}}
-	var trench := func(id: String, linger: float) -> Dictionary:
+	var trench := func(id: String, linger: float, power: float) -> Dictionary:
 		var b := {"shape": "line", "hint": "trenches", "pick": "all", "width": 2.6, "delay": 1.8, "say": "(a brasa corre pelas valas!)"}
 		if linger > 0.0:
 			b["linger"] = linger
 			b["tick_power"] = 0.25
-		return {"id": id, "name": "Brasa nas Valas", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": Balance.R3_HERALD_TRENCH_POWER, "cooldown": 16.0, "radius": 0.0,
+		return {"id": id, "name": "Brasa nas Valas", "clip": "cast_ground", "target": T_SELF, "kind": K_MAG, "power": power, "cooldown": 16.0, "radius": 0.0,
 			"startup": 0.5, "active": 0.1, "recovery": 0.4, "icon_color": Color(0.85, 0.45, 0.22), "vfx": "fire", "effects": {"barrage": b}}
 	var duel := func(id: String, cd: float) -> Dictionary:
 		return {"id": id, "name": "Desafio", "clip": "shout", "target": T_SELF, "kind": K_PHYS, "power": Balance.ACT5_DUEL_TICK_POWER, "cooldown": cd, "radius": 0.0, "startup": 1.5,
@@ -2529,8 +2529,8 @@ static func _r3_skills() -> Array:
 		 "startup": 0.5, "active": 0.1, "recovery": 0.4, "hit_stop_frames": 3, "icon_color": Color(0.72, 0.36, 0.2), "vfx": "blood",
 		 "effects": {"hunt": {"gap": Balance.ACT5_HUNT_GAP, "warn": Balance.ACT5_HUNT_WARN, "id": "hunt_hound", "count": Balance.ACT5_HUNT_HOUNDS, "max": 6, "width": 2.4,
 			"say": "(a corneta fareja quem ficou sozinho: fiquem juntos!)"}}},
-		trench.call("mob_r3_herald_trench", 0.0),
-		trench.call("mob_r3_herald_trench_linger", Balance.R3_HERALD_LINGER),
+		trench.call("mob_r3_herald_trench", 0.0, Balance.R3_HERALD_TRENCH_POWER),
+		trench.call("mob_r3_herald_trench_linger", Balance.R3_HERALD_LINGER, Balance.R3_HERALD_TRENCH_POWER_HEROIC),
 		# (8) O Trono Rubro, Heroica (O Último Duelo): Desafio a cada 20 s a partir de 40%
 		duel.call("mob_r3_throne_duel", Balance.R3_THRONE_DUEL_EVERY_HEROIC),
 	]
