@@ -2900,7 +2900,7 @@ const ACT4_LOBE_HP_PCT := 0.04              # vida de cada lobo × a do Coro
 const ACT4_LIVE_TIDE_EVERY := 22.0
 const ACT4_LIVE_TIDE_WARN := 2.0
 const ACT4_LIVE_TIDE_POWER := 2.0
-const ACT4_PEDESTAL_HP_PCT := 0.035
+const ACT4_PEDESTAL_HP_PCT := 0.00995      # × vida do Coração (era 0,035 com vida 2,7; com 9,5 na R2 Normal fica a MESMA vida absoluta: Heroica igual)
 const ACT4_PEDESTAL_FOME_PCT := 0.01        # Fome: cura do chefe por s (× vida dele; vira matk do pedestal, check)
 const ACT4_PEDESTAL_ECO_EVERY := 6.0
 const ACT4_PEDESTAL_ECO_POWER := 0.8
@@ -3749,8 +3749,8 @@ const RAID60_FIRST_KILL := {"normal": "legendary", "heroic": "ancestral"}
 const RAID60_LOOT_PLUS := {"rift_heart": 3, "hive_heart": 4, "throne_heart": 5}
 ## R1 Coração da Fenda em 3 alas (M5, GDD fim-de-jogo-60-masmorras-raides §5.4). TODOS PROVISÓRIOS (o usuário calibra no teste de jogo).
 ## Vida/ataque = unit_mods da F2 "chefe" no 50 (Normal); a Heroica = eco do 60 × RAID60_HEROIC.
-const R1_COUNCIL_HP := 2.4                   # cada um dos 3 (vida do conselho somada = 3×)
-const R1_COUNCIL_ATK := 1.4
+const R1_COUNCIL_HP := 5.52                   # cada um dos 3 (vida do conselho somada = 3×)
+const R1_COUNCIL_ATK := 0.85
 const R1_COUNCIL_BERSERK_S := 240.0
 const R1_COUNCIL_TOAST_HEAL := 0.05          # Brinde de Honra completo: cura × vida do conselho (+ ATK R1_COUNCIL_TOAST_ATK por R1_COUNCIL_TOAST_S)
 const R1_COUNCIL_TOAST_ATK := 20.0
@@ -3760,29 +3760,29 @@ const R1_COUNCIL_LINK_M := 8.0               # Heroica: membros a até isto um d
 const R1_COUNCIL_LINK_WARD := 0.5            # ... corte de dano enquanto o laço vale
 const R1_COUNCIL_AOE_SPLIT := 0.5            # Heroica (P3 b): golpe em área que pega 2+ membros rende × isto em cada
 const R1_COUNCIL_CHECK_S := 0.5              # s entre as conferências do laço
-const R1_MATRIARCH_HP := 5.0
-const R1_MATRIARCH_ATK := 1.6
+const R1_MATRIARCH_HP := 11.5
+const R1_MATRIARCH_ATK := 1.2
 const R1_MATRIARCH_BERSERK_S := 150.0
 const R1_MATRIARCH_BERSERK_MULT := 6.0
 const R1_MATRIARCH_DRAIN := 0.3              # Beijo da Sede: cura × o dano do golpe
 const R1_MATRIARCH_FONT_EVERY_S := 25.0      # Heroica: Fontes Sedentas (canal parado, P4)
 const R1_MATRIARCH_FONT_S := 4.0
 const R1_MATRIARCH_FONT := {"heal": 0.05, "atk": 20.0, "buff_s": 600.0, "vuln": 15.0, "vuln_s": 6.0}     # "até o fim" = 600 s
-const R1_ALPHA_HP := 4.5
-const R1_ALPHA_ATK := 1.5
+const R1_ALPHA_HP := 10.0
+const R1_ALPHA_ATK := 0.95
 const R1_ALPHA_WARD := 0.6
 const R1_ALPHA_WARD_EACH := 0.2              # Heroica: cada cão vivo vale isto (ward_each)
 const R1_ALPHA_HOWL_ATK := 30.0              # Uivo: % ATK dos cães por R1_ALPHA_HOWL_S
 const R1_ALPHA_HOWL_S := 10.0
-const R1_BRIDE_HP := 5.0
-const R1_BRIDE_ATK := 1.5
+const R1_BRIDE_HP := 7.8
+const R1_BRIDE_ATK := 0.9
 const R1_BRIDE_ISLAND_EVERY := 28.0
 const R1_BRIDE_ISLAND_EVERY_FAST := 20.0     # a partir de 30%
 const R1_BRIDE_ISLAND_DELAY := 3.5
 const R1_BRIDE_ISLAND_R := 4.0
 const R1_BRIDE_ISLAND_POWER := 1.8
-const R1_VESS_HP := 6.5
-const R1_VESS_ATK := 1.3
+const R1_VESS_HP := 12.0
+const R1_VESS_ATK := 0.95
 const R1_VESS_HOLD_MAX_S := 45.0
 const R1_VESS_BUD_HEAL := 0.03               # cada veil_bud vivo no fim do hold cura × a vida máxima
 const R1_VESS_SHARD_LINGER := 6.0            # Heroica: o Vidro deixa poça cortante por isto
@@ -3828,8 +3828,8 @@ const BOT_COUNCIL_HOLD_SLACK := 2.5          # ... e segura o membro a até isto
 const R1_HEROIC_TITLE := "Quem Fechou o Baile"   # os 6 chefes na Heroica numa mesma "vida" do progresso salvo (R-N3)
 ## R2 Coração da Colmeia em 3 alas (M6, GDD design/gdd/m6-r2-r3-proposta.md §1 + decisões 2026-12-10). TODOS PROVISÓRIOS
 ## (o usuário calibra no teste de jogo). Vida/ataque = unit_mods da F2 "chefe" no 55 (Normal); a Heroica = eco do 60 × RAID60_HEROIC.
-const R2_VOICE_HP := 2.6                     # cada uma das 3 Vozes (vida do conselho somada = 3×)
-const R2_VOICE_ATK := 1.3
+const R2_VOICE_HP := 5.72                     # cada uma das 3 Vozes (vida do conselho somada = 3×)
+const R2_VOICE_ATK := 0.7
 const R2_VOICE_BERSERK_S := 240.0
 const R2_VOICE_SHELL_DR := 30.0              # Couraça Partilhada: % de dano cortado no conselho
 const R2_VOICE_SHELL_S := 8.0
@@ -3841,8 +3841,8 @@ const R2_VOICE_NODE_EVERY_S := 20.0          # Heroica (Chão que Escuta): cada 
 const R2_VOICE_NODE_MAX := 3                 # ... teto por Voz
 const R2_VOICE_NODE_CREEP_R := 6.0
 const R2_VOICE_RING_POWER := 1.6             # Pulso do Elo (anéis)
-const R2_MAW_HP := 5.5
-const R2_MAW_ATK := 1.5
+const R2_MAW_HP := 12.1
+const R2_MAW_ATK := 1.0
 const R2_MAW_BERSERK_S := 150.0
 const R2_MAW_BERSERK_MULT := 6.0
 ## Heroica (2026-12-11): × a vida de cada Voz = a razão Voz/Boca da Normal (o conselho = 1,42× um chefe da Heroica, como o R1).
@@ -3853,25 +3853,25 @@ const R2_MAW_SPIT_COUNT := 3
 const R2_MAW_SWALLOW_EVERY := 20.0           # Heroica: Engolir (puxa o mais longe e prende)
 const R2_MAW_SWALLOW_ROOT_S := 2.0
 const R2_MAW_SWALLOW_POWER := 1.4
-const R2_TAKEN_HP := 4.5
-const R2_TAKEN_ATK := 1.5
+const R2_TAKEN_HP := 9.9
+const R2_TAKEN_ATK := 1.15
 const R2_TAKEN_WARD := 0.6
 const R2_TAKEN_WARD_EACH := 0.2              # Heroica (Arado): cada boi vivo vale isto (ward_each)
 const R2_TAKEN_OX_HP := 9000
 const R2_TAKEN_SOW_LINGER := 4.0             # Semeadura: os círculos de esporo ficam isto
-const R2_COMB_HP := 5.0
-const R2_COMB_ATK := 1.5
+const R2_COMB_HP := 10.0
+const R2_COMB_ATK := 1.15
 const R2_COMB_ISLAND_EVERY := 26.0           # Mel que Queima
 const R2_COMB_ISLAND_EVERY_FAST := 18.0      # a partir de 30%
 const R2_COMB_ISLAND_DELAY := 3.5
 const R2_COMB_ISLAND_R := 4.0
 const R2_COMB_ISLAND_POWER := 1.8
 const R2_COMB_CREEP_R := 20.0                # a sala dos favos tem biomassa (o Mel acende nela)
-const R2_CHOIR_HP := 4.0                     # Coro da raide (o de campo é 8,5 para 8)
-const R2_CHOIR_ATK := 0.8
+const R2_CHOIR_HP := 6.3                     # Coro da raide (o de campo é 8,5 para 8)
+const R2_CHOIR_ATK := 0.75
 const R2_CHOIR_UNISON_EVERY_HEROIC := 16.0   # Heroica (P5 a): Uníssono a cada 16 s
-const R2_CHRYS_HP := 5.5
-const R2_CHRYS_ATK := 1.3
+const R2_CHRYS_HP := 11.0
+const R2_CHRYS_ATK := 1.05
 const R2_CHRYS_HOLD_MAX_S := 45.0
 const R2_CHRYS_NODE_HEAL := 0.03             # cada chrysalis_node vivo no fim do hold cura × a vida máxima
 const R2_CHRYS_NODE_CREEP_R := 12.0
@@ -3900,7 +3900,7 @@ const R2_HEROIC_TITLE := "Quem Calou o Coro"     # os 7 chefes na Heroica numa m
 ## (o usuário calibra no teste de jogo). Vida/ataque = unit_mods da F2 "chefe" no 60 (Normal); a Heroica = eco do 60 × RAID60_HEROIC.
 ## Normal calibrada 2026-12-14 (boss_probe --party=5, alvo 90-150 s / 80-95% vitórias): com 2,6/5,5/4,8/5,0 os chefes das alas 1-2
 ## caíam em 36-64 s. A Heroica não lê estes números (eco do 60), então o teto do mod de vida deles é R3_BOSS_HP_MOD_MAX.
-const R3_BOSS_HP_MOD_MAX := 16.0             # teto do mod_unidade de vida dos chefes boss_r3_* (o check F2 usa)
+const R3_BOSS_HP_MOD_MAX := 16.0             # teto do mod_unidade de vida dos chefes das raides R1/R2/R3 na Normal (o check F2 usa)
 const R3_SWORN_HP := 5.4                     # cada um dos 3 Juramentados (vida do conselho somada = 3×); era 2,6 (46,6 s)
 const R3_SWORN_ATK := 0.85                   # era 1,4 (com a vida nova: 2/8, 4,1 mortes)
 const R3_SWORN_BERSERK_S := 240.0

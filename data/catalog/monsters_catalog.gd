@@ -2388,7 +2388,7 @@ const ACT4_BOSS_ADDS := ["hive_egg", "hatched_carapace", "thresher_node", "brood
 ## mod_unidade de cada chefe (H; a vida dos lacaios em % sai daqui também)
 const ACT4_BOSS_MODS := {"boss_thresher": {"hp": 2.0, "atk": 1.1}, "boss_cocoon_grandmother": {"hp": 2.0, "atk": 1.0},
 	"boss_brood_queen": {"hp": 4.0, "atk": 1.9}, "boss_grand_valve": {"hp": 4.0, "atk": 1.3}, "boss_nest_mother": {"hp": 3.5, "atk": 1.0},
-	"boss_choir": {"hp": 8.5, "atk": 0.65}, "boss_choir_heart": {"hp": 2.7, "atk": 1.0}}
+	"boss_choir": {"hp": 8.5, "atk": 0.65}, "boss_choir_heart": {"hp": 9.5, "atk": 0.5}}
 const ACT4_BOSS_LEVELS := {"boss_thresher": 51, "boss_cocoon_grandmother": 53, "boss_brood_queen": 52, "boss_grand_valve": 54,
 	"boss_nest_mother": 55, "boss_choir": 55, "boss_choir_heart": 55}
 ## Pontos fixos das arenas (boss_hint dos JSON: corner_nodes, synapses, lobes, pedestals)
