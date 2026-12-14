@@ -1,0 +1,2 @@
+GROUND mob_vessaline atk_spin       -0.002 (quadro 15) mob_vessaline_body/foot.L
+GROUND mob_vessaline idle           -0.037 (quadro 43) mob_vessaline_body/foot.L  <<<

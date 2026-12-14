@@ -1566,10 +1566,16 @@ def forge_hammer(cid):
     return add
 
 
+KRAGMAR_HAMMER_CLEAR = {"*": 0.0, "die": -0.2}
+
+
 def kragmar(cid="mob_kragmar"):
     rig = mk.humanoid(cid, "plate", (0.34, 0.36, 0.43), "mace2h", skin=(0.38, 0.46, 0.34), eye=(1.0, 0.55, 0.15), hide_hair=True, head="none",
                       extra=kragmar_parts(cid), after=forge_hammer(cid), body="brute")
-    return mk.act2_bosses.carry(rig, mk.act2_bosses.KRAGMAR_CARRY)
+    mk.act2_bosses.carry(rig, mk.act2_bosses.KRAGMAR_CARRY)
+    # a cabeça em brasa e as faíscas (forge_hammer) passam 0,3 m da marreta do kit: no golpe de cima as faíscas entravam 0,34 m
+    # no chão (0,92 m no arremesso). A mão gira pela frente até a peça mais baixa encostar no chão; impactos iguais
+    return mk.act2_bosses.clear_ground(rig, KRAGMAR_HAMMER_CLEAR, "hand.R", ("wpn_main_", cid + "_hammer"), front=True)
 
 
 # ---------------------------------------------------------------------------

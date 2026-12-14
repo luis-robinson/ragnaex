@@ -2609,6 +2609,8 @@ def humanoid(cid, style, cloth, weapon, skin=None, eye=None, offhand=None, hide_
     if posture:
         act2_bosses.posture(base["rig"], posture[0], posture[1])
     if mob_wave.enabled() and not cid.startswith("form_"):
+        if posture:
+            mob_wave.plant_feet(base["rig"])       # a postura soma graus às pernas: os pés do giro voltam ao chão
         # clipes novos e o chão: o arco desce na volta do tiro (até 0,10 m abaixo do chão no arco grande do orc) e o escudo
         # do chefe entra no chão no recolhimento do giro (0,22 m no Senhor da Cripta)
         if weapon == "bow":
@@ -3183,6 +3185,9 @@ def build_all(out_dir, only=None, list_only=False):
             if "." in o.name:
                 o.name = o.name.replace(".", "_")
         if skinned(name):
+            if mob_wave.enabled() and not name.startswith("form_"):
+                mob_wave.plant_feet(arm, floats=True)        # última passada: clipes que o modelo criou/mexeu depois do mob_clips (cópias, gestos, postura)
+                mob_wave.clear_held(arm)         # arma/escudo/adereço da mão fora do chão em todo clipe menos o die
             ck.export_glb(arm, os.path.join(out_dir, name + ".glb"))
         else:
             lp.export_glb(os.path.join(out_dir, name + ".glb"), [arm])

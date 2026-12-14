@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BOOT start_enter 15409
+BOOT main_enter 20747
+BOOT main_nodes 1806
+BOOT sim_maps 1022 wall=1022 mapas=80
+BOOT bots 7278 wall=7278 entidades=727
+BOOT player 31
+WARNING: Adding 'Z_city_aldara_moinho_pas' as child to 'Z_city_aldara_moinho_pas_pivo' will make owner 'RagnaEx_city_aldara' inconsistent. Consider unsetting the owner beforehand.
+   at: add_child (scene/main/node.cpp:1728)
+   GDScript backtrace (most recent call first):
+       [0] _make_spinners (res://game/world/map_builder.gd:126)
+       [1] build (res://game/world/map_builder.gd:50)
+       [2] _show_map (res://game/main.gd:547)
+       [3] start_game (res://game/main.gd:331)
+       [4] _enter_sync (res://game/main.gd:148)
+       [5] _ready (res://game/main.gd:136)
+BOOT map_build 888 views=2 fila=55
+BOOT world_total 9229
+SMOKE party: 3 membros, líder=Smoke
+SMOKE OK: map=city_aldara hp=119 entities=851 views=113
+SMOKE SOM: blood=1, coins=2, dash_ready=1, die_monster=2, dodge=1, earth=1, hit_chop=3, hurt=5, potion=1, swing=6, ui_open=3, whoosh=1
+SMOKE MUSICA: atual=aldara tocadas={ "aldara": 1 }

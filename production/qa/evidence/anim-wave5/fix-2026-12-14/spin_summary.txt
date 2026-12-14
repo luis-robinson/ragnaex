@@ -1,0 +1,41 @@
+# atk_spin dos monstros humanoides (mob_wave_check.py --trace=atk_spin), antes -> depois, em metros
+# guarda = quadro 1 do clipe: as botas do kit ja ficam 0-5 cm abaixo de z=0 PARADAS (idle), e essa a referencia do chao do boneco
+# malha = ponto mais baixo de TODAS as malhas no clipe; tornoz. = quanto o tornozelo mais baixo desce em relacao ao quadro 1
+modelo                     guarda |  malha a. tornoz a. |  malha d. tornoz d.
+mob_agitator_lord          -0.039 |    -0.115    -0.072 |    -0.040     0.000
+mob_archdruid              -0.035 |    -0.130    -0.072 |    -0.046     0.000   (peca que nao e pe)
+mob_azhar_scribe           -0.027 |    -0.101    -0.068 |    -0.027     0.000
+mob_bandit_chief           -0.039 |    -0.115    -0.072 |    -0.040     0.000
+mob_countess               -0.004 |    -0.120    -0.108 |    -0.023     0.000   (peca que nao e pe)
+mob_crossbow_master        -0.039 |    -0.115    -0.072 |    -0.051     0.000   (peca que nao e pe)
+mob_death_knight           -0.041 |    -0.117    -0.072 |    -0.042     0.000
+mob_durgash                -0.045 |    -0.121    -0.072 |    -0.045     0.000
+mob_elf_captain_hunter     -0.039 |    -0.115    -0.072 |    -0.040     0.000
+mob_elf_captain_sap        -0.031 |    -0.107    -0.072 |    -0.032     0.000
+mob_elf_captain_sky        -0.041 |    -0.117    -0.072 |    -0.042     0.000
+mob_elf_king               -0.041 |    -0.117    -0.072 |    -0.042     0.000
+mob_elf_warden             -0.041 |    -0.117    -0.072 |    -0.042     0.000
+mob_eternal_champion        0.023 |    -0.094    -0.108 |     0.023     0.000
+mob_fallen_bearer          -0.041 |    -0.117    -0.072 |    -0.042     0.000
+mob_first_dancer           -0.021 |    -0.148    -0.118 |    -0.022    -0.001
+mob_frost_mage             -0.031 |    -0.107    -0.072 |    -0.032     0.000
+mob_ghar                   -0.045 |    -0.121    -0.072 |    -0.045     0.000
+mob_ghoul_giant            -0.039 |    -0.115    -0.072 |    -0.040     0.000
+mob_gorbash                 0.003 |    -0.073    -0.072 |     0.001     0.000
+mob_hargo                   0.013 |    -0.079    -0.086 |     0.012    -0.001
+mob_herald                  0.016 |    -0.080    -0.091 |    -0.045    -0.001   (peca que nao e pe)
+mob_kragmar                -0.045 |    -0.121    -0.072 |    -0.045     0.000
+mob_lanista                 0.017 |    -0.059    -0.072 |     0.007     0.000   (peca que nao e pe)
+mob_lich                   -0.031 |    -0.107    -0.072 |    -0.032     0.000
+mob_lich_king              -0.031 |    -0.107    -0.072 |    -0.032     0.000
+mob_prima_donna            -0.003 |    -0.123    -0.113 |    -0.010    -0.001   (peca que nao e pe)
+mob_ressoa                 -0.029 |    -0.145    -0.108 |    -0.035     0.000   (peca que nao e pe)
+mob_shazka                 -0.039 |    -0.115    -0.072 |    -0.040     0.000
+mob_skeleton               -0.041 |    -0.117    -0.072 |    -0.042     0.000
+mob_thirst_matriarch       -0.005 |    -0.109    -0.098 |    -0.006     0.000
+mob_tide_mother            -0.028 |    -0.104    -0.072 |    -0.035     0.000   (peca que nao e pe)
+mob_troll_king              0.003 |    -0.073    -0.072 |     0.000     0.000
+mob_varo                   -0.032 |    -0.108    -0.072 |    -0.095     0.000   (peca que nao e pe)
+mob_veil_dancer            -0.024 |    -0.132    -0.101 |    -0.024     0.000
+mob_vessaline              -0.002 |    -0.127    -0.117 |    -0.002    -0.001
+pior tornozelo: antes -0.118  depois -0.001 ; pior malha - guarda: antes -0.127  depois -0.063

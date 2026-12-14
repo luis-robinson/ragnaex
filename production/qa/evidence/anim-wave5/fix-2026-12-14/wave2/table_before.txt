@@ -1,0 +1,44 @@
+modelos 106 limite 0.03
+clipe               mod  >lim     pior  mediana pior modelo                quadro sobe max ref-idle
+die                 106   106   -0.370   -0.233 mob_first_dancer               10    0.180    0.020
+run                 106   106   -0.352   -0.177 mob_first_dancer                8    0.410    0.411
+cast_nature          34    34   -0.228   -0.146 mob_vessaline                   7    0.140    0.020
+atk_leap             38    38   -0.207   -0.127 mob_first_dancer               12    0.840    0.020
+pounce                4     4   -0.191   -0.153 mob_eternal_champion            9    0.770    0.018
+cast_shadow          37    37   -0.159   -0.102 mob_vessaline                   6    0.120    0.020
+cast_channel         37    36   -0.144   -0.089 mob_vessaline                  10    0.030    0.020
+atk_finisher          2     2   -0.136   -0.136 mob_executioner                10    0.250    0.012
+buff_guard           34    34   -0.130   -0.086 mob_vessaline                   6    0.120    0.020
+brace                 4     4   -0.123   -0.101 mob_eternal_champion            6    0.110    0.018
+cast_ground          39    38   -0.115   -0.073 mob_vessaline                  10    0.110    0.020
+slam                  4     4   -0.108   -0.087 mob_eternal_champion            8    0.100    0.018
+atk_charge           41    41   -0.098   -0.063 mob_first_dancer                8    0.200    0.040
+atk_claw             36    36   -0.086   -0.057 mob_vessaline                   6    0.090    0.020
+attack              106    48   -0.086   -0.015 mob_vessaline                   5    0.090    0.020
+summon               35    35   -0.086   -0.053 mob_vessaline                  11    0.130    0.020
+buff_focus           37    36   -0.081   -0.056 mob_vessaline                   5    0.170    0.020
+cast_holy            34    33   -0.081   -0.056 mob_vessaline                   6    0.220    0.020
+maul                  4     4   -0.081   -0.067 mob_eternal_champion            7    0.080    0.018
+atk_thrust           13    13   -0.073   -0.047 mob_ressoa                      4    0.010    0.018
+cast_bolt            34    33   -0.069   -0.047 mob_vessaline                   7    0.110    0.020
+cast                106   106   -0.060   -0.035 mob_first_dancer                3    0.080    0.020
+shout                53    52   -0.059   -0.039 mob_first_dancer                3    0.110    0.020
+buff_power            1     1   -0.056   -0.056 mob_orc_warlord                 4    0.070    0.012
+roar                  4     4   -0.055   -0.045 mob_eternal_champion            3    0.100    0.018
+atk_sweep            45    43   -0.054   -0.037 mob_first_dancer                8    0.080    0.020
+atk_spin             37     1   -0.053   -0.000 mob_troll_thrower               8    0.040    0.020
+cast_fire            34    33   -0.053   -0.037 mob_vessaline                   8    0.050    0.020
+dash                 14    14   -0.052   -0.041 mob_first_dancer                6    0.220    0.068
+jump                 16    16   -0.051   -0.042 mob_first_dancer                1    0.420    0.051
+hit                 106    18   -0.044   -0.026 mob_first_dancer                3    0.030    0.020
+atk_throw            40     8   -0.041   -0.024 mob_vessaline                   6    0.020    0.020
+atk_dual_b            2     2   -0.039   -0.033 mob_first_dancer                4    0.010    0.020
+cast_ice             34     5   -0.033   -0.022 mob_vessaline                   6    0.060    0.020
+block               106     0   -0.029   -0.016 mob_first_dancer               13    0.010    0.027
+atk_1h_b              8     0   -0.020   -0.020 mob_votive_blade                9    0.010    0.012
+idle                106     0   -0.018   -0.010 mob_first_dancer               42    0.020    0.000
+cast_target          37     0   -0.012   -0.009 mob_countess                    8    0.020    0.020
+wall_counter          1     0   -0.012   -0.012 mob_ghar                        6    0.010    0.007
+atk_1h_a              8     0   -0.009   -0.009 mob_votive_blade               10    0.010    0.012
+guard_wall            1     0    0.000    0.000 mob_ghar                        1    0.000    0.007
+pares modelo-clipe acima do limite: 1025 | fora die/run/idle: 813 pior fora die/run/idle: -0.228

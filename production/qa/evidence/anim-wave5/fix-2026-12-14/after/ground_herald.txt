@@ -1,0 +1,2 @@
+GROUND mob_herald atk_spin       -0.045 (quadro 3) mob_herald_parts/hips  <<<
+GROUND mob_herald idle           -0.011 (quadro 43) mob_herald_parts/foot.L
