@@ -1,0 +1,341 @@
+plant_feet mob_bandit_chief_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_bandit_chief atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_bandit_chief attack min=-0.071 quadro=10 peca=arm_leather_boots_boots
+LOW   mob_bandit_chief atk_spin min=-0.040 quadro=15 peca=arm_leather_boots_boots
+TRACE mob_bandit_chief atk_spin (quadro:min/tornozelo) 1:-0.039/0.074 2:-0.040/0.074 3:-0.039/0.074 4:-0.039/0.074 5:-0.039/0.074 6:-0.039/0.074 7:-0.039/0.074 8:-0.039/0.074 9:-0.039/0.074 10:-0.039/0.074 11:-0.039/0.074 12:-0.039/0.074 13:-0.039/0.074 14:-0.040/0.074 15:-0.040/0.074 16:-0.039/0.074
+LOW   mob_bandit_chief atk_sweep min=-0.070 quadro=6 peca=arm_leather_boots_boots
+LOW   mob_bandit_chief atk_throw min=-0.610 quadro=8 peca=wpn_main_mace2h
+TRACE mob_bandit_chief atk_throw (quadro:min/tornozelo) 1:-0.039/0.074 2:-0.040/0.073 3:-0.040/0.077 4:-0.036/0.084 5:-0.045/0.074 6:-0.059/0.054 7:-0.578/0.061 8:-0.610/0.061 9:-0.530/0.061 10:-0.452/0.061 11:-0.421/0.061 12:-0.314/0.062 13:-0.054/0.064 14:-0.048/0.067 15:-0.042/0.072 16:-0.039/0.074
+DIE   mob_bandit_chief deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_elf_king_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_elf_king atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_elf_king attack min=-0.054 quadro=8 peca=arm_plate_boots_boots
+LOW   mob_elf_king atk_spin min=-0.042 quadro=15 peca=arm_plate_boots_boots
+TRACE mob_elf_king atk_spin (quadro:min/tornozelo) 1:-0.041/0.074 2:-0.042/0.074 3:-0.041/0.074 4:-0.041/0.074 5:-0.041/0.074 6:-0.041/0.074 7:-0.041/0.074 8:-0.041/0.074 9:-0.041/0.074 10:-0.041/0.074 11:-0.041/0.074 12:-0.041/0.074 13:-0.041/0.074 14:-0.042/0.074 15:-0.042/0.074 16:-0.041/0.074
+LOW   mob_elf_king atk_sweep min=-0.069 quadro=8 peca=arm_plate_boots_boots
+LOW   mob_elf_king atk_throw min=-0.255 quadro=8 peca=wpn_main_sword
+TRACE mob_elf_king atk_throw (quadro:min/tornozelo) 1:-0.041/0.074 2:-0.042/0.073 3:-0.042/0.077 4:-0.038/0.084 5:-0.047/0.074 6:-0.061/0.054 7:-0.237/0.061 8:-0.255/0.061 9:-0.200/0.061 10:-0.146/0.061 11:-0.126/0.061 12:-0.060/0.062 13:-0.056/0.064 14:-0.050/0.067 15:-0.044/0.072 16:-0.041/0.074
+DIE   mob_elf_king deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_skeleton_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_skeleton atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_skeleton attack min=-0.054 quadro=8 peca=arm_plate_boots_boots
+LOW   mob_skeleton atk_spin min=-0.042 quadro=15 peca=arm_plate_boots_boots
+TRACE mob_skeleton atk_spin (quadro:min/tornozelo) 1:-0.041/0.074 2:-0.042/0.074 3:-0.041/0.074 4:-0.041/0.074 5:-0.041/0.074 6:-0.041/0.074 7:-0.041/0.074 8:-0.041/0.074 9:-0.041/0.074 10:-0.041/0.074 11:-0.041/0.074 12:-0.041/0.074 13:-0.041/0.074 14:-0.042/0.074 15:-0.042/0.074 16:-0.041/0.074
+LOW   mob_skeleton atk_sweep min=-0.300 quadro=7 peca=wpn_off_shield
+LOW   mob_skeleton atk_throw min=-0.255 quadro=8 peca=wpn_main_sword
+TRACE mob_skeleton atk_throw (quadro:min/tornozelo) 1:-0.041/0.074 2:-0.155/0.073 3:-0.175/0.077 4:-0.038/0.084 5:-0.150/0.074 6:-0.131/0.054 7:-0.237/0.061 8:-0.255/0.061 9:-0.200/0.061 10:-0.146/0.061 11:-0.126/0.061 12:-0.060/0.062 13:-0.056/0.064 14:-0.050/0.067 15:-0.044/0.072 16:-0.041/0.074
+DIE   mob_skeleton deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_tide_mother_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_tide_mother atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 atk_thrust:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_tide_mother attack min=-0.047 quadro=5 peca=arm_cloth_boots_boots
+LOW   mob_tide_mother atk_spin min=-0.035 quadro=3 peca=mob_tide_mother_tail7
+TRACE mob_tide_mother atk_spin (quadro:min/tornozelo) 1:-0.028/0.074 2:-0.028/0.074 3:-0.035/0.074 4:-0.029/0.074 5:-0.028/0.074 6:-0.028/0.074 7:-0.028/0.074 8:-0.028/0.074 9:-0.028/0.074 10:-0.028/0.074 11:-0.028/0.074 12:-0.028/0.074 13:-0.028/0.074 14:-0.028/0.074 15:-0.029/0.074 16:-0.028/0.074
+LOW   mob_tide_mother atk_sweep min=-0.124 quadro=8 peca=arm_cloth_body_skirt
+LOW   mob_tide_mother atk_throw min=-0.664 quadro=11 peca=mob_tide_mother_prong0
+TRACE mob_tide_mother atk_throw (quadro:min/tornozelo) 1:-0.028/0.074 2:-0.028/0.073 3:-0.029/0.077 4:-0.026/0.084 5:-0.034/0.074 6:-0.048/0.054 7:-0.184/0.061 8:-0.457/0.061 9:-0.601/0.061 10:-0.654/0.061 11:-0.664/0.061 12:-0.544/0.062 13:-0.043/0.064 14:-0.037/0.067 15:-0.031/0.072 16:-0.028/0.074
+DIE   mob_tide_mother deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_durgash_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_durgash atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:19 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_durgash attack min=-0.076 quadro=3 peca=arm_plate_boots_boots
+LOW   mob_durgash atk_spin min=-0.045 quadro=15 peca=arm_plate_boots_boots
+TRACE mob_durgash atk_spin (quadro:min/tornozelo) 1:-0.045/0.074 2:-0.045/0.074 3:-0.045/0.074 4:-0.045/0.074 5:-0.045/0.074 6:-0.045/0.074 7:-0.045/0.074 8:-0.045/0.074 9:-0.045/0.074 10:-0.045/0.074 11:-0.045/0.074 12:-0.045/0.074 13:-0.045/0.074 14:-0.045/0.074 15:-0.045/0.074 16:-0.045/0.074
+LOW   mob_durgash atk_sweep min=-0.075 quadro=6 peca=arm_plate_boots_boots
+LOW   mob_durgash atk_throw min=-0.548 quadro=8 peca=wpn_main_axe2h
+TRACE mob_durgash atk_throw (quadro:min/tornozelo) 1:-0.045/0.074 2:-0.046/0.073 3:-0.046/0.077 4:-0.042/0.084 5:-0.051/0.074 6:-0.065/0.054 7:-0.500/0.061 8:-0.548/0.061 9:-0.513/0.061 10:-0.524/0.061 11:-0.548/0.061 12:-0.405/0.062 13:-0.059/0.064 14:-0.053/0.067 15:-0.048/0.072 16:-0.045/0.074
+DIE   mob_durgash deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_prima_donna_rig atk_spin pernas-quadro=28 pior=0.076
+plant_feet mob_prima_donna_rig atk_spin pernas-quadro=28 pior=0.046
+CLIPS mob_prima_donna atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+LOW   mob_prima_donna attack min=-0.021 quadro=8 peca=mob_prima_donna_body
+LOW   mob_prima_donna atk_spin min=-0.010 quadro=5 peca=mob_prima_donna_parts
+TRACE mob_prima_donna atk_spin (quadro:min/tornozelo) 1:-0.003/0.076 2:-0.003/0.075 3:-0.003/0.076 4:-0.007/0.076 5:-0.010/0.076 6:-0.003/0.076 7:-0.003/0.076 8:-0.003/0.076 9:-0.003/0.076 10:-0.003/0.076 11:-0.003/0.076 12:-0.003/0.076 13:-0.003/0.075 14:-0.003/0.076 15:-0.003/0.075 16:-0.003/0.076
+LOW   mob_prima_donna atk_sweep min=-0.051 quadro=8 peca=mob_prima_donna_parts
+LOW   mob_prima_donna atk_throw min=-0.037 quadro=6 peca=mob_prima_donna_body
+TRACE mob_prima_donna atk_throw (quadro:min/tornozelo) 1:-0.003/0.076 2:-0.006/0.075 3:-0.004/0.081 4:0.003/0.094 5:-0.011/0.077 6:-0.037/0.045 7:-0.032/0.059 8:-0.032/0.059 9:-0.032/0.059 10:-0.032/0.059 11:-0.032/0.059 12:-0.030/0.059 13:-0.024/0.061 14:-0.015/0.066 15:-0.007/0.072 16:-0.003/0.076
+DIE   mob_prima_donna deitado=17 (0.67 s) cabeca: 1.22 1.20 1.16 0.96 0.74 0.72 0.75 0.49 0.23 0.34 0.35 0.26 0.23 0.23 0.23
+plant_feet mob_fallen_bearer_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_fallen_bearer atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_fallen_bearer attack min=-0.089 quadro=5 peca=arm_plate_boots_boots
+LOW   mob_fallen_bearer atk_spin min=-0.042 quadro=15 peca=arm_plate_boots_boots
+TRACE mob_fallen_bearer atk_spin (quadro:min/tornozelo) 1:-0.041/0.074 2:-0.042/0.074 3:-0.041/0.074 4:-0.041/0.074 5:-0.041/0.074 6:-0.041/0.074 7:-0.041/0.074 8:-0.041/0.074 9:-0.041/0.074 10:-0.041/0.074 11:-0.041/0.074 12:-0.041/0.074 13:-0.041/0.074 14:-0.042/0.074 15:-0.042/0.074 16:-0.041/0.074
+LOW   mob_fallen_bearer atk_sweep min=-0.069 quadro=8 peca=arm_plate_boots_boots
+LOW   mob_fallen_bearer atk_throw min=-0.061 quadro=7 peca=arm_plate_boots_boots
+TRACE mob_fallen_bearer atk_throw (quadro:min/tornozelo) 1:-0.041/0.074 2:-0.042/0.073 3:-0.042/0.077 4:-0.038/0.084 5:-0.047/0.074 6:-0.061/0.054 7:-0.061/0.061 8:-0.061/0.061 9:-0.061/0.061 10:-0.061/0.061 11:-0.061/0.061 12:-0.060/0.062 13:-0.056/0.064 14:-0.050/0.067 15:-0.044/0.072 16:-0.041/0.074
+DIE   mob_fallen_bearer deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_herald_rig atk_spin pernas-quadro=28 pior=0.076
+plant_feet mob_herald_rig atk_spin pernas-quadro=28 pior=0.021
+CLIPS mob_herald atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 brace:19 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 maul:20 pounce:19 roar:21 run:17 shout:21 slam:20 summon:22
+LOW   mob_herald attack min=0.003 quadro=8 peca=mob_herald_parts
+LOW   mob_herald atk_spin min=-0.045 quadro=3 peca=mob_herald_parts
+TRACE mob_herald atk_spin (quadro:min/tornozelo) 1:0.016/0.135 2:0.006/0.134 3:-0.045/0.135 4:-0.037/0.135 5:-0.020/0.135 6:-0.007/0.134 7:-0.007/0.134 8:-0.007/0.134 9:-0.007/0.134 10:-0.007/0.134 11:-0.007/0.134 12:-0.005/0.135 13:0.006/0.134 14:0.016/0.134 15:0.016/0.134 16:0.016/0.135
+LOW   mob_herald atk_sweep min=-0.045 quadro=8 peca=mob_herald_parts
+LOW   mob_herald atk_throw min=-0.011 quadro=6 peca=mob_herald_parts
+TRACE mob_herald atk_throw (quadro:min/tornozelo) 1:0.016/0.135 2:0.014/0.134 3:0.016/0.139 4:0.022/0.149 5:0.010/0.135 6:-0.011/0.110 7:-0.005/0.120 8:-0.005/0.120 9:-0.005/0.120 10:-0.005/0.120 11:-0.005/0.120 12:-0.004/0.121 13:0.001/0.122 14:0.007/0.127 15:0.013/0.132 16:0.016/0.135
+DIE   mob_herald deitado=17 (0.67 s) cabeca: 1.17 1.14 1.11 0.96 0.78 0.77 0.78 0.48 0.22 0.33 0.34 0.25 0.22 0.22 0.22
+MOB_WAVE_CHECK done 8
+plant_feet mob_elf_captain_hunter_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_elf_captain_hunter atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:13 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_elf_captain_hunter attack min=-0.040 quadro=12 peca=arm_leather_boots_boots
+LOW   mob_elf_captain_hunter atk_spin min=-0.040 quadro=15 peca=arm_leather_boots_boots
+TRACE mob_elf_captain_hunter atk_spin (quadro:min/tornozelo) 1:-0.039/0.074 2:-0.040/0.074 3:-0.039/0.074 4:-0.039/0.074 5:-0.039/0.074 6:-0.039/0.074 7:-0.039/0.074 8:-0.039/0.074 9:-0.039/0.074 10:-0.039/0.074 11:-0.039/0.074 12:-0.039/0.074 13:-0.039/0.074 14:-0.040/0.074 15:-0.040/0.074 16:-0.039/0.074
+LOW   mob_elf_captain_hunter atk_sweep min=-0.067 quadro=8 peca=arm_leather_boots_boots
+LOW   mob_elf_captain_hunter atk_throw min=-0.059 quadro=7 peca=arm_leather_boots_boots
+TRACE mob_elf_captain_hunter atk_throw (quadro:min/tornozelo) 1:-0.039/0.074 2:-0.040/0.073 3:-0.040/0.077 4:-0.036/0.084 5:-0.045/0.074 6:-0.059/0.054 7:-0.059/0.061 8:-0.059/0.061 9:-0.059/0.061 10:-0.059/0.061 11:-0.059/0.061 12:-0.058/0.062 13:-0.054/0.064 14:-0.048/0.067 15:-0.042/0.072 16:-0.039/0.074
+DIE   mob_elf_captain_hunter deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_death_knight_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_death_knight atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_death_knight attack min=-0.073 quadro=10 peca=arm_plate_boots_boots
+LOW   mob_death_knight atk_spin min=-0.042 quadro=15 peca=arm_plate_boots_boots
+TRACE mob_death_knight atk_spin (quadro:min/tornozelo) 1:-0.041/0.074 2:-0.042/0.074 3:-0.041/0.074 4:-0.041/0.074 5:-0.041/0.074 6:-0.041/0.074 7:-0.041/0.074 8:-0.041/0.074 9:-0.041/0.074 10:-0.041/0.074 11:-0.041/0.074 12:-0.041/0.074 13:-0.041/0.074 14:-0.042/0.074 15:-0.042/0.074 16:-0.041/0.074
+LOW   mob_death_knight atk_sweep min=-0.071 quadro=6 peca=arm_plate_boots_boots
+LOW   mob_death_knight atk_throw min=-0.598 quadro=8 peca=wpn_main_sword2h
+TRACE mob_death_knight atk_throw (quadro:min/tornozelo) 1:-0.041/0.074 2:-0.042/0.073 3:-0.042/0.077 4:-0.038/0.084 5:-0.047/0.074 6:-0.061/0.054 7:-0.569/0.061 8:-0.598/0.061 9:-0.520/0.061 10:-0.444/0.061 11:-0.416/0.061 12:-0.284/0.062 13:-0.056/0.064 14:-0.050/0.067 15:-0.044/0.072 16:-0.041/0.074
+DIE   mob_death_knight deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_agitator_lord_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_agitator_lord atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 atk_thrust:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_agitator_lord attack min=-0.071 quadro=10 peca=arm_leather_boots_boots
+LOW   mob_agitator_lord atk_spin min=-0.040 quadro=15 peca=arm_leather_boots_boots
+TRACE mob_agitator_lord atk_spin (quadro:min/tornozelo) 1:-0.039/0.074 2:-0.040/0.074 3:-0.039/0.074 4:-0.039/0.074 5:-0.039/0.074 6:-0.039/0.074 7:-0.039/0.074 8:-0.039/0.074 9:-0.039/0.074 10:-0.039/0.074 11:-0.039/0.074 12:-0.039/0.074 13:-0.039/0.074 14:-0.040/0.074 15:-0.040/0.074 16:-0.039/0.074
+LOW   mob_agitator_lord atk_sweep min=-0.070 quadro=6 peca=arm_leather_boots_boots
+LOW   mob_agitator_lord atk_throw min=-0.610 quadro=8 peca=wpn_main_mace2h
+TRACE mob_agitator_lord atk_throw (quadro:min/tornozelo) 1:-0.039/0.074 2:-0.040/0.073 3:-0.040/0.077 4:-0.036/0.084 5:-0.045/0.074 6:-0.059/0.054 7:-0.578/0.061 8:-0.610/0.061 9:-0.530/0.061 10:-0.452/0.061 11:-0.421/0.061 12:-0.314/0.062 13:-0.054/0.064 14:-0.048/0.067 15:-0.042/0.072 16:-0.039/0.074
+DIE   mob_agitator_lord deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_lich_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_lich atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_lich attack min=-0.062 quadro=5 peca=arm_cloth_body_skirt
+LOW   mob_lich atk_spin min=-0.032 quadro=15 peca=arm_cloth_boots_boots
+TRACE mob_lich atk_spin (quadro:min/tornozelo) 1:-0.031/0.074 2:-0.032/0.074 3:-0.031/0.074 4:-0.031/0.074 5:-0.031/0.074 6:-0.031/0.074 7:-0.031/0.074 8:-0.031/0.074 9:-0.031/0.074 10:-0.031/0.074 11:-0.031/0.074 12:-0.031/0.074 13:-0.031/0.074 14:-0.032/0.074 15:-0.032/0.074 16:-0.031/0.074
+LOW   mob_lich atk_sweep min=-0.158 quadro=8 peca=arm_cloth_body_skirt
+LOW   mob_lich atk_throw min=-0.300 quadro=10 peca=wpn_main_staff
+TRACE mob_lich atk_throw (quadro:min/tornozelo) 1:-0.031/0.074 2:-0.032/0.073 3:-0.032/0.077 4:-0.029/0.084 5:-0.037/0.074 6:-0.051/0.054 7:-0.055/0.061 8:-0.209/0.061 9:-0.286/0.061 10:-0.300/0.061 11:-0.296/0.061 12:-0.236/0.062 13:-0.046/0.064 14:-0.040/0.067 15:-0.034/0.072 16:-0.031/0.074
+DIE   mob_lich deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_archdruid_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_archdruid atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_archdruid attack min=-0.097 quadro=5 peca=arm_cloth_body_skirt
+LOW   mob_archdruid atk_spin min=-0.046 quadro=5 peca=arm_cloth_body_skirt
+TRACE mob_archdruid atk_spin (quadro:min/tornozelo) 1:-0.035/0.074 2:-0.035/0.074 3:-0.040/0.074 4:-0.046/0.074 5:-0.046/0.074 6:-0.043/0.074 7:-0.043/0.074 8:-0.043/0.074 9:-0.043/0.074 10:-0.043/0.074 11:-0.043/0.074 12:-0.043/0.074 13:-0.040/0.074 14:-0.035/0.074 15:-0.035/0.074 16:-0.035/0.074
+LOW   mob_archdruid atk_sweep min=-0.218 quadro=8 peca=arm_cloth_body_skirt
+LOW   mob_archdruid atk_throw min=-0.088 quadro=7 peca=arm_cloth_body_skirt
+TRACE mob_archdruid atk_throw (quadro:min/tornozelo) 1:-0.035/0.074 2:-0.036/0.073 3:-0.036/0.077 4:-0.059/0.084 5:-0.041/0.074 6:-0.055/0.054 7:-0.088/0.061 8:-0.088/0.061 9:-0.088/0.061 10:-0.088/0.061 11:-0.088/0.061 12:-0.081/0.062 13:-0.064/0.064 14:-0.043/0.067 15:-0.038/0.072 16:-0.035/0.074
+DIE   mob_archdruid deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_varo_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_varo atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:44 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+LOW   mob_varo attack min=-0.045 quadro=8 peca=mob_varo_parts
+LOW   mob_varo atk_spin min=-0.095 quadro=3 peca=mob_varo_parts
+TRACE mob_varo atk_spin (quadro:min/tornozelo) 1:-0.032/0.074 2:-0.032/0.074 3:-0.095/0.074 4:-0.083/0.074 5:-0.055/0.074 6:-0.035/0.074 7:-0.035/0.074 8:-0.035/0.074 9:-0.035/0.074 10:-0.035/0.074 11:-0.035/0.074 12:-0.032/0.074 13:-0.032/0.074 14:-0.032/0.074 15:-0.032/0.074 16:-0.032/0.074
+LOW   mob_varo atk_sweep min=-0.083 quadro=8 peca=mob_varo_parts
+LOW   mob_varo atk_throw min=-0.052 quadro=6 peca=mob_varo_parts
+TRACE mob_varo atk_throw (quadro:min/tornozelo) 1:-0.032/0.074 2:-0.033/0.073 3:-0.033/0.077 4:-0.029/0.084 5:-0.038/0.074 6:-0.052/0.054 7:-0.052/0.061 8:-0.052/0.061 9:-0.052/0.061 10:-0.052/0.061 11:-0.052/0.061 12:-0.050/0.062 13:-0.046/0.064 14:-0.040/0.067 15:-0.035/0.072 16:-0.032/0.074
+DIE   mob_varo deitado=16 (0.62 s) cabeca: 0.98 0.94 0.93 0.82 0.67 0.66 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_azhar_scribe_rig atk_spin pernas-quadro=28 pior=0.076
+CLIPS mob_azhar_scribe atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:40 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_azhar_scribe attack min=-0.125 quadro=5 peca=arm_cloth_body_skirt
+LOW   mob_azhar_scribe atk_spin min=-0.027 quadro=15 peca=arm_cloth_boots_boots
+TRACE mob_azhar_scribe atk_spin (quadro:min/tornozelo) 1:-0.027/0.075 2:-0.027/0.075 3:-0.027/0.075 4:-0.027/0.075 5:-0.027/0.075 6:-0.027/0.075 7:-0.027/0.075 8:-0.027/0.075 9:-0.027/0.075 10:-0.027/0.075 11:-0.027/0.075 12:-0.027/0.075 13:-0.027/0.075 14:-0.027/0.075 15:-0.027/0.075 16:-0.027/0.075
+LOW   mob_azhar_scribe atk_sweep min=-0.107 quadro=8 peca=arm_cloth_body_skirt
+LOW   mob_azhar_scribe atk_throw min=-0.049 quadro=6 peca=arm_cloth_boots_boots
+TRACE mob_azhar_scribe atk_throw (quadro:min/tornozelo) 1:-0.027/0.075 2:-0.030/0.075 3:-0.027/0.080 4:-0.021/0.091 5:-0.031/0.079 6:-0.049/0.056 7:-0.041/0.072 8:-0.041/0.072 9:-0.041/0.072 10:-0.041/0.072 11:-0.041/0.072 12:-0.038/0.071 13:-0.036/0.070 14:-0.033/0.071 15:-0.029/0.073 16:-0.027/0.075
+DIE   mob_azhar_scribe deitado=17 (0.67 s) cabeca: 1.16 1.12 1.11 1.00 0.85 0.84 0.83 0.49 0.23 0.33 0.34 0.25 0.23 0.23 0.23
+MOB_WAVE_CHECK done 7
+plant_feet mob_elf_captain_sky_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_elf_captain_sky atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_elf_captain_sky attack min=-0.073 quadro=10 peca=arm_plate_boots_boots
+LOW   mob_elf_captain_sky atk_spin min=-0.042 quadro=15 peca=arm_plate_boots_boots
+TRACE mob_elf_captain_sky atk_spin (quadro:min/tornozelo) 1:-0.041/0.074 2:-0.042/0.074 3:-0.041/0.074 4:-0.041/0.074 5:-0.041/0.074 6:-0.041/0.074 7:-0.041/0.074 8:-0.041/0.074 9:-0.041/0.074 10:-0.041/0.074 11:-0.041/0.074 12:-0.041/0.074 13:-0.041/0.074 14:-0.042/0.074 15:-0.042/0.074 16:-0.041/0.074
+LOW   mob_elf_captain_sky atk_sweep min=-0.071 quadro=6 peca=arm_plate_boots_boots
+LOW   mob_elf_captain_sky atk_throw min=-0.598 quadro=8 peca=wpn_main_sword2h
+TRACE mob_elf_captain_sky atk_throw (quadro:min/tornozelo) 1:-0.041/0.074 2:-0.042/0.073 3:-0.042/0.077 4:-0.038/0.084 5:-0.047/0.074 6:-0.061/0.054 7:-0.569/0.061 8:-0.598/0.061 9:-0.520/0.061 10:-0.444/0.061 11:-0.416/0.061 12:-0.284/0.062 13:-0.056/0.064 14:-0.050/0.067 15:-0.044/0.072 16:-0.041/0.074
+DIE   mob_elf_captain_sky deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_ghoul_giant_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_ghoul_giant atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:19 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_ghoul_giant attack min=-0.070 quadro=3 peca=arm_leather_boots_boots
+LOW   mob_ghoul_giant atk_spin min=-0.040 quadro=15 peca=arm_leather_boots_boots
+TRACE mob_ghoul_giant atk_spin (quadro:min/tornozelo) 1:-0.039/0.074 2:-0.040/0.074 3:-0.039/0.074 4:-0.039/0.074 5:-0.039/0.074 6:-0.039/0.074 7:-0.039/0.074 8:-0.039/0.074 9:-0.039/0.074 10:-0.039/0.074 11:-0.039/0.074 12:-0.039/0.074 13:-0.039/0.074 14:-0.040/0.074 15:-0.040/0.074 16:-0.039/0.074
+LOW   mob_ghoul_giant atk_sweep min=-0.070 quadro=6 peca=arm_leather_boots_boots
+LOW   mob_ghoul_giant atk_throw min=-0.459 quadro=8 peca=wpn_main_axe2h
+TRACE mob_ghoul_giant atk_throw (quadro:min/tornozelo) 1:-0.039/0.074 2:-0.040/0.073 3:-0.040/0.077 4:-0.036/0.084 5:-0.045/0.074 6:-0.059/0.054 7:-0.449/0.061 8:-0.459/0.061 9:-0.371/0.061 10:-0.291/0.061 11:-0.261/0.061 12:-0.146/0.062 13:-0.054/0.064 14:-0.048/0.067 15:-0.042/0.072 16:-0.039/0.074
+DIE   mob_ghoul_giant deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_troll_king_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_troll_king atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_troll_king attack min=-0.030 quadro=10 peca=arm_leather_boots_boots
+LOW   mob_troll_king atk_spin min=0.000 quadro=5 peca=mob_troll_king_maulshard1
+TRACE mob_troll_king atk_spin (quadro:min/tornozelo) 1:0.003/0.124 2:0.003/0.124 3:0.003/0.124 4:0.003/0.124 5:0.000/0.124 6:0.003/0.124 7:0.003/0.124 8:0.003/0.124 9:0.003/0.124 10:0.003/0.124 11:0.001/0.124 12:0.003/0.124 13:0.003/0.124 14:0.003/0.124 15:0.003/0.124 16:0.003/0.124
+LOW   mob_troll_king atk_sweep min=-0.027 quadro=6 peca=arm_leather_boots_boots
+LOW   mob_troll_king atk_throw min=-0.017 quadro=6 peca=arm_leather_boots_boots
+TRACE mob_troll_king atk_throw (quadro:min/tornozelo) 1:0.003/0.124 2:0.002/0.123 3:0.003/0.127 4:0.007/0.134 5:-0.002/0.124 6:-0.017/0.104 7:-0.016/0.111 8:-0.016/0.111 9:-0.016/0.111 10:-0.016/0.111 11:-0.016/0.111 12:-0.014/0.112 13:-0.010/0.114 14:-0.005/0.117 15:0.001/0.122 16:0.003/0.124
+DIE   mob_troll_king deitado=16 (0.62 s) cabeca: 0.99 1.06 1.02 0.84 0.65 0.65 0.74 0.55 0.33 0.42 0.43 0.35 0.33 0.33 0.33
+plant_feet mob_shazka_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_shazka atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 atk_thrust:16 attack:12 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_shazka attack min=-0.060 quadro=4 peca=arm_leather_boots_boots
+LOW   mob_shazka atk_spin min=-0.040 quadro=15 peca=arm_leather_boots_boots
+TRACE mob_shazka atk_spin (quadro:min/tornozelo) 1:-0.039/0.074 2:-0.040/0.074 3:-0.039/0.074 4:-0.039/0.074 5:-0.039/0.074 6:-0.039/0.074 7:-0.039/0.074 8:-0.039/0.074 9:-0.039/0.074 10:-0.039/0.074 11:-0.039/0.074 12:-0.039/0.074 13:-0.039/0.074 14:-0.040/0.074 15:-0.040/0.074 16:-0.039/0.074
+LOW   mob_shazka atk_sweep min=-0.067 quadro=8 peca=arm_leather_boots_boots
+LOW   mob_shazka atk_throw min=-0.420 quadro=8 peca=mob_shazka_edgeR
+TRACE mob_shazka atk_throw (quadro:min/tornozelo) 1:-0.039/0.074 2:-0.040/0.073 3:-0.040/0.077 4:-0.036/0.084 5:-0.045/0.074 6:-0.059/0.054 7:-0.397/0.061 8:-0.420/0.061 9:-0.353/0.061 10:-0.288/0.061 11:-0.263/0.061 12:-0.148/0.062 13:-0.054/0.064 14:-0.048/0.067 15:-0.042/0.072 16:-0.039/0.074
+DIE   mob_shazka deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_thirst_matriarch_rig atk_spin pernas-quadro=28 pior=0.076
+plant_feet mob_thirst_matriarch_rig atk_spin pernas-quadro=28 pior=0.030
+CLIPS mob_thirst_matriarch atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:18 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+LOW   mob_thirst_matriarch attack min=-0.103 quadro=5 peca=mob_thirst_matriarch_parts
+LOW   mob_thirst_matriarch atk_spin min=-0.006 quadro=15 peca=mob_thirst_matriarch_body
+TRACE mob_thirst_matriarch atk_spin (quadro:min/tornozelo) 1:-0.005/0.075 2:-0.005/0.075 3:-0.005/0.075 4:-0.005/0.075 5:-0.005/0.075 6:-0.005/0.075 7:-0.005/0.075 8:-0.005/0.075 9:-0.005/0.075 10:-0.005/0.075 11:-0.005/0.075 12:-0.005/0.075 13:-0.005/0.075 14:-0.005/0.075 15:-0.006/0.075 16:-0.005/0.075
+LOW   mob_thirst_matriarch atk_sweep min=-0.076 quadro=8 peca=mob_thirst_matriarch_parts
+LOW   mob_thirst_matriarch atk_throw min=-0.034 quadro=6 peca=mob_thirst_matriarch_body
+TRACE mob_thirst_matriarch atk_throw (quadro:min/tornozelo) 1:-0.005/0.075 2:-0.007/0.075 3:-0.006/0.079 4:-0.001/0.090 5:-0.013/0.076 6:-0.034/0.049 7:-0.032/0.060 8:-0.032/0.060 9:-0.032/0.060 10:-0.032/0.060 11:-0.032/0.060 12:-0.030/0.060 13:-0.024/0.062 14:-0.016/0.066 15:-0.009/0.072 16:-0.005/0.075
+DIE   mob_thirst_matriarch deitado=16 (0.62 s) cabeca: 1.13 1.11 1.07 0.90 0.71 0.70 0.72 0.46 0.22 0.31 0.33 0.24 0.22 0.22 0.22
+plant_feet mob_ressoa_rig atk_spin pernas-quadro=28 pior=0.076
+plant_feet mob_ressoa_rig atk_spin pernas-quadro=28 pior=0.042
+CLIPS mob_ressoa atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 atk_thrust:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+LOW   mob_ressoa attack min=-0.103 quadro=4 peca=mob_ressoa_parts
+LOW   mob_ressoa atk_spin min=-0.035 quadro=3 peca=mob_ressoa_parts
+TRACE mob_ressoa atk_spin (quadro:min/tornozelo) 1:-0.029/0.075 2:-0.029/0.075 3:-0.035/0.075 4:-0.029/0.075 5:-0.029/0.075 6:-0.029/0.075 7:-0.029/0.075 8:-0.029/0.075 9:-0.029/0.075 10:-0.029/0.075 11:-0.029/0.075 12:-0.029/0.075 13:-0.029/0.075 14:-0.029/0.075 15:-0.029/0.075 16:-0.029/0.075
+LOW   mob_ressoa atk_sweep min=-0.075 quadro=8 peca=mob_ressoa_parts
+LOW   mob_ressoa atk_throw min=-0.061 quadro=6 peca=mob_ressoa_parts
+TRACE mob_ressoa atk_throw (quadro:min/tornozelo) 1:-0.029/0.075 2:-0.030/0.075 3:-0.030/0.081 4:-0.024/0.093 5:-0.037/0.077 6:-0.061/0.046 7:-0.058/0.059 8:-0.058/0.059 9:-0.058/0.059 10:-0.058/0.059 11:-0.058/0.059 12:-0.056/0.059 13:-0.050/0.061 14:-0.041/0.066 15:-0.033/0.072 16:-0.029/0.075
+DIE   mob_ressoa deitado=17 (0.67 s) cabeca: 1.20 1.18 1.14 0.95 0.73 0.72 0.75 0.48 0.23 0.33 0.35 0.25 0.23 0.23 0.23
+plant_feet mob_hargo_rig atk_spin pernas-quadro=28 pior=0.076
+plant_feet mob_hargo_rig atk_spin pernas-quadro=26 pior=0.017
+CLIPS mob_hargo atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 brace:19 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 maul:20 pounce:19 roar:21 run:17 shout:21 slam:20 summon:22
+LOW   mob_hargo attack min=-0.047 quadro=5 peca=mob_hargo_parts
+LOW   mob_hargo atk_spin min=0.012 quadro=15 peca=mob_hargo_parts
+TRACE mob_hargo atk_spin (quadro:min/tornozelo) 1:0.013/0.134 2:0.013/0.134 3:0.014/0.134 4:0.014/0.134 5:0.014/0.134 6:0.014/0.134 7:0.014/0.134 8:0.014/0.134 9:0.014/0.134 10:0.014/0.134 11:0.014/0.134 12:0.014/0.134 13:0.014/0.134 14:0.013/0.134 15:0.012/0.133 16:0.013/0.134
+LOW   mob_hargo atk_sweep min=-0.023 quadro=8 peca=mob_hargo_parts
+LOW   mob_hargo atk_throw min=-0.013 quadro=6 peca=mob_hargo_parts
+TRACE mob_hargo atk_throw (quadro:min/tornozelo) 1:0.013/0.134 2:0.011/0.134 3:0.013/0.138 4:0.019/0.148 5:0.007/0.135 6:-0.013/0.111 7:-0.007/0.120 8:-0.007/0.120 9:-0.007/0.120 10:-0.007/0.120 11:-0.007/0.120 12:-0.006/0.121 13:-0.002/0.123 14:0.004/0.127 15:0.011/0.132 16:0.013/0.134
+DIE   mob_hargo deitado=17 (0.67 s) cabeca: 1.15 1.12 1.09 0.95 0.78 0.76 0.77 0.47 0.22 0.32 0.33 0.24 0.22 0.22 0.22
+MOB_WAVE_CHECK done 7
+plant_feet mob_elf_captain_sap_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_elf_captain_sap atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_elf_captain_sap attack min=-0.062 quadro=5 peca=arm_cloth_body_skirt
+LOW   mob_elf_captain_sap atk_spin min=-0.032 quadro=15 peca=arm_cloth_boots_boots
+TRACE mob_elf_captain_sap atk_spin (quadro:min/tornozelo) 1:-0.031/0.074 2:-0.032/0.074 3:-0.031/0.074 4:-0.031/0.074 5:-0.031/0.074 6:-0.031/0.074 7:-0.031/0.074 8:-0.031/0.074 9:-0.031/0.074 10:-0.031/0.074 11:-0.031/0.074 12:-0.031/0.074 13:-0.031/0.074 14:-0.032/0.074 15:-0.032/0.074 16:-0.031/0.074
+LOW   mob_elf_captain_sap atk_sweep min=-0.158 quadro=8 peca=arm_cloth_body_skirt
+LOW   mob_elf_captain_sap atk_throw min=-0.300 quadro=10 peca=wpn_main_staff
+TRACE mob_elf_captain_sap atk_throw (quadro:min/tornozelo) 1:-0.031/0.074 2:-0.032/0.073 3:-0.032/0.077 4:-0.029/0.084 5:-0.037/0.074 6:-0.051/0.054 7:-0.055/0.061 8:-0.209/0.061 9:-0.286/0.061 10:-0.300/0.061 11:-0.296/0.061 12:-0.236/0.062 13:-0.046/0.064 14:-0.040/0.067 15:-0.034/0.072 16:-0.031/0.074
+DIE   mob_elf_captain_sap deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_frost_mage_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_frost_mage atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_frost_mage attack min=-0.062 quadro=5 peca=arm_cloth_body_skirt
+LOW   mob_frost_mage atk_spin min=-0.032 quadro=15 peca=arm_cloth_boots_boots
+TRACE mob_frost_mage atk_spin (quadro:min/tornozelo) 1:-0.031/0.074 2:-0.032/0.074 3:-0.031/0.074 4:-0.031/0.074 5:-0.031/0.074 6:-0.031/0.074 7:-0.031/0.074 8:-0.031/0.074 9:-0.031/0.074 10:-0.031/0.074 11:-0.031/0.074 12:-0.031/0.074 13:-0.031/0.074 14:-0.032/0.074 15:-0.032/0.074 16:-0.031/0.074
+LOW   mob_frost_mage atk_sweep min=-0.158 quadro=8 peca=arm_cloth_body_skirt
+LOW   mob_frost_mage atk_throw min=-0.300 quadro=10 peca=wpn_main_staff
+TRACE mob_frost_mage atk_throw (quadro:min/tornozelo) 1:-0.031/0.074 2:-0.032/0.073 3:-0.032/0.077 4:-0.029/0.084 5:-0.037/0.074 6:-0.051/0.054 7:-0.055/0.061 8:-0.209/0.061 9:-0.286/0.061 10:-0.300/0.061 11:-0.296/0.061 12:-0.236/0.062 13:-0.046/0.064 14:-0.040/0.067 15:-0.034/0.072 16:-0.031/0.074
+DIE   mob_frost_mage deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_crossbow_master_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_crossbow_master atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:12 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_crossbow_master attack min=-0.051 quadro=11 peca=wpn_main_crossbow
+LOW   mob_crossbow_master atk_spin min=-0.051 quadro=2 peca=wpn_main_crossbow
+TRACE mob_crossbow_master atk_spin (quadro:min/tornozelo) 1:-0.039/0.074 2:-0.051/0.074 3:-0.039/0.074 4:-0.039/0.074 5:-0.039/0.074 6:-0.039/0.074 7:-0.039/0.074 8:-0.039/0.074 9:-0.039/0.074 10:-0.039/0.074 11:-0.039/0.074 12:-0.039/0.074 13:-0.039/0.074 14:-0.040/0.074 15:-0.040/0.074 16:-0.039/0.074
+LOW   mob_crossbow_master atk_sweep min=-0.109 quadro=17 peca=wpn_main_crossbow
+LOW   mob_crossbow_master atk_throw min=-0.484 quadro=7 peca=wpn_main_crossbow
+TRACE mob_crossbow_master atk_throw (quadro:min/tornozelo) 1:-0.039/0.074 2:-0.040/0.073 3:-0.040/0.077 4:-0.036/0.084 5:-0.045/0.074 6:-0.059/0.054 7:-0.484/0.061 8:-0.477/0.061 9:-0.372/0.061 10:-0.281/0.061 11:-0.247/0.061 12:-0.242/0.062 13:-0.268/0.064 14:-0.048/0.067 15:-0.042/0.072 16:-0.039/0.074
+DIE   mob_crossbow_master deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_gorbash_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_gorbash atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_gorbash attack min=-0.009 quadro=8 peca=arm_leather_boots_boots
+LOW   mob_gorbash atk_spin min=0.001 quadro=15 peca=mob_gorbash_totemring
+TRACE mob_gorbash atk_spin (quadro:min/tornozelo) 1:0.003/0.124 2:0.003/0.124 3:0.003/0.124 4:0.004/0.124 5:0.004/0.124 6:0.003/0.124 7:0.003/0.124 8:0.003/0.124 9:0.003/0.124 10:0.003/0.124 11:0.003/0.124 12:0.003/0.124 13:0.003/0.124 14:0.003/0.124 15:0.001/0.124 16:0.003/0.124
+LOW   mob_gorbash atk_sweep min=-0.026 quadro=8 peca=arm_leather_boots_boots
+LOW   mob_gorbash atk_throw min=-0.017 quadro=6 peca=arm_leather_boots_boots
+TRACE mob_gorbash atk_throw (quadro:min/tornozelo) 1:0.003/0.124 2:0.002/0.123 3:0.003/0.127 4:0.007/0.134 5:-0.002/0.124 6:-0.017/0.104 7:-0.016/0.111 8:-0.016/0.111 9:-0.016/0.111 10:-0.016/0.111 11:-0.016/0.111 12:-0.014/0.112 13:-0.010/0.114 14:-0.005/0.117 15:0.001/0.122 16:0.003/0.124
+DIE   mob_gorbash deitado=16 (0.62 s) cabeca: 0.99 1.06 1.02 0.84 0.65 0.65 0.74 0.55 0.33 0.42 0.43 0.35 0.33 0.33 0.33
+plant_feet mob_vessaline_rig atk_spin pernas-quadro=27 pior=0.076
+plant_feet mob_vessaline_rig atk_spin pernas-quadro=28 pior=0.051
+CLIPS mob_vessaline atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:18 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+LOW   mob_vessaline attack min=-0.084 quadro=5 peca=mob_vessaline_body
+LOW   mob_vessaline atk_spin min=-0.002 quadro=15 peca=mob_vessaline_body
+TRACE mob_vessaline atk_spin (quadro:min/tornozelo) 1:-0.002/0.076 2:-0.002/0.076 3:-0.002/0.076 4:-0.002/0.076 5:-0.002/0.076 6:-0.002/0.076 7:-0.002/0.076 8:-0.002/0.076 9:-0.002/0.076 10:-0.002/0.076 11:-0.002/0.076 12:-0.002/0.076 13:-0.002/0.076 14:-0.002/0.076 15:-0.002/0.075 16:-0.002/0.076
+LOW   mob_vessaline atk_sweep min=-0.052 quadro=8 peca=mob_vessaline_body
+LOW   mob_vessaline atk_throw min=-0.038 quadro=6 peca=mob_vessaline_body
+TRACE mob_vessaline atk_throw (quadro:min/tornozelo) 1:-0.002/0.076 2:-0.006/0.075 3:-0.003/0.081 4:0.004/0.095 5:-0.011/0.077 6:-0.038/0.044 7:-0.032/0.059 8:-0.032/0.059 9:-0.032/0.059 10:-0.032/0.059 11:-0.032/0.059 12:-0.030/0.059 13:-0.023/0.061 14:-0.015/0.066 15:-0.006/0.072 16:-0.002/0.076
+DIE   mob_vessaline deitado=17 (0.67 s) cabeca: 1.24 1.22 1.17 0.97 0.74 0.72 0.76 0.49 0.24 0.35 0.36 0.26 0.24 0.24 0.24
+plant_feet mob_veil_dancer_rig atk_spin pernas-quadro=28 pior=0.076
+plant_feet mob_veil_dancer_rig atk_spin pernas-quadro=28 pior=0.034
+plant_feet mob_veil_dancer_rig atk_throw pernas-quadro=26 pior=0.034
+CLIPS mob_veil_dancer atk_charge:18 atk_dual_b:12 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:15 attack:12 block:33 cast:20 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21
+LOW   mob_veil_dancer attack min=-0.054 quadro=4 peca=mob_veil_dancer_parts
+LOW   mob_veil_dancer atk_spin min=-0.024 quadro=15 peca=mob_veil_dancer_parts
+TRACE mob_veil_dancer atk_spin (quadro:min/tornozelo) 1:-0.024/0.075 2:-0.024/0.075 3:-0.024/0.075 4:-0.024/0.075 5:-0.024/0.075 6:-0.024/0.075 7:-0.024/0.075 8:-0.024/0.075 9:-0.024/0.075 10:-0.024/0.075 11:-0.024/0.075 12:-0.024/0.075 13:-0.024/0.075 14:-0.024/0.075 15:-0.024/0.075 16:-0.024/0.075
+LOW   mob_veil_dancer atk_sweep min=-0.067 quadro=8 peca=mob_veil_dancer_parts
+LOW   mob_veil_dancer atk_throw min=-0.024 quadro=14 peca=mob_veil_dancer_parts
+TRACE mob_veil_dancer atk_throw (quadro:min/tornozelo) 1:-0.024/0.075 2:-0.024/0.075 3:-0.024/0.075 4:-0.024/0.075 5:-0.024/0.075 6:-0.024/0.075 7:-0.024/0.075 8:-0.024/0.075 9:-0.024/0.075 10:-0.024/0.075 11:-0.024/0.075 12:-0.024/0.075 13:-0.024/0.075 14:-0.024/0.075 15:-0.024/0.075
+DIE   mob_veil_dancer deitado=16 (0.62 s) cabeca: 1.12 1.10 1.06 0.89 0.69 0.67 0.70 0.45 0.21 0.31 0.32 0.23 0.21 0.21 0.21
+plant_feet mob_lanista_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_lanista atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 brace:19 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 maul:20 pounce:19 roar:21 run:17 shout:21 slam:20 summon:22
+LOW   mob_lanista attack min=-0.031 quadro=4 peca=mob_lanista_parts
+LOW   mob_lanista atk_spin min=0.007 quadro=3 peca=mob_lanista_parts
+TRACE mob_lanista atk_spin (quadro:min/tornozelo) 1:0.017/0.134 2:0.017/0.134 3:0.007/0.134 4:0.016/0.134 5:0.017/0.134 6:0.017/0.134 7:0.017/0.134 8:0.017/0.134 9:0.017/0.134 10:0.017/0.134 11:0.017/0.134 12:0.017/0.134 13:0.017/0.134 14:0.017/0.134 15:0.017/0.134 16:0.017/0.134
+LOW   mob_lanista atk_sweep min=-0.011 quadro=8 peca=mob_lanista_parts
+LOW   mob_lanista atk_throw min=-0.048 quadro=12 peca=mob_lanista_parts
+TRACE mob_lanista atk_throw (quadro:min/tornozelo) 1:0.017/0.134 2:0.016/0.133 3:0.017/0.137 4:0.020/0.144 5:0.012/0.134 6:-0.003/0.114 7:-0.002/0.121 8:-0.002/0.121 9:-0.002/0.121 10:-0.002/0.121 11:-0.002/0.121 12:-0.048/0.122 13:0.003/0.124 14:0.009/0.127 15:0.014/0.132 16:0.017/0.134
+DIE   mob_lanista deitado=16 (0.62 s) cabeca: 1.04 1.00 0.99 0.88 0.73 0.72 0.72 0.43 0.20 0.29 0.30 0.22 0.20 0.20 0.20
+MOB_WAVE_CHECK done 7
+plant_feet mob_elf_warden_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_elf_warden atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_elf_warden attack min=-0.073 quadro=10 peca=arm_plate_boots_boots
+LOW   mob_elf_warden atk_spin min=-0.042 quadro=15 peca=arm_plate_boots_boots
+TRACE mob_elf_warden atk_spin (quadro:min/tornozelo) 1:-0.041/0.074 2:-0.042/0.074 3:-0.041/0.074 4:-0.041/0.074 5:-0.041/0.074 6:-0.041/0.074 7:-0.041/0.074 8:-0.041/0.074 9:-0.041/0.074 10:-0.041/0.074 11:-0.041/0.074 12:-0.041/0.074 13:-0.041/0.074 14:-0.042/0.074 15:-0.042/0.074 16:-0.041/0.074
+LOW   mob_elf_warden atk_sweep min=-0.071 quadro=6 peca=arm_plate_boots_boots
+LOW   mob_elf_warden atk_throw min=-0.598 quadro=8 peca=wpn_main_sword2h
+TRACE mob_elf_warden atk_throw (quadro:min/tornozelo) 1:-0.041/0.074 2:-0.042/0.073 3:-0.042/0.077 4:-0.038/0.084 5:-0.047/0.074 6:-0.061/0.054 7:-0.569/0.061 8:-0.598/0.061 9:-0.520/0.061 10:-0.444/0.061 11:-0.416/0.061 12:-0.284/0.062 13:-0.056/0.064 14:-0.050/0.067 15:-0.044/0.072 16:-0.041/0.074
+DIE   mob_elf_warden deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_lich_king_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_lich_king atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_lich_king attack min=-0.062 quadro=5 peca=arm_cloth_body_skirt
+LOW   mob_lich_king atk_spin min=-0.032 quadro=15 peca=arm_cloth_boots_boots
+TRACE mob_lich_king atk_spin (quadro:min/tornozelo) 1:-0.031/0.074 2:-0.032/0.074 3:-0.031/0.074 4:-0.031/0.074 5:-0.031/0.074 6:-0.031/0.074 7:-0.031/0.074 8:-0.031/0.074 9:-0.031/0.074 10:-0.031/0.074 11:-0.031/0.074 12:-0.031/0.074 13:-0.031/0.074 14:-0.032/0.074 15:-0.032/0.074 16:-0.031/0.074
+LOW   mob_lich_king atk_sweep min=-0.158 quadro=8 peca=arm_cloth_body_skirt
+LOW   mob_lich_king atk_throw min=-0.300 quadro=10 peca=wpn_main_staff
+TRACE mob_lich_king atk_throw (quadro:min/tornozelo) 1:-0.031/0.074 2:-0.032/0.073 3:-0.032/0.077 4:-0.029/0.084 5:-0.037/0.074 6:-0.051/0.054 7:-0.055/0.061 8:-0.209/0.061 9:-0.286/0.061 10:-0.300/0.061 11:-0.296/0.061 12:-0.236/0.062 13:-0.046/0.064 14:-0.040/0.067 15:-0.034/0.072 16:-0.031/0.074
+DIE   mob_lich_king deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_ghar_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_ghar atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:19 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 guard_wall:29 hit:11 idle:49 run:17 shout:21 summon:22 wall_counter:23
+LOW   mob_ghar attack min=-0.076 quadro=3 peca=arm_plate_boots_boots
+LOW   mob_ghar atk_spin min=-0.045 quadro=15 peca=arm_plate_boots_boots
+TRACE mob_ghar atk_spin (quadro:min/tornozelo) 1:-0.045/0.074 2:-0.045/0.074 3:-0.045/0.074 4:-0.045/0.074 5:-0.045/0.074 6:-0.045/0.074 7:-0.045/0.074 8:-0.045/0.074 9:-0.045/0.074 10:-0.045/0.074 11:-0.045/0.074 12:-0.045/0.074 13:-0.045/0.074 14:-0.045/0.074 15:-0.045/0.074 16:-0.045/0.074
+LOW   mob_ghar atk_sweep min=-0.075 quadro=6 peca=arm_plate_boots_boots
+LOW   mob_ghar atk_throw min=-0.492 quadro=8 peca=wpn_main_axe2h
+TRACE mob_ghar atk_throw (quadro:min/tornozelo) 1:-0.045/0.074 2:-0.046/0.073 3:-0.046/0.077 4:-0.042/0.084 5:-0.051/0.074 6:-0.065/0.054 7:-0.441/0.061 8:-0.492/0.061 9:-0.466/0.061 10:-0.476/0.061 11:-0.476/0.061 12:-0.341/0.062 13:-0.059/0.064 14:-0.053/0.067 15:-0.048/0.072 16:-0.045/0.074
+DIE   mob_ghar deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_kragmar_rig atk_spin pernas-quadro=28 pior=0.077
+CLIPS mob_kragmar atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+LOW   mob_kragmar attack min=-0.077 quadro=10 peca=arm_plate_boots_boots
+LOW   mob_kragmar atk_spin min=-0.045 quadro=15 peca=arm_plate_boots_boots
+TRACE mob_kragmar atk_spin (quadro:min/tornozelo) 1:-0.045/0.074 2:-0.045/0.074 3:-0.045/0.074 4:-0.045/0.074 5:-0.045/0.074 6:-0.045/0.074 7:-0.045/0.074 8:-0.045/0.074 9:-0.045/0.074 10:-0.045/0.074 11:-0.045/0.074 12:-0.045/0.074 13:-0.045/0.074 14:-0.045/0.074 15:-0.045/0.074 16:-0.045/0.074
+LOW   mob_kragmar atk_sweep min=-0.075 quadro=6 peca=arm_plate_boots_boots
+LOW   mob_kragmar atk_throw min=-0.065 quadro=6 peca=arm_plate_boots_boots
+TRACE mob_kragmar atk_throw (quadro:min/tornozelo) 1:-0.045/0.074 2:-0.046/0.073 3:-0.046/0.077 4:-0.042/0.084 5:-0.051/0.074 6:-0.065/0.054 7:-0.065/0.061 8:-0.065/0.061 9:-0.065/0.061 10:-0.065/0.061 11:-0.065/0.061 12:-0.063/0.062 13:-0.059/0.064 14:-0.053/0.067 15:-0.048/0.072 16:-0.045/0.074
+DIE   mob_kragmar deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_countess_rig atk_spin pernas-quadro=28 pior=0.076
+plant_feet mob_countess_rig atk_spin pernas-quadro=28 pior=0.042
+CLIPS mob_countess atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+LOW   mob_countess attack min=-0.078 quadro=4 peca=mob_countess_body
+LOW   mob_countess atk_spin min=-0.023 quadro=5 peca=mob_countess_parts
+TRACE mob_countess atk_spin (quadro:min/tornozelo) 1:-0.004/0.075 2:-0.004/0.075 3:-0.003/0.075 4:-0.003/0.075 5:-0.023/0.075 6:-0.004/0.075 7:-0.004/0.075 8:-0.004/0.075 9:-0.004/0.075 10:-0.004/0.075 11:-0.004/0.075 12:-0.004/0.075 13:-0.004/0.075 14:-0.004/0.075 15:-0.004/0.075 16:-0.004/0.075
+LOW   mob_countess atk_sweep min=-0.129 quadro=8 peca=mob_countess_parts
+LOW   mob_countess atk_throw min=-0.036 quadro=6 peca=mob_countess_body
+TRACE mob_countess atk_throw (quadro:min/tornozelo) 1:-0.004/0.075 2:-0.006/0.075 3:-0.004/0.081 4:0.002/0.093 5:-0.012/0.077 6:-0.036/0.046 7:-0.032/0.059 8:-0.032/0.059 9:-0.032/0.059 10:-0.032/0.059 11:-0.032/0.059 12:-0.030/0.059 13:-0.024/0.061 14:-0.015/0.066 15:-0.007/0.072 16:-0.004/0.075
+DIE   mob_countess deitado=16 (0.62 s) cabeca: 1.19 1.17 1.13 0.94 0.72 0.71 0.74 0.47 0.23 0.33 0.34 0.25 0.23 0.23 0.23
+plant_feet mob_first_dancer_rig atk_spin pernas-quadro=27 pior=0.076
+plant_feet mob_first_dancer_rig atk_spin pernas-quadro=28 pior=0.053
+plant_feet mob_first_dancer_rig atk_throw pernas-quadro=26 pior=0.052
+CLIPS mob_first_dancer atk_charge:18 atk_dual_b:12 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:15 attack:12 block:33 cast:20 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21
+LOW   mob_first_dancer attack min=-0.057 quadro=4 peca=mob_first_dancer_parts
+LOW   mob_first_dancer atk_spin min=-0.022 quadro=15 peca=mob_first_dancer_parts
+TRACE mob_first_dancer atk_spin (quadro:min/tornozelo) 1:-0.021/0.076 2:-0.021/0.076 3:-0.021/0.076 4:-0.021/0.076 5:-0.021/0.076 6:-0.021/0.076 7:-0.021/0.076 8:-0.021/0.076 9:-0.021/0.076 10:-0.021/0.076 11:-0.021/0.076 12:-0.022/0.076 13:-0.021/0.076 14:-0.022/0.076 15:-0.022/0.075 16:-0.021/0.076
+LOW   mob_first_dancer atk_sweep min=-0.072 quadro=8 peca=mob_first_dancer_parts
+LOW   mob_first_dancer atk_throw min=-0.022 quadro=14 peca=mob_first_dancer_parts
+TRACE mob_first_dancer atk_throw (quadro:min/tornozelo) 1:-0.021/0.076 2:-0.021/0.076 3:-0.021/0.076 4:-0.021/0.076 5:-0.022/0.076 6:-0.021/0.076 7:-0.021/0.076 8:-0.021/0.076 9:-0.021/0.076 10:-0.021/0.076 11:-0.022/0.076 12:-0.021/0.076 13:-0.022/0.076 14:-0.022/0.075 15:-0.021/0.076
+DIE   mob_first_dancer deitado=17 (0.67 s) cabeca: 1.24 1.23 1.17 0.97 0.73 0.72 0.76 0.49 0.24 0.35 0.36 0.26 0.24 0.24 0.24
+plant_feet mob_eternal_champion_rig atk_spin pernas-quadro=28 pior=0.076
+plant_feet mob_eternal_champion_rig atk_spin pernas-quadro=28 pior=0.042
+CLIPS mob_eternal_champion atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 brace:19 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 maul:20 pounce:19 roar:21 run:17 shout:21 slam:20 summon:22
+LOW   mob_eternal_champion attack min=-0.029 quadro=10 peca=mob_eternal_champion_parts
+LOW   mob_eternal_champion atk_spin min=0.023 quadro=15 peca=mob_eternal_champion_parts
+TRACE mob_eternal_champion atk_spin (quadro:min/tornozelo) 1:0.023/0.135 2:0.023/0.135 3:0.023/0.135 4:0.023/0.135 5:0.023/0.135 6:0.023/0.135 7:0.023/0.135 8:0.023/0.135 9:0.023/0.135 10:0.023/0.135 11:0.023/0.135 12:0.023/0.135 13:0.023/0.135 14:0.023/0.135 15:0.023/0.135 16:0.023/0.135
+LOW   mob_eternal_champion atk_sweep min=-0.024 quadro=6 peca=mob_eternal_champion_parts
+LOW   mob_eternal_champion atk_throw min=-0.011 quadro=6 peca=mob_eternal_champion_parts
+TRACE mob_eternal_champion atk_throw (quadro:min/tornozelo) 1:0.023/0.135 2:0.019/0.135 3:0.022/0.141 4:0.030/0.153 5:0.016/0.137 6:-0.011/0.106 7:-0.002/0.119 8:-0.002/0.119 9:-0.002/0.119 10:-0.002/0.119 11:-0.002/0.119 12:-0.000/0.119 13:0.005/0.121 14:0.012/0.126 15:0.020/0.132 16:0.023/0.135
+DIE   mob_eternal_champion deitado=17 (0.67 s) cabeca: 1.30 1.28 1.23 1.05 0.83 0.82 0.84 0.53 0.25 0.36 0.38 0.27 0.25 0.25 0.25
+MOB_WAVE_CHECK done 7

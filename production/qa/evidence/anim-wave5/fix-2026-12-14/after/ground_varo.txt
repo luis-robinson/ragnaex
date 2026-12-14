@@ -1,0 +1,2 @@
+GROUND mob_varo atk_spin       -0.095 (quadro 3) mob_varo_parts/thigh.R  <<<
+GROUND mob_varo idle           -0.053 (quadro 43) mob_varo_parts/foot.L  <<<

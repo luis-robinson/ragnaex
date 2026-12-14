@@ -1,0 +1,44 @@
+modelos 106 limite 0.03
+clipe               mod  >lim     pior  mediana pior modelo                quadro sobe max ref-idle
+die                 106   106   -0.370   -0.233 mob_first_dancer               10    0.180    0.020
+run                 106   106   -0.352   -0.177 mob_first_dancer                8    0.410    0.411
+idle                106     0   -0.018   -0.010 mob_first_dancer               42    0.020    0.000
+atk_charge           41     0   -0.002   -0.002 mob_agitator_lord              16    0.190    0.040
+atk_claw             36     0   -0.002   -0.002 mob_agitator_lord              18    0.090    0.020
+atk_spin             37     0   -0.002   -0.000 mob_hargo                      15    0.040    0.020
+atk_sweep            45     0   -0.002   -0.002 mob_agitator_lord               2    0.080    0.020
+atk_throw            40     0   -0.002   -0.002 mob_agitator_lord              15    0.020    0.020
+attack              106     0   -0.002   -0.001 mob_archdruid                  12    0.090    0.020
+block               106     0   -0.002   -0.002 mob_agitator_lord              25    0.010    0.027
+buff_focus           37     0   -0.002   -0.000 mob_countess                   19    0.170    0.020
+cast_bolt            34     0   -0.002   -0.002 mob_agitator_lord              18    0.110    0.020
+cast_channel         37     0   -0.002   -0.001 mob_choir_maestro              20    0.030    0.020
+cast_fire            34     0   -0.002   -0.001 mob_azhar_scribe                2    0.050    0.020
+cast_ground          39     0   -0.002   -0.001 mob_azhar_scribe                9    0.110    0.020
+cast_holy            34     0   -0.002   -0.000 mob_vessaline                   3    0.220    0.020
+cast_ice             34     0   -0.002   -0.001 mob_azhar_scribe                3    0.060    0.020
+cast_shadow          37     0   -0.002   -0.001 mob_azhar_scribe               19    0.120    0.020
+cast_target          37     0   -0.002   -0.001 mob_chorister                   7    0.020    0.020
+hit                 106     0   -0.002   -0.000 mob_ceremony_master             5    0.030    0.020
+summon               35     0   -0.002   -0.000 mob_thirst_matriarch           21    0.130    0.020
+jump                 16     0   -0.002   -0.000 mob_seductress                  2    0.370    0.001
+maul                  4     0   -0.002   -0.001 mob_eternal_champion           19    0.080    0.018
+buff_guard           34     0   -0.001   -0.001 mob_agitator_lord              14    0.120    0.020
+cast                106     0   -0.001   -0.001 mob_agitator_lord              16    0.080    0.020
+shout                53     0   -0.001   -0.000 mob_chorister                   5    0.110    0.020
+brace                 4     0   -0.001   -0.000 mob_lanista                    14    0.110    0.018
+roar                  4     0   -0.001   -0.000 mob_hargo                       5    0.100    0.018
+slam                  4     0   -0.001   -0.000 mob_lanista                    15    0.100    0.018
+wall_counter          1     0   -0.001   -0.001 mob_ghar                       16    0.010    0.007
+atk_1h_a              8     0   -0.001   -0.001 mob_votive_blade                7    0.010    0.012
+atk_leap             38     0   -0.000   -0.000 mob_agitator_lord              21    0.840    0.020
+atk_thrust           13     0   -0.000   -0.000 mob_agitator_lord              10    0.010    0.018
+cast_nature          34     0   -0.000   -0.000 mob_agitator_lord               2    0.140    0.020
+dash                 14     0   -0.000   -0.000 mob_countess                    5    0.210    0.068
+pounce                4     0   -0.000   -0.000 mob_eternal_champion            3    0.770    0.018
+atk_finisher          2     0   -0.000   -0.000 mob_executioner                23    0.250    0.012
+atk_dual_b            2     0   -0.000   -0.000 mob_first_dancer                3    0.010    0.020
+guard_wall            1     0    0.000    0.000 mob_ghar                        1    0.000    0.007
+buff_power            1     0   -0.000   -0.000 mob_orc_warlord                 2    0.070    0.012
+atk_1h_b              8     0   -0.000   -0.000 mob_votive_blade                5    0.010    0.012
+pares modelo-clipe acima do limite: 212 | fora die/run/idle: 0 pior fora die/run/idle: -0.002

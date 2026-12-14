@@ -1,0 +1,106 @@
+CLIPS mob_agitator_lord atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 atk_thrust:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_archdruid atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_azhar_scribe atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:40 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_bandit attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_bandit_chief atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_bandit_footpad attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_bandit_outlaw attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_bandit_poacher attack:13 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_bandit_thief attack:12 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_bandit_thug attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_blind_copyist attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_ceremony_master atk_sweep:22 attack:14 block:33 buff_focus:20 cast:20 cast_ground:22 die:30 hit:11 idle:49 run:17 shout:21
+CLIPS mob_choir_maestro atk_sweep:22 atk_thrust:16 attack:15 block:33 cast:20 cast_channel:24 cast_ground:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 jump:12 run:17 shout:21
+CLIPS mob_chorister attack:19 block:33 cast:20 cast_channel:24 cast_ground:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21
+CLIPS mob_clan_guard atk_sweep:22 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_convert atk_claw:19 attack:18 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+CLIPS mob_countess atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+CLIPS mob_crossbow_master atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:12 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_cultist attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_death_knight atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_durgash atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:19 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_elf_archer attack:13 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_elf_bowman attack:13 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_elf_captain_hunter atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:13 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_elf_captain_sap atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_elf_captain_sky atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_elf_citizen attack:18 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_elf_citizen_f attack:18 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_elf_fighter attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_elf_king atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_elf_mage attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_elf_warden atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_elf_warrior attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_eternal_champion atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 brace:19 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 maul:20 pounce:19 roar:21 run:17 shout:21 slam:20 summon:22
+CLIPS mob_executioner atk_finisher:24 atk_sweep:22 attack:19 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+CLIPS mob_executioner_g2 atk_finisher:24 atk_sweep:22 attack:19 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+CLIPS mob_fallen_bearer atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_first_dancer atk_charge:18 atk_dual_b:12 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:15 attack:12 block:33 cast:20 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21
+CLIPS mob_flayer atk_charge:18 atk_sweep:22 atk_throw:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+CLIPS mob_frost_mage atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_ghar atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:19 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 guard_wall:29 hit:11 idle:49 run:17 shout:21 summon:22 wall_counter:23
+CLIPS mob_ghoul attack:18 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_ghoul_giant atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:19 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_goblin_agitator attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_goblin_assassin atk_charge:18 atk_sweep:17 attack:12 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_goblin_impaler attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_goblin_lancer attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_goblin_slayer atk_charge:18 attack:12 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+CLIPS mob_gorbash atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_grave_hauler attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_hargo atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 brace:19 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 maul:20 pounce:19 roar:21 run:17 shout:21 slam:20 summon:22
+CLIPS mob_herald atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 brace:19 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 maul:20 pounce:19 roar:21 run:17 shout:21 slam:20 summon:22
+CLIPS mob_kragmar atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_lanista atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 brace:19 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 maul:20 pounce:19 roar:21 run:17 shout:21 slam:20 summon:22
+CLIPS mob_lich atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_lich_king atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_loyal_crossbow attack:12 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_loyal_knight attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_loyal_paladin attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_loyal_priest attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_loyal_spearman attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_naga_tide attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_naga_warrior attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_oath_sworn atk_charge:18 atk_leap:22 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_orc_archer attack:13 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_orc_crossbow attack:12 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_orc_fire_archer attack:13 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_orc_recruit attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_orc_warlord atk_sweep:22 attack:19 block:33 buff_power:20 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+CLIPS mob_orc_warrior attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_prima_donna atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+CLIPS mob_ressoa atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 atk_thrust:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+CLIPS mob_reveler atk_throw:16 attack:14 block:33 cast:20 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21
+CLIPS mob_seductress atk_charge:18 atk_claw:19 atk_leap:22 attack:18 block:33 cast:20 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21
+CLIPS mob_shaman_caller attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17 summon:22
+CLIPS mob_shaman_shifter attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+CLIPS mob_shazka atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 atk_thrust:16 attack:12 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_skel_archer attack:13 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_skel_blade attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_skel_guard attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_skeleton atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_skeleton_king attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_stone_shaman attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+CLIPS mob_taken_farmer atk_sweep:22 attack:19 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_thirst_matriarch atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:18 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+CLIPS mob_tide_mother atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 atk_thrust:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_troll attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_troll_brute attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+CLIPS mob_troll_king atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+CLIPS mob_troll_thrower atk_spin:18 attack:14 block:33 cast:20 cast_ground:19 die:30 hit:11 idle:49 run:17
+CLIPS mob_troll_whelp attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_varo atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:44 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+CLIPS mob_veil_dancer atk_charge:18 atk_dual_b:12 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:15 attack:12 block:33 cast:20 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21
+CLIPS mob_veil_singer attack:14 block:33 cast:20 cast_channel:24 cast_ground:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 jump:12 run:17 shout:21
+CLIPS mob_vessaline atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:18 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+CLIPS mob_votive_banner atk_throw:16 attack:14 block:33 buff_focus:20 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+CLIPS mob_votive_banner_g2 atk_throw:16 attack:14 block:33 buff_focus:20 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+CLIPS mob_votive_blade atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_votive_blade_elf atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_votive_blade_elf_g2 atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_votive_blade_g2 atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_votive_blade_lum atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_votive_blade_lum_g2 atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_votive_blade_orc atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_votive_blade_orc_g2 atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+CLIPS mob_zombie attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17

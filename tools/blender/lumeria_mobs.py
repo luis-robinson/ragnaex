@@ -297,6 +297,7 @@ def _hips_scale(rig, k):
                     kp.handle_left.y *= k
                     kp.handle_right.y *= k
                 fc.update()
+    mob_wave.plant_feet(rig)        # o quadril desce mais com a perna comprida: os pés do giro voltam ao chão
 
 
 def _tail_anim(rig):

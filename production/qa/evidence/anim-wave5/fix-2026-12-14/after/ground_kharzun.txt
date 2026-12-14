@@ -1,0 +1,91 @@
+plant_feet mob_kragmar_rig atk_spin pernas-quadro=28 pior=0.077
+clear_ground mob_kragmar_rig die hand.R [(8, 6), (9, 12), (10, 12)]
+clear_ground mob_kragmar_rig cast_ground hand.R [(3, 108), (10, 72), (11, 21), (12, 24), (13, 48), (14, 93), (15, 3), (16, 6), (17, 9), (18, 15)]
+clear_ground mob_kragmar_rig cast_channel hand.R [(10, 9)]
+clear_ground mob_kragmar_rig cast_target hand.R [(6, 39)]
+clear_ground mob_kragmar_rig atk_leap hand.R [(5, 18), (12, 78), (13, 21), (14, 24), (15, 51), (16, 96)]
+clear_ground mob_kragmar_rig atk_throw hand.R [(7, 78), (9, 45), (10, 60), (11, 105)]
+clear_ground mob_kragmar_rig summon hand.R [(3, 57), (4, 81)]
+clear_ground mob_kragmar_rig atk_claw hand.R [(2, 30), (5, 12), (6, 72), (7, 18), (8, 24), (9, 48), (10, 93), (11, 3), (12, 6), (13, 6), (14, 12), (15, 18)]
+clear_ground mob_kragmar_rig cast_bolt hand.R [(3, 105), (6, 12), (7, 84), (8, 15), (9, 27), (10, 51), (11, 99), (12, 3), (13, 6), (14, 9), (15, 18)]
+clear_ground mob_kragmar_rig cast_shadow hand.R [(6, 48), (8, 96), (9, 36)]
+clear_ground mob_kragmar_rig cast_nature hand.R [(4, 69), (5, 99), (6, 39), (7, 99)]
+clear_ground mob_kragmar_rig atk_spin hand.R [(14, 42)]
+clear_ground mob_kragmar_rig atk_sweep hand.R [(9, 6), (10, 9)]
+clear_ground mob_kragmar_rig attack hand.R [(5, 9), (6, 15), (7, 18)]
+GROUND mob_kragmar atk_charge     -0.128 (quadro 7) arm_plate_boots_boots/foot.R  <<<
+GROUND mob_kragmar atk_claw       -0.093 (quadro 6) arm_plate_boots_boots/foot.R  <<<
+GROUND mob_kragmar atk_leap       -0.177 (quadro 12) arm_plate_boots_boots/foot.L  <<<
+GROUND mob_kragmar atk_spin       -0.045 (quadro 15) arm_plate_boots_boots/foot.L  <<<
+GROUND mob_kragmar atk_sweep      -0.075 (quadro 6) arm_plate_boots_boots/foot.R  <<<
+GROUND mob_kragmar atk_throw      -0.065 (quadro 6) arm_plate_boots_boots/foot.L  <<<
+GROUND mob_kragmar attack         -0.077 (quadro 10) arm_plate_boots_boots/foot.R  <<<
+GROUND mob_kragmar block          -0.085 (quadro 13) arm_plate_boots_boots/foot.L  <<<
+GROUND mob_kragmar buff_focus     -0.105 (quadro 5) arm_plate_boots_boots/foot.L  <<<
+GROUND mob_kragmar buff_guard     -0.135 (quadro 6) arm_plate_boots_boots/foot.L  <<<
+GROUND mob_kragmar cast           -0.070 (quadro 10) arm_plate_boots_boots/foot.L  <<<
+GROUND mob_kragmar cast_bolt      -0.083 (quadro 7) arm_plate_boots_boots/foot.R  <<<
+GROUND mob_kragmar cast_channel   -0.134 (quadro 10) arm_plate_boots_boots/foot.L  <<<
+GROUND mob_kragmar cast_fire      -0.073 (quadro 8) arm_plate_boots_boots/foot.R  <<<
+GROUND mob_kragmar cast_ground    -0.121 (quadro 10) arm_plate_boots_boots/foot.L  <<<
+GROUND mob_kragmar cast_holy      -0.105 (quadro 6) arm_plate_boots_boots/foot.L  <<<
+GROUND mob_kragmar cast_ice       -0.057 (quadro 6) arm_plate_boots_boots/foot.R  <<<
+GROUND mob_kragmar cast_nature    -0.195 (quadro 7) arm_plate_boots_boots/foot.L  <<<
+GROUND mob_kragmar cast_shadow    -0.150 (quadro 6) arm_plate_boots_boots/foot.L  <<<
+GROUND mob_kragmar cast_target    -0.058 (quadro 8) arm_plate_boots_boots/foot.L  <<<
+GROUND mob_kragmar die            -0.413 (quadro 17) mob_kragmar_furnacebar-1/chest
+GROUND mob_kragmar hit            -0.056 (quadro 5) arm_plate_boots_boots/foot.L  <<<
+GROUND mob_kragmar idle           -0.066 (quadro 43) arm_plate_boots_boots/foot.L  <<<
+GROUND mob_kragmar run            -0.022 (quadro 9) arm_plate_boots_boots/foot.R
+GROUND mob_kragmar shout          -0.088 (quadro 3) arm_plate_boots_boots/foot.L  <<<
+GROUND mob_kragmar summon         -0.100 (quadro 11) arm_plate_boots_boots/foot.L  <<<
+plant_feet mob_gorbash_rig atk_spin pernas-quadro=28 pior=0.077
+clear_ground mob_gorbash_rig die hand.R [(8, 6), (9, 12), (10, 12)]
+clear_ground mob_gorbash_rig cast hand.R [(16, 15)]
+clear_ground mob_gorbash_rig cast_ground hand.R [(10, 108), (11, 27), (12, 30), (13, 57), (14, 114), (16, 6), (17, 9), (18, 15)]
+clear_ground mob_gorbash_rig cast_channel hand.R [(4, 99), (10, 33), (21, 3)]
+clear_ground mob_gorbash_rig cast_target hand.R [(7, 69), (15, 3)]
+clear_ground mob_gorbash_rig atk_leap hand.R [(4, 114), (12, 114), (13, 30), (14, 30), (15, 60), (16, 123), (2, 78)]
+clear_ground mob_gorbash_rig atk_charge hand.R [(1, 9), (2, 33), (12, 51), (14, 3)]
+clear_ground mob_gorbash_rig atk_throw hand.R [(7, 51), (8, 12), (9, 33), (10, 48), (11, 93)]
+clear_ground mob_gorbash_rig summon hand.R [(3, 51)]
+clear_ground mob_gorbash_rig atk_sweep hand.R [(8, 33), (14, 18), (15, 9)]
+clear_ground mob_gorbash_rig atk_claw hand.R [(2, 30), (6, 108), (7, 24), (8, 30), (9, 57), (10, 114), (11, 3), (13, 9), (14, 15), (15, 24)]
+clear_ground mob_gorbash_rig shout hand.R [(4, 108)]
+clear_ground mob_gorbash_rig cast_fire hand.R [(8, 30), (14, 36)]
+clear_ground mob_gorbash_rig cast_ice hand.R [(15, 12)]
+clear_ground mob_gorbash_rig cast_bolt hand.R [(2, 3), (3, 81), (7, 102), (8, 21), (9, 27), (10, 54), (11, 105), (13, 9), (14, 12), (15, 21)]
+clear_ground mob_gorbash_rig cast_holy hand.R [(4, 99), (5, 36), (6, 99), (7, 6), (3, 6), (2, 48)]
+clear_ground mob_gorbash_rig cast_shadow hand.R [(2, 84), (5, 114), (6, 12), (7, 147), (8, 108), (4, 57)]
+clear_ground mob_gorbash_rig cast_nature hand.R [(3, 30), (4, 78), (5, 129), (6, 57), (7, 129)]
+clear_ground mob_gorbash_rig buff_guard hand.R [(4, 18), (14, 21)]
+clear_ground mob_gorbash_rig buff_focus hand.R [(2, 72), (4, 93), (5, 96), (6, 87)]
+clear_ground mob_gorbash_rig atk_spin hand.R [(14, 24), (15, 9)]
+clear_ground mob_gorbash_rig attack hand.R [(5, 21), (6, 30), (7, 42), (8, 60)]
+GROUND mob_gorbash atk_charge     -0.079 (quadro 7) arm_leather_boots_boots/foot.R  <<<
+GROUND mob_gorbash atk_claw       -0.046 (quadro 6) arm_leather_boots_boots/foot.R  <<<
+GROUND mob_gorbash atk_leap       -0.127 (quadro 12) arm_leather_boots_boots/foot.L  <<<
+GROUND mob_gorbash atk_spin       0.001 (quadro 15) mob_gorbash_totemring/hand.R
+GROUND mob_gorbash atk_sweep      -0.026 (quadro 8) arm_leather_boots_boots/foot.R
+GROUND mob_gorbash atk_throw      -0.017 (quadro 6) arm_leather_boots_boots/foot.L
+GROUND mob_gorbash attack         -0.009 (quadro 8) arm_leather_boots_boots/foot.L
+GROUND mob_gorbash block          -0.036 (quadro 13) arm_leather_boots_boots/foot.L  <<<
+GROUND mob_gorbash buff_focus     -0.056 (quadro 5) arm_leather_boots_boots/foot.L  <<<
+GROUND mob_gorbash buff_guard     -0.086 (quadro 6) arm_leather_boots_boots/foot.L  <<<
+GROUND mob_gorbash cast           -0.022 (quadro 10) arm_leather_boots_boots/foot.L
+GROUND mob_gorbash cast_bolt      -0.036 (quadro 7) arm_leather_boots_boots/foot.R  <<<
+GROUND mob_gorbash cast_channel   -0.085 (quadro 10) arm_leather_boots_boots/foot.L  <<<
+GROUND mob_gorbash cast_fire      -0.026 (quadro 8) arm_leather_boots_boots/foot.R
+GROUND mob_gorbash cast_ground    -0.072 (quadro 10) arm_leather_boots_boots/foot.L  <<<
+GROUND mob_gorbash cast_holy      -0.056 (quadro 6) arm_leather_boots_boots/foot.L  <<<
+GROUND mob_gorbash cast_ice       -0.010 (quadro 6) arm_leather_boots_boots/foot.R
+GROUND mob_gorbash cast_nature    -0.146 (quadro 7) arm_leather_boots_boots/foot.L  <<<
+GROUND mob_gorbash cast_shadow    -0.100 (quadro 6) arm_leather_boots_boots/foot.L  <<<
+GROUND mob_gorbash cast_target    -0.009 (quadro 8) arm_leather_boots_boots/foot.L
+GROUND mob_gorbash die            -0.335 (quadro 17) mob_gorbash_monolith/chest
+GROUND mob_gorbash hit            -0.009 (quadro 5) arm_leather_boots_boots/foot.L
+GROUND mob_gorbash idle           -0.018 (quadro 43) arm_leather_boots_boots/foot.L
+GROUND mob_gorbash run            0.014 (quadro 13) wpn_main_staff/hand.R
+GROUND mob_gorbash shout          -0.039 (quadro 3) arm_leather_boots_boots/foot.L  <<<
+GROUND mob_gorbash summon         -0.052 (quadro 11) arm_leather_boots_boots/foot.L  <<<
+preview done

@@ -227,6 +227,7 @@ def _dancer(cid, kind, cfg):
     mob_wave.mob_clips(rig, None, "dagger", None, extra_keep=DANCER_CLIPS)          # attack = atk_dual_a (os dois leques)
     ck._retimed_copy(rig, "atk_spin", "atk_throw", FAN_THROW_IMPACT)          # Leques em Três/Quatro Tempos: o giro
     lm._hips_scale(rig, Z["pelvis"] / 0.38)
+    mob_wave.plant_feet(rig, ("atk_throw",))      # cópia do giro: os mesmos pés no chão
     act2_bosses.carry(rig, DANCER_CARRY)
     for s in ("R", "L"):
         act2_bosses.clear_ground(rig, {"*": 0.03, "die": -0.1}, "hand." + s, ("%s_fan%s" % (cid, s),), front=True)
