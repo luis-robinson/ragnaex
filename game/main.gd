@@ -48,6 +48,7 @@ func _ready() -> void:
 	WindowKeys.install(get_tree())   # F11 (vale também no menu e no Carregamento)
 	Events.quest_completed.connect(_on_quest_done_visual)
 	Events.world_mark.connect(_on_world_mark_visual)
+	Events.level_up.connect(_on_level_up_models)
 	Engine.max_physics_steps_per_frame = 2     # quadro lento não vira bola de neve de ticks (a sim desacelera um pouco na batalha grande)
 	SimSync.install(get_tree(), not DevArgs.has("--sim_sync"))     # sim numa thread enquanto o quadro desenha
 	KeyBindings.load_settings()                         # teclas trocadas (Configurações → Controles), antes de ler input
@@ -522,9 +523,21 @@ func _fade_occluders(delta: float) -> void:
 					c.transparency = lerpf(tr, want, minf(1.0, delta * 10.0)) if absf(tr - want) > 0.02 else want
 
 ## Quest concluída: o mapa atual se atualiza (front limpo, acampamento que some).
-func _on_quest_done_visual(_eid: int, _qid: String) -> void:
+func _on_quest_done_visual(eid: int, _qid: String) -> void:
 	if map_node:
 		MapBuilder.apply_conquest(map_node)
+	_warm_models(eid)                                    # ascensão é missão: o elemental do Elementalista vira chamável
+
+func _on_level_up_models(eid: int, _lv: int) -> void:
+	_warm_models(eid)                                    # nível 35/40 abre estágio do elemental
+
+## Jogador ou alguém do mapa dele mudou: pede em thread os corpos de elemental que agora podem aparecer (ModelCache.warm).
+func _warm_models(eid: int) -> void:
+	if current_map_id == "" or map_node == null:
+		return
+	var e: SimEntity = Sim.entities.get(eid)
+	if e != null and e.map_id == current_map_id:
+		ModelCache.warm(Sim.map_entities(current_map_id))
 
 ## Marca de mundo ligou/desligou (Estufa partida da Vessaline, casulo aberto, válvula...): peças `mark`/`no_mark` do mapa atual.
 func _on_world_mark_visual(_mark: String, _on: bool) -> void:
@@ -570,7 +583,7 @@ func _show_map(map_id: String) -> void:
 	_queue_dirty = true
 	_drain_views()
 	map_build_ms = (Time.get_ticks_usec() - t0) / 1000.0
-	ModelCache.prefetch(map_id)                          # em thread: o que este mapa e os vizinhos usam; o resto solta
+	ModelCache.prefetch(map_id, Sim.map_entities(map_id))     # em thread: o que este mapa e os vizinhos usam (+ elementais de quem está aqui); o resto solta
 	fx.sync_loot_for_map()
 	_update_vignette(def)
 	if hud:
@@ -655,6 +668,7 @@ func _queue_view(e: SimEntity) -> void:
 	elif not views.has(e.id):
 		view_queue.push(e)
 		_queue_dirty = true
+		ModelCache.warm_arrival(e, current_map_id)     # mago ascendido que chegou depois da troca: elementais em thread
 
 ## Cria views da fila até gastar `view_budget_ms` neste quadro (pelo menos 1). Ordem: grupo do jogador, suas invocações
 ## e o último alvo; depois a mais perto do jogador (na tela de título, da câmera).

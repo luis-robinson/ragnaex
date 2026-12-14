@@ -3129,6 +3129,46 @@ func _check_model_cache(gd) -> void:
 	var w := ModelCache.wanted("city_aldara")
 	check(w.has("res://assets/models/%s.glb" % fdef.model) and w.has(kits[0]) and not w.has("res://assets/models/%s.glb" % gd.maps["city_lumeria"].model),
 		"pré-carga: com o jogador em Aldara guarda Floresta (vizinho) e não Lumeria (longe)")
+	# Corpos de estágio do elemental (EntityView.elem_model): só para Elementalista ascendido, até o estágio que o nível abre.
+	var mage := SimEntity.new()
+	mage.kind = SimEntity.Kind.BOT
+	mage.class_def = gd.classes["elementalist"]
+	mage.level = int(Balance.ELEM_STAGE_LEVEL[1])
+	check(ModelCache.elem_paths([mage]).is_empty(), "pré-carga: Elementalista sem a ascensão não pede corpo de elemental")
+	mage.quests_completed.append("hx_asc_elementalist")
+	var stage_glb := func(form: String, st: int) -> String:
+		return "res://assets/models/%s.glb" % EntityView.elem_model(gd.monsters[SkillsCatalog.ELEM_FORM_MONSTER[form]].model, st)
+	var ep := ModelCache.elem_paths([mage])
+	var ok1 := true
+	for f: String in SkillsCatalog.ELEM_FORMS:
+		ok1 = ok1 and ep.has(stage_glb.call(f, 0)) and ep.has(stage_glb.call(f, 1))
+	check(ok1 and (stage_glb.call("fire", 2) == stage_glb.call("fire", 1) or not ep.has(stage_glb.call("fire", 2))),
+		"pré-carga: ascendido no %d pede Básico + Maior das 3 formas, não o Ancestral (%s)" % [mage.level, ep])
+	mage.level = int(Balance.ELEM_STAGE_LEVEL[2])
+	ep = ModelCache.elem_paths([mage, mage])
+	var ok2 := true
+	for f: String in SkillsCatalog.ELEM_FORMS:
+		ok2 = ok2 and ep.has(stage_glb.call(f, 2))
+	check(ok2 and ep.size() <= SkillsCatalog.ELEM_FORMS.size() * Balance.ELEM_STAGE_LEVEL.size(), "pré-carga: no %d entra o Ancestral, sem repetir (%d)" % [mage.level, ep.size()])
+	check(stage_glb.call("fire", 2) != stage_glb.call("fire", 0), "pré-carga: o GLB do estágio existe (senão não há o que pré-carregar)")
+	var pal := SimEntity.new()
+	pal.kind = SimEntity.Kind.BOT
+	pal.class_def = gd.classes["paladin"]
+	pal.level = 60
+	pal.quests_completed.append("hx_asc_paladin")
+	check(ModelCache.elem_paths([pal]).is_empty(), "pré-carga: outra classe não pede corpo de elemental")
+	# Chegada depois da troca (main._queue_view): bot ascendido que entra no mapa mostrado pede os elementais uma vez só.
+	ModelCache.clear()
+	mage.map_id = "city_aldara"
+	pal.map_id = "city_aldara"
+	var n_first := ModelCache.warm_arrival(mage, "city_aldara")
+	check(n_first == ModelCache.elem_paths([mage]).size() and n_first > 0,
+		"pré-carga: mago ascendido que chega ao mapa mostrado pede os corpos de elemental (%d)" % n_first)
+	check(ModelCache.warm_arrival(mage, "city_aldara") == 0, "pré-carga: o mesmo mago chegando de novo não repete o pedido")
+	check(ModelCache.warm_arrival(pal, "city_aldara") == 0, "pré-carga: outra classe chegando não pede nada")
+	ModelCache.clear()
+	check(ModelCache.warm_arrival(mage, "field_forest") == 0, "pré-carga: mago em outro mapa (não o mostrado) não pede nada")
+	ModelCache.clear()
 
 ## Bancada de desempenho (--bench) e painel (--perf_hud), design/gdd/desempenho-fps.md A1/A2: as contas puras.
 func _check_perf_bench() -> void:
