@@ -3906,7 +3906,7 @@ static func rift_boss_mods(rid: String) -> Dictionary:
 				"boss_varo": {"add_skills": ["mob_dg60_varo_toast"], "heroic_phases": [{"hp": Balance.DG60_LU_VARO_WARD_HP,
 					"say": "Convidados de honra! Protejam o anfitrião!", "ward": Balance.DG60_LU_VARO_WARD, "ward_of": "reveler_guest",
 					"summon": {"id": "reveler_guest", "count": 2, "max": 3}}]},
-				"boss_prima_donna": {"add_skills": ["mob_dg60_prima_duet"], "heroic_skills": ["mob_dg60_prima_lights"]},
+				"boss_prima_donna": {"add_skills": ["mob_dg60_prima_duet"], "heroic_skills": ["mob_dg60_prima_lights"], "heroic_hp": Balance.DG60_LU_PRIMA_HEROIC_HP},
 				"boss_countess": {"add_skills": ["mob_dg60_countess_waltz"], "heroic_skills": ["mob_dg60_countess_duel"]},
 				"boss_ressoa": {"add_skills": ["mob_dg60_ressoa_tutti"], "heroic_skills": ["mob_dg60_ressoa_crescendo"]},
 				"boss_sylvare_echo": {"add_skills": ["mob_dg60_echo_mirrors"], "heroic_skills": ["mob_dg60_echo_last_sip"]},

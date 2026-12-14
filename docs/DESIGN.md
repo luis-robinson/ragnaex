@@ -746,8 +746,8 @@ moedas para o conjunto 50 (check `_check_start_preset_50`).
 nova do enxame (troféus de quitina, âmbar e musgo), no kit extra `kit_<classe>_<sexo>_a4.glb` (`GearCatalog.ACT4_VISUALS`, estilo
 `<pre>_<b>55`; `KitModel.addon_suffix_of` → `_a4`); cor e arma continuam as do 55/50. Berserker com funções próprias em `berserker_sets.py`
 (`ACT4_SETS`), as outras 21 por receitas de motivos em `tools/blender/swarm_sets.py` (`SETS`: cabeça, costas, ombro, roupa; nenhuma repete
-cabeça nem costas dentro da classe). Sem o arquivo `_a4` o boneco veste a malha do 50 (`act2_fallback_style`). As formas do Druida (lobo,
-urso) seguem com a armadura do 50 na cor do 55. Check em `_check_act4_progression` ("act4_sets"). Os 35/40/45 continuam uma malha do Ato II por build (de propósito).
+cabeça nem costas dentro da classe). Sem o arquivo `_a4` o boneco veste a malha do 50 (`act2_fallback_style`). As formas do Druida têm armadura de animal
+própria do 55 (`druid_sets.ACT4_FORM`/`form_armor4`: lobo e Lobo Alfa `frm_dru_w55_*`, urso `frm_dru_b55_*`). Check em `_check_act4_progression` ("act4_sets"). Os 35/40/45 continuam uma malha do Ato II por build (de propósito).
 Ícones do 55: foto da malha do 55 (`GearCatalog.act4_icon`: `<pre>_<b>55_<peça>`, `set_icons.tscn -- --only=<pre>_<b>55`;
 escudos `shield_icons.tscn -- --set_level=55`). **Joias/capas 55 "da Semeadura"** (WP11, §8.2/§8.4): `<peça>_<tema>_s55`, épicas,
 F10 do 55 × `SEMEADURA_JEWEL_MULT`, papéis/mana do tier 54, só pela forja (`GearCatalog.craft_only`); receita = 10 Quitinas + 6 Glândulas
@@ -1436,6 +1436,9 @@ Fora do que se esperava: os quatro chefes da cidadela com 5 sorteados ficam em 6
 seguidor não espera o líder chegar perto: com o líder a pé e fora da vila, abre no chefe a até `BOT_TANK_PULL_BOSS` 20 m do líder (elite: só a
 `BOT_TANK_PULL_ELITE` 12 m) com caminho livre, que não briga com outro grupo, se tiver `BOT_TANK_PULL_HP` 60%+ de vida. O resto do grupo ajuda no
 chefe/elite preso em alguém do grupo (ou em que o líder bateu de longe) a até `PARTY_BIG_ASSIST_RANGE` 22 m do líder (antes 14 m).
+Coleira (2026-12-14, `BotBrain._hold_leash`): o bot que segura o chefe não o leva para fora da coleira: com o chefe a mais de `BOT_LEASH_HOLD` (60%) do
+`leash_range` da casa, o passo que afasta vira passo de lado puxado para dentro (`BOT_LEASH_PULL`). Antes, fugindo das poças, o Mestre Besteiro passava
+dos 32 m e voltava com a vida cheia (Mítica de Kharzun: 3 voltas, 36 min de luta; com a regra, uma luta de ~13 min).
 
 **Abertura do grupo** (2026-11-12, `BotBrain._opener`, `Balance.BOT_OPENER_*`; check `_check_bot_opener`; A/B com `boss_probe --no_opener`):
 com tanque no grupo, quem não é o tanque não usa skill de dano no chefe/elite (nem área num lacaio a `BOT_OPENER_AOE_RANGE` 6 m dele)
@@ -2377,7 +2380,7 @@ sonda `tools/tests/auction_probe.tscn`; fotos `-- --auction_shot=<pasta>`.
 - Corrida (GDD §3.1): entrada → Ala A (bandos) → Chefe 1 (abre o atalho 1) → **evento** (portas fecham) → bifurcação (Chefes 2 e 3 em qualquer ordem)
   → selo → Ala D → Chefe 4 (atalho 2) → antessala → Chefe 5 (3 fases). 22-26 bandos que não renascem (`spent`); morrer = renasce na entrada.
   Chefes = os do ato "em eco" + mecânica nova cada (`MapsCatalog.rift_boss_mods`, números `Balance.DG60_<masmorra>_*`; "Heroica" = só Heroica/Mítica).
-- **Dificuldades** (GDD §4): Normal = eco do 60 × `DG60_NORMAL` (bandos HP ×15, chefes ×20, ATK ×1,25; chefe de raide e os lacaios do escudo dele × `RIFT_ECHO_HP` em todas as dificuldades, 2026-12-14: Eco de Amarante + Sentidos, Durgash + Estandartes; abre com nível 60 + `ACT5_END_QUEST`);
+- **Dificuldades** (GDD §4): Normal = eco do 60 × `DG60_NORMAL` (bandos HP ×15, chefes ×20, ATK ×1,25; chefe de raide e os lacaios do escudo dele × `RIFT_ECHO_HP` em todas as dificuldades, 2026-12-14: Eco de Amarante + Sentidos, Durgash + Estandartes; Prima-Donna da Heroica do Baile × `DG60_LU_PRIMA_HEROIC_HP` 0,6 (`heroic_hp`); abre com nível 60 + `ACT5_END_QUEST`);
   Heroica = Normal × `DG60_HEROIC` (HP 1,4 / ATK 1,0; abre com a Normal vencida); Mítica L = Heroica × `RIFT_*_GROWTH^L` + afixos (abre com a Heroica).
   Escala por entidade (`InstanceSystem.prepare`/`diff_hp_mult`); o `MonsterDef` não muda. Vitórias em `SimEntity.dungeon60` (save `dungeon60`, opcional).
   Números de duração e dano ainda não calibrados: o usuário balanceia no playtest (decisão 2026-12-08).

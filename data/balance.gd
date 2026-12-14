@@ -2245,6 +2245,10 @@ const PARTY_BIG_ASSIST_RANGE := 22.0
 const BOT_TANK_PULL_BOSS := 20.0           # tanque seguidor abre no chefe a até isto do líder (a pé, fora da vila)
 const BOT_TANK_PULL_ELITE := 12.0          # ... e na elite a até isto (elite de campo: só a que está no caminho)
 const BOT_TANK_PULL_HP := 0.6              # abaixo disto de vida o tanque não abre luta nova
+## Tanque com o chefe passado BOT_LEASH_HOLD × leash_range da casa: nenhum passo para fora, puxão BOT_LEASH_PULL para dentro
+## (BotBrain._hold_leash; o chefe que passa da coleira volta com a vida cheia).
+const BOT_LEASH_HOLD := 0.6
+const BOT_LEASH_PULL := 0.6
 ## Masmorra grande do 60, dificuldade Normal (decisão do usuário 2026-12-08, depois do M0; GDD fim-de-jogo-60-masmorras-raides §4):
 ## vida dos monstros × isto por entidade (bando ×15, chefe ×20) e ataque × `atk` (RiftSystem.diff_hp_mult/diff_atk_mult).
 ## Calibração 2026-12-08 (decisão do usuário: "×5 HP, 26 bandos", alvo 25–35 min): com ×3/×4 e ATK ×1 a Arena Eterna saía em 9,7 min
@@ -4102,6 +4106,10 @@ const DG60_KZ_DURGASH_QUAKE := 1.2         # Terremoto do Trono (anéis que puls
 const DG60_LU_VARO_WARD := 0.6             # Convidados de Honra: Varo Protegido enquanto um convidado vive
 const DG60_LU_VARO_WARD_HP := 0.5
 const DG60_LU_PRIMA_LIGHTS := 1.1          # Holofotes (faixas)
+## Prima-Donna na Heroica do Baile: × vida do eco (ajuste fino, sem mudar mecânica). O escudo do Coro (50% enquanto um Corista vive)
+## com os Coristas da Heroica (×1,4) deixava a luta 2,5× a da Normal (750-800 s contra 300 s; os outros chefes ~1,3×) e o Baile
+## Heroico estourava a hora antes do Eco (dungeon_probe 2026-12-14: 1/3).
+const DG60_LU_PRIMA_HEROIC_HP := 0.6
 const DG60_LU_COUNTESS_WALTZ := 1.2        # Valsa Refletida (cortejo de 3 faixas encadeadas)
 const DG60_LU_RESSOA_CRESCENDO := 1.2      # Crescendo (anéis que pulsam)
 const DG60_LU_ECHO_HALL := 1.0             # Corredor de Espelhos (faixas que ficam 3 s)

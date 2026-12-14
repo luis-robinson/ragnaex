@@ -663,6 +663,9 @@ def build_forms(out_dir, only=None):
         for style, form in ACT3_FORM.items():          # nível 50 (Ato III): posta DEPOIS da conta de chão, os clipes não mudam
             if form == kind:
                 form_armor3(ck, lp, arm, kind, style, tint, tint2)
+        for style, form in ACT4_FORM.items():          # nível 55 (Ato IV): também DEPOIS da conta de chão
+            if form == kind:
+                form_armor4(ck, lp, arm, kind, style, tint, tint2)
         for style, form in ACT5_FORM.items():          # nível 60 (Ato V): também DEPOIS da conta de chão
             if form == kind:
                 form_armor5(ck, lp, arm, kind, style, tint, tint2)
@@ -2181,3 +2184,119 @@ ACT5_SETS = {"dru_w60": build_concord_pack, "dru_b60": build_amber_guard, "dru_x
 # Ato IV (nível 55): malha própria por build pelas receitas de swarm_sets.SETS (kit extra _a4; chibi_kit.A4_STYLES).
 import swarm_sets as _swarm_sets
 ACT4_SETS = _swarm_sets.sets_for("dru")
+
+
+# ---------------------------------------------------------------- nível 55 (Ato IV, o Enxame Vivo): armadura de animal própria
+#   Pedido do jogador 2026-12-14 (50 e 55 iguais): o lobo (e o Lobo Alfa) e o urso do 55 deixam de vestir a armadura do 50
+#   recolorida. Troféus do enxame na paleta do 55 (quitina osso-esverdeado = tint, âmbar fosco = tint2/gotas, musgo aceso =
+#   tint_glow; borda de quitina escura no lugar do latão, berserker_sets._swarm_mats). Nada de latão, roxo ou vermelho.
+#   Lobo (dru_w55, Matilha): carapaça de Saltador na cabeça com mandíbulas e olhos compostos de âmbar, fileira de placas de
+#   casca em pé pela espinha (a "dorsal" do conjunto humano), patas com grevas de casca e esporões.
+#   Urso (dru_b55, Guardião): chapéu de cogumelo de Esporeiro na cabeça, uma CASCA de Couraça enorme no lombo com casulos
+#   de âmbar presos, gola de musgo, ombreiras de casca nas patas da frente.
+ACT4_FORM = {"dru_w55": "wolf", "dru_b55": "bear"}
+
+
+def form_armor4(ck, lp, arm, kind, style, tint, tint2):
+    """Armadura de animal do nível 55 (mesmos nomes/ossos de form_armor; o Alfa veste a do lobo). Posta DEPOIS da conta
+    de chão (os clipes não mudam)."""
+    import concordia_kit as cc
+    import berserker_sets as bs
+    V = Vector
+    bulk, hip, hc = _form_geom(kind)
+    M = bs._swarm_mats(ck, {"tint": tint, "tint2": tint2, "dark": ck.mat("m_set_dark", (0.2, 0.16, 0.3), 0.5),
+                            "metal": ck.mat("m_metal", ck.METAL, 0.35), "leather": ck.mat("m_leather", ck.LEATHER, 0.8)})
+    ridge, glow, chitin, moss = M["brass"], M["glow"], M["chitin"], M["moss"]
+    groups = {}
+
+    def put(slot, bone_name, objs):
+        groups.setdefault((slot, bone_name), []).extend(objs if isinstance(objs, list) else [objs])
+
+    P = "frm_%s_" % style
+    r = 0.2 * bulk
+    back = V((0, 0.0, hip + 0.22 * bulk))
+    neck = V((0, -0.5, hip + 0.18))
+    if kind == "bear":
+        _bear_armor4(ck, cc, bs, M, put, P, bulk, hip, hc, tint, tint2)
+        _form_join(ck, lp, arm, groups, style)
+        return
+    # cabeça: carapaça de Saltador (calota + placa do focinho), olhos compostos de âmbar, mandíbulas curvas dos lados
+    put("head", "head", [ck.ball(P + "head_cap", r * 1.07, hc + V((0, 0.04, 0.08)), tint, (1.0, 0.96, 0.62)),
+                         ck.ball(P + "head_muzzle", r * 0.8, hc + V((0, -r * 0.62, r * 0.38)), chitin, (0.86, 0.66, 0.3)),
+                         ck.tube(P + "head_ridge", hc + V((0, -r * 0.95, r * 0.48)), hc + V((0, r * 0.55, r * 1.0)), r * 0.1, r * 0.06, ridge, 5)])
+    for sx in (-1, 1):
+        put("head", "head", [ck.ball(P + "head_eye%d" % sx, r * 0.26, hc + V((sx * r * 0.62, -r * 0.45, r * 0.6)), M["amber"], (1.0, 0.9, 0.75)),
+                             ck.ball(P + "head_eye_glow%d" % sx, r * 0.12, hc + V((sx * r * 0.7, -r * 0.6, r * 0.66)), glow, (1, 0.7, 0.8)),
+                             ck.blade(P + "head_ear%d" % sx, hc + V((sx * r * 0.45, r * 0.15, r * 0.6)), hc + V((sx * r * 0.75, r * 0.55, r * 1.45)), r * 0.5, r * 0.14, chitin, (1, 0.2, 0), 0.38)])
+        put("head", "head", bs._tusk(ck, P + "head_mand%d" % sx, hc + V((sx * r * 0.75, -r * 0.45, -r * 0.1)), hc + V((sx * r * 0.32, -r * 1.35, -r * 0.2)),
+                                     V((sx * r * 0.45, 0, 0)), r * 0.16, tint, 5))
+    # corpo: manta de musgo, fileira de placas de casca em pé pela espinha (a do meio mais alta), gotas de âmbar nos flancos
+    put("body", "body", [ck.ball(P + "body_cloth", 0.26 * bulk, back + V((0, 0.04, 0.0)), moss, (0.99, 1.5, 0.36)),
+                         ck.ball(P + "body_cloth_rim", 0.27 * bulk, back + V((0, 0.04, -0.03)), ridge, (1.01, 1.53, 0.1))])
+    for k in range(6):
+        y = -0.42 + k * 0.15
+        h = 0.2 - abs(k - 2.5) * 0.035
+        root = V((0, y, back.z + 0.04 + (0.05 if k == 0 else 0.0)))
+        put("body", "body", ck.blade(P + "body_spine%d" % k, root, root + V((0, 0.1, h)), 0.13, 0.03, tint if k % 2 else chitin, (0, 1, 0), 0.35))
+    for sx in (-1, 1):
+        for k in range(2):
+            put("body", "body", cc.amber(ck, P + "body_flank_amber%d_%d" % (k, sx), back + V((sx * 0.25, -0.12 + k * 0.26, -0.06)), 0.045, M, (sx, 0, 0.4), 3))
+    # gola de casca em gomos em volta do pescoço
+    for k in range(8):
+        a = math.tau * k / 8
+        put("body", "body", ck.ball(P + "body_collar%d" % k, 1.0, neck + V((math.cos(a) * 0.2, 0.0, math.sin(a) * 0.18 + 0.02)),
+                                    tint if k % 2 else chitin, (0.09, 0.07, 0.06)))
+    _limbs4(ck, cc, M, put, P, bulk, hip, tint, spurs=True)
+    _form_join(ck, lp, arm, groups, style)
+
+
+def _limbs4(ck, cc, M, put, P, bulk, hip, tint, spurs):
+    """Grevas de casca nas quatro patas (gloves = frente, boots = trás); spurs = esporão de quitina para trás."""
+    V = Vector
+    for slot, legs in (("gloves", ("leg_fr", "leg_fl")), ("boots", ("leg_br", "leg_bl"))):
+        for bone_name in legs:
+            sx = 1 if bone_name.endswith("r") else -1
+            sy = -1 if slot == "gloves" else 1
+            top = V((sx * 0.17 * bulk, sy * 0.36, hip))
+            foot = V((sx * 0.19 * bulk, sy * 0.38, 0.07))
+            leg_r = 0.09 * bulk
+            put(slot, bone_name, [ck.tube(P + "%s_band_%s" % (slot, bone_name), top.lerp(foot, 0.45), top.lerp(foot, 0.72), leg_r * 1.24, leg_r * 1.12, tint, 6),
+                                  ck.tube(P + "%s_rim_%s" % (slot, bone_name), top.lerp(foot, 0.72), top.lerp(foot, 0.77), leg_r * 1.28, leg_r * 1.28, M["brass"], 6),
+                                  ck.ball(P + "%s_ember_%s" % (slot, bone_name), 0.022, top.lerp(foot, 0.58) + V((sx * leg_r * 1.22, 0, 0)), M["glow"], (0.6, 1.0, 1.5))])
+            if spurs:
+                p0 = top.lerp(foot, 0.55) + V((0, leg_r * 1.0, 0))
+                put(slot, bone_name, ck.tube(P + "%s_spur_%s" % (slot, bone_name), p0, p0 + V((0, 0.09, 0.05)), leg_r * 0.4, leg_r * 0.05, M["chitin"], 5))
+
+
+def _bear_armor4(ck, cc, bs, M, put, P, bulk, hip, hc, tint, tint2):
+    """Urso do 55 (dru_b55): chapéu de cogumelo na cabeça, casca de Couraça no lombo com casulos de âmbar, gola de musgo."""
+    V = Vector
+    ridge, glow, chitin, moss = M["brass"], M["glow"], M["chitin"], M["moss"]
+    r = 0.2 * bulk
+    back = V((0, 0.0, hip + 0.22 * bulk))
+    neck = V((0, -0.5, hip + 0.18))
+    put("head", "head", [ck.ball(P + "head_cap", r * 1.02, hc + V((0, 0.03, 0.06)), chitin, (1.0, 0.94, 0.6)),
+                         ck.ball(P + "head_mush", 1.0, hc + V((0, 0.02, r * 0.95)), tint, (r * 1.3, r * 1.2, r * 0.42)),
+                         ck.ball(P + "head_mush_gill", 1.0, hc + V((0, 0.02, r * 0.8)), moss, (r * 1.22, r * 1.12, r * 0.16))])
+    for k in range(6):                   # pintas âmbar na aba do cogumelo
+        a = math.tau * k / 6 + 0.3
+        put("head", "head", ck.ball(P + "head_spot%d" % k, r * 0.14, hc + V((math.cos(a) * r * 0.78, math.sin(a) * r * 0.72 + 0.02, r * 1.2)), M["amber"], (1, 1, 0.45)))
+    for sx in (-1, 1):
+        put("head", "head", [ck.ball(P + "head_eye%d" % sx, r * 0.12, hc + V((sx * r * 0.5, -r * 0.72, r * 0.42)), glow, (1.3, 0.7, 0.6)),
+                             ck.ball(P + "head_cheek%d" % sx, r * 0.48, hc + V((sx * r * 0.86, -r * 0.1, r * 0.1)), tint, (0.36, 1.0, 0.8))])
+    # lombo: casca de Couraça em cinco faixas sobrepostas (casca/quitina alternadas) com borda escura
+    for k in range(5):
+        pc = back + V((0, -0.3 + k * 0.15, 0.05 - abs(k - 2) * 0.02))
+        put("body", "body", [ck.ball(P + "body_shell%d" % k, 1.0, pc, tint if k % 2 == 0 else chitin, (0.29 * bulk * (1.0 - abs(k - 2) * 0.08), 0.11, 0.09 * bulk)),
+                             ck.ball(P + "body_shell_rim%d" % k, 1.0, pc + V((0, 0, -0.03)), ridge, (0.3 * bulk * (1.0 - abs(k - 2) * 0.08), 0.115, 0.06 * bulk))])
+    for k, (dx, dy) in enumerate(((-0.17, -0.05), (0.15, 0.1), (-0.05, 0.28), (0.12, -0.22))):   # casulos de âmbar presos na casca
+        put("body", "body", cc.amber(ck, P + "body_cocoon%d" % k, back + V((dx * bulk, dy, 0.12 * bulk + 0.02)), 0.055, M, (dx, 0, 1), 3))
+    for k in range(10):                  # gola de musgo
+        a = math.tau * k / 10
+        put("body", "body", ck.ball(P + "body_moss%d" % k, 0.08, neck + V((math.cos(a) * 0.21 * bulk, 0.08, math.sin(a) * 0.185 * bulk + 0.02)), moss, (1, 0.9, 1)))
+    _limbs4(ck, cc, M, put, P, bulk, hip, tint, spurs=False)
+    for bone_name in ("leg_fr", "leg_fl"):   # ombreiras de casca nas patas da frente
+        sx = 1 if bone_name.endswith("r") else -1
+        pad = V((sx * 0.2 * bulk, -0.36, hip + 0.05))
+        put("gloves", bone_name, [ck.ball(P + "gloves_pad_%s" % bone_name, 1.0, pad, tint, (0.14 * bulk, 0.17 * bulk, 0.07 * bulk)),
+                                  ck.ball(P + "gloves_pad_rim_%s" % bone_name, 1.0, pad + V((0, 0, -0.02)), ridge, (0.15 * bulk, 0.18 * bulk, 0.05 * bulk))])

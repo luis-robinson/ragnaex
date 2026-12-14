@@ -10769,9 +10769,7 @@ func _check_druid_builds(gd, sim) -> void:
 		for set_id in gd.sets:
 			var fsd: SetDef = gd.sets[set_id]
 			if fsd.class_id == "druid" and set_id.begins_with("set_druid_%s_" % pair[1]):
-				var style: String = GearCatalog.visual_of(set_id)["style"]          # nível 60 (Ato V): o lobo e o urso têm a armadura própria frm_dru_w60_* / frm_dru_b60_* (druid_sets.form_armor5)
-				if style.ends_with("55"):          # malha própria do 55 só no humano: o bicho veste a armadura do 50 (FormModel._style_here)
-					style = GearCatalog.act2_fallback_style(style)
+				var style: String = GearCatalog.visual_of(set_id)["style"]          # 55/60: o lobo e o urso têm a armadura própria frm_dru_w55_*/w60_* (druid_sets.form_armor4/5)
 				check(fm.pieces_of(style).size() >= 4, "%s: armadura de animal (%d peças)" % [style, fm.pieces_of(style).size()])
 		var eq := {}
 		for iid in gd.legendary_pool(cls, 30, pair[1]):
@@ -15978,7 +15976,8 @@ func _check_leg60_visuals(gd) -> void:
 	# Druida: o lobo e o Lobo Alfa têm a armadura de animal do 60 do Lobo (frm_dru_w60_*, druid_sets.ACT5_FORM / form_armor5)
 	# e o urso a do Urso (frm_dru_b60_*, _bear_armor5, onda 2); forma sem ela (Ent, Pássaro) cai na do 50 na cor do 60 (FormModel._style_here)
 	check(GearCatalog.act2_fallback_style("dru_w60") == "dru_w50" and GearCatalog.act2_fallback_style("dru_b60") == "dru_b50", "leg60 visual: forma sem a armadura do 60 cai na do 50")
-	for frow: Array in [["res://assets/models/form_wolf.glb", "dru_w60"], ["res://assets/models/form_alpha.glb", "dru_w60"], ["res://assets/models/form_bear.glb", "dru_b60"]]:
+	for frow: Array in [["res://assets/models/form_wolf.glb", "dru_w60"], ["res://assets/models/form_alpha.glb", "dru_w60"], ["res://assets/models/form_bear.glb", "dru_b60"],
+			["res://assets/models/form_wolf.glb", "dru_w55"], ["res://assets/models/form_alpha.glb", "dru_w55"], ["res://assets/models/form_bear.glb", "dru_b55"]]:     # 55: druid_sets.ACT4_FORM / form_armor4 (2026-12-14)
 		var fpath: String = frow[0]
 		var fps := load(fpath) as PackedScene
 		var finst: Node = fps.instantiate() if fps else null
@@ -23751,6 +23750,26 @@ func _check_tank_pull(gd, sim) -> void:
 ## em linha (a 20 m): o tanque não puxa o 2º com o 1º vivo, a guarda não deixa pisar no aggro do 2º, e com o bloco `dungeon`
 ## vazio (todo mapa de hoje) nada muda no bot. `--only=bot_dungeon`
 func _check_bot_dungeon(gd, sim) -> void:
+	# tanque com o chefe longe da casa: o passo para fora vira passo para dentro (BotBrain._hold_leash; antes o Mestre Besteiro
+	# passava da coleira e voltava com a vida cheia: Mítica de Kharzun 36 min)
+	var lh_b := BotBrain.new()
+	var lh_t := SimEntity.new()
+	lh_t.id = 7001
+	lh_t.position = Vector3(25, 0, 0)
+	var lh_boss := SimEntity.new()
+	lh_boss.monster_def = (gd.monsters["boss_crossbow_master"] as MonsterDef)
+	lh_boss.home_position = Vector3.ZERO
+	lh_boss.position = Vector3(23, 0, 0)
+	lh_boss.aggro_target = lh_t.id
+	var lh_c := InputCommand.new()
+	lh_c.move = Vector2(1, 0)                         # fugindo de poça para fora
+	lh_b._hold_leash(lh_t, lh_boss, lh_c)
+	check(lh_c.move.x < 0.0, "bot tanque: chefe a %.0f m da casa (coleira %.0f) o passo para fora vira para dentro (%s)" % [lh_boss.position.length(), lh_boss.monster_def.leash_range, str(lh_c.move)])
+	var lh_c2 := InputCommand.new()
+	lh_c2.move = Vector2(1, 0)
+	lh_boss.position = Vector3(5, 0, 0)
+	lh_b._hold_leash(lh_t, lh_boss, lh_c2)
+	check(lh_c2.move == Vector2(1, 0), "bot tanque: chefe perto da casa = passo livre (%s)" % str(lh_c2.move))
 	# masmorra grande do catálogo (M1: Fenda/instância) só abre para o grupo do jogador: lá a regra não manda (o jogador lidera)
 	var open_dg: Array = gd.maps.keys().filter(func(mid): return not (gd.maps[mid] as MapDef).dungeon.is_empty() and not (gd.maps[mid] as MapDef).instance and RaidLadderSystem.raid_of_map(mid) == "")
 	# (fora as alas de raide, R1 M5: a Normal é mapa compartilhado (§5.4); a rota guia grupos só de bots)
@@ -47868,6 +47887,9 @@ func _check_dg60_arena(gd, sim, save) -> void:
 	check(is_equal_approx(RiftSystem.diff_hp_mult("normal", "boss_sylvare_echo", true, 1), 20.0 * InstanceSystem.echo_hp("boss_sylvare_echo"))
 		and is_equal_approx(RiftSystem.diff_hp_mult("heroic", "sense_taste", false, 1), 21.0 * InstanceSystem.echo_hp("sense_taste"))
 		and InstanceSystem.echo_hp("boss_sylvare_echo") < 1.0, "dg60: Eco de Amarante e Sentidos com a vida de raide reduzida (RIFT_ECHO_HP) na Normal/Heroica")
+	var prima_mods: Dictionary = MapsCatalog.rift_boss_mods("rift_lumeria").get("boss_prima_donna", {})
+	check(is_equal_approx(float(prima_mods.get("heroic_hp", 1.0)), Balance.DG60_LU_PRIMA_HEROIC_HP) and Balance.DG60_LU_PRIMA_HEROIC_HP < 1.0,
+		"dg60: Prima-Donna da Heroica do Baile com vida × DG60_LU_PRIMA_HEROIC_HP (o Coro deixava a luta 2,5× a da Normal)")
 	check(RiftSystem.diff_hp_mult("mythic", "votive_blade_g2", false, 1, true) > RiftSystem.diff_hp_mult("heroic", "votive_blade_g2", false, 1)
 		and RiftSystem.diff_hp_mult("mythic", "boss_hargo", true, 1, true) > RiftSystem.diff_hp_mult("heroic", "boss_hargo", true, 1)
 		and RiftSystem.diff_atk_mult("mythic", 1, true) > RiftSystem.diff_atk_mult("heroic", 1)

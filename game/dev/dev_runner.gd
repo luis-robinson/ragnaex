@@ -2037,6 +2037,7 @@ func _rift_shot(dir: String) -> void:
 			break
 	var mobs: Array = Sim.map_entities(rid).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER and not x.monster_def.is_boss)
 	mobs.sort_custom(func(a: SimEntity, b: SimEntity): return a.position.distance_to(p.position) < b.position.distance_to(p.position))
+	p.iframe_left = 1.0e6       # só a foto: o paladino do 60 morria no bando do e_pack e o f_guardian saía na entrada (renasceu lá)
 	if not mobs.is_empty():
 		var m0: SimEntity = mobs[0]
 		p.position = MapGeometry.random_walkable(Sim, GameData.maps[rid], m0.position + Vector3(4, 0, 4), 1.0)

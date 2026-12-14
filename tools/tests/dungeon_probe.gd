@@ -34,6 +34,7 @@ var _verbose_multi := true
 var _hits := {}                        # id do membro -> últimos golpes levados ("tipo:quanto:de")
 var _dmg := {}                         # objetivo -> {tipo de dano: soma levada pelo grupo}
 var _obj_name := "-"
+var _every := 60                       # --every=<s>: linha de estado do --verbose a cada N s
 var _trace_name := ""                  # --trace=<nome>:<t0>:<t1> = posição/fase/comando do bot a cada 0,25 s nessa janela
 var _trace_t0 := 0.0
 var _trace_t1 := 0.0
@@ -80,6 +81,7 @@ func _ready() -> void:
 	Sim.running = false
 	HuntPotionSystem.bots_drink = false
 	_verbose = DevArgs.has("--verbose")
+	_every = maxi(1, int(DevArgs.value("--every", "60")))
 	_dt = float(DevArgs.value("--dt", str(1.0 / 60.0)))
 	_diff = DevArgs.value("--diff", "normal")
 	_mlevel = int(DevArgs.value("--mythic_level", "1"))
@@ -414,12 +416,12 @@ func _trial(def: MapDef, trial: int, comp: Array, level: int, seed0: int, limit:
 						_why_stuck(e, m)
 				elif moved >= STUCK_M:
 					stuck_on[e.id] = false
-			if _verbose and int(t) % 60 == 0:
+			if _verbose and int(t) % _every == 0:
 				var alive_mobs := (m["entities"] as Array).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER and x.is_alive()).size()
 				var hp_txt := ""          # vida dos monstros vivos perto do líder (chefe e lacaios): mostra fase/cura/proteção
 				for x: SimEntity in m["entities"]:
 					if x.kind == SimEntity.Kind.MONSTER and x.is_alive() and x.position.distance_to(lead.position) < 40.0 and x.monster_def != null:
-						hp_txt += " %s=%d%%%s" % [x.monster_def.id, roundi(100.0 * x.hp / maxf(1.0, x.stats.max_hp)), "(%.0f)" % x.stats.max_hp if x.monster_def.is_boss else ""]
+						hp_txt += " %s=%d%%%s" % [x.monster_def.id, roundi(100.0 * x.hp / maxf(1.0, x.stats.max_hp)), "(%.0f casa=%.0fm alvo=%d)" % [x.stats.max_hp, x.position.distance_to(x.home_position), x.aggro_target] if x.monster_def.is_boss else ""]
 				print("    t=%.0f atual=%d/%d %s fase=%s lider=(%.0f,%.0f) vivos=%d monstros=%d%s" % [t, cur, objs.size(), objs[cur]["id"] if cur >= 0 else "-",
 					_phase(lead.brain), lead.position.x, lead.position.z, n_alive, alive_mobs, hp_txt])
 	# trechos

@@ -434,6 +434,7 @@ func _fight(e: SimEntity, sim, m: Dictionary, mob: SimEntity, cmd: InputCommand)
 	if sig_pin:
 		cmd.move = Vector2.ZERO                       # no lugar da mecânica: bate/lança dali, sem sair
 		cmd.dash = false
+	_hold_leash(e, mob, cmd)
 	if (m.get("barriers", []) as Array).is_empty():
 		return cmd
 	var dome: Dictionary = ChoirSystem.party_barrier(sim, e)
@@ -454,6 +455,27 @@ func _fight(e: SimEntity, sim, m: Dictionary, mob: SimEntity, cmd: InputCommand)
 			cmd.move = Vector2.ZERO                       # dentro: não sai (nem para o lugar do papel, nem recuando)
 			cmd.dash = false
 	return cmd
+
+## Quem segura o chefe (é o alvo dele) não o arrasta para fora da coleira: passado BOT_LEASH_HOLD × leash_range da casa,
+## o passo que afasta da casa vira passo de lado puxado para dentro (fugir de poça continua valendo, só não para fora).
+## Sem isto o tanque saía das poças sempre para o mesmo lado e o Mestre Besteiro passava dos 32 m e voltava com a vida cheia
+## (Mítica de Kharzun: 3 voltas a 41-48%, 36 min de luta; dungeon_probe 2026-12-14).
+func _hold_leash(e: SimEntity, mob: SimEntity, cmd: InputCommand) -> void:
+	if mob == null or mob.monster_def == null or not mob.monster_def.is_boss or mob.aggro_target != e.id or mob.monster_def.leash_range <= 0.0:
+		return
+	var off := Vector2(e.position.x - mob.home_position.x, e.position.z - mob.home_position.z)
+	var far := mob.position.distance_to(mob.home_position)
+	if far < mob.monster_def.leash_range * Balance.BOT_LEASH_HOLD or off.length() < 0.5:
+		return
+	var out := off.normalized()
+	var mv := cmd.move
+	var o := mv.dot(out)
+	if o > 0.0:
+		mv -= out * o                                 # tira a parte que afasta
+	mv -= out * Balance.BOT_LEASH_PULL               # e puxa para dentro
+	cmd.move = mv.normalized() if mv.length() > 1.0 else mv
+	if cmd.dash and o > 0.0:
+		cmd.dash = false
 
 ## A Suprema de `e` está em andamento e um dash a cortaria: preparo/canal (Disparo do Fim, Lança Incansável) ou a
 ## sequência de saltos (Sete Ventos, Lua Rubra; HopSystem). Com a vida abaixo de Balance.BOT_ULT_KEEP_HP % ainda foge.

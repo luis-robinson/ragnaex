@@ -479,7 +479,7 @@ func _build_chat() -> PanelContainer:
 func _build_notifications() -> void:
 	loot_box = VBoxContainer.new()
 	loot_box.anchor_left = 0.5; loot_box.anchor_right = 0.5; loot_box.anchor_top = 1.0; loot_box.anchor_bottom = 1.0
-	loot_box.offset_left = 330; loot_box.offset_right = 640; loot_box.offset_top = -330; loot_box.offset_bottom = -110
+	loot_box.offset_left = 330; loot_box.offset_right = 640; loot_box.offset_top = -420; loot_box.offset_bottom = -152      # acima da moldura da barra (topo ~138 px do chão da tela)
 	loot_box.alignment = BoxContainer.ALIGNMENT_END
 	loot_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	loot_box.add_theme_constant_override("separation", 4)
