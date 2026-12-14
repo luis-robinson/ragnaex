@@ -2377,7 +2377,7 @@ sonda `tools/tests/auction_probe.tscn`; fotos `-- --auction_shot=<pasta>`.
 - Corrida (GDD §3.1): entrada → Ala A (bandos) → Chefe 1 (abre o atalho 1) → **evento** (portas fecham) → bifurcação (Chefes 2 e 3 em qualquer ordem)
   → selo → Ala D → Chefe 4 (atalho 2) → antessala → Chefe 5 (3 fases). 22-26 bandos que não renascem (`spent`); morrer = renasce na entrada.
   Chefes = os do ato "em eco" + mecânica nova cada (`MapsCatalog.rift_boss_mods`, números `Balance.DG60_<masmorra>_*`; "Heroica" = só Heroica/Mítica).
-- **Dificuldades** (GDD §4): Normal = eco do 60 × `DG60_NORMAL` (bandos HP ×15, chefes ×20, ATK ×1,25; abre com nível 60 + `ACT5_END_QUEST`);
+- **Dificuldades** (GDD §4): Normal = eco do 60 × `DG60_NORMAL` (bandos HP ×15, chefes ×20, ATK ×1,25; chefe de raide e os lacaios do escudo dele × `RIFT_ECHO_HP` em todas as dificuldades, 2026-12-14: Eco de Amarante + Sentidos, Durgash + Estandartes; abre com nível 60 + `ACT5_END_QUEST`);
   Heroica = Normal × `DG60_HEROIC` (HP 1,4 / ATK 1,0; abre com a Normal vencida); Mítica L = Heroica × `RIFT_*_GROWTH^L` + afixos (abre com a Heroica).
   Escala por entidade (`InstanceSystem.prepare`/`diff_hp_mult`); o `MonsterDef` não muda. Vitórias em `SimEntity.dungeon60` (save `dungeon60`, opcional).
   Números de duração e dano ainda não calibrados: o usuário balanceia no playtest (decisão 2026-12-08).

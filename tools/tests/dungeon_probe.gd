@@ -416,8 +416,12 @@ func _trial(def: MapDef, trial: int, comp: Array, level: int, seed0: int, limit:
 					stuck_on[e.id] = false
 			if _verbose and int(t) % 60 == 0:
 				var alive_mobs := (m["entities"] as Array).filter(func(x: SimEntity): return x.kind == SimEntity.Kind.MONSTER and x.is_alive()).size()
-				print("    t=%.0f atual=%d/%d %s fase=%s lider=(%.0f,%.0f) vivos=%d monstros=%d" % [t, cur, objs.size(), objs[cur]["id"] if cur >= 0 else "-",
-					_phase(lead.brain), lead.position.x, lead.position.z, n_alive, alive_mobs])
+				var hp_txt := ""          # vida dos monstros vivos perto do líder (chefe e lacaios): mostra fase/cura/proteção
+				for x: SimEntity in m["entities"]:
+					if x.kind == SimEntity.Kind.MONSTER and x.is_alive() and x.position.distance_to(lead.position) < 40.0 and x.monster_def != null:
+						hp_txt += " %s=%d%%%s" % [x.monster_def.id, roundi(100.0 * x.hp / maxf(1.0, x.stats.max_hp)), "(%.0f)" % x.stats.max_hp if x.monster_def.is_boss else ""]
+				print("    t=%.0f atual=%d/%d %s fase=%s lider=(%.0f,%.0f) vivos=%d monstros=%d%s" % [t, cur, objs.size(), objs[cur]["id"] if cur >= 0 else "-",
+					_phase(lead.brain), lead.position.x, lead.position.z, n_alive, alive_mobs, hp_txt])
 	# trechos
 	var packs: Array = []
 	var packs_fight: Array = []

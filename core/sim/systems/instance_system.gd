@@ -221,7 +221,9 @@ static func prepare(sim: WorldSim, e: SimEntity, m: Dictionary) -> void:
 static func diff_hp_mult(diff: String, monster_id: String, is_boss: bool, level: int, big := false) -> float:
 	if diff == "mythic" and not big:
 		return fenda_hp_mult_for(monster_id, is_boss, level)
-	var n := float(Balance.DG60_NORMAL["boss_hp" if is_boss else "pack_hp"])
+	# chefe de RAIDE e os lacaios do escudo dele (RIFT_ECHO_HP: Eco de Amarante + 4 Sentidos, Durgash + Estandartes) também na masmorra
+	# grande: com a vida cheia o Eco virava luta sem fim (Lumeria 0/3 na Normal e na Heroica, 30/31 objetivos, 2026-12-14)
+	var n := float(Balance.DG60_NORMAL["boss_hp" if is_boss else "pack_hp"]) * echo_hp(monster_id)
 	if diff == "mythic":
 		return n * float(Balance.DG60_HEROIC["hp"]) * pow(Balance.RIFT_HP_GROWTH, maxi(1, level))
 	return n * float(Balance.DG60_HEROIC["hp"]) if diff == "heroic" else n
