@@ -78,8 +78,8 @@ static func enhance_error(sim: WorldSim, e: SimEntity, item_id: String, slot: in
 	var c := enhance_cost(sim, it, cur)
 	if e.gold < int(c["gold"]):
 		return "Ouro insuficiente (%d)" % int(c["gold"])
-	if not e.has_item(c["item"], int(c["count"])):
-		return "Faltam %d %s" % [int(c["count"]) - int(e.inventory.get(c["item"], 0)), GameData.items[c["item"]].name]
+	if not e.has_mat(c["item"], int(c["count"])):     # bolsa + depósito
+		return "Faltam %d %s" % [int(c["count"]) - e.mat_count(c["item"]), GameData.items[c["item"]].name]
 	return ""
 
 ## Aprimora UMA cópia em +1 (nunca quebra): ela vira a versão "+N" (as outras cópias não mudam).
@@ -91,7 +91,7 @@ static func enhance(sim: WorldSim, e: SimEntity, item_id: String, slot: int = -1
 	var base: ItemDef = GameData.items.get(it.base_id, it) if it.base_id != "" else it
 	var c := enhance_cost(sim, it, it.plus)
 	e.gold -= int(c["gold"])
-	e.remove_item(c["item"], int(c["count"]))
+	e.take_mat(c["item"], int(c["count"]))
 	var nxt := GameData.plus_item(base, it.plus + 1)
 	if slot >= 0:
 		e.equipment[slot] = nxt

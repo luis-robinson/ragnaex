@@ -152,12 +152,12 @@ static func cut_error(sim: WorldSim, e: SimEntity, recipe_id: String, ignore_npc
 	if e.gold < r.gold_cost:
 		return "Ouro insuficiente"
 	for iid in r.ingredients:
-		if not e.has_item(iid, int(r.ingredients[iid])):
+		if not e.has_mat(iid, int(r.ingredients[iid])):
 			return "Faltam %s" % GameData.items[iid].name
 	if e.bag_full_for(r.result_item):
 		var frees := false
 		for iid in r.ingredients:
-			frees = frees or int(e.inventory.get(iid, 0)) == int(r.ingredients[iid])
+			frees = frees or e.mat_frees_slot(iid, int(r.ingredients[iid]))
 		if not frees:
 			return "Bolsa cheia"
 	return ""

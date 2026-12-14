@@ -4684,6 +4684,8 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_theme_dg_follow(gd, sim)
 	_reseed(sim, "_check_blink_walls")
 	_check_blink_walls(gd, sim)
+	_reseed(sim, "_check_stored_materials")
+	_check_stored_materials(gd, sim)
 	_reseed(sim, "_check_theme_dg_door_ui")
 	_check_theme_dg_door_ui(gd, sim, save)
 	_reseed(sim, "_check_raid_group")
@@ -52321,6 +52323,76 @@ func _check_blink_walls(gd, sim) -> void:
 	check(tried >= 40, "blink_walls: amostras de Piscar contra parede de masmorra (%d)" % tried)
 	check(bad.is_empty(), "blink_walls: Piscar nunca termina na rocha nem atrás da parede (%d de %d: %s)" % [bad.size(), tried, bad.slice(0, 6)])
 	check(ghost_tried >= 40 and ghost_bad.is_empty(), "blink_walls: dash de Translocação não termina na rocha nem atravessa o terreno (%d de %d: %s)" % [ghost_bad.size(), ghost_tried, ghost_bad.slice(0, 6)])
+
+## Criar, aprimorar no ferreiro e subir rank de skill usam também o que está guardado no depósito (pedido do jogador
+## 2026-12-14): gasta primeiro a bolsa, o resto do depósito, sem precisar ir ao Guarda-volumes.
+func _check_stored_materials(gd, sim) -> void:
+	var e: SimEntity = sim.spawn_bot(gd.classes["paladin"], "Guarda", "city_aldara", gd.maps["city_aldara"].town_center, 30)
+	e.brain = null
+	e.gold = 10000000
+	# criar: receita de forja/alquimia da classe com material; parte na bolsa, parte no depósito
+	var r: RecipeDef = null
+	for rid in gd.recipes:
+		var rr: RecipeDef = gd.recipes[rid]
+		if rr.station in ["cook", "lapidary"] or rr.ingredients.is_empty() or rr.level_req > e.level or not CraftSystem.for_class(e.class_def, rr):
+			continue
+		var big := false
+		for iid in rr.ingredients:
+			big = big or int(rr.ingredients[iid]) >= 2
+		if big:
+			r = rr
+			break
+	check(r != null, "stored_materials: há receita com material x2+ para o teste")
+	if r != null:
+		e.inventory.clear()
+		e.storage.clear()
+		for iid in r.ingredients:
+			var need := int(r.ingredients[iid])
+			if need >= 2:
+				e.inventory[iid] = 1                 # 1 na bolsa, o resto (+2 de sobra) guardado
+				e.storage[iid] = need - 1 + 2
+			else:
+				e.storage[iid] = need
+		var made: bool = CraftSystem.craft(e, r, false)
+		var left_ok := true
+		for iid in r.ingredients:
+			var need := int(r.ingredients[iid])
+			left_ok = left_ok and not e.inventory.has(iid) and int(e.storage.get(iid, 0)) == (2 if need >= 2 else 0)
+		check(made and e.inventory.has(r.result_item) and left_ok, "stored_materials: criar %s usa a bolsa e o depósito (bolsa primeiro; feito=%s, bolsa=%s, depósito=%s)" % [r.id, made, e.inventory, e.storage])
+	# rank de skill: os materiais todos no depósito
+	var sid := ""
+	for k in e.class_def.skill_ids:
+		var sk: SkillDef = gd.skills[k]
+		if not sk.ascension and sk.unlock_level <= 1:
+			sid = str(k)
+			break
+	if not e.knows(sid):
+		e.learned[sid] = true
+	e.mastery.erase(sid)
+	var c: Dictionary = ProgressionSystem.rank_cost(e, sid)
+	e.inventory.clear()
+	e.storage.clear()
+	for iid in c["items"]:
+		e.storage[iid] = int(c["items"][iid])
+	var ranked: bool = ProgressionSystem.rank_up(sim, e, sid, true)
+	check(ranked and e.mastery_of(sid) == int(c["rank"]) and e.storage.is_empty(), "stored_materials: subir rank de %s com o material só no depósito (subiu=%s, depósito=%s)" % [sid, ranked, e.storage])
+	# aprimorar: a peça na bolsa, o material no depósito
+	var piece: ItemDef = null
+	for iid in gd.items:
+		var it: ItemDef = gd.items[iid]
+		if it.is_equipment() and not it.is_legendary() and not it.is_ancestral() and it.plus == 0 and it.level_req <= 10:
+			piece = it
+			break
+	check(piece != null, "stored_materials: há peça comum para aprimorar")
+	if piece != null:
+		e.inventory.clear()
+		e.storage.clear()
+		e.inventory[piece.id] = 1
+		var ec: Dictionary = ItemSystem.enhance_cost(sim, piece, 0)
+		e.storage[str(ec["item"])] = int(ec["count"])
+		var nxt: ItemDef = ItemSystem.enhance(sim, e, piece.id)
+		check(nxt != null and nxt.plus == 1 and e.storage.is_empty(), "stored_materials: aprimorar %s com o material só no depósito (feito=%s, depósito=%s)" % [piece.id, nxt != null, e.storage])
+	sim.despawn(e)
 
 ## A linha a -> b passa por colisor de terreno (Balance.DASH_GHOST_BLOCK_KINDS)?
 func _crosses_terrain(sim, m: Dictionary, a: Vector3, b: Vector3) -> bool:

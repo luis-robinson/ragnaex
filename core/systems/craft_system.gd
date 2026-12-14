@@ -32,7 +32,7 @@ static func can_craft(e: SimEntity, r: RecipeDef) -> bool:
 	if r.station == "cook" and ProfessionSystem.level(e, "cooking") < CookingSystem.prof_req(r):
 		return false                         # Cozinha: nível de Culinária do ato
 	for item_id in r.ingredients:
-		if not e.has_item(item_id, int(r.ingredients[item_id])):
+		if not e.has_mat(item_id, int(r.ingredients[item_id])):     # bolsa + depósito
 			return false
 	return true
 
@@ -43,13 +43,13 @@ static func max_craftable(e: SimEntity, r: RecipeDef) -> int:
 		return 0
 	var n := 1 << 30
 	for item_id in r.ingredients:
-		n = mini(n, int(e.inventory.get(item_id, 0)) / maxi(1, int(r.ingredients[item_id])))
+		n = mini(n, e.mat_count(item_id) / maxi(1, int(r.ingredients[item_id])))
 	if r.gold_cost > 0:
 		n = mini(n, e.gold / r.gold_cost)
 	if e.bag_full_for(r.result_item):
 		var frees := false
 		for item_id in r.ingredients:
-			frees = frees or int(e.inventory.get(item_id, 0)) == int(r.ingredients[item_id])
+			frees = frees or e.mat_frees_slot(item_id, int(r.ingredients[item_id]))
 		if not frees:
 			return 0
 	return n
@@ -59,7 +59,7 @@ static func craft(e: SimEntity, r: RecipeDef, notify: bool = true) -> bool:
 	if not can_craft(e, r):
 		return false
 	for item_id in r.ingredients:
-		e.remove_item(item_id, int(r.ingredients[item_id]))
+		e.take_mat(item_id, int(r.ingredients[item_id]))
 	e.gold -= r.gold_cost
 	e.add_item(r.result_item, r.result_count)
 	CookingSystem.on_cooked(e, r, 1)          # Culinária: XP por prato

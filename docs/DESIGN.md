@@ -2157,6 +2157,9 @@ Rede real, PvP, guildas, dungeons instanciadas, música e som ambiente.
 
 Guarda-volumes Nilo, na praça de Aldara (papel `storage`): bolsa ↔ depósito por clique (pilha toda; Shift = 1), até `Balance.STORAGE_SLOTS`
 tipos de item, só a `STATION_RANGE` m do NPC (`WorldSim.storage_deposit/withdraw`). `SimEntity.storage` vai no save; cada personagem tem o seu.
+Material guardado vale em qualquer lugar (2026-12-14): criar (forja, alquimia, cozinha, lapidação), aprimorar no ferreiro e subir rank de skill
+contam bolsa + depósito (`SimEntity.mat_count/has_mat`) e gastam primeiro a bolsa, o resto do depósito (`take_mat`); a linha do material diz
+"(N no depósito)". Check `_check_stored_materials`; foto `--bag_shot=<png> --wins= --craft_tip=<receita> --craft_mats --craft_stored`.
 Monstro que usa o modelo de outro (Slime Azul, Rei Slime, Presa-Rachada) recebe a própria cor no corpo (`EntityView.monster_tint`).
 
 ## Grupo segue o jogador / Reis

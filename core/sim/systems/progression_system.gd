@@ -997,8 +997,8 @@ static func rank_error(sim: WorldSim, e: SimEntity, skill_id: String, ignore_npc
 		return "Ouro insuficiente (%d)" % int(c["gold"])
 	for iid in c["items"]:
 		var need := int(c["items"][iid])
-		if not e.has_item(iid, need):
-			return "Faltam %d %s" % [need - int(e.inventory.get(iid, 0)), GameData.items[iid].name if GameData.items.has(iid) else iid]
+		if not e.has_mat(iid, need):     # bolsa + depósito
+			return "Faltam %d %s" % [need - e.mat_count(iid), GameData.items[iid].name if GameData.items.has(iid) else iid]
 	return ""
 
 ## Sobe o rank da skill em 1: cobra ouro e materiais e escreve e.mastery (efeitos da maestria de sempre).
@@ -1012,7 +1012,7 @@ static func rank_up(sim: WorldSim, e: SimEntity, skill_id: String, ignore_npc: b
 	var c := rank_cost(e, skill_id)
 	e.gold -= int(c["gold"])
 	for iid in c["items"]:
-		e.remove_item(iid, int(c["items"][iid]))
+		e.take_mat(iid, int(c["items"][iid]))
 	e.mastery[skill_id] = int(c["rank"])
 	Events.post(&"mastery_changed", e.id, skill_id, e.mastery_of(skill_id))
 	if e == sim.player:

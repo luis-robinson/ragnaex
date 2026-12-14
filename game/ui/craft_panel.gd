@@ -145,9 +145,9 @@ static func block_reason(p: SimEntity, r: RecipeDef) -> String:
 	if p.gold < r.gold_cost:
 		return "Ouro insuficiente (%d)" % r.gold_cost
 	for iid in r.ingredients:
-		if not p.has_item(iid, int(r.ingredients[iid])):
+		if not p.has_mat(iid, int(r.ingredients[iid])):
 			var ii: ItemDef = GameData.items.get(iid)
-			return "Faltam %d %s" % [int(r.ingredients[iid]) - int(p.inventory.get(iid, 0)), ii.name if ii else iid]
+			return "Faltam %d %s" % [int(r.ingredients[iid]) - p.mat_count(iid), ii.name if ii else iid]
 	if CraftSystem.max_craftable(p, r) <= 0:
 		return "Bolsa cheia"
 	return ""
@@ -411,7 +411,7 @@ func _detail(dv: VBoxContainer, p: SimEntity, r: RecipeDef) -> void:
 ## Linha de material: ícone, nome, tem/precisa; passar o mouse = de onde vem (ⓘ no que falta).
 func _mat_row(p: SimEntity, iid: String, need: int) -> Control:
 	var ii: ItemDef = GameData.items.get(iid)
-	var have := int(p.inventory.get(iid, 0))
+	var have := p.mat_count(iid)
 	var ok := have >= need
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
@@ -427,6 +427,11 @@ func _mat_row(p: SimEntity, iid: String, need: int) -> Control:
 	n.custom_minimum_size.x = 60
 	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(n)
+	var kept := int(p.storage.get(iid, 0))
+	if kept > 0:
+		var kl := UiKit.label("(%d no depósito)" % kept, 11, UiKit.MUTED)
+		kl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(kl)
 	if not ok:
 		var info := UiKit.label("ⓘ de onde vem", 12, Color(0.55, 0.8, 1.0))
 		info.mouse_filter = Control.MOUSE_FILTER_IGNORE

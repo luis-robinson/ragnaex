@@ -172,7 +172,7 @@ func build(body: VBoxContainer, compact: bool) -> void:
 		m.mouse_filter = Control.MOUSE_FILTER_STOP
 		ui._tip(m, ItemSources.tip.bind(str(iid), p.level))
 		m.add_child(UiKit.item_icon(ii, 22))
-		var l := UiKit.label("%s %d" % [ii.name, int(p.inventory.get(iid, 0))], 13, UiKit.TEXT)
+		var l := UiKit.label("%s %d" % [ii.name, p.mat_count(iid)], 13, UiKit.TEXT)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		m.add_child(l)
 		top.add_child(m)
@@ -335,7 +335,7 @@ func _detail(dv: VBoxContainer, p: SimEntity, it: ItemDef, slot: int, smith: Str
 	tot.add_child(UiKit.label("Total: %d ouro" % int(pl["gold"]), 14, UiKit.GOLD if gold_ok else Color(1.0, 0.45, 0.4)))
 	for iid in pl["items"]:
 		var need := int(pl["items"][iid])
-		var have := int(p.inventory.get(iid, 0))
+		var have := p.mat_count(iid)          # bolsa + depósito
 		var ii: ItemDef = GameData.items.get(iid)
 		var m := HBoxContainer.new()
 		m.add_theme_constant_override("separation", 4)

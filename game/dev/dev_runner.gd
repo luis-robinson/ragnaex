@@ -4234,7 +4234,11 @@ func _bag_shot(path: String) -> void:
 		if DevArgs.has("--craft_mats") and GameData.recipes.has(DevArgs.value("--craft_tip")):     # material para 5 da receita (lote)
 			var mr: RecipeDef = GameData.recipes[DevArgs.value("--craft_tip")]
 			for k in mr.ingredients:
-				Sim.player.add_item(k, int(mr.ingredients[k]) * 5)
+				if DevArgs.has("--craft_stored"):     # metade guardada no depósito: a linha mostra "(N no depósito)" e o lote conta
+					Sim.player.add_item(k, int(mr.ingredients[k]) * 2)
+					Sim.player.storage[k] = int(mr.ingredients[k]) * 3
+				else:
+					Sim.player.add_item(k, int(mr.ingredients[k]) * 5)
 			Sim.player.gold = maxi(Sim.player.gold, mr.gold_cost * 5)
 			for i in range(Balance.BAG_SLOTS):        # bolsas grandes: a amostra de bolsa cheia não trava o lote
 				Sim.player.add_item("bag_t3", 1)

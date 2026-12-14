@@ -967,7 +967,7 @@ func _trainer_row(p: SimEntity, s: SkillDef, on_bar: bool) -> Control:
 			var it: ItemDef = GameData.items.get(iid)
 			if it == null:
 				continue
-			var have := int(p.inventory.get(iid, 0))
+			var have := p.mat_count(iid)          # bolsa + depósito
 			var need := int(items[iid])
 			var cell := UiKit.icon_cell(it, TRAINER_MAT_PX, Color.WHITE if have >= need else Color(0.6, 0.5, 0.5, 0.9))
 			UiKit.corner_label(cell, "%d/%d" % [have, need], TRAINER_MAT_PX, false, Color(0.6, 1.0, 0.6) if have >= need else Color(1.0, 0.45, 0.4))

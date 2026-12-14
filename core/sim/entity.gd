@@ -527,6 +527,38 @@ func remove_item(item_id: String, count: int = 1) -> bool:
 func has_item(item_id: String, count: int = 1) -> bool:
 	return int(inventory.get(item_id, 0)) >= count
 
+## Material para criar/aprimorar/subir rank: bolsa + depósito (pedido do jogador 2026-12-14: o guardado também vale,
+## sem ir ao Guarda-volumes). Ex.: `e.mat_count("iron_ore")`.
+func mat_count(item_id: String) -> int:
+	return int(inventory.get(item_id, 0)) + int(storage.get(item_id, 0))
+
+func has_mat(item_id: String, count: int = 1) -> bool:
+	return mat_count(item_id) >= count
+
+## Gasta `count` do material: primeiro da bolsa, o resto do depósito. false (e nada muda) se não tem tudo.
+## Ex.: `e.take_mat("iron_ore", 5)`.
+func take_mat(item_id: String, count: int = 1) -> bool:
+	if count <= 0:
+		return true
+	if not has_mat(item_id, count):
+		return false
+	var from_bag := mini(count, int(inventory.get(item_id, 0)))
+	if from_bag > 0:
+		remove_item(item_id, from_bag)
+	var rest := count - from_bag
+	if rest > 0:
+		var left := int(storage[item_id]) - rest
+		if left <= 0:
+			storage.erase(item_id)
+		else:
+			storage[item_id] = left
+	return true
+
+## A bolsa abre uma vaga ao gastar `count` deste material? (a pilha da bolsa acaba; o resto sai do depósito)
+func mat_frees_slot(item_id: String, count: int) -> bool:
+	var bag := int(inventory.get(item_id, 0))
+	return bag > 0 and bag <= count
+
 func inventory_weight() -> int:
 	var n := 0
 	for k in inventory:

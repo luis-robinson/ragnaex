@@ -73,7 +73,7 @@ static func _recipe_row(ui, p: SimEntity, r: RecipeDef) -> Control:
 	v.add_child(UiKit.label(it.name, 13, UiKit.rarity_color(it.rarity)))
 	var parts: Array = []
 	for iid in r.ingredients:
-		parts.append("%s %d/%d" % [GameData.items[iid].name, int(p.inventory.get(iid, 0)), int(r.ingredients[iid])])
+		parts.append("%s %d/%d" % [GameData.items[iid].name, p.mat_count(iid), int(r.ingredients[iid])])
 	v.add_child(UiKit.para("%s  ·  %d ouro  ·  Lapidação %d" % [", ".join(parts), r.gold_cost, GemSystem.recipe_prof(r)], 11, UiKit.MUTED))
 	var b := UiKit.button("Lapidar" if r.id.begins_with("rec_gem_") else "Juntar", _on_cut.bind(ui, r.id), 100)
 	var err := _cut_error(p, r.id)
