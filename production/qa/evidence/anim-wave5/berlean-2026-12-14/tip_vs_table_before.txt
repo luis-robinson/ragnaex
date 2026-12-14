@@ -1,0 +1,233 @@
+08:27:21 | INFO: Data are loaded, start creating Blender stuff
+08:27:22 | INFO: Blender create Mesh node arm_ber_e5_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_e5_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e5_gloves_cuff_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e5_head_brow_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e10_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_e10_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e10_gloves_cuff_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e10_head_band_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e15_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_e15_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e15_gloves_cuff_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e15_head_brow_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e20_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_e20_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e20_gloves_cuff_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e20_head_band_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e25_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_e25_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e25_gloves_cuff_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e25_head_brow_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e30_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_e30_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e30_gloves_cuff_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e30_head_brow_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e35_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_e35_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e35_gloves_cuff_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e35_head_bar_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g5_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_g5_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g5_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g5_head_ear_-1_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g10_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_g10_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g10_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g10_head_band_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g15_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_g15_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g15_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g15_head_ear_-1_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g20_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_g20_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g20_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g20_head_fur_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g25_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_g25_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g25_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g25_head_band_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g30_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_g30_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g30_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g30_head_fur_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g35_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_g35_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g35_gloves_bracer_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g35_head_browbone_-1_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m5_body_bead_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m5_boots_shell_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_m5_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m5_head_band_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m10_body_bead_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m10_boots_shell_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_m10_gloves_bracer_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m10_head_hair_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_m15_body_bead_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m15_boots_shell_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_m15_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m15_head_ear_-1_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m20_body_bead_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m20_boots_shell_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_m20_gloves_bracer_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m20_head_kasa_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m25_body_bead_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m25_boots_knee_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m25_gloves_bracer_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m25_head_dome_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_m30_body_bead_0_mesh
+08:27:23 | INFO: Blender create Mesh node arm_ber_m30_boots_knee_L_mesh
+08:27:23 | INFO: Blender create Mesh node arm_ber_m30_gloves_bracer_L_mesh
+08:27:23 | INFO: Blender create Mesh node arm_ber_m30_head_crown_mesh
+08:27:23 | INFO: Blender create Mesh node arm_ber_m35_body_bead_0_mesh
+08:27:23 | INFO: Blender create Mesh node arm_ber_m35_boots_knee_L_mesh
+08:27:23 | INFO: Blender create Mesh node arm_ber_m35_gloves_fist_L_mesh
+08:27:23 | INFO: Blender create Mesh node arm_ber_m35_head_cheek_-1_mesh
+08:27:23 | INFO: Blender create Mesh node arm_cape_cape_cape.001
+08:27:23 | INFO: Blender create Mesh node arm_cloth_body_belt_mesh.001
+08:27:23 | INFO: Blender create Mesh node arm_cloth_boots_boots_mesh.001
+08:27:23 | INFO: Blender create Mesh node arm_cloth_gloves_gloves_mesh.001
+08:27:23 | INFO: Blender create Mesh node arm_cloth_head_band_mesh
+08:27:23 | INFO: Blender create Mesh node arm_cloth_legs_legs_mesh.001
+08:27:23 | INFO: Blender create Mesh node arm_leather_body_belt_mesh.001
+08:27:23 | INFO: Blender create Mesh node arm_leather_boots_boots_mesh.001
+08:27:23 | INFO: Blender create Mesh node arm_leather_gloves_gloves_mesh.001
+08:27:23 | INFO: Blender create Mesh node arm_leather_head_hood_mesh.001
+08:27:23 | INFO: Blender create Mesh node arm_leather_legs_legs_mesh.001
+08:27:23 | INFO: Blender create Mesh node arm_plate_body_belt_mesh.001
+08:27:23 | INFO: Blender create Mesh node arm_plate_boots_boots_mesh.001
+08:27:23 | INFO: Blender create Mesh node arm_plate_gloves_gloves_mesh.001
+08:27:23 | INFO: Blender create Mesh node arm_plate_head_brow_mesh
+08:27:23 | INFO: Blender create Mesh node arm_plate_legs_legs_mesh.001
+08:27:23 | INFO: Blender create Mesh node base_body_mesh.001
+08:27:23 | INFO: Blender create Mesh node base_head_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe2h_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e5_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e10_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e15_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e20_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e25_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e30_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e35_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe_ber_g5_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe_ber_g10_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe_ber_g15_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe_ber_g20_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe_ber_g25_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe_ber_g30_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe_ber_g35_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_claw_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_claw_ber_m5_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_claw_ber_m10_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_claw_ber_m15_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_claw_ber_m20_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_claw_ber_m25_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_claw_ber_m30_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_claw_ber_m35_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_axe_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_axe_ber_g5_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_axe_ber_g10_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_axe_ber_g15_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_axe_ber_g20_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_axe_ber_g25_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_axe_ber_g30_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_axe_ber_g35_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_claw_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_claw_ber_m5_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_claw_ber_m10_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_claw_ber_m15_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_claw_ber_m20_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_claw_ber_m25_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_claw_ber_m30_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_claw_ber_m35_mesh
+08:27:24 | INFO: glTF import finished in 2.40s
+TIP kit_berserker_male atk_spin         wpn_main_axe2h   d=1.839 (-0.245 -0.801 +1.637) sweep -1/-1 fast -1/+1 tipo spin/thrust  <<
+TIP kit_berserker_male atk_spin         wpn_main_axe     d=1.675 (-0.642 -0.532 +1.453) sweep -1/-1 fast -1/+0 tipo spin/thrust  <<
+TIP kit_berserker_male atk_2h           wpn_main_claw    d=1.524 (+0.373 -0.346 -1.437) sweep +1/+1 fast +1/+1 tipo overhead/thrust  <<
+TIP kit_berserker_male atk_2h           wpn_off_claw     d=1.435 (-0.178 +0.330 -1.385) sweep +1/+1 fast +1/+0 tipo overhead/overhead  <<
+TIP kit_berserker_male atk_spin         wpn_off_axe      d=1.305 (+0.537 -0.390 -1.124) sweep -1/+1 fast -1/+1 tipo spin/thrust  <<
+TIP kit_berserker_male atk_spin         wpn_main_claw    d=1.281 (-1.083 +0.275 +0.626) sweep -1/-1 fast -1/-1 tipo spin/thrust  <<
+TIP kit_berserker_male atk_charge       wpn_off_claw     d=1.168 (+0.496 -0.492 -0.936) sweep +0/+1 fast +0/+1 tipo static/horizontal  <<
+TIP kit_berserker_male atk_spin         wpn_off_claw     d=1.062 (+0.894 -0.129 +0.559) sweep -1/+1 fast -1/+1 tipo spin/horizontal  <<
+TIP kit_berserker_male atk_leap         wpn_main_axe2h   d=1.051 (+0.205 +0.944 +0.413) sweep +1/+1 fast +1/+1 tipo overhead/horizontal  <<
+TIP kit_berserker_male atk_claw         wpn_main_axe2h   d=0.944 (+0.322 +0.820 +0.340) sweep +1/+1 fast +1/+1 tipo overhead/horizontal  <<
+TIP kit_berserker_male atk_finisher     wpn_main_axe2h   d=0.872 (+0.009 +0.856 +0.165) sweep +1/-1 fast +0/-1 tipo overhead/overhead  <<
+TIP kit_berserker_male atk_flurry       wpn_main_axe2h   d=0.799 (-0.003 -0.730 +0.325) sweep +1/-1 fast +1/-1 tipo overhead/horizontal  <<
+TIP kit_berserker_male atk_dagger       wpn_main_axe2h   d=0.753 (+0.366 -0.582 +0.306) sweep +1/+1 fast +1/+1 tipo diagonal/thrust  <<
+TIP kit_berserker_male atk_leap         wpn_main_axe     d=0.745 (+0.104 +0.723 +0.146) sweep +1/+1 fast +1/+1 tipo overhead/horizontal  <<
+TIP kit_berserker_male atk_1h_a         wpn_main_axe2h   d=0.712 (+0.439 -0.153 -0.539) sweep +1/+1 fast +1/+1 tipo horizontal/horizontal
+TIP kit_berserker_male atk_2h           wpn_main_axe     d=0.668 (+0.280 -0.366 -0.484) sweep +1/+1 fast +1/+1 tipo overhead/overhead
+TIP kit_berserker_male atk_charge       wpn_off_axe      d=0.667 (+0.109 -0.238 +0.614) sweep +0/+1 fast +0/-1 tipo static/thrust  <<
+TIP kit_berserker_male atk_thrust       wpn_main_axe2h   d=0.662 (+0.268 -0.497 +0.346) sweep +1/+1 fast +1/-1 tipo diagonal/thrust  <<
+TIP kit_berserker_male atk_finisher     wpn_main_axe     d=0.652 (+0.067 +0.647 -0.043) sweep +1/+0 fast +0/+0 tipo overhead/overhead  <<
+TIP kit_berserker_male atk_claw         wpn_main_axe     d=0.650 (+0.203 +0.612 +0.083) sweep +1/+1 fast +1/+1 tipo horizontal/horizontal
+TIP kit_berserker_male atk_sweep_2h     wpn_main_axe2h   d=0.618 (+0.355 -0.432 -0.264) sweep +1/+1 fast +1/+1 tipo horizontal/horizontal
+TIP kit_berserker_male atk_flurry       wpn_off_claw     d=0.617 (-0.542 +0.175 +0.238) sweep +1/-1 fast +1/-1 tipo horizontal/horizontal  <<
+TIP kit_berserker_male atk_1h_a         wpn_main_axe     d=0.587 (+0.271 -0.077 -0.515) sweep +1/+1 fast +1/+1 tipo horizontal/horizontal
+TIP kit_berserker_male atk_1h_b         wpn_main_axe2h   d=0.584 (-0.461 -0.107 -0.342) sweep -1/-1 fast -1/-1 tipo horizontal/horizontal
+TIP kit_berserker_male atk_leap         wpn_off_axe      d=0.576 (-0.140 +0.484 +0.279) sweep -1/-1 fast -1/-1 tipo overhead/horizontal  <<
+TIP kit_berserker_male atk_axe_a        wpn_main_axe     d=0.563 (+0.103 -0.452 -0.320) sweep +1/+1 fast +1/+1 tipo overhead/overhead
+TIP kit_berserker_male atk_2h           wpn_off_axe      d=0.557 (-0.295 +0.075 -0.467) sweep +1/+1 fast +1/+1 tipo overhead/overhead
+TIP kit_berserker_male atk_axe_b        wpn_off_axe      d=0.552 (-0.108 -0.444 -0.310) sweep -1/-1 fast -1/-1 tipo overhead/overhead
+TIP kit_berserker_male atk_dagger       wpn_main_axe     d=0.551 (+0.358 -0.414 +0.067) sweep +1/+1 fast +1/+1 tipo horizontal/diagonal  <<
+TIP kit_berserker_male atk_thrust       wpn_main_axe     d=0.495 (+0.298 -0.373 +0.129) sweep +1/+1 fast +1/+1 tipo horizontal/thrust  <<
+TIP kit_berserker_male atk_flurry       wpn_main_claw    d=0.487 (-0.105 +0.218 -0.423) sweep +1/+1 fast +0/+1 tipo overhead/thrust  <<
+TIP kit_berserker_male atk_1h_b         wpn_main_axe     d=0.469 (-0.430 +0.016 -0.187) sweep -1/-1 fast -1/-1 tipo horizontal/horizontal
+TIP kit_berserker_male atk_slash_shot   wpn_main_axe2h   d=0.456 (+0.114 +0.280 +0.342) sweep +0/+1 fast +0/+1 tipo static/horizontal  <<
+TIP kit_berserker_male atk_finisher     wpn_off_axe      d=0.443 (-0.284 -0.340 +0.005) sweep -1/-1 fast -1/-1 tipo diagonal/horizontal  <<
+TIP kit_berserker_male atk_charge       wpn_main_axe2h   d=0.435 (+0.401 +0.094 +0.141) sweep +0/+1 fast +0/+1 tipo static/thrust  <<
+TIP kit_berserker_male atk_claw         wpn_main_claw    d=0.416 (-0.163 -0.300 -0.238) sweep +1/-1 fast +1/+0 tipo horizontal/thrust  <<
+TIP kit_berserker_male atk_finisher     wpn_main_claw    d=0.392 (+0.055 -0.287 -0.262) sweep +1/+1 fast +1/+1 tipo horizontal/overhead  <<
+TIP kit_berserker_male atk_leap         wpn_main_claw    d=0.391 (-0.151 -0.274 -0.235) sweep +1/-1 fast +1/+0 tipo overhead/thrust  <<
+TIP kit_berserker_male atk_flurry       wpn_main_axe     d=0.371 (+0.052 -0.357 +0.088) sweep +1/-1 fast +1/-1 tipo overhead/horizontal  <<
+TIP kit_berserker_male atk_claw         wpn_off_axe      d=0.361 (-0.245 +0.216 +0.153) sweep -1/-1 fast -1/-1 tipo horizontal/horizontal
+TIP kit_berserker_male atk_sweep        wpn_main_claw    d=0.346 (-0.189 -0.168 -0.236) sweep +0/+1 fast +1/+1 tipo thrust/thrust  <<
+TIP kit_berserker_male atk_dagger       wpn_main_claw    d=0.345 (+0.021 +0.145 -0.312) sweep +1/+1 fast +1/+1 tipo horizontal/horizontal
+TIP kit_berserker_male atk_slash_shot   wpn_main_axe     d=0.335 (+0.171 +0.213 +0.194) sweep +0/+1 fast +0/+1 tipo static/horizontal  <<
+TIP kit_berserker_male atk_axe_b        wpn_main_axe     d=0.321 (+0.115 -0.172 -0.245) sweep -1/-1 fast +1/-1 tipo thrust/thrust  <<
+TIP kit_berserker_male atk_2h           wpn_main_axe2h   d=0.318 (+0.056 -0.274 -0.151) sweep +1/+1 fast +1/+0 tipo overhead/overhead  <<
+TIP kit_berserker_male atk_1h_b         wpn_main_claw    d=0.307 (-0.287 +0.003 +0.109) sweep +0/-1 fast +0/+1 tipo thrust/thrust  <<
+TIP kit_berserker_male atk_sweep        wpn_main_axe2h   d=0.306 (+0.127 +0.219 +0.171) sweep +1/+0 fast +1/-1 tipo horizontal/overhead  <<
+TIP kit_berserker_male atk_flurry       wpn_off_axe      d=0.290 (-0.215 +0.194 -0.014) sweep +0/-1 fast +1/-1 tipo horizontal/diagonal  <<
+TIP kit_berserker_male atk_thrust       wpn_main_claw    d=0.290 (+0.051 +0.101 -0.267) sweep +1/+1 fast +1/+1 tipo horizontal/horizontal
+TIP kit_berserker_male atk_dagger       wpn_off_axe      d=0.281 (+0.121 -0.112 +0.228) sweep +0/+1 fast +1/+1 tipo overhead/diagonal  <<
+TIP kit_berserker_male atk_thrust       wpn_off_axe      d=0.277 (+0.119 -0.108 +0.226) sweep +0/+1 fast +1/+1 tipo overhead/thrust  <<
+TIP kit_berserker_male atk_dual_a       wpn_main_axe     d=0.262 (+0.043 +0.103 -0.237) sweep +1/+1 fast +1/+1 tipo horizontal/horizontal
+TIP kit_berserker_male atk_finisher     wpn_off_claw     d=0.259 (+0.049 +0.238 -0.089) sweep -1/-1 fast -1/-1 tipo overhead/overhead
+TIP kit_berserker_male atk_charge       wpn_main_axe     d=0.258 (+0.193 +0.087 +0.148) sweep +0/+1 fast +0/+1 tipo static/thrust  <<
+TIP kit_berserker_male atk_dual_a       wpn_off_axe      d=0.258 (-0.113 +0.167 +0.161) sweep -1/-1 fast -1/-1 tipo diagonal/horizontal  <<
+TIP kit_berserker_male atk_charge       wpn_main_claw    d=0.252 (+0.008 -0.060 +0.245) sweep +0/+0 fast +0/+0 tipo static/thrust  <<
+TIP kit_berserker_male atk_dual_b       wpn_main_axe2h   d=0.251 (+0.188 +0.139 -0.091) sweep +1/+1 fast +1/+1 tipo thrust/thrust
+TIP kit_berserker_male atk_staff        wpn_main_axe     d=0.243 (+0.210 -0.108 +0.057) sweep +1/+1 fast +1/+1 tipo overhead/overhead
+TIP kit_berserker_male atk_1h_a         wpn_off_axe      d=0.235 (-0.009 +0.036 +0.232) sweep +1/+1 fast +1/+1 tipo horizontal/horizontal
+TIP kit_berserker_male atk_1h_b         wpn_off_axe      d=0.235 (-0.141 +0.112 +0.151) sweep +0/-1 fast +0/+0 tipo thrust/thrust  <<
+TIP kit_berserker_male atk_claw         wpn_off_claw     d=0.233 (+0.009 -0.221 -0.073) sweep -1/-1 fast -1/-1 tipo overhead/horizontal  <<
+TIP kit_berserker_male atk_sweep        wpn_off_axe      d=0.230 (-0.126 +0.106 +0.160) sweep +0/-1 fast +0/-1 tipo static/horizontal  <<
+TIP kit_berserker_male atk_staff        wpn_main_axe2h   d=0.230 (+0.165 -0.084 +0.136) sweep +0/+1 fast +1/+1 tipo diagonal/overhead  <<
+TIP kit_berserker_male atk_staff        wpn_off_axe      d=0.226 (-0.001 +0.160 +0.159) sweep +0/+0 fast -1/+0 tipo overhead/thrust  <<
+TIP kit_berserker_male atk_slash_shot   wpn_off_axe      d=0.225 (+0.063 +0.117 +0.182) sweep +0/+0 fast +0/+0 tipo thrust/thrust
+TIP kit_berserker_male atk_dual_a       wpn_main_axe2h   d=0.206 (+0.082 +0.121 -0.145) sweep +0/+1 fast -1/+1 tipo horizontal/horizontal  <<
+TIP kit_berserker_male atk_leap         wpn_off_claw     d=0.202 (+0.145 -0.088 -0.109) sweep -1/+1 fast -1/+0 tipo overhead/thrust  <<
+TIP kit_berserker_male atk_dual_b       wpn_off_claw     d=0.184 (+0.091 +0.058 -0.149) sweep -1/-1 fast -1/-1 tipo diagonal/diagonal
+TIP kit_berserker_male atk_dual_b       wpn_off_axe      d=0.183 (-0.137 +0.077 +0.093) sweep +0/-1 fast -1/-1 tipo thrust/thrust  <<
+TIP kit_berserker_male atk_axe_a        wpn_off_axe      d=0.182 (-0.142 -0.088 -0.073) sweep +1/+1 fast -1/+1 tipo thrust/diagonal  <<
+TIP kit_berserker_male atk_dual_b       wpn_main_axe     d=0.179 (+0.147 +0.081 +0.063) sweep +1/+0 fast +0/-1 tipo diagonal/thrust  <<
+TIP kit_berserker_male atk_slash_shot   wpn_main_claw    d=0.170 (+0.004 -0.154 -0.072) sweep +0/+0 fast +0/+0 tipo static/static
+TIP kit_berserker_male atk_dual_b       wpn_main_claw    d=0.156 (-0.062 +0.052 +0.133) sweep -1/-1 fast -1/-1 tipo diagonal/horizontal  <<
+TIP kit_berserker_male atk_sweep        wpn_main_axe     d=0.153 (-0.079 +0.097 +0.088) sweep +1/+0 fast +1/+0 tipo diagonal/overhead  <<
+TIP kit_berserker_male atk_dual_a       wpn_main_claw    d=0.152 (-0.102 +0.026 -0.109) sweep +1/+1 fast +1/+1 tipo horizontal/thrust  <<
+TIP kit_berserker_male atk_1h_b         wpn_off_claw     d=0.152 (-0.055 -0.138 -0.032) sweep -1/-1 fast -1/-1 tipo horizontal/horizontal
+TIP kit_berserker_male atk_sweep        wpn_off_claw     d=0.134 (+0.103 +0.086 +0.009) sweep +1/+1 fast +1/+1 tipo diagonal/horizontal  <<
+TIP kit_berserker_male atk_slash_shot   wpn_off_claw     d=0.121 (-0.003 -0.121 +0.007) sweep +0/+0 fast +0/+0 tipo overhead/static  <<
+TIP kit_berserker_male atk_1h_a         wpn_main_claw    d=0.107 (-0.092 +0.042 -0.036) sweep +0/-1 fast -1/-1 tipo thrust/thrust  <<
+TIP kit_berserker_male atk_dual_a       wpn_off_claw     d=0.070 (+0.023 -0.066 -0.003) sweep +1/+1 fast +1/+1 tipo overhead/overhead
+TIP kit_berserker_male atk_1h_a         wpn_off_claw     d=0.066 (+0.043 +0.008 -0.049) sweep +1/+1 fast +1/+1 tipo horizontal/thrust  <<
+TIP kit_berserker_male atk_thrust       wpn_off_claw     d=0.059 (+0.036 +0.040 -0.023) sweep +1/+1 fast +1/+1 tipo thrust/thrust
+TIP kit_berserker_male atk_dagger       wpn_off_claw     d=0.057 (+0.034 +0.040 -0.023) sweep +1/+1 fast +1/+1 tipo thrust/thrust
+TIP kit_berserker_male atk_staff        wpn_off_claw     d=0.056 (+0.008 -0.054 +0.011) sweep +1/+1 fast +1/+1 tipo overhead/overhead
+TIP kit_berserker_male atk_staff        wpn_main_claw    d=0.052 (+0.018 -0.049 +0.003) sweep +1/+1 fast +1/+1 tipo diagonal/diagonal
+RESUMO antes_lean11 linhas=85 media=0.469 mediana=0.335 pior=1.839 acima_0.10=79 acima_0.20=67 difere_da_tabela=58
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

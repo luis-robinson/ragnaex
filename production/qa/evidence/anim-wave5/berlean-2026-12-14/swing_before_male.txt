@@ -1,0 +1,324 @@
+08:27:21 | INFO: Data are loaded, start creating Blender stuff
+08:27:21 | INFO: Blender create Mesh node arm_ber_e5_body_belt_mesh.001
+08:27:21 | INFO: Blender create Mesh node arm_ber_e5_boots_fur_L_0_mesh
+08:27:21 | INFO: Blender create Mesh node arm_ber_e5_gloves_cuff_L_mesh
+08:27:21 | INFO: Blender create Mesh node arm_ber_e5_head_brow_mesh
+08:27:21 | INFO: Blender create Mesh node arm_ber_e10_body_belt_mesh.001
+08:27:21 | INFO: Blender create Mesh node arm_ber_e10_boots_fur_L_0_mesh
+08:27:21 | INFO: Blender create Mesh node arm_ber_e10_gloves_cuff_L_mesh
+08:27:21 | INFO: Blender create Mesh node arm_ber_e10_head_band_mesh
+08:27:21 | INFO: Blender create Mesh node arm_ber_e15_body_belt_mesh.001
+08:27:21 | INFO: Blender create Mesh node arm_ber_e15_boots_fur_L_0_mesh
+08:27:21 | INFO: Blender create Mesh node arm_ber_e15_gloves_cuff_L_mesh
+08:27:21 | INFO: Blender create Mesh node arm_ber_e15_head_brow_mesh
+08:27:21 | INFO: Blender create Mesh node arm_ber_e20_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_e20_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e20_gloves_cuff_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e20_head_band_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e25_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_e25_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e25_gloves_cuff_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e25_head_brow_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e30_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_e30_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e30_gloves_cuff_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e30_head_brow_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e35_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_e35_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e35_gloves_cuff_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_e35_head_bar_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g5_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_g5_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g5_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g5_head_ear_-1_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g10_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_g10_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g10_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g10_head_band_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g15_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_g15_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g15_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g15_head_ear_-1_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g20_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_g20_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g20_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g20_head_fur_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g25_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_g25_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g25_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g25_head_band_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g30_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_g30_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g30_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g30_head_fur_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g35_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_g35_boots_fur_L_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g35_gloves_bracer_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_g35_head_browbone_-1_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m5_body_bead_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m5_boots_shell_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_m5_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m5_head_band_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m10_body_bead_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m10_boots_shell_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_m10_gloves_bracer_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m10_head_hair_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_m15_body_bead_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m15_boots_shell_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_m15_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m15_head_ear_-1_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m20_body_bead_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m20_boots_shell_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_m20_gloves_bracer_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m20_head_kasa_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m25_body_bead_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m25_boots_knee_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m25_gloves_bracer_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m25_head_dome_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_ber_m30_body_bead_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m30_boots_knee_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m30_gloves_bracer_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m30_head_crown_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m35_body_bead_0_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m35_boots_knee_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m35_gloves_fist_L_mesh
+08:27:22 | INFO: Blender create Mesh node arm_ber_m35_head_cheek_-1_mesh
+08:27:22 | INFO: Blender create Mesh node arm_cape_cape_cape.001
+08:27:22 | INFO: Blender create Mesh node arm_cloth_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_cloth_boots_boots_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_cloth_gloves_gloves_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_cloth_head_band_mesh
+08:27:22 | INFO: Blender create Mesh node arm_cloth_legs_legs_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_leather_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_leather_boots_boots_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_leather_gloves_gloves_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_leather_head_hood_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_leather_legs_legs_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_plate_body_belt_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_plate_boots_boots_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_plate_gloves_gloves_mesh.001
+08:27:22 | INFO: Blender create Mesh node arm_plate_head_brow_mesh
+08:27:23 | INFO: Blender create Mesh node arm_plate_legs_legs_mesh.001
+08:27:23 | INFO: Blender create Mesh node base_body_mesh.001
+08:27:23 | INFO: Blender create Mesh node base_head_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe2h_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e5_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e10_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e15_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e20_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e25_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e30_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e35_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe_ber_g5_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe_ber_g10_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe_ber_g15_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe_ber_g20_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe_ber_g25_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe_ber_g30_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_axe_ber_g35_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_claw_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_claw_ber_m5_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_claw_ber_m10_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_claw_ber_m15_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_claw_ber_m20_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_claw_ber_m25_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_claw_ber_m30_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_main_claw_ber_m35_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_axe_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_axe_ber_g5_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_axe_ber_g10_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_axe_ber_g15_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_axe_ber_g20_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_axe_ber_g25_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_axe_ber_g30_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_axe_ber_g35_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_claw_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_claw_ber_m5_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_claw_ber_m10_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_claw_ber_m15_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_claw_ber_m20_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_claw_ber_m25_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_claw_ber_m30_mesh
+08:27:23 | INFO: Blender create Mesh node wpn_off_claw_ber_m35_mesh
+08:27:24 | INFO: glTF import finished in 2.41s
+08:27:44 | INFO: Data are loaded, start creating Blender stuff
+08:27:44 | INFO: Blender create Mesh node arm_ber_e5_body_belt_mesh.001
+08:27:44 | INFO: Blender create Mesh node arm_ber_e5_boots_fur_L_0_mesh
+08:27:44 | INFO: Blender create Mesh node arm_ber_e5_gloves_cuff_L_mesh
+08:27:44 | INFO: Blender create Mesh node arm_ber_e5_head_brow_mesh
+08:27:44 | INFO: Blender create Mesh node arm_ber_e10_body_belt_mesh.001
+08:27:44 | INFO: Blender create Mesh node arm_ber_e10_boots_fur_L_0_mesh
+08:27:44 | INFO: Blender create Mesh node arm_ber_e10_gloves_cuff_L_mesh
+08:27:44 | INFO: Blender create Mesh node arm_ber_e10_head_band_mesh
+08:27:44 | INFO: Blender create Mesh node arm_ber_e15_body_belt_mesh.001
+08:27:44 | INFO: Blender create Mesh node arm_ber_e15_boots_fur_L_0_mesh
+08:27:44 | INFO: Blender create Mesh node arm_ber_e15_gloves_cuff_L_mesh
+08:27:44 | INFO: Blender create Mesh node arm_ber_e15_head_brow_mesh
+08:27:44 | INFO: Blender create Mesh node arm_ber_e20_body_belt_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_e20_boots_fur_L_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_e20_gloves_cuff_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_e20_head_band_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_e25_body_belt_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_e25_boots_fur_L_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_e25_gloves_cuff_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_e25_head_brow_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_e30_body_belt_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_e30_boots_fur_L_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_e30_gloves_cuff_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_e30_head_brow_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_e35_body_belt_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_e35_boots_fur_L_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_e35_gloves_cuff_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_e35_head_bar_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g5_body_belt_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_g5_boots_fur_L_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g5_gloves_fist_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g5_head_ear_-1_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g10_body_belt_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_g10_boots_fur_L_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g10_gloves_fist_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g10_head_band_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g15_body_belt_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_g15_boots_fur_L_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g15_gloves_fist_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g15_head_ear_-1_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g20_body_belt_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_g20_boots_fur_L_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g20_gloves_fist_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g20_head_fur_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g25_body_belt_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_g25_boots_fur_L_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g25_gloves_fist_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g25_head_band_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g30_body_belt_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_g30_boots_fur_L_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g30_gloves_fist_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g30_head_fur_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g35_body_belt_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_g35_boots_fur_L_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g35_gloves_bracer_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_g35_head_browbone_-1_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m5_body_bead_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m5_boots_shell_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_m5_gloves_fist_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m5_head_band_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m10_body_bead_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m10_boots_shell_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_m10_gloves_bracer_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m10_head_hair_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_m15_body_bead_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m15_boots_shell_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_m15_gloves_fist_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m15_head_ear_-1_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m20_body_bead_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m20_boots_shell_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_m20_gloves_bracer_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m20_head_kasa_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m25_body_bead_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m25_boots_knee_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m25_gloves_bracer_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m25_head_dome_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_ber_m30_body_bead_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m30_boots_knee_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m30_gloves_bracer_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m30_head_crown_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m35_body_bead_0_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m35_boots_knee_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m35_gloves_fist_L_mesh
+08:27:45 | INFO: Blender create Mesh node arm_ber_m35_head_cheek_-1_mesh
+08:27:45 | INFO: Blender create Mesh node arm_cape_cape_cape.001
+08:27:45 | INFO: Blender create Mesh node arm_cloth_body_belt_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_cloth_boots_boots_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_cloth_gloves_gloves_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_cloth_head_band_mesh
+08:27:45 | INFO: Blender create Mesh node arm_cloth_legs_legs_mesh.001
+08:27:45 | INFO: Blender create Mesh node arm_leather_body_belt_mesh.001
+08:27:46 | INFO: Blender create Mesh node arm_leather_boots_boots_mesh.001
+08:27:46 | INFO: Blender create Mesh node arm_leather_gloves_gloves_mesh.001
+08:27:46 | INFO: Blender create Mesh node arm_leather_head_hood_mesh.001
+08:27:46 | INFO: Blender create Mesh node arm_leather_legs_legs_mesh.001
+08:27:46 | INFO: Blender create Mesh node arm_plate_body_belt_mesh.001
+08:27:46 | INFO: Blender create Mesh node arm_plate_boots_boots_mesh.001
+08:27:46 | INFO: Blender create Mesh node arm_plate_gloves_gloves_mesh.001
+08:27:46 | INFO: Blender create Mesh node arm_plate_head_brow_mesh
+08:27:46 | INFO: Blender create Mesh node arm_plate_legs_legs_mesh.001
+08:27:46 | INFO: Blender create Mesh node base_body_mesh.001
+08:27:46 | INFO: Blender create Mesh node base_head_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_axe_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_axe2h_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e5_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e10_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e15_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e20_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e25_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e30_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_axe2h_ber_e35_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_axe_ber_g5_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_axe_ber_g10_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_axe_ber_g15_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_axe_ber_g20_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_axe_ber_g25_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_axe_ber_g30_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_axe_ber_g35_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_claw_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_claw_ber_m5_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_claw_ber_m10_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_claw_ber_m15_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_claw_ber_m20_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_claw_ber_m25_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_claw_ber_m30_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_main_claw_ber_m35_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_off_axe_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_off_axe_ber_g5_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_off_axe_ber_g10_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_off_axe_ber_g15_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_off_axe_ber_g20_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_off_axe_ber_g25_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_off_axe_ber_g30_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_off_axe_ber_g35_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_off_claw_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_off_claw_ber_m5_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_off_claw_ber_m10_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_off_claw_ber_m15_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_off_claw_ber_m20_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_off_claw_ber_m25_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_off_claw_ber_m30_mesh
+08:27:46 | INFO: Blender create Mesh node wpn_off_claw_ber_m35_mesh
+08:27:47 | INFO: glTF import finished in 2.44s
+MUDOU  kit_berserker_male atk_dual_b         wpn_main_axe           sweep -1->+0 fast -1->-1 tipo thrust->thrust dx -0.14->-0.04 ponta [0.008, 1.059, 0.608]->[0.048, 1.072, 0.54]
+MUDOU  kit_berserker_male atk_dagger         wpn_main_axe           sweep +1->+1 fast +1->+1 tipo horizontal->diagonal dx +0.99->+1.01 ponta [0.7, 0.584, 1.003]->[0.706, 0.512, 1.013]
+MUDOU  kit_berserker_male atk_thrust         wpn_main_axe           sweep +1->+1 fast +1->+1 tipo horizontal->thrust dx +0.99->+0.79 ponta [0.645, 0.626, 1.12]->[0.646, 0.543, 1.135]
+MUDOU  kit_berserker_male atk_flurry         wpn_main_axe           sweep -1->-1 fast -1->-1 tipo diagonal->horizontal dx -0.89->-0.84 ponta [0.146, 0.768, 0.679]->[0.123, 0.836, 0.625]
+MUDOU  kit_berserker_male atk_1h_b           wpn_off_axe            sweep -1->-1 fast -1->+0 tipo thrust->thrust dx -0.29->-0.20 ponta [0.021, 1.323, 0.349]->[0.062, 1.249, 0.416]
+MUDOU  kit_berserker_male atk_thrust         wpn_off_axe            sweep +1->+1 fast +1->+1 tipo diagonal->thrust dx +0.35->+0.33 ponta [0.537, 0.804, 0.623]->[0.528, 0.761, 0.655]
+MUDOU  kit_berserker_male atk_flurry         wpn_off_axe            sweep +0->-1 fast -1->-1 tipo thrust->diagonal dx -0.10->-0.11 ponta [0.11, 1.25, 0.356]->[0.129, 1.218, 0.204]
+MUDOU  kit_berserker_male atk_charge         wpn_off_axe            sweep +0->+1 fast -1->-1 tipo thrust->thrust dx -0.00->+0.23 ponta [0.194, 0.849, 0.675]->[0.417, 0.74, 0.752]
+MUDOU  kit_berserker_male atk_dual_b         wpn_main_axe2h         sweep +1->+1 fast +0->+1 tipo thrust->thrust dx +0.11->+0.27 ponta [0.03, 1.466, 0.542]->[0.116, 1.457, 0.408]
+MUDOU  kit_berserker_male atk_thrust         wpn_main_axe2h         sweep +1->+1 fast +1->-1 tipo thrust->thrust dx +0.59->+0.36 ponta [0.584, 0.828, 1.475]->[0.566, 0.705, 1.506]
+MUDOU  kit_berserker_male atk_flurry         wpn_main_axe2h         sweep -1->-1 fast -1->-1 tipo diagonal->horizontal dx -1.08->-1.42 ponta [0.235, 0.57, 1.03]->[0.255, 0.701, 0.992]
+MUDOU  kit_berserker_male atk_staff          wpn_main_axe2h         sweep +1->+1 fast +1->+1 tipo diagonal->overhead dx +0.69->+0.64 ponta [0.514, 1.007, 1.351]->[0.49, 0.916, 1.388]
+MUDOU  kit_berserker_male atk_1h_b           wpn_main_claw          sweep -1->-1 fast +0->+1 tipo thrust->thrust dx -0.35->-0.36 ponta [0.014, 1.019, 0.449]->[0.009, 0.969, 0.483]
+MUDOU  kit_berserker_male atk_flurry         wpn_main_claw          sweep +0->+1 fast +1->+1 tipo thrust->thrust dx +0.06->+0.57 ponta [-0.309, 0.771, -0.164]->[-0.357, 0.661, -0.185]
+MUDOU  kit_berserker_male atk_slash_shot     wpn_main_claw          sweep -1->+0 fast +0->+0 tipo diagonal->static dx -0.17->-0.10 ponta [0.011, 0.783, -0.165]->[-0.016, 0.751, -0.165]
+MUDOU  kit_berserker_male atk_leap           wpn_off_claw           sweep +0->+1 fast +0->+0 tipo thrust->thrust dx +0.06->+0.16 ponta [0.146, 0.744, 0.369]->[0.169, 0.688, 0.354]
+MUDOU  kit_berserker_male atk_charge         wpn_off_claw           sweep +1->+1 fast +1->+1 tipo diagonal->horizontal dx +0.61->+0.56 ponta [0.724, 0.264, 0.133]->[0.685, 0.194, 0.013]
+MUDOU  kit_berserker_male atk_2h             wpn_off_axe            sweep +0->+1 fast +1->+1 tipo overhead->overhead dx +0.09->+0.11 ponta [-0.363, 0.299, 0.849]->[-0.345, 0.205, 0.843]
+MUDOU  kit_berserker_male atk_2h             wpn_main_claw          sweep +0->+1 fast +1->+1 tipo thrust->thrust dx +0.06->+0.21 ponta [0.147, 0.327, 0.04]->[0.363, 0.244, 0.173]
+MUDOU  kit_berserker_male atk_2h             wpn_off_claw           sweep +0->+1 fast +0->+0 tipo overhead->overhead dx +0.08->+0.10 ponta [-0.244, 0.498, -0.08]->[-0.228, 0.45, -0.075]
+PONTA  kit_berserker_male atk_2h             wpn_main_axe2h         desvio no impacto (x, y, z) = [-0.535, -0.005, 0.165]
+PONTA  kit_berserker_male atk_axe_a          wpn_main_axe           desvio no impacto (x, y, z) = [-0.306, 0.05, 0.331]
+PONTA  kit_berserker_male atk_axe_b          wpn_off_axe            desvio no impacto (x, y, z) = [0.266, 0.072, 0.312]
+PONTA  kit_berserker_male atk_2h             wpn_main_axe           desvio no impacto (x, y, z) = [-0.317, -0.03, 0.239]
+PONTA  kit_berserker_male atk_2h             wpn_main_claw          desvio no impacto (x, y, z) = [0.216, -0.083, 0.133]
+PONTA  kit_berserker_male atk_charge         wpn_off_axe            desvio no impacto (x, y, z) = [0.223, -0.109, 0.077]
+PONTA  kit_berserker_male atk_flurry         wpn_off_claw           desvio no impacto (x, y, z) = [-0.166, 0.022, -0.042]
+PONTA  kit_berserker_male atk_leap           wpn_off_axe            desvio no impacto (x, y, z) = [0.085, 0.106, 0.091]
+PONTA  kit_berserker_male atk_dual_b         wpn_main_axe2h         desvio no impacto (x, y, z) = [0.086, -0.009, -0.134]
+PONTA  kit_berserker_male atk_flurry         wpn_off_axe            desvio no impacto (x, y, z) = [0.019, -0.032, -0.152]
+PONTA  kit_berserker_male atk_claw_b         wpn_off_claw           desvio no impacto (x, y, z) = [-0.007, -0.145, 0.002]
+PONTA  kit_berserker_male atk_charge         wpn_off_claw           desvio no impacto (x, y, z) = [-0.039, -0.07, -0.12]
+RESUMO iguais=71 mudaram=20 novos=0
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

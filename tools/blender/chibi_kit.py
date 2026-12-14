@@ -1512,14 +1512,21 @@ def clear_titan(rig, class_id=None):
 #           tronco e a folga do chão (clear_ground) passava a girar a mão em +48% dos quadros do Berserker, mudando o lado de
 #           golpes da tabela; com a compensação a arma guarda a direção que o clipe desenhou, só um pouco mais à frente e abaixo;
 #   drop  = quadril desce (m) e `back` = recua (m): agachado, com o peso atrás do tronco inclinado;
-#   wide  = cada pé abre para o lado (m).
+#   wide  = cada pé abre para o lado (m);
+#   ease  = (p0, p1), opcional: a inclinação entra inteira com o tronco do clipe a até p0 graus para a frente e some em p1
+#           (p1 - p0 >= lean: o tronco nunca volta para trás no meio do golpe). Berserker (2026-12-14): nas machadadas de cima
+#           (atk_axe_a/b, atk_2h; tronco a 23-26° no impacto) a ponta do machado já encosta no chão, e QUALQUER inclinação a
+#           mais (5° bastava) a afundava 4-9 cm; a folga do chão girava então a mão 20-45° e a ponta caía 0,40-0,56 m longe
+#           de onde a tabela de golpes a mediu. Baixar só o `lean` não resolvia (11 -> 7 -> 5: mesmos 0,45 m). Com ease a
+#           postura fica na guarda, no preparo e nos golpes de tronco em pé, e o golpe já dobrado bate como foi desenhado
+#           (medidas em production/qa/evidence/anim-wave5/berlean-2026-12-14/).
 # Os pés ficam PLANTADOS onde o clipe original os punha (mais a abertura): coxa e canela são resolvidas por quadro até o
 # tornozelo voltar ao lugar e o pé guarda a orientação que tinha. O delta entra e sai em rampa (STANCE_IN / STANCE_OUT quadros),
 # então o 1º e o último quadro do clipe continuam na guarda comum (emenda com idle/corrida igual). Quadros de impacto, duração
 # e o lado de cada golpe (WeaponArcs.CLIP_ARC / swing_table.json) NÃO mudam: o delta só inclina/abaixa o corpo inteiro.
 # Só os kits de classe de STANCE passam por aqui (build_kit); genéricos de NPC, monstros humanoides e formas ficam como eram.
 STANCE = {
-    "berserker": {"lean": 11.0, "drop": 0.03, "back": 0.03, "wide": 0.08, "head": 0.6, "arms": 0.85},       # baixo e largo, tronco para a frente
+    "berserker": {"lean": 7.0, "drop": 0.02, "back": 0.03, "wide": 0.08, "head": 0.6, "arms": 0.85, "ease": (8.0, 16.0)},  # baixo e largo, tronco para a frente
     "assassin": {"lean": 17.0, "drop": 0.03, "back": 0.05, "wide": 0.02, "head": 0.65, "arms": 0.85},     # agachado, bem inclinado
     "paladin": {"lean": -6.0, "drop": 0.01, "back": 0.0, "wide": 0.045, "head": 0.5, "arms": 0.85},           # ereto e plantado
     "druid": {"lean": 6.0, "drop": 0.02, "back": 0.015, "wide": 0.03, "head": 0.6, "arms": 0.85},           # firme no chão, leve para a frente
@@ -1595,6 +1602,9 @@ def apply_stance(rig, class_id):
             up = body.inverted() @ ((m_hips0 @ rel["spine"] @ B["spine"] @ rel["chest"] @ B["chest"]).to_3x3() @ Vector((0, 1, 0)))
             pitch0 = math.degrees(math.atan2(-up.y, up.z))
             lean = cfg["lean"] * w
+            ease = cfg.get("ease")                                 # (p0, p1): tronco que o clipe já dobrou p1 graus não ganha inclinação nenhuma
+            if ease and lean > 0.0:
+                lean *= max(0.0, min(1.0, (ease[1] - pitch0) / max(1e-6, ease[1] - ease[0])))
             lean = min(lean, max(0.0, STANCE_PITCH[1] - pitch0)) if lean > 0 else max(lean, min(0.0, STANCE_PITCH[0] - pitch0))
             low = max(0.0, min(1.0, (m_hips0.to_translation().z - STANCE_HIPS[0]) / (STANCE_HIPS[1] - STANCE_HIPS[0])))
             # quadril: desce e recua no referencial do boneco (frente = -Y, cima = +Z)

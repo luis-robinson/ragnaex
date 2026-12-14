@@ -1,0 +1,113 @@
+Berserker: postura x ponta do machado no impacto (2026-12-14). Kit kit_berserker_male, 91 linhas (tabela de golpes + novas),
+desvio da ponta no impacto contra o MESMO kit montado SEM postura (swing_compare.py --old=<sem postura>).
+Knob: chibi_kit.STANCE[berserker] lean 11 -> 7, drop 0.03 -> 0.02, + ease (8, 16) (novo). back 0.03, wide 0.08, head 0.6, arms 0.85 iguais.
+
+== antes x depois (kits de verdade)
+RESUMO antes_lean11 linhas=91 media=0.096 mediana=0.073 pior=0.560 acima_0.10=29 acima_0.20=6 lado/tipo_mudou=20
+   atk_2h           wpn_main_axe2h   d=0.560 [-0.535, -0.005, 0.165]
+   atk_axe_a        wpn_main_axe     d=0.454 [-0.306, 0.05, 0.331]
+   atk_axe_b        wpn_off_axe      d=0.416 [0.266, 0.072, 0.312]
+   atk_2h           wpn_main_axe     d=0.398 [-0.317, -0.03, 0.239]
+   atk_2h           wpn_main_claw    d=0.267 [0.216, -0.083, 0.133]
+   atk_charge       wpn_off_axe      d=0.260 [0.223, -0.109, 0.077]
+   atk_flurry       wpn_off_claw     d=0.173 [-0.166, 0.022, -0.042]
+   atk_leap         wpn_off_axe      d=0.164 [0.085, 0.106, 0.091]
+RESUMO depois     linhas=91 media=0.039 mediana=0.034 pior=0.197 acima_0.10=3 acima_0.20=0 lado/tipo_mudou=9
+   atk_dual_b       wpn_main_axe2h   d=0.197 [0.009, 0.041, -0.192]
+   atk_dual_b       wpn_main_axe     d=0.133 [0.006, 0.06, -0.119]
+   atk_leap         wpn_off_axe      d=0.114 [0.076, 0.057, 0.063]
+   atk_flurry       wpn_main_axe2h   d=0.083 [0.011, 0.073, -0.038]
+   atk_slash_shot   wpn_off_claw     d=0.077 [-0.002, -0.077, -0.002]
+   atk_flurry       wpn_main_claw    d=0.071 [-0.023, -0.057, -0.036]
+   atk_slash_shot   wpn_off_axe      d=0.071 [0.035, -0.049, 0.038]
+   atk_flurry       wpn_main_axe     d=0.063 [-0.009, 0.039, -0.049]
+
+== variantes medidas (kits de teste, build_variant.py; so lean/drop/back/ease mudam)
+RESUMO lean7      linhas=91 media=0.076 mediana=0.053 pior=0.561 acima_0.10=13 acima_0.20=5 lado/tipo_mudou=15
+   atk_2h           wpn_main_axe2h   d=0.561 [-0.539, 0.02, 0.154]
+   atk_axe_a        wpn_main_axe     d=0.448 [-0.333, 0.023, 0.299]
+   atk_axe_b        wpn_off_axe      d=0.408 [0.294, 0.045, 0.279]
+   atk_2h           wpn_main_axe     d=0.394 [-0.321, -0.01, 0.228]
+RESUMO lean5      linhas=91 media=0.071 mediana=0.044 pior=0.561 acima_0.10=11 acima_0.20=5 lado/tipo_mudou=13
+   atk_2h           wpn_main_axe2h   d=0.561 [-0.54, 0.032, 0.147]
+   atk_axe_a        wpn_main_axe     d=0.447 [-0.343, 0.02, 0.286]
+   atk_axe_b        wpn_off_axe      d=0.406 [0.304, 0.042, 0.266]
+   atk_2h           wpn_main_axe     d=0.393 [-0.324, -0.001, 0.222]
+RESUMO lean0      linhas=91 media=0.045 mediana=0.042 pior=0.248 acima_0.10=3 acima_0.20=1 lado/tipo_mudou=6
+   atk_dual_b       wpn_main_axe2h   d=0.248 [0.023, 0.037, -0.244]
+   atk_dual_b       wpn_main_axe     d=0.164 [0.015, 0.065, -0.15]
+   atk_leap         wpn_off_axe      d=0.122 [0.077, 0.073, 0.06]
+   atk_flurry       wpn_main_claw    d=0.071 [-0.008, -0.053, -0.046]
+RESUMO lean11_lift14 linhas=91 media=0.132 mediana=0.107 pior=0.958 acima_0.10=49 acima_0.20=11 lado/tipo_mudou=26
+   atk_claw         wpn_off_axe      d=0.958 [0.891, -0.063, 0.347]
+   atk_claw         wpn_off_claw     d=0.654 [-0.305, -0.082, 0.573]
+   atk_sweep        wpn_off_claw     d=0.411 [-0.399, 0.028, 0.094]
+   atk_sweep        wpn_off_axe      d=0.353 [0.351, -0.031, -0.023]
+RESUMO lean11_ease8_20 linhas=91 media=0.050 mediana=0.042 pior=0.194 acima_0.10=9 acima_0.20=0 lado/tipo_mudou=17
+   atk_dual_b       wpn_main_axe2h   d=0.194 [0.048, 0.018, -0.187]
+   atk_flurry       wpn_off_claw     d=0.174 [-0.163, 0.014, -0.058]
+   atk_flurry       wpn_off_axe      d=0.160 [-0.005, -0.031, -0.157]
+   atk_leap         wpn_off_axe      d=0.126 [0.078, 0.078, 0.061]
+RESUMO lean7_ease12_20 linhas=91 media=0.047 mediana=0.041 pior=0.194 acima_0.10=5 acima_0.20=0 lado/tipo_mudou=11
+   atk_dual_b       wpn_main_axe2h   d=0.194 [0.048, 0.018, -0.187]
+   atk_flurry       wpn_off_claw     d=0.174 [-0.163, 0.015, -0.06]
+   atk_flurry       wpn_off_axe      d=0.163 [-0.005, -0.03, -0.16]
+   atk_leap         wpn_off_axe      d=0.127 [0.079, 0.078, 0.061]
+RESUMO lean7_ease8_16 linhas=91 media=0.048 mediana=0.040 pior=0.236 acima_0.10=5 acima_0.20=1 lado/tipo_mudou=8
+   atk_dual_b       wpn_main_axe2h   d=0.236 [0.028, 0.033, -0.232]
+   atk_flurry       wpn_off_axe      d=0.192 [0.001, -0.026, -0.19]
+   atk_flurry       wpn_off_claw     d=0.180 [-0.164, 0.03, -0.068]
+   atk_dual_b       wpn_main_axe     d=0.154 [0.017, 0.06, -0.141]
+RESUMO lean7_ease8_16_drop2 linhas=91 media=0.039 mediana=0.034 pior=0.197 acima_0.10=3 acima_0.20=0 lado/tipo_mudou=9
+   atk_dual_b       wpn_main_axe2h   d=0.197 [0.009, 0.041, -0.192]
+   atk_dual_b       wpn_main_axe     d=0.133 [0.006, 0.06, -0.119]
+   atk_leap         wpn_off_axe      d=0.114 [0.076, 0.057, 0.063]
+   atk_flurry       wpn_main_axe2h   d=0.083 [0.011, 0.073, -0.038]
+RESUMO lean9_ease7_16_drop2 linhas=91 media=0.039 mediana=0.034 pior=0.182 acima_0.10=3 acima_0.20=0 lado/tipo_mudou=10
+   atk_dual_b       wpn_main_axe2h   d=0.182 [0.026, 0.03, -0.178]
+   atk_dual_b       wpn_main_axe     d=0.120 [0.015, 0.048, -0.109]
+   atk_leap         wpn_off_axe      d=0.113 [0.076, 0.057, 0.062]
+   atk_slash_shot   wpn_off_claw     d=0.094 [-0.003, -0.094, 0.006]
+RESUMO lean7_e8_16_drop1.5 linhas=91 media=0.037 mediana=0.033 pior=0.174 acima_0.10=3 acima_0.20=0 lado/tipo_mudou=7
+   atk_dual_b       wpn_main_axe2h   d=0.174 [0.004, 0.041, -0.169]
+   atk_dual_b       wpn_main_axe     d=0.120 [0.003, 0.057, -0.105]
+   atk_leap         wpn_off_axe      d=0.114 [0.076, 0.058, 0.063]
+   atk_slash_shot   wpn_off_claw     d=0.072 [-0.002, -0.072, -0.002]
+RESUMO lean7_e8_16_drop1 linhas=91 media=0.035 mediana=0.031 pior=0.143 acima_0.10=2 acima_0.20=0 lado/tipo_mudou=12
+   atk_dual_b       wpn_main_axe2h   d=0.143 [0.003, 0.036, -0.138]
+   atk_leap         wpn_off_axe      d=0.115 [0.076, 0.059, 0.063]
+   atk_dual_b       wpn_main_axe     d=0.099 [0.003, 0.048, -0.087]
+   atk_slash_shot   wpn_main_axe2h   d=0.079 [0.059, 0.051, -0.015]
+RESUMO lean7_e8_16_d2_back1 linhas=91 media=0.028 mediana=0.021 pior=0.177 acima_0.10=3 acima_0.20=0 lado/tipo_mudou=8
+   atk_dual_b       wpn_main_axe2h   d=0.177 [0.009, 0.041, -0.172]
+   atk_leap         wpn_off_axe      d=0.126 [0.076, 0.057, 0.083]
+   atk_dual_b       wpn_main_axe     d=0.116 [0.006, 0.06, -0.099]
+   atk_slash_shot   wpn_off_axe      d=0.084 [0.035, -0.049, 0.058]
+
+== linhas com arco no jogo (CLIP_ARC / DUAL_ARC) que mudam de lado contra o kit sem postura
+-- antes
+limiar  kit_berserker_male atk_dual_b|axe         main  wpn_main_axe           DUAL_ARC[main] [[], [0.0, "W"]] | sweep -1->+0 fast -1->-1 dx -0.14->-0.04 tipo thrust->thrust
+limiar  kit_berserker_male atk_flurry|axe         off   wpn_off_axe            DUAL_ARC[off] [[0.0, "S"], []] | sweep +0->-1 fast -1->-1 dx -0.10->-0.11 tipo thrust->diagonal
+TROCOU  kit_berserker_male atk_thrust|axe2h       main  wpn_main_axe2h         CLIP_ARC* [1.0, "W"] | sweep +1->+1 fast +1->-1 dx +0.59->+0.36 tipo thrust->thrust
+limiar  kit_berserker_male atk_1h_b|claw          main  wpn_main_claw          CLIP_ARC* [-1.0, "F"] | sweep -1->-1 fast +0->+1 dx -0.35->-0.36 tipo thrust->thrust
+limiar  kit_berserker_male atk_flurry|claw        main  wpn_main_claw          DUAL_ARC[main] [[0.0, "S"], [1.0, "F"]] | sweep +0->+1 fast +1->+1 dx +0.06->+0.57 tipo thrust->thrust
+limiar  kit_berserker_male atk_slash_shot|claw    main  wpn_main_claw          CLIP_ARC* [1.0, "F"] | sweep -1->+0 fast +0->+0 dx -0.17->-0.10 tipo diagonal->static
+limiar  kit_berserker_male atk_leap|claw          off   wpn_off_claw           DUAL_ARC[off] [[0.0, "S"], []] | sweep +0->+1 fast +0->+0 dx +0.06->+0.16 tipo thrust->thrust
+limiar  kit_berserker_male atk_2h|claw            main  wpn_main_claw          CLIP_ARC* [0.0, "S"] | sweep +0->+1 fast +1->+1 dx +0.06->+0.21 tipo thrust->thrust
+62 linhas conferidas: 1 trocaram de sinal, 7 só cruzaram o limiar de 0,10 m
+-- depois
+limiar  kit_berserker_male atk_slash_shot|claw    main  wpn_main_claw          CLIP_ARC* [1.0, "F"] | sweep -1->+0 fast +0->+0 dx -0.17->-0.09 tipo diagonal->static
+limiar  kit_berserker_male atk_leap|claw          off   wpn_off_claw           DUAL_ARC[off] [[0.0, "S"], []] | sweep +0->+1 fast +0->+0 dx +0.06->+0.10 tipo thrust->thrust
+62 linhas conferidas: 0 trocaram de sinal, 2 só cruzaram o limiar de 0,10 m
+
+== contra os numeros da tabela (path k=0 de swing_table.json): a tabela e mais velha que os clipes das ondas 2/3/5, o desvio e o mesmo com ou sem postura
+RESUMO sem_postura linhas=85 media=0.473 mediana=0.345 pior=1.829 acima_0.10=76 acima_0.20=64 difere_da_tabela=59
+RESUMO antes_lean11 linhas=85 media=0.469 mediana=0.335 pior=1.839 acima_0.10=79 acima_0.20=67 difere_da_tabela=58
+RESUMO depois linhas=85 media=0.478 mediana=0.339 pior=1.835 acima_0.10=78 acima_0.20=66 difere_da_tabela=57
+
+== kits (verify_kits.py)
+VERIFY kit_berserker_male malhas 143 -> 143 | clipes 79 -> 79 nomes_iguais=True duracoes_iguais=True | pior diferenca de tornozelo antes x depois = 0.0065 m (atk_1h_a@8)
+VERIFY kit_berserker_female malhas 143 -> 143 | clipes 79 -> 79 nomes_iguais=True duracoes_iguais=True | pior diferenca de tornozelo antes x depois = 0.0065 m (atk_1h_a@8)
+pior resto do pe no apply_stance (STANCE_LOG): 0.0006 m; kits _a3/_a5 do Berserker refeitos byte a byte iguais
+
+sheets/: cinza = sem postura, vermelho = antes (lean 11), verde = depois; colunas IMPACTO-3..+2, impacto em amarelo; 3 linhas de lado + 3 na camera do jogo
