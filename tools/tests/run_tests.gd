@@ -52256,6 +52256,20 @@ func _check_theme_dg_json(gd, sim) -> void:
 ## spawner/salão), sala secreta fora da rota fica de fora, o centro do hub (pilar sólido) ganha folga. Seguidor do JOGADOR
 ## longe e sem linha anda pelo grafo dos salões (BotDungeon.catch_up), não reto contra a parede.
 func _check_theme_dg_follow(gd, sim) -> void:
+	# bando do corredor da sala secreta (porta só do jogador) não vira objetivo do grupo de bots (Biblioteca: líder preso ~6 min)
+	for tid in ThemeDungeonsCatalog.DUNGEONS:
+		var tdef: MapDef = gd.maps.get(tid)
+		if tdef == null or tdef.dungeon.get("halls", []) is Array:
+			continue
+		var secret_packs := []
+		for p: Dictionary in tdef.dungeon.get("packs", []):
+			if str(p.get("at", "")).contains("secreta"):
+				secret_packs.append(str(p.get("id", "")))
+		var bad := []
+		for o: Dictionary in BotDungeon.parse(tdef).get("objs", []):
+			if str(o["id"]) in secret_packs:
+				bad.append(o["id"])
+		check(bad.is_empty(), "theme_dg_follow: %s sem objetivo atrás da porta secreta (%s)" % [tid, bad])
 	var id := "dg_frost_abbey"
 	var def: MapDef = gd.maps.get(id)
 	if def == null or def.dungeon.get("halls", []) is Array:

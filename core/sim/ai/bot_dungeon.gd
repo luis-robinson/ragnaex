@@ -202,6 +202,8 @@ static func parse(def: MapDef) -> Dictionary:
 		var at := str(p.get("at", ""))
 		var key := 0.0
 		var walk := 0
+		if _off_route_secret(halls, first, at):
+			continue                               # bando do corredor da sala secreta: atrás da porta do jogador
 		if at.contains(">"):
 			var ia := int(first.get(at.get_slice(">", 0), _nearest_i(pts, pos)))
 			var ib := int(first.get(at.get_slice(">", 1), ia))
@@ -505,6 +507,13 @@ static func approach(b: BotBrain, e: SimEntity, sim, m: Dictionary, mob: SimEnti
 	cmd.move = path_move(b, e, sim, m, mob.position, dt)
 	cmd.aim = mob.position
 	return cmd
+
+## Bando em/para uma sala secreta que não está na rota (`at` = "salão" ou "a>b"): a porta só abre com o objeto (jogador).
+static func _off_route_secret(halls: Dictionary, first: Dictionary, at: String) -> bool:
+	for n in at.split(">"):
+		if halls.has(n) and str(halls[n]["role"]) == "secret" and not first.has(n):
+			return true
+	return false
 
 static func _nearest_i(pts: Array, p: Vector3) -> int:
 	var best := 0
