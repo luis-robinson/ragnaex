@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+--- _check_form_clips
+--- _check_weapon_arcs
+--- _check_weapon_arcs_wave1
+--- _check_weapon_arcs_wave3
+--- _check_weapon_arcs_wave2
+--- _check_weapon_arcs_wave4
+--- _check_weapon_arcs_wave5
+--- _check_weapon_arcs_wave6
+--- _check_clip_routing
+--- _check_hand_twist
+--- _check_form_leg_twist
+--- _check_guard_arc
+--- _check_skill_clips
+--- _check_titan_grip
+--- _check_asc_clips
+--only: 15 grupos
+
+=== 24626 passed, 0 failed ===

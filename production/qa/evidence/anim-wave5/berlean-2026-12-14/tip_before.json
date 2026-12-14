@@ -1,0 +1,3312 @@
+[
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_spin",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 8,
+  "table_tip": [
+   0.436,
+   1.643,
+   -0.099
+  ],
+  "tip": [
+   0.191,
+   0.842,
+   1.538
+  ],
+  "shift": [
+   -0.245,
+   -0.801,
+   1.637
+  ],
+  "dist": 1.839,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "spin",
+   "sweep_dx_m": 0.4
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": -2.27
+  },
+  "differs": [
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.81
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_spin",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 8,
+  "table_tip": [
+   0.547,
+   1.356,
+   -0.213
+  ],
+  "tip": [
+   -0.095,
+   0.824,
+   1.24
+  ],
+  "shift": [
+   -0.642,
+   -0.532,
+   1.453
+  ],
+  "dist": 1.675,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "spin",
+   "sweep_dx_m": 0.65
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": 0,
+   "type": "thrust",
+   "sweep_dx_m": -2.12
+  },
+  "differs": [
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.8
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_2h",
+  "piece": "wpn_main_claw",
+  "offhand": "claw",
+  "impact": 10,
+  "table_tip": [
+   -0.01,
+   0.59,
+   1.61
+  ],
+  "tip": [
+   0.363,
+   0.244,
+   0.173
+  ],
+  "shift": [
+   0.373,
+   -0.346,
+   -1.437
+  ],
+  "dist": 1.524,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.87
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 0.21
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.24
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_2h",
+  "piece": "wpn_off_claw",
+  "offhand": "claw",
+  "impact": 10,
+  "table_tip": [
+   -0.05,
+   0.12,
+   1.31
+  ],
+  "tip": [
+   -0.228,
+   0.45,
+   -0.075
+  ],
+  "shift": [
+   -0.178,
+   0.33,
+   -1.385
+  ],
+  "dist": 1.435,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.27
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 0,
+   "type": "overhead",
+   "sweep_dx_m": 0.1
+  },
+  "differs": [
+   "sweep_fast"
+  ],
+  "h_min": 0.33
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_spin",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 8,
+  "table_tip": [
+   -0.28,
+   1.152,
+   -0.065
+  ],
+  "tip": [
+   0.257,
+   0.762,
+   -1.189
+  ],
+  "shift": [
+   0.537,
+   -0.39,
+   -1.124
+  ],
+  "dist": 1.305,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "spin",
+   "sweep_dx_m": -0.05
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 2.22
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.76
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_spin",
+  "piece": "wpn_main_claw",
+  "offhand": "claw",
+  "impact": 8,
+  "table_tip": [
+   0.783,
+   0.525,
+   -0.32
+  ],
+  "tip": [
+   -0.3,
+   0.8,
+   0.306
+  ],
+  "shift": [
+   -1.083,
+   0.275,
+   0.626
+  ],
+  "dist": 1.281,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "spin",
+   "sweep_dx_m": 0.95
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "thrust",
+   "sweep_dx_m": -0.85
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.78
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_charge",
+  "piece": "wpn_off_claw",
+  "offhand": "claw",
+  "impact": 5,
+  "table_tip": [
+   0.189,
+   0.686,
+   0.949
+  ],
+  "tip": [
+   0.685,
+   0.194,
+   0.013
+  ],
+  "shift": [
+   0.496,
+   -0.492,
+   -0.936
+  ],
+  "dist": 1.168,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "static",
+   "sweep_dx_m": 0.0
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.56
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.19
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_spin",
+  "piece": "wpn_off_claw",
+  "offhand": "claw",
+  "impact": 8,
+  "table_tip": [
+   -0.376,
+   0.76,
+   -0.836
+  ],
+  "tip": [
+   0.518,
+   0.631,
+   -0.277
+  ],
+  "shift": [
+   0.894,
+   -0.129,
+   0.559
+  ],
+  "dist": 1.062,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "spin",
+   "sweep_dx_m": 1.17
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 1.05
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.62
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_leap",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 12,
+  "table_tip": [
+   0.255,
+   -0.267,
+   0.967
+  ],
+  "tip": [
+   0.46,
+   0.677,
+   1.38
+  ],
+  "shift": [
+   0.205,
+   0.944,
+   0.413
+  ],
+  "dist": 1.051,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.49
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 1.7
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.61
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_claw",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 6,
+  "table_tip": [
+   0.255,
+   -0.206,
+   0.686
+  ],
+  "tip": [
+   0.577,
+   0.614,
+   1.026
+  ],
+  "shift": [
+   0.322,
+   0.82,
+   0.34
+  ],
+  "dist": 0.944,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.5
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 1.97
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.35
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_finisher",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 10,
+  "table_tip": [
+   -0.23,
+   -0.06,
+   1.159
+  ],
+  "tip": [
+   -0.221,
+   0.796,
+   1.324
+  ],
+  "shift": [
+   0.009,
+   0.856,
+   0.165
+  ],
+  "dist": 0.872,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 0,
+   "type": "overhead",
+   "sweep_dx_m": 0.34
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "overhead",
+   "sweep_dx_m": -0.13
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast"
+  ],
+  "h_min": 0.8
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_flurry",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 5,
+  "table_tip": [
+   0.258,
+   1.431,
+   0.667
+  ],
+  "tip": [
+   0.255,
+   0.701,
+   0.992
+  ],
+  "shift": [
+   -0.003,
+   -0.73,
+   0.325
+  ],
+  "dist": 0.799,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.63
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -1.42
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.35
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_dagger",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 5,
+  "table_tip": [
+   0.298,
+   1.212,
+   1.1
+  ],
+  "tip": [
+   0.664,
+   0.63,
+   1.406
+  ],
+  "shift": [
+   0.366,
+   -0.582,
+   0.306
+  ],
+  "dist": 0.753,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "diagonal",
+   "sweep_dx_m": 0.88
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 0.66
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.42
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_leap",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 12,
+  "table_tip": [
+   0.23,
+   0.039,
+   0.85
+  ],
+  "tip": [
+   0.334,
+   0.762,
+   0.996
+  ],
+  "shift": [
+   0.104,
+   0.723,
+   0.146
+  ],
+  "dist": 0.745,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.43
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 1.13
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.71
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_1h_a",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 7,
+  "table_tip": [
+   0.679,
+   0.857,
+   0.892
+  ],
+  "tip": [
+   1.118,
+   0.704,
+   0.353
+  ],
+  "shift": [
+   0.439,
+   -0.153,
+   -0.539
+  ],
+  "dist": 0.712,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 1.98
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 1.96
+  },
+  "differs": [],
+  "h_min": 0.52
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_2h",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 10,
+  "table_tip": [
+   -0.01,
+   0.59,
+   1.61
+  ],
+  "tip": [
+   0.27,
+   0.224,
+   1.126
+  ],
+  "shift": [
+   0.28,
+   -0.366,
+   -0.484
+  ],
+  "dist": 0.668,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.88
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.54
+  },
+  "differs": [],
+  "h_min": 0.22
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_charge",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 5,
+  "table_tip": [
+   0.308,
+   0.978,
+   0.138
+  ],
+  "tip": [
+   0.417,
+   0.74,
+   0.752
+  ],
+  "shift": [
+   0.109,
+   -0.238,
+   0.614
+  ],
+  "dist": 0.667,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "static",
+   "sweep_dx_m": 0.0
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": -1,
+   "type": "thrust",
+   "sweep_dx_m": 0.23
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.57
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_thrust",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 6,
+  "table_tip": [
+   0.298,
+   1.202,
+   1.16
+  ],
+  "tip": [
+   0.566,
+   0.705,
+   1.506
+  ],
+  "shift": [
+   0.268,
+   -0.497,
+   0.346
+  ],
+  "dist": 0.662,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "diagonal",
+   "sweep_dx_m": 0.72
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": -1,
+   "type": "thrust",
+   "sweep_dx_m": 0.36
+  },
+  "differs": [
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.41
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_finisher",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 10,
+  "table_tip": [
+   -0.18,
+   0.206,
+   0.973
+  ],
+  "tip": [
+   -0.113,
+   0.853,
+   0.93
+  ],
+  "shift": [
+   0.067,
+   0.647,
+   -0.043
+  ],
+  "dist": 0.652,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 0,
+   "type": "overhead",
+   "sweep_dx_m": 0.3
+  },
+  "now": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "overhead",
+   "sweep_dx_m": -0.1
+  },
+  "differs": [
+   "sweep"
+  ],
+  "h_min": 0.85
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_claw",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 6,
+  "table_tip": [
+   0.23,
+   0.1,
+   0.568
+  ],
+  "tip": [
+   0.433,
+   0.712,
+   0.651
+  ],
+  "shift": [
+   0.203,
+   0.612,
+   0.083
+  ],
+  "dist": 0.65,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.43
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 1.4
+  },
+  "differs": [],
+  "h_min": 0.62
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_sweep_2h",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 8,
+  "table_tip": [
+   0.62,
+   0.92,
+   1.37
+  ],
+  "tip": [
+   0.975,
+   0.488,
+   1.106
+  ],
+  "shift": [
+   0.355,
+   -0.432,
+   -0.264
+  ],
+  "dist": 0.618,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 2.45
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 2.22
+  },
+  "differs": [],
+  "h_min": 0.49
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_flurry",
+  "piece": "wpn_off_claw",
+  "offhand": "claw",
+  "impact": 5,
+  "table_tip": [
+   0.523,
+   0.184,
+   0.362
+  ],
+  "tip": [
+   -0.019,
+   0.359,
+   0.6
+  ],
+  "shift": [
+   -0.542,
+   0.175,
+   0.238
+  ],
+  "dist": 0.617,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.61
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -0.38
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast"
+  ],
+  "h_min": 0.31
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_1h_a",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 7,
+  "table_tip": [
+   0.523,
+   0.778,
+   0.613
+  ],
+  "tip": [
+   0.794,
+   0.701,
+   0.098
+  ],
+  "shift": [
+   0.271,
+   -0.077,
+   -0.515
+  ],
+  "dist": 0.587,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 1.48
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 1.21
+  },
+  "differs": [],
+  "h_min": 0.61
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_1h_b",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 7,
+  "table_tip": [
+   -0.822,
+   0.781,
+   0.742
+  ],
+  "tip": [
+   -1.283,
+   0.674,
+   0.4
+  ],
+  "shift": [
+   -0.461,
+   -0.107,
+   -0.342
+  ],
+  "dist": 0.584,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -1.91
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -2.02
+  },
+  "differs": [],
+  "h_min": 0.54
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_leap",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 12,
+  "table_tip": [
+   -0.23,
+   0.039,
+   0.85
+  ],
+  "tip": [
+   -0.37,
+   0.523,
+   1.129
+  ],
+  "shift": [
+   -0.14,
+   0.484,
+   0.279
+  ],
+  "dist": 0.576,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "overhead",
+   "sweep_dx_m": -0.42
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -1.36
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.46
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_axe_a",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 5,
+  "table_tip": [
+   0.16,
+   0.6,
+   1.62
+  ],
+  "tip": [
+   0.263,
+   0.148,
+   1.3
+  ],
+  "shift": [
+   0.103,
+   -0.452,
+   -0.32
+  ],
+  "dist": 0.563,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 1.38
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 1.18
+  },
+  "differs": [],
+  "h_min": 0.07
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_2h",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 10,
+  "table_tip": [
+   -0.05,
+   0.13,
+   1.31
+  ],
+  "tip": [
+   -0.345,
+   0.205,
+   0.843
+  ],
+  "shift": [
+   -0.295,
+   0.075,
+   -0.467
+  ],
+  "dist": 0.557,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.26
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.11
+  },
+  "differs": [],
+  "h_min": 0.17
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_axe_b",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 5,
+  "table_tip": [
+   -0.15,
+   0.6,
+   1.62
+  ],
+  "tip": [
+   -0.258,
+   0.156,
+   1.31
+  ],
+  "shift": [
+   -0.108,
+   -0.444,
+   -0.31
+  ],
+  "dist": 0.552,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "overhead",
+   "sweep_dx_m": -1.14
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "overhead",
+   "sweep_dx_m": -1.08
+  },
+  "differs": [],
+  "h_min": 0.08
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_dagger",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 5,
+  "table_tip": [
+   0.348,
+   0.926,
+   0.946
+  ],
+  "tip": [
+   0.706,
+   0.512,
+   1.013
+  ],
+  "shift": [
+   0.358,
+   -0.414,
+   0.067
+  ],
+  "dist": 0.551,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.98
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "diagonal",
+   "sweep_dx_m": 1.01
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.38
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_thrust",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 6,
+  "table_tip": [
+   0.348,
+   0.916,
+   1.006
+  ],
+  "tip": [
+   0.646,
+   0.543,
+   1.135
+  ],
+  "shift": [
+   0.298,
+   -0.373,
+   0.129
+  ],
+  "dist": 0.495,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.88
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 0.79
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.37
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_flurry",
+  "piece": "wpn_main_claw",
+  "offhand": "claw",
+  "impact": 5,
+  "table_tip": [
+   -0.252,
+   0.443,
+   0.238
+  ],
+  "tip": [
+   -0.357,
+   0.661,
+   -0.185
+  ],
+  "shift": [
+   -0.105,
+   0.218,
+   -0.423
+  ],
+  "dist": 0.487,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 0,
+   "type": "overhead",
+   "sweep_dx_m": 0.22
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 0.57
+  },
+  "differs": [
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.32
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_1h_b",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 7,
+  "table_tip": [
+   -0.516,
+   0.881,
+   0.674
+  ],
+  "tip": [
+   -0.946,
+   0.897,
+   0.487
+  ],
+  "shift": [
+   -0.43,
+   0.016,
+   -0.187
+  ],
+  "dist": 0.469,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -1.44
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -1.7
+  },
+  "differs": [],
+  "h_min": 0.74
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_slash_shot",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 9,
+  "table_tip": [
+   0.023,
+   0.06,
+   0.746
+  ],
+  "tip": [
+   0.137,
+   0.34,
+   1.088
+  ],
+  "shift": [
+   0.114,
+   0.28,
+   0.342
+  ],
+  "dist": 0.456,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "static",
+   "sweep_dx_m": 0.02
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.28
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.23
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_finisher",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 10,
+  "table_tip": [
+   -0.12,
+   0.514,
+   0.877
+  ],
+  "tip": [
+   -0.404,
+   0.174,
+   0.882
+  ],
+  "shift": [
+   -0.284,
+   -0.34,
+   0.005
+  ],
+  "dist": 0.443,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "diagonal",
+   "sweep_dx_m": -0.6
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -1.28
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.17
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_charge",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 5,
+  "table_tip": [
+   -0.195,
+   1.305,
+   0.903
+  ],
+  "tip": [
+   0.206,
+   1.399,
+   1.044
+  ],
+  "shift": [
+   0.401,
+   0.094,
+   0.141
+  ],
+  "dist": 0.435,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "static",
+   "sweep_dx_m": -0.02
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 0.36
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 1.12
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_claw",
+  "piece": "wpn_main_claw",
+  "offhand": "claw",
+  "impact": 6,
+  "table_tip": [
+   -0.024,
+   0.837,
+   0.181
+  ],
+  "tip": [
+   -0.187,
+   0.537,
+   -0.057
+  ],
+  "shift": [
+   -0.163,
+   -0.3,
+   -0.238
+  ],
+  "dist": 0.416,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.24
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": 0,
+   "type": "thrust",
+   "sweep_dx_m": -0.15
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.49
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_finisher",
+  "piece": "wpn_main_claw",
+  "offhand": "claw",
+  "impact": 10,
+  "table_tip": [
+   -0.018,
+   0.763,
+   0.324
+  ],
+  "tip": [
+   0.037,
+   0.476,
+   0.062
+  ],
+  "shift": [
+   0.055,
+   -0.287,
+   -0.262
+  ],
+  "dist": 0.392,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.27
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.31
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.48
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_leap",
+  "piece": "wpn_main_claw",
+  "offhand": "claw",
+  "impact": 12,
+  "table_tip": [
+   -0.024,
+   0.776,
+   0.463
+  ],
+  "tip": [
+   -0.175,
+   0.502,
+   0.228
+  ],
+  "shift": [
+   -0.151,
+   -0.274,
+   -0.235
+  ],
+  "dist": 0.391,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.24
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": 0,
+   "type": "thrust",
+   "sweep_dx_m": -0.2
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.5
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_flurry",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 5,
+  "table_tip": [
+   0.071,
+   1.193,
+   0.537
+  ],
+  "tip": [
+   0.123,
+   0.836,
+   0.625
+  ],
+  "shift": [
+   0.052,
+   -0.357,
+   0.088
+  ],
+  "dist": 0.371,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.6
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -0.84
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.42
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_claw",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 6,
+  "table_tip": [
+   -0.214,
+   0.104,
+   0.603
+  ],
+  "tip": [
+   -0.459,
+   0.32,
+   0.756
+  ],
+  "shift": [
+   -0.245,
+   0.216,
+   0.153
+  ],
+  "dist": 0.361,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -0.64
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -0.9
+  },
+  "differs": [],
+  "h_min": 0.22
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_sweep",
+  "piece": "wpn_main_claw",
+  "offhand": "claw",
+  "impact": 8,
+  "table_tip": [
+   -0.049,
+   0.446,
+   0.923
+  ],
+  "tip": [
+   -0.238,
+   0.278,
+   0.687
+  ],
+  "shift": [
+   -0.189,
+   -0.168,
+   -0.236
+  ],
+  "dist": 0.346,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": -0.01
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 0.51
+  },
+  "differs": [
+   "sweep"
+  ],
+  "h_min": 0.25
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_dagger",
+  "piece": "wpn_main_claw",
+  "offhand": "claw",
+  "impact": 5,
+  "table_tip": [
+   0.277,
+   0.198,
+   0.475
+  ],
+  "tip": [
+   0.298,
+   0.343,
+   0.163
+  ],
+  "shift": [
+   0.021,
+   0.145,
+   -0.312
+  ],
+  "dist": 0.345,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.82
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 1.1
+  },
+  "differs": [],
+  "h_min": 0.19
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_slash_shot",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 9,
+  "table_tip": [
+   0.063,
+   0.311,
+   0.537
+  ],
+  "tip": [
+   0.234,
+   0.524,
+   0.731
+  ],
+  "shift": [
+   0.171,
+   0.213,
+   0.194
+  ],
+  "dist": 0.335,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "static",
+   "sweep_dx_m": 0.02
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.17
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.25
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_axe_b",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 5,
+  "table_tip": [
+   -1.29,
+   1.02,
+   0.13
+  ],
+  "tip": [
+   -1.175,
+   0.848,
+   -0.115
+  ],
+  "shift": [
+   0.115,
+   -0.172,
+   -0.245
+  ],
+  "dist": 0.321,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": -0.24
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "thrust",
+   "sweep_dx_m": -0.27
+  },
+  "differs": [
+   "sweep_fast"
+  ],
+  "h_min": 0.39
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_2h",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 10,
+  "table_tip": [
+   -0.01,
+   0.59,
+   1.61
+  ],
+  "tip": [
+   0.046,
+   0.316,
+   1.459
+  ],
+  "shift": [
+   0.056,
+   -0.274,
+   -0.151
+  ],
+  "dist": 0.318,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.88
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 0,
+   "type": "overhead",
+   "sweep_dx_m": 0.62
+  },
+  "differs": [
+   "sweep_fast"
+  ],
+  "h_min": 0.3
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_1h_b",
+  "piece": "wpn_main_claw",
+  "offhand": "claw",
+  "impact": 7,
+  "table_tip": [
+   0.296,
+   0.966,
+   0.374
+  ],
+  "tip": [
+   0.009,
+   0.969,
+   0.483
+  ],
+  "shift": [
+   -0.287,
+   0.003,
+   0.109
+  ],
+  "dist": 0.307,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "thrust",
+   "sweep_dx_m": -0.03
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": -0.36
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast"
+  ],
+  "h_min": 0.48
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_sweep",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 8,
+  "table_tip": [
+   -0.182,
+   1.311,
+   0.114
+  ],
+  "tip": [
+   -0.055,
+   1.53,
+   0.285
+  ],
+  "shift": [
+   0.127,
+   0.219,
+   0.171
+  ],
+  "dist": 0.306,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.99
+  },
+  "now": {
+   "sweep": 0,
+   "sweep_fast": -1,
+   "type": "overhead",
+   "sweep_dx_m": -0.09
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.49
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_flurry",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 5,
+  "table_tip": [
+   0.344,
+   1.024,
+   0.218
+  ],
+  "tip": [
+   0.129,
+   1.218,
+   0.204
+  ],
+  "shift": [
+   -0.215,
+   0.194,
+   -0.014
+  ],
+  "dist": 0.29,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.09
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "diagonal",
+   "sweep_dx_m": -0.11
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 1.19
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_thrust",
+  "piece": "wpn_main_claw",
+  "offhand": "claw",
+  "impact": 6,
+  "table_tip": [
+   0.277,
+   0.188,
+   0.535
+  ],
+  "tip": [
+   0.328,
+   0.289,
+   0.268
+  ],
+  "shift": [
+   0.051,
+   0.101,
+   -0.267
+  ],
+  "dist": 0.29,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.9
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 1.14
+  },
+  "differs": [],
+  "h_min": 0.19
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_dagger",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 5,
+  "table_tip": [
+   0.409,
+   0.879,
+   0.369
+  ],
+  "tip": [
+   0.53,
+   0.767,
+   0.597
+  ],
+  "shift": [
+   0.121,
+   -0.112,
+   0.228
+  ],
+  "dist": 0.281,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": -0.01
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "diagonal",
+   "sweep_dx_m": 0.33
+  },
+  "differs": [
+   "sweep",
+   "type"
+  ],
+  "h_min": 0.76
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_thrust",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 6,
+  "table_tip": [
+   0.409,
+   0.869,
+   0.429
+  ],
+  "tip": [
+   0.528,
+   0.761,
+   0.655
+  ],
+  "shift": [
+   0.119,
+   -0.108,
+   0.226
+  ],
+  "dist": 0.277,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.01
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 0.33
+  },
+  "differs": [
+   "sweep",
+   "type"
+  ],
+  "h_min": 0.75
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_dual_a",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 5,
+  "table_tip": [
+   0.495,
+   1.055,
+   0.171
+  ],
+  "tip": [
+   0.538,
+   1.158,
+   -0.066
+  ],
+  "shift": [
+   0.043,
+   0.103,
+   -0.237
+  ],
+  "dist": 0.262,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.19
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.5
+  },
+  "differs": [],
+  "h_min": 0.91
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_finisher",
+  "piece": "wpn_off_claw",
+  "offhand": "claw",
+  "impact": 10,
+  "table_tip": [
+   -0.071,
+   0.104,
+   0.11
+  ],
+  "tip": [
+   -0.022,
+   0.342,
+   0.021
+  ],
+  "shift": [
+   0.049,
+   0.238,
+   -0.089
+  ],
+  "dist": 0.259,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "overhead",
+   "sweep_dx_m": -0.85
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "overhead",
+   "sweep_dx_m": -0.63
+  },
+  "differs": [],
+  "h_min": 0.29
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_charge",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 5,
+  "table_tip": [
+   -0.244,
+   1.116,
+   0.639
+  ],
+  "tip": [
+   -0.051,
+   1.203,
+   0.787
+  ],
+  "shift": [
+   0.193,
+   0.087,
+   0.148
+  ],
+  "dist": 0.258,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "static",
+   "sweep_dx_m": -0.01
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 0.17
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.88
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_dual_a",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 5,
+  "table_tip": [
+   0.247,
+   1.131,
+   -0.073
+  ],
+  "tip": [
+   0.134,
+   1.298,
+   0.088
+  ],
+  "shift": [
+   -0.113,
+   0.167,
+   0.161
+  ],
+  "dist": 0.258,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "diagonal",
+   "sweep_dx_m": -0.27
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -0.37
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.79
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_charge",
+  "piece": "wpn_main_claw",
+  "offhand": "claw",
+  "impact": 5,
+  "table_tip": [
+   -0.281,
+   0.465,
+   0.062
+  ],
+  "tip": [
+   -0.273,
+   0.405,
+   0.307
+  ],
+  "shift": [
+   0.008,
+   -0.06,
+   0.245
+  ],
+  "dist": 0.252,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "static",
+   "sweep_dx_m": 0.02
+  },
+  "now": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "thrust",
+   "sweep_dx_m": 0.02
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.29
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_dual_b",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 5,
+  "table_tip": [
+   -0.072,
+   1.318,
+   0.499
+  ],
+  "tip": [
+   0.116,
+   1.457,
+   0.408
+  ],
+  "shift": [
+   0.188,
+   0.139,
+   -0.091
+  ],
+  "dist": 0.251,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 0.48
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 0.27
+  },
+  "differs": [],
+  "h_min": 1.28
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_staff",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 7,
+  "table_tip": [
+   0.327,
+   0.852,
+   0.958
+  ],
+  "tip": [
+   0.537,
+   0.744,
+   1.015
+  ],
+  "shift": [
+   0.21,
+   -0.108,
+   0.057
+  ],
+  "dist": 0.243,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.14
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.53
+  },
+  "differs": [],
+  "h_min": 0.74
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_1h_a",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 7,
+  "table_tip": [
+   0.259,
+   1.064,
+   0.253
+  ],
+  "tip": [
+   0.25,
+   1.1,
+   0.485
+  ],
+  "shift": [
+   -0.009,
+   0.036,
+   0.232
+  ],
+  "dist": 0.235,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.16
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.27
+  },
+  "differs": [],
+  "h_min": 1.08
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_1h_b",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 7,
+  "table_tip": [
+   0.203,
+   1.137,
+   0.265
+  ],
+  "tip": [
+   0.062,
+   1.249,
+   0.416
+  ],
+  "shift": [
+   -0.141,
+   0.112,
+   0.151
+  ],
+  "dist": 0.235,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "thrust",
+   "sweep_dx_m": -0.06
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": 0,
+   "type": "thrust",
+   "sweep_dx_m": -0.2
+  },
+  "differs": [
+   "sweep"
+  ],
+  "h_min": 1.2
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_claw",
+  "piece": "wpn_off_claw",
+  "offhand": "claw",
+  "impact": 6,
+  "table_tip": [
+   0.021,
+   0.709,
+   0.023
+  ],
+  "tip": [
+   0.03,
+   0.488,
+   -0.05
+  ],
+  "shift": [
+   0.009,
+   -0.221,
+   -0.073
+  ],
+  "dist": 0.233,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "overhead",
+   "sweep_dx_m": -0.79
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -0.39
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.29
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_sweep",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 8,
+  "table_tip": [
+   0.347,
+   1.026,
+   0.197
+  ],
+  "tip": [
+   0.221,
+   1.132,
+   0.357
+  ],
+  "shift": [
+   -0.126,
+   0.106,
+   0.16
+  ],
+  "dist": 0.23,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "static",
+   "sweep_dx_m": -0.07
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -0.17
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 1.13
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_staff",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 7,
+  "table_tip": [
+   0.325,
+   1.0,
+   1.252
+  ],
+  "tip": [
+   0.49,
+   0.916,
+   1.388
+  ],
+  "shift": [
+   0.165,
+   -0.084,
+   0.136
+  ],
+  "dist": 0.23,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 1,
+   "type": "diagonal",
+   "sweep_dx_m": -0.0
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.64
+  },
+  "differs": [
+   "sweep",
+   "type"
+  ],
+  "h_min": 0.92
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_staff",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 7,
+  "table_tip": [
+   0.362,
+   1.164,
+   0.148
+  ],
+  "tip": [
+   0.361,
+   1.324,
+   0.307
+  ],
+  "shift": [
+   -0.001,
+   0.16,
+   0.159
+  ],
+  "dist": 0.226,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": -1,
+   "type": "overhead",
+   "sweep_dx_m": -0.07
+  },
+  "now": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "thrust",
+   "sweep_dx_m": 0.02
+  },
+  "differs": [
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 1.18
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_slash_shot",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 9,
+  "table_tip": [
+   0.117,
+   1.327,
+   0.33
+  ],
+  "tip": [
+   0.18,
+   1.444,
+   0.512
+  ],
+  "shift": [
+   0.063,
+   0.117,
+   0.182
+  ],
+  "dist": 0.225,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "thrust",
+   "sweep_dx_m": 0.09
+  },
+  "now": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "thrust",
+   "sweep_dx_m": 0.04
+  },
+  "differs": [],
+  "h_min": 1.29
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_dual_a",
+  "piece": "wpn_main_axe2h",
+  "offhand": "",
+  "impact": 5,
+  "table_tip": [
+   0.58,
+   1.303,
+   0.369
+  ],
+  "tip": [
+   0.662,
+   1.424,
+   0.224
+  ],
+  "shift": [
+   0.082,
+   0.121,
+   -0.145
+  ],
+  "dist": 0.206,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.04
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.71
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast"
+  ],
+  "h_min": 0.98
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_leap",
+  "piece": "wpn_off_claw",
+  "offhand": "claw",
+  "impact": 12,
+  "table_tip": [
+   0.024,
+   0.776,
+   0.463
+  ],
+  "tip": [
+   0.169,
+   0.688,
+   0.354
+  ],
+  "shift": [
+   0.145,
+   -0.088,
+   -0.109
+  ],
+  "dist": 0.202,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "overhead",
+   "sweep_dx_m": -0.24
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 0,
+   "type": "thrust",
+   "sweep_dx_m": 0.16
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.68
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_dual_b",
+  "piece": "wpn_off_claw",
+  "offhand": "claw",
+  "impact": 5,
+  "table_tip": [
+   -0.542,
+   0.621,
+   -0.028
+  ],
+  "tip": [
+   -0.451,
+   0.679,
+   -0.177
+  ],
+  "shift": [
+   0.091,
+   0.058,
+   -0.149
+  ],
+  "dist": 0.184,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "diagonal",
+   "sweep_dx_m": -0.54
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "diagonal",
+   "sweep_dx_m": -0.61
+  },
+  "differs": [],
+  "h_min": 0.31
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_dual_b",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 5,
+  "table_tip": [
+   -0.026,
+   1.053,
+   0.524
+  ],
+  "tip": [
+   -0.163,
+   1.13,
+   0.617
+  ],
+  "shift": [
+   -0.137,
+   0.077,
+   0.093
+  ],
+  "dist": 0.183,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": -1,
+   "type": "thrust",
+   "sweep_dx_m": -0.02
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "thrust",
+   "sweep_dx_m": -0.46
+  },
+  "differs": [
+   "sweep"
+  ],
+  "h_min": 0.57
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_axe_a",
+  "piece": "wpn_off_axe",
+  "offhand": "axe",
+  "impact": 5,
+  "table_tip": [
+   1.32,
+   0.98,
+   0.07
+  ],
+  "tip": [
+   1.178,
+   0.892,
+   -0.003
+  ],
+  "shift": [
+   -0.142,
+   -0.088,
+   -0.073
+  ],
+  "dist": 0.182,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": -1,
+   "type": "thrust",
+   "sweep_dx_m": 0.13
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "diagonal",
+   "sweep_dx_m": 0.34
+  },
+  "differs": [
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.42
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_dual_b",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 5,
+  "table_tip": [
+   -0.099,
+   0.991,
+   0.477
+  ],
+  "tip": [
+   0.048,
+   1.072,
+   0.54
+  ],
+  "shift": [
+   0.147,
+   0.081,
+   0.063
+  ],
+  "dist": 0.179,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 0,
+   "type": "diagonal",
+   "sweep_dx_m": 0.15
+  },
+  "now": {
+   "sweep": 0,
+   "sweep_fast": -1,
+   "type": "thrust",
+   "sweep_dx_m": -0.04
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.89
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_slash_shot",
+  "piece": "wpn_main_claw",
+  "offhand": "claw",
+  "impact": 9,
+  "table_tip": [
+   -0.02,
+   0.905,
+   -0.093
+  ],
+  "tip": [
+   -0.016,
+   0.751,
+   -0.165
+  ],
+  "shift": [
+   0.004,
+   -0.154,
+   -0.072
+  ],
+  "dist": 0.17,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "static",
+   "sweep_dx_m": 0.01
+  },
+  "now": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "static",
+   "sweep_dx_m": -0.1
+  },
+  "differs": [],
+  "h_min": 0.39
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_dual_b",
+  "piece": "wpn_main_claw",
+  "offhand": "claw",
+  "impact": 5,
+  "table_tip": [
+   -0.318,
+   0.174,
+   0.273
+  ],
+  "tip": [
+   -0.38,
+   0.226,
+   0.406
+  ],
+  "shift": [
+   -0.062,
+   0.052,
+   0.133
+  ],
+  "dist": 0.156,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "diagonal",
+   "sweep_dx_m": -0.76
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -0.59
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.14
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_sweep",
+  "piece": "wpn_main_axe",
+  "offhand": "axe",
+  "impact": 8,
+  "table_tip": [
+   -0.166,
+   1.112,
+   0.375
+  ],
+  "tip": [
+   -0.245,
+   1.209,
+   0.463
+  ],
+  "shift": [
+   -0.079,
+   0.097,
+   0.088
+  ],
+  "dist": 0.153,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "diagonal",
+   "sweep_dx_m": 0.72
+  },
+  "now": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "overhead",
+   "sweep_dx_m": -0.04
+  },
+  "differs": [
+   "sweep",
+   "sweep_fast",
+   "type"
+  ],
+  "h_min": 0.29
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_dual_a",
+  "piece": "wpn_main_claw",
+  "offhand": "claw",
+  "impact": 5,
+  "table_tip": [
+   0.17,
+   0.327,
+   -0.178
+  ],
+  "tip": [
+   0.068,
+   0.353,
+   -0.287
+  ],
+  "shift": [
+   -0.102,
+   0.026,
+   -0.109
+  ],
+  "dist": 0.152,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.61
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 0.18
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.14
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_1h_b",
+  "piece": "wpn_off_claw",
+  "offhand": "claw",
+  "impact": 7,
+  "table_tip": [
+   -0.263,
+   0.546,
+   0.703
+  ],
+  "tip": [
+   -0.318,
+   0.408,
+   0.671
+  ],
+  "shift": [
+   -0.055,
+   -0.138,
+   -0.032
+  ],
+  "dist": 0.152,
+  "table": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -0.79
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "horizontal",
+   "sweep_dx_m": -0.43
+  },
+  "differs": [],
+  "h_min": 0.3
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_sweep",
+  "piece": "wpn_off_claw",
+  "offhand": "claw",
+  "impact": 8,
+  "table_tip": [
+   0.542,
+   0.188,
+   0.324
+  ],
+  "tip": [
+   0.645,
+   0.274,
+   0.333
+  ],
+  "shift": [
+   0.103,
+   0.086,
+   0.009
+  ],
+  "dist": 0.134,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "diagonal",
+   "sweep_dx_m": 0.85
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.65
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.27
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_slash_shot",
+  "piece": "wpn_off_claw",
+  "offhand": "claw",
+  "impact": 9,
+  "table_tip": [
+   0.277,
+   0.707,
+   0.919
+  ],
+  "tip": [
+   0.274,
+   0.586,
+   0.926
+  ],
+  "shift": [
+   -0.003,
+   -0.121,
+   0.007
+  ],
+  "dist": 0.121,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "overhead",
+   "sweep_dx_m": 0.08
+  },
+  "now": {
+   "sweep": 0,
+   "sweep_fast": 0,
+   "type": "static",
+   "sweep_dx_m": 0.05
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.37
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_1h_a",
+  "piece": "wpn_main_claw",
+  "offhand": "claw",
+  "impact": 7,
+  "table_tip": [
+   -0.056,
+   0.535,
+   0.011
+  ],
+  "tip": [
+   -0.148,
+   0.577,
+   -0.025
+  ],
+  "shift": [
+   -0.092,
+   0.042,
+   -0.036
+  ],
+  "dist": 0.107,
+  "table": {
+   "sweep": 0,
+   "sweep_fast": -1,
+   "type": "thrust",
+   "sweep_dx_m": 0.07
+  },
+  "now": {
+   "sweep": -1,
+   "sweep_fast": -1,
+   "type": "thrust",
+   "sweep_dx_m": -0.29
+  },
+  "differs": [
+   "sweep"
+  ],
+  "h_min": 0.49
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_dual_a",
+  "piece": "wpn_off_claw",
+  "offhand": "claw",
+  "impact": 5,
+  "table_tip": [
+   0.283,
+   0.561,
+   0.583
+  ],
+  "tip": [
+   0.306,
+   0.495,
+   0.58
+  ],
+  "shift": [
+   0.023,
+   -0.066,
+   -0.003
+  ],
+  "dist": 0.07,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.42
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.44
+  },
+  "differs": [],
+  "h_min": 0.31
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_1h_a",
+  "piece": "wpn_off_claw",
+  "offhand": "claw",
+  "impact": 7,
+  "table_tip": [
+   0.687,
+   0.307,
+   0.267
+  ],
+  "tip": [
+   0.73,
+   0.315,
+   0.218
+  ],
+  "shift": [
+   0.043,
+   0.008,
+   -0.049
+  ],
+  "dist": 0.066,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "horizontal",
+   "sweep_dx_m": 0.86
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 0.31
+  },
+  "differs": [
+   "type"
+  ],
+  "h_min": 0.3
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_thrust",
+  "piece": "wpn_off_claw",
+  "offhand": "claw",
+  "impact": 6,
+  "table_tip": [
+   0.592,
+   0.242,
+   -0.146
+  ],
+  "tip": [
+   0.628,
+   0.282,
+   -0.169
+  ],
+  "shift": [
+   0.036,
+   0.04,
+   -0.023
+  ],
+  "dist": 0.059,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 0.86
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 0.49
+  },
+  "differs": [],
+  "h_min": 0.28
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_dagger",
+  "piece": "wpn_off_claw",
+  "offhand": "claw",
+  "impact": 5,
+  "table_tip": [
+   0.592,
+   0.252,
+   -0.206
+  ],
+  "tip": [
+   0.626,
+   0.292,
+   -0.229
+  ],
+  "shift": [
+   0.034,
+   0.04,
+   -0.023
+  ],
+  "dist": 0.057,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 0.87
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "thrust",
+   "sweep_dx_m": 0.5
+  },
+  "differs": [],
+  "h_min": 0.28
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_staff",
+  "piece": "wpn_off_claw",
+  "offhand": "claw",
+  "impact": 7,
+  "table_tip": [
+   0.543,
+   0.549,
+   0.737
+  ],
+  "tip": [
+   0.551,
+   0.495,
+   0.748
+  ],
+  "shift": [
+   0.008,
+   -0.054,
+   0.011
+  ],
+  "dist": 0.056,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.6
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "overhead",
+   "sweep_dx_m": 0.35
+  },
+  "differs": [],
+  "h_min": 0.5
+ },
+ {
+  "kit": "kit_berserker_male",
+  "clip": "atk_staff",
+  "piece": "wpn_main_claw",
+  "offhand": "claw",
+  "impact": 7,
+  "table_tip": [
+   0.119,
+   0.468,
+   0.206
+  ],
+  "tip": [
+   0.137,
+   0.419,
+   0.209
+  ],
+  "shift": [
+   0.018,
+   -0.049,
+   0.003
+  ],
+  "dist": 0.052,
+  "table": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "diagonal",
+   "sweep_dx_m": 0.41
+  },
+  "now": {
+   "sweep": 1,
+   "sweep_fast": 1,
+   "type": "diagonal",
+   "sweep_dx_m": 0.19
+  },
+  "differs": [],
+  "h_min": 0.42
+ }
+]
