@@ -611,7 +611,37 @@ static func pair_key(sid: String, second: bool = false) -> String:
 				key = k
 	return key
 
-## Ato IV (55, §8.3 opção (a)): a malha do 50 da build (ACT3_VISUALS) na cor de Balance.ACT4_COLORS. Vale para o conjunto da
+## Ato IV (55): malha própria da build no kit extra _a4 (pedido do jogador 2026-12-14: "o 50 e o 55 são iguais"); a cor
+## continua a de Balance.ACT4_COLORS e a arma a do 50. Build sem entrada aqui veste a malha do 50 na cor do 55 (§8.3 opção (a)).
+## "style" = estilo <pre>_<b>55 de ACT4_SETS (tools/blender/<classe>_sets.py); o ícone segue act4_icon (<pre>_<b>55).
+const ACT4_VISUALS := {
+	"berserker_executor": {"style": "ber_e55"},          # Quebra-Couraças: casca de Couraça como capuz que desce pelas costas, viseira de âmbar
+	"berserker_carniceiro": {"style": "ber_g55"},        # Caçador de Saltadores: capuz de musgo, olhos compostos de âmbar, quatro patas de Saltador nas costas
+	"berserker_punhos": {"style": "ber_m55"},            # Tambor de Favo: antenas, tambor sextavado de favo nas costas, manoplas de casca com âmbar
+	"paladin_guardiao": {"style": "pal_g55"},           # horn_helm + dome (tools/blender/swarm_sets.py)
+	"bishop_sacerdote": {"style": "bis_s55"},           # bead_veil + moth_wings (tools/blender/swarm_sets.py)
+	"druid_fera": {"style": "dru_w55"},                 # eye_hood + dorsal (tools/blender/swarm_sets.py)
+	"ranger_cacador": {"style": "ran_c55"},             # mantis_crest + moth_wings (tools/blender/swarm_sets.py)
+	"assassin_laminas": {"style": "ass_l55"},           # stinger_mask + dorsal (tools/blender/swarm_sets.py)
+	"elementalist_fogo": {"style": "ele_f55"},          # pyre_crown + egg_sacs (tools/blender/swarm_sets.py)
+	"necromancer_invocador": {"style": "nec_i55"},      # bell_cap + cocoon (tools/blender/swarm_sets.py)
+	"paladin_cruzado": {"style": "pal_c55"},            # mandible_crown + comb_banner (tools/blender/swarm_sets.py)
+	"bishop_inquisidor": {"style": "bis_i55"},          # comb_mitre + hex_shield (tools/blender/swarm_sets.py)
+	"druid_guardiao_verde": {"style": "dru_b55"},       # mushroom_cap + cocoon (tools/blender/swarm_sets.py)
+	"ranger_atirador": {"style": "ran_a55"},            # stag_helm + spine_fan (tools/blender/swarm_sets.py)
+	"assassin_duelista": {"style": "ass_d55"},          # plume_hat + moth_wings (tools/blender/swarm_sets.py)
+	"elementalist_gelo": {"style": "ele_g55"},          # frost_comb + hex_shield (tools/blender/swarm_sets.py)
+	"necromancer_ceifador": {"style": "nec_c55"},       # mandible_hood + legs (tools/blender/swarm_sets.py)
+	"paladin_templario": {"style": "pal_t55"},          # horn_ring + spine_fan (tools/blender/swarm_sets.py)
+	"bishop_batalha": {"style": "bis_b55"},             # stag_helm + egg_sacs (tools/blender/swarm_sets.py)
+	"druid_xama": {"style": "dru_x55"},                 # coral_antlers + dragonfly (tools/blender/swarm_sets.py)
+	"ranger_lanceiro": {"style": "ran_l55"},            # goggle_cap + tail (tools/blender/swarm_sets.py)
+	"assassin_corsario": {"style": "ass_c55"},          # crescent_hat + membrane_cape (tools/blender/swarm_sets.py)
+	"elementalist_raio": {"style": "ele_r55"},          # storm_antennae + dragonfly (tools/blender/swarm_sets.py)
+	"necromancer_pestilento": {"style": "nec_s55"},     # cocoon_hood + membrane_cape (tools/blender/swarm_sets.py)
+}
+
+## Ato IV (55, §8.3 opção (a)): a malha do 50 da build (ACT3_VISUALS) na cor de Balance.ACT4_COLORS (ou a malha própria de ACT4_VISUALS). Vale para o conjunto da
 ## build e o híbrido do 55 (`second` = cor da 2ª build do par). {} = outro nível ou build sem visual do 50 (fica no visual do 50/Ato II).
 static func act4_of(sid: String, second: bool = false) -> Dictionary:
 	if int(sid.get_slice("_", sid.get_slice_count("_") - 1)) < Balance.ACT4_SET_LEVEL:          # 60 (Ato V) cai aqui até ter malha própria (WP7/WP11)
@@ -621,7 +651,8 @@ static func act4_of(sid: String, second: bool = false) -> Dictionary:
 	var cols: Array = Balance.ACT4_COLORS.get(key, [])
 	if a3.is_empty() or cols.size() < 3:
 		return {}
-	return {"style": a3["style"], "icon": act4_icon(str(a3["icon"])), "wpn": a3.get("wpn", a3["style"]), "color": cols[0], "accent": cols[1], "glow": cols[2], "act4": true}
+	var style: String = str((ACT4_VISUALS.get(key, {}) as Dictionary).get("style", a3["style"]))
+	return {"style": style, "icon": act4_icon(str(a3["icon"])), "wpn": a3.get("wpn", a3["style"]), "color": cols[0], "accent": cols[1], "glow": cols[2], "act4": true}
 
 ## Prefixo dos ícones do 55 (set_icons.tscn fotografa a malha do 50 na cor do 55): "pal_g50" -> "pal_g55".
 static func act4_icon(icon50: String) -> String:
@@ -678,6 +709,9 @@ static func set_accent(sid: String) -> Color:
 ## Estilo do nível 30 da build dona de um estilo do Ato II ("" = não é estilo do Ato II). O KitModel veste este quando as
 ## malhas do estilo não existem (kit extra `_a2` ausente): o boneco fica com o visual do 30 na cor do nível.
 static func act2_fallback_style(style: String) -> String:
+	for k: String in ACT4_VISUALS:          # estilo do 55 sem o kit extra _a4: a malha do 50 da build (na cor do 55)
+		if ACT4_VISUALS[k]["style"] == style:
+			return str(ACT3_VISUALS.get(k, {}).get("style", ""))
 	for k: String in ACT5_VISUALS:          # estilo do 60 sem o kit extra _a5: a malha do 50 da build (e dela para o Ato II e o 30)
 		if ACT5_VISUALS[k]["style"] == style:
 			return str(ACT3_VISUALS.get(k, {}).get("style", ""))

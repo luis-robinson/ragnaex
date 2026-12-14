@@ -1845,3 +1845,8 @@ def build_judgement_dawn(ck, base, mats, style):
 
 
 ACT5_SETS = {"pal_g60": build_five_banner_wall, "pal_c60": build_leaf_oath, "pal_t60": build_judgement_dawn}
+
+
+# Ato IV (nível 55): malha própria por build pelas receitas de swarm_sets.SETS (kit extra _a4; chibi_kit.A4_STYLES).
+import swarm_sets as _swarm_sets
+ACT4_SETS = _swarm_sets.sets_for("pal")

@@ -2176,3 +2176,8 @@ def build_last_autumn_leaf(ck, base, mats, style):
 
 ACT5_FORM = {"dru_w60": "wolf", "dru_b60": "bear"}          # armadura de animal do nível 60 (form_armor5): lobo e Lobo Alfa (druid_ancestral), urso (_bear_armor5)
 ACT5_SETS = {"dru_w60": build_concord_pack, "dru_b60": build_amber_guard, "dru_x60": build_last_autumn_leaf}
+
+
+# Ato IV (nível 55): malha própria por build pelas receitas de swarm_sets.SETS (kit extra _a4; chibi_kit.A4_STYLES).
+import swarm_sets as _swarm_sets
+ACT4_SETS = _swarm_sets.sets_for("dru")

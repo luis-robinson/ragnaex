@@ -1436,3 +1436,8 @@ def build_clan_yoke(ck, base, mats, style):
 
 
 ACT5_SETS = {"bis_s60": build_concord_veil, "bis_i60": build_last_noon_mitre, "bis_b60": build_clan_yoke}
+
+
+# Ato IV (nível 55): malha própria por build pelas receitas de swarm_sets.SETS (kit extra _a4; chibi_kit.A4_STYLES).
+import swarm_sets as _swarm_sets
+ACT4_SETS = _swarm_sets.sets_for("bis")

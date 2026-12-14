@@ -78,7 +78,7 @@ var _vis: Dictionary = {}            # nome -> visível (lógico, antes da fusã
 ## conjuntos do nível 50 de todas as classes (`_a3`, Ato III; chibi_kit.build_kit_a3) e os do nível 60 (`_a5`, Ato V;
 ## chibi_kit.build_kit_a5; sem o arquivo o boneco veste a malha do 50 na cor do 60): um arquivo por sufixo de
 ## ADDON_SUFFIXES, cada um lido só quando uma peça dele é vestida (addon_suffix_of diz em qual mora o estilo).
-const ADDON_SUFFIXES := ["_a2", "_a3", "_a5"]
+const ADDON_SUFFIXES := ["_a2", "_a3", "_a4", "_a5"]
 static var _addon_scenes: Dictionary = {}    # caminho -> PackedScene (null = arquivo não existe)
 static var addon_loads := 0                  # arquivos extras lidos do disco (checks e medição)
 static var addon_last_ms := 0.0              # custo do último load_addon que anexou peças (ms; a 1ª vez inclui ler o arquivo)
@@ -123,6 +123,8 @@ static func addon_exists(body: String, class_id: String = "", suffix: String = "
 static func addon_suffix_of(style: String) -> String:
 	if style.ends_with("60"):
 		return "_a5"
+	if style.ends_with("55"):          # Ato IV: malha própria do 55 (GearCatalog.ACT4_VISUALS)
+		return "_a4"
 	return "_a3" if style.ends_with("50") else "_a2"
 
 ## Caminho do kit extra deste boneco para um sufixo (a partir do `_a2`, que create() guarda).

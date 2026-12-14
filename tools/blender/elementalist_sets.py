@@ -1247,3 +1247,8 @@ def build_clear_noon(ck, base, mats, style):
 
 
 ACT5_SETS = {"ele_f60": build_last_morning_brazier, "ele_g60": build_last_winter_amber, "ele_r60": build_clear_noon}
+
+
+# Ato IV (nível 55): malha própria por build pelas receitas de swarm_sets.SETS (kit extra _a4; chibi_kit.A4_STYLES).
+import swarm_sets as _swarm_sets
+ACT4_SETS = _swarm_sets.sets_for("ele")

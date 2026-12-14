@@ -1676,3 +1676,8 @@ def build_last_ball_admiral(ck, base, mats, style):
 
 
 ACT5_SETS = {"ass_l60": build_concord_sting, "ass_d60": build_concord_laurel, "ass_c60": build_last_ball_admiral}
+
+
+# Ato IV (nível 55): malha própria por build pelas receitas de swarm_sets.SETS (kit extra _a4; chibi_kit.A4_STYLES).
+import swarm_sets as _swarm_sets
+ACT4_SETS = _swarm_sets.sets_for("ass")

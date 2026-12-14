@@ -3596,7 +3596,13 @@ A5_STYLES = {}
 for _m in (_paladin_sets, _berserker_sets, _bishop_sets, _druid_sets, _ranger_sets, _assassin_sets, _elementalist_sets, _necromancer_sets):
     for _st, _fn in getattr(_m, "ACT5_SETS", {}).items():
         A5_STYLES[_st] = (lambda st, f: (lambda base, mats: (f(sys.modules[__name__], base, mats, st), _paladin_sets.join_slots("arm_%s_" % st))))(_st, _fn)
-ADDON_STYLES = {"_a2": A2_STYLES, "_a3": A3_STYLES, "_a5": A5_STYLES}          # sufixo do arquivo -> estilos (KitModel.ADDON_SUFFIXES)
+# Ato IV (nível 55, "o Enxame Vivo"; pedido do jogador 2026-12-14): estilos <pre>_<b>55 de ACT4_SETS de cada <classe>_sets.py,
+# no kit extra kit_<classe>_<sexo>_a4.glb (build_kit_a4). Build sem entrada no 55 veste a malha do 50 na cor do 55.
+A4_STYLES = {}
+for _m in (_paladin_sets, _berserker_sets, _bishop_sets, _druid_sets, _ranger_sets, _assassin_sets, _elementalist_sets, _necromancer_sets):
+    for _st, _fn in getattr(_m, "ACT4_SETS", {}).items():
+        A4_STYLES[_st] = (lambda st, f: (lambda base, mats: (f(sys.modules[__name__], base, mats, st), _paladin_sets.join_slots("arm_%s_" % st))))(_st, _fn)
+ADDON_STYLES = {"_a2": A2_STYLES, "_a3": A3_STYLES, "_a4": A4_STYLES, "_a5": A5_STYLES}          # sufixo do arquivo -> estilos (KitModel.ADDON_SUFFIXES)
 # Onda 4: armas despertas do nível 50 (wpn_main_<tipo>_<estilo> / wpn_off_<tipo>_<estilo>) também no kit extra _a3.
 # ACT3_WEAPONS de cada <classe>_sets.py = {chave que começa pelo estilo: fn(ck, base, mats)}; o kit principal não muda.
 A3_WEAPONS = {}
@@ -3777,6 +3783,15 @@ def build_kits_a3(out_dir, only=None):
     build_kits_addon(out_dir, only, "_a3")
 
 
+def build_kit_a4(sex, out_dir=None, class_id=None):
+    """Kit extra do Ato IV, nível 55 (kit_<classe>_<sexo>_a4.glb): ver build_kit_addon."""
+    return build_kit_addon(sex, out_dir, class_id, "_a4")
+
+
+def build_kits_a4(out_dir, only=None):
+    build_kits_addon(out_dir, only, "_a4")
+
+
 def build_kit_a5(sex, out_dir=None, class_id=None):
     """Kit extra do Ato V, nível 60 (kit_<classe>_<sexo>_a5.glb): ver build_kit_addon."""
     return build_kit_addon(sex, out_dir, class_id, "_a5")
@@ -3813,5 +3828,6 @@ def build_kits(out_dir, only=None):
                 build_kit(sex, out_dir, cid)
     build_kits_a2(out_dir, only)              # kits extras (Ato II do Paladino)
     build_kits_a3(out_dir, only)              # kits extras do nível 50 (Ato III, todas as classes)
+    build_kits_a4(out_dir, only)              # kits extras do nível 55 (Ato IV)
     build_kits_a5(out_dir, only)              # kits extras do nível 60 (Ato V)
     print("kits done")

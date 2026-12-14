@@ -1750,3 +1750,8 @@ def build_seed_beetle(ck, base, mats, style):
 
 
 ACT5_SETS = {"ran_c60": build_five_banner_scout, "ran_a60": build_leaf_watch, "ran_l60": build_seed_beetle}
+
+
+# Ato IV (nível 55): malha própria por build pelas receitas de swarm_sets.SETS (kit extra _a4; chibi_kit.A4_STYLES).
+import swarm_sets as _swarm_sets
+ACT4_SETS = _swarm_sets.sets_for("ran")

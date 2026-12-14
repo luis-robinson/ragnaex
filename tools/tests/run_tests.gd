@@ -10770,6 +10770,8 @@ func _check_druid_builds(gd, sim) -> void:
 			var fsd: SetDef = gd.sets[set_id]
 			if fsd.class_id == "druid" and set_id.begins_with("set_druid_%s_" % pair[1]):
 				var style: String = GearCatalog.visual_of(set_id)["style"]          # nível 60 (Ato V): o lobo e o urso têm a armadura própria frm_dru_w60_* / frm_dru_b60_* (druid_sets.form_armor5)
+				if style.ends_with("55"):          # malha própria do 55 só no humano: o bicho veste a armadura do 50 (FormModel._style_here)
+					style = GearCatalog.act2_fallback_style(style)
 				check(fm.pieces_of(style).size() >= 4, "%s: armadura de animal (%d peças)" % [style, fm.pieces_of(style).size()])
 		var eq := {}
 		for iid in gd.legendary_pool(cls, 30, pair[1]):
@@ -15070,7 +15072,8 @@ func _check_act4_progression(gd, sim) -> void:
 		n55 += 1
 		check(sd.pair.is_empty() and sd.apex == "" and is_equal_approx(float(sd.bonuses[4]["skill_dmg"].values()[0]), 50.0), "%s: conjunto de build, 4 peças 50%% de dano de skill" % sid)
 		var head: ItemDef = gd.items["leg_%s_55_head" % key]
-		check(head.level_req == 55 and head.armor_style == str(a3["style"]) and head.icon_color.is_equal_approx(cols[0]) and head.name.ends_with("da Colheita Guardada")
+		var want55: String = str((GearCatalog.ACT4_VISUALS.get(key, {}) as Dictionary).get("style", a3["style"]))      # malha própria do 55 (ACT4_VISUALS) ou a do 50
+		check(head.level_req == 55 and head.armor_style == want55 and head.icon_color.is_equal_approx(cols[0]) and head.name.ends_with("da Colheita Guardada")
 			and head.icon != "" and ResourceLoader.exists("res://assets/icons/%s.png" % head.icon), "%s: malha do 50, cor do 55, nome e ícone (%s)" % [sid, head.name])
 		check(GearCatalog.set_glow(sid).is_equal_approx(cols[2]) and GearCatalog.set_accent(sid).is_equal_approx(cols[1]), "%s: brilho e destaque do 55" % sid)
 		check(GearCatalog.visual_of(sid).get("act4", false) and GearCatalog.visual_of("set_%s_50" % key).get("color") == a3["color"], "%s: visual do 55 sem mexer no do 50" % sid)
@@ -15079,6 +15082,21 @@ func _check_act4_progression(gd, sim) -> void:
 		var legs: ItemDef = gd.items["leg_%s_55_legs" % key]
 		check(ResourceLoader.exists("res://assets/icons/art_%s.png" % legs.id), "%s: arte pintada da calça" % legs.id)
 	check(n55 == 24, "24 conjuntos de build no 55 (%d)" % n55)
+	# malha própria do 55 (pedido do jogador 2026-12-14: o 50 e o 55 do Berserker eram a mesma malha): estilo <pre>_<b>55 no kit
+	# extra _a4, diferente do 50 e do 60 da build; sem o arquivo cai na malha do 50
+	check(not GearCatalog.ACT4_VISUALS.is_empty(), "act4_sets: há builds com malha própria no 55")
+	for key: String in GearCatalog.ACT4_VISUALS:
+		var st: String = str(GearCatalog.ACT4_VISUALS[key]["style"])
+		var a3s: String = str(GearCatalog.ACT3_VISUALS.get(key, {}).get("style", ""))
+		var a5s: String = str(GearCatalog.ACT5_VISUALS.get(key, {}).get("style", ""))
+		var head55: ItemDef = gd.items["leg_%s_55_head" % key]
+		var cls: String = key.get_slice("_", 0)
+		check(st.ends_with("55") and st != a3s and st != a5s and head55.armor_style == st and KitModel.addon_suffix_of(st) == "_a4"
+			and GearCatalog.act2_fallback_style(st) == a3s and GearCatalog.act4_of("set_%s_55" % key).get("style") == st,
+			"act4_sets: %s veste %s no 55 (50 = %s, 60 = %s), kit extra _a4, sem arquivo cai no 50" % [key, st, a3s, a5s])
+		for sex in ["male", "female"]:
+			check(ResourceLoader.exists("res://assets/models/kit_%s_%s_a4.glb" % [cls, sex]), "act4_sets: kit_%s_%s_a4.glb existe" % [cls, sex])
+		check(ResourceLoader.exists("res://assets/icons/%s_head.png" % GearCatalog.act4_icon(str(GearCatalog.ACT3_VISUALS[key]["icon"]))), "act4_sets: ícone do 55 de %s" % key)
 	check(not gd.sets.keys().any(func(k): return String(k).contains("_apex_") and String(k).ends_with("_55")), "sem Ápice no 55")
 	var h55: Array = gd.sets.values().filter(func(x): return x.is_hybrid() and x.level == 55)
 	check(h55.size() == 8, "8 híbridos no 55 (%d)" % h55.size())
@@ -15086,7 +15104,8 @@ func _check_act4_progression(gd, sim) -> void:
 		var hk: String = GearCatalog.pair_key(sd.id)
 		var hk2: String = GearCatalog.pair_key(sd.id, true)
 		var hhead: ItemDef = gd.items.get(sd.armor[0])
-		check(hhead != null and hhead.armor_style == str(GearCatalog.ACT3_VISUALS[hk]["style"]) and hhead.icon_color.is_equal_approx(Balance.ACT4_COLORS[hk2][0])
+		var hstyle: String = str((GearCatalog.ACT4_VISUALS.get(hk, {}) as Dictionary).get("style", GearCatalog.ACT3_VISUALS[hk]["style"]))
+		check(hhead != null and hhead.armor_style == hstyle and hhead.icon_color.is_equal_approx(Balance.ACT4_COLORS[hk2][0])
 			and GearCatalog.set_glow(sd.id).is_equal_approx(Balance.ACT4_COLORS[hk][2]) and GearCatalog.set_accent(sd.id).is_equal_approx(Balance.ACT4_COLORS[hk2][1]),
 			"%s: malha do 50 da 1ª build na cor do 55 da 2ª" % sd.id)
 		check(sim.relic_cost(hhead) == 11 and sd.name.ends_with("IV"), "%s: 11 moedas, numeral IV (%s)" % [sd.id, sd.name])
@@ -17934,6 +17953,8 @@ func _check_character_models(gd, sim) -> void:
 		pal_a3 += 1 if a3_key.begins_with("paladin_") else 0
 	for a5_key: String in GearCatalog.ACT5_VISUALS:
 		pal_a3 += 1 if a5_key.begins_with("paladin_") else 0
+	for a4_key: String in GearCatalog.ACT4_VISUALS:          # e os do 55 (Ato IV, kit extra _a4)
+		pal_a3 += 1 if a4_key.begins_with("paladin_") else 0
 	check(pal_styles.size() == 18 + 3 + pal_a3, "18 conjuntos do paladino até o 30 + 3 visuais do Ato II (%d)" % pal_styles.size())
 	var ber := 0
 	for set_id in gd.sets:

@@ -742,7 +742,13 @@ visual do 50/Ato II), epíteto "da Colheita Guardada", efeitos de peça do 50 (`
 Glândula de Sinapse (joias/capas 54 e ranks da faixa); cartas T7 acima do 49. Teto `MAX_LEVEL` 55 no Ato IV (hoje 60, "Ato V — O Tributo"; F1: 50→51 = 182 080 ... 54→55 = 204 400
 exigidos). Começo rápido 50 (`StartCatalog.PRESETS[50]`): no Forte Semeadura, Ato III feito, teias gastas, grupo cheio do 50, 30 000 de ouro e
 moedas para o conjunto 50 (check `_check_start_preset_50`).
-Ícones do 55: foto da malha do 50 na cor do 55 (`GearCatalog.act4_icon`: `<pre>_<b>55_<peça>`, `set_icons.tscn -- --only=<pre>_<b>55`;
+**Malha própria do 55** (pedido do jogador 2026-12-14: "o conjunto do 50 e do 55 são iguais"): as 24 builds vestem no 55 uma malha
+nova do enxame (troféus de quitina, âmbar e musgo), no kit extra `kit_<classe>_<sexo>_a4.glb` (`GearCatalog.ACT4_VISUALS`, estilo
+`<pre>_<b>55`; `KitModel.addon_suffix_of` → `_a4`); cor e arma continuam as do 55/50. Berserker com funções próprias em `berserker_sets.py`
+(`ACT4_SETS`), as outras 21 por receitas de motivos em `tools/blender/swarm_sets.py` (`SETS`: cabeça, costas, ombro, roupa; nenhuma repete
+cabeça nem costas dentro da classe). Sem o arquivo `_a4` o boneco veste a malha do 50 (`act2_fallback_style`). As formas do Druida (lobo,
+urso) seguem com a armadura do 50 na cor do 55. Check em `_check_act4_progression` ("act4_sets"). Os 35/40/45 continuam uma malha do Ato II por build (de propósito).
+Ícones do 55: foto da malha do 55 (`GearCatalog.act4_icon`: `<pre>_<b>55_<peça>`, `set_icons.tscn -- --only=<pre>_<b>55`;
 escudos `shield_icons.tscn -- --set_level=55`). **Joias/capas 55 "da Semeadura"** (WP11, §8.2/§8.4): `<peça>_<tema>_s55`, épicas,
 F10 do 55 × `SEMEADURA_JEWEL_MULT`, papéis/mana do tier 54, só pela forja (`GearCatalog.craft_only`); receita = 10 Quitinas + 6 Glândulas
 + troféus (`RecipesCatalog.SWARM_TROPHIES`): tema Coroa da Rainha-Ninhada (Guerreiro) / Válvula de Digestão (Caçador) / Coração da

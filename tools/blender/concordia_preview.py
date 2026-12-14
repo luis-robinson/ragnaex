@@ -15,6 +15,10 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import chibi_kit as ck
 
 PALETTE = {          # estilo -> (tint, tint2, tint_glow)
+    # Ato IV (nível 55, kit extra _a4; Balance.ACT4_COLORS, espelho à mão)
+    "ber_e55": ((0.78, 0.82, 0.66), (0.66, 0.46, 0.2), (0.55, 0.78, 0.32)),
+    "ber_g55": ((0.74, 0.78, 0.62), (0.62, 0.4, 0.18), (0.52, 0.74, 0.3)),
+    "ber_m55": ((0.76, 0.8, 0.64), (0.7, 0.5, 0.22), (0.58, 0.8, 0.34)),
     "pal_g60": ((0.6, 0.525, 0.28), (0.44, 0.42, 0.43), (1.0, 0.52, 0.2)),
     "ber_e60": ((0.52, 0.455, 0.24), (0.36, 0.34, 0.35), (1.0, 0.46, 0.18)),
     "bis_s60": ((0.64, 0.565, 0.32), (0.62, 0.6, 0.6), (1.0, 0.62, 0.3)),
@@ -91,6 +95,11 @@ def stitch(paths, out):
         os.remove(p)
 
 
+def _suffix(style):
+    """Kit extra do estilo: …55 = Ato IV (_a4), …60 = Ato V (_a5)."""
+    return "_a4" if style.endswith("55") else "_a5"
+
+
 def main():
     out = arg("--out")
     styles = [s for s in arg("--styles").split(",") if s] or list(ck.A5_STYLES)
@@ -110,12 +119,12 @@ def main():
     for style in styles:
         cid = ck.style_class(style)
         sex = ck.CLASS_BODY[cid] if sex_arg == "class" else sex_arg
-        base = ck.build_kit_addon(sex, None, cid, "_a5", only_styles=[style])
+        base = ck.build_kit_addon(sex, None, cid, _suffix(style), only_styles=[style])
         base["rig"].hide_render = True
         for o in bpy.context.scene.objects:          # o jogo esconde o cabelo do boneco quando há peça de cabeça de conjunto
             if o.name.startswith("base_hair"):
                 o.hide_render = True
-        col, acc, glow = PALETTE.get(style, DEFAULT)
+        col, acc, glow = PALETTE.get(style, PALETTE["ber_e55"] if style.endswith("55") else DEFAULT)
         paint("tint", col)
         paint("tint2", acc)
         paint("tint_glow", glow)
@@ -131,7 +140,8 @@ def main():
         print("PREVIEW", style, sex, len([o for o in bpy.context.scene.objects if o.name.startswith("arm_")]), "malhas")
     exp = arg("--export")
     if exp:
-        ck.build_kits_a5(exp, sorted({ck.style_class(s) for s in styles}))
+        for suf in sorted({_suffix(s) for s in styles}):
+            ck.build_kits_addon(exp, sorted({ck.style_class(s) for s in styles if _suffix(s) == suf}), suf)
 
 
 main()
