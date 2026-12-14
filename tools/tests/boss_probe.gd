@@ -140,7 +140,7 @@ const ARENA_AT := {}
 
 ## Masmorras Temáticas (P2): uma arena plana por chefe (`tdgp_<chefe>`, o conselho nasce junto). Como a instância, a vida do chefe
 ## × Balance.THEME_DG_BOSS_HP[vaga]. `--tdg_heroic` = Heroica do 60: eco F2 do 60 × THEME_DG_HEROIC + ThemeDungeonsCatalog.boss_mods
-## (use com --lvl=60). Ex.: `-- --party=5 --trials=20 --boss=tdg_frost_west,tdg_frost_final`.
+## (use com --lvl=60). Mesma conta da instância (ThemeDungeonSystem.prepare): eco × unit_mods × THEME_DG_HEROIC × vaga, sem fúria. Ex.: `-- --party=5 --trials=20 --boss=tdg_frost_west,tdg_frost_final`.
 static var TDG_MAPS := {}
 
 static func tdg_arenas(heroic: bool) -> void:
@@ -165,7 +165,7 @@ static func tdg_arenas(heroic: bool) -> void:
 		for m: MonsterDef in GameData.monsters.values():
 			if m.id.begins_with("tdg_") and m.xp == 0 and not m.is_boss:
 				m.level = Balance.THEME_DG_HEROIC_LEVEL
-				m.hp = roundf(Balance.horde_stat("bruto", "hp", m.level, m.unit_mods))
+				m.hp = roundf(Balance.horde_stat("bruto", "hp", m.level, m.unit_mods) * float(Balance.THEME_DG_HEROIC["pack_hp"]))
 				m.atk = snappedf(Balance.horde_stat("bruto", "atk", m.level), 0.1)
 				m.matk = m.atk
 
@@ -174,12 +174,13 @@ static func _tdg_scale(d: MonsterDef, mid: String, slot: String, heroic: bool) -
 	if not heroic:
 		d.hp = roundf(d.hp * k)
 		return
-	var hpm := float(d.unit_mods.get("hp", 1.0)) * k * float(Balance.THEME_DG_HEROIC["boss_hp"])
+	var hpm := float(d.unit_mods.get("hp", 1.0)) * k * float(Balance.THEME_DG_HEROIC["boss_hp"]) * float(Balance.THEME_DG_HEROIC_BOSS_HP.get(d.id, 1.0))
 	var lv := Balance.THEME_DG_HEROIC_LEVEL
 	var ratio := d.matk / d.atk if d.atk > 0.0 else 1.0
 	d.level = lv
 	d.hp = roundf(Balance.horde_stat("chefe", "hp", lv, {"hp": hpm}))
-	d.atk = snappedf(Balance.horde_stat("chefe", "atk", lv) * float(Balance.THEME_DG_HEROIC["atk"]), 0.1)
+	d.atk = snappedf(Balance.horde_stat("chefe", "atk", lv) * float(d.unit_mods.get("atk", 1.0)) * float(Balance.THEME_DG_HEROIC["atk"]), 0.1)
+	d.berserk_after = d.berserk_after * Balance.RIFT_BERSERK_TIME_MULT     # como o eco da instância
 	d.matk = snappedf(d.atk * ratio, 0.1)
 	d.def = snappedf(Balance.horde_stat("chefe", "def", lv), 0.1)
 	d.mdef = snappedf(Balance.horde_stat("chefe", "mdef", lv), 0.1)
@@ -213,6 +214,7 @@ var _force_build := ""
 var _lead := ""
 var _kite := ""
 var _why := false
+var _boss_trace := false        # --boss_trace: a cada 2 s, estado/alvo/combate do chefe e alvo/distância de cada membro
 var _dot_stats := false
 var _comp: Array = []
 var _under := 0
@@ -449,6 +451,7 @@ func _ready() -> void:
 		if a.begins_with("--acc_who="): _acc_who = Array(a.get_slice("=", 1).split(",")).map(func(x): return int(x))
 		if a.begins_with("--pair="): _pair = a.get_slice("=", 1)
 		if a == "--dot_stats": _dot_stats = true      # linha DOT: dano no tempo no tanque e acúmulos (tanque e chefe)
+		if a == "--boss_trace": _boss_trace = true
 		if a == "--why": _why = true          # imprime de onde veio o dano que o grupo levou
 		if a.begins_with("--sig_tune="):    # --sig_tune=<skill>:power=X,cooldown=Y,radius=Z,time=T (marca): varrer botões de assinatura sem editar o Balance
 			var sk: SkillDef = GameData.skills[a.get_slice("=", 1).get_slice(":", 0)]
@@ -874,6 +877,10 @@ func _run(bid: String, mid: String, party: int, trials: int, kite: String) -> Di
 		while t < limit and boss.is_alive():
 			Sim.tick(DT)
 			t += DT
+			if mid.begins_with("tdgp_"):          # como na instância (InstanceSystem.holds): quem cai renasce na entrada, não na cidade
+				for b in bots:                    # (o líder renascia na cidade e o grupo inteiro ia atrás: "saiu->city")
+					if b.is_alive() and b.map_id != mid and Sim.maps.has(mid):
+						PortalSystem.change_map(Sim, b, mid, GameData.maps[mid].spawn_point)
 			if _ult_off:
 				for b in bots:
 					b.ult_gap_until = Sim.time + 1.0      # trava: nada enche e nada sai
@@ -1029,6 +1036,13 @@ func _run(bid: String, mid: String, party: int, trials: int, kite: String) -> Di
 					if _why and not dead.has(b.id) and b.has_meta("probe_state"):
 						print("      saiu/morreu %s: antes = %s" % [b.class_def.id, b.get_meta("probe_state")])
 					dead[b.id] = true
+			if _boss_trace and int(t / DT) % int(2.0 / DT) == 0:
+				var row := "    BTRACE t=%.0f chefe=%s alvo=%d comb=%.1f hp=%.0f%% casa_d=%.1f" % [t, SimEntity.State.keys()[boss.state], boss.aggro_target, boss.combat_timer, 100.0 * boss.hp / boss.stats.max_hp, boss.position.distance_to(boss.home_position)]
+				for b in bots:
+					var bb = b.brain
+					row += " | %s %s d=%.1f st=%s caça=%d ign=%s" % [b.class_def.id.substr(0, 4), SimEntity.State.keys()[b.state], b.position.distance_to(boss.position),
+						BotBrain.S.keys()[bb.state] if bb is BotBrain else "?", bb.hunt_target_id if bb is BotBrain else -1, str(bb._ignored(boss)) if bb is BotBrain else "?"]
+				print(row)
 			if dead.size() == party:
 				break
 		deaths += dead.size()

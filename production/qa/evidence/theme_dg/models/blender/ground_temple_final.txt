@@ -1,0 +1,84 @@
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+07:49:06 | INFO: Starting glTF 2.0 export
+07:49:06 | INFO: Extracting primitive: mob_tdg_temple_final_root_mesh
+07:49:06 | INFO: Primitives created: 9
+07:49:06 | INFO: Extracting primitive: mob_tdg_temple_final_body_mesh
+07:49:06 | INFO: Primitives created: 8
+07:49:06 | INFO: Extracting primitive: mob_tdg_temple_final_arm_l_mesh
+07:49:06 | INFO: Primitives created: 1
+07:49:06 | INFO: Extracting primitive: mob_tdg_temple_final_fore_l_mesh
+07:49:06 | INFO: Primitives created: 4
+07:49:06 | INFO: Extracting primitive: mob_tdg_temple_final_pearl_mesh
+07:49:06 | INFO: Primitives created: 2
+07:49:06 | INFO: Extracting primitive: mob_tdg_temple_final_arm_r_mesh
+07:49:06 | INFO: Primitives created: 1
+07:49:06 | INFO: Extracting primitive: mob_tdg_temple_final_fore_r_mesh
+07:49:06 | INFO: Primitives created: 6
+07:49:06 | INFO: Extracting primitive: mob_tdg_temple_final_head_mesh
+07:49:06 | INFO: Primitives created: 8
+07:49:06 | INFO: Extracting primitive: mob_tdg_temple_final_hair_mesh
+07:49:06 | INFO: Primitives created: 2
+07:49:06 | INFO: Extracting primitive: mob_tdg_temple_final_bubbles_mesh
+07:49:06 | INFO: Primitives created: 1
+07:49:06 | INFO: Extracting primitive: mob_tdg_temple_final_fin_mesh
+07:49:06 | INFO: Primitives created: 3
+07:49:06 | INFO: Extracting primitive: pool_mesh
+07:49:06 | INFO: Primitives created: 1
+07:49:07 | INFO: Finished glTF 2.0 export in 1.6541485786437988 s
+00:07.297  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-int\production\qa\evidence\theme_dg\models\blender\sheet\_mob_tdg_temple_final_0.png'
+00:07.359  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-int\production\qa\evidence\theme_dg\models\blender\sheet\_mob_tdg_temple_final_1.png'
+00:07.453  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-int\production\qa\evidence\theme_dg\models\blender\sheet\_mob_tdg_temple_final_2.png'
+00:07.515  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-int\production\qa\evidence\theme_dg\models\blender\sheet\_mob_tdg_temple_final_3.png'
+00:07.640  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-int\production\qa\evidence\theme_dg\models\blender\sheet\_mob_tdg_temple_final_4.png'
+00:07.703  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-int\production\qa\evidence\theme_dg\models\blender\sheet\_mob_tdg_temple_final_5.png'
+00:07.765  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-int\production\qa\evidence\theme_dg\models\blender\sheet\_mob_tdg_temple_final_6.png'
+00:08.937  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-int\production\qa\evidence\theme_dg\models\blender\sheet\_mob_tdg_temple_final_p0.png'
+00:09.031  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-int\production\qa\evidence\theme_dg\models\blender\sheet\_mob_tdg_temple_final_q0.png'
+00:09.093  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-int\production\qa\evidence\theme_dg\models\blender\sheet\_mob_tdg_temple_final_p1.png'
+00:09.140  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-int\production\qa\evidence\theme_dg\models\blender\sheet\_mob_tdg_temple_final_q1.png'
+00:09.234  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-int\production\qa\evidence\theme_dg\models\blender\sheet\_mob_tdg_temple_final_p2.png'
+00:09.281  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-int\production\qa\evidence\theme_dg\models\blender\sheet\_mob_tdg_temple_final_q2.png'
+00:09.343  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-int\production\qa\evidence\theme_dg\models\blender\sheet\_mob_tdg_temple_final_p3.png'
+00:09.390  render           | Saved: 'C:\Users\luisf\Desktop\projects\ragnaex\.claude\worktrees\wt-tdg-int\production\qa\evidence\theme_dg\models\blender\sheet\_mob_tdg_temple_final_q3.png'
+
+exported C:/Users/luisf/Desktop/projects/ragnaex/.claude/worktrees/wt-tdg-int/assets/models\mob_tdg_temple_final.glb
+MODEL mob_tdg_temple_final 12 malhas 7232 tris clipes: atk_charge atk_claw atk_leap atk_spin atk_sweep atk_throw attack block brace buff_focus buff_guard cast cast_bolt cast_channel cast_fire cast_ground cast_holy cast_ice cast_nature cast_shadow cast_target dash die hit idle jump maul pounce roar run shout slam summon
+BOUNDS mob_tdg_temple_final [-1.83, -1.75, 0.0] [2.02, 1.74, 4.57]
+GROUND mob_tdg_temple_final atk_charge     0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final atk_claw       0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final atk_leap       0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final atk_spin       0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final atk_sweep      0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final atk_throw      0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final attack         0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final block          0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final brace          0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final buff_focus     0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final buff_guard     0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast           0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_bolt      0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_channel   0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_fire      0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_ground    0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_holy      0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_ice       0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_nature    0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_shadow    0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final cast_target    0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final dash           0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final die            0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final hit            0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final idle           0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final jump           0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final maul           0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final pounce         0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final roar           0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final run            0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final shout          0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final slam           0.000 (quadro 1) mob_tdg_temple_final_root/?
+GROUND mob_tdg_temple_final summon         0.000 (quadro 1) mob_tdg_temple_final_root/?
+preview done
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

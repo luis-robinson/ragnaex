@@ -4640,6 +4640,8 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_theme_dg_run(gd, sim, save)
 	_reseed(sim, "_check_theme_dg_json")
 	_check_theme_dg_json(gd, sim)
+	_reseed(sim, "_check_theme_dg_follow")
+	_check_theme_dg_follow(gd, sim)
 	_reseed(sim, "_check_theme_dg_door_ui")
 	_check_theme_dg_door_ui(gd, sim, save)
 	_reseed(sim, "_check_raid_group")
@@ -6165,6 +6167,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_boss_crowd_cocoon(gd, sim)
 	_check_monster_shift(gd, sim)
 	_check_training_dummy(gd, sim)
+	_check_rooted_boss_push(gd, sim)
 	_check_jewel_themes(gd)
 	_check_crystal_travel(gd, sim)
 	_reseed(sim, "_check_arrival")
@@ -27343,6 +27346,11 @@ func _check_horde_stats(gd) -> void:
 					lo = 0.0
 			if MonstersCatalog.court_base(id) != "" and Balance.RAID_COURT_MODS.has(k):     # Corte das raides: monstro do ato × o mod da raide (nomeado)
 				top *= float(Balance.RAID_COURT_MODS[k])
+			if id.begins_with("tdg_") and md.stat_role == "chefe" and k != "def":     # masmorras temáticas: vida do grupo × vaga e ataque por masmorra (THEME_DG_*)
+				if k == "hp":
+					top = float(Balance.THEME_DG_PARTY_HP.values().max()) * float(Balance.THEME_DG_BOSS_HP.values().max())
+				else:
+					lo = float(Balance.THEME_DG_ATK.values().min()) * Balance.THEME_DG_COUNCIL_ATK
 			check(k in ["hp", "atk", "def"] and float(md.unit_mods[k]) >= lo and float(md.unit_mods[k]) <= top, "%s: mod_unidade %s em %s-%s" % [id, k, str(lo), str(top)])
 	check(n >= 10, "F2 cobre os 8 monstros e 2 chefes da faixa 30-35 (%d)" % n)
 
@@ -52003,7 +52011,6 @@ func _check_theme_dg_run(gd, sim, _save) -> void:
 				injected.append(sid)
 	check(ThemeDungeonSystem.difficulty_error(e, id, "heroic") != "" and ThemeDungeonSystem.difficulty_error(e, id, "normal") == ""
 		and sim.load_map(def).is_empty(), "theme_dg: Heroica fechada sem a Normal/nível 60; mapa não existe fora da instância")
-	ThemeDungeonSystem.set_pick(id, "normal")
 	var pt: Dictionary = host.portals.filter(func(p): return str(p.get("theme_dg", "")) == id)[0]
 	check(ThemeDungeonSystem.portal(sim, b, pt) and b.map_id == host.id, "theme_dg: bot não abre nem entra pelo portal sozinho")
 	e.portal_notice_at = 0.0
@@ -52014,10 +52021,29 @@ func _check_theme_dg_run(gd, sim, _save) -> void:
 	Events.flush(sim)
 	Events.theme_dg_door.disconnect(on_door)
 	check(doors == [id], "theme_dg: Events.theme_dg_door chega com a masmorra (%s)" % [doors])
+	# regressão: o bot falou há pouco como líder (BOT_LEADER_SAY_GAP correndo) e a fala da ala ia para a fila "held",
+	# que só o líder esvazia (na instância o líder é o jogador e o lead do bot é zerado): o anúncio sumia
+	if b.brain is BotBrain:
+		(b.brain as BotBrain).lead = {"say_next": sim.time + Balance.BOT_LEADER_SAY_GAP, "held": []}
+	var party_lines: Array = []
+	var on_chat := func(_s: String, t: String, ch: String) -> void: party_lines.append([ch, t])
+	Events.chat_message.connect(on_chat)
+	# regressão: bot no meio da conjuração do cavalo ao abrir a instância terminava montado lá dentro
+	b.mount_left = 0.05
 	check(ThemeDungeonSystem.open(sim, e, id, "normal") == "" and ThemeDungeonSystem.is_run(sim), "theme_dg: Entrar (theme_dg_open) abre a instância")
+	Events.flush(sim)
+	Events.chat_message.disconnect(on_chat)
 	var plan := str((b.brain as BotBrain).lead.get("plan", "")) if b.brain is BotBrain else ""
 	check(plan.contains("Ala"), "theme_dg: um bot do grupo anuncia a próxima ala (%s)" % plan)
-	sim.tick(1.0 / 60.0)
+	check(party_lines.any(func(l): return l[0] == "party" and str(l[1]) == plan), "theme_dg: o anúncio da ala sai no chat do grupo na entrada mesmo com a pausa de fala do bot correndo (%s)" % [party_lines])
+	for _i in 6:
+		sim.tick(1.0 / 60.0)
+	check(not b.mounted and b.mount_left == 0.0, "theme_dg: bot que conjurava o cavalo entra a pé e não monta na instância (montado=%s resta=%.2f)" % [b.mounted, b.mount_left])
+	b.mount_left = 0.05
+	b.mounted = false
+	for _i in 6:
+		sim.tick(1.0 / 60.0)
+	check(not b.mounted, "theme_dg: conjuração do cavalo não termina dentro da instância (sem montaria)")
 	var run: Dictionary = sim.rift_run
 	var m: Dictionary = sim.maps.get(id, {})
 	check(not m.is_empty() and e.map_id == id and b.map_id == id and o.map_id == host.id and InstanceSystem.admits(sim, id, b)
@@ -52083,6 +52109,14 @@ func _check_theme_dg_run(gd, sim, _save) -> void:
 	check(ThemeDungeonSystem.difficulty_error(e, id, "heroic") != "", "theme_dg: Heroica ainda fechada abaixo do 60")
 	e.level = Balance.THEME_DG_HEROIC_LEVEL
 	check(ThemeDungeonSystem.difficulty_error(e, id, "heroic") == "", "theme_dg: Heroica abre com a Normal vencida e o nível 60")
+	# Heroica: eco × mods da masmorra (não o DG60): conselheiro < chefe de ala; bando × pack_hp
+	var tb: MonsterDef = gd.monsters.get("tdg_temple_west")
+	var tc: MonsterDef = gd.monsters.get("tdg_temple_north_b")
+	if tb != null and tc != null:
+		var kb := ThemeDungeonSystem.heroic_mults(tb, true, 1.0)
+		var kc := ThemeDungeonSystem.heroic_mults(tc, true, 1.0)
+		check(is_equal_approx(kb.x, float(Balance.THEME_DG_PARTY_HP["temple"]) * float(Balance.THEME_DG_HEROIC["boss_hp"])), "theme_dg: Heroica vida = PARTY_HP × THEME_DG_HEROIC (%s)" % kb)
+		check(kc.x < kb.x * 0.6 and kc.y < kb.y, "theme_dg: Heroica conselheiro mais fraco que o chefe de ala (%s vs %s)" % [kc, kb])
 	var hp := ThemeDungeonSystem.legend_piece(sim, e, id, "heroic")
 	check(hp != "" and (gd.items[hp] as ItemDef).plus == Balance.THEME_DG_HEROIC_PLUS, "theme_dg: Heroica dá lendário do 60 +%d" % Balance.THEME_DG_HEROIC_PLUS)
 	# secreto: título (com TITLES vazio no stub: nada; com título de teste: dá uma vez)
@@ -52169,6 +52203,71 @@ func _check_theme_dg_json(gd, sim) -> void:
 			"theme_dg_json: %s porta secreta só com 3 alas + objeto (antes=%s usou=%s)" % [id, shut, used])
 		_tdg_cleanup(sim, gd, keep_player, [e], injected)
 
+## Bots na Masmorra Temática ramificada (dungeon_probe 2026-12-14: grupo só de bots parado em 5/25 objetivos; seguidor do
+## jogador preso no corredor do atalho norte). BotDungeon: chefes viram objetivo (a linha do chefe do MapDef não tem
+## spawner/salão), sala secreta fora da rota fica de fora, o centro do hub (pilar sólido) ganha folga. Seguidor do JOGADOR
+## longe e sem linha anda pelo grafo dos salões (BotDungeon.catch_up), não reto contra a parede.
+func _check_theme_dg_follow(gd, sim) -> void:
+	var id := "dg_frost_abbey"
+	var def: MapDef = gd.maps.get(id)
+	if def == null or def.dungeon.get("halls", []) is Array:
+		check(false, "theme_dg_follow: %s com o JSON real (salões)" % id)
+		return
+	if not sim.rift_run.is_empty():
+		InstanceSystem.close(sim)
+	var keep_player: SimEntity = sim.player
+	var injected: Array = []
+	for s in MapsCatalog.THEME_DG_SLOTS:
+		for sid in MapsCatalog.theme_slot_ids(id, s):
+			if not gd.monsters.has(sid):
+				var md: MonsterDef = gd.monsters["bone_captain"].duplicate()
+				md.id = str(sid)
+				gd.monsters[sid] = md
+				injected.append(sid)
+	var host: MapDef = gd.maps["field_ruins"]
+	if not sim.maps.has(host.id):
+		sim.load_map(host)
+	var at: Vector3 = ThemeDungeonSystem.layout(id)["back"][1]
+	var e: SimEntity = sim.spawn_character(SimEntity.Kind.PLAYER, gd.classes["paladin"], "Guia", host.id, at)
+	sim.player = e
+	e.level = 25
+	e.recompute_stats()
+	e.heal_full()
+	var b: SimEntity = sim.spawn_bot(gd.classes["elementalist"], "Seguidor", host.id, at + Vector3(1.5, 0, 0), 25)
+	ArenaSystem._form_party(sim, e, [b])
+	ThemeDungeonSystem.start(sim, e, id, "normal")
+	var m: Dictionary = sim.maps.get(id, {})
+	if m.is_empty() or b.map_id != id:
+		check(false, "theme_dg_follow: a instância abre com o seguidor dentro")
+		_tdg_cleanup(sim, gd, keep_player, [e, b], injected)
+		return
+	# objetivos: os chefes das alas/salão/final têm spawner e salão; o secreto (fora da rota, porta do jogador) não entra
+	var st := BotDungeon.state(sim, m)
+	var objs: Array = st["info"]["objs"]
+	var bosses: Array = objs.filter(func(o): return str(o["kind"]) == "boss")
+	var secret_id: String = str(MapsCatalog.theme_slot_ids(id, "secret")[0])
+	check(bosses.size() >= 7 and bosses.all(func(o): return int(o["spawners"][0]) >= 0 and (o["pos"] as Vector3) != Vector3.ZERO and float(o["key"]) >= 1.0)
+		and not bosses.any(func(o): return str(o["id"]) == secret_id),
+		"theme_dg_follow: chefes temáticos viram objetivo do BotDungeon com spawner e salão; o secreto fica de fora (%s)" % [bosses.map(func(o): return [o["id"], o["spawners"], o["key"]])])
+	var hub: Vector3 = st["info"]["halls"]["hub"]["pos"]
+	var hub_stop := float(((st["info"] as Dictionary).get("stops", {}) as Dictionary).get(hub, 0.0))
+	check(hub_stop > 0.0, "theme_dg_follow: centro do hub dentro do pilar ganha folga no grafo (%.1f)" % hub_stop)
+	# seguidor do jogador no fundo da ala oeste (w2), jogador no hub: sem linha reta; tem de chegar perto dele
+	for o: SimEntity in (m["entities"] as Array).duplicate():
+		if o.kind == SimEntity.Kind.MONSTER and o.monster_def != null and not o.monster_def.is_boss:
+			sim.despawn(o)
+	e.position = hub + Vector3(0, 0, 6.0)
+	e.velocity = Vector3.ZERO
+	b.position = (st["info"]["halls"]["w2"]["pos"] as Vector3)
+	b.velocity = Vector3.ZERO
+	var start_gap := b.position.distance_to(e.position)
+	var best := start_gap
+	for _i in 60 * 30:
+		sim.tick(1.0 / 60.0)
+		best = minf(best, b.position.distance_to(e.position))
+	check(b.map_id == id and best <= Balance.BOT_DG_CATCHUP_R, "theme_dg_follow: seguidor do jogador no fundo da ala chega até ele em 30 s (de %.0f m para %.1f m, fica em %s)" % [start_gap, best, b.position])
+	_tdg_cleanup(sim, gd, keep_player, [e, b], injected)
+
 func _tdg_cleanup(sim, gd, keep_player, ents: Array, injected: Array) -> void:
 	if not sim.rift_run.is_empty():
 		InstanceSystem.close(sim)
@@ -52177,20 +52276,17 @@ func _tdg_cleanup(sim, gd, keep_player, ents: Array, injected: Array) -> void:
 	sim.player = keep_player
 	for sid in injected:
 		gd.monsters.erase(sid)
-	ThemeDungeonSystem.pick.clear()
+	ThemeDgDoorUi.pick.clear()
 
 ## Janela da porta (game/ui/theme_dg_door_ui.gd): nome, recomendado, Normal/Heroica com motivo, Entrar.
 class TdgDoorSpy:
 	var player: SimEntity = null
 	var info: Dictionary = {}
 	var opened: Array = []
-	var picks: Array = []
 	func theme_dg_info(_p, _i) -> Dictionary:
 		return info
 	func theme_dg_open_error(_p, _i, _d) -> String:
 		return ""
-	func theme_dg_pick(i, d) -> void:
-		picks.append([i, d])
 	func theme_dg_open(_p, i, d) -> String:
 		opened.append([i, d])
 		return ""
@@ -52199,11 +52295,22 @@ func _check_theme_dg_door_ui(gd, _sim, _save) -> void:
 	var host: MapDef = gd.maps["field_ruins"]
 	var pt: Dictionary = host.portals.filter(func(p): return str(p.get("theme_dg", "")) == "dg_frost_abbey")[0]
 	check(ThemeDgDoorUi.prompt_text("dg_frost_abbey", "F") == "[F] Porta: Mosteiro do Pico Gelado", "theme_dg_door_ui: aviso no chão")
+	# regressão: a placa da saída fica a ~5 m da chegada e dizia "Sair: <mapa de fora>" em letras de 0,58 m: na tela da
+	# entrada lia como o nome da zona errado. Placa sem o nome de fora; o nome da masmorra é o da zona
+	var exits_ok := true
+	for tid in MapsCatalog.THEME_DUNGEONS:
+		var ih: MapDef = gd.maps[str(MapsCatalog.THEME_DUNGEONS[tid]["entrance"])]
+		for xp in (gd.maps[tid] as MapDef).portals:
+			if str(xp["label"]).contains(ih.name) or str(xp["label"]) != MapsCatalog.THEME_DG_EXIT_LABEL:
+				exits_ok = false
+	check(exits_ok, "theme_dg_door_ui: placa da saída da masmorra é \"%s\", sem o nome do mapa de fora" % MapsCatalog.THEME_DG_EXIT_LABEL)
 	var old: Object = ThemeDgDoorUi.src
 	var spy := TdgDoorSpy.new()
 	ThemeDgDoorUi.src = spy
 	var why := "Heroica: vença a Normal e chegue ao nível 60."
-	spy.info = {"id": "dg_frost_abbey", "name": "Mosteiro do Pico Gelado", "act": 1, "recommended": "Recomendado: nível 22–25", "pick": "normal",
+	var old_pick: Dictionary = ThemeDgDoorUi.pick.duplicate()
+	ThemeDgDoorUi.pick.clear()
+	spy.info = {"id": "dg_frost_abbey", "name": "Mosteiro do Pico Gelado", "act": 1, "recommended": "Recomendado: nível 22–25",
 		"secret_found": false, "error": "", "difficulties": [{"id": "normal", "name": "Normal", "open": true, "reason": "", "cleared": false},
 		{"id": "heroic", "name": "Heroica", "open": false, "reason": why, "cleared": false}]}
 	ThemeDgDoorUi.reset_for("dg_frost_abbey", spy.info)
@@ -52218,7 +52325,7 @@ func _check_theme_dg_door_ui(gd, _sim, _save) -> void:
 	check(_rui_has_text(body, "Mosteiro do Pico Gelado") and _rui_has_text(body, "Recomendado: nível 22–25") and _rui_has_text(body, why)
 		and hb != null and hb.disabled and enter != null and not enter.disabled, "theme_dg_door_ui: nome, recomendado, Heroica trancada com motivo, Entrar aceso")
 	ThemeDgDoorUi._enter(ui)
-	check(spy.opened == [["dg_frost_abbey", "normal"]] and spy.picks == [["dg_frost_abbey", "normal"]] and ThemeDgDoorUi.msg == "", "theme_dg_door_ui: Entrar guarda a escolha e abre")
+	check(spy.opened == [["dg_frost_abbey", "normal"]] and ThemeDgDoorUi.pick == {"dg_frost_abbey": "normal"} and ThemeDgDoorUi.msg == "", "theme_dg_door_ui: Entrar guarda a escolha e abre")
 	spy.info["difficulties"][1]["open"] = true
 	spy.info["difficulties"][1]["reason"] = ""
 	ThemeDgDoorUi.sel = "heroic"
@@ -52227,6 +52334,37 @@ func _check_theme_dg_door_ui(gd, _sim, _save) -> void:
 	check(_rui_has_text(body2, "eco do nível 60") and not _rui_button(body2, "Entrar").disabled, "theme_dg_door_ui: Heroica aberta marcada mostra o eco do 60")
 	body.free()
 	body2.free()
+	# a janela reaberta marca a última escolha (fica na UI; a sim recebe a dificuldade no theme_dg_open)
+	ThemeDgDoorUi.pick["dg_frost_abbey"] = "heroic"
+	ThemeDgDoorUi.reset_for("dg_frost_abbey", spy.info)
+	check(ThemeDgDoorUi.sel == "heroic" and not spy.info.has("pick"), "theme_dg_door_ui: reabrir marca a última dificuldade (guardada na UI, não na sim)")
 	ThemeDgDoorUi.src = old
 	ThemeDgDoorUi.sel = "normal"
+	ThemeDgDoorUi.pick = old_pick
 	check(Sim.theme_dg_door_near(null) == "" and (pt["pos"] as Vector3) != Vector3.ZERO, "theme_dg_door_ui: door_near sem jogador = nada")
+
+## Chefe parado (move_speed 0, ex. O Peixe Que Sonha): o grupo encostado não o empurra (antes a separação o levava para fora do
+## leash em ~60 s; parado, ele não voltava andando: voltava para casa e resetava a vida no meio da luta). Chefe que anda continua empurrável.
+func _check_rooted_boss_push(gd, sim) -> void:
+	var m: Dictionary = sim.maps["city_aldara"]
+	var at := Vector3(0, 0, 60)
+	var rooted: SimEntity = sim.spawn_monster(gd.monsters["tdg_temple_secret"], "city_aldara", at)
+	var walker: SimEntity = sim.spawn_monster(gd.monsters["tdg_temple_west"], "city_aldara", at + Vector3(40, 0, 0))
+	var crowd: Array = []
+	for i in 4:
+		for boss in [rooted, walker]:
+			var b: SimEntity = sim.spawn_bot(gd.classes["berserker"], "Empurra%d" % i, "city_aldara", boss.position + Vector3(0.6, 0, -0.3 + 0.2 * i), 30)
+			b.brain = null
+			crowd.append(b)
+	var grid = m.get("sep_grid")
+	m["sep_grid"] = {}                       # sem grade: separa contra a lista do mapa (mesma regra)
+	var r0 := rooted.position
+	var w0 := walker.position
+	for k in 20:
+		sim._separate(rooted, m)
+		sim._separate(walker, m)
+	m["sep_grid"] = grid
+	check(gd.monsters["tdg_temple_secret"].move_speed <= 0.0 and rooted.position.distance_to(r0) < 0.001, "chefe parado: 4 bots encostados não o empurram (moveu %.2f m)" % rooted.position.distance_to(r0))
+	check(walker.position.distance_to(w0) > 0.5, "chefe que anda: a separação ainda o empurra (moveu %.2f m)" % walker.position.distance_to(w0))
+	for o in crowd + [rooted, walker]:
+		sim.despawn(o)

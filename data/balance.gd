@@ -2271,6 +2271,9 @@ const BOT_DG_STUCK_LEAD_MOVE := 8.0      # líder andou mais que isto desde a ma
 const BOT_DG_BODY_PAD := 0.15             # m além do raio do bot no teste de linha livre (o corpo passa, não uma linha fina)
 const BOT_DG_NODE_TRIES := 4               # nós mais perto testados para entrar/sair do grafo de salões e corredores
 const BOT_DG_NODE_REACH := 2.0             # m de um ponto do caminho = chegou nele
+const BOT_DG_NODE_FREE_R := 8.0           # m: até onde se procura chão andável em volta do centro de salão dentro de colisor (pilar do hub)
+const BOT_DG_NODE_FREE_BODY := 0.8        # m: raio do corpo no teste de "centro andável" do salão
+const BOT_DG_NODE_FREE_PAD := 1.0         # m além do chão andável mais perto: folga da linha até o centro bloqueado (e "chegou" nele)
 const BOT_DG_REPLAN_S := 3.0               # s até refazer o caminho pelo grafo
 const BOT_DG_REPLAN_MOVE := 3.0            # m que o destino anda antes de refazer o caminho
 const BOT_DG_GRID_CELL := 1.0              # m: casa da grade fina do contorno (quina entre corredor e salão)
@@ -4275,7 +4278,6 @@ const PVP_BOT_BLOCK := false                  # guarda reativa dos bots na arena
 # ---------------------------------------------------------------- Masmorras Temáticas (GDD design/gdd/masmorras-tematicas.md §4/§7)
 const THEME_DG_SEAL_WINGS := 2                 # chefes de ala mortos para abrir o Selo do Salão (1-3)
 const THEME_DG_BOSS_HP := {"west": 1.0, "east": 1.0, "north": 1.0, "hall": 1.6, "final": 1.8, "secret": 2.3}     # × vida do chefe por vaga (±0,3)
-const THEME_DG_XP_LEVELS := 1.5                # níveis da faixa que a masmorra inteira dá (1,0-2,5; conteúdo usa para o XP dos monstros)
 const THEME_DG_LEGEND_REPEAT := 0.08           # chance do lendário do final depois da 1ª vitória (0-0,2)
 const THEME_DG_PACKS := 18                     # bandos por masmorra (12-24; o provisório tem 20 vagas)
 const THEME_DG_NOTABLE_FROM := 5               # bando a partir do qual entram notáveis (3-8)
@@ -4300,6 +4302,9 @@ const THEME_DG_BOSS_XP := {"west": 18.0, "east": 18.0, "north": 18.0, "hall": 24
 ## Fúria por tempo (s de luta): ala 1,5-2,5 min, final/secreto 2,5-4 min (§3.2)
 const THEME_DG_BERSERK := {"west": 200.0, "east": 200.0, "north": 200.0, "hall": 230.0, "final": 300.0, "secret": 300.0}
 ## Bandos: comum e notável (F2 comum/elite × mod). O notável cura os outros (Prece, interrompível) a cada THEME_DG_MEND_CD s.
+# leash dos chefes temáticos (m, 40-80). 34 deixava o grupo puxar o chefe móvel para fora no kite (voltava a 100%: boss_probe Rei Sob a Pedra 2026-12-14).
+const THEME_DG_BOSS_LEASH := 60.0
+const THEME_DG_PACK_XP := {"common": 1.3, "notable": 3.0}     # × XP de monstro do nível (bando comum 1,0-1,6 / notável 2-4)
 const THEME_DG_PACK_MODS := {"common": {"hp": 1.4, "atk": 1.1}, "notable": {"hp": 0.9, "atk": 1.0}}
 const THEME_DG_MEND_CD := 9.0
 const THEME_DG_MEND_STARTUP := 1.2           # s de preparo da Prece (janela para interromper)
@@ -4317,8 +4322,11 @@ const THEME_DG_ISLAND_EVERY := 22.0
 const THEME_DG_CHANNEL_S := 4.0              # canal "interrompa!" (Silêncio, Tempo Congelado)
 const THEME_DG_CHANNEL_ATK := 40.0           # +% ATK do chefe se o canal termina
 const THEME_DG_CHANNEL_BUFF_S := 12.0
-## Heroica do 60 (T3 b): o chefe vira o eco do 60 (F2 chefe no 60) × isto; +1 mecânica no final e no secreto (ThemeDungeonsCatalog.HEROIC_MODS)
-const THEME_DG_HEROIC := {"boss_hp": 1.0, "pack_hp": 1.0, "atk": 1.0}
+## Heroica do 60 (T3 b): todo monstro vira o eco do 60 (F2 do papel no 60) × os unit_mods dele (PARTY_HP/ATK, conselho, bando) × isto
+## (× THEME_DG_BOSS_HP da vaga no chefe); +1 mecânica no final e no secreto (ThemeDungeonsCatalog.BOSS_MODS heroic_skills). Sem fúria por tempo (eco).
+const THEME_DG_HEROIC := {"boss_hp": 2.2, "pack_hp": 2.0, "atk": 1.0}     # 2026-12-14 boss_probe --tdg_heroic --lvl=60 --asc, 10 lutas: alas 82-108 s, finais/secretos 156-208 s, todos >= 7/10 (×1,0 dava 64-77 s)
+# Heroica: × vida por chefe sobre o THEME_DG_HEROIC (0,6-1,2; padrão 1). Rei Sob a Pedra: grupos de pouco dano não fechavam (4/10, sem mortes; com 0,72: 9/10 em 210 s, 2026-12-14).
+const THEME_DG_HEROIC_BOSS_HP := {"tdg_deep_secret": 0.72}
 ## Prêmio do secreto (§3.5): tingimento "Barco-Espectro" (Viúva de Breu) = cor nova na montaria `THEME_DG_DYE_KIND`
 const THEME_DG_DYE_KIND := "horse"
 const THEME_DG_DYE_INDEX := 6                # índice em MOUNT_DYES[THEME_DG_DYE_KIND] (cosmético "dye:horse:6")

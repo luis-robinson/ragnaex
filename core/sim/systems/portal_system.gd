@@ -361,8 +361,12 @@ static func arrival_done(sim: WorldSim) -> void:
 		sim.player.arrive_left = 0.0
 
 static func change_map(sim: WorldSim, e: SimEntity, map_id: String, pos: Vector3) -> void:
-	if e.mounted and GameData.maps.has(map_id) and GameData.maps[map_id].no_mount():
-		sim.dismount(e)                    # dungeon: entra a pé
+	var dest: MapDef = sim.maps[map_id]["def"] if sim.maps.has(map_id) else GameData.maps.get(map_id)
+	if dest != null and dest.no_mount():
+		if e.mounted:
+			sim.dismount(e)                # dungeon: entra a pé
+		if e.mount_left > 0.0:
+			sim.stop_mount(e, "")          # conjuração do cavalo não termina lá dentro (bot montava na entrada da instância)
 	if not sim.maps.has(map_id):
 		var def: MapDef = GameData.maps.get(map_id)
 		if def == null:

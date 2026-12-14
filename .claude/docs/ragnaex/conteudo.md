@@ -353,6 +353,35 @@
   + `BotDungeon.split_soak` (Pesagem: duas marcas, cada bot vai a uma). Heroica em `rift_boss_mods("throne_heart_w1|_w2|throne_heart")`; montaria `veiled_ash_lion`
   (`raid`), título `Balance.R3_HEROIC_TITLE`; Escada Completa (as 3 Heroicas) = `RaidLadderSystem.ladder_done/_ladder_feat`, título `Balance.LADDER_FEAT_TITLE`
   e a montaria com `ladder` (`concord_steed`). Números SÓ em `Balance.R3_*`. Checks `--only=r3_`; sonda `boss_probe.tscn -- --party=5 --boss=boss_r3_herald,boss_red_throne`.
+- **Masmorras Temáticas** (2026-12-11, GDD `design/gdd/masmorras-tematicas.md`; resumo em `docs/DESIGN.md` "Masmorras Temáticas"): uma grande e ramificada
+  por ato, instância do grupo do jogador: `dg_frost_abbey` (22-25, entrada `field_ruins`), `dg_ghost_ship` (37-40, `city_port`), `dg_veiled_library` (46-48,
+  `city_lumeria`), `dg_drowned_temple` (52-53, `field_spore`), `dg_dwarf_deep` (57-58, `field_forge`). Regra em `ThemeDungeonSystem` (core/sim/systems/theme_dungeon_system.gd,
+  contrato no topo; corrida kind `"theme"` sobre a `InstanceSystem`, estado em `sim.rift_run`, fora do save; API `Sim.theme_dg_open/_open_error/_info/_pick/_door_near/_leave/_tracker`).
+  Mapas: `MapsCatalog.THEME_DUNGEONS` (curto, nome, ato, faixa, entrada, cores) + `_theme_dg` (JSON `data/zones/<id>.json` do `build_theme_dg.py`, blocos `dungeon`/`theme_dg`/`boss_hint`,
+  lido por `_tdg_from_json`; sem JSON, provisório plano `_tdg_provisional`/`TDG_LAYOUT`, lado `THEME_DG_SIZE`). O portal `tdg_<curto>` do mapa de entrada só posta
+  `Events.theme_dg_door`: perto (`THEME_DG_DOOR_NEAR`) o HUD mostra "[F] Porta" e abre `ThemeDgDoorUi` (game/ui/theme_dg_door_ui.gd, modo `theme_dg_door` do `npc_ui`:
+  "Recomendado: nível X–Y", Normal/Heroica, Entrar). Sem trava de nível; Heroica = Normal vencida + `THEME_DG_HEROIC_LEVEL`. Vagas `west/east/north/hall/final/secret`
+  (`MapsCatalog.theme_slot_ids`; conselho `_a/_b/_c`, só o `_a` dá XP/saque/carta; vaga sem MonsterDef conta limpa): ala caída abre a porta `tdg_short:<ala>`,
+  `THEME_DG_SEAL_WINGS` alas abrem `tdg_seal`, as 3 acendem o objeto secreto (gather com a chave `secret`, F só do jogador, fora do minimapa) que abre `tdg_secret`.
+  Nível pelo progresso (`THEME_DG_PROGRESS` por vaga, passo `THEME_DG_LEVEL_STEP`, `ThemeDungeonSystem.level_def`); Heroica = eco do 60 da `InstanceSystem` × `unit_mods` do monstro × `THEME_DG_HEROIC` (`ThemeDungeonSystem.heroic_mults`; NÃO os `DG60_*`, sem fúria por tempo) +
+  `ThemeDungeonsCatalog.BOSS_MODS` (+1 mecânica no final e no secreto). Conteúdo em `data/catalog/theme_dungeons_catalog.gd` (`ThemeDungeonsCatalog`: `DUNGEONS/SHORT/NAMES/ACT/LEVELS/BOSS_LEVEL`,
+  `BOSSES`, `FAMILIES` → `PACKS`, `QUESTS`, `TITLES`, `SECRET_OBJECT`, `SECRET_REWARD`, `EVENTS` (kinds `escort`/`plug_holes`/`hold_reading`/`floodgates`/`elevator` no
+  `DungeonEventSystem`), guardiões `NPCS` (`MapsCatalog._tdg_keepers`, no `echo_npc` do JSON), `CITY_GIVER`, `BOSS_MODS`); monstros `MonstersCatalog._theme_dg_monsters/_theme_dg_bosses/_theme_dg_loot`
+  (ids `tdg_<curto>_<vaga>` e `tdg_<curto>_<família>[_n]`; `_n` = notável com a Prece, `THEME_DG_MEND_*`; modelo `tdg_model` = GLB `mob_tdg_<curto>_final|secret` ou `TDG_STANDIN`,
+  escala `TDG_MODEL_SCALE`; modelos em `modelos.md`, `theme_bosses_a/_b.py`), skills `SkillsCatalog._theme_dg_skills`, ilhas em `BossSigView.ISLAND_LOOKS`, missões `QuestsCatalog.theme_dg`
+  (3 por masmorra, Q1..Q5), cartas (`CardsCatalog`, grupos `tdg_<curto>_a/_b`, família `TDG_FAMILY`), `Music.MAP_THEME` = `masmorra`, `loading_art.ZONES`.
+  Números SÓ em `Balance.THEME_DG_*`: vida/ATK do chefe = F2 × `THEME_DG_PARTY_HP`/`THEME_DG_ATK[curto]` no catálogo, × `THEME_DG_BOSS_HP[vaga]` na instância (nunca no catálogo);
+  conselho `THEME_DG_COUNCIL_*`; bandos `THEME_DG_PACK_MODS`; XP/fúria `THEME_DG_BOSS_XP`/`THEME_DG_BERSERK`; mecânicas `THEME_DG_RING/LINE/CIRCLE/ISLAND_*`, `THEME_DG_CHANNEL_*`, `THEME_DG_ADD_HP`/`WARD`.
+  Prêmios (`final_prize`/`secret_prize`): final = lendário da build na 1ª vitória (depois `THEME_DG_LEGEND_REPEAT`; Heroica do 60 +`THEME_DG_HEROIC_PLUS`, chance de Ancestral, marca do Cofre),
+  secreto = título (`TITLES`, em `SimEntity.raid["titles"]`); vitórias e "secreto achado" em `SimEntity.dungeon60[id]` (save `dungeon60`). Montaria Wyrm-Filhote de Geada
+  (`MOUNT_KINDS.frost_wyrmling`, missão `tdg_frost_q3` = matar o secreto do Mosteiro) e tingimento Barco-Espectro (7ª cor do cavalo, `THEME_DG_DYE_KIND/INDEX/COLOR`, travado em
+  `MountSystem.dye_owned` até `dye:horse:6`, dado pelo secreto da Viúva). Fora das Caçadas (`QuestsCatalog.hunts`); bots de fora são expulsos (`InstanceSystem.expel_outsiders`);
+  o líder anuncia a ala (`BotLeaderSystem.announce_wing`, falas `wing_next/wing_seal/wing_final`). Masmorra nova (6ª): id em `THEME_DUNGEONS` e em todas as tabelas do
+  `ThemeDungeonsCatalog`, chefes/bandos/skills pelos geradores `_theme_dg_*`, `THEME_DG_PARTY_HP`/`THEME_DG_ATK[curto]`, cartas + arte (`card_icons.tscn`) + `--import`, missões
+  (+ `quest_codes.tscn`), NPC `CITY_GIVER` no mapa da cidade, `Music.MAP_THEME`, `loading_art.ZONES`/`BOSSES`, JSON pelo `build_theme_dg.py`. Checks `--only=theme_dg`
+  (`_check_theme_dg_maps/_run/_json/_door_ui/_content`); JSON: `python tools/blender/zones/check_theme_dg_json.py [ids]` (`TDG_CHECK <id> ok`); sondas
+  `boss_probe.tscn -- --party=5 --trials=20 --boss=tdg_frost_west,tdg_frost_final [--tdg_heroic --lvl=60]` (arenas `tdgp_<chefe>` com o × da vaga) e
+  `dungeon_probe.tscn -- --dg=dg_frost_abbey --level=25 [--diff=heroic]`; foto `-- --theme_dg_shot=<pasta>` (`a_door_locked`, `b_door_heroic`, `c_inside`).
 - **Arena PvP** (2026-12-11, GDD `design/gdd/arenas-pvp.md`; só no 60, sem escala, Insígnias + loja): regra em `ArenaPvpSystem` (core/sim/systems/arena_pvp_system.gd, contrato no topo;
   estado em `Sim.pvp`, luta em `pvp["match"]`, fora do save), números SÓ em `Balance.PVP_*`/`ARENA_PVP_*` (bloco "PvP"). Lados = `SimEntity.pvp_side` "A"/"B" (`is_hostile_to`/`is_friend`;
   invocação herda), vida × `PVP_HP_MULT` (`recompute_stats` com `pvp_side`), dano/cura × `PVP_DMG_MULT`/`PVP_HEAL_MULT` (`_deal_damage`/`_heal`; fora do círculo a cura × `PVP_ZONE_HEAL_MULT`), controle com retorno decrescente `CcDrSystem._apply_pvp` (`PVP_DR`), morto fica caído até o fim, sem perda de XP.

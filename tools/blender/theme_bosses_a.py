@@ -108,6 +108,20 @@ def _membrane(name, pts, material, thick=0.03):
     return _flat(ck.mesh_from(name, b, material))
 
 
+def _puddle(name, cc, radii, z, material, a0=0.0, skirt=1.05):
+    """Poça de contorno irregular (um raio por vértice da borda), tampo plano em z e saia até o chão. Sem aro: não pode ler como marca de chão."""
+    b = bmesh.new()
+    n = len(radii)
+    mid = b.verts.new((cc[0], cc[1], z))
+    top = [b.verts.new((cc[0] + c(a0 + math.tau * i / n) * q, cc[1] + s(a0 + math.tau * i / n) * q, z)) for i, q in enumerate(radii)]
+    bot = [b.verts.new((cc[0] + c(a0 + math.tau * i / n) * q * skirt, cc[1] + s(a0 + math.tau * i / n) * q * skirt, 0.0)) for i, q in enumerate(radii)]
+    for i in range(n):
+        j = (i + 1) % n
+        b.faces.new((mid, top[i], top[j]))
+        b.faces.new((top[i], bot[i], bot[j], top[j]))
+    return _flat(ck.mesh_from(name, b, material))
+
+
 def _crystal(name, base, tip, rad, material, segs=6):
     """Cristal facetado: prisma de `segs` lados que afina e fecha em ponta."""
     base, tip = V(base), V(tip)
@@ -965,17 +979,20 @@ def _morwen_clips(arm, cid):
 # ---------------------------------------------------------------------------
 # A Viúva (a carranca de proa)
 # ---------------------------------------------------------------------------
-WOOD_W = (0.4, 0.29, 0.21)           # madeira entalhada, gasta de mar
-WOOD_WD = (0.2, 0.15, 0.13)          # madeira molhada do casco
-WOOD_WL = (0.56, 0.44, 0.32)
+WOOD_W = (0.27, 0.2, 0.16)           # destroço (casco, timão): madeira molhada, ESCURA para a figura clara destacar de cima
+WOOD_WD = (0.15, 0.115, 0.105)
+WOOD_WL = (0.36, 0.27, 0.2)
+FIG = (0.74, 0.64, 0.5)              # a figura entalhada: madeira descorada de sol e sal (valor claro, sem matiz novo)
+FIG_D = (0.5, 0.4, 0.31)
+FIG_L = (0.86, 0.78, 0.63)
 OLD_PAINT = (0.22, 0.42, 0.44)       # resto de tinta verde-mar
 OLD_GILT = (0.6, 0.48, 0.22)
-KELP = (0.17, 0.36, 0.25)
-KELP_L = (0.33, 0.5, 0.26)
+KELP = (0.11, 0.25, 0.19)
+KELP_L = (0.2, 0.36, 0.22)
 NET = (0.1, 0.15, 0.16)              # véu de rede de pesca
-SEA = (0.18, 0.4, 0.5)
-SEA_D = (0.1, 0.26, 0.38)
-FOAM = (0.72, 0.84, 0.84)
+SEA = (0.1, 0.2, 0.25)               # água de breu: escura e FOSCA (ciano claro no chão lia como marca "segura" da gramática de aviso)
+SEA_D = (0.06, 0.12, 0.16)
+FOAM = (0.44, 0.52, 0.52)            # espuma suja, só em pontos soltos (nunca um aro claro)
 PEARL = (0.8, 1.0, 0.92)
 WIDOW_BONES = _bones({
     "root": ((0, 0, 0), None),                   # pedaço de casco (parado)
@@ -989,33 +1006,51 @@ WIDOW_BONES = _bones({
 WIDOW_BONES["arm_r"] = ((0.36, -0.24, 1.9), (0.36, -0.24, 1.55), "body")
 WIDOW_BONES["arm_l"] = ((-0.36, -0.24, 1.9), (-0.36, -0.24, 1.55), "body")
 WIDOW_WHEEL_AT = (0, 0.32, 1.95)
+WIDOW_UP = 1.16                      # a figura (tudo menos casco, onda e timão) é ampliada em volta do pé da saia: lê maior de cima
+WIDOW_FOOT = V((0, 0.14, 1.0))
+WIDOW_UPPER = ("body", "core", "head", "hair", "arm_r", "arm_l")
+for _b in WIDOW_UPPER:
+    _h, _t, _par = WIDOW_BONES[_b]
+    _h2 = WIDOW_FOOT + (V(_h) - WIDOW_FOOT) * WIDOW_UP
+    WIDOW_BONES[_b] = (tuple(_h2), tuple(_h2 + V(_t) - V(_h)), _par)
 
 
 def the_widow(cid="mob_tdg_ship_secret"):
     arm = lp.make_armature("rig_" + cid, WIDOW_BONES)
     m = _mats(cid)
     wood, wood_d, wood_l, paint, gilt = m("wood", WOOD_W, 0.8), m("wood_d", WOOD_WD, 0.85), m("wood_l", WOOD_WL, 0.8), m("paint", OLD_PAINT, 0.8), m("gilt", OLD_GILT, 0.45)
-    kelp, kelp_l, net, sea, sea_d, foam = m("kelp", KELP, 0.7), m("kelp_l", KELP_L, 0.7), m("net", NET, 0.9), m("sea", SEA, 0.3), m("sea_d", SEA_D, 0.35), m("foam", FOAM, 0.8)
+    kelp, kelp_l, net, sea, sea_d, foam = m("kelp", KELP, 0.7), m("kelp_l", KELP_L, 0.7), m("net", NET, 0.9), m("sea", SEA, 0.95), m("sea_d", SEA_D, 0.95), m("foam", FOAM, 0.95)
+    fig, fig_d, fig_l = m("fig", FIG, 0.8), m("fig_d", FIG_D, 0.8), m("fig_l", FIG_L, 0.8)
     barn, iron = m("barnacle", (0.7, 0.7, 0.6), 0.9), m("iron", IRON, 0.5)
     pearl, eye = m("pearl", PEARL, 0.25, 1.5), m("eye", (0.8, 1.0, 0.9), 0.3, 2.0)
     P = lb._Parts()
     rnd = random.Random(74)
 
-    # ---------------- a onda (wave): disco de água, anel, cristas com espuma ----------------
-    P.add("wave", ck.tube("water", (0, 0, 0.0), (0, 0, 0.1), 1.5, 1.36, sea_d, 18), lb._hoop("swell", (0, 0, 0.19), 1.2, 0.17, sea, 22, 6),
-          lb._hoop("swell_foam", (0, 0, 0.32), 1.2, 0.05, foam, 22, 4))
-    for i in range(7):                                     # cristas: lâminas de água que enrolam em volta dela
-        a = math.tau * (i + 0.3) / 7
+    # ---------------- a onda (wave): poça escura de contorno irregular, marolas soltas (sem aro), cristas desiguais ----------------
+    P.add("wave", _puddle("water", (0, 0.1, 0), (1.18, 1.3, 1.02, 0.86, 1.08, 1.26, 0.98, 0.8, 0.94, 1.16, 0.9, 0.78, 1.0, 1.22, 1.06, 0.88), 0.07, sea_d, 0.2))
+    for i, (a0, a1, rr, th) in enumerate(((20, 118, 1.0, 0.15), (150, 215, 0.86, 0.12), (262, 330, 0.95, 0.13))):     # marolas: três arcos de raio e tamanho diferentes
+        pts = [V((c(math.radians(a0 + (a1 - a0) * k / 6)) * (rr + 0.06 * s(k * 1.9 + i)), 0.1 + s(math.radians(a0 + (a1 - a0) * k / 6)) * (rr + 0.06 * s(k * 1.9 + i)), 0.1)) for k in range(7)]
+        P.add("wave", sb._floor(_flat(lb._sweep("swell%d" % i, pts, [th * q for q in (0.25, 0.7, 1.0, 1.0, 0.9, 0.6, 0.2)], sea, 6))))
+    for i, (deg, rr, h) in enumerate(((38, 1.02, 0.62), (84, 1.12, 0.94), (128, 0.96, 0.7), (196, 0.9, 0.5), (318, 0.98, 0.56))):       # cristas: só atrás e dos lados, a frente fica aberta
+        a = math.radians(deg)
         o, tg = V((c(a), s(a), 0)), V((-s(a), c(a), 0))
-        h = 0.5 + 0.22 * (i % 3) + (0.2 if s(a) > 0.3 else 0.0)        # mais altas atrás
-        b0 = o * 1.22 + V((0, 0, 0.16))
+        b0 = o * rr + V((0, 0.1, 0.16))
         pts = [b0, b0 + o * 0.1 + tg * 0.14 + V((0, 0, h * 0.55)), b0 - o * 0.02 + tg * 0.34 + V((0, 0, h)), b0 - o * 0.16 + tg * 0.5 + V((0, 0, h * 0.84))]
-        P.add("wave", lm._band("crest%d" % i, pts, [0.56, 0.44, 0.26, 0.05], 0.07, sea if i % 2 else sea_d, tg + o * 0.3))
-        P.add("wave", mk.blob("crest_foam%d" % i, 0.1, pts[2] + V((0, 0, 0.03)), foam, (1.3, 1.3, 0.7), 1), mk.blob("crest_foam_b%d" % i, 0.07, pts[3], foam, (1, 1, 1), 1))
-    for i in range(9):
+        P.add("wave", sb._floor(lm._band("crest%d" % i, pts, [0.56, 0.44, 0.26, 0.05], 0.07, sea if i % 2 else sea_d, tg + o * 0.3)))
+        P.add("wave", mk.blob("crest_foam%d" % i, 0.08, pts[2] + V((0, 0, 0.03)), foam, (1.3, 1.3, 0.7), 1))
+    for i in range(5):
         a = rnd.uniform(0, math.tau)
-        rr = rnd.uniform(0.7, 1.4)
-        P.add("wave", mk.blob("froth%d" % i, rnd.uniform(0.06, 0.11), (c(a) * rr, s(a) * rr, 0.13), foam, (1.3, 1.3, 0.5), 1))
+        rr = rnd.uniform(0.5, 0.95)
+        P.add("wave", mk.blob("froth%d" % i, rnd.uniform(0.05, 0.09), (c(a) * rr, 0.1 + s(a) * rr, 0.09), foam, (1.3, 1.3, 0.5), 1))
+    for _ in range(12):                                    # (a espuma gastava 27 sorteios: o cabelo de algas continua o mesmo)
+        rnd.random()
+    # destroços boiando (root, não escalam com a onda): tábuas e uma verga que passam da borda da poça e quebram o contorno
+    for i, (at, yaw, ln, wd) in enumerate((((-1.08, -0.5), 28, 0.9, 0.2), ((1.12, -0.28), -64, 0.74, 0.17), ((-0.94, 0.86), 118, 0.8, 0.19), ((0.5, -1.02), 8, 0.62, 0.15))):
+        d, n_ = V((c(math.radians(yaw)), s(math.radians(yaw)), 0)), V((-s(math.radians(yaw)), c(math.radians(yaw)), 0))
+        q = V((at[0], at[1], 0.085 + 0.012 * i))
+        P.add("root", _membrane("flotsam%d" % i, [q - d * ln * 0.5 - n_ * wd * 0.5, q + d * ln * 0.5 - n_ * wd * 0.4, q + d * (ln * 0.5 + 0.1) + n_ * wd * 0.1, q + d * ln * 0.42 + n_ * wd * 0.5, q - d * ln * 0.5 + n_ * wd * 0.5],
+                                wood_l if i % 2 else wood, 0.06))
+    P.add("root", _flat(ck.tube("spar", (0.62, -0.86, 0.1), (1.42, -0.1, 0.16), 0.06, 0.045, wood_d, 6)), _flat(ck.tube("spar_b", (-1.32, 0.3, 0.1), (-0.74, 0.02, 0.2), 0.05, 0.04, wood_d, 6)))
     # ---------------- o pedaço de casco (root): roda de proa, tábuas quebradas, cavernas ----------------
     stem = lb._cr([(0, 1.0, 0.3), (0, 0.62, 0.56), (0, 0.3, 0.9), (0, 0.12, 1.28)], 3)
     P.add("root", lb._sweep("stem", stem, (0.24, 0.17), wood_d, 7))
@@ -1033,14 +1068,14 @@ def the_widow(cid="mob_tdg_ship_secret"):
         P.add("root", ck.ball("barn_h%d" % sx, 0.06, (sx * 0.5, 0.95, 0.5), barn), ck.ball("barn_hb%d" % sx, 0.045, (sx * 0.58, 1.02, 0.6), barn))
     P.add("root", lb._sweep("rope", [(0.2, 0.42, 0.72), (0.0, 0.28, 0.66), (-0.2, 0.42, 0.72), (-0.1, 0.62, 0.7), (0.14, 0.6, 0.74), (0.2, 0.42, 0.72)], [0.04] * 6, wood_l, 5))
     # ---------------- corpo entalhado: saia de escamas de madeira, corpete com resto de tinta, colar dourado ----------------
-    P.add("body", _lathe("carved_skirt", ((1.4, 0.2), (1.2, 0.3), (0.96, 0.36)), wood, 8, (0, 0.14), True))
+    P.add("body", _lathe("carved_skirt", ((1.4, 0.2), (1.2, 0.3), (0.96, 0.36)), fig, 8, (0, 0.14), True))
     torso = [(0, 0.1, 1.36), (0, -0.04, 1.58), (0, -0.2, 1.82), (0, -0.26, 1.96)]
-    P.add("body", _flat(lb._sweep("torso", torso, [0.2, 0.22, 0.27, 0.16], wood, 8)), _flat(lb._sweep("bodice", [(0, 0.02, 1.48), (0, -0.1, 1.68), (0, -0.2, 1.82)], [0.225, 0.25, 0.28], paint, 8)),
-          lb._sweep("neck", [(0, -0.24, 1.9), (0, -0.3, 2.04)], [0.09, 0.08], wood, 7))
+    P.add("body", _flat(lb._sweep("torso", torso, [0.2, 0.22, 0.27, 0.16], fig, 8)), _flat(lb._sweep("bodice", [(0, 0.02, 1.48), (0, -0.1, 1.68), (0, -0.2, 1.82)], [0.225, 0.25, 0.28], paint, 8)),
+          lb._sweep("neck", [(0, -0.24, 1.9), (0, -0.3, 2.04)], [0.09, 0.08], fig, 7))
     for sx in (-1, 1):
-        P.add("body", _flat(ck.ball("shoulder%d" % sx, 0.13, (sx * 0.33, -0.22, 1.9), wood, (1, 1, 0.9))),
-              _flat(ck.blade("scale_a%d" % sx, (sx * 0.2, 0.0, 1.38), (sx * 0.36, -0.1, 1.02), 0.26, 0.04, wood_l, (0, 1, 0), 0.4)),
-              _flat(ck.blade("scale_b%d" % sx, (sx * 0.1, -0.08, 1.4), (sx * 0.16, -0.26, 1.0), 0.24, 0.04, wood_d, (1, 0, 0), 0.4)))
+        P.add("body", _flat(ck.ball("shoulder%d" % sx, 0.13, (sx * 0.33, -0.22, 1.9), fig, (1, 1, 0.9))),
+              _flat(ck.blade("scale_a%d" % sx, (sx * 0.2, 0.0, 1.38), (sx * 0.36, -0.1, 1.02), 0.26, 0.04, fig_l, (0, 1, 0), 0.4)),
+              _flat(ck.blade("scale_b%d" % sx, (sx * 0.1, -0.08, 1.4), (sx * 0.16, -0.26, 1.0), 0.24, 0.04, fig_d, (1, 0, 0), 0.4)))
     P.add("body", lb._sweep("necklace", [(-0.2, -0.3, 1.93), (-0.14, -0.42, 1.84), (0, -0.47, 1.78), (0.14, -0.42, 1.84), (0.2, -0.3, 1.93)], [0.03] * 5, gilt, 5),
           ck.tube("pearl_seat", (0, -0.4, 1.78), (0, -0.47, 1.77), 0.1, 0.085, gilt, 8))
     for i, q in enumerate(((0.2, -0.12, 1.6), (0.24, -0.04, 1.5), (0.17, -0.2, 1.52), (-0.22, 0.1, 1.44))):
@@ -1048,8 +1083,8 @@ def the_widow(cid="mob_tdg_ship_secret"):
     P.add("core", ck.ball("pearl", 0.075, (0, -0.48, 1.77), pearl))
     # ---------------- cabeça: rosto entalhado, tiara dourada gasta, véu de rede com boias ----------------
     hc = V((0, -0.36, 2.22))
-    P.add("head", _flat(ck.ball("face", 0.24, hc, wood, (0.92, 1.0, 1.1))), mk.blob("nose", 0.05, hc + V((0, -0.25, -0.02)), wood_l, (0.7, 1.0, 1.5), 1),
-          _flat(ck.blade("lips", hc + V((-0.07, -0.225, -0.12)), hc + V((0.07, -0.225, -0.12)), 0.04, 0.03, wood_d, (0, 0, 1), 0.5)))
+    P.add("head", _flat(ck.ball("face", 0.24, hc, fig, (0.92, 1.0, 1.1))), mk.blob("nose", 0.05, hc + V((0, -0.25, -0.02)), fig_l, (0.7, 1.0, 1.5), 1),
+          _flat(ck.blade("lips", hc + V((-0.07, -0.225, -0.12)), hc + V((0.07, -0.225, -0.12)), 0.04, 0.03, fig_d, (0, 0, 1), 0.5)))
     for sx in (-1, 1):
         P.add("head", ck.ball("eye%d" % sx, 0.04, hc + V((sx * 0.095, -0.21, 0.04)), eye, (1.3, 0.6, 0.6)),
               _flat(ck.blade("tear%d" % sx, hc + V((sx * 0.1, -0.225, 0.0)), hc + V((sx * 0.11, -0.2, -0.2)), 0.04, 0.02, paint, (1, 0, 0), 0.3)))
@@ -1078,10 +1113,10 @@ def the_widow(cid="mob_tdg_ship_secret"):
     for bone, sx in (("arm_r", 1), ("arm_l", -1)):
         sh, el, wr = V((sx * 0.36, -0.24, 1.88)), V((sx * 0.58, -0.26, 1.52)), V((sx * 0.54, -0.6, 1.42))
         fd = (wr - el).normalized()
-        P.add(bone, _flat(ck.tube("upper%d" % sx, sh, el, 0.09, 0.075, wood, 7)), _flat(ck.ball("elbow%d" % sx, 0.085, el, wood_l)), _flat(ck.tube("fore%d" % sx, el, wr, 0.075, 0.06, wood, 7)),
-              ck.tube("bracelet%d" % sx, wr - fd * 0.12, wr - fd * 0.04, 0.08, 0.08, kelp_l, 7), _flat(ck.ball("palm%d" % sx, 0.08, wr + fd * 0.05, wood_l, (1, 1, 0.8))))
+        P.add(bone, _flat(ck.tube("upper%d" % sx, sh, el, 0.09, 0.075, fig, 7)), _flat(ck.ball("elbow%d" % sx, 0.085, el, fig_l)), _flat(ck.tube("fore%d" % sx, el, wr, 0.075, 0.06, fig, 7)),
+              ck.tube("bracelet%d" % sx, wr - fd * 0.12, wr - fd * 0.04, 0.08, 0.08, kelp_l, 7), _flat(ck.ball("palm%d" % sx, 0.08, wr + fd * 0.05, fig_l, (1, 1, 0.8))))
         for k in (-1, 0, 1):
-            P.add(bone, mk.cone("finger%d_%d" % (sx, k), wr + fd * 0.08 + V((k * 0.04, 0, 0)), wr + fd * 0.34 + V((k * 0.1, 0, -0.05)), 0.03, wood_d, 5))
+            P.add(bone, mk.cone("finger%d_%d" % (sx, k), wr + fd * 0.08 + V((k * 0.04, 0, 0)), wr + fd * 0.34 + V((k * 0.1, 0, -0.05)), 0.03, fig_d, 5))
         P.add(bone, lm._band("arm_kelp%d" % sx, [el + V((0, 0.05, 0)), el + V((sx * 0.04, 0.1, -0.3)), el + V((sx * 0.02, 0.12, -0.56))], [0.12, 0.1, 0.02], 0.02, kelp, (1, 0, 0)))
     # ---------------- o timão partido (wheel): aro com um vão, raios com punhos (dois quebrados), cubo dourado ----------------
     wc = V(WIDOW_WHEEL_AT)
@@ -1095,6 +1130,10 @@ def the_widow(cid="mob_tdg_ship_secret"):
         if not broken:
             P.add("wheel", ck.tube("handle%d" % i, wc + o * 0.58, wc + o * 0.78, 0.045, 0.03, wood_d, 6), ck.ball("handle_knob%d" % i, 0.045, wc + o * 0.8, wood_d))
     P.add("wheel", lm._band("wheel_kelp", [wc + V((-0.5, -0.03, -0.24)), wc + V((-0.56, 0.0, -0.6)), wc + V((-0.5, 0.04, -0.9))], [0.14, 0.12, 0.02], 0.02, kelp, (1, 0, 0)))
+    for bone in WIDOW_UPPER:                               # amplia a figura em volta do pé da saia (ossos já ampliados em WIDOW_BONES)
+        for o in P.by[bone]:
+            for v in o.data.vertices:
+                v.co = WIDOW_FOOT + (v.co - WIDOW_FOOT) * WIDOW_UP
     P.finish(arm, cid)
     _widow_clips(arm, cid)
     return arm

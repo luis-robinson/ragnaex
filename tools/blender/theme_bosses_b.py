@@ -89,6 +89,21 @@ def _bx(name, size, c, material, rot=None, bevel=0.0):
     return o
 
 
+def _puddle(name, c, radii, z, material, a0=0.0, skirt=1.04):
+    """Poça de contorno irregular (um raio por vértice da borda), tampo plano em z e saia até o chão. Sem aro: não pode ler como marca de chão."""
+    bm_ = bmesh.new()
+    n = len(radii)
+    pt = lambda i, k, zz: (c[0] + math.cos(a0 + math.tau * i / n) * radii[i] * k, c[1] + math.sin(a0 + math.tau * i / n) * radii[i] * k, zz)
+    mid = bm_.verts.new((c[0], c[1], z))
+    top = [bm_.verts.new(pt(i, 1.0, z)) for i in range(n)]
+    bot = [bm_.verts.new(pt(i, skirt, 0.0)) for i in range(n)]
+    for i in range(n):
+        j = (i + 1) % n
+        bm_.faces.new((mid, top[i], top[j]))
+        bm_.faces.new((top[i], bot[i], bot[j], top[j]))
+    return _flat(ck.mesh_from(name, bm_, material))
+
+
 def _slab(name, a, b, w, t, material, wdir=(1, 0, 0), w1=None):
     """Placa retangular de a até b (largura w em a, w1 em b, no sentido wdir; espessura t)."""
     a, b = V(a), V(b)
@@ -379,7 +394,7 @@ def temple_nhaal(cid="mob_tdg_temple_final"):
     M = _mk(cid, {"skin": ((0.42, 0.62, 0.56), 0.7), "skin_d": ((0.3, 0.48, 0.45), 0.7), "scale": ((0.14, 0.36, 0.4), 0.6), "scale_l": ((0.24, 0.5, 0.5), 0.6),
                   "coral": ((0.76, 0.44, 0.4), 0.8), "coral_l": ((0.86, 0.62, 0.52), 0.8), "coral_d": ((0.52, 0.3, 0.32), 0.85), "pearl": ((0.8, 0.76, 0.7), 0.35),
                   "gold": ((0.72, 0.58, 0.26), 0.4), "kelp": ((0.16, 0.32, 0.22), 0.9), "kelp_l": ((0.26, 0.42, 0.26), 0.9), "stone": ((0.36, 0.4, 0.4), 0.95),
-                  "stone_d": ((0.25, 0.29, 0.3), 0.95), "water": ((0.2, 0.46, 0.52), 0.3), "foam": ((0.7, 0.84, 0.82), 0.5), "bubble": ((0.66, 0.84, 0.86), 0.3),
+                  "stone_d": ((0.25, 0.29, 0.3), 0.95), "water": ((0.08, 0.16, 0.18), 0.95), "bubble": ((0.66, 0.84, 0.86), 0.3),
                   "ink": ((0.08, 0.14, 0.16), 0.7), "fin": ((0.7, 0.52, 0.42), 0.7)})
     glow = _glow(cid, "pearl", (0.7, 0.96, 0.9))
     rnd = random.Random(77)
@@ -473,7 +488,16 @@ def temple_nhaal(cid="mob_tdg_temple_final"):
     pc = V(NH_BASE["pearl"][0])
     P.add("pearl", mk.blob("pearl", 1.0, pc, glow, (0.15, 0.15, 0.15), 2), _hoop("pearl_ring", pc, 0.23, 0.02, M["gold"], 12, 4))
     # ---------------- espelho d'água e bolhas ----------------
-    P.add("tide", _floor(_dome("pool", (0, 0.1, 0.0), (1.82, 1.82, 0.05), M["water"], 2, False)), _hoop("pool_foam", (0, 0.1, 0.035), 1.74, 0.035, M["foam"], 18, 4))
+    # poça escura e FOSCA de contorno irregular, sem aro de espuma (disco ciano de borda clara lia como marca "segura" da gramática de aviso)
+    P.add("tide", _puddle("pool", (0, 0.1, 0.0), (1.7, 1.56, 1.74, 1.6, 1.5, 1.66, 1.78, 1.58, 1.52, 1.68, 1.6, 1.76, 1.54, 1.64, 1.72, 1.52, 1.62, 1.76), 0.035, M["water"], 0.15))
+    rn2 = random.Random(177)                                                                 # entulho do recife na borda (root: não escala com a maré) quebra o contorno
+    for k in range(9):
+        a, rr, q = math.radians(200 + 150 * k / 8 + rn2.uniform(-7, 7)), rn2.uniform(1.52, 1.86), rn2.uniform(0.11, 0.2)
+        P.add("root", _floor(_dome("rubble%d" % k, (math.cos(a) * rr, 0.1 + math.sin(a) * rr, 0.02), (q * rn2.uniform(1.0, 1.5), q, q * 0.8), M["stone" if k % 3 else "stone_d"], 1)))
+    for k, (deg, rr) in enumerate(((172, 1.7), (12, 1.72), (236, 1.84))):
+        a = math.radians(deg)
+        b0 = V((math.cos(a) * rr, 0.1 + math.sin(a) * rr, 0.0))
+        P.add("root", _floor(_limb3("stub%d" % k, [b0, b0 + V((0.04, 0.02, 0.2)), b0 + V((math.cos(a) * 0.12, math.sin(a) * 0.12, 0.38))], [0.09, 0.07, 0.04], M["coral_d"], 4)))
     for k in range(10):
         a, rr = math.tau * k / 10 + rnd.uniform(-0.2, 0.2), rnd.uniform(1.25, 1.95)
         q = rnd.uniform(0.06, 0.15)

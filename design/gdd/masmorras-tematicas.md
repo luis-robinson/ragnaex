@@ -1,6 +1,9 @@
 # Masmorras Temáticas — uma grande por ato (1–60)
 
-> **Status**: RASCUNHO (2026-12-11). Nada implementado.
+> **Status**: IMPLEMENTADO (2026-12-11 a 2026-12-14; P0-P5, `wip d10ecf8` no ramo `wt/tdg-int`). Calibração dos chefes em andamento:
+> os números vivem só em `data/balance.gd` (`Balance.THEME_DG_*`) e este GDD cita as constantes, não os valores.
+> Código: `ThemeDungeonSystem` (core/sim/systems/theme_dungeon_system.gd, contrato no topo), `ThemeDungeonsCatalog`
+> (data/catalog/theme_dungeons_catalog.gd), `MapsCatalog.THEME_DUNGEONS`/`_theme_dg`, mapas de `tools/blender/zones/build_theme_dg.py`.
 > **Pedido do usuário (2026-12-11)**: "add some new big dungeons like wow with themes".
 > **Decidido pelo usuário em 2026-12-11**:
 > - faixa: uma por ato, de 1 a 60;
@@ -9,7 +12,7 @@
 > - forma: **ramificada** (alas opcionais e chefe secreto, estilo Dire Maul);
 > - depois do rascunho: T1 (a), T4 (a) 6 chefes com 10 modelos novos, **T3 (b) Normal + Heroica do 60**; T2, T5 e T6 seguem a proposta.
 >
-> O que ainda é proposta está em §0. Reaproveita o que o 60 já tem (ver [fim-de-jogo-60-masmorras-raides.md](fim-de-jogo-60-masmorras-raides.md)):
+> As decisões T1-T6 da §0 foram todas aplicadas como estão na tabela. Reaproveita o que o 60 já tem (ver [fim-de-jogo-60-masmorras-raides.md](fim-de-jogo-60-masmorras-raides.md)):
 > - `InstanceSystem`, `DungeonEventSystem`, `BotDungeon`, `EncounterJournal`;
 > - o `build_dg60.py`, os `PORTAL_GATES` e o `door` entre mapas.
 
@@ -33,8 +36,13 @@ Cada ato ganha uma masmorra grande e ramificada, no vão de nível que hoje não
 | I | **Mosteiro do Pico Gelado** (`dg_frost_abbey`) | 22–25 | garganta nas montanhas da borda de `field_ruins` | cripta de gelo / mosteiro: monges congelados, sinos, catacumbas de gelo, um wyrm de geada |
 | II | **A Viúva de Breu** (`dg_ghost_ship`) | 37–40 | cais quebrado de `city_port` (barco espectral ancorado) | navio fantasma: convés, porões alagados, capitão-espectro, tripulação de afogados |
 | III | **Biblioteca Velada de Lumeria** (`dg_veiled_library`) | 46–48 | porta lacrada sob `city_lumeria` | biblioteca arcana em ruínas: estantes que flutuam, livros vivos, portais de leitura, o arquimago bibliotecário |
-| IV | **Santuário Afogado** (`dg_drowned_temple`) | 52–53 | lagoa ácida de `field_marsh` / `field_spore` | templo submerso: colunas sob a água, sacerdotes afogados que o Enxame tomou, a deusa-peixe de coral |
+| IV | **Santuário Afogado** (`dg_drowned_temple`) | 52–53 | lagoa ácida de `field_spore` (ver nota) | templo submerso: colunas sob a água, sacerdotes afogados que o Enxame tomou, a deusa-peixe de coral |
 | V | **Profundas de Durgrim** (`dg_dwarf_deep`) | 57–58 | poço de elevador nas `field_forge` | mina anã abandonada / forja: trilhos, elevadores, golens, autômatos, forja-coração de lava controlada |
+
+**Entradas no jogo**: o mapa de entrada é o `entrance` de `MapsCatalog.THEME_DUNGEONS`, e `MapsCatalog._theme_portals` reescreve
+o portal de saída de dentro da masmorra para ele. Divergência conhecida: o `data/zones/dg_drowned_temple.json` (do `build_theme_dg.py`)
+ainda leva `entrance.map` e o portal de saída para `field_marsh`, mas o catálogo diz `field_spore`, e no jogo vale o catálogo. Nenhuma
+das cinco tem ponto fixo de portal (`portal` [x, z]) no catálogo: o portal `tdg_<curto>` usa o ponto provisório (`_tdg_portal_pos`).
 
 Os nomes são originais e não copiam nada de masmorras de outros jogos. O estilo "Dire Maul" é a **forma**: alas, ordem livre, chefe secreto.
 
@@ -64,7 +72,12 @@ Sala secreta: a porta abre só se as 3 alas estiverem limpas E um objeto do tema
 - **Atalhos**: cada chefe de ala abre uma porta de volta ao hub (`DungeonEventSystem`, já existe nas masmorras do 60).
 - **Evento**: um por masmorra, numa das alas (§3.3).
 - **Secreto**: o objeto fica escondido e não aparece no minimapa. O diário U mostra "???" até ser achado. Exige as 3 alas, então o grupo é premiado por fazer tudo.
-- **Mapa**: 300 × 300, caminho entrada → final de ~450 m, as alas com ~120 m cada.
+- **Mapa**: os 5 mapas do Blender (`build_theme_dg.py`, `MAP_SIZE`/`RIM_R`) têm 300 × 300 m. Medido nos JSONs: caminho com as 3 alas
+  ~723 m, caminho principal (2 alas) ~565 m, hub → final direto ~186 m, cada ala ~130 m. Sem JSON, a sim usa o mapa PROVISÓRIO plano
+  de `Balance.THEME_DG_SIZE` (260 × 260, `MapsCatalog.TDG_LAYOUT`).
+- **Bandos nos mapas de verdade**: 17 por masmorra (`build_theme_dg._packs`): Oeste 4, Leste 4, Norte 3, galeria → salão → antessala → final 5,
+  corredor da sala secreta 1; o hub não tem bando. 3 deles são patrulhas (um em cada corredor oeste/leste e um entre salão e antessala).
+  O mapa provisório usa outra tabela, `ThemeDungeonsCatalog.PACKS` (19: hub 2, alas 5/5/3, salão 3, antessala 1).
 - **Duração alvo** (5 bots do nível): Normal com tudo ~35 min; só o caminho principal ~22 min.
 
 ### 3.2 Chefes (6 por masmorra; mecânicas com as ferramentas de chefe que já existem)
@@ -108,12 +121,21 @@ Cada masmorra tem **4 famílias de bando** do tema, em 2 graus (comum e notável
 - **Secreto**:
   - título;
   - 1 cosmético (recolorir uma montaria) em duas delas:
-    - Mosteiro: **Wyrm-Filhote de Geada** (montaria nova, P5);
-    - Viúva: **Barco-Espectro** (tingimento).
-- **Heroica do 60** (T3 b): a mesma instância, mas todo monstro vira o eco do 60, como nas masmorras do 60 (`RiftSystem.echo_def`, `InstanceSystem` dificuldade `heroic`).
-  - **Saque**: lendário do 60 `+3` e chance de Ancestral no final, como a Heroica das masmorras do 60 (§6 do GDD do 60). Conta no Cofre da Concórdia.
-  - **Mecânicas**: as mesmas; a Heroica muda os números (`heroic_hp`) e acrescenta 1 mecânica no final e no secreto (`heroic_set`, `rift_boss_mods`).
-  - **Abre** com a Normal vencida e o nível 60. O título do secreto na Heroica é outro (ex.: "... Heroico").
+    - Mosteiro: **Wyrm-Filhote de Geada** (`Balance.MOUNT_KINDS.frost_wyrmling`): destravada pela missão `tdg_frost_q3`
+      ("Três Badaladas", mate o secreto). Não é modelo novo: é um recolor do lagarto das ruínas (`MountLook` aponta para
+      `mob_mount_ruins_lizard`, cores em `Balance.MOUNT_DYES.frost_wyrmling`);
+    - Viúva: **Barco-Espectro** (tingimento `dye:<THEME_DG_DYE_KIND>:<THEME_DG_DYE_INDEX>`, na 1ª vitória do secreto em qualquer dificuldade).
+- **Heroica do 60** (T3 b): a mesma instância. Todo monstro vira o eco do 60 (`InstanceSystem.echo_def`: F2 do papel no 60), multiplicado
+  pelos números DESTA masmorra, não pelos `DG60_*` da masmorra grande (`ThemeDungeonSystem.heroic_mults`, chamado no `prepare`):
+  - vida = eco × `unit_mods.hp` do próprio monstro (`THEME_DG_PARTY_HP`, conselho `THEME_DG_COUNCIL_HP` ou `THEME_DG_PACK_MODS`)
+    × `THEME_DG_HEROIC.boss_hp` (chefe) ou `.pack_hp` (bando e lacaio) × `THEME_DG_BOSS_HP[vaga]` (só chefe);
+  - ataque = eco × `unit_mods.atk` (`THEME_DG_ATK`, `THEME_DG_COUNCIL_ATK` ou bando) × `THEME_DG_HEROIC.atk`;
+  - sem fúria por tempo (o eco usa `RIFT_BERSERK_TIME_MULT` = 0).
+  - **Saque**: no final, 1ª vitória = lendário do 60 com `+THEME_DG_HEROIC_PLUS` (depois `THEME_DG_LEGEND_REPEAT`), chance de Ancestral
+    (`RIFT_ANCESTRAL_DROP_PCT`) e marca do Cofre da Concórdia (`VaultSystem.add_mark`).
+  - **Mecânicas**: as mesmas, mais 1 skill no final e no secreto (`ThemeDungeonsCatalog.BOSS_MODS`, chave `heroic_skills`, aplicada por
+    `InstanceSystem.apply_boss_mods`). Ala e salão só mudam os números.
+  - **Abre** com a Normal vencida e `THEME_DG_HEROIC_LEVEL`. O título do secreto na Heroica é outro (`ThemeDungeonsCatalog.TITLES[id].heroic`).
 - **Missões**: 3 por masmorra. Uma pega na cidade do ato; duas dentro, no eco/NPC da entrada (mate o final, ache o secreto, recupere um objeto). Todas com código `Q<ato>-NN`.
 
 ### 3.6 Bots
@@ -135,12 +157,23 @@ Cada masmorra tem **4 famílias de bando** do tema, em 2 graus (comum e notável
 
 ## 4. Fórmulas
 
-- **Nível dos monstros**: `nível = faixa.x + floor(progresso × (faixa.y − faixa.x))`, com progresso 0 na entrada e 1 no salão final.
-- **Vida do chefe**: `F2(papel, nível) × BOSS_HP_MULT[tipo]`:
-  - tipo = ala 1,0 · salão 1,3 · final 1,8 · secreto 2,0;
-  - com `Balance.BOSS_CROWD_MULT` como hoje.
-- **XP da masmorra completa** ≈ 1,5 nível da faixa (`THEME_DG_XP_LEVELS`), dividida entre bandos (60%), chefes (30%) e missões (10%).
-- **Chance do lendário** do final na 1ª vitória: 1,0. Nas vitórias seguintes: `THEME_DG_LEGEND_REPEAT` (0,08).
+Os valores atuais estão só em `data/balance.gd` (calibração em andamento); aqui ficam as contas.
+
+- **Nível dos monstros (Normal)**: `nível = faixa.x + floor(progresso × (faixa.y − faixa.x))`. Progresso 0 na entrada; cada vaga tem
+  o seu em `THEME_DG_PROGRESS`, e um bando interpola entre as duas âncoras mais perto (`ThemeDungeonSystem.level_at`). O chefe nasce no
+  nível do ponto da vaga dele. O monstro vem do catálogo num nível próprio e é levado ao nível do gradiente por
+  `stat × (1 + THEME_DG_LEVEL_STEP[stat])^(nível novo − nível do catálogo)` (hp, atk/matk, def/mdef; `level_def`).
+- **Vida do chefe (Normal)**: `F2(chefe, nível) × THEME_DG_PARTY_HP[masmorra] × (THEME_DG_COUNCIL_HP se for conselho) × THEME_DG_BOSS_HP[vaga]`.
+  - O catálogo põe `THEME_DG_PARTY_HP` (e o conselho) no `unit_mods.hp` (`MonstersCatalog._tdg_boss`); a instância multiplica por
+    `THEME_DG_BOSS_HP[vaga]` no `prepare`;
+  - ataque: `F2 × THEME_DG_ATK[masmorra] × (THEME_DG_COUNCIL_ATK se for conselho)`;
+  - `Balance.BOSS_CROWD_MULT` vale como em todo chefe; fúria por tempo em `THEME_DG_BERSERK[vaga]` (só Normal).
+- **Bandos**: `F2(comum|elite, nível) × THEME_DG_PACK_MODS[common|notable]`; lacaios `F2(bruto) × THEME_DG_ADD_HP`.
+- **Heroica**: §3.5 (`ThemeDungeonSystem.heroic_mults`).
+- **XP**: chefe principal da vaga = `Balance.mob_xp(nível) × THEME_DG_BOSS_XP[vaga]` (os outros do conselho dão 0); bando = `mob_xp(nível) ×`
+  o peso do comum/notável fixado no `MonstersCatalog._theme_dg_monsters`; o gradiente reescala pela razão `mob_xp(novo)/mob_xp(catálogo)`.
+  Não há meta de "níveis por masmorra" no código (a antiga `THEME_DG_XP_LEVELS` saiu do `balance.gd` em 2026-12-14 sem nunca ter sido lida).
+- **Chance do lendário** do final: 1,0 na 1ª vitória de cada dificuldade; nas seguintes, `THEME_DG_LEGEND_REPEAT`.
 
 ## 5. Casos de borda
 
@@ -159,14 +192,22 @@ Cada masmorra tem **4 famílias de bando** do tema, em 2 graus (comum e notável
 
 ## 7. Números de ajuste (só em `data/balance.gd`)
 
-| Constante | Valor | Faixa segura | Efeito |
-|---|---|---|---|
-| `THEME_DG_SEAL_WINGS` | 2 | 1–3 | alas para abrir o Selo |
-| `THEME_DG_BOSS_HP` | ala 1,0 / salão 1,3 / final 1,8 / secreto 2,0 | ±0,3 | duração das lutas |
-| `THEME_DG_XP_LEVELS` | 1,5 | 1,0–2,5 | quanto a masmorra sobe o grupo |
-| `THEME_DG_LEGEND_REPEAT` | 0,08 | 0–0,2 | lendário depois da 1ª vitória |
-| `THEME_DG_PACKS` | 16–20 | 12–24 | duração |
-| `THEME_DG_NOTABLE_FROM` | 5 | 3–8 | onde começam os notáveis |
+Valores: ver `data/balance.gd` (bloco "Masmorras Temáticas"); a calibração ainda mexe nos de vida/ataque.
+
+| Constante | Faixa segura | Efeito |
+|---|---|---|
+| `THEME_DG_SEAL_WINGS` | 1–3 | alas para abrir o Selo (o Blender espelha em `SEAL_NEED`) |
+| `THEME_DG_BOSS_HP` (por vaga) | ±0,3 | duração das lutas (Normal e Heroica) |
+| `THEME_DG_PARTY_HP` / `THEME_DG_ATK` (por masmorra) | calibrar na `boss_probe --party=5` | vida/ataque dos chefes para 5 bots do nível |
+| `THEME_DG_COUNCIL_HP` / `THEME_DG_COUNCIL_ATK` | 0,3–0,6 | cada membro do conselho |
+| `THEME_DG_PACK_MODS`, `THEME_DG_ADD_HP` | ±0,3 | bandos e lacaios |
+| `THEME_DG_BOSS_XP`, `THEME_DG_BERSERK` (por vaga) | — | XP do chefe; fúria por tempo (Normal) |
+| `THEME_DG_PROGRESS`, `THEME_DG_LEVEL_STEP` | — | gradiente de nível |
+| `THEME_DG_HEROIC` (boss_hp, pack_hp, atk) | calibrar no 60 | Heroica sobre o eco |
+| `THEME_DG_HEROIC_LEVEL`, `THEME_DG_HEROIC_PLUS` | — | abrir a Heroica; `+N` do lendário |
+| `THEME_DG_LEGEND_REPEAT` | 0–0,2 | lendário depois da 1ª vitória |
+| `THEME_DG_PACKS` | 12–24 | só referência: nenhum código lê (os mapas têm 17, o provisório 19) |
+| `THEME_DG_NOTABLE_FROM` | 3–8 | só referência na sim; o Blender usa o espelho `NOTABLE_FROM` do `build_theme_dg.py` |
 
 ## 8. Critérios de aceitação
 

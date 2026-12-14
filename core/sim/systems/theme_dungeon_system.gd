@@ -6,24 +6,23 @@ extends RefCounted
 ## - Mapas: MapsCatalog.THEME_DUNGEONS (id -> curto, nome, ato, faixa, entrada) e MapsCatalog._theme_dg (JSON §11 ou provisório).
 ##   Instância do grupo do jogador sobre a InstanceSystem (mesmo `sim.rift_run`, kind "theme", profile "theme"; fora do save).
 ## - Entrar: andar no portal `tdg_<curto>` do mapa de entrada (só o jogador) posta Events.theme_dg_door; a janela da porta
-##   (game/ui/theme_dg_door_ui.gd) escolhe a dificuldade (`pick`) e chama `open` (o grupo vai junto). Sem trava de nível (a janela avisa "Recomendado: nível X–Y"). Heroica: Normal vencida + nível 60.
+##   (game/ui/theme_dg_door_ui.gd) guarda a dificuldade escolhida (`ThemeDgDoorUi.pick`, só apresentação) e chama `open(..., dif)` (o grupo vai junto). Sem trava de nível (a janela avisa "Recomendado: nível X–Y"). Heroica: Normal vencida + nível 60.
 ## - Chefes por vaga (MapsCatalog.theme_slot_ids; conselho = vários ids): a vaga cai quando todos os ids dela com MonsterDef caíram
 ##   (vaga sem nenhum MonsterDef conta como limpa desde a abertura: o mapa anda sem o conteúdo). Ala caída abre o atalho dela
 ##   (porta "tdg_short:<ala>"); THEME_DG_SEAL_WINGS alas abrem o Selo ("tdg_seal"); as 3 alas acendem o objeto secreto (gather com
 ##   a chave `secret`, F só do jogador, fora do minimapa) e usá-lo abre a porta "tdg_secret" (e marca o secreto como achado no save).
 ## - Níveis (Normal): nível = faixa.x + floor(progresso × (faixa.y − faixa.x)); progresso pela âncora (entrada 0, vagas de
 ##   THEME_DG_PROGRESS) mais perto, interpolado entre as duas mais perto. Chefe: vida × THEME_DG_BOSS_HP[vaga]. Heroica: eco do 60 da
-##   InstanceSystem (DG60_* + ThemeDungeonsCatalog.BOSS_MODS) com a mesma vida × por vaga.
+##   InstanceSystem × unit_mods do monstro × THEME_DG_HEROIC (heroic_mults; não o DG60_*) + ThemeDungeonsCatalog.BOSS_MODS, mesma vida × por vaga.
 ## - Prêmios: Final na 1ª vitória = 1 lendário da build no nível da faixa (Heroica: do 60 +THEME_DG_HEROIC_PLUS), depois
 ##   THEME_DG_LEGEND_REPEAT; Heroica final = chance de Ancestral (RIFT_ANCESTRAL_DROP_PCT) + 1 marca do Cofre. Secreto = título
 ##   (ThemeDungeonsCatalog.TITLES[id][dif], em SimEntity.raid["titles"]). Vitórias e "secreto achado" em SimEntity.dungeon60[id]
 ##   (save "dungeon60": {normal, heroic, secret}).
-## API (Sim.*): theme_dg_open(e, id, dif) / theme_dg_open_error / theme_dg_info(e, id) / theme_dg_pick(id, dif) / theme_dg_door_near(e) /
+## API (Sim.*): theme_dg_open(e, id, dif) / theme_dg_open_error / theme_dg_info(e, id) / theme_dg_door_near(e) /
 ##   theme_dg_leave(e). Testes/sondas: `start` (sem conferir), `slot_down` (marca a vaga caída), `use_secret`.
 ## Ex.: `ThemeDungeonSystem.start(sim, p, "dg_frost_abbey", "normal")`; `ThemeDungeonSystem.tracker_text(sim)` = "Alas: 1/3 · Selo fechado · Secreto: ?".
 
 const DIFF_NAMES := {"normal": "Normal", "heroic": "Heroica"}
-static var pick := {}            # id -> dificuldade escolhida na janela da porta (fora do save)
 
 static func is_theme(map_id: String) -> bool:
 	return MapsCatalog.is_theme_dg(map_id)
@@ -174,7 +173,7 @@ static func slot_down(sim: WorldSim, s: String) -> void:
 		BotLeaderSystem.announce_wing(sim, p)
 	if s in MapsCatalog.THEME_DG_WINGS:
 		var n := wings_dead(run)
-		var t := "%s limpa (%d/3): o atalho de volta se abriu." % [MapsCatalog.THEME_DG_SLOT_NAMES[s], n]
+		var t := "%s limpa (%d/%d): o atalho de volta se abriu." % [MapsCatalog.THEME_DG_SLOT_NAMES[s], n, MapsCatalog.THEME_DG_WINGS.size()]
 		if was_sealed and seal_open(sim):
 			t += " O Selo do Salão cedeu!"
 		if n == MapsCatalog.THEME_DG_WINGS.size():
@@ -204,7 +203,7 @@ static func final_prize(sim: WorldSim, p: SimEntity, id: String, dif: String) ->
 			if an != null and not (an.pieces + an.alt_pieces).is_empty():
 				var apool: Array = an.pieces + an.alt_pieces
 				out.append(str(apool[sim.rng.randi() % apool.size()]))
-		VaultSystem.add_mark(sim, p, Balance.THEME_DG_HEROIC_PLUS, id, false)
+		VaultSystem.add_mark(sim, p, Balance.THEME_DG_HEROIC_PLUS, "%s · Heroica" % str(MapsCatalog.THEME_DUNGEONS[id]["name"]), false)
 	for iid in out:
 		p.add_item(str(iid), 1)
 		if p == sim.player:
@@ -287,10 +286,6 @@ static func portal(sim: WorldSim, e: SimEntity, pt: Dictionary) -> bool:
 	Events.post(&"theme_dg_door", id)         # a janela da porta escolhe a dificuldade e chama theme_dg_open
 	return true
 
-static func set_pick(id: String, dif: String) -> void:
-	if is_theme(id) and dif in Balance.THEME_DG_DIFFICULTIES:
-		pick[id] = dif
-
 ## Masmorra temática cuja porta está a até THEME_DG_DOOR_NEAR m de `e` ("" = nenhuma).
 static func door_near(sim: WorldSim, e: SimEntity) -> String:
 	if e == null or not sim.maps.has(e.map_id):
@@ -300,7 +295,7 @@ static func door_near(sim: WorldSim, e: SimEntity) -> String:
 			return str(pt["theme_dg"])
 	return ""
 
-## Janela da porta: {id, name, act, recommended, pick, difficulties: [{id, name, open, reason, cleared}], secret_found}.
+## Janela da porta: {id, name, act, recommended, difficulties: [{id, name, open, reason, cleared}], secret_found}.
 static func door_info(_sim: WorldSim, e: SimEntity, id: String) -> Dictionary:
 	if not is_theme(id):
 		return {"id": id, "error": "Masmorra desconhecida."}
@@ -309,7 +304,7 @@ static func door_info(_sim: WorldSim, e: SimEntity, id: String) -> Dictionary:
 	for d in Balance.THEME_DG_DIFFICULTIES:
 		var why := difficulty_error(e, id, d)
 		difs.append({"id": d, "name": DIFF_NAMES[d], "open": why == "", "reason": why, "cleared": InstanceSystem.cleared(e, id, d)})
-	return {"id": id, "name": str(t["name"]), "act": int(t["act"]), "recommended": recommended(id), "pick": str(pick.get(id, "normal")),
+	return {"id": id, "name": str(t["name"]), "act": int(t["act"]), "recommended": recommended(id),
 		"difficulties": difs, "secret_found": secret_found(e, id), "error": ""}
 
 ## Linha do rastreador: "Alas: 2/3 · Selo aberto · Secreto: ?" ("" sem corrida temática).
@@ -318,7 +313,7 @@ static func tracker_text(sim: WorldSim) -> String:
 		return ""
 	var run := sim.rift_run
 	var sec := "✔" if bool(run["slots"]["secret"]["dead"]) and bool(run["secret_used"]) else ("aberto" if bool(run["secret_used"]) else "?")
-	return "Alas: %d/3 · Selo %s · Secreto: %s" % [wings_dead(run), "aberto" if seal_open(sim) else "fechado", sec]
+	return "Alas: %d/%d · Selo %s · Secreto: %s" % [wings_dead(run), MapsCatalog.THEME_DG_WINGS.size(), "aberto" if seal_open(sim) else "fechado", sec]
 
 ## Estado para a UI (RiftSystem.info põe isto em "run").
 static func run_info(sim: WorldSim) -> Dictionary:
@@ -367,8 +362,9 @@ static func prepare(sim: WorldSim, e: SimEntity, _m: Dictionary) -> void:
 		e.monster_def = d
 		e.level = d.level
 		e.rift_level = 1
-		e.rift_hp_mult = InstanceSystem.diff_hp_mult("heroic", base.id, d.is_boss, 1, true) * hp_k
-		e.rift_atk_mult = InstanceSystem.diff_atk_mult("heroic", 1, true)
+		var k := heroic_mults(base, d.is_boss, hp_k)
+		e.rift_hp_mult = k.x
+		e.rift_atk_mult = k.y
 		sim._add_skills(e, d.skill_ids)
 		return
 	var lv := level_at(id, (layout(id)["slots"][slot] as Vector3) if slot != "" and layout(id)["slots"].has(slot) else e.position)
@@ -376,6 +372,13 @@ static func prepare(sim: WorldSim, e: SimEntity, _m: Dictionary) -> void:
 	e.monster_def = d
 	e.level = d.level
 	sim._add_skills(e, d.skill_ids)
+
+## Heroica: (vida ×, ataque ×) sobre o eco do 60 = unit_mods da própria masmorra (THEME_DG_PARTY_HP/ATK, conselho, bando) ×
+## THEME_DG_HEROIC (× THEME_DG_BOSS_HP da vaga = `hp_k`, × THEME_DG_HEROIC_BOSS_HP do chefe); não o DG60 da masmorra grande. A boss_probe usa a mesma conta.
+static func heroic_mults(base: MonsterDef, is_boss: bool, hp_k: float) -> Vector2:
+	var hk: Dictionary = Balance.THEME_DG_HEROIC
+	return Vector2(float(base.unit_mods.get("hp", 1.0)) * float(hk["boss_hp" if is_boss else "pack_hp"]) * hp_k * float(Balance.THEME_DG_HEROIC_BOSS_HP.get(base.id, 1.0)),
+		float(base.unit_mods.get("atk", 1.0)) * float(hk["atk"]))
 
 ## Cópia de `base` no nível `lv` (guardada na corrida; o catálogo não muda).
 static func level_def(sim: WorldSim, base: MonsterDef, lv: int, hp_k: float = 1.0) -> MonsterDef:

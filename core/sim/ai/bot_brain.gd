@@ -142,7 +142,7 @@ func think(e: SimEntity, sim, m: Dictionary, dt: float) -> InputCommand:
 		cmd.dash = false           # a própria Suprema em andamento: o dash cortaria a mira ou os saltos
 	# andando fora de combate: às vezes monta (atacar desmonta sozinho, na sim)
 	if not e.mounted and e.mount_left <= 0.0 and e.combat_timer <= 0.0 and cmd.move.length_squared() > 0.25 and not cmd.has_action() and sim.rng.randf() < Balance.BOT_MOUNT_CHANCE \
-			and m["def"].parent_map == "" and not RiftSystem.is_rift(m["def"].id) and war.is_empty() and e.pvp_side == "":
+			and m["def"].parent_map == "" and not m["def"].instance and not RiftSystem.is_rift(m["def"].id) and war.is_empty() and e.pvp_side == "":
 		cmd.mount = true
 	return cmd
 
@@ -2112,8 +2112,8 @@ func _follow(e: SimEntity, sim, m: Dictionary, leader: SimEntity, cmd: InputComm
 	var idx := maxi(0, members.find(e) - 1)
 	var behind := -leader.forward()
 	var spot: Vector3 = leader.position + behind.rotated(Vector3.UP, (idx - 1.5) * 0.6) * Balance.PARTY_FOLLOW_DIST
-	if dg and BotDungeon.catch_up(self, e, sim, m, leader, cmd, dt):
-		return cmd                              # masmorra: longe do líder e sem linha: pelo grafo de salões e corredores
+	if (dg or (not in_town and BotDungeon.active(m))) and BotDungeon.catch_up(self, e, sim, m, leader, cmd, dt):
+		return cmd                              # masmorra (também com o jogador líder): longe do líder e sem linha: pelo grafo de salões e corredores
 	var hold := BotDungeon.hold_spot(sim, m, e, leader, idx) if dg else Vector3.INF
 	if hold != Vector3.INF:                     # masmorra: o líder espera/puxa: fica atrás do ponto de espera, longe do bando
 		if e.position.distance_to(hold) > 1.2:

@@ -2570,7 +2570,10 @@ static func load_zone(id: String) -> Dictionary:
 	if f == null:
 		push_error("zona sem JSON: " + id)
 		return {}
-	var z: Dictionary = JSON.parse_string(f.get_as_text())
+	return zone_from(id, JSON.parse_string(f.get_as_text()))
+
+## O mesmo que load_zone com o JSON já lido (`z` muda: passe uma cópia rasa se ainda for usar o original).
+static func zone_from(id: String, z: Dictionary) -> Dictionary:
 	var obs: Array = []
 	for o in z["obstacles"]:
 		var kind: String = o["kind"]
@@ -5141,6 +5144,8 @@ static func pvp_spawns(id: String, side: String) -> Array:
 ## Vagas de chefe, na ordem do diário. Chefe = tdg_<curto>_<vaga> (conselho: ThemeDungeonsCatalog.BOSSES).
 const THEME_DG_SLOTS := ["west", "east", "north", "hall", "final", "secret"]
 const THEME_DG_WINGS := ["west", "east", "north"]
+## Placa da saída da masmorra temática (fica perto da chegada: com o nome do mapa de fora lia como o nome da zona)
+const THEME_DG_EXIT_LABEL := "Sair da masmorra"
 const THEME_DG_SLOT_NAMES := {"west": "Ala Oeste", "east": "Ala Leste", "north": "Ala Norte", "hall": "Salão", "final": "Chefe Final", "secret": "Secreto",
 	"hub": "Entrada", "ante": "Antessala"}
 ## id -> short, name, act, levels (faixa §1), entrance (mapa do portal), ground/ambient/sun (provisório); `portal` [x, z] opcional
@@ -5197,8 +5202,10 @@ static func _theme_dg(id: String) -> MapDef:
 	var t: Dictionary = THEME_DUNGEONS[id]
 	var md: MapDef
 	var lay := {"tdg": id, "slots": {}, "secret_object": null, "anchors": []}
-	if FileAccess.file_exists(ZONE_PATH % id):
-		md = _tdg_from_json(id, lay)
+	# JSON (~400 KB) lido UMA vez por mapa e solto no fim desta função (antes: 3 leituras por mapa no load_all)
+	var full := act3_zone_data(id) if FileAccess.file_exists(ZONE_PATH % id) else {}
+	if not full.is_empty():
+		md = _tdg_from_json(id, lay, full)
 	else:
 		md = _tdg_provisional(id, lay)
 	md.id = id
@@ -5209,7 +5216,7 @@ static func _theme_dg(id: String) -> MapDef:
 	md.level_range = t["levels"]
 	md.bot_hangouts = []
 	md.bot_population = 0
-	md.npcs = _tdg_keepers(id, md.spawn_point)
+	md.npcs = _tdg_keepers(id, md.spawn_point, full)
 	var hint: Dictionary = lay.get("hint", {})          # theme_dg.catalog_hint do JSON vence (igual ao loading_art.ZONES)
 	lay.erase("hint")
 	md.ground_color = _tdg_color(hint.get("ground"), t["ground"])
@@ -5226,10 +5233,10 @@ static func _theme_dg(id: String) -> MapDef:
 
 ## Guardião(ões) da masmorra (ThemeDungeonsCatalog.NPCS) no ponto do eco do JSON (theme_dg.echo_npc = [x, z, frente]);
 ## sem JSON, ao lado da chegada. Dá/recebe as missões 2-3 (§3.6).
-static func _tdg_keepers(id: String, arrive: Vector3) -> Array:
+static func _tdg_keepers(id: String, arrive: Vector3, full: Dictionary) -> Array:
 	var at: Array = [arrive.x + 4.0, arrive.z + 3.0, 180.0]
-	if FileAccess.file_exists(ZONE_PATH % id):
-		var tv: Variant = act3_zone_data(id).get("theme_dg", {})
+	if not full.is_empty():
+		var tv: Variant = full.get("theme_dg", {})
 		if tv is Dictionary and (tv as Dictionary).get("echo_npc") is Array and ((tv as Dictionary)["echo_npc"] as Array).size() >= 2:
 			at = tv["echo_npc"]
 	var out: Array = []
@@ -5336,10 +5343,9 @@ static func _tdg_room(x0: float, z0: float, x1: float, z1: float, doors: Array) 
 ## Mapa do Blender (§11): `dungeon` (formato do build_dg60) + `theme_dg` {wings: {west|east|north: {hall, boss}}, seal: {at, gate},
 ## hall, final, secret: {room, object [x,z], door}, event, shortcuts: [{from_boss, gate}], exit}. Porta = [x, z, rot°, largura].
 ## Ponto de chefe = `boss` [x, z] da vaga ou o spawner do id da vaga; vaga sem spawner e com ponto ganha um.
-static func _tdg_from_json(id: String, lay: Dictionary) -> MapDef:
-	var z := load_zone(id)
+static func _tdg_from_json(id: String, lay: Dictionary, full: Dictionary) -> MapDef:
+	var z := zone_from(id, full.duplicate())      # cópia rasa: zone_from troca z["spawners"], e abaixo `full` precisa do original
 	z.erase("npc_pos")
-	var full := act3_zone_data(id)
 	var db: Variant = full.get("dungeon", {})
 	var dg: Dictionary = (db as Dictionary).duplicate(true) if db is Dictionary else {}
 	var tv: Variant = full.get("theme_dg", {})
@@ -5407,6 +5413,7 @@ static func _tdg_from_json(id: String, lay: Dictionary) -> MapDef:
 			bosses.append({"id": str(bid), "order": order, "fork": false, "slot": s})
 		order += 1
 	dg["bosses"] = bosses                     # a ordem/vaga do contrato vence (o JSON pode não ter `slot`)
+	dg.erase("shortcuts")                     # sem atalho genérico da DG60 (aviso duplo; conselho abriria no 1º membro)
 	md.dungeon = dg
 	var ex: Variant = _tdg_xz(tb.get("exit"))
 	lay["exit"] = ex if ex != null else md.spawn_point + Vector3(0, 0, 8)
@@ -5431,7 +5438,7 @@ static func _theme_portals(out: Array) -> void:
 		host.portals.append(pt)
 		var lay: Dictionary = inst.rift_layout["theme_dg"]
 		var ex: Vector3 = lay["exit"]
-		inst.portals = [_portal("tdg_exit", ex.x, ex.z, host.id, back.x, back.z, "Sair: " + host.name)]
+		inst.portals = [_portal("tdg_exit", ex.x, ex.z, host.id, back.x, back.z, THEME_DG_EXIT_LABEL)]
 		lay["back"] = [host.id, back]
 
 ## Ponto provisório do portal: 1º portal do mapa de entrada, THEME_DG_PORTAL_INSET m para o centro e 6 m de lado, num lugar livre.

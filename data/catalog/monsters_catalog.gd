@@ -2911,7 +2911,7 @@ static func _theme_dg_monsters() -> Array:
 				L.append({"id": "tdg_" + key + ("_n" if notable else ""), "name": f[2] if notable else f[1], "level": lv,
 					"stat_role": "elite" if notable else "comum", "unit_mods": mods.duplicate(), "matk_mult": 1.0,
 					"move_speed": 4.4, "attack_range": 8.0 if ranged else 1.8, "ranged": ranged, "attack_cooldown": 1.4, "attack_startup": 0.35,
-					"xp": roundi(Balance.mob_xp(lv) * (3.0 if notable else 1.3)), "aggro_range": 10.0, "leash_range": 28.0,
+					"xp": roundi(Balance.mob_xp(lv) * float(Balance.THEME_DG_PACK_XP["notable" if notable else "common"])), "aggro_range": 10.0, "leash_range": 28.0,
 					"radius": 0.6 if notable else 0.5, "scale": 1.25 if notable else 1.0, "color": look[1], "shape": "capsule",
 					"loot_table": "lt_tdg_%s_pack" % s, "gold_min": lv, "gold_max": lv * 3, "model": look[0], "skill_ids": skills})
 			fi += 1
@@ -2933,7 +2933,7 @@ static func _tdg_boss(mid: String, slot: String, id: String, nm: String, model: 
 		"is_boss": true, "shape": "capsule", "xp": roundi(Balance.mob_xp(lv) * float(Balance.THEME_DG_BOSS_XP[slot])) if main else 0,
 		"loot_table": ("lt_tdg_%s_%s" % [s, slot]) if main else "", "gold_min": lv * 20 if main else 0, "gold_max": lv * 32 if main else 0,
 		"coin_chance": 1.0 if main else 0.0, "coin_min": (3 if big else 1) if main else 0, "coin_max": (5 if big else 2) if main else 0,
-		"aggro_range": 13.0, "leash_range": 34.0, "berserk_after": float(Balance.THEME_DG_BERSERK[slot]), "move_speed": 4.4, "attack_range": 2.8,
+		"aggro_range": 13.0, "leash_range": Balance.THEME_DG_BOSS_LEASH, "berserk_after": float(Balance.THEME_DG_BERSERK[slot]), "move_speed": 4.4, "attack_range": 2.8,
 		"attack_cooldown": 1.3, "attack_startup": 0.45, "radius": 0.9, "scale": 1.6, "color": Color(0.7, 0.7, 0.75), "model": model,
 		"skill_ids": sk, "phases": phases}
 	d.merge(extra, true)

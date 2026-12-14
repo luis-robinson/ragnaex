@@ -2420,6 +2420,33 @@ sonda `tools/tests/auction_probe.tscn`; fotos `-- --auction_shot=<pasta>`.
   `boss_probe.tscn -- --party=5 --boss=boss_host_ceremony,boss_thirst_matriarch,boss_parade_alpha,boss_mirror_bride,boss_vessaline` (Normal; o
   Conselho nasce inteiro).
 
+## Masmorras Temáticas (2026-12-11; GDD `design/gdd/masmorras-tematicas.md`) — `ThemeDungeonSystem`, `ThemeDungeonsCatalog`, `Balance.THEME_DG_*`
+
+- Uma masmorra grande e ramificada por ato, estilo Dire Maul (ordem livre, alas opcionais, chefe secreto), no vão de nível sem masmorra:
+  **Mosteiro do Pico Gelado** (`dg_frost_abbey`, 22-25, garganta de `field_ruins`), **A Viúva de Breu** (`dg_ghost_ship`, 37-40, cais de `city_port`),
+  **Biblioteca Velada de Lumeria** (`dg_veiled_library`, 46-48, sob `city_lumeria`), **Santuário Afogado** (`dg_drowned_temple`, 52-53, `field_spore`),
+  **Profundas de Durgrim** (`dg_dwarf_deep`, 57-58, `field_forge`).
+- **Instância do grupo do jogador** (como as Fendas): bots de fora não entram; sair do mapa fecha a instância e o progresso não vai no save (voltar = instância nova;
+  o save grava a frente do portal). Morrer dentro = renasce na entrada.
+- **Porta**: o portal da entrada abre uma janela (F) com o nome, "Recomendado: nível X–Y" e a dificuldade. Não há trava de nível. **Heroica** abre com a Normal
+  vencida e o nível `THEME_DG_HEROIC_LEVEL`: todo monstro vira o eco do 60 com os números da própria masmorra (`THEME_DG_HEROIC`, não os das Masmorras Grandes) e o final e o secreto ganham 1 mecânica a mais.
+- **Molde**: entrada (hub com o guardião, que dá 2 das 3 missões) → Ala Oeste, Ala Leste e Ala Norte em qualquer ordem, um chefe cada (o da Norte ou o do Salão
+  é um conselho de 3) → cada chefe de ala abre um atalho de volta ao hub → `THEME_DG_SEAL_WINGS` alas abrem o **Selo do Salão** → Salão (bandos de elite + chefe)
+  → Antessala → **Chefe Final** (3 fases). Com as 3 alas limpas acende o **objeto secreto** (sino, timão, livro, ídolo, alavanca; fora do minimapa, só o jogador usa,
+  F) que abre a sala do **Chefe Secreto**. O diário U mostra o secreto como "???" até ser achado; o rastreador mostra "Alas: N/3 · Selo · Secreto".
+- **Monstros**: 4 famílias de bando por masmorra em 2 graus; o **notável** reza (Prece, interrompível, `THEME_DG_MEND_*`) e cura os outros. O nível sobe da
+  entrada ao final pela faixa (`THEME_DG_PROGRESS`, passo `THEME_DG_LEVEL_STEP`); os bandos não renascem.
+- **Chefes** (6 por masmorra, 30 no total; mecânicas com as ferramentas de chefe de sempre: ondas em anel, faixas, ilhas, gancho, conselho, lacaios com escudo,
+  canal "interrompa!"): vida e ataque = F2 do chefe × `THEME_DG_PARTY_HP` / `THEME_DG_ATK` da masmorra × `THEME_DG_BOSS_HP` da vaga; conselho × `THEME_DG_COUNCIL_HP`/`_ATK`;
+  fúria em `THEME_DG_BERSERK`. Calibrados com 5 bots do nível (`boss_probe`); os números ainda mudam.
+- **Eventos** (um por masmorra): Procissão dos Sinos (escolta, Mosteiro), Bomba no Porão (tapar 3 buracos com F, Viúva), Leitura em Voz Alta (segurar ondas
+  enquanto a Leitora lê, Biblioteca), Comportas (abrir 2 com F e segurar, Santuário), O Elevador (o chefe do Salão de Durgrim: 3 paradas).
+- **Prêmios**: chefes de ala e Salão = saque do nível. Final = 1 lendário da build garantido na 1ª vitória (depois `THEME_DG_LEGEND_REPEAT`); na Heroica, do 60
+  com +`THEME_DG_HEROIC_PLUS`, chance de Ancestral e marca do Cofre da Concórdia. Secreto = título (outro na Heroica); Mosteiro dá a montaria
+  **Wyrm-Filhote de Geada** (pela 3ª missão, matar o secreto) e a Viúva o tingimento **Barco-Espectro** (7ª cor do cavalo). 3 missões por masmorra (uma na
+  cidade do ato), cartas dos bandos e dos chefes. As Masmorras Temáticas não entram nas Caçadas.
+- **Bots do grupo**: seguem o jogador (líder dentro); o 1º bot vivo anuncia a próxima ala, o Selo ou o final a cada chefe que cai. Não usam o objeto secreto.
+
 ## Mineração, Lapidação e Gemas (2026-12-11)
 
 GDD `design/gdd/profissoes.md`. F num veio minera (2,5 s; picareta acelera): sai o minério e, com o nível de Mineração do veio, às vezes uma

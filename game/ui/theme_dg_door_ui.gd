@@ -2,7 +2,7 @@ class_name ThemeDgDoorUi
 extends RefCounted
 ## Janela da porta da Masmorra Temática (modo "theme_dg_door" do npc_ui; GDD design/gdd/masmorras-tematicas.md §3.7/§5).
 ## Abre ao andar no portal `tdg_<curto>` (Events.theme_dg_door) ou com a tecla de interagir perto dele (Hud `tdg_door`).
-## Só apresentação: lê `Sim.theme_dg_info` / `theme_dg_open_error` e pede `Sim.theme_dg_pick` + `theme_dg_open`.
+## Só apresentação: lê `Sim.theme_dg_info` / `theme_dg_open_error` e pede `Sim.theme_dg_open(p, id, dif)`; a dificuldade escolhida fica em `pick`.
 ## Mostra o nome, o ato, "Recomendado: nível X–Y", Normal/Heroica (trancada = motivo) e "Entrar". Testes trocam a fonte por `src`.
 
 const OPEN_COLOR := Color(0.6, 1.0, 0.6)
@@ -12,6 +12,7 @@ const ERR_COLOR := Color(1.0, 0.6, 0.5)
 static var src: Object = null          # fonte da sim (null = Sim)
 static var id := ""                    # masmorra da porta aberta
 static var sel := "normal"             # dificuldade marcada
+static var pick := {}                  # id da masmorra -> última dificuldade com que entrou (fora do save; como RiftUi.pick)
 static var msg := ""
 
 static func _api() -> Object:
@@ -57,11 +58,11 @@ static func reason_text(d: Dictionary) -> String:
 	var r := str(d.get("reason", ""))
 	return r if r.begins_with(nm) else "%s: %s" % [nm, r]
 
-## Abre a janela de `i` (marca a dificuldade que a sim guardou).
+## Abre a janela de `i` (marca a última dificuldade escolhida nela).
 static func reset_for(i: String, info: Dictionary) -> void:
 	id = i
 	msg = ""
-	sel = str(info.get("pick", "normal"))
+	sel = str(pick.get(i, "normal"))
 	if not bool(diff_row(info, sel).get("open", false)):
 		sel = "normal"
 
@@ -126,7 +127,8 @@ static func _footer(ui, body: VBoxContainer) -> void:
 	body.add_child(UiKit.button("Fechar", ui.close, 100))
 
 static func _enter(ui) -> void:
-	api("theme_dg_pick", [id, sel])
+	if MapsCatalog.is_theme_dg(id) and sel in Balance.THEME_DG_DIFFICULTIES:
+		pick[id] = sel
 	msg = str(api("theme_dg_open", [_player(), id, sel], "Não deu para abrir."))
 	if msg == "":
 		ui.close()

@@ -307,11 +307,14 @@ static func announce_wing(sim, p: SimEntity) -> String:
 	if kind == "":
 		return ""
 	var L: Dictionary = (speaker.brain as BotBrain).lead
-	return str(L.get("plan", "")) if say(sim, speaker, L, kind, vars, kind + str(vars.get("wing", ""))) else ""
+	# na instância o líder é o jogador: o lead deste bot é zerado no próximo pensamento e a fila "held" nunca sai.
+	# Anúncio de ala é raro e vem de um fato (entrada/chefe caiu): fala já, sem esperar o BOT_LEADER_SAY_GAP
+	return str(L.get("plan", "")) if say(sim, speaker, L, kind, vars, kind + str(vars.get("wing", "")), true) else ""
 
 ## Diz uma fala do tipo `kind` (BotsCatalog.LEADER_LINES). `key` = o que não se repete antes de BOT_LEADER_SAY_REPEAT
 ## (padrão: o próprio tipo). Devolve se a fala foi aceita (dita agora ou guardada para a próxima vez).
-static func say(sim, e: SimEntity, L: Dictionary, kind: String, vars: Dictionary = {}, key: String = "") -> bool:
+## `now` = fala na hora (pula a vez/fila; quem não lidera não esvazia a fila).
+static func say(sim, e: SimEntity, L: Dictionary, kind: String, vars: Dictionary = {}, key: String = "", now: bool = false) -> bool:
 	if key == "":
 		key = kind
 	var said: Dictionary = L.get_or_add("said", {})
@@ -324,7 +327,7 @@ static func say(sim, e: SimEntity, L: Dictionary, kind: String, vars: Dictionary
 	said[key] = sim.time + Balance.BOT_LEADER_SAY_REPEAT
 	L["plan"] = text
 	var held: Array = L.get_or_add("held", [])
-	if held.is_empty() and sim.time >= float(L.get("say_next", 0.0)):
+	if now or (held.is_empty() and sim.time >= float(L.get("say_next", 0.0))):
 		_emit(sim, e, L, text)
 	else:
 		held.append({"text": text, "at": sim.time})     # espera a vez; cheia, a mais velha sai

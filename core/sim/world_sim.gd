@@ -806,6 +806,8 @@ func _apply_command(e: SimEntity, cmd: InputCommand, m: Dictionary, dt: float) -
 	elif e.mount_left > 0.0:
 		if action_cmd.attack or action_cmd.skill_slot >= 0 or action_cmd.ultimate or action_cmd.dash or action_cmd.jump or cmd.block or cmd.recall or e.recall_left > 0.0:
 			stop_mount(e, "Montaria interrompida")
+		elif m["def"].no_mount():
+			stop_mount(e, "")                      # mudou para masmorra/instância no meio da conjuração: só a pé
 		else:
 			e.mount_left -= dt
 			if e.mount_left <= 0.0:
@@ -2915,6 +2917,8 @@ func _index_map(m: Dictionary) -> void:
 func _separate(e: SimEntity, m: Dictionary) -> void:
 	if e.state == SimEntity.State.DASHING or e.spirit:
 		return
+	if e.monster_def != null and e.monster_def.move_speed <= 0.0:
+		return                     # monstro parado (chefe enraizado, estandarte): o grupo em volta não o empurra para fora do leash (voltava e resetava); dois parados no mesmo ponto ficam sobrepostos (só visual)
 	var grid = m.get("sep_grid")                 # (sem padrão: `{}` criaria um dicionário por chamada)
 	if grid == null or grid.is_empty():
 		_separate_from(e, m["entities"])
@@ -3625,8 +3629,6 @@ func theme_dg_open_error(e: SimEntity, id: String, dif: String = "normal") -> St
 	return ThemeDungeonSystem.open_error(self, e, id, dif)
 func theme_dg_info(e: SimEntity, id: String) -> Dictionary:
 	return ThemeDungeonSystem.door_info(self, e, id)
-func theme_dg_pick(id: String, dif: String) -> void:
-	ThemeDungeonSystem.set_pick(id, dif)
 func theme_dg_door_near(e: SimEntity) -> String:
 	return ThemeDungeonSystem.door_near(self, e)
 func theme_dg_leave(e: SimEntity) -> bool:

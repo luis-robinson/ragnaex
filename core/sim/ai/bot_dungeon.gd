@@ -221,9 +221,25 @@ static func parse(def: MapDef) -> Dictionary:
 			"order": int(p.get("order", 0)), "notable": bool(p.get("notable", false))})
 	for b: Dictionary in d.get("bosses", []):
 		var hall := str(b.get("hall", ""))
+		var spi := int(b.get("spawner", -1))
+		if spi < 0:                                # Masmorra Temática: a linha do chefe só tem id/ordem/vaga (MapsCatalog._tdg_from_json)
+			for k in def.spawners.size():
+				if str(def.spawners[k]["monster_id"]) == str(b.get("id", "")):
+					spi = k
+					break
+			if spi >= 0 and not halls.has(hall):
+				var bp: Vector3 = def.spawners[spi]["pos"]
+				var bd := INF
+				for hn in halls:
+					var dd: float = (halls[hn]["pos"] as Vector3).distance_squared_to(bp)
+					if dd < bd:
+						bd = dd
+						hall = hn
+		if halls.has(hall) and str(halls[hall]["role"]) == "secret" and not first.has(hall):
+			continue                               # sala secreta fora da rota: a porta só abre com o objeto (jogador)
 		var walk := int(first.get(hall, 0))
 		var hp: Vector3 = halls[hall]["pos"] if halls.has(hall) else Vector3.ZERO
-		objs.append({"kind": "boss", "id": str(b.get("id", "")), "pos": hp, "spawners": [int(b.get("spawner", -1))], "key": walk + 0.25, "walk_to": walk,
+		objs.append({"kind": "boss", "id": str(b.get("id", "")), "pos": hp, "spawners": [spi], "key": walk + 0.25, "walk_to": walk,
 			"order": int(b.get("order", 0)), "notable": false})
 	objs.sort_custom(func(a, b): return float(a["key"]) < float(b["key"]) or (float(a["key"]) == float(b["key"]) and int(a["order"]) < int(b["order"])))
 	# grafo de caminho: centro de cada salão + meio de cada corredor (corridors[].mid; sem ele, o meio da aresta), ligados por
@@ -240,6 +256,15 @@ static func parse(def: MapDef) -> Dictionary:
 	for sc: Dictionary in d.get("shortcuts", []):
 		gates["%s|%s" % [sc.get("from", ""), sc.get("to", "")]] = int(sc.get("after_boss", 0))
 		gates["%s|%s" % [sc.get("to", ""), sc.get("from", "")]] = int(sc.get("after_boss", 0))
+	var border := {}
+	for b: Dictionary in d.get("bosses", []):
+		border[str(b.get("id", ""))] = int(b.get("order", 0))
+	for g: Dictionary in d.get("gates", []):       # Masmorra Temática: sem `shortcuts`; o atalho abre com o 1º chefe de after_ids
+		var ga: Array = g.get("after_ids", [])
+		var gk := "%s|%s" % [g.get("from", ""), g.get("to", "")]
+		if str(g.get("kind", "")) == "shortcut" and not ga.is_empty() and not gates.has(gk) and border.has(str(ga[0])):
+			gates[gk] = int(border[str(ga[0])])
+			gates["%s|%s" % [g.get("to", ""), g.get("from", "")]] = int(border[str(ga[0])])
 	var cors: Array = d.get("corridors", [])
 	var edges: Array = []
 	var seal: Array = (d.get("seal", {}) as Dictionary).get("edge", [])
@@ -272,7 +297,7 @@ static func parse(def: MapDef) -> Dictionary:
 			var w: float = (nodes[pair[0]] as Vector3).distance_to(nodes[pair[1]])
 			adj[pair[0]].append([pair[1], w, gate])
 			adj[pair[1]].append([pair[0], w, gate])
-	return {"halls": halls, "route": route, "pts": pts, "objs": objs, "nodes": nodes, "adj": adj}
+	return {"halls": halls, "route": route, "pts": pts, "objs": objs, "nodes": nodes, "adj": adj, "stops": {}}
 
 # ---------------------------------------------------------------------------
 # Caminho pelo grafo de salões e corredores (sem linha reta através de parede)
@@ -303,16 +328,16 @@ static func _entry_node(sim, m: Dictionary, e: SimEntity, nodes: Array, p: Vecto
 		if first < 0:
 			first = best
 		last_d = bd
-		if body_clear(sim, m, e, p, nodes[best], 0.3):
+		if body_clear(sim, m, e, p, nodes[best], 0.3 + _stop_at(state(sim, m), nodes[best])):
 			return best
 	return first
 
-## Chefe de ordem `order` já caiu (atalho aberto)?
+## Chefe(s) de ordem `order` já caíram (atalho aberto)? Conselho (vários com a mesma ordem, ala norte temática) = todos.
 static func _boss_down(st: Dictionary, order: int) -> bool:
 	var objs: Array = st["info"]["objs"]
 	for i in objs.size():
-		if str(objs[i]["kind"]) == "boss" and int(objs[i]["order"]) == order:
-			return (st["live"][i] as Array).is_empty()
+		if str(objs[i]["kind"]) == "boss" and int(objs[i]["order"]) == order and not (st["live"][i] as Array).is_empty():
+			return false
 	return true
 
 ## Replaneja b.dg_path (pontos até `goal`, o último é o próprio goal) pelo grafo. Só aloca o que cresce o caminho do bot.
@@ -323,7 +348,7 @@ static func plan(b: BotBrain, e: SimEntity, sim, m: Dictionary, goal: Vector3) -
 	b.dg_path.clear()
 	b.dg_path_goal = goal
 	b.dg_path_t = sim.time + Balance.BOT_DG_REPLAN_S
-	if nodes.is_empty() or body_clear(sim, m, e, e.position, goal):
+	if nodes.is_empty() or body_clear(sim, m, e, e.position, goal, 0.5 + _stop_at(st, goal)):
 		b.dg_path.append(goal)
 		return
 	var src := _entry_node(sim, m, e, nodes, e.position)
@@ -372,13 +397,14 @@ static func plan(b: BotBrain, e: SimEntity, sim, m: Dictionary, goal: Vector3) -
 static func path_move(b: BotBrain, e: SimEntity, sim, m: Dictionary, goal: Vector3, dt: float) -> Vector2:
 	if b.dg_path.is_empty() or sim.time > b.dg_path_t or b.dg_path_goal.distance_to(goal) > Balance.BOT_DG_REPLAN_MOVE:
 		plan(b, e, sim, m, goal)
+	var st := state(sim, m)
 	var nx: Vector3 = b.dg_path[0]
-	while b.dg_path.size() > 1 and (Vector2(nx.x - e.position.x, nx.z - e.position.z).length() < Balance.BOT_DG_NODE_REACH \
-			or body_clear(sim, m, e, e.position, b.dg_path[1])):
+	while b.dg_path.size() > 1 and (Vector2(nx.x - e.position.x, nx.z - e.position.z).length() < Balance.BOT_DG_NODE_REACH + _stop_at(st, nx) \
+			or body_clear(sim, m, e, e.position, b.dg_path[1], 0.5 + _stop_at(st, b.dg_path[1]))):
 		b.dg_path.remove_at(0)
 		nx = b.dg_path[0]
-	if sim.time >= b.dg_detour_t and Vector2(nx.x - e.position.x, nx.z - e.position.z).length() > Balance.BOT_DG_NODE_REACH \
-			and not body_clear(sim, m, e, e.position, nx, 0.3):
+	if sim.time >= b.dg_detour_t and Vector2(nx.x - e.position.x, nx.z - e.position.z).length() > Balance.BOT_DG_NODE_REACH + _stop_at(st, nx) \
+			and not body_clear(sim, m, e, e.position, nx, 0.3 + _stop_at(st, nx)):
 		b.dg_detour_t = sim.time + Balance.BOT_DG_DETOUR_S      # quina entre corredor e salão: contorna pela grade fina
 		var pts := detour(sim, m, e, nx)
 		for k in range(pts.size() - 1, -1, -1):
@@ -497,6 +523,7 @@ static func state(sim, m: Dictionary) -> Dictionary:
 	var st: Dictionary = m.get("dg_bots", EMPTY)
 	if st.is_empty():
 		var info := parse(m["def"])
+		_free_halls(sim, m, info)
 		var live: Array = []
 		var eng: Array = []
 		for i in (info["objs"] as Array).size():
@@ -548,6 +575,34 @@ static func state(sim, m: Dictionary) -> Dictionary:
 				quiet.append(o)
 				qids[o.id] = true
 	return st
+
+## Centro de salão dentro de colisor (pilar/marco no meio do hub das Masmorras Temáticas): sem folga, `plan` nunca tem linha
+## até ele, entra pelo meio de um corredor de trás e o líder vai e volta sem chegar ao salão. O nó fica no lugar e ganha uma
+## folga (`info["stops"][ponto]` = distância até o chão andável mais perto + BOT_DG_NODE_FREE_PAD): a linha até ele vale até
+## essa distância antes e ele conta como alcançado nela. Uma vez por mapa (estado novo).
+static func _free_halls(sim, m: Dictionary, info: Dictionary) -> void:
+	var def: MapDef = m["def"]
+	var nodes: Array = info["nodes"]
+	var stops: Dictionary = info["stops"]
+	var r: float = Balance.BOT_DG_NODE_FREE_BODY
+	for k in (info["halls"] as Dictionary).size():     # os nós dos salões são os primeiros (parse)
+		var c: Vector3 = nodes[k]
+		if MapGeometry.is_walkable(sim, c, def, r):
+			continue
+		var d := 0.5
+		var found := false
+		while not found and d <= Balance.BOT_DG_NODE_FREE_R:
+			for a in 16:
+				if MapGeometry.is_walkable(sim, c + Vector3(cos(TAU * a / 16.0) * d, 0.0, sin(TAU * a / 16.0) * d), def, r):
+					found = true
+					break
+			if not found:
+				d += 0.5
+		stops[c] = d + Balance.BOT_DG_NODE_FREE_PAD
+
+## Folga do ponto `p` do caminho (0 = ponto andável; > 0 = centro de salão dentro de colisor, `_free_halls`).
+static func _stop_at(st: Dictionary, p: Vector3) -> float:
+	return float((st["info"]["stops"] as Dictionary).get(p, 0.0))
 
 ## Monstro quieto de outro objetivo (fora da escolha de alvo de qualquer bot).
 static func is_quiet(sim, m: Dictionary, o: SimEntity) -> bool:
@@ -701,7 +756,7 @@ static func _walk(b: BotBrain, e: SimEntity, sim, m: Dictionary, cur: int, cmd: 
 	if b.dg_route_i < tgt and b.dg_route_i + 1 < pts.size():
 		goal = pts[b.dg_route_i + 1]
 		var hall: Dictionary = info["halls"][info["route"][b.dg_route_i + 1]]
-		var reach := maxf(Balance.BOT_DG_HALL_REACH, float(hall["r"]) * 0.4)
+		var reach := maxf(maxf(Balance.BOT_DG_HALL_REACH, float(hall["r"]) * 0.4), Balance.BOT_DG_NODE_REACH + _stop_at(state(sim, m), goal))
 		if Vector2(goal.x - e.position.x, goal.z - e.position.z).length() < reach:
 			b.dg_route_i += 1
 	cmd.move = path_move(b, e, sim, m, goal, dt)

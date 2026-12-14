@@ -436,6 +436,9 @@ func _build_mobs() -> void:
 		if ("--toon" in OS.get_cmdline_user_args()):
 			_mob_toon(n)
 		n.position = Vector3((i - (ids.size() - 1) * 0.5) * float(DevArgs.value("--gap", "2.2")), 0, 0)
+		var scales := DevArgs.value("--scales")      # --scales=<k>,<k>: escala de cada cópia (como MonsterDef.scale no jogo)
+		if scales != "" and i < scales.get_slice_count(","):
+			n.scale = Vector3.ONE * float(scales.get_slice(",", i))
 		n.rotation.y = 0.5
 		var yaws := DevArgs.value("--yaws")      # --yaws=<graus>,<graus>: giro de cada cópia (0 = de frente, 180 = de costas)
 		if yaws != "":
