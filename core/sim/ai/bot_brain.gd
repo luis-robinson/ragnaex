@@ -95,6 +95,12 @@ var dg_last := Vector3.INF             # líder: posição no pensamento anterio
 var dg_pull := -1                      # tanque: objetivo que está puxando (-1 = nenhum)
 var dg_pull_t := 0.0                   # tanque: quando começou a puxar
 var dg_back_until := -1.0              # tanque: até quando recua até o grupo depois de puxar
+var trail: Array = []                  # migalhas do líder (Balance.PARTY_TRAIL_*): seguidor sem linha anda por elas
+var trail_map := ""
+var trail_goal := Vector3.INF
+var trail_t := 0.0
+var pin_at := Vector3.INF               # seguidor parado (corpo preso numa quina): onde estava e desde quando
+var pin_t := 0.0
 var dg_path: Array = []                # caminho pelo grafo de salões/corredores (BotDungeon.path_move); o último ponto é o destino
 var dg_path_goal := Vector3.INF
 var dg_path_t := 0.0                   # sim.time do próximo replanejamento
@@ -2134,6 +2140,17 @@ func _follow(e: SimEntity, sim, m: Dictionary, leader: SimEntity, cmd: InputComm
 	var idx := maxi(0, members.find(e) - 1)
 	var behind := -leader.forward()
 	var spot: Vector3 = leader.position + behind.rotated(Vector3.UP, (idx - 1.5) * 0.6) * Balance.PARTY_FOLLOW_DIST
+	var gap := e.position.distance_to(leader.position)
+	_trail_note(leader)
+	if _pinned(e, sim, m, leader, gap):
+		return cmd
+	if not in_town and gap > Balance.PARTY_FOLLOW_DIST + 1.2:
+		var tg := _trail_goal(e, sim, m, leader)
+		if tg != Vector3.INF:                   # sem linha até o líder: pela trilha dele (parede, curva de corredor)
+			cmd.move = _steer(e, tg, dt)
+			cmd.aim = tg
+			cmd.catch_up = gap > Balance.PARTY_CATCHUP_FAR
+			return cmd
 	if (dg or (not in_town and BotDungeon.active(m))) and BotDungeon.catch_up(self, e, sim, m, leader, cmd, dt):
 		return cmd                              # masmorra (também com o jogador líder): longe do líder e sem linha: pelo grafo de salões e corredores
 	var hold := BotDungeon.hold_spot(sim, m, e, leader, idx) if dg else Vector3.INF
@@ -2146,9 +2163,60 @@ func _follow(e: SimEntity, sim, m: Dictionary, leader: SimEntity, cmd: InputComm
 	if far > Balance.PARTY_FOLLOW_DIST + 1.2 or (e.position.distance_to(spot) > 1.5 and leader.velocity.length() > 0.1):
 		cmd.move = (BotDungeon.go(self, e, sim, m, spot, dt) if dg else _steer(e, spot, dt)) * (1.0 if far > 6.0 else 0.75)
 		cmd.aim = spot
+		cmd.catch_up = far > Balance.PARTY_CATCHUP_FAR
 	else:
 		cmd.aim = e.position + leader.forward() * 3.0
 	return cmd
+
+## Rede de segurança do seguidor fora da vila: longe do líder (> BOT_DG_CATCHUP_R), fora de luta e com o CORPO parado
+## (não saiu BOT_DG_STUCK_MOVE m do lugar em BOT_DG_STUCK_S s, preso numa quina) = vai para perto do líder (BotDungeon.rejoin).
+## O catch_up da masmorra só conta quando o líder está quase parado; com o jogador andando um bot preso ficava para trás.
+func _pinned(e: SimEntity, sim, m: Dictionary, leader: SimEntity, gap: float) -> bool:
+	if gap <= Balance.BOT_DG_CATCHUP_R or e.combat_timer > 0.0 or not e.can_act() or (m["def"] as MapDef).in_town(e.position):
+		pin_at = Vector3.INF
+		return false
+	if pin_at == Vector3.INF or e.position.distance_to(pin_at) > Balance.BOT_DG_STUCK_MOVE:
+		pin_at = e.position
+		pin_t = sim.time
+		return false
+	if sim.time - pin_t < Balance.BOT_DG_STUCK_S:
+		return false
+	BotDungeon.rejoin(sim, m, e, leader)
+	pin_at = Vector3.INF
+	trail_goal = Vector3.INF
+	dg_path.clear()
+	return true
+
+## Guarda a posição do líder a cada PARTY_TRAIL_STEP m (troca de mapa ou pulo grande = trilha nova).
+func _trail_note(leader: SimEntity) -> void:
+	if trail_map != leader.map_id or (not trail.is_empty() and (trail[trail.size() - 1] as Vector3).distance_to(leader.position) > 12.0):
+		trail.clear()
+		trail_map = leader.map_id
+		trail_goal = Vector3.INF
+	if trail.is_empty() or (trail[trail.size() - 1] as Vector3).distance_to(leader.position) >= Balance.PARTY_TRAIL_STEP:
+		trail.append(leader.position)
+		if trail.size() > Balance.PARTY_TRAIL_MAX:
+			trail.pop_front()
+
+## Migalha mais nova da trilha com caminho livre a partir de mim; INF = linha livre até o líder (segue direto) ou
+## nenhuma migalha à vista (cai no catch_up da masmorra / no passo de sempre). Refeito a cada 0,3 s.
+func _trail_goal(e: SimEntity, sim, m: Dictionary, leader: SimEntity) -> Vector3:
+	if trail_goal != Vector3.INF and sim.time < trail_t and e.position.distance_to(trail_goal) > 1.0:
+		return trail_goal
+	trail_t = sim.time + 0.3
+	trail_goal = Vector3.INF
+	if MapGeometry.line_walkable(sim, m, e.position, leader.position, 0.0, 0.4):
+		return trail_goal
+	for i in range(trail.size() - 1, -1, -1):        # migalha alcançada: ela e as mais velhas saem (nunca volta para trás)
+		if (trail[i] as Vector3).distance_to(e.position) < 1.0:
+			trail = trail.slice(i + 1)
+			break
+	for i in range(trail.size() - 1, -1, -1):
+		var c: Vector3 = trail[i]
+		if MapGeometry.line_walkable(sim, m, e.position, c, 0.0, 0.4):
+			trail_goal = c
+			break
+	return trail_goal
 
 ## Ato V (§7.3): seguidor DPS quebra o altar vivo a até BOT_TRIBUTE_ALTAR_R m (ALTAR_R_HIGH com o medidor >= 50) de mim
 ## e a até PARTY_ASSIST_RANGE m do líder (o tanque segura o bando, quem cura cura). null = nenhum.

@@ -6182,6 +6182,7 @@ func _check_combat_feel(gd, sim) -> void:
 	_check_bot_stealth(gd, sim)
 	_check_bot_group(gd, sim)
 	_check_tank_pull(gd, sim)
+	_check_party_follow(gd, sim)
 	_check_bot_dungeon(gd, sim)
 	_check_bot_leader(gd, sim)
 	_check_roster(gd, sim, save_ref)
@@ -23745,6 +23746,45 @@ func _check_tank_pull(gd, sim) -> void:
 		sim.party_leave(o)
 	for o in [lead, tank, dps, other]:
 		sim.despawn(o)
+
+## Seguidores do grupo (2026-12-14; sonda tools/tests/follow_probe.tscn): passo do líder quando longe (classe lenta atrás de
+## uma rápida), trilha de migalhas que nunca volta para trás e rede de segurança do corpo preso numa quina. `--only=party_follow`
+func _check_party_follow(gd, sim) -> void:
+	if not sim.maps.has("dg_goblin"):
+		sim.load_map(gd.maps["dg_goblin"])
+	var m: Dictionary = sim.maps["dg_goblin"]
+	var lead = sim.spawn_character(SimEntity.Kind.BOT, gd.classes["assassin"], "PfLider", "dg_goblin", Vector3(10, 0, -33), 60)
+	var fol = sim.spawn_character(SimEntity.Kind.BOT, gd.classes["paladin"], "PfSeg", "dg_goblin", Vector3(-2.5, 0, -4.16), 60)
+	lead.brain = null
+	fol.brain = null
+	sim.party_invite(lead, fol)
+	sim.party_accept(fol)
+	# passo
+	var base: float = fol.stats.move_speed
+	check(lead.stats.move_speed > base, "party_follow: líder do teste mais rápido que o seguidor (%.1f > %.1f)" % [lead.stats.move_speed, base])
+	check(is_equal_approx(PartySystem.follow_speed(sim, fol, base), lead.stats.move_speed * Balance.PARTY_CATCHUP_SPEED),
+		"party_follow: seguidor longe corre no passo do líder × PARTY_CATCHUP_SPEED (%.2f)" % PartySystem.follow_speed(sim, fol, base))
+	fol.combat_timer = 3.0
+	check(is_equal_approx(PartySystem.follow_speed(sim, fol, base), base), "party_follow: em luta o seguidor fica no passo dele")
+	fol.combat_timer = 0.0
+	# trilha: alcançou a migalha nova = a mais velha (atrás) sai; antes ia e voltava entre as duas para sempre
+	var b := BotBrain.new()
+	b.setup(fol, _seeded_rng())
+	b.trail = [Vector3(-5.7, 0, -4.9), Vector3(-2.5, 0, -4.16)]
+	b.trail_map = "dg_goblin"
+	check(not MapGeometry.line_walkable(sim, m, fol.position, lead.position, 0.0, 0.4), "party_follow: sem linha até o líder no teste (quina do dg_goblin)")
+	var g: Vector3 = b._trail_goal(fol, sim, m, lead)
+	check(g.distance_to(Vector3(-5.7, 0, -4.9)) > 0.5 and b.trail.is_empty(), "party_follow: migalha alcançada leva as mais velhas junto, nunca volta (alvo %s, trilha %d)" % [str(g), b.trail.size()])
+	# corpo preso longe do líder por BOT_DG_STUCK_S: vai para perto dele
+	var t0: float = sim.time
+	check(not b._pinned(fol, sim, m, lead, fol.position.distance_to(lead.position)), "party_follow: preso há 0 s não pula")
+	sim.time = t0 + Balance.BOT_DG_STUCK_S + 0.5
+	var jumped: bool = b._pinned(fol, sim, m, lead, fol.position.distance_to(lead.position))
+	sim.time = t0
+	check(jumped and fol.position.distance_to(lead.position) < 4.0, "party_follow: corpo parado %.0f s longe do líder volta para perto dele (%.1f m)" % [Balance.BOT_DG_STUCK_S, fol.position.distance_to(lead.position)])
+	sim.party_leave(fol)
+	sim.despawn(fol)
+	sim.despawn(lead)
 
 ## Bots em masmorra grande do 60 (BotDungeon, GDD fim-de-jogo-60-masmorras-raides §7, M0): mapa de laboratório com dois bandos
 ## em linha (a 20 m): o tanque não puxa o 2º com o 1º vivo, a guarda não deixa pisar no aggro do 2º, e com o bloco `dungeon`

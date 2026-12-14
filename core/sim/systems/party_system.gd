@@ -28,6 +28,17 @@ static func party_catchup(sim: WorldSim, dt: float) -> void:
 				o.lost_leader_t = 0.0
 				sim._pending_map_changes.append({"e": o, "map": leader.map_id, "pos": leader.position - leader.forward() * 2.0})
 
+## Velocidade do seguidor bot que pediu `catch_up` (longe do líder, fora de luta): o passo do líder × PARTY_CATCHUP_SPEED
+## quando é mais que o dele (classe lenta atrás de uma rápida nunca chegava: 5,2 contra 6,2 m/s). Sem líder/em luta = `spd`.
+static func follow_speed(sim: WorldSim, e: SimEntity, spd: float) -> float:
+	if e.kind != SimEntity.Kind.BOT or e.party_id < 0 or e.combat_timer > 0.0 or e.is_blocking:
+		return spd
+	var lead := party_leader(sim, e)
+	if lead == null or lead == e or lead.map_id != e.map_id:
+		return spd
+	var ls := lead.stats.move_speed * (MountedCombat.move_mult(lead) if lead.mounted else 1.0)
+	return maxf(spd, ls * Balance.PARTY_CATCHUP_SPEED)
+
 static func party_of(sim: WorldSim, e: SimEntity) -> Dictionary:
 	return sim.parties.get(e.party_id, {}) if e else {}
 

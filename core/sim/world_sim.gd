@@ -908,6 +908,8 @@ func _apply_command(e: SimEntity, cmd: InputCommand, m: Dictionary, dt: float) -
 			mv = Vector3.ZERO
 		if mv.length_squared() > 0.001:
 			var spd := e.stats.move_speed * (e.slow_factor() if hurt else 1.0) * (0.5 if e.is_blocking else 1.0) * (MountedCombat.move_mult(e) if e.mounted else 1.0)
+			if cmd.catch_up:
+				spd = PartySystem.follow_speed(self, e, spd)
 			e.velocity = mv * spd
 			_move(e, e.velocity * dt, m)
 			e.set_state(SimEntity.State.BLOCKING if e.is_blocking else SimEntity.State.MOVING)

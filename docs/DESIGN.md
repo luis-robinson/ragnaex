@@ -1440,6 +1440,16 @@ Coleira (2026-12-14, `BotBrain._hold_leash`): o bot que segura o chefe não o le
 `leash_range` da casa, o passo que afasta vira passo de lado puxado para dentro (`BOT_LEASH_PULL`). Antes, fugindo das poças, o Mestre Besteiro passava
 dos 32 m e voltava com a vida cheia (Mítica de Kharzun: 3 voltas, 36 min de luta; com a regra, uma luta de ~13 min).
 
+**Seguidores no grupo** (2026-12-14, sonda `tools/tests/follow_probe.tscn`: o jogador anda por cada masmorra com 4 bots, sem monstros; check `_check_party_follow`):
+1. Passo: seguidor bot fora de luta a mais de `PARTY_CATCHUP_FAR` m do líder pede `InputCommand.catch_up` e a sim o anda no passo do líder ×
+`PARTY_CATCHUP_SPEED` (`PartySystem.follow_speed`; antes um Paladino de 5,2 m/s nunca alcançava um Assassino de 6,2).
+2. Trilha: cada seguidor guarda migalhas do caminho do líder (`PARTY_TRAIL_STEP`/`PARTY_TRAIL_MAX`); sem linha até o líder anda até a migalha mais nova à vista
+(`BotBrain._trail_goal`), e a migalha alcançada leva as mais velhas junto (nunca volta). Vale em todo mapa fora da vila, antes do grafo de salões.
+3. Corpo preso (`BotBrain._pinned`): longe do líder (> `BOT_DG_CATCHUP_R`), fora de luta e sem sair `BOT_DG_STUCK_MOVE` m do lugar em `BOT_DG_STUCK_S` s
+= vai para perto dele (`BotDungeon.rejoin`), também com o jogador andando.
+Sonda nas 40 masmorras: episódios de 6 s a mais de 14 m do líder caíram de 39 para 2 (líder Assassino) / 1 (Paladino), sem pulo de volta;
+distância típica (p95) de 10-20 m para 6-10 m; a Estufa ia a 62 m, agora 11 m.
+
 **Abertura do grupo** (2026-11-12, `BotBrain._opener`, `Balance.BOT_OPENER_*`; check `_check_bot_opener`; A/B com `boss_probe --no_opener`):
 com tanque no grupo, quem não é o tanque não usa skill de dano no chefe/elite (nem área num lacaio a `BOT_OPENER_AOE_RANGE` 6 m dele)
 até o chefe ficar `BOT_OPENER_TIME` 3 s preso no tanque com ameaça dele; até lá só o básico (e buff em si: forma, Sede de Sangue), e só

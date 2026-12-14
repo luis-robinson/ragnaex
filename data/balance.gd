@@ -2238,6 +2238,12 @@ const PARTY_XP_BONUS := 0.15               # +15% de XP total por membro extra q
 const PARTY_LEVEL_GAP := 15                # diferença máx. de nível para dividir XP (e para bots aceitarem convite)
 const PARTY_INVITE_TIME := 30.0            # s até o convite expirar
 const PARTY_FOLLOW_DIST := 3.5             # bots seguidores ficam a esta distância do líder
+## Seguidor bot a mais de PARTY_CATCHUP_FAR m do líder, fora de luta: anda no passo do líder × PARTY_CATCHUP_SPEED
+## (PartySystem.follow_speed); sem linha até o líder anda pela trilha dele (migalhas a cada PARTY_TRAIL_STEP m, até PARTY_TRAIL_MAX).
+const PARTY_CATCHUP_FAR := 6.0
+const PARTY_CATCHUP_SPEED := 1.15
+const PARTY_TRAIL_STEP := 1.5
+const PARTY_TRAIL_MAX := 80
 const PARTY_ASSIST_RANGE := 14.0           # bots atacam o que bate no grupo dentro deste raio do líder
 ## 2026-11-19 (usuário: o tanque precisa ser mais proativo): chefe/elite preso em alguém do grupo ou em que o líder bateu
 ## vale até este raio do líder (antes 14 m: o líder atirador ficava sozinho e o grupo esperava ele chegar perto)
