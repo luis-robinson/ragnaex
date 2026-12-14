@@ -26285,8 +26285,8 @@ func _check_act3_finale_bosses(gd) -> void:
 	var vhp: Array = vd.phases.map(func(ph): return float(ph["hp"]))
 	check(vhp == [0.7, 0.4, 0.15] and float(vd.phases[0].get("ward", 0.0)) == 0.5 and str(vd.phases[0]["summon"]["id"]) == "dancer_escort"
 		and "mob_vess_stage" in vd.phases[1].get("skills", []) and float(vd.phases[2].get("enrage", 0.0)) > 1.0, "Vessaline: F2 70%% bailarinos (ward 0,5), F3 40%% Palco Seguro, F4 15%% fúria (%s)" % [vhp])
-	check(is_equal_approx(ed.berserk_after, 120.0) and is_equal_approx(ed.berserk_mult, 20.0) and Balance.BOSS_CROWD_RAID.has("boss_sylvare_echo") and "mob_echo_thirst" in ed.skill_ids,
-		"Eco: berserk ×20 aos 120 s, tabela de raide, Brinde Dividido desde a F1")
+	check(is_equal_approx(ed.berserk_after, Balance.R1_ECHO_BERSERK_S) and is_equal_approx(ed.berserk_mult, 20.0) and Balance.BOSS_CROWD_RAID.has("boss_sylvare_echo") and "mob_echo_thirst" in ed.skill_ids,
+		"Eco: berserk ×20 aos R1_ECHO_BERSERK_S, tabela de raide, Brinde Dividido desde a F1")
 	var senses: Array = []
 	var spots: Array = []
 	for ph in ed.phases:
@@ -26300,17 +26300,19 @@ func _check_act3_finale_bosses(gd) -> void:
 		"Ato III final: ilhas = boss_hint.islands do JSON")
 	var dec: MonsterDef = gd.monsters.get("echo_decoy")
 	check(dec != null and dec.decoy and dec.xp == 0 and dec.name == ed.name, "Eco: cópia com o nome dele, 0 XP")
+	# pedestais e Paladar medem pela vida do Eco de antes da calibragem da Normal (R1_ECHO_ADDS_REF_HP)
+	var ref_hp: float = roundf(Balance.horde_stat("chefe", "hp", ed.level, {"hp": Balance.R1_ECHO_ADDS_REF_HP}))
 	for id in ["sense_sight", "sense_hearing", "sense_smell", "sense_taste", "dancer_escort"]:
 		var a: MonsterDef = gd.monsters[id]
 		check(a.xp == 0 and a.loot_table == "", "Ato III final: lacaio %s 0 XP sem saque" % id)
 		if id.begins_with("sense_"):
-			check(a.hp / ed.hp >= 0.03 and a.hp / ed.hp <= 0.04 and a.move_speed == 0.0, "Eco: pedestal %s parado com 3-4%% da vida dele (%.1f%%)" % [id, 100.0 * a.hp / ed.hp])
+			check(a.hp / ref_hp >= 0.03 and a.hp / ref_hp <= 0.04 and a.move_speed == 0.0, "Eco: pedestal %s parado com 3-4%% da vida de referência (%.1f%%)" % [id, 100.0 * a.hp / ref_hp])
 	check(gd.monsters["sense_sight"].aura == "sense_sight" and Balance.MOB_AURAS.has("sense_sight"), "Eco: Visão é aura")
 	for sid in ["mob_vess_cortege", "mob_echo_thirst"]:
 		check(Sfx.SIG_WARN.has(sid) and Sfx.SIG_EFFECT.has(sid), "Ato III final: sons da assinatura %s" % sid)
 	# Paladar: cura ~ACT3_TASTE_PCT da vida do Eco por segundo (ciclo inteiro da skill)
 	var ts: SkillDef = gd.skills["mob_sense_taste"]
-	var per_s: float = gd.monsters["sense_taste"].matk * ts.power / (ts.cooldown + ts.startup + ts.active + ts.recovery) / ed.hp
+	var per_s: float = gd.monsters["sense_taste"].matk * ts.power / (ts.cooldown + ts.startup + ts.active + ts.recovery) / ref_hp
 	check(per_s >= Balance.ACT3_TASTE_PCT * 0.7 and per_s <= Balance.ACT3_TASTE_PCT * 1.3, "Paladar: %.2f%%/s da vida do Eco (alvo %.1f%%)" % [100.0 * per_s, 100.0 * Balance.ACT3_TASTE_PCT])
 	# --- regras numa sala de verdade (Pavilhão) ---
 	var ws := WorldSim.new()
@@ -27378,7 +27380,7 @@ func _check_horde_stats(gd) -> void:
 				top = 6.5 if k == "hp" else 2.5
 			# R1/R2/R3 Normal (2026-12-14): vida calibrada no boss_probe --party=5 (a Heroica é o eco do 60, não lê o mod): teto nomeado
 			if k == "hp" and md.stat_role == "chefe" and (id.begins_with("boss_r2_") or id.begins_with("boss_r3_") or id == "boss_vessaline_risen"
-					or id in MonstersCatalog.R1_PROBE_BOSSES or id in MonstersCatalog.R2_BOSSES):
+					or id in MonstersCatalog.R1_PROBE_BOSSES or id in MonstersCatalog.R2_BOSSES or id in ["boss_sylvare_echo", "echo_decoy"]):
 				top = Balance.R3_BOSS_HP_MOD_MAX
 			# chefe de mundo (momentos-do-mundo §10): luta aberta de 8-15 pessoas, vida calibrada no boss_probe --party=8
 			if k == "hp" and MonstersCatalog.WORLD_BOSSES.has(id):
@@ -45179,8 +45181,8 @@ func _check_act4_bosses(gd, sim) -> void:
 		check(md.model == MonstersCatalog.ACT4_BOSS_MODELS[bid] and ResourceLoader.exists("res://assets/models/%s.glb" % md.model), "Ato IV chefe %s: modelo %s" % [bid, md.model])
 		check((md.move_speed == 0.0) == (bid in still), "Ato IV chefe %s: parado = %s (velocidade %.1f)" % [bid, bid in still, md.move_speed])
 		check(md.intro != "" and md.last_words != "" and md.phases.size() >= 2, "Ato IV chefe %s: falas e fases" % bid)
-		var berserk_ok: bool = (md.berserk_after >= 150.0 and md.berserk_after <= 240.0) or (bid == "boss_choir" and md.berserk_after >= 240.0) or (bid == "boss_choir_heart" and md.berserk_after == 120.0 and md.berserk_mult == 20.0)
-		check(berserk_ok, "Ato IV chefe %s: berserk 150-240 s (Coro de mundo 330, raide 120 ×20) (%.0f)" % [bid, md.berserk_after])
+		var berserk_ok: bool = (md.berserk_after >= 150.0 and md.berserk_after <= 240.0) or (bid == "boss_choir" and md.berserk_after >= 240.0) or (bid == "boss_choir_heart" and md.berserk_after == Balance.R2_HEART_BERSERK_S and md.berserk_mult == 20.0)
+		check(berserk_ok, "Ato IV chefe %s: berserk 150-240 s (Coro de mundo 330, raide R2_HEART_BERSERK_S ×20) (%.0f)" % [bid, md.berserk_after])
 		var inst: Node = (load("res://assets/models/%s.glb" % md.model) as PackedScene).instantiate()
 		var aps: Array = inst.find_children("*", "AnimationPlayer", true, false)
 		var clips: Array = Array((aps[0] as AnimationPlayer).get_animation_list()) if not aps.is_empty() else []
@@ -52271,6 +52273,13 @@ func _check_theme_dg_follow(gd, sim) -> void:
 			if str(o["id"]) in secret_packs:
 				bad.append(o["id"])
 		check(bad.is_empty(), "theme_dg_follow: %s sem objetivo atrás da porta secreta (%s)" % [tid, bad])
+		# conselho (3 chefes na mesma vaga) = UM objetivo dos bots: senão os outros 2 viram "quietos" e a guarda não deixa o
+		# tanque chegar ao ponto de espera (Navio: líder rodando no corredor do salão 2-27 min, 2026-12-14)
+		var council_ok := false
+		for o: Dictionary in BotDungeon.parse(tdef).get("objs", []):
+			if str(o["kind"]) == "boss" and (o["spawners"] as Array).size() == 3 and (o["orders"] as Array).size() == 3:
+				council_ok = true
+		check(council_ok, "theme_dg_follow: %s conselho de 3 = um objetivo só dos bots" % tid)
 	var id := "dg_frost_abbey"
 	var def: MapDef = gd.maps.get(id)
 	if def == null or def.dungeon.get("halls", []) is Array:
@@ -52304,12 +52313,13 @@ func _check_theme_dg_follow(gd, sim) -> void:
 		check(false, "theme_dg_follow: a instância abre com o seguidor dentro")
 		_tdg_cleanup(sim, gd, keep_player, [e, b], injected)
 		return
-	# objetivos: os chefes das alas/salão/final têm spawner e salão; o secreto (fora da rota, porta do jogador) não entra
+	# objetivos: os chefes das alas/salão/final têm spawner e salão; o secreto (fora da rota, porta do jogador) não entra;
+	# o conselho (3 na mesma vaga) é um objetivo só: 5 = oeste, leste, norte (conselho), salão, final
 	var st := BotDungeon.state(sim, m)
 	var objs: Array = st["info"]["objs"]
 	var bosses: Array = objs.filter(func(o): return str(o["kind"]) == "boss")
 	var secret_id: String = str(MapsCatalog.theme_slot_ids(id, "secret")[0])
-	check(bosses.size() >= 7 and bosses.all(func(o): return int(o["spawners"][0]) >= 0 and (o["pos"] as Vector3) != Vector3.ZERO and float(o["key"]) >= 1.0)
+	check(bosses.size() >= 5 and bosses.all(func(o): return int(o["spawners"][0]) >= 0 and (o["pos"] as Vector3) != Vector3.ZERO and float(o["key"]) >= 1.0)
 		and not bosses.any(func(o): return str(o["id"]) == secret_id),
 		"theme_dg_follow: chefes temáticos viram objetivo do BotDungeon com spawner e salão; o secreto fica de fora (%s)" % [bosses.map(func(o): return [o["id"], o["spawners"], o["key"]])])
 	var hub: Vector3 = st["info"]["halls"]["hub"]["pos"]

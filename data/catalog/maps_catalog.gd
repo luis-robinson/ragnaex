@@ -5287,7 +5287,7 @@ static func _tdg_provisional(id: String, lay: Dictionary) -> MapDef:
 		for i in ids.size():
 			var off := Vector3(4.0 * cos(TAU * i / ids.size()), 0, 4.0 * sin(TAU * i / ids.size())) if ids.size() > 1 else Vector3.ZERO
 			sps.append(_sp(str(ids[i]), at.x + off.x, at.z + off.z, 1.5, 1, 9999.0))
-			bosses.append({"id": str(ids[i]), "order": order, "fork": false, "slot": s})
+			bosses.append({"id": str(ids[i]), "order": order, "encounter": order, "fork": false, "slot": s})     # conselho: mesma vaga = mesmo encontro (BotDungeon)
 		order += 1
 	lay["secret_object"] = Vector3(float(L["secret_object"][0]), 0, float(L["secret_object"][1]))
 	var en: Array = L["entry"]
@@ -5410,7 +5410,7 @@ static func _tdg_from_json(id: String, lay: Dictionary, full: Dictionary) -> Map
 	var order := 1
 	for s in THEME_DG_SLOTS:
 		for bid in theme_slot_ids(id, s):
-			bosses.append({"id": str(bid), "order": order, "fork": false, "slot": s})
+			bosses.append({"id": str(bid), "order": order, "encounter": order, "fork": false, "slot": s})
 		order += 1
 	dg["bosses"] = bosses                     # a ordem/vaga do contrato vence (o JSON pode não ter `slot`)
 	dg.erase("shortcuts")                     # sem atalho genérico da DG60 (aviso duplo; conselho abriria no 1º membro)

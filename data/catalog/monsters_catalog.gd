@@ -1142,9 +1142,9 @@ static func _act3_wp6_bosses() -> Array:
 		# O Eco de Amarante (rift_heart, RAIDE de 5, 50, D9; WP8b): F1 Brinde Dividido (assinatura: marca que alterna dividir/espalhar);
 		# F2 70% Os Quatro Sentidos = 4 pedestais nos pontos do JSON (4 fases no mesmo limiar, como os estandartes do Durgash; ward 0,6);
 		# F3 40% 4 cópias + ilhas da sala; F4 15% fúria; berserk ×20 aos 120 s. Dano por gente em BOSS_CROWD_RAID (tabela do Durgash).
-		{"id": "boss_sylvare_echo", "name": "O Eco de Amarante", "level": 50, "stat_role": "chefe", "unit_mods": {"hp": 4.5, "atk": 1.6}, "matk_mult": 1.0, "faction": F,
+		{"id": "boss_sylvare_echo", "name": "O Eco de Amarante", "level": 50, "stat_role": "chefe", "unit_mods": {"hp": Balance.R1_ECHO_HP, "atk": Balance.R1_ECHO_ATK}, "matk_mult": 1.0, "faction": F,
 		 "move_speed": 4.4, "attack_range": 2.8, "attack_cooldown": 1.2, "attack_startup": 0.4, "xp": 9500, "aggro_range": 14.0, "leash_range": 40.0,
-		 "radius": 1.0, "scale": 1.25, "color": Color(0.86, 0.84, 0.94), "shape": "capsule", "is_boss": true, "berserk_after": 120, "berserk_mult": 20.0, "loot_table": "lt_sylvare_echo",
+		 "radius": 1.0, "scale": 1.25, "color": Color(0.86, 0.84, 0.94), "shape": "capsule", "is_boss": true, "berserk_after": Balance.R1_ECHO_BERSERK_S, "berserk_mult": 20.0, "loot_table": "lt_sylvare_echo",
 		 "gold_min": 1000, "gold_max": 1500, "model": act3_boss_model("boss_sylvare_echo"), "skill_ids": ["mob_shrill_note", "mob_mirror_lunge", "mob_echo_thirst"] as Array[String],
 		 "coin_chance": 1.0, "coin_min": 5, "coin_max": 8,
 		 "intro": "(a coroa vazia gira devagar; o perfume fala) Vocês vieram provar. Todos vêm.",
@@ -1157,7 +1157,7 @@ static func _act3_wp6_bosses() -> Array:
 			{"hp": 0.25, "say": "(a coroa vazia gira) Bebam por ela.", "skills": ["mob_r1_echo_mirrors", "mob_r1_echo_crown"]},     # R1 M5: A Coroa Vazia (também na Normal)
 			{"hp": 0.15, "say": "(o vapor perfumado ferve)", "enrage": 1.3}]},
 		# Cópia do Eco (Reflexos do Brinde, R-F): mesmo nome, modelo e vida; morre com 1 golpe; dano = Balance.SHAZKA_DECOY_DMG
-		{"id": "echo_decoy", "name": "O Eco de Amarante", "level": 50, "stat_role": "chefe", "unit_mods": {"hp": 4.5, "atk": 1.6}, "faction": F, "decoy": true,
+		{"id": "echo_decoy", "name": "O Eco de Amarante", "level": 50, "stat_role": "chefe", "unit_mods": {"hp": Balance.R1_ECHO_HP, "atk": Balance.R1_ECHO_ATK}, "faction": F, "decoy": true,
 		 "move_speed": 4.4, "attack_range": 2.8, "attack_cooldown": 1.2, "attack_startup": 0.4, "xp": 0, "aggro_range": 16.0, "leash_range": 40.0,
 		 "radius": 1.0, "scale": 1.25, "color": Color(0.86, 0.84, 0.94), "shape": "capsule", "loot_table": "", "gold_min": 0, "gold_max": 0, "model": act3_boss_model("boss_sylvare_echo")},
 	]
@@ -2468,7 +2468,7 @@ static func _act4_bosses() -> Array:
 				"summon": {"id": "choir_lobe", "own": true, "count": 3, "max": 3, "abs": true, "at": ACT4_LOBES}}]},
 		# ---- O Coração do Coro (hive_heart, RAIDE de 5, 55, PARADO): Maré Viva (mudar de lado) ----
 		{"id": "boss_choir_heart", "name": "O Coração do Coro", "move_speed": 0.0, "attack_range": 5.5, "attack_cooldown": 1.3, "attack_startup": 0.45, "xp": 12000,
-		 "aggro_range": 18.0, "leash_range": 40.0, "radius": 2.4, "scale": 1.3, "color": Color(0.9, 0.7, 0.5), "berserk_after": 120, "berserk_mult": 20.0, "loot_table": "lt_choir_heart",
+		 "aggro_range": 18.0, "leash_range": 40.0, "radius": 2.4, "scale": 1.3, "color": Color(0.9, 0.7, 0.5), "berserk_after": Balance.R2_HEART_BERSERK_S, "berserk_mult": 20.0, "loot_table": "lt_choir_heart",
 		 "gold_min": 1200, "gold_max": 1700, "coin_min": 5, "coin_max": 8, "creep_node": {"radius": 0.0, "mother": false},
 		 "skill_ids": ["mob_heart_claws", "mob_heart_lash", "mob_heart_tide"] as Array[String],
 		 "intro": "(as pétalas de quitina se abrem; o coração-flor bate no centro da rede de raízes, e metade do chão acorda)",

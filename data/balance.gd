@@ -3796,6 +3796,15 @@ const R1_ECHO_CROWN_POWER := 2.2
 const R1_COUNCIL_HEROIC_HP := 0.48
 ## Eco na Heroica: fúria (×20) aos 120 s era parede (a luta com 10 bots passa de 5 min) -> enlouquece aos R1_ECHO_HEROIC_BERSERK_S.
 const R1_ECHO_HEROIC_BERSERK_S := 480.0
+## Eco na Normal (2026-12-14): ficou de fora da calibragem do 8d1b82b (vida 4,5, ATK 1,6, fúria ×20 aos 120 s) e perdia 11/12
+## lutas de 5 em 25-99 s. Mesmo molde dos outros chefes do R1: mais vida, menos ATK, fúria no teto da raide. As cópias
+## (echo_decoy) leem os mesmos números (mesma vida do Eco).
+const R1_ECHO_HP := 8.5
+const R1_ECHO_ATK := 0.75
+const R1_ECHO_BERSERK_S := 300.0
+## Os 4 pedestais-sentido (vida absoluta 32600) e o Paladar (matk) ficaram como estavam: medem pela vida do Eco de ANTES
+## (mod de vida 4,5), a mesma ideia do ACT4_PEDESTAL_HP_PCT no Coração.
+const R1_ECHO_ADDS_REF_HP := 4.5
 const R1_PACKS := {"w1": 10, "w2": 10, "w3": 8}
 ## R2/R3 Heroica com bots (2026-12-11, o molde do R1): a Normal não muda.
 ## Corrida de dano (fúria ×6 aos 150 s) que 10 bots não fecham: a Boca e o Coroado levam ~230 s na Heroica.
@@ -3803,6 +3812,9 @@ const R2_MAW_HEROIC_BERSERK_S := 300.0
 const R3_BRUTE_HEROIC_BERSERK_S := 300.0
 ## Coração do Coro na Heroica: fúria ×20 aos 120 s era parede (como o Eco do R1).
 const R2_HEART_HEROIC_BERSERK_S := 480.0
+## Coração do Coro na Normal (2026-12-14): com vida 9,5 a luta leva ~100 s; a fúria ×20 aos 120 s matava o grupo mais lento
+## (as derrotas da sonda eram isso, não a marca dupla). 300 s = o teto dos outros chefes da R2.
+const R2_HEART_BERSERK_S := 300.0
 ## Pedestais-sinapse do Coração na Heroica: × a vida do eco (o eco do 60 os deixa com 4,7% da vida do chefe; 10 bots, divididos nos 4 e
 ## longe da Maré, levavam 1,5-2 min em cada enquanto a Fome curava o Coração de volta a 100%).
 const R2_PEDESTAL_HEROIC_HP := 0.3

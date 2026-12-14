@@ -221,6 +221,8 @@ static func parse(def: MapDef) -> Dictionary:
 			key = walk
 		objs.append({"kind": "pack", "id": str(p.get("id", "")), "pos": pos, "spawners": p.get("spawners", []), "key": key, "walk_to": walk,
 			"order": int(p.get("order", 0)), "notable": bool(p.get("notable", false))})
+	var by_enc := {}                               # conselho: chefes do mesmo `encounter` = UM objetivo (senão os outros viram
+	                                               # "quietos" e a guarda não deixa o tanque chegar ao ponto de espera)
 	for b: Dictionary in d.get("bosses", []):
 		var hall := str(b.get("hall", ""))
 		var spi := int(b.get("spawner", -1))
@@ -241,8 +243,17 @@ static func parse(def: MapDef) -> Dictionary:
 			continue                               # sala secreta fora da rota: a porta só abre com o objeto (jogador)
 		var walk := int(first.get(hall, 0))
 		var hp: Vector3 = halls[hall]["pos"] if halls.has(hall) else Vector3.ZERO
-		objs.append({"kind": "boss", "id": str(b.get("id", "")), "pos": hp, "spawners": [spi], "key": walk + 0.25, "walk_to": walk,
-			"order": int(b.get("order", 0)), "notable": false})
+		var enc := int(b.get("encounter", -1))
+		if enc >= 0 and by_enc.has(enc):
+			var same: Dictionary = by_enc[enc]
+			(same["spawners"] as Array).append(spi)
+			(same["orders"] as Array).append(int(b.get("order", 0)))
+			continue
+		var ob := {"kind": "boss", "id": str(b.get("id", "")), "pos": hp, "spawners": [spi], "key": walk + 0.25, "walk_to": walk,
+			"order": int(b.get("order", 0)), "orders": [int(b.get("order", 0))], "notable": false}
+		objs.append(ob)
+		if enc >= 0:
+			by_enc[enc] = ob
 	objs.sort_custom(func(a, b): return float(a["key"]) < float(b["key"]) or (float(a["key"]) == float(b["key"]) and int(a["order"]) < int(b["order"])))
 	# grafo de caminho: centro de cada salão + meio de cada corredor (corridors[].mid; sem ele, o meio da aresta), ligados por
 	# `edges`; atalho (shortcut) só vale com o chefe `after_boss` morto (gate = ordem do chefe)
@@ -338,7 +349,7 @@ static func _entry_node(sim, m: Dictionary, e: SimEntity, nodes: Array, p: Vecto
 static func _boss_down(st: Dictionary, order: int) -> bool:
 	var objs: Array = st["info"]["objs"]
 	for i in objs.size():
-		if str(objs[i]["kind"]) == "boss" and int(objs[i]["order"]) == order and not (st["live"][i] as Array).is_empty():
+		if str(objs[i]["kind"]) == "boss" and order in (objs[i]["orders"] as Array) and not (st["live"][i] as Array).is_empty():
 			return false
 	return true
 
