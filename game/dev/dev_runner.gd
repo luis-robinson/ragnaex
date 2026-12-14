@@ -969,6 +969,7 @@ func _ascend_player() -> void:
 	ap.recompute_stats()
 	ap.heal_full()
 	Events.equipment_changed.emit(ap.id)
+	ModelCache.warm(Sim.map_entities(ap.map_id))      # ascendeu fora da missão: pede os corpos de elemental como o main faz
 
 ## --spot_shot=<png>: leva o jogador (parado) a um ponto de um mapa e fotografa com a câmera do jogo. Revisar adereços de
 ## zona, NPCs que carregam carga, rebanho; --form=<forma> põe o jogador na forma (ex.: lich) antes da foto.
@@ -3473,22 +3474,38 @@ func _ult_shot(dir: String) -> void:
 ## Use com `-- --autostart=elementalist --ascend --level=40`.
 func _elem_shot(dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
+	Sim.sync()
+	if DevArgs.flag("--level"):          # o Ancestral só existe no 40 (ElementalSystem.stage_of); sem isso a foto fica no 35 do --ascend
+		Sim.player.level = maxi(Sim.player.level, int(DevArgs.value("--level")))
+	ModelCache.warm(Sim.map_entities(Sim.player.map_id))     # nível posto à mão não emite Events.level_up (o gancho do main)
 	await get_tree().create_timer(2.5).timeout
 	var p: SimEntity = Sim.player
 	for stage in range(Balance.ELEM_STAGE_XP.size()):
 		for form: String in SkillsCatalog.ELEM_FORMS:
 			Sim.sync()
 			p.elem_stage = stage
+			var mpath := "res://assets/models/%s.glb" % EntityView.elem_model(GameData.monsters[SkillsCatalog.ELEM_FORM_MONSTER[form]].model, stage)
+			var cached := ResourceLoader.has_cached(mpath)     # pré-carregado (ModelCache.elem_paths)? senão o boneco lê o disco
+			var tl := Time.get_ticks_usec()
+			var _res := load(mpath)                             # o mesmo load() que o EntityView faria: o custo na thread principal
+			var load_ms := (Time.get_ticks_usec() - tl) / 1000.0
 			var sm := ElementalSystem.summon(Sim, p, form, 1.0, p.position + Vector3(1.8, 0, 0.6))
 			sm.brain = null
 			sm.facing = 0.0
+			var worst := 0.0                                    # pior quadro logo depois de chamar (o boneco nasce num deles)
+			var tf := Time.get_ticks_usec()
+			for _i in range(4):
+				await get_tree().process_frame
+				var now := Time.get_ticks_usec()
+				worst = maxf(worst, (now - tf) / 1000.0)
+				tf = now
 			await get_tree().create_timer(0.8).timeout
 			await RenderingServer.frame_post_draw
 			var img := get_viewport().get_texture().get_image()
 			var sz := Vector2i(img.get_size())
 			img.get_region(Rect2i(sz.x / 2 - sz.x / 5, sz.y / 2 - sz.y / 4, sz.x * 2 / 5, sz.y / 2)).save_png(dir.path_join("elem_%s_%d.png" % [form, stage + 1]))
 			var v: EntityView = main.views.get(sm.id)
-			print("ELEM_SHOT %s estágio=%d nome=%s modelo=%s escala=%.2f" % [form, stage + 1, sm.name, v.model_name_shown if v else "?", sm.scale])
+			print("ELEM_SHOT %s estágio=%d nome=%s modelo=%s escala=%.2f cache=%s load_ms=%.1f pior_quadro_ms=%.1f" % [form, stage + 1, sm.name, v.model_name_shown if v else "?", sm.scale, cached, load_ms, worst])
 	get_tree().quit()
 
 func _demo_shot() -> void:
