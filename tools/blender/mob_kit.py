@@ -3178,7 +3178,8 @@ def build_all(out_dir, only=None, list_only=False):
                 o.name = o.name.replace(".", "_")
         if skinned(name):
             if mob_wave.enabled() and not name.startswith("form_"):
-                mob_wave.plant_feet(arm)         # última passada: clipes que o modelo criou/mexeu depois do mob_clips (cópias, gestos, postura)
+                mob_wave.plant_feet(arm, floats=True)        # última passada: clipes que o modelo criou/mexeu depois do mob_clips (cópias, gestos, postura)
+                mob_wave.clear_held(arm)         # arma/escudo/adereço da mão fora do chão em todo clipe menos o die
             ck.export_glb(arm, os.path.join(out_dir, name + ".glb"))
         else:
             lp.export_glb(os.path.join(out_dir, name + ".glb"), [arm])

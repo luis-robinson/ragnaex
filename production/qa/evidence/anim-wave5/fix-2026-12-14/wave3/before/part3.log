@@ -1,0 +1,1422 @@
+plant_feet mob_bandit_poacher_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_bandit_poacher_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_bandit_poacher_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_bandit_poacher_rig attack pernas-quadro=11 pior=0.010
+CLIPS mob_bandit_poacher attack:13 block:33 cast:20 die:30 hit:11 idle:49 run:17
+HELD  mob_bandit_poacher wpn_main_bow:hand.L
+FLOAT mob_bandit_poacher idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_bandit_poacher idle min=0.042 quadro=16 peca=wpn_main_bow osso=hand.L abaixo=0 fim=49
+SINK  mob_bandit_poacher idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_bandit_poacher attack max=0.002 quadro=11 quadros=0 fim=13 quadril=-0.010 sola=0.009
+WPN   mob_bandit_poacher attack min=0.123 quadro=12 peca=wpn_main_bow osso=hand.L abaixo=0 fim=13
+SINK  mob_bandit_poacher attack end=13 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=12 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,-0,0 L=0,0,-0,-0,1,1,1,1,1,1,2,-0,0 H=0,-2,-3,-5,-3,-3,-3,-3,-3,-2,-1,-0,0
+FLOAT mob_bandit_poacher block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_bandit_poacher block min=0.513 quadro=1 peca=wpn_main_bow osso=hand.L abaixo=0 fim=33
+SINK  mob_bandit_poacher block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.015 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_bandit_poacher cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_bandit_poacher cast min=0.026 quadro=4 peca=wpn_main_bow osso=hand.L abaixo=0 fim=20
+SINK  mob_bandit_poacher cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_bandit_poacher die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.072
+WPN   mob_bandit_poacher die min=-0.264 quadro=11 peca=wpn_main_bow osso=hand.L abaixo=6 fim=30
+SINK  mob_bandit_poacher die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_bandit_poacher hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_bandit_poacher hit min=0.188 quadro=8 peca=wpn_main_bow osso=hand.L abaixo=0 fim=11
+SINK  mob_bandit_poacher hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_bandit_poacher run max=0.017 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.029
+WPN   mob_bandit_poacher run min=0.059 quadro=12 peca=wpn_main_bow osso=hand.L abaixo=0 fim=17
+SINK  mob_bandit_poacher run end=17 ref=0.275/0.099 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+LOW   mob_bandit_poacher attack min=-0.039 quadro=1 peca=arm_leather_boots_boots
+DIE   mob_bandit_poacher deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_bandit_chief_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_bandit_chief_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_bandit_chief_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_bandit_chief_rig cast_ground pernas-quadro=17 pior=0.073
+plant_feet mob_bandit_chief_rig cast_channel pernas-quadro=35 pior=0.089
+plant_feet mob_bandit_chief_rig cast_target pernas-quadro=20 pior=0.009
+plant_feet mob_bandit_chief_rig atk_leap pernas-quadro=26 pior=0.127
+plant_feet mob_bandit_chief_rig atk_charge pernas-quadro=15 pior=0.064
+plant_feet mob_bandit_chief_rig atk_throw pernas-quadro=21 pior=0.024
+plant_feet mob_bandit_chief_rig summon pernas-quadro=22 pior=0.053
+plant_feet mob_bandit_chief_rig atk_claw pernas-quadro=26 pior=0.057
+plant_feet mob_bandit_chief_rig shout pernas-quadro=8 pior=0.039
+plant_feet mob_bandit_chief_rig cast_fire pernas-quadro=32 pior=0.037
+plant_feet mob_bandit_chief_rig cast_ice pernas-quadro=15 pior=0.022
+plant_feet mob_bandit_chief_rig cast_bolt pernas-quadro=21 pior=0.047
+plant_feet mob_bandit_chief_rig cast_holy pernas-quadro=10 pior=0.056
+plant_feet mob_bandit_chief_rig cast_shadow pernas-quadro=18 pior=0.102
+plant_feet mob_bandit_chief_rig cast_nature pernas-quadro=14 pior=0.146
+plant_feet mob_bandit_chief_rig buff_guard pernas-quadro=18 pior=0.086
+plant_feet mob_bandit_chief_rig buff_focus pernas-quadro=20 pior=0.056
+plant_feet mob_bandit_chief_rig atk_spin pernas-quadro=28 pior=0.077
+plant_feet mob_bandit_chief_rig atk_sweep pernas-quadro=26 pior=0.031
+plant_feet mob_bandit_chief_rig attack pernas-quadro=16 pior=0.037
+CLIPS mob_bandit_chief atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+HELD  mob_bandit_chief wpn_main_mace2h:hand.R
+FLOAT mob_bandit_chief idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_bandit_chief idle min=0.212 quadro=44 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=49
+SINK  mob_bandit_chief idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_bandit_chief atk_charge max=0.008 quadro=5 quadros=0 fim=18 quadril=-0.040 sola=0.024
+WPN   mob_bandit_chief atk_charge min=0.156 quadro=7 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=18
+SINK  mob_bandit_chief atk_charge end=18 ref=0.062/0.081 idle=0.062/0.067 worst=-0.016 quadro=16 pe=foot.L vsidle=-0.002 R=0,0,0,0,1,0,0,0,4,9,8,5,2,0,-0,0,1,1 L=0,-1,-1,3,7,6,1,-1,-1,-0,0,-1,-1,-1,-1,-2,-1,-0 H=0,-3,-7,-6,-4,-6,-7,-6,-3,-1,0,0,1,1,2,3,4,4
+FLOAT mob_bandit_chief atk_claw max=0.045 quadro=4 quadros=2 fim=19 quadril=0.040 sola=0.047
+WPN   mob_bandit_chief atk_claw min=-0.542 quadro=11 peca=wpn_main_mace2h osso=hand.R abaixo=10 fim=19
+SINK  mob_bandit_chief atk_claw end=19 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=18 pe=foot.L vsidle=0.000 R=0,1,3,4,-0,-0,-0,-0,-0,-0,-0,0,0,-0,-0,-0,-0,-0,0 L=0,1,3,5,2,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,1,3,4,-3,-10,-10,-10,-10,-10,-10,-9,-7,-6,-4,-2,-1,-0,0
+FLOAT mob_bandit_chief atk_leap max=0.471 quadro=7 quadros=7 fim=22 quadril=0.450 sola=0.467
+WPN   mob_bandit_chief atk_leap min=-0.578 quadro=16 peca=wpn_main_mace2h osso=hand.R abaixo=8 fim=22
+SINK  mob_bandit_chief atk_leap end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=21 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,9,36,50,50,48,43,16,-0,-0,-0,-0,-0,0,-0,-0,-0,-0,0 L=0,-0,-0,0,7,33,47,47,45,40,12,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-4,-10,-14,1,30,45,45,43,38,9,-16,-16,-16,-16,-16,-15,-12,-8,-4,-1,0
+FLOAT mob_bandit_chief atk_spin max=0.000 quadro=1 quadros=0 fim=16 quadril=0.000 sola=0.000
+WPN   mob_bandit_chief atk_spin min=0.199 quadro=2 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=16
+SINK  mob_bandit_chief atk_spin end=16 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=15 pe=foot.L vsidle=0.000 R=0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-4,-8,-7,-6,-5,-5,-5,-5,-5,-5,-5,-4,-2,-1,0
+FLOAT mob_bandit_chief atk_sweep max=0.000 quadro=1 quadros=0 fim=22 quadril=0.000 sola=0.001
+WPN   mob_bandit_chief atk_sweep min=0.235 quadro=1 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=22
+SINK  mob_bandit_chief atk_sweep end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=2 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,3,2,2,2,3,3,4,3,2,1,-0,-0,-0,-0,-0,0 H=0,-1,-2,-3,-3,-3,-5,-8,-8,-8,-8,-7,-6,-5,-5,-4,-3,-2,-1,-1,-0,0
+FLOAT mob_bandit_chief atk_throw max=0.006 quadro=4 quadros=0 fim=16 quadril=0.000 sola=0.000
+WPN   mob_bandit_chief atk_throw min=-0.610 quadro=8 peca=wpn_main_mace2h osso=hand.R abaixo=6 fim=16
+SINK  mob_bandit_chief atk_throw end=16 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=15 pe=foot.L vsidle=0.000 R=0,-0,0,1,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,0,0,-1,-2,-3,-3,-3,-3,-3,-3,-2,-1,-0,0
+FLOAT mob_bandit_chief attack max=0.029 quadro=4 quadros=1 fim=15 quadril=0.030 sola=0.020
+WPN   mob_bandit_chief attack min=0.049 quadro=6 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=15
+SINK  mob_bandit_chief attack end=15 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=14 pe=foot.R vsidle=0.000 R=0,0,3,4,0,0,-0,0,-0,-0,-0,-0,-0,-0,0 L=0,-0,1,3,4,3,2,1,-0,-0,-0,-0,-0,-0,0 H=0,-1,1,3,-6,-8,-8,-8,-7,-6,-5,-3,-1,-0,0
+FLOAT mob_bandit_chief block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_bandit_chief block min=0.622 quadro=10 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=33
+SINK  mob_bandit_chief block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.015 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_bandit_chief buff_focus max=0.095 quadro=10 quadros=6 fim=20 quadril=0.090 sola=0.083
+WPN   mob_bandit_chief buff_focus min=0.160 quadro=5 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=20
+SINK  mob_bandit_chief buff_focus end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=19 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,0,0,3,7,9,9,8,6,2,0,-0,-0,-0,-0,-0,0 L=0,-0,0,-0,-0,0,2,8,10,10,9,6,3,1,-0,-0,-0,-0,-0,0 H=0,-2,-6,-10,-12,-8,1,7,9,9,8,5,2,-0,-2,-2,-2,-1,-0,0
+FLOAT mob_bandit_chief buff_guard max=0.056 quadro=3 quadros=3 fim=19 quadril=0.040 sola=0.052
+WPN   mob_bandit_chief buff_guard min=0.147 quadro=6 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=19
+SINK  mob_bandit_chief buff_guard end=19 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=14 pe=foot.L vsidle=0.000 R=0,3,7,5,-0,-0,0,0,0,-0,-0,0,-0,2,3,1,1,0,0 L=0,2,6,3,-0,-0,-0,-0,0,-0,0,-0,-0,-0,2,1,0,-0,0 H=0,2,4,-1,-10,-15,-15,-15,-15,-15,-14,-14,-10,-4,0,0,0,0,0
+FLOAT mob_bandit_chief cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_bandit_chief cast min=0.232 quadro=19 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=20
+SINK  mob_bandit_chief cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_bandit_chief cast_bolt max=0.055 quadro=5 quadros=3 fim=19 quadril=0.050 sola=0.057
+WPN   mob_bandit_chief cast_bolt min=-0.520 quadro=12 peca=wpn_main_mace2h osso=hand.R abaixo=9 fim=19
+SINK  mob_bandit_chief cast_bolt end=19 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=18 pe=foot.R vsidle=0.000 R=0,1,3,4,5,0,0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,1,3,5,6,3,-0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,1,3,4,5,-2,-9,-9,-9,-9,-8,-7,-6,-4,-3,-2,-1,-0,0
+FLOAT mob_bandit_chief cast_channel max=0.002 quadro=12 quadros=0 fim=24 quadril=0.000 sola=0.004
+WPN   mob_bandit_chief cast_channel min=0.193 quadro=4 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=24
+SINK  mob_bandit_chief cast_channel end=24 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=21 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,1,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-2,-7,-9,-7,-3,-1,-3,-8,-10,-5,0,-1,-2,-3,-4,-4,-3,-2,-1,-1,-0,-0,0
+FLOAT mob_bandit_chief cast_fire max=0.000 quadro=12 quadros=0 fim=21 quadril=-0.070 sola=0.000
+WPN   mob_bandit_chief cast_fire min=0.130 quadro=7 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=21
+SINK  mob_bandit_chief cast_fire end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=20 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,1,1,0,-0,-0,-0,-0,-0,-0,0 H=0,-0,-1,-2,-3,-3,-5,-8,-8,-8,-8,-7,-6,-5,-4,-3,-2,-1,-1,-0,0
+FLOAT mob_bandit_chief cast_ground max=0.062 quadro=8 quadros=6 fim=22 quadril=0.060 sola=0.064
+WPN   mob_bandit_chief cast_ground min=-0.533 quadro=15 peca=wpn_main_mace2h osso=hand.R abaixo=9 fim=22
+SINK  mob_bandit_chief cast_ground end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=17 pe=foot.L vsidle=0.000 R=0,1,2,4,5,6,6,6,-0,-0,-0,-0,-0,-0,-0,0,-0,1,0,0,0,0 L=0,1,2,4,6,6,7,7,-0,-0,-0,-0,-0,-0,-0,-0,-0,1,0,0,0,0 H=0,1,2,4,5,6,6,6,-2,-10,-10,-10,-10,-10,-8,-5,-2,0,0,0,0,0
+FLOAT mob_bandit_chief cast_holy max=0.125 quadro=13 quadros=10 fim=21 quadril=0.120 sola=0.127
+WPN   mob_bandit_chief cast_holy min=0.165 quadro=6 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=21
+SINK  mob_bandit_chief cast_holy end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,0,-0,0,0,2,10,11,12,12,12,12,11,9,6,3,1,0,0,0 L=0,-0,0,-0,-0,-0,1,11,12,13,13,13,13,12,10,6,3,2,0,0,0 H=0,-2,-6,-10,-12,-12,-1,10,11,12,12,12,12,11,9,6,3,1,0,0,0
+FLOAT mob_bandit_chief cast_ice max=0.012 quadro=16 quadros=0 fim=21 quadril=-0.006 sola=0.014
+WPN   mob_bandit_chief cast_ice min=0.225 quadro=20 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=21
+SINK  mob_bandit_chief cast_ice end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=3 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,-0,1,1,1,1,0,0,0 L=0,-0,-0,-0,-0,-0,1,2,2,2,2,2,2,2,3,3,2,1,1,0,0 H=0,-0,-0,-1,-2,-4,-5,-6,-6,-6,-6,-6,-5,-4,-2,-1,0,0,0,0,0
+FLOAT mob_bandit_chief cast_nature max=0.075 quadro=13 quadros=8 fim=22 quadril=0.070 sola=0.077
+WPN   mob_bandit_chief cast_nature min=-0.628 quadro=7 peca=wpn_main_mace2h osso=hand.R abaixo=4 fim=22
+SINK  mob_bandit_chief cast_nature end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=2 pe=foot.L vsidle=0.000 R=0,-0,0,-0,-0,-0,0,0,6,7,7,7,7,7,5,3,1,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,7,8,8,8,8,8,6,3,1,0,0,0,0,0 H=0,-3,-9,-16,-20,-21,-21,-8,6,7,7,7,7,6,5,2,1,0,0,0,0,0
+FLOAT mob_bandit_chief cast_shadow max=0.048 quadro=11 quadros=3 fim=21 quadril=0.030 sola=0.052
+WPN   mob_bandit_chief cast_shadow min=-0.470 quadro=8 peca=wpn_main_mace2h osso=hand.R abaixo=2 fim=21
+SINK  mob_bandit_chief cast_shadow end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=20 pe=foot.R vsidle=0.000 R=0,-0,-0,0,-0,0,-0,-0,1,4,5,4,2,1,1,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,0,2,4,6,7,6,4,3,2,1,0,-0,-0,-0,0 H=0,-3,-8,-13,-16,-14,-11,-6,-2,2,3,2,0,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_bandit_chief cast_target max=0.011 quadro=5 quadros=0 fim=18 quadril=0.000 sola=0.007
+WPN   mob_bandit_chief cast_target min=0.139 quadro=6 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=18
+SINK  mob_bandit_chief cast_target end=18 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=17 pe=foot.R vsidle=0.000 R=0,0,0,1,1,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,0,0,1,1,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,0,0,0,-1,-1,-2,-2,-2,-2,-2,-2,-1,-1,-1,-0,0
+FLOAT mob_bandit_chief die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.072
+WPN   mob_bandit_chief die min=-0.222 quadro=9 peca=wpn_main_mace2h osso=hand.R abaixo=4 fim=30
+SINK  mob_bandit_chief die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_bandit_chief hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_bandit_chief hit min=0.233 quadro=7 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=11
+SINK  mob_bandit_chief hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_bandit_chief run max=0.017 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.029
+WPN   mob_bandit_chief run min=0.162 quadro=13 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=17
+SINK  mob_bandit_chief run end=17 ref=0.275/0.099 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+FLOAT mob_bandit_chief shout max=0.055 quadro=7 quadros=9 fim=21 quadril=0.050 sola=0.057
+WPN   mob_bandit_chief shout min=0.176 quadro=4 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=21
+SINK  mob_bandit_chief shout end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,3,5,5,5,5,5,5,5,4,2,0,0,0,0,0,0 L=0,-0,-0,-0,0,2,6,6,6,6,6,6,6,5,2,1,0,0,0,0,0 H=0,-3,-7,-10,-6,1,5,5,5,5,5,5,5,4,1,0,0,0,0,0,0
+FLOAT mob_bandit_chief summon max=0.072 quadro=9 quadros=6 fim=22 quadril=0.070 sola=0.074
+WPN   mob_bandit_chief summon min=-0.509 quadro=3 peca=wpn_main_mace2h osso=hand.R abaixo=1 fim=22
+SINK  mob_bandit_chief summon end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=21 pe=foot.R vsidle=0.000 R=0,0,2,3,5,6,7,7,7,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,1,2,4,5,7,7,8,8,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,2,3,5,6,7,7,7,0,-6,-6,-6,-6,-6,-6,-6,-4,-3,-2,-0,0
+LOW   mob_bandit_chief attack min=-0.048 quadro=9 peca=arm_leather_boots_boots
+LOW   mob_bandit_chief atk_spin min=-0.041 quadro=15 peca=arm_leather_boots_boots
+LOW   mob_bandit_chief atk_sweep min=-0.046 quadro=17 peca=arm_leather_boots_boots
+LOW   mob_bandit_chief atk_throw min=-0.610 quadro=8 peca=wpn_main_mace2h
+DIE   mob_bandit_chief deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_elf_captain_hunter_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_elf_captain_hunter_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_elf_captain_hunter_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_elf_captain_hunter_rig cast_ground pernas-quadro=17 pior=0.073
+plant_feet mob_elf_captain_hunter_rig cast_channel pernas-quadro=35 pior=0.089
+plant_feet mob_elf_captain_hunter_rig cast_target pernas-quadro=20 pior=0.009
+plant_feet mob_elf_captain_hunter_rig atk_leap pernas-quadro=26 pior=0.127
+plant_feet mob_elf_captain_hunter_rig atk_charge pernas-quadro=15 pior=0.064
+plant_feet mob_elf_captain_hunter_rig atk_throw pernas-quadro=21 pior=0.024
+plant_feet mob_elf_captain_hunter_rig summon pernas-quadro=22 pior=0.053
+plant_feet mob_elf_captain_hunter_rig atk_sweep pernas-quadro=36 pior=0.037
+plant_feet mob_elf_captain_hunter_rig atk_claw pernas-quadro=26 pior=0.057
+plant_feet mob_elf_captain_hunter_rig shout pernas-quadro=8 pior=0.039
+plant_feet mob_elf_captain_hunter_rig cast_fire pernas-quadro=32 pior=0.037
+plant_feet mob_elf_captain_hunter_rig cast_ice pernas-quadro=15 pior=0.022
+plant_feet mob_elf_captain_hunter_rig cast_bolt pernas-quadro=21 pior=0.047
+plant_feet mob_elf_captain_hunter_rig cast_holy pernas-quadro=10 pior=0.056
+plant_feet mob_elf_captain_hunter_rig cast_shadow pernas-quadro=18 pior=0.102
+plant_feet mob_elf_captain_hunter_rig cast_nature pernas-quadro=14 pior=0.146
+plant_feet mob_elf_captain_hunter_rig buff_guard pernas-quadro=18 pior=0.086
+plant_feet mob_elf_captain_hunter_rig buff_focus pernas-quadro=20 pior=0.056
+plant_feet mob_elf_captain_hunter_rig atk_spin pernas-quadro=28 pior=0.077
+plant_feet mob_elf_captain_hunter_rig attack pernas-quadro=11 pior=0.010
+CLIPS mob_elf_captain_hunter atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:13 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+HELD  mob_elf_captain_hunter wpn_main_bow:hand.L
+FLOAT mob_elf_captain_hunter idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_elf_captain_hunter idle min=0.042 quadro=16 peca=wpn_main_bow osso=hand.L abaixo=0 fim=49
+SINK  mob_elf_captain_hunter idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_elf_captain_hunter atk_charge max=0.008 quadro=5 quadros=0 fim=18 quadril=-0.040 sola=0.024
+WPN   mob_elf_captain_hunter atk_charge min=0.030 quadro=8 peca=wpn_main_bow osso=hand.L abaixo=0 fim=18
+SINK  mob_elf_captain_hunter atk_charge end=18 ref=0.062/0.081 idle=0.062/0.067 worst=-0.016 quadro=16 pe=foot.L vsidle=-0.002 R=0,0,0,0,1,0,0,0,4,9,8,5,2,0,-0,0,1,1 L=0,-1,-1,3,7,6,1,-1,-1,-0,0,-1,-1,-1,-1,-2,-1,-0 H=0,-3,-7,-6,-4,-6,-7,-6,-3,-1,0,0,1,1,2,3,4,4
+FLOAT mob_elf_captain_hunter atk_claw max=0.045 quadro=4 quadros=2 fim=19 quadril=0.040 sola=0.047
+WPN   mob_elf_captain_hunter atk_claw min=0.037 quadro=10 peca=wpn_main_bow osso=hand.L abaixo=0 fim=19
+SINK  mob_elf_captain_hunter atk_claw end=19 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=18 pe=foot.L vsidle=0.000 R=0,1,3,4,-0,-0,-0,-0,-0,-0,-0,0,0,-0,-0,-0,-0,-0,0 L=0,1,3,5,2,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,1,3,4,-3,-10,-10,-10,-10,-10,-10,-9,-7,-6,-4,-2,-1,-0,0
+FLOAT mob_elf_captain_hunter atk_leap max=0.471 quadro=7 quadros=7 fim=22 quadril=0.450 sola=0.467
+WPN   mob_elf_captain_hunter atk_leap min=-0.024 quadro=16 peca=wpn_main_bow osso=hand.L abaixo=6 fim=22
+SINK  mob_elf_captain_hunter atk_leap end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=21 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,9,36,50,50,48,43,16,-0,-0,-0,-0,-0,0,-0,-0,-0,-0,0 L=0,-0,-0,0,7,33,47,47,45,40,12,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-4,-10,-14,1,30,45,45,43,38,9,-16,-16,-16,-16,-16,-15,-12,-8,-4,-1,0
+FLOAT mob_elf_captain_hunter atk_spin max=0.000 quadro=1 quadros=0 fim=16 quadril=0.000 sola=0.000
+WPN   mob_elf_captain_hunter atk_spin min=0.166 quadro=15 peca=wpn_main_bow osso=hand.L abaixo=0 fim=16
+SINK  mob_elf_captain_hunter atk_spin end=16 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=15 pe=foot.L vsidle=0.000 R=0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-4,-8,-7,-6,-5,-5,-5,-5,-5,-5,-5,-4,-2,-1,0
+FLOAT mob_elf_captain_hunter atk_sweep max=0.000 quadro=1 quadros=0 fim=22 quadril=0.000 sola=0.000
+WPN   mob_elf_captain_hunter atk_sweep min=0.059 quadro=8 peca=wpn_main_bow osso=hand.L abaixo=0 fim=22
+SINK  mob_elf_captain_hunter atk_sweep end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-0,-1,-1,-2,-3,-5,-8,-8,-8,-8,-8,-8,-7,-6,-4,-3,-2,-1,-0,-0,0
+FLOAT mob_elf_captain_hunter atk_throw max=0.006 quadro=4 quadros=0 fim=16 quadril=0.000 sola=0.000
+WPN   mob_elf_captain_hunter atk_throw min=0.085 quadro=13 peca=wpn_main_bow osso=hand.L abaixo=0 fim=16
+SINK  mob_elf_captain_hunter atk_throw end=16 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=15 pe=foot.L vsidle=0.000 R=0,-0,0,1,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,0,0,-1,-2,-3,-3,-3,-3,-3,-3,-2,-1,-0,0
+FLOAT mob_elf_captain_hunter attack max=0.002 quadro=11 quadros=0 fim=13 quadril=-0.010 sola=0.009
+WPN   mob_elf_captain_hunter attack min=0.123 quadro=12 peca=wpn_main_bow osso=hand.L abaixo=0 fim=13
+SINK  mob_elf_captain_hunter attack end=13 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=12 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,-0,0 L=0,0,-0,-0,1,1,1,1,1,1,2,-0,0 H=0,-2,-3,-5,-3,-3,-3,-3,-3,-2,-1,-0,0
+FLOAT mob_elf_captain_hunter block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_elf_captain_hunter block min=0.513 quadro=1 peca=wpn_main_bow osso=hand.L abaixo=0 fim=33
+SINK  mob_elf_captain_hunter block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.015 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_elf_captain_hunter buff_focus max=0.095 quadro=10 quadros=6 fim=20 quadril=0.090 sola=0.083
+WPN   mob_elf_captain_hunter buff_focus min=0.207 quadro=4 peca=wpn_main_bow osso=hand.L abaixo=0 fim=20
+SINK  mob_elf_captain_hunter buff_focus end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=19 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,0,0,3,7,9,9,8,6,2,0,-0,-0,-0,-0,-0,0 L=0,-0,0,-0,-0,0,2,8,10,10,9,6,3,1,-0,-0,-0,-0,-0,0 H=0,-2,-6,-10,-12,-8,1,7,9,9,8,5,2,-0,-2,-2,-2,-1,-0,0
+FLOAT mob_elf_captain_hunter buff_guard max=0.056 quadro=3 quadros=3 fim=19 quadril=0.040 sola=0.052
+WPN   mob_elf_captain_hunter buff_guard min=0.228 quadro=1 peca=wpn_main_bow osso=hand.L abaixo=0 fim=19
+SINK  mob_elf_captain_hunter buff_guard end=19 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=14 pe=foot.L vsidle=0.000 R=0,3,7,5,-0,-0,0,0,0,-0,-0,0,-0,2,3,1,1,0,0 L=0,2,6,3,-0,-0,-0,-0,0,-0,0,-0,-0,-0,2,1,0,-0,0 H=0,2,4,-1,-10,-15,-15,-15,-15,-15,-14,-14,-10,-4,0,0,0,0,0
+FLOAT mob_elf_captain_hunter cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_elf_captain_hunter cast min=0.026 quadro=4 peca=wpn_main_bow osso=hand.L abaixo=0 fim=20
+SINK  mob_elf_captain_hunter cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_elf_captain_hunter cast_bolt max=0.055 quadro=5 quadros=3 fim=19 quadril=0.050 sola=0.057
+WPN   mob_elf_captain_hunter cast_bolt min=-0.004 quadro=7 peca=wpn_main_bow osso=hand.L abaixo=0 fim=19
+SINK  mob_elf_captain_hunter cast_bolt end=19 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=18 pe=foot.R vsidle=0.000 R=0,1,3,4,5,0,0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,1,3,5,6,3,-0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,1,3,4,5,-2,-9,-9,-9,-9,-8,-7,-6,-4,-3,-2,-1,-0,0
+FLOAT mob_elf_captain_hunter cast_channel max=0.002 quadro=12 quadros=0 fim=24 quadril=0.000 sola=0.004
+WPN   mob_elf_captain_hunter cast_channel min=0.179 quadro=5 peca=wpn_main_bow osso=hand.L abaixo=0 fim=24
+SINK  mob_elf_captain_hunter cast_channel end=24 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=21 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,1,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-2,-7,-9,-7,-3,-1,-3,-8,-10,-5,0,-1,-2,-3,-4,-4,-3,-2,-1,-1,-0,-0,0
+FLOAT mob_elf_captain_hunter cast_fire max=0.000 quadro=12 quadros=0 fim=21 quadril=-0.070 sola=0.000
+WPN   mob_elf_captain_hunter cast_fire min=0.082 quadro=15 peca=wpn_main_bow osso=hand.L abaixo=0 fim=21
+SINK  mob_elf_captain_hunter cast_fire end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=20 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,1,1,0,-0,-0,-0,-0,-0,-0,0 H=0,-0,-1,-2,-3,-3,-5,-8,-8,-8,-8,-7,-6,-5,-4,-3,-2,-1,-1,-0,0
+FLOAT mob_elf_captain_hunter cast_ground max=0.062 quadro=8 quadros=6 fim=22 quadril=0.060 sola=0.064
+WPN   mob_elf_captain_hunter cast_ground min=0.036 quadro=14 peca=wpn_main_bow osso=hand.L abaixo=0 fim=22
+SINK  mob_elf_captain_hunter cast_ground end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=17 pe=foot.L vsidle=0.000 R=0,1,2,4,5,6,6,6,-0,-0,-0,-0,-0,-0,-0,0,-0,1,0,0,0,0 L=0,1,2,4,6,6,7,7,-0,-0,-0,-0,-0,-0,-0,-0,-0,1,0,0,0,0 H=0,1,2,4,5,6,6,6,-2,-10,-10,-10,-10,-10,-8,-5,-2,0,0,0,0,0
+FLOAT mob_elf_captain_hunter cast_holy max=0.125 quadro=13 quadros=10 fim=21 quadril=0.120 sola=0.127
+WPN   mob_elf_captain_hunter cast_holy min=0.085 quadro=18 peca=wpn_main_bow osso=hand.L abaixo=0 fim=21
+SINK  mob_elf_captain_hunter cast_holy end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,0,-0,0,0,2,10,11,12,12,12,12,11,9,6,3,1,0,0,0 L=0,-0,0,-0,-0,-0,1,11,12,13,13,13,13,12,10,6,3,2,0,0,0 H=0,-2,-6,-10,-12,-12,-1,10,11,12,12,12,12,11,9,6,3,1,0,0,0
+FLOAT mob_elf_captain_hunter cast_ice max=0.012 quadro=16 quadros=0 fim=21 quadril=-0.006 sola=0.014
+WPN   mob_elf_captain_hunter cast_ice min=0.228 quadro=1 peca=wpn_main_bow osso=hand.L abaixo=0 fim=21
+SINK  mob_elf_captain_hunter cast_ice end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=3 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,-0,1,1,1,1,0,0,0 L=0,-0,-0,-0,-0,-0,1,2,2,2,2,2,2,2,3,3,2,1,1,0,0 H=0,-0,-0,-1,-2,-4,-5,-6,-6,-6,-6,-6,-5,-4,-2,-1,0,0,0,0,0
+FLOAT mob_elf_captain_hunter cast_nature max=0.075 quadro=13 quadros=8 fim=22 quadril=0.070 sola=0.077
+WPN   mob_elf_captain_hunter cast_nature min=-0.074 quadro=7 peca=wpn_main_bow osso=hand.L abaixo=3 fim=22
+SINK  mob_elf_captain_hunter cast_nature end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=2 pe=foot.L vsidle=0.000 R=0,-0,0,-0,-0,-0,0,0,6,7,7,7,7,7,5,3,1,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,7,8,8,8,8,8,6,3,1,0,0,0,0,0 H=0,-3,-9,-16,-20,-21,-21,-8,6,7,7,7,7,6,5,2,1,0,0,0,0,0
+FLOAT mob_elf_captain_hunter cast_shadow max=0.048 quadro=11 quadros=3 fim=21 quadril=0.030 sola=0.052
+WPN   mob_elf_captain_hunter cast_shadow min=0.051 quadro=18 peca=wpn_main_bow osso=hand.L abaixo=0 fim=21
+SINK  mob_elf_captain_hunter cast_shadow end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=20 pe=foot.R vsidle=0.000 R=0,-0,-0,0,-0,0,-0,-0,1,4,5,4,2,1,1,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,0,2,4,6,7,6,4,3,2,1,0,-0,-0,-0,0 H=0,-3,-8,-13,-16,-14,-11,-6,-2,2,3,2,0,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_elf_captain_hunter cast_target max=0.011 quadro=5 quadros=0 fim=18 quadril=0.000 sola=0.007
+WPN   mob_elf_captain_hunter cast_target min=0.104 quadro=14 peca=wpn_main_bow osso=hand.L abaixo=0 fim=18
+SINK  mob_elf_captain_hunter cast_target end=18 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=17 pe=foot.R vsidle=0.000 R=0,0,0,1,1,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,0,0,1,1,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,0,0,0,-1,-1,-2,-2,-2,-2,-2,-2,-1,-1,-1,-0,0
+FLOAT mob_elf_captain_hunter die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.072
+WPN   mob_elf_captain_hunter die min=-0.264 quadro=11 peca=wpn_main_bow osso=hand.L abaixo=6 fim=30
+SINK  mob_elf_captain_hunter die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_elf_captain_hunter hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_elf_captain_hunter hit min=0.188 quadro=8 peca=wpn_main_bow osso=hand.L abaixo=0 fim=11
+SINK  mob_elf_captain_hunter hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_elf_captain_hunter run max=0.017 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.029
+WPN   mob_elf_captain_hunter run min=0.059 quadro=12 peca=wpn_main_bow osso=hand.L abaixo=0 fim=17
+SINK  mob_elf_captain_hunter run end=17 ref=0.275/0.099 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+FLOAT mob_elf_captain_hunter shout max=0.055 quadro=7 quadros=9 fim=21 quadril=0.050 sola=0.057
+WPN   mob_elf_captain_hunter shout min=0.166 quadro=5 peca=wpn_main_bow osso=hand.L abaixo=0 fim=21
+SINK  mob_elf_captain_hunter shout end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,3,5,5,5,5,5,5,5,4,2,0,0,0,0,0,0 L=0,-0,-0,-0,0,2,6,6,6,6,6,6,6,5,2,1,0,0,0,0,0 H=0,-3,-7,-10,-6,1,5,5,5,5,5,5,5,4,1,0,0,0,0,0,0
+FLOAT mob_elf_captain_hunter summon max=0.072 quadro=9 quadros=6 fim=22 quadril=0.070 sola=0.074
+WPN   mob_elf_captain_hunter summon min=0.098 quadro=19 peca=wpn_main_bow osso=hand.L abaixo=0 fim=22
+SINK  mob_elf_captain_hunter summon end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=21 pe=foot.R vsidle=0.000 R=0,0,2,3,5,6,7,7,7,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,1,2,4,5,7,7,8,8,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,2,3,5,6,7,7,7,0,-6,-6,-6,-6,-6,-6,-6,-4,-3,-2,-0,0
+LOW   mob_elf_captain_hunter attack min=-0.039 quadro=1 peca=arm_leather_boots_boots
+LOW   mob_elf_captain_hunter atk_spin min=-0.041 quadro=15 peca=arm_leather_boots_boots
+LOW   mob_elf_captain_hunter atk_sweep min=-0.052 quadro=8 peca=arm_leather_boots_boots
+LOW   mob_elf_captain_hunter atk_throw min=-0.045 quadro=5 peca=arm_leather_boots_boots
+DIE   mob_elf_captain_hunter deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_elf_citizen_f_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_elf_citizen_f_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_elf_citizen_f_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_elf_citizen_f_rig attack pernas-quadro=25 pior=0.057
+CLIPS mob_elf_citizen_f attack:18 block:33 cast:20 die:30 hit:11 idle:49 run:17
+HELD  mob_elf_citizen_f -
+FLOAT mob_elf_citizen_f idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+SINK  mob_elf_citizen_f idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_elf_citizen_f attack max=0.040 quadro=3 quadros=1 fim=18 quadril=0.037 sola=0.041
+SINK  mob_elf_citizen_f attack end=18 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=17 pe=foot.L vsidle=0.000 R=0,2,4,1,-0,-0,-0,-0,-0,-0,0,0,-0,-0,-0,-0,-0,0 L=0,2,4,3,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,2,4,-0,-10,-10,-10,-10,-10,-10,-9,-7,-6,-4,-2,-1,-0,0
+FLOAT mob_elf_citizen_f block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+SINK  mob_elf_citizen_f block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.014 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_elf_citizen_f cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+SINK  mob_elf_citizen_f cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_elf_citizen_f die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.022
+SINK  mob_elf_citizen_f die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_elf_citizen_f hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+SINK  mob_elf_citizen_f hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_elf_citizen_f run max=0.016 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.024
+SINK  mob_elf_citizen_f run end=17 ref=0.275/0.100 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+LOW   mob_elf_citizen_f attack min=-0.041 quadro=4 peca=arm_cloth_body_skirt
+DIE   mob_elf_citizen_f deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_elf_king_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_elf_king_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_elf_king_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_elf_king_rig cast_ground pernas-quadro=17 pior=0.073
+plant_feet mob_elf_king_rig cast_channel pernas-quadro=35 pior=0.089
+plant_feet mob_elf_king_rig cast_target pernas-quadro=20 pior=0.009
+plant_feet mob_elf_king_rig atk_leap pernas-quadro=26 pior=0.127
+plant_feet mob_elf_king_rig atk_charge pernas-quadro=15 pior=0.064
+plant_feet mob_elf_king_rig atk_throw pernas-quadro=21 pior=0.024
+plant_feet mob_elf_king_rig summon pernas-quadro=22 pior=0.053
+plant_feet mob_elf_king_rig atk_sweep pernas-quadro=36 pior=0.037
+plant_feet mob_elf_king_rig atk_claw pernas-quadro=26 pior=0.057
+plant_feet mob_elf_king_rig shout pernas-quadro=8 pior=0.039
+plant_feet mob_elf_king_rig cast_fire pernas-quadro=32 pior=0.037
+plant_feet mob_elf_king_rig cast_ice pernas-quadro=15 pior=0.022
+plant_feet mob_elf_king_rig cast_bolt pernas-quadro=21 pior=0.047
+plant_feet mob_elf_king_rig cast_holy pernas-quadro=10 pior=0.056
+plant_feet mob_elf_king_rig cast_shadow pernas-quadro=18 pior=0.102
+plant_feet mob_elf_king_rig cast_nature pernas-quadro=14 pior=0.146
+plant_feet mob_elf_king_rig buff_guard pernas-quadro=18 pior=0.086
+plant_feet mob_elf_king_rig buff_focus pernas-quadro=20 pior=0.056
+plant_feet mob_elf_king_rig atk_spin pernas-quadro=28 pior=0.077
+plant_feet mob_elf_king_rig attack pernas-quadro=8 pior=0.009
+CLIPS mob_elf_king atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+HELD  mob_elf_king wpn_main_sword:hand.R
+FLOAT mob_elf_king idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_elf_king idle min=0.432 quadro=16 peca=wpn_main_sword osso=hand.R abaixo=0 fim=49
+SINK  mob_elf_king idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_elf_king atk_charge max=0.008 quadro=5 quadros=0 fim=18 quadril=-0.040 sola=0.024
+WPN   mob_elf_king atk_charge min=0.405 quadro=7 peca=wpn_main_sword osso=hand.R abaixo=0 fim=18
+SINK  mob_elf_king atk_charge end=18 ref=0.062/0.081 idle=0.062/0.067 worst=-0.016 quadro=16 pe=foot.L vsidle=-0.002 R=0,0,0,0,1,0,0,0,4,9,8,5,2,0,-0,0,1,1 L=0,-1,-1,3,7,6,1,-1,-1,-0,0,-1,-1,-1,-1,-2,-1,-0 H=0,-3,-7,-6,-4,-6,-7,-6,-3,-1,0,0,1,1,2,3,4,4
+FLOAT mob_elf_king atk_claw max=0.045 quadro=4 quadros=2 fim=19 quadril=0.040 sola=0.047
+WPN   mob_elf_king atk_claw min=-0.225 quadro=11 peca=wpn_main_sword osso=hand.R abaixo=8 fim=19
+SINK  mob_elf_king atk_claw end=19 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=18 pe=foot.L vsidle=0.000 R=0,1,3,4,-0,-0,-0,-0,-0,-0,-0,0,0,-0,-0,-0,-0,-0,0 L=0,1,3,5,2,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,1,3,4,-3,-10,-10,-10,-10,-10,-10,-9,-7,-6,-4,-2,-1,-0,0
+FLOAT mob_elf_king atk_leap max=0.471 quadro=7 quadros=7 fim=22 quadril=0.450 sola=0.467
+WPN   mob_elf_king atk_leap min=-0.272 quadro=16 peca=wpn_main_sword osso=hand.R abaixo=6 fim=22
+SINK  mob_elf_king atk_leap end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=21 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,9,36,50,50,48,43,16,-0,-0,-0,-0,-0,0,-0,-0,-0,-0,0 L=0,-0,-0,0,7,33,47,47,45,40,12,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-4,-10,-14,1,30,45,45,43,38,9,-16,-16,-16,-16,-16,-15,-12,-8,-4,-1,0
+FLOAT mob_elf_king atk_spin max=0.000 quadro=1 quadros=0 fim=16 quadril=0.000 sola=0.000
+WPN   mob_elf_king atk_spin min=0.428 quadro=2 peca=wpn_main_sword osso=hand.R abaixo=0 fim=16
+SINK  mob_elf_king atk_spin end=16 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=15 pe=foot.L vsidle=0.000 R=0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-4,-8,-7,-6,-5,-5,-5,-5,-5,-5,-5,-4,-2,-1,0
+FLOAT mob_elf_king atk_sweep max=0.000 quadro=1 quadros=0 fim=22 quadril=0.000 sola=0.000
+WPN   mob_elf_king atk_sweep min=0.434 quadro=7 peca=wpn_main_sword osso=hand.R abaixo=0 fim=22
+SINK  mob_elf_king atk_sweep end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-0,-1,-1,-2,-3,-5,-8,-8,-8,-8,-8,-8,-7,-6,-4,-3,-2,-1,-0,-0,0
+FLOAT mob_elf_king atk_throw max=0.006 quadro=4 quadros=0 fim=16 quadril=0.000 sola=0.000
+WPN   mob_elf_king atk_throw min=-0.255 quadro=8 peca=wpn_main_sword osso=hand.R abaixo=6 fim=16
+SINK  mob_elf_king atk_throw end=16 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=15 pe=foot.L vsidle=0.000 R=0,-0,0,1,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,0,0,-1,-2,-3,-3,-3,-3,-3,-3,-2,-1,-0,0
+FLOAT mob_elf_king attack max=0.011 quadro=4 quadros=0 fim=14 quadril=-0.005 sola=0.006
+WPN   mob_elf_king attack min=0.452 quadro=11 peca=wpn_main_sword osso=hand.R abaixo=0 fim=14
+SINK  mob_elf_king attack end=14 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=5 pe=foot.L vsidle=0.000 R=0,0,0,1,0,0,-0,-0,-0,-0,0,0,0,0 L=0,0,0,1,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,0,-0,-2,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_elf_king block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_elf_king block min=0.659 quadro=10 peca=wpn_main_sword osso=hand.R abaixo=0 fim=33
+SINK  mob_elf_king block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.015 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_elf_king buff_focus max=0.095 quadro=10 quadros=6 fim=20 quadril=0.090 sola=0.083
+WPN   mob_elf_king buff_focus min=0.353 quadro=6 peca=wpn_main_sword osso=hand.R abaixo=0 fim=20
+SINK  mob_elf_king buff_focus end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=19 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,0,0,3,7,9,9,8,6,2,0,-0,-0,-0,-0,-0,0 L=0,-0,0,-0,-0,0,2,8,10,10,9,6,3,1,-0,-0,-0,-0,-0,0 H=0,-2,-6,-10,-12,-8,1,7,9,9,8,5,2,-0,-2,-2,-2,-1,-0,0
+FLOAT mob_elf_king buff_guard max=0.056 quadro=3 quadros=3 fim=19 quadril=0.040 sola=0.052
+WPN   mob_elf_king buff_guard min=0.406 quadro=6 peca=wpn_main_sword osso=hand.R abaixo=0 fim=19
+SINK  mob_elf_king buff_guard end=19 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=14 pe=foot.L vsidle=0.000 R=0,3,7,5,-0,-0,0,0,0,-0,-0,0,-0,2,3,1,1,0,0 L=0,2,6,3,-0,-0,-0,-0,0,-0,0,-0,-0,-0,2,1,0,-0,0 H=0,2,4,-1,-10,-15,-15,-15,-15,-15,-14,-14,-10,-4,0,0,0,0,0
+FLOAT mob_elf_king cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_elf_king cast min=0.436 quadro=4 peca=wpn_main_sword osso=hand.R abaixo=0 fim=20
+SINK  mob_elf_king cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_elf_king cast_bolt max=0.055 quadro=5 quadros=3 fim=19 quadril=0.050 sola=0.057
+WPN   mob_elf_king cast_bolt min=-0.202 quadro=12 peca=wpn_main_sword osso=hand.R abaixo=7 fim=19
+SINK  mob_elf_king cast_bolt end=19 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=18 pe=foot.R vsidle=0.000 R=0,1,3,4,5,0,0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,1,3,5,6,3,-0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,1,3,4,5,-2,-9,-9,-9,-9,-8,-7,-6,-4,-3,-2,-1,-0,0
+FLOAT mob_elf_king cast_channel max=0.002 quadro=12 quadros=0 fim=24 quadril=0.000 sola=0.004
+WPN   mob_elf_king cast_channel min=0.383 quadro=4 peca=wpn_main_sword osso=hand.R abaixo=0 fim=24
+SINK  mob_elf_king cast_channel end=24 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=21 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,1,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-2,-7,-9,-7,-3,-1,-3,-8,-10,-5,0,-1,-2,-3,-4,-4,-3,-2,-1,-1,-0,-0,0
+FLOAT mob_elf_king cast_fire max=0.000 quadro=12 quadros=0 fim=21 quadril=-0.070 sola=0.000
+WPN   mob_elf_king cast_fire min=0.361 quadro=7 peca=wpn_main_sword osso=hand.R abaixo=0 fim=21
+SINK  mob_elf_king cast_fire end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=20 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,1,1,0,-0,-0,-0,-0,-0,-0,0 H=0,-0,-1,-2,-3,-3,-5,-8,-8,-8,-8,-7,-6,-5,-4,-3,-2,-1,-1,-0,0
+FLOAT mob_elf_king cast_ground max=0.062 quadro=8 quadros=6 fim=22 quadril=0.060 sola=0.064
+WPN   mob_elf_king cast_ground min=-0.215 quadro=15 peca=wpn_main_sword osso=hand.R abaixo=7 fim=22
+SINK  mob_elf_king cast_ground end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=17 pe=foot.L vsidle=0.000 R=0,1,2,4,5,6,6,6,-0,-0,-0,-0,-0,-0,-0,0,-0,1,0,0,0,0 L=0,1,2,4,6,6,7,7,-0,-0,-0,-0,-0,-0,-0,-0,-0,1,0,0,0,0 H=0,1,2,4,5,6,6,6,-2,-10,-10,-10,-10,-10,-8,-5,-2,0,0,0,0,0
+FLOAT mob_elf_king cast_holy max=0.125 quadro=13 quadros=10 fim=21 quadril=0.120 sola=0.127
+WPN   mob_elf_king cast_holy min=0.357 quadro=6 peca=wpn_main_sword osso=hand.R abaixo=0 fim=21
+SINK  mob_elf_king cast_holy end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,0,-0,0,0,2,10,11,12,12,12,12,11,9,6,3,1,0,0,0 L=0,-0,0,-0,-0,-0,1,11,12,13,13,13,13,12,10,6,3,2,0,0,0 H=0,-2,-6,-10,-12,-12,-1,10,11,12,12,12,12,11,9,6,3,1,0,0,0
+FLOAT mob_elf_king cast_ice max=0.012 quadro=16 quadros=0 fim=21 quadril=-0.006 sola=0.014
+WPN   mob_elf_king cast_ice min=0.457 quadro=20 peca=wpn_main_sword osso=hand.R abaixo=0 fim=21
+SINK  mob_elf_king cast_ice end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=3 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,-0,1,1,1,1,0,0,0 L=0,-0,-0,-0,-0,-0,1,2,2,2,2,2,2,2,3,3,2,1,1,0,0 H=0,-0,-0,-1,-2,-4,-5,-6,-6,-6,-6,-6,-5,-4,-2,-1,0,0,0,0,0
+FLOAT mob_elf_king cast_nature max=0.075 quadro=13 quadros=8 fim=22 quadril=0.070 sola=0.077
+WPN   mob_elf_king cast_nature min=-0.322 quadro=7 peca=wpn_main_sword osso=hand.R abaixo=4 fim=22
+SINK  mob_elf_king cast_nature end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=2 pe=foot.L vsidle=0.000 R=0,-0,0,-0,-0,-0,0,0,6,7,7,7,7,7,5,3,1,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,7,8,8,8,8,8,6,3,1,0,0,0,0,0 H=0,-3,-9,-16,-20,-21,-21,-8,6,7,7,7,7,6,5,2,1,0,0,0,0,0
+FLOAT mob_elf_king cast_shadow max=0.048 quadro=11 quadros=3 fim=21 quadril=0.030 sola=0.052
+WPN   mob_elf_king cast_shadow min=-0.167 quadro=8 peca=wpn_main_sword osso=hand.R abaixo=2 fim=21
+SINK  mob_elf_king cast_shadow end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=20 pe=foot.R vsidle=0.000 R=0,-0,-0,0,-0,0,-0,-0,1,4,5,4,2,1,1,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,0,2,4,6,7,6,4,3,2,1,0,-0,-0,-0,0 H=0,-3,-8,-13,-16,-14,-11,-6,-2,2,3,2,0,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_elf_king cast_target max=0.011 quadro=5 quadros=0 fim=18 quadril=0.000 sola=0.007
+WPN   mob_elf_king cast_target min=0.432 quadro=6 peca=wpn_main_sword osso=hand.R abaixo=0 fim=18
+SINK  mob_elf_king cast_target end=18 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=17 pe=foot.R vsidle=0.000 R=0,0,0,1,1,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,0,0,1,1,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,0,0,0,-1,-1,-2,-2,-2,-2,-2,-2,-1,-1,-1,-0,0
+FLOAT mob_elf_king die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.072
+WPN   mob_elf_king die min=-0.017 quadro=9 peca=wpn_main_sword osso=hand.R abaixo=2 fim=30
+SINK  mob_elf_king die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_elf_king hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_elf_king hit min=0.448 quadro=8 peca=wpn_main_sword osso=hand.R abaixo=0 fim=11
+SINK  mob_elf_king hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_elf_king run max=0.017 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.029
+WPN   mob_elf_king run min=0.386 quadro=5 peca=wpn_main_sword osso=hand.R abaixo=0 fim=17
+SINK  mob_elf_king run end=17 ref=0.275/0.099 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+FLOAT mob_elf_king shout max=0.055 quadro=7 quadros=9 fim=21 quadril=0.050 sola=0.057
+WPN   mob_elf_king shout min=0.353 quadro=4 peca=wpn_main_sword osso=hand.R abaixo=0 fim=21
+SINK  mob_elf_king shout end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,3,5,5,5,5,5,5,5,4,2,0,0,0,0,0,0 L=0,-0,-0,-0,0,2,6,6,6,6,6,6,6,5,2,1,0,0,0,0,0 H=0,-3,-7,-10,-6,1,5,5,5,5,5,5,5,4,1,0,0,0,0,0,0
+FLOAT mob_elf_king summon max=0.072 quadro=9 quadros=6 fim=22 quadril=0.070 sola=0.074
+WPN   mob_elf_king summon min=-0.165 quadro=3 peca=wpn_main_sword osso=hand.R abaixo=1 fim=22
+SINK  mob_elf_king summon end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=21 pe=foot.R vsidle=0.000 R=0,0,2,3,5,6,7,7,7,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,1,2,4,5,7,7,8,8,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,2,3,5,6,7,7,7,0,-6,-6,-6,-6,-6,-6,-6,-4,-3,-2,-0,0
+LOW   mob_elf_king attack min=-0.047 quadro=5 peca=arm_plate_boots_boots
+LOW   mob_elf_king atk_spin min=-0.043 quadro=15 peca=arm_plate_boots_boots
+LOW   mob_elf_king atk_sweep min=-0.054 quadro=8 peca=arm_plate_boots_boots
+LOW   mob_elf_king atk_throw min=-0.255 quadro=8 peca=wpn_main_sword
+DIE   mob_elf_king deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_loyal_priest_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_loyal_priest_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_loyal_priest_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_loyal_priest_rig attack pernas-quadro=14 pior=0.013
+CLIPS mob_loyal_priest attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+HELD  mob_loyal_priest wpn_main_staff:hand.R mob_loyal_priest_sun:hand.R mob_loyal_priest_sun_core:hand.R
+FLOAT mob_loyal_priest idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_loyal_priest idle min=0.095 quadro=16 peca=wpn_main_staff osso=hand.R abaixo=0 fim=49
+SINK  mob_loyal_priest idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_loyal_priest attack max=0.012 quadro=3 quadros=0 fim=14 quadril=0.017 sola=0.009
+WPN   mob_loyal_priest attack min=0.113 quadro=1 peca=wpn_main_staff osso=hand.R abaixo=0 fim=14
+SINK  mob_loyal_priest attack end=14 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=12 pe=foot.R vsidle=0.000 R=0,1,2,2,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,0,1,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,1,2,1,-3,-3,-3,-3,-3,-2,-1,-0,-0,0
+FLOAT mob_loyal_priest block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_loyal_priest block min=0.440 quadro=11 peca=wpn_main_staff osso=hand.R abaixo=0 fim=33
+SINK  mob_loyal_priest block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.014 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_loyal_priest cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_loyal_priest cast min=0.091 quadro=3 peca=wpn_main_staff osso=hand.R abaixo=0 fim=20
+SINK  mob_loyal_priest cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_loyal_priest die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.022
+WPN   mob_loyal_priest die min=-0.290 quadro=17 peca=mob_loyal_priest_sun osso=hand.R abaixo=18 fim=30
+SINK  mob_loyal_priest die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_loyal_priest hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_loyal_priest hit min=0.104 quadro=6 peca=wpn_main_staff osso=hand.R abaixo=0 fim=11
+SINK  mob_loyal_priest hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_loyal_priest run max=0.016 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.024
+WPN   mob_loyal_priest run min=0.062 quadro=6 peca=wpn_main_staff osso=hand.R abaixo=0 fim=17
+SINK  mob_loyal_priest run end=17 ref=0.275/0.100 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+LOW   mob_loyal_priest attack min=-0.031 quadro=12 peca=arm_cloth_boots_boots
+DIE   mob_loyal_priest deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_skel_guard_rig block pernas-quadro=24 pior=0.006
+plant_feet mob_skel_guard_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_skel_guard_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_skel_guard_rig attack pernas-quadro=8 pior=0.009
+CLIPS mob_skel_guard attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+HELD  mob_skel_guard wpn_main_sword:hand.R wpn_off_shield:forearm.L
+FLOAT mob_skel_guard idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_skel_guard idle min=0.025 quadro=37 peca=wpn_off_shield osso=forearm.L abaixo=0 fim=49
+SINK  mob_skel_guard idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_skel_guard attack max=0.011 quadro=4 quadros=0 fim=14 quadril=-0.005 sola=0.006
+WPN   mob_skel_guard attack min=0.043 quadro=2 peca=wpn_off_shield osso=forearm.L abaixo=0 fim=14
+SINK  mob_skel_guard attack end=14 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=5 pe=foot.L vsidle=0.000 R=0,0,0,1,0,0,-0,-0,-0,-0,0,0,0,0 L=0,0,0,1,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,0,-0,-2,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_skel_guard block max=0.005 quadro=25 quadros=0 fim=33 quadril=0.006 sola=0.006
+WPN   mob_skel_guard block min=-0.280 quadro=8 peca=wpn_off_shield osso=forearm.L abaixo=33 fim=33
+SINK  mob_skel_guard block end=33 ref=0.035/0.050 idle=0.062/0.067 worst=-0.002 quadro=3 pe=foot.L vsidle=-0.028 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0 H=0,-0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,-0,-0,-0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0
+FLOAT mob_skel_guard cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_skel_guard cast min=-0.292 quadro=10 peca=wpn_off_shield osso=forearm.L abaixo=10 fim=20
+SINK  mob_skel_guard cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_skel_guard die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.072
+WPN   mob_skel_guard die min=-0.555 quadro=13 peca=wpn_off_shield osso=forearm.L abaixo=23 fim=30
+SINK  mob_skel_guard die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_skel_guard hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_skel_guard hit min=0.062 quadro=9 peca=wpn_off_shield osso=forearm.L abaixo=0 fim=11
+SINK  mob_skel_guard hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_skel_guard run max=0.017 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.029
+WPN   mob_skel_guard run min=-0.287 quadro=6 peca=wpn_off_shield osso=forearm.L abaixo=10 fim=17
+SINK  mob_skel_guard run end=17 ref=0.275/0.099 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+LOW   mob_skel_guard attack min=-0.047 quadro=5 peca=arm_plate_boots_boots
+DIE   mob_skel_guard deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_cultist_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_cultist_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_cultist_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_cultist_rig attack pernas-quadro=14 pior=0.013
+CLIPS mob_cultist attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+HELD  mob_cultist wpn_main_wand:hand.R
+FLOAT mob_cultist idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_cultist idle min=0.493 quadro=16 peca=wpn_main_wand osso=hand.R abaixo=0 fim=49
+SINK  mob_cultist idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_cultist attack max=0.012 quadro=3 quadros=0 fim=14 quadril=0.017 sola=0.009
+WPN   mob_cultist attack min=0.473 quadro=1 peca=wpn_main_wand osso=hand.R abaixo=0 fim=14
+SINK  mob_cultist attack end=14 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=12 pe=foot.R vsidle=0.000 R=0,1,2,2,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,0,1,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,1,2,1,-3,-3,-3,-3,-3,-2,-1,-0,-0,0
+FLOAT mob_cultist block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.001
+WPN   mob_cultist block min=0.674 quadro=10 peca=wpn_main_wand osso=hand.R abaixo=0 fim=33
+SINK  mob_cultist block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.015 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_cultist cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_cultist cast min=0.457 quadro=4 peca=wpn_main_wand osso=hand.R abaixo=0 fim=20
+SINK  mob_cultist cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_cultist die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.038
+WPN   mob_cultist die min=0.007 quadro=17 peca=wpn_main_wand osso=hand.R abaixo=0 fim=30
+SINK  mob_cultist die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_cultist hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_cultist hit min=0.464 quadro=8 peca=wpn_main_wand osso=hand.R abaixo=0 fim=11
+SINK  mob_cultist hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_cultist run max=0.017 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.031
+WPN   mob_cultist run min=0.391 quadro=5 peca=wpn_main_wand osso=hand.R abaixo=0 fim=17
+SINK  mob_cultist run end=17 ref=0.275/0.099 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+LOW   mob_cultist attack min=-0.034 quadro=12 peca=arm_cloth_boots_boots
+DIE   mob_cultist deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_zombie_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_zombie_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_zombie_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_zombie_rig attack pernas-quadro=8 pior=0.031
+CLIPS mob_zombie attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+HELD  mob_zombie wpn_main_axe:hand.R
+FLOAT mob_zombie idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_zombie idle min=0.384 quadro=17 peca=wpn_main_axe osso=hand.R abaixo=0 fim=49
+SINK  mob_zombie idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_zombie attack max=0.013 quadro=4 quadros=0 fim=14 quadril=-0.030 sola=0.015
+WPN   mob_zombie attack min=0.041 quadro=6 peca=wpn_main_axe osso=hand.R abaixo=0 fim=14
+SINK  mob_zombie attack end=14 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=3 pe=foot.R vsidle=0.000 R=0,-0,-0,1,-0,0,-0,-0,1,1,0,0,0,0 L=0,-0,-0,5,3,3,2,4,5,3,1,0,0,0 H=0,-1,-3,-3,-7,-8,-8,-6,-3,-1,-0,0,0,0
+FLOAT mob_zombie block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_zombie block min=0.540 quadro=10 peca=wpn_main_axe osso=hand.R abaixo=0 fim=33
+SINK  mob_zombie block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.015 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_zombie cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_zombie cast min=0.405 quadro=4 peca=wpn_main_axe osso=hand.R abaixo=0 fim=20
+SINK  mob_zombie cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_zombie die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.072
+WPN   mob_zombie die min=-0.232 quadro=10 peca=wpn_main_axe osso=hand.R abaixo=4 fim=30
+SINK  mob_zombie die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_zombie hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_zombie hit min=0.399 quadro=8 peca=wpn_main_axe osso=hand.R abaixo=0 fim=11
+SINK  mob_zombie hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_zombie run max=0.017 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.029
+WPN   mob_zombie run min=0.346 quadro=5 peca=wpn_main_axe osso=hand.R abaixo=0 fim=17
+SINK  mob_zombie run end=17 ref=0.275/0.099 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+LOW   mob_zombie attack min=-0.041 quadro=3 peca=arm_leather_boots_boots
+DIE   mob_zombie deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_goblin_agitator_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_goblin_agitator_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_goblin_agitator_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_goblin_agitator_rig attack pernas-quadro=8 pior=0.009
+CLIPS mob_goblin_agitator attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+HELD  mob_goblin_agitator wpn_main_mace:hand.R
+FLOAT mob_goblin_agitator idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_goblin_agitator idle min=0.390 quadro=17 peca=wpn_main_mace osso=hand.R abaixo=0 fim=49
+SINK  mob_goblin_agitator idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_goblin_agitator attack max=0.011 quadro=4 quadros=0 fim=14 quadril=-0.005 sola=0.006
+WPN   mob_goblin_agitator attack min=0.370 quadro=8 peca=wpn_main_mace osso=hand.R abaixo=0 fim=14
+SINK  mob_goblin_agitator attack end=14 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=5 pe=foot.L vsidle=0.000 R=0,0,0,1,0,0,-0,-0,-0,-0,0,0,0,0 L=0,0,0,1,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,0,-0,-2,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_goblin_agitator block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_goblin_agitator block min=0.622 quadro=10 peca=wpn_main_mace osso=hand.R abaixo=0 fim=33
+SINK  mob_goblin_agitator block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.015 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_goblin_agitator cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_goblin_agitator cast min=0.410 quadro=4 peca=wpn_main_mace osso=hand.R abaixo=0 fim=20
+SINK  mob_goblin_agitator cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_goblin_agitator die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.072
+WPN   mob_goblin_agitator die min=-0.120 quadro=10 peca=wpn_main_mace osso=hand.R abaixo=2 fim=30
+SINK  mob_goblin_agitator die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_goblin_agitator hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_goblin_agitator hit min=0.406 quadro=8 peca=wpn_main_mace osso=hand.R abaixo=0 fim=11
+SINK  mob_goblin_agitator hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_goblin_agitator run max=0.017 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.029
+WPN   mob_goblin_agitator run min=0.351 quadro=5 peca=wpn_main_mace osso=hand.R abaixo=0 fim=17
+SINK  mob_goblin_agitator run end=17 ref=0.275/0.099 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+LOW   mob_goblin_agitator attack min=-0.045 quadro=5 peca=arm_leather_boots_boots
+DIE   mob_goblin_agitator deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_troll_rig block pernas-quadro=43 pior=0.016
+plant_feet mob_troll_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_troll_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_troll_rig attack pernas-quadro=16 pior=0.037
+clear_ground mob_troll_rig attack hand.R [(5, 45), (6, 36), (7, 60), (8, 12), (9, 15), (10, 24)]
+clear_ground mob_troll_rig die hand.R [(7, 12), (8, 24), (9, 27), (10, 45)]
+CLIPS mob_troll attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+HELD  mob_troll wpn_main_mace2h:hand.R
+FLOAT mob_troll idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_troll idle min=0.224 quadro=13 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=49
+SINK  mob_troll idle end=49 ref=0.112/0.117 idle=0.112/0.117 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_troll attack max=0.029 quadro=4 quadros=1 fim=15 quadril=0.030 sola=0.024
+WPN   mob_troll attack min=0.059 quadro=5 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=15
+SINK  mob_troll attack end=15 ref=0.124/0.129 idle=0.112/0.117 worst=-0.000 quadro=14 pe=foot.R vsidle=0.000 R=0,0,3,4,0,0,-0,0,-0,-0,-0,-0,-0,-0,0 L=0,-0,1,3,4,3,2,1,-0,-0,-0,-0,-0,-0,0 H=0,-1,1,3,-6,-8,-8,-8,-7,-6,-5,-3,-1,-0,0
+FLOAT mob_troll block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_troll block min=0.046 quadro=10 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=33
+SINK  mob_troll block end=33 ref=0.099/0.107 idle=0.112/0.117 worst=-0.002 quadro=3 pe=foot.L vsidle=-0.014 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_troll cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_troll cast min=0.020 quadro=16 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=20
+SINK  mob_troll cast end=20 ref=0.124/0.129 idle=0.112/0.117 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-2,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_troll die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.076
+WPN   mob_troll die min=-0.186 quadro=9 peca=wpn_main_mace2h osso=hand.R abaixo=8 fim=30
+SINK  mob_troll die end=30 ref=0.124/0.129 idle=0.112/0.117 worst=-0.233 quadro=11 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-18,-15,-12,-9,-9,-8,-8,-7,-7,-7,-8,-8,-8,-8,-8,-8,-8,-8,-8 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-19,-15,-12,-11,-10,-10,-9,-9,-9,-9,-10,-10,-10,-10,-10,-10,-10,-10 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-30,-28,-28,-30,-34,-36,-34,-32,-31,-31,-33,-35,-36,-36,-36,-36,-36,-36,-36
+FLOAT mob_troll hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_troll hit min=0.218 quadro=8 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=11
+SINK  mob_troll hit end=11 ref=0.124/0.129 idle=0.112/0.117 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_troll run max=0.016 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.020
+WPN   mob_troll run min=0.049 quadro=4 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=17
+SINK  mob_troll run end=17 ref=0.324/0.151 idle=0.112/0.117 worst=-0.174 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-17,-17,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,10,15,19,20,17,10,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+LOW   mob_troll attack min=-0.001 quadro=2 peca=arm_leather_boots_boots
+DIE   mob_troll deitado=16 (0.62 s) cabeca: 0.99 1.06 1.02 0.84 0.65 0.65 0.74 0.55 0.33 0.42 0.43 0.35 0.33 0.33 0.33
+plant_feet mob_orc_warrior_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_orc_warrior_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_orc_warrior_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_orc_warrior_rig attack pernas-quadro=8 pior=0.031
+CLIPS mob_orc_warrior attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+HELD  mob_orc_warrior wpn_main_axe:hand.R
+FLOAT mob_orc_warrior idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_orc_warrior idle min=0.384 quadro=17 peca=wpn_main_axe osso=hand.R abaixo=0 fim=49
+SINK  mob_orc_warrior idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_orc_warrior attack max=0.013 quadro=4 quadros=0 fim=14 quadril=-0.030 sola=0.015
+WPN   mob_orc_warrior attack min=0.041 quadro=6 peca=wpn_main_axe osso=hand.R abaixo=0 fim=14
+SINK  mob_orc_warrior attack end=14 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=3 pe=foot.R vsidle=0.000 R=0,-0,-0,1,-0,0,-0,-0,1,1,0,0,0,0 L=0,-0,-0,5,3,3,2,4,5,3,1,0,0,0 H=0,-1,-3,-3,-7,-8,-8,-6,-3,-1,-0,0,0,0
+FLOAT mob_orc_warrior block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_orc_warrior block min=0.540 quadro=10 peca=wpn_main_axe osso=hand.R abaixo=0 fim=33
+SINK  mob_orc_warrior block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.015 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_orc_warrior cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_orc_warrior cast min=0.405 quadro=4 peca=wpn_main_axe osso=hand.R abaixo=0 fim=20
+SINK  mob_orc_warrior cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_orc_warrior die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.072
+WPN   mob_orc_warrior die min=-0.232 quadro=10 peca=wpn_main_axe osso=hand.R abaixo=4 fim=30
+SINK  mob_orc_warrior die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_orc_warrior hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_orc_warrior hit min=0.399 quadro=8 peca=wpn_main_axe osso=hand.R abaixo=0 fim=11
+SINK  mob_orc_warrior hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_orc_warrior run max=0.017 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.029
+WPN   mob_orc_warrior run min=0.346 quadro=5 peca=wpn_main_axe osso=hand.R abaixo=0 fim=17
+SINK  mob_orc_warrior run end=17 ref=0.275/0.099 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+LOW   mob_orc_warrior attack min=-0.043 quadro=3 peca=arm_plate_boots_boots
+DIE   mob_orc_warrior deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_naga_warrior_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_naga_warrior_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_naga_warrior_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_naga_warrior_rig attack pernas-quadro=13 pior=0.049
+CLIPS mob_naga_warrior attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+HELD  mob_naga_warrior wpn_main_spear:hand.R
+FLOAT mob_naga_warrior idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_naga_warrior idle min=0.033 quadro=42 peca=wpn_main_spear osso=hand.R abaixo=0 fim=49
+SINK  mob_naga_warrior idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_naga_warrior attack max=0.003 quadro=11 quadros=0 fim=15 quadril=0.005 sola=0.003
+WPN   mob_naga_warrior attack min=0.041 quadro=11 peca=wpn_main_spear osso=hand.R abaixo=0 fim=15
+SINK  mob_naga_warrior attack end=15 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0 L=0,-0,-0,-0,0,0,0,0,-0,-0,0,0,0,0,0 H=0,-0,-4,-5,-6,-6,-6,-6,-4,-1,0,0,0,0,0
+FLOAT mob_naga_warrior block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_naga_warrior block min=0.591 quadro=15 peca=wpn_main_spear osso=hand.R abaixo=0 fim=33
+SINK  mob_naga_warrior block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.014 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_naga_warrior cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_naga_warrior cast min=0.010 quadro=14 peca=wpn_main_spear osso=hand.R abaixo=0 fim=20
+SINK  mob_naga_warrior cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_naga_warrior die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.068
+WPN   mob_naga_warrior die min=-0.327 quadro=9 peca=wpn_main_spear osso=hand.R abaixo=6 fim=30
+SINK  mob_naga_warrior die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_naga_warrior hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_naga_warrior hit min=0.029 quadro=6 peca=wpn_main_spear osso=hand.R abaixo=0 fim=11
+SINK  mob_naga_warrior hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_naga_warrior run max=0.016 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.030
+WPN   mob_naga_warrior run min=-0.071 quadro=13 peca=wpn_main_spear osso=hand.R abaixo=6 fim=17
+SINK  mob_naga_warrior run end=17 ref=0.275/0.100 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+LOW   mob_naga_warrior attack min=-0.053 quadro=5 peca=arm_plate_boots_boots
+DIE   mob_naga_warrior deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_goblin_slayer_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_goblin_slayer_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_goblin_slayer_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_goblin_slayer_rig atk_charge pernas-quadro=15 pior=0.064
+plant_feet mob_goblin_slayer_rig shout pernas-quadro=8 pior=0.039
+plant_feet mob_goblin_slayer_rig attack pernas-quadro=12 pior=0.022
+CLIPS mob_goblin_slayer atk_charge:18 attack:12 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+HELD  mob_goblin_slayer wpn_main_sword:hand.R wpn_off_sword:hand.L mob_goblin_slayer_edgeR:hand.R mob_goblin_slayer_edgeL:hand.L
+FLOAT mob_goblin_slayer idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_goblin_slayer idle min=0.399 quadro=17 peca=wpn_off_sword osso=hand.L abaixo=0 fim=49
+SINK  mob_goblin_slayer idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_goblin_slayer atk_charge max=0.008 quadro=5 quadros=0 fim=18 quadril=-0.040 sola=0.024
+WPN   mob_goblin_slayer atk_charge min=0.324 quadro=8 peca=wpn_off_sword osso=hand.L abaixo=0 fim=18
+SINK  mob_goblin_slayer atk_charge end=18 ref=0.062/0.081 idle=0.062/0.067 worst=-0.016 quadro=16 pe=foot.L vsidle=-0.002 R=0,0,0,0,1,0,0,0,4,9,8,5,2,0,-0,0,1,1 L=0,-1,-1,3,7,6,1,-1,-1,-0,0,-1,-1,-1,-1,-2,-1,-0 H=0,-3,-7,-6,-4,-6,-7,-6,-3,-1,0,0,1,1,2,3,4,4
+FLOAT mob_goblin_slayer attack max=0.001 quadro=9 quadros=0 fim=12 quadril=0.002 sola=0.001
+WPN   mob_goblin_slayer attack min=0.418 quadro=2 peca=wpn_off_sword osso=hand.L abaixo=0 fim=12
+SINK  mob_goblin_slayer attack end=12 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=3 pe=foot.R vsidle=0.000 R=0,0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-1,-2,-3,-3,-3,-1,0,0,0,0
+FLOAT mob_goblin_slayer block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_goblin_slayer block min=0.659 quadro=10 peca=wpn_main_sword osso=hand.R abaixo=0 fim=33
+SINK  mob_goblin_slayer block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.015 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_goblin_slayer cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_goblin_slayer cast min=0.299 quadro=6 peca=mob_goblin_slayer_edgeL osso=hand.L abaixo=0 fim=20
+SINK  mob_goblin_slayer cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_goblin_slayer die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.072
+WPN   mob_goblin_slayer die min=-0.284 quadro=18 peca=mob_goblin_slayer_edgeL osso=hand.L abaixo=17 fim=30
+SINK  mob_goblin_slayer die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_goblin_slayer hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_goblin_slayer hit min=0.409 quadro=8 peca=wpn_off_sword osso=hand.L abaixo=0 fim=11
+SINK  mob_goblin_slayer hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_goblin_slayer run max=0.017 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.029
+WPN   mob_goblin_slayer run min=0.376 quadro=10 peca=wpn_off_sword osso=hand.L abaixo=0 fim=17
+SINK  mob_goblin_slayer run end=17 ref=0.275/0.099 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+FLOAT mob_goblin_slayer shout max=0.055 quadro=7 quadros=9 fim=21 quadril=0.050 sola=0.057
+WPN   mob_goblin_slayer shout min=0.337 quadro=4 peca=wpn_off_sword osso=hand.L abaixo=0 fim=21
+SINK  mob_goblin_slayer shout end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,3,5,5,5,5,5,5,5,4,2,0,0,0,0,0,0 L=0,-0,-0,-0,0,2,6,6,6,6,6,6,6,5,2,1,0,0,0,0,0 H=0,-3,-7,-10,-6,1,5,5,5,5,5,5,5,4,1,0,0,0,0,0,0
+LOW   mob_goblin_slayer attack min=-0.045 quadro=3 peca=arm_leather_boots_boots
+DIE   mob_goblin_slayer deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_orc_warlord_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_orc_warlord_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_orc_warlord_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_orc_warlord_rig shout pernas-quadro=8 pior=0.039
+plant_feet mob_orc_warlord_rig buff_power pernas-quadro=8 pior=0.056
+plant_feet mob_orc_warlord_rig atk_sweep pernas-quadro=26 pior=0.031
+plant_feet mob_orc_warlord_rig attack pernas-quadro=21 pior=0.034
+CLIPS mob_orc_warlord atk_sweep:22 attack:19 block:33 buff_power:20 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+HELD  mob_orc_warlord wpn_main_axe2h:hand.R
+FLOAT mob_orc_warlord idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_orc_warlord idle min=0.353 quadro=16 peca=wpn_main_axe2h osso=hand.R abaixo=0 fim=49
+SINK  mob_orc_warlord idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_orc_warlord atk_sweep max=0.000 quadro=1 quadros=0 fim=22 quadril=0.000 sola=0.001
+WPN   mob_orc_warlord atk_sweep min=0.378 quadro=20 peca=wpn_main_axe2h osso=hand.R abaixo=0 fim=22
+SINK  mob_orc_warlord atk_sweep end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=2 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,3,2,2,2,3,3,4,3,2,1,-0,-0,-0,-0,-0,0 H=0,-1,-2,-3,-3,-3,-5,-8,-8,-8,-8,-7,-6,-5,-5,-4,-3,-2,-1,-1,-0,0
+FLOAT mob_orc_warlord attack max=0.000 quadro=1 quadros=0 fim=19 quadril=0.000 sola=0.001
+WPN   mob_orc_warlord attack min=0.378 quadro=17 peca=wpn_main_axe2h osso=hand.R abaixo=0 fim=19
+SINK  mob_orc_warlord attack end=19 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=18 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,3,2,2,2,3,3,4,3,2,1,-0,-0,-0,-0,-0,0 H=0,-2,-3,-5,-8,-8,-8,-8,-7,-6,-5,-5,-4,-3,-2,-1,-1,-0,0
+FLOAT mob_orc_warlord block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_orc_warlord block min=0.603 quadro=10 peca=wpn_main_axe2h osso=hand.R abaixo=0 fim=33
+SINK  mob_orc_warlord block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.015 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_orc_warlord buff_power max=0.065 quadro=7 quadros=9 fim=20 quadril=0.060 sola=0.067
+WPN   mob_orc_warlord buff_power min=0.246 quadro=4 peca=wpn_main_axe2h osso=hand.R abaixo=0 fim=20
+SINK  mob_orc_warlord buff_power end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,0,0,0,3,6,6,6,6,6,6,6,3,1,0,0,0,0,0 L=0,-0,-0,-0,-0,3,7,7,7,7,7,7,6,4,2,1,0,0,0,0 H=0,-3,-9,-12,-7,1,6,6,6,6,6,6,5,3,1,0,0,0,0,0
+FLOAT mob_orc_warlord cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_orc_warlord cast min=0.338 quadro=9 peca=wpn_main_axe2h osso=hand.R abaixo=0 fim=20
+SINK  mob_orc_warlord cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_orc_warlord die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.072
+WPN   mob_orc_warlord die min=-0.198 quadro=10 peca=wpn_main_axe2h osso=hand.R abaixo=19 fim=30
+SINK  mob_orc_warlord die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_orc_warlord hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_orc_warlord hit min=0.369 quadro=8 peca=wpn_main_axe2h osso=hand.R abaixo=0 fim=11
+SINK  mob_orc_warlord hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_orc_warlord run max=0.017 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.029
+WPN   mob_orc_warlord run min=0.303 quadro=5 peca=wpn_main_axe2h osso=hand.R abaixo=0 fim=17
+SINK  mob_orc_warlord run end=17 ref=0.275/0.099 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+FLOAT mob_orc_warlord shout max=0.055 quadro=7 quadros=9 fim=21 quadril=0.050 sola=0.057
+WPN   mob_orc_warlord shout min=0.271 quadro=4 peca=wpn_main_axe2h osso=hand.R abaixo=0 fim=21
+SINK  mob_orc_warlord shout end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,3,5,5,5,5,5,5,5,4,2,0,0,0,0,0,0 L=0,-0,-0,-0,0,2,6,6,6,6,6,6,6,5,2,1,0,0,0,0,0 H=0,-3,-7,-10,-6,1,5,5,5,5,5,5,5,4,1,0,0,0,0,0,0
+LOW   mob_orc_warlord attack min=-0.047 quadro=14 peca=arm_plate_boots_boots
+LOW   mob_orc_warlord atk_sweep min=-0.047 quadro=17 peca=arm_plate_boots_boots
+DIE   mob_orc_warlord deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_kragmar_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_kragmar_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_kragmar_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_kragmar_rig cast_ground pernas-quadro=17 pior=0.073
+plant_feet mob_kragmar_rig cast_channel pernas-quadro=35 pior=0.089
+plant_feet mob_kragmar_rig cast_target pernas-quadro=20 pior=0.009
+plant_feet mob_kragmar_rig atk_leap pernas-quadro=26 pior=0.127
+plant_feet mob_kragmar_rig atk_charge pernas-quadro=15 pior=0.064
+plant_feet mob_kragmar_rig atk_throw pernas-quadro=21 pior=0.024
+plant_feet mob_kragmar_rig summon pernas-quadro=22 pior=0.053
+plant_feet mob_kragmar_rig atk_claw pernas-quadro=26 pior=0.057
+plant_feet mob_kragmar_rig shout pernas-quadro=8 pior=0.039
+plant_feet mob_kragmar_rig cast_fire pernas-quadro=32 pior=0.037
+plant_feet mob_kragmar_rig cast_ice pernas-quadro=15 pior=0.022
+plant_feet mob_kragmar_rig cast_bolt pernas-quadro=21 pior=0.047
+plant_feet mob_kragmar_rig cast_holy pernas-quadro=10 pior=0.056
+plant_feet mob_kragmar_rig cast_shadow pernas-quadro=18 pior=0.102
+plant_feet mob_kragmar_rig cast_nature pernas-quadro=14 pior=0.146
+plant_feet mob_kragmar_rig buff_guard pernas-quadro=18 pior=0.086
+plant_feet mob_kragmar_rig buff_focus pernas-quadro=20 pior=0.056
+plant_feet mob_kragmar_rig atk_spin pernas-quadro=28 pior=0.077
+plant_feet mob_kragmar_rig atk_sweep pernas-quadro=26 pior=0.031
+plant_feet mob_kragmar_rig attack pernas-quadro=16 pior=0.037
+clear_ground mob_kragmar_rig die hand.R [(8, 6), (9, 12), (10, 12)]
+clear_ground mob_kragmar_rig cast_ground hand.R [(3, 108), (10, 72), (11, 21), (12, 24), (13, 48), (14, 93), (15, 3), (16, 6), (17, 9), (18, 15)]
+clear_ground mob_kragmar_rig cast_channel hand.R [(10, 9)]
+clear_ground mob_kragmar_rig cast_target hand.R [(6, 39)]
+clear_ground mob_kragmar_rig atk_leap hand.R [(5, 18), (12, 78), (13, 21), (14, 24), (15, 51), (16, 96)]
+clear_ground mob_kragmar_rig atk_throw hand.R [(7, 78), (9, 45), (10, 60), (11, 105)]
+clear_ground mob_kragmar_rig summon hand.R [(3, 57), (4, 81)]
+clear_ground mob_kragmar_rig atk_claw hand.R [(2, 30), (5, 12), (6, 72), (7, 18), (8, 24), (9, 48), (10, 93), (11, 3), (12, 6), (13, 6), (14, 12), (15, 18)]
+clear_ground mob_kragmar_rig cast_bolt hand.R [(3, 105), (6, 12), (7, 84), (8, 15), (9, 27), (10, 51), (11, 99), (12, 3), (13, 6), (14, 9), (15, 18)]
+clear_ground mob_kragmar_rig cast_shadow hand.R [(6, 48), (8, 96), (9, 36)]
+clear_ground mob_kragmar_rig cast_nature hand.R [(4, 69), (5, 99), (6, 39), (7, 99)]
+clear_ground mob_kragmar_rig atk_spin hand.R [(14, 42)]
+clear_ground mob_kragmar_rig atk_sweep hand.R [(9, 6), (10, 9)]
+clear_ground mob_kragmar_rig attack hand.R [(5, 9), (6, 15), (7, 18)]
+CLIPS mob_kragmar atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 run:17 shout:21 summon:22
+HELD  mob_kragmar mob_kragmar_gauntletR:forearm.R mob_kragmar_gauntletbandR:forearm.R mob_kragmar_gauntletL:forearm.L mob_kragmar_gauntletbandL:forearm.L wpn_main_mace2h:hand.R mob_kragmar_hammerblock:hand.R mob_kragmar_hammerface-1:hand.R mob_kragmar_hammercore-1:hand.R mob_kragmar_hammerband-1:hand.R mob_kragmar_hammerface1:hand.R mob_kragmar_hammercore1:hand.R mob_kragmar_hammerband1:hand.R mob_kragmar_hammercrack:hand.R mob_kragmar_hammerspike:hand.R mob_kragmar_hammerspark0:hand.R mob_kragmar_hammerspark1:hand.R mob_kragmar_hammerspark2:hand.R
+FLOAT mob_kragmar idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_kragmar idle min=0.277 quadro=40 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=49
+SINK  mob_kragmar idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_kragmar atk_charge max=0.008 quadro=5 quadros=0 fim=18 quadril=-0.040 sola=0.022
+WPN   mob_kragmar atk_charge min=0.127 quadro=14 peca=mob_kragmar_hammerspark1 osso=hand.R abaixo=0 fim=18
+SINK  mob_kragmar atk_charge end=18 ref=0.062/0.081 idle=0.062/0.067 worst=-0.016 quadro=16 pe=foot.L vsidle=-0.002 R=0,0,0,0,1,0,0,0,4,9,8,5,2,0,-0,0,1,1 L=0,-1,-1,3,7,6,1,-1,-1,-0,0,-1,-1,-1,-1,-2,-1,-0 H=0,-3,-7,-6,-4,-6,-7,-6,-3,-1,0,0,1,1,2,3,4,4
+FLOAT mob_kragmar atk_claw max=0.045 quadro=4 quadros=2 fim=19 quadril=0.040 sola=0.047
+WPN   mob_kragmar atk_claw min=0.002 quadro=11 peca=mob_kragmar_hammerspark1 osso=hand.R abaixo=0 fim=19
+SINK  mob_kragmar atk_claw end=19 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=18 pe=foot.L vsidle=0.000 R=0,1,3,4,-0,-0,-0,-0,-0,-0,-0,0,0,-0,-0,-0,-0,-0,0 L=0,1,3,5,2,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,1,3,4,-3,-10,-10,-10,-10,-10,-10,-9,-7,-6,-4,-2,-1,-0,0
+FLOAT mob_kragmar atk_leap max=0.471 quadro=7 quadros=7 fim=22 quadril=0.450 sola=0.468
+WPN   mob_kragmar atk_leap min=0.008 quadro=14 peca=mob_kragmar_hammerspark1 osso=hand.R abaixo=0 fim=22
+SINK  mob_kragmar atk_leap end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=21 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,9,36,50,50,48,43,16,-0,-0,-0,-0,-0,0,-0,-0,-0,-0,0 L=0,-0,-0,0,7,33,47,47,45,40,12,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-4,-10,-14,1,30,45,45,43,38,9,-16,-16,-16,-16,-16,-15,-12,-8,-4,-1,0
+FLOAT mob_kragmar atk_spin max=0.000 quadro=1 quadros=0 fim=16 quadril=0.000 sola=0.000
+WPN   mob_kragmar atk_spin min=0.001 quadro=14 peca=mob_kragmar_hammerspark2 osso=hand.R abaixo=0 fim=16
+SINK  mob_kragmar atk_spin end=16 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=15 pe=foot.L vsidle=0.000 R=0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-4,-8,-7,-6,-5,-5,-5,-5,-5,-5,-5,-4,-2,-1,0
+FLOAT mob_kragmar atk_sweep max=0.000 quadro=1 quadros=0 fim=22 quadril=0.000 sola=0.001
+WPN   mob_kragmar atk_sweep min=0.003 quadro=10 peca=mob_kragmar_hammerspark1 osso=hand.R abaixo=0 fim=22
+SINK  mob_kragmar atk_sweep end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=2 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,3,2,2,2,3,3,4,3,2,1,-0,-0,-0,-0,-0,0 H=0,-1,-2,-3,-3,-3,-5,-8,-8,-8,-8,-7,-6,-5,-5,-4,-3,-2,-1,-1,-0,0
+FLOAT mob_kragmar atk_throw max=0.006 quadro=4 quadros=0 fim=16 quadril=0.000 sola=0.000
+WPN   mob_kragmar atk_throw min=0.009 quadro=9 peca=mob_kragmar_hammerspark1 osso=hand.R abaixo=0 fim=16
+SINK  mob_kragmar atk_throw end=16 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=15 pe=foot.L vsidle=0.000 R=0,-0,0,1,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,0,0,-1,-2,-3,-3,-3,-3,-3,-3,-2,-1,-0,0
+FLOAT mob_kragmar attack max=0.029 quadro=4 quadros=1 fim=15 quadril=0.030 sola=0.022
+WPN   mob_kragmar attack min=0.014 quadro=6 peca=mob_kragmar_hammerspark1 osso=hand.R abaixo=0 fim=15
+SINK  mob_kragmar attack end=15 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=14 pe=foot.R vsidle=0.000 R=0,0,3,4,0,0,-0,0,-0,-0,-0,-0,-0,-0,0 L=0,-0,1,3,4,3,2,1,-0,-0,-0,-0,-0,-0,0 H=0,-1,1,3,-6,-8,-8,-8,-7,-6,-5,-3,-1,-0,0
+FLOAT mob_kragmar block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_kragmar block min=0.368 quadro=9 peca=mob_kragmar_hammerspark2 osso=hand.R abaixo=0 fim=33
+SINK  mob_kragmar block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.014 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_kragmar buff_focus max=0.095 quadro=10 quadros=6 fim=20 quadril=0.090 sola=0.084
+WPN   mob_kragmar buff_focus min=0.114 quadro=6 peca=mob_kragmar_hammerspark0 osso=hand.R abaixo=0 fim=20
+SINK  mob_kragmar buff_focus end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=19 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,0,0,3,7,9,9,8,6,2,0,-0,-0,-0,-0,-0,0 L=0,-0,0,-0,-0,0,2,8,10,10,9,6,3,1,-0,-0,-0,-0,-0,0 H=0,-2,-6,-10,-12,-8,1,7,9,9,8,5,2,-0,-2,-2,-2,-1,-0,0
+FLOAT mob_kragmar buff_guard max=0.056 quadro=3 quadros=3 fim=19 quadril=0.040 sola=0.053
+WPN   mob_kragmar buff_guard min=0.006 quadro=15 peca=mob_kragmar_hammerspark1 osso=hand.R abaixo=0 fim=19
+SINK  mob_kragmar buff_guard end=19 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=14 pe=foot.L vsidle=0.000 R=0,3,7,5,-0,-0,0,0,0,-0,-0,0,-0,2,3,1,1,0,0 L=0,2,6,3,-0,-0,-0,-0,0,-0,0,-0,-0,-0,2,1,0,-0,0 H=0,2,4,-1,-10,-15,-15,-15,-15,-15,-14,-14,-10,-4,0,0,0,0,0
+FLOAT mob_kragmar cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_kragmar cast min=0.107 quadro=17 peca=mob_kragmar_hammerspark1 osso=hand.R abaixo=0 fim=20
+SINK  mob_kragmar cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_kragmar cast_bolt max=0.055 quadro=5 quadros=3 fim=19 quadril=0.050 sola=0.057
+WPN   mob_kragmar cast_bolt min=0.012 quadro=6 peca=mob_kragmar_hammerspark1 osso=hand.R abaixo=0 fim=19
+SINK  mob_kragmar cast_bolt end=19 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=18 pe=foot.R vsidle=0.000 R=0,1,3,4,5,0,0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,1,3,5,6,3,-0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,1,3,4,5,-2,-9,-9,-9,-9,-8,-7,-6,-4,-3,-2,-1,-0,0
+FLOAT mob_kragmar cast_channel max=0.002 quadro=12 quadros=0 fim=24 quadril=0.000 sola=0.004
+WPN   mob_kragmar cast_channel min=0.020 quadro=10 peca=mob_kragmar_hammerspark0 osso=hand.R abaixo=0 fim=24
+SINK  mob_kragmar cast_channel end=24 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=21 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,1,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-2,-7,-9,-7,-3,-1,-3,-8,-10,-5,0,-1,-2,-3,-4,-4,-3,-2,-1,-1,-0,-0,0
+FLOAT mob_kragmar cast_fire max=0.000 quadro=12 quadros=0 fim=21 quadril=-0.070 sola=0.000
+WPN   mob_kragmar cast_fire min=0.067 quadro=16 peca=mob_kragmar_hammerspark1 osso=hand.R abaixo=0 fim=21
+SINK  mob_kragmar cast_fire end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=20 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,1,1,0,-0,-0,-0,-0,-0,-0,0 H=0,-0,-1,-2,-3,-3,-5,-8,-8,-8,-8,-7,-6,-5,-4,-3,-2,-1,-1,-0,0
+FLOAT mob_kragmar cast_ground max=0.062 quadro=8 quadros=6 fim=22 quadril=0.060 sola=0.064
+WPN   mob_kragmar cast_ground min=0.007 quadro=15 peca=mob_kragmar_hammerspark1 osso=hand.R abaixo=0 fim=22
+SINK  mob_kragmar cast_ground end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=17 pe=foot.L vsidle=0.000 R=0,1,2,4,5,6,6,6,-0,-0,-0,-0,-0,-0,-0,0,-0,1,0,0,0,0 L=0,1,2,4,6,6,7,7,-0,-0,-0,-0,-0,-0,-0,-0,-0,1,0,0,0,0 H=0,1,2,4,5,6,6,6,-2,-10,-10,-10,-10,-10,-8,-5,-2,0,0,0,0,0
+FLOAT mob_kragmar cast_holy max=0.125 quadro=13 quadros=10 fim=21 quadril=0.120 sola=0.127
+WPN   mob_kragmar cast_holy min=0.138 quadro=6 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=21
+SINK  mob_kragmar cast_holy end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,0,-0,0,0,2,10,11,12,12,12,12,11,9,6,3,1,0,0,0 L=0,-0,0,-0,-0,-0,1,11,12,13,13,13,13,12,10,6,3,2,0,0,0 H=0,-2,-6,-10,-12,-12,-1,10,11,12,12,12,12,11,9,6,3,1,0,0,0
+FLOAT mob_kragmar cast_ice max=0.012 quadro=16 quadros=0 fim=21 quadril=-0.006 sola=0.014
+WPN   mob_kragmar cast_ice min=0.059 quadro=17 peca=mob_kragmar_hammerspark1 osso=hand.R abaixo=0 fim=21
+SINK  mob_kragmar cast_ice end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=3 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,-0,1,1,1,1,0,0,0 L=0,-0,-0,-0,-0,-0,1,2,2,2,2,2,2,2,3,3,2,1,1,0,0 H=0,-0,-0,-1,-2,-4,-5,-6,-6,-6,-6,-6,-5,-4,-2,-1,0,0,0,0,0
+FLOAT mob_kragmar cast_nature max=0.075 quadro=13 quadros=8 fim=22 quadril=0.070 sola=0.077
+WPN   mob_kragmar cast_nature min=0.004 quadro=6 peca=mob_kragmar_hammerspark1 osso=hand.R abaixo=0 fim=22
+SINK  mob_kragmar cast_nature end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=2 pe=foot.L vsidle=0.000 R=0,-0,0,-0,-0,-0,0,0,6,7,7,7,7,7,5,3,1,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,7,8,8,8,8,8,6,3,1,0,0,0,0,0 H=0,-3,-9,-16,-20,-21,-21,-8,6,7,7,7,7,6,5,2,1,0,0,0,0,0
+FLOAT mob_kragmar cast_shadow max=0.048 quadro=11 quadros=3 fim=21 quadril=0.030 sola=0.052
+WPN   mob_kragmar cast_shadow min=0.005 quadro=6 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=21
+SINK  mob_kragmar cast_shadow end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=20 pe=foot.R vsidle=0.000 R=0,-0,-0,0,-0,0,-0,-0,1,4,5,4,2,1,1,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,0,2,4,6,7,6,4,3,2,1,0,-0,-0,-0,0 H=0,-3,-8,-13,-16,-14,-11,-6,-2,2,3,2,0,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_kragmar cast_target max=0.011 quadro=5 quadros=0 fim=18 quadril=0.000 sola=0.008
+WPN   mob_kragmar cast_target min=0.014 quadro=6 peca=mob_kragmar_hammerspark1 osso=hand.R abaixo=0 fim=18
+SINK  mob_kragmar cast_target end=18 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=17 pe=foot.R vsidle=0.000 R=0,0,0,1,1,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,0,0,1,1,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,0,0,0,-1,-1,-2,-2,-2,-2,-2,-2,-1,-1,-1,-0,0
+FLOAT mob_kragmar die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.077
+WPN   mob_kragmar die min=-0.192 quadro=8 peca=mob_kragmar_hammerspark1 osso=hand.R abaixo=16 fim=30
+SINK  mob_kragmar die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-3,-2,-2,-2,-2,-2,-2,-3,-3,-3,-3,-3,-3,-3 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_kragmar hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_kragmar hit min=0.209 quadro=7 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=11
+SINK  mob_kragmar hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_kragmar run max=0.016 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.025
+WPN   mob_kragmar run min=0.149 quadro=13 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=17
+SINK  mob_kragmar run end=17 ref=0.274/0.100 idle=0.062/0.067 worst=-0.176 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-17,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,17,10,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+FLOAT mob_kragmar shout max=0.055 quadro=7 quadros=9 fim=21 quadril=0.050 sola=0.057
+WPN   mob_kragmar shout min=0.083 quadro=16 peca=mob_kragmar_hammerspark1 osso=hand.R abaixo=0 fim=21
+SINK  mob_kragmar shout end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,3,5,5,5,5,5,5,5,4,2,0,0,0,0,0,0 L=0,-0,-0,-0,0,2,6,6,6,6,6,6,6,5,2,1,0,0,0,0,0 H=0,-3,-7,-10,-6,1,5,5,5,5,5,5,5,4,1,0,0,0,0,0,0
+FLOAT mob_kragmar summon max=0.072 quadro=9 quadros=6 fim=22 quadril=0.070 sola=0.074
+WPN   mob_kragmar summon min=0.018 quadro=3 peca=mob_kragmar_hammerface-1 osso=hand.R abaixo=0 fim=22
+SINK  mob_kragmar summon end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=21 pe=foot.R vsidle=0.000 R=0,0,2,3,5,6,7,7,7,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,1,2,4,5,7,7,8,8,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,2,3,5,6,7,7,7,0,-6,-6,-6,-6,-6,-6,-6,-4,-3,-2,-0,0
+LOW   mob_kragmar attack min=-0.051 quadro=9 peca=arm_plate_boots_boots
+LOW   mob_kragmar atk_spin min=-0.047 quadro=15 peca=arm_plate_boots_boots
+LOW   mob_kragmar atk_sweep min=-0.050 quadro=17 peca=arm_plate_boots_boots
+LOW   mob_kragmar atk_throw min=-0.051 quadro=5 peca=arm_plate_boots_boots
+DIE   mob_kragmar deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_shaman_caller_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_shaman_caller_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_shaman_caller_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_shaman_caller_rig summon pernas-quadro=22 pior=0.053
+plant_feet mob_shaman_caller_rig attack pernas-quadro=14 pior=0.013
+CLIPS mob_shaman_caller attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17 summon:22
+HELD  mob_shaman_caller wpn_main_staff:hand.R mob_shaman_caller_gourd:hand.R mob_shaman_caller_gourdband:hand.R mob_shaman_caller_gourdtop:hand.R mob_shaman_caller_rfeather0:hand.R mob_shaman_caller_rfeather1:hand.R mob_shaman_caller_rfeather2:hand.R mob_shaman_caller_rfeather3:hand.R mob_shaman_caller_rfeather4:hand.R mob_shaman_caller_rcord-1:hand.R mob_shaman_caller_rcharm-1:hand.R mob_shaman_caller_rcord1:hand.R mob_shaman_caller_rcharm1:hand.R
+FLOAT mob_shaman_caller idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_shaman_caller idle min=0.095 quadro=16 peca=wpn_main_staff osso=hand.R abaixo=0 fim=49
+SINK  mob_shaman_caller idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_shaman_caller attack max=0.012 quadro=3 quadros=0 fim=14 quadril=0.017 sola=0.009
+WPN   mob_shaman_caller attack min=0.113 quadro=1 peca=wpn_main_staff osso=hand.R abaixo=0 fim=14
+SINK  mob_shaman_caller attack end=14 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=12 pe=foot.R vsidle=0.000 R=0,1,2,2,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,0,1,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,1,2,1,-3,-3,-3,-3,-3,-2,-1,-0,-0,0
+FLOAT mob_shaman_caller block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_shaman_caller block min=0.440 quadro=11 peca=wpn_main_staff osso=hand.R abaixo=0 fim=33
+SINK  mob_shaman_caller block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.014 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_shaman_caller cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_shaman_caller cast min=0.091 quadro=3 peca=wpn_main_staff osso=hand.R abaixo=0 fim=20
+SINK  mob_shaman_caller cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_shaman_caller die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.022
+WPN   mob_shaman_caller die min=-0.485 quadro=17 peca=mob_shaman_caller_rfeather2 osso=hand.R abaixo=18 fim=30
+SINK  mob_shaman_caller die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_shaman_caller hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_shaman_caller hit min=0.104 quadro=6 peca=wpn_main_staff osso=hand.R abaixo=0 fim=11
+SINK  mob_shaman_caller hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_shaman_caller run max=0.016 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.024
+WPN   mob_shaman_caller run min=0.062 quadro=6 peca=wpn_main_staff osso=hand.R abaixo=0 fim=17
+SINK  mob_shaman_caller run end=17 ref=0.275/0.100 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+FLOAT mob_shaman_caller summon max=0.072 quadro=9 quadros=6 fim=22 quadril=0.070 sola=0.073
+WPN   mob_shaman_caller summon min=-0.287 quadro=3 peca=mob_shaman_caller_rfeather4 osso=hand.R abaixo=1 fim=22
+SINK  mob_shaman_caller summon end=22 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=21 pe=foot.R vsidle=0.000 R=0,0,2,3,5,6,7,7,7,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,1,2,4,5,7,7,8,8,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,2,3,5,6,7,7,7,0,-6,-6,-6,-6,-6,-6,-6,-4,-3,-2,-0,0
+LOW   mob_shaman_caller attack min=-0.031 quadro=12 peca=arm_cloth_boots_boots
+DIE   mob_shaman_caller deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_veil_singer_rig block pernas-quadro=43 pior=0.016
+plant_feet mob_veil_singer_rig jump pernas-quadro=4 pior=0.032
+plant_feet mob_veil_singer_rig hit pernas-quadro=8 pior=0.028
+plant_feet mob_veil_singer_rig cast pernas-quadro=18 pior=0.037
+plant_feet mob_veil_singer_rig cast_ground pernas-quadro=15 pior=0.063
+plant_feet mob_veil_singer_rig cast_channel pernas-quadro=30 pior=0.085
+plant_feet mob_veil_singer_rig cast_target pernas-quadro=17 pior=0.004
+plant_feet mob_veil_singer_rig shout pernas-quadro=5 pior=0.025
+plant_feet mob_veil_singer_rig cast_shadow pernas-quadro=16 pior=0.084
+plant_feet mob_veil_singer_rig attack pernas-quadro=6 pior=0.006
+plant_feet mob_veil_singer_rig block pernas-quadro=40 pior=0.007
+plant_feet mob_veil_singer_rig jump pernas-quadro=2 pior=0.009
+plant_feet mob_veil_singer_rig hit pernas-quadro=5 pior=0.006
+plant_feet mob_veil_singer_rig cast pernas-quadro=19 pior=0.010
+plant_feet mob_veil_singer_rig cast_ground pernas-quadro=17 pior=0.032
+plant_feet mob_veil_singer_rig cast_channel pernas-quadro=34 pior=0.032
+plant_feet mob_veil_singer_rig cast_target pernas-quadro=18 pior=0.007
+plant_feet mob_veil_singer_rig shout pernas-quadro=7 pior=0.032
+plant_feet mob_veil_singer_rig cast_shadow pernas-quadro=16 pior=0.051
+plant_feet mob_veil_singer_rig attack pernas-quadro=15 pior=0.010
+clear_ground mob_veil_singer_rig die head [(17, 6), (23, 3), (24, 6), (26, 3), (28, 3), (29, 3), (30, 6)]
+CLIPS mob_veil_singer attack:14 block:33 cast:20 cast_channel:24 cast_ground:22 cast_shadow:21 cast_target:18 die:30 hit:11 idle:49 jump:12 run:17 shout:21
+HELD  mob_veil_singer -
+FLOAT mob_veil_singer idle max=0.012 quadro=7 quadros=0 fim=49 quadril=0.011 sola=0.011
+SINK  mob_veil_singer idle end=49 ref=0.059/0.066 idle=0.059/0.066 worst=-0.014 quadro=43 pe=foot.L vsidle=-0.014 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,1,1,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,0 H=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_veil_singer attack max=0.015 quadro=3 quadros=0 fim=14 quadril=0.022 sola=0.017
+SINK  mob_veil_singer attack end=14 ref=0.075/0.082 idle=0.059/0.066 worst=-0.002 quadro=12 pe=foot.L vsidle=0.000 R=0,1,3,2,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,0,2,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,1,2,2,-4,-4,-4,-4,-3,-2,-1,-1,-0,0
+FLOAT mob_veil_singer block max=0.003 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.003
+SINK  mob_veil_singer block end=33 ref=0.041/0.057 idle=0.059/0.066 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.019 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-2,-2,-2,-2,-3,-3,-3,-3,-3,-3,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_veil_singer cast max=0.066 quadro=8 quadros=3 fim=20 quadril=0.066 sola=0.066
+SINK  mob_veil_singer cast end=20 ref=0.075/0.082 idle=0.059/0.066 worst=-0.000 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,5,6,7,2,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,2,5,6,7,2,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-2,-4,-2,2,5,6,7,1,-4,-4,-4,-4,-4,-3,-1,0,0,0,0
+FLOAT mob_veil_singer cast_channel max=0.003 quadro=12 quadros=0 fim=24 quadril=0.000 sola=0.004
+SINK  mob_veil_singer cast_channel end=24 ref=0.075/0.082 idle=0.059/0.066 worst=-0.002 quadro=20 pe=foot.R vsidle=0.000 R=0,-0,0,-0,0,-0,-0,-0,-0,-0,-0,0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,1,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0 H=0,-3,-9,-12,-9,-4,-1,-4,-10,-13,-7,0,-1,-3,-4,-5,-5,-4,-3,-2,-1,-0,-0,0
+FLOAT mob_veil_singer cast_ground max=0.082 quadro=8 quadros=6 fim=22 quadril=0.079 sola=0.083
+SINK  mob_veil_singer cast_ground end=22 ref=0.075/0.082 idle=0.059/0.066 worst=-0.000 quadro=17 pe=foot.R vsidle=0.000 R=0,1,3,5,7,8,8,8,-0,0,0,0,0,0,-0,-0,-0,1,1,0,0,0 L=0,1,3,6,8,8,9,9,-0,0,0,0,0,0,-0,-0,-0,1,1,0,0,0 H=0,1,3,5,7,8,8,8,-3,-13,-13,-13,-13,-13,-11,-7,-2,0,0,0,0,0
+FLOAT mob_veil_singer cast_shadow max=0.064 quadro=11 quadros=5 fim=21 quadril=0.039 sola=0.068
+SINK  mob_veil_singer cast_shadow end=21 ref=0.075/0.082 idle=0.059/0.066 worst=-0.002 quadro=19 pe=foot.L vsidle=0.000 R=0,-0,-0,0,0,0,-0,-0,2,5,6,5,3,1,1,0,-0,-0,-0,-0,0 L=0,-0,0,-0,-0,-0,0,3,7,9,9,8,5,4,3,2,0,-0,-0,-0,0 H=0,-3,-11,-18,-21,-19,-14,-8,-2,2,4,3,0,-1,-1,-1,-1,-1,-1,-0,0
+FLOAT mob_veil_singer cast_target max=0.016 quadro=5 quadros=0 fim=18 quadril=0.000 sola=0.009
+SINK  mob_veil_singer cast_target end=18 ref=0.075/0.082 idle=0.059/0.066 worst=-0.002 quadro=16 pe=foot.R vsidle=0.000 R=0,0,1,1,2,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,0,1,1,2,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,0,0,0,-1,-2,-3,-3,-3,-3,-3,-2,-2,-1,-1,-0,0
+FLOAT mob_veil_singer die max=0.060 quadro=3 quadros=3 fim=30 quadril=0.052 sola=0.108
+SINK  mob_veil_singer die end=30 ref=0.075/0.082 idle=0.059/0.066 worst=-0.299 quadro=10 pe=foot.L vsidle=-0.283 R=0,5,13,13,9,-1,-13,-20,-23,-24,-24,-22,-16,-10,-4,-2,-1,-0,-0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1 L=0,2,6,2,-3,-10,-17,-24,-28,-30,-30,-28,-23,-16,-10,-6,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,3,5,3,-3,-12,-22,-32,-39,-42,-41,-38,-35,-33,-34,-37,-39,-38,-35,-34,-34,-36,-38,-39,-39,-39,-39,-39,-39,-39
+FLOAT mob_veil_singer hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.002
+SINK  mob_veil_singer hit end=11 ref=0.075/0.082 idle=0.059/0.066 worst=-0.001 quadro=7 pe=foot.R vsidle=0.000 R=0,2,1,1,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-3,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_veil_singer jump max=0.220 quadro=8 quadros=10 fim=12 quadril=0.132 sola=0.210
+SINK  mob_veil_singer jump end=12 ref=0.059/0.066 idle=0.059/0.066 worst=-0.001 quadro=2 pe=foot.R vsidle=-0.002 R=0,-0,4,7,11,18,25,28,28,28,28,28 L=0,-0,4,6,10,14,20,22,22,22,22,22 H=0,3,8,10,12,13,13,13,13,13,13,13
+FLOAT mob_veil_singer run max=0.028 quadro=15 quadros=1 fim=17 quadril=-0.039 sola=0.045
+SINK  mob_veil_singer run end=17 ref=0.367/0.107 idle=0.059/0.066 worst=-0.261 quadro=8 pe=foot.R vsidle=0.000 R=0,-10,-22,-24,-19,-20,-23,-26,-26,-22,-16,-11,-10,-3,3,4,0 L=0,4,10,15,16,23,29,30,26,16,4,2,7,6,3,-0,0 H=0,-1,-4,-7,-8,-7,-4,-1,0,-1,-4,-7,-8,-7,-4,-1,0
+FLOAT mob_veil_singer shout max=0.073 quadro=7 quadros=10 fim=21 quadril=0.066 sola=0.074
+SINK  mob_veil_singer shout end=21 ref=0.075/0.082 idle=0.059/0.066 worst=-0.000 quadro=2 pe=foot.L vsidle=0.000 R=0,-0,-0,0,0,4,7,7,7,7,7,7,7,5,2,0,0,0,0,0,0 L=0,-0,-0,0,0,3,9,9,9,9,9,9,9,7,3,1,1,0,0,0,0 H=0,-3,-10,-13,-8,1,7,7,7,7,7,7,7,5,2,0,0,0,0,0,0
+LOW   mob_veil_singer attack min=-0.010 quadro=10 peca=mob_veil_singer_body
+DIE   mob_veil_singer deitado=16 (0.62 s) cabeca: 1.09 1.07 1.03 0.87 0.69 0.67 0.70 0.44 0.21 0.30 0.31 0.23 0.21 0.21 0.21
+plant_feet mob_prima_donna_rig block pernas-quadro=43 pior=0.015
+plant_feet mob_prima_donna_rig jump pernas-quadro=4 pior=0.033
+plant_feet mob_prima_donna_rig dash pernas-quadro=2 pior=0.005
+plant_feet mob_prima_donna_rig hit pernas-quadro=8 pior=0.030
+plant_feet mob_prima_donna_rig cast pernas-quadro=18 pior=0.039
+plant_feet mob_prima_donna_rig cast_ground pernas-quadro=14 pior=0.054
+plant_feet mob_prima_donna_rig cast_channel pernas-quadro=27 pior=0.082
+plant_feet mob_prima_donna_rig atk_leap pernas-quadro=25 pior=0.104
+plant_feet mob_prima_donna_rig atk_charge pernas-quadro=7 pior=0.039
+plant_feet mob_prima_donna_rig atk_throw pernas-quadro=15 pior=0.028
+plant_feet mob_prima_donna_rig summon pernas-quadro=22 pior=0.048
+plant_feet mob_prima_donna_rig atk_sweep pernas-quadro=18 pior=0.018
+plant_feet mob_prima_donna_rig atk_claw pernas-quadro=15 pior=0.027
+plant_feet mob_prima_donna_rig shout pernas-quadro=3 pior=0.020
+plant_feet mob_prima_donna_rig cast_fire pernas-quadro=17 pior=0.021
+plant_feet mob_prima_donna_rig cast_ice pernas-quadro=3 pior=0.011
+plant_feet mob_prima_donna_rig cast_bolt pernas-quadro=11 pior=0.015
+plant_feet mob_prima_donna_rig cast_holy pernas-quadro=3 pior=0.014
+plant_feet mob_prima_donna_rig cast_shadow pernas-quadro=14 pior=0.070
+plant_feet mob_prima_donna_rig cast_nature pernas-quadro=14 pior=0.099
+plant_feet mob_prima_donna_rig buff_guard pernas-quadro=9 pior=0.039
+plant_feet mob_prima_donna_rig buff_focus pernas-quadro=15 pior=0.021
+plant_feet mob_prima_donna_rig atk_spin pernas-quadro=28 pior=0.076
+plant_feet mob_prima_donna_rig attack pernas-quadro=1 pior=0.004
+plant_feet mob_prima_donna_rig block pernas-quadro=45 pior=0.013
+plant_feet mob_prima_donna_rig jump pernas-quadro=4 pior=0.016
+plant_feet mob_prima_donna_rig dash pernas-quadro=12 pior=0.047
+plant_feet mob_prima_donna_rig hit pernas-quadro=7 pior=0.012
+plant_feet mob_prima_donna_rig cast pernas-quadro=19 pior=0.018
+plant_feet mob_prima_donna_rig cast_ground pernas-quadro=17 pior=0.058
+plant_feet mob_prima_donna_rig cast_channel pernas-quadro=34 pior=0.058
+plant_feet mob_prima_donna_rig cast_target pernas-quadro=19 pior=0.012
+plant_feet mob_prima_donna_rig atk_leap pernas-quadro=26 pior=0.093
+plant_feet mob_prima_donna_rig atk_charge pernas-quadro=15 pior=0.057
+plant_feet mob_prima_donna_rig atk_throw pernas-quadro=21 pior=0.018
+plant_feet mob_prima_donna_rig summon pernas-quadro=22 pior=0.035
+plant_feet mob_prima_donna_rig atk_sweep pernas-quadro=30 pior=0.046
+plant_feet mob_prima_donna_rig atk_claw pernas-quadro=27 pior=0.058
+plant_feet mob_prima_donna_rig shout pernas-quadro=7 pior=0.047
+plant_feet mob_prima_donna_rig cast_fire pernas-quadro=28 pior=0.046
+plant_feet mob_prima_donna_rig cast_ice pernas-quadro=13 pior=0.027
+plant_feet mob_prima_donna_rig cast_bolt pernas-quadro=19 pior=0.052
+plant_feet mob_prima_donna_rig cast_holy pernas-quadro=10 pior=0.069
+plant_feet mob_prima_donna_rig cast_shadow pernas-quadro=19 pior=0.093
+plant_feet mob_prima_donna_rig cast_nature pernas-quadro=14 pior=0.122
+plant_feet mob_prima_donna_rig buff_guard pernas-quadro=18 pior=0.087
+plant_feet mob_prima_donna_rig buff_focus pernas-quadro=20 pior=0.069
+plant_feet mob_prima_donna_rig atk_spin pernas-quadro=28 pior=0.046
+plant_feet mob_prima_donna_rig attack pernas-quadro=6 pior=0.012
+clear_ground mob_prima_donna_rig die hand.R [(9, 12), (10, 30), (11, 9)]
+CLIPS mob_prima_donna atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:14 block:33 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21 summon:22
+HELD  mob_prima_donna -
+FLOAT mob_prima_donna idle max=0.014 quadro=7 quadros=0 fim=49 quadril=0.013 sola=0.014
+SINK  mob_prima_donna idle end=49 ref=0.057/0.066 idle=0.057/0.066 worst=-0.017 quadro=42 pe=foot.L vsidle=-0.017 R=0,0,1,1,1,1,1,1,1,1,1,1,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,0 L=0,0,1,1,1,2,2,2,2,2,1,1,1,0,0,-0,-0,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,-0,-1,-1,-1,-1,-2,-2,-2,-2,-1,-1,-1,-0,0 H=0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,0
+FLOAT mob_prima_donna atk_charge max=0.027 quadro=5 quadros=1 fim=18 quadril=-0.063 sola=0.022
+SINK  mob_prima_donna atk_charge end=18 ref=0.057/0.099 idle=0.057/0.066 worst=-0.034 quadro=16 pe=foot.L vsidle=-0.000 R=0,0,0,-0,3,-0,0,0,9,17,15,10,5,1,-0,0,1,2 L=0,-3,-3,6,13,13,3,-3,-3,-0,0,-2,-3,-3,-3,-3,-2,-1 H=0,-6,-11,-9,-6,-9,-11,-9,-5,-2,0,1,1,2,3,4,6,6
+FLOAT mob_prima_donna atk_claw max=0.072 quadro=4 quadros=2 fim=19 quadril=0.063 sola=0.073
+SINK  mob_prima_donna atk_claw end=19 ref=0.076/0.085 idle=0.057/0.066 worst=-0.000 quadro=18 pe=foot.R vsidle=0.000 R=0,2,5,7,-0,0,0,0,0,0,-0,0,-0,-0,-0,-0,-0,-0,0 L=0,2,5,9,4,0,0,0,0,0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,2,5,6,-5,-16,-16,-16,-16,-16,-15,-14,-12,-9,-6,-4,-2,-1,0
+FLOAT mob_prima_donna atk_leap max=0.747 quadro=7 quadros=7 fim=22 quadril=0.711 sola=0.738
+SINK  mob_prima_donna atk_leap end=22 ref=0.076/0.085 idle=0.057/0.066 worst=-0.000 quadro=21 pe=foot.L vsidle=0.000 R=0,-0,0,-0,16,58,80,80,77,69,26,0,0,0,0,0,-0,0,-0,-0,-0,0 L=0,-0,0,0,12,52,75,74,71,64,19,-0,-0,-0,-0,-0,0,-0,0,0,-0,0 H=0,-6,-16,-22,2,47,71,71,68,60,15,-25,-25,-25,-25,-25,-23,-19,-13,-7,-2,0
+FLOAT mob_prima_donna atk_spin max=0.000 quadro=3 quadros=0 fim=16 quadril=-0.126 sola=0.000
+SINK  mob_prima_donna atk_spin end=16 ref=0.076/0.085 idle=0.057/0.066 worst=-0.000 quadro=15 pe=foot.R vsidle=0.000 R=0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-6,-13,-12,-9,-8,-8,-8,-8,-8,-8,-8,-6,-4,-1,0
+FLOAT mob_prima_donna atk_sweep max=0.000 quadro=1 quadros=0 fim=22 quadril=0.000 sola=0.000
+SINK  mob_prima_donna atk_sweep end=22 ref=0.076/0.085 idle=0.057/0.066 worst=-0.001 quadro=21 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,1,1,1,1,1,1,0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-0,-1,-2,-3,-4,-8,-13,-13,-13,-13,-13,-12,-11,-9,-7,-5,-3,-2,-1,-0,0
+FLOAT mob_prima_donna atk_throw max=0.009 quadro=4 quadros=0 fim=16 quadril=0.000 sola=0.003
+SINK  mob_prima_donna atk_throw end=16 ref=0.076/0.085 idle=0.057/0.066 worst=-0.001 quadro=15 pe=foot.L vsidle=0.000 R=0,-0,1,2,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,0,0,-1,-3,-5,-5,-5,-5,-5,-4,-3,-2,-0,0
+FLOAT mob_prima_donna attack max=0.020 quadro=4 quadros=0 fim=14 quadril=-0.008 sola=0.011
+SINK  mob_prima_donna attack end=14 ref=0.076/0.085 idle=0.057/0.066 worst=-0.001 quadro=10 pe=foot.L vsidle=0.000 R=0,0,0,2,0,0,0,-0,-0,-0,0,0,0,0 L=0,0,0,2,0,0,-0,-0,-0,-0,0,0,0,0 H=0,0,0,-1,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_prima_donna block max=0.003 quadro=29 quadros=0 fim=33 quadril=0.004 sola=0.003
+SINK  mob_prima_donna block end=33 ref=0.035/0.056 idle=0.057/0.066 worst=-0.002 quadro=3 pe=foot.L vsidle=-0.022 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-2,-2,-2,-3,-3,-3,-3,-3,-3,-3,-3,-3,-3,-2,-2,-2,-1,-1,-1,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_prima_donna buff_focus max=0.151 quadro=10 quadros=7 fim=20 quadril=0.142 sola=0.139
+SINK  mob_prima_donna buff_focus end=20 ref=0.076/0.085 idle=0.057/0.066 worst=-0.000 quadro=19 pe=foot.R vsidle=0.000 R=0,-0,0,0,0,-0,4,12,15,15,13,9,4,0,-0,-0,-0,-0,-0,0 L=0,-0,0,0,-0,0,3,14,16,17,15,11,6,2,-0,-0,-0,-0,-0,0 H=0,-3,-9,-16,-19,-12,1,11,14,14,12,8,3,-0,-2,-3,-3,-2,-0,0
+FLOAT mob_prima_donna buff_guard max=0.090 quadro=3 quadros=4 fim=19 quadril=0.063 sola=0.084
+SINK  mob_prima_donna buff_guard end=19 ref=0.076/0.085 idle=0.057/0.066 worst=-0.000 quadro=18 pe=foot.L vsidle=0.000 R=0,4,12,9,-0,-0,-0,0,0,-0,0,0,0,4,5,2,1,0,0 L=0,3,9,5,-0,-0,-0,-0,-0,-0,0,0,-0,0,3,1,0,-0,0 H=0,3,6,-1,-16,-24,-24,-24,-23,-23,-23,-22,-16,-6,0,0,0,0,0
+FLOAT mob_prima_donna cast max=0.079 quadro=8 quadros=4 fim=20 quadril=0.079 sola=0.079
+SINK  mob_prima_donna cast end=20 ref=0.076/0.085 idle=0.057/0.066 worst=-0.000 quadro=16 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,2,6,8,8,2,-0,-0,-0,-0,-0,-0,-0,1,0,0,0 L=0,-0,-0,-0,2,6,8,8,2,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-2,-5,-2,2,6,8,8,2,-5,-5,-5,-5,-5,-4,-1,0,0,0,0
+FLOAT mob_prima_donna cast_bolt max=0.087 quadro=5 quadros=3 fim=19 quadril=0.079 sola=0.089
+SINK  mob_prima_donna cast_bolt end=19 ref=0.076/0.085 idle=0.057/0.066 worst=-0.002 quadro=18 pe=foot.L vsidle=0.000 R=0,1,4,7,9,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,1,4,8,10,5,-0,-0,-0,0,1,1,1,-0,-0,-0,-0,-0,0 H=0,1,4,7,8,-3,-14,-14,-14,-14,-13,-11,-9,-7,-5,-3,-1,-0,0
+FLOAT mob_prima_donna cast_channel max=0.003 quadro=12 quadros=0 fim=24 quadril=0.000 sola=0.005
+SINK  mob_prima_donna cast_channel end=24 ref=0.076/0.085 idle=0.057/0.066 worst=-0.002 quadro=20 pe=foot.R vsidle=0.000 R=0,-0,-0,0,-0,-0,-0,-0,0,-0,-0,0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,0,0,-0,-0,-0,-0,-0,-0,-0,1,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0 H=0,-4,-11,-14,-11,-5,-2,-5,-12,-16,-8,0,-1,-3,-5,-6,-6,-5,-3,-2,-1,-0,-0,0
+FLOAT mob_prima_donna cast_fire max=0.000 quadro=11 quadros=0 fim=21 quadril=-0.119 sola=0.000
+SINK  mob_prima_donna cast_fire end=21 ref=0.076/0.085 idle=0.057/0.066 worst=-0.002 quadro=20 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,1,1,1,2,3,3,2,0,-0,-0,-0,-0,-0,0 H=0,-1,-2,-4,-5,-5,-8,-13,-13,-12,-12,-11,-10,-8,-6,-5,-3,-2,-1,-0,0
+FLOAT mob_prima_donna cast_ground max=0.098 quadro=8 quadros=6 fim=22 quadril=0.095 sola=0.100
+SINK  mob_prima_donna cast_ground end=22 ref=0.076/0.085 idle=0.057/0.066 worst=-0.000 quadro=9 pe=foot.L vsidle=0.000 R=0,1,3,6,8,9,10,10,-0,-0,-0,-0,-0,-0,0,-0,-0,1,1,0,0,0 L=0,1,4,7,9,10,11,11,-0,-0,-0,-0,-0,-0,-0,-0,0,2,1,0,0,0 H=0,1,3,6,8,9,9,9,-3,-16,-16,-16,-16,-16,-13,-8,-2,0,0,0,0,0
+FLOAT mob_prima_donna cast_holy max=0.198 quadro=13 quadros=11 fim=21 quadril=0.189 sola=0.200
+SINK  mob_prima_donna cast_holy end=21 ref=0.076/0.085 idle=0.057/0.066 worst=-0.000 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,-0,0,-0,0,4,17,18,19,20,20,20,18,14,9,5,2,1,0,0 L=0,-0,-0,-0,-0,-0,1,18,20,21,21,22,22,20,16,10,6,2,1,0,0 H=0,-3,-10,-16,-19,-19,-2,16,17,18,19,19,19,17,14,9,5,2,1,0,0
+FLOAT mob_prima_donna cast_ice max=0.022 quadro=16 quadros=1 fim=21 quadril=-0.010 sola=0.023
+SINK  mob_prima_donna cast_ice end=21 ref=0.076/0.085 idle=0.057/0.066 worst=-0.001 quadro=14 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,1,2,2,1,0,0,0 L=0,-0,-0,-0,-0,0,3,4,4,4,4,4,5,5,5,5,4,2,1,0,0 H=0,-0,-0,-1,-3,-6,-8,-9,-9,-9,-9,-9,-8,-6,-3,-1,0,0,0,0,0
+FLOAT mob_prima_donna cast_nature max=0.119 quadro=13 quadros=8 fim=22 quadril=0.111 sola=0.121
+SINK  mob_prima_donna cast_nature end=22 ref=0.076/0.085 idle=0.057/0.066 worst=-0.000 quadro=2 pe=foot.L vsidle=0.000 R=0,-0,-0,0,-0,-0,0,0,10,11,12,12,12,11,8,4,2,0,0,0,0,0 L=0,-0,0,0,-0,0,0,0,12,13,13,14,14,12,9,6,2,1,1,0,0,0 H=0,-4,-15,-25,-32,-33,-33,-12,9,10,11,11,11,10,7,4,1,0,0,0,0,0
+FLOAT mob_prima_donna cast_shadow max=0.078 quadro=11 quadros=5 fim=21 quadril=0.047 sola=0.081
+SINK  mob_prima_donna cast_shadow end=21 ref=0.076/0.085 idle=0.057/0.066 worst=-0.002 quadro=20 pe=foot.L vsidle=0.000 R=0,-0,0,0,-0,-0,0,-0,3,6,8,6,3,1,1,0,-0,-0,-0,-0,0 L=0,-0,-0,0,0,-0,-0,4,8,11,11,10,7,5,4,2,0,-0,-0,-0,0 H=0,-4,-13,-21,-25,-23,-17,-9,-2,3,5,3,0,-2,-2,-2,-2,-1,-1,-0,0
+FLOAT mob_prima_donna cast_target max=0.020 quadro=5 quadros=0 fim=18 quadril=0.000 sola=0.013
+SINK  mob_prima_donna cast_target end=18 ref=0.076/0.085 idle=0.057/0.066 worst=-0.001 quadro=17 pe=foot.R vsidle=0.000 R=0,0,1,2,2,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,0,1,2,2,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,0,0,0,-1,-2,-3,-3,-3,-3,-3,-3,-2,-2,-1,-0,0
+FLOAT mob_prima_donna dash max=0.000 quadro=8 quadros=0 fim=10 quadril=-0.070 sola=0.000
+SINK  mob_prima_donna dash end=10 ref=0.056/0.129 idle=0.057/0.066 worst=-0.063 quadro=4 pe=foot.L vsidle=-0.000 R=0,0,0,0,20,0,0,0,0,0 L=0,2,8,-6,-6,-6,8,3,-2,-3 H=0,-5,-9,-7,-5,-7,-9,-7,-2,0
+FLOAT mob_prima_donna die max=0.072 quadro=3 quadros=3 fim=30 quadril=0.062 sola=0.123
+SINK  mob_prima_donna die end=30 ref=0.076/0.085 idle=0.057/0.066 worst=-0.353 quadro=10 pe=foot.L vsidle=-0.334 R=0,6,17,17,11,-1,-15,-24,-27,-28,-28,-25,-19,-11,-4,-0,1,1,1,2,1,1,1,1,1,1,1,1,1,1 L=0,3,7,3,-3,-12,-21,-28,-33,-35,-35,-33,-28,-19,-11,-6,-5,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5,-5 H=0,4,6,4,-3,-14,-27,-38,-47,-51,-49,-46,-42,-39,-41,-45,-47,-45,-42,-40,-41,-44,-46,-47,-47,-47,-47,-47,-47,-47
+FLOAT mob_prima_donna hit max=0.002 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.004
+SINK  mob_prima_donna hit end=11 ref=0.076/0.085 idle=0.057/0.066 worst=-0.000 quadro=5 pe=foot.R vsidle=0.000 R=0,3,1,1,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-3,-3,-2,-2,-1,0,0,0,0
+FLOAT mob_prima_donna jump max=0.269 quadro=8 quadros=10 fim=12 quadril=0.158 sola=0.259
+SINK  mob_prima_donna jump end=12 ref=0.056/0.066 idle=0.057/0.066 worst=-0.000 quadro=2 pe=foot.R vsidle=-0.000 R=0,-0,5,8,14,22,31,35,35,35,35,35 L=0,-0,4,8,11,17,24,27,27,27,27,27 H=0,4,9,13,14,15,16,16,16,16,16,16
+FLOAT mob_prima_donna run max=0.038 quadro=15 quadros=1 fim=17 quadril=-0.047 sola=0.055
+SINK  mob_prima_donna run end=17 ref=0.444/0.114 idle=0.057/0.066 worst=-0.331 quadro=8 pe=foot.R vsidle=0.000 R=0,-13,-28,-30,-23,-25,-29,-33,-33,-28,-20,-14,-12,-3,4,5,0 L=0,5,13,19,21,30,37,38,33,20,5,3,10,8,4,-0,0 H=0,-1,-5,-8,-9,-8,-5,-1,0,-1,-5,-8,-9,-8,-5,-1,0
+FLOAT mob_prima_donna shout max=0.087 quadro=7 quadros=10 fim=21 quadril=0.079 sola=0.089
+SINK  mob_prima_donna shout end=21 ref=0.076/0.085 idle=0.057/0.066 worst=-0.000 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,0,0,0,5,9,9,9,9,9,9,9,7,3,0,0,0,0,0,0 L=0,-0,0,-0,0,4,10,10,10,10,10,10,10,8,4,1,1,0,0,0,0 H=0,-4,-12,-16,-10,2,8,8,8,8,8,8,8,6,2,0,0,0,0,0,0
+FLOAT mob_prima_donna summon max=0.114 quadro=9 quadros=7 fim=22 quadril=0.111 sola=0.116
+SINK  mob_prima_donna summon end=22 ref=0.076/0.085 idle=0.057/0.066 worst=-0.000 quadro=21 pe=foot.R vsidle=0.000 R=0,1,3,5,8,10,11,11,11,2,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,1,3,6,9,11,12,12,12,2,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,1,3,5,7,9,11,11,11,1,-9,-9,-9,-9,-9,-9,-9,-7,-5,-2,-1,0
+LOW   mob_prima_donna attack min=-0.012 quadro=6 peca=mob_prima_donna_body
+LOW   mob_prima_donna atk_spin min=-0.010 quadro=5 peca=mob_prima_donna_parts
+LOW   mob_prima_donna atk_sweep min=-0.051 quadro=8 peca=mob_prima_donna_parts
+LOW   mob_prima_donna atk_throw min=-0.011 quadro=5 peca=mob_prima_donna_body
+DIE   mob_prima_donna deitado=17 (0.67 s) cabeca: 1.22 1.20 1.16 0.96 0.74 0.72 0.75 0.49 0.23 0.34 0.35 0.26 0.23 0.23 0.23
+plant_feet mob_veil_dancer_rig atk_dual_b pernas-quadro=9 pior=0.024
+plant_feet mob_veil_dancer_rig block pernas-quadro=43 pior=0.016
+plant_feet mob_veil_dancer_rig jump pernas-quadro=4 pior=0.032
+plant_feet mob_veil_dancer_rig dash pernas-quadro=6 pior=0.010
+plant_feet mob_veil_dancer_rig hit pernas-quadro=8 pior=0.029
+plant_feet mob_veil_dancer_rig cast pernas-quadro=18 pior=0.038
+plant_feet mob_veil_dancer_rig atk_leap pernas-quadro=25 pior=0.111
+plant_feet mob_veil_dancer_rig atk_charge pernas-quadro=10 pior=0.045
+plant_feet mob_veil_dancer_rig atk_throw pernas-quadro=21 pior=0.027
+plant_feet mob_veil_dancer_rig atk_sweep pernas-quadro=18 pior=0.022
+plant_feet mob_veil_dancer_rig shout pernas-quadro=5 pior=0.021
+plant_feet mob_veil_dancer_rig atk_spin pernas-quadro=28 pior=0.076
+plant_feet mob_veil_dancer_rig attack pernas-quadro=4 pior=0.023
+plant_feet mob_veil_dancer_rig atk_dual_b pernas-quadro=9 pior=0.013
+plant_feet mob_veil_dancer_rig block pernas-quadro=43 pior=0.009
+plant_feet mob_veil_dancer_rig jump pernas-quadro=3 pior=0.012
+plant_feet mob_veil_dancer_rig dash pernas-quadro=12 pior=0.037
+plant_feet mob_veil_dancer_rig hit pernas-quadro=5 pior=0.009
+plant_feet mob_veil_dancer_rig cast pernas-quadro=19 pior=0.013
+plant_feet mob_veil_dancer_rig atk_leap pernas-quadro=26 pior=0.067
+plant_feet mob_veil_dancer_rig atk_charge pernas-quadro=15 pior=0.041
+plant_feet mob_veil_dancer_rig atk_sweep pernas-quadro=30 pior=0.034
+plant_feet mob_veil_dancer_rig shout pernas-quadro=7 pior=0.042
+plant_feet mob_veil_dancer_rig atk_spin pernas-quadro=28 pior=0.034
+plant_feet mob_veil_dancer_rig attack pernas-quadro=12 pior=0.009
+plant_feet mob_veil_dancer_rig atk_throw pernas-quadro=26 pior=0.034
+clear_ground mob_veil_dancer_rig die hand.R [(7, 3), (8, 36), (9, 33), (10, 111)]
+clear_ground mob_veil_dancer_rig dash hand.R [(1, 15), (9, 24), (10, 9)]
+clear_ground mob_veil_dancer_rig die hand.L [(11, 15)]
+CLIPS mob_veil_dancer atk_charge:18 atk_dual_b:12 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:15 attack:12 block:33 cast:20 dash:10 die:30 hit:11 idle:49 jump:12 run:17 shout:21
+HELD  mob_veil_dancer -
+FLOAT mob_veil_dancer idle max=0.013 quadro=7 quadros=0 fim=49 quadril=0.011 sola=0.012
+SINK  mob_veil_dancer idle end=49 ref=0.058/0.066 idle=0.058/0.066 worst=-0.015 quadro=43 pe=foot.L vsidle=-0.015 R=0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,0 L=0,0,1,1,1,1,2,2,2,1,1,1,1,0,0,-0,-0,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,-0,-1,-1,-1,-1,-1,-2,-2,-1,-1,-1,-1,-0,0 H=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_veil_dancer atk_charge max=0.021 quadro=5 quadros=1 fim=18 quadril=-0.057 sola=0.044
+SINK  mob_veil_dancer atk_charge end=18 ref=0.058/0.094 idle=0.058/0.066 worst=-0.029 quadro=16 pe=foot.L vsidle=-0.000 R=0,0,0,0,2,0,0,0,8,15,13,9,4,1,-0,0,1,2 L=0,-3,-3,5,12,11,3,-3,-3,-0,0,-2,-3,-3,-3,-3,-2,-1 H=0,-5,-10,-8,-6,-8,-10,-8,-5,-1,0,1,1,1,3,4,5,6
+FLOAT mob_veil_dancer atk_dual_b max=0.005 quadro=9 quadros=0 fim=12 quadril=0.003 sola=0.006
+SINK  mob_veil_dancer atk_dual_b end=12 ref=0.075/0.083 idle=0.058/0.066 worst=-0.000 quadro=5 pe=foot.L vsidle=0.000 R=0,0,-0,-0,0,0,0,-0,0,0,0,0 L=0,0,-0,-0,-0,-0,-0,-0,1,1,0,0 H=0,0,-1,-3,-4,-4,-4,-2,0,0,0,0
+FLOAT mob_veil_dancer atk_leap max=0.672 quadro=7 quadros=7 fim=22 quadril=0.639 sola=0.662
+SINK  mob_veil_dancer atk_leap end=22 ref=0.075/0.083 idle=0.058/0.066 worst=-0.000 quadro=21 pe=foot.R vsidle=0.000 R=0,-0,-0,0,14,52,72,72,69,62,23,-0,-0,-0,-0,-0,0,0,0,-0,-0,0 L=0,-0,0,0,10,47,67,67,64,57,17,0,0,0,0,0,-0,-0,0,-0,-0,0 H=0,-5,-15,-20,2,42,64,64,61,54,13,-23,-23,-23,-23,-23,-21,-17,-11,-6,-2,0
+FLOAT mob_veil_dancer atk_spin max=0.000 quadro=1 quadros=0 fim=16 quadril=0.000 sola=0.000
+SINK  mob_veil_dancer atk_spin end=16 ref=0.075/0.083 idle=0.058/0.066 worst=-0.000 quadro=15 pe=foot.L vsidle=0.000 R=0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,0,-0,-0,0,0,0,0,0,0,-0,-0,-0,-0,0 H=0,-6,-11,-10,-9,-7,-7,-7,-7,-7,-7,-7,-6,-3,-1,0
+FLOAT mob_veil_dancer atk_sweep max=0.000 quadro=1 quadros=0 fim=22 quadril=0.000 sola=0.000
+SINK  mob_veil_dancer atk_sweep end=22 ref=0.075/0.083 idle=0.058/0.066 worst=-0.001 quadro=21 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,1,1,1,1,1,0,0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-0,-1,-2,-3,-4,-7,-11,-11,-11,-11,-11,-11,-10,-8,-6,-4,-3,-2,-1,-0,0
+FLOAT mob_veil_dancer atk_throw max=0.000 quadro=1 quadros=0 fim=15 quadril=0.000 sola=0.000
+SINK  mob_veil_dancer atk_throw end=15 ref=0.075/0.083 idle=0.058/0.066 worst=-0.000 quadro=14 pe=foot.L vsidle=0.000 R=0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,0,0,0,0,0,-0,-0,-0,-0,0 H=0,-7,-11,-10,-7,-7,-7,-7,-7,-7,-7,-6,-3,-1,0
+FLOAT mob_veil_dancer attack max=0.002 quadro=9 quadros=0 fim=12 quadril=0.003 sola=0.002
+SINK  mob_veil_dancer attack end=12 ref=0.075/0.083 idle=0.058/0.066 worst=-0.000 quadro=3 pe=foot.R vsidle=0.000 R=0,0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-1,-3,-4,-4,-4,-2,0,0,0,0
+FLOAT mob_veil_dancer block max=0.003 quadro=29 quadros=0 fim=33 quadril=0.004 sola=0.003
+SINK  mob_veil_dancer block end=33 ref=0.039/0.057 idle=0.058/0.066 worst=-0.002 quadro=24 pe=foot.R vsidle=-0.021 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-2,-2,-2,-2,-3,-3,-3,-3,-3,-3,-3,-3,-2,-2,-2,-2,-1,-1,-1,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_veil_dancer cast max=0.071 quadro=8 quadros=3 fim=20 quadril=0.071 sola=0.071
+SINK  mob_veil_dancer cast end=20 ref=0.075/0.083 idle=0.058/0.066 worst=-0.000 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,6,7,7,2,-0,-0,-0,-0,-0,-0,-0,1,0,0,0 L=0,-0,-0,-0,2,6,7,7,2,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-2,-4,-2,2,6,7,7,1,-4,-4,-4,-4,-4,-3,-1,0,0,0,0
+FLOAT mob_veil_dancer dash max=0.000 quadro=3 quadros=0 fim=10 quadril=-0.085 sola=0.001
+SINK  mob_veil_dancer dash end=10 ref=0.058/0.121 idle=0.058/0.066 worst=-0.055 quadro=4 pe=foot.L vsidle=-0.000 R=0,0,0,0,17,0,0,0,0,0 L=0,2,7,-5,-5,-5,7,2,-2,-3 H=0,-4,-9,-6,-4,-6,-9,-6,-2,0
+FLOAT mob_veil_dancer die max=0.064 quadro=3 quadros=3 fim=30 quadril=0.056 sola=0.116
+SINK  mob_veil_dancer die end=30 ref=0.075/0.083 idle=0.058/0.066 worst=-0.321 quadro=10 pe=foot.L vsidle=-0.303 R=0,5,15,15,10,-1,-14,-22,-25,-26,-25,-23,-17,-10,-4,-1,-0,0,1,1,1,0,0,-0,-0,-0,-0,-0,-0,-0 L=0,2,6,2,-3,-10,-19,-26,-30,-32,-32,-30,-25,-17,-10,-6,-5,-5,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5,-5 H=0,3,6,3,-3,-13,-24,-35,-42,-45,-44,-41,-37,-35,-37,-40,-42,-41,-38,-36,-37,-39,-41,-42,-42,-42,-42,-42,-42,-42
+FLOAT mob_veil_dancer hit max=0.002 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.004
+SINK  mob_veil_dancer hit end=11 ref=0.075/0.083 idle=0.058/0.066 worst=-0.002 quadro=7 pe=foot.R vsidle=0.000 R=0,2,1,1,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-3,-3,-2,-1,-0,0,0,0,0
+FLOAT mob_veil_dancer jump max=0.239 quadro=8 quadros=10 fim=12 quadril=0.142 sola=0.229
+SINK  mob_veil_dancer jump end=12 ref=0.058/0.066 idle=0.058/0.066 worst=-0.002 quadro=2 pe=foot.R vsidle=-0.002 R=0,-0,4,8,12,20,28,31,31,31,31,31 L=0,-0,4,7,10,16,21,24,24,24,24,24 H=0,3,9,11,13,14,14,14,14,14,14,14
+FLOAT mob_veil_dancer run max=0.032 quadro=15 quadros=1 fim=17 quadril=-0.043 sola=0.049
+SINK  mob_veil_dancer run end=17 ref=0.399/0.109 idle=0.058/0.066 worst=-0.290 quadro=8 pe=foot.R vsidle=0.000 R=0,-11,-25,-27,-21,-22,-26,-29,-29,-24,-18,-12,-10,-3,3,5,0 L=0,5,11,16,18,26,32,33,29,18,4,2,8,7,3,-0,0 H=0,-1,-4,-7,-9,-7,-4,-1,0,-1,-4,-7,-9,-7,-4,-1,0
+FLOAT mob_veil_dancer shout max=0.079 quadro=7 quadros=10 fim=21 quadril=0.071 sola=0.080
+SINK  mob_veil_dancer shout end=21 ref=0.075/0.083 idle=0.058/0.066 worst=-0.000 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,0,0,0,4,8,8,8,8,8,8,8,6,2,0,0,0,0,0,0 L=0,-0,-0,0,-0,3,9,9,9,9,9,9,9,7,3,1,1,0,0,0,0 H=0,-4,-11,-14,-9,2,7,7,7,7,7,7,7,5,2,0,0,0,0,0,0
+LOW   mob_veil_dancer attack min=-0.034 quadro=5 peca=mob_veil_dancer_parts
+LOW   mob_veil_dancer atk_spin min=-0.027 quadro=15 peca=mob_veil_dancer_parts
+LOW   mob_veil_dancer atk_sweep min=-0.038 quadro=15 peca=mob_veil_dancer_parts
+LOW   mob_veil_dancer atk_throw min=-0.027 quadro=14 peca=mob_veil_dancer_parts
+DIE   mob_veil_dancer deitado=16 (0.62 s) cabeca: 1.12 1.10 1.06 0.89 0.69 0.67 0.70 0.45 0.21 0.31 0.32 0.23 0.21 0.21 0.21
+plant_feet mob_convert_rig block pernas-quadro=43 pior=0.016
+plant_feet mob_convert_rig hit pernas-quadro=8 pior=0.028
+plant_feet mob_convert_rig cast pernas-quadro=18 pior=0.037
+plant_feet mob_convert_rig atk_claw pernas-quadro=18 pior=0.041
+plant_feet mob_convert_rig shout pernas-quadro=5 pior=0.026
+plant_feet mob_convert_rig attack pernas-quadro=18 pior=0.041
+plant_feet mob_convert_rig block pernas-quadro=39 pior=0.006
+plant_feet mob_convert_rig hit pernas-quadro=5 pior=0.006
+plant_feet mob_convert_rig cast pernas-quadro=19 pior=0.009
+plant_feet mob_convert_rig atk_claw pernas-quadro=26 pior=0.029
+plant_feet mob_convert_rig shout pernas-quadro=7 pior=0.029
+plant_feet mob_convert_rig attack pernas-quadro=25 pior=0.029
+CLIPS mob_convert atk_claw:19 attack:18 block:33 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+HELD  mob_convert -
+FLOAT mob_convert idle max=0.012 quadro=7 quadros=0 fim=49 quadril=0.010 sola=0.011
+SINK  mob_convert idle end=49 ref=0.059/0.066 idle=0.059/0.066 worst=-0.014 quadro=43 pe=foot.L vsidle=-0.014 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,1,1,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,0 H=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_convert atk_claw max=0.058 quadro=4 quadros=2 fim=19 quadril=0.052 sola=0.061
+SINK  mob_convert atk_claw end=19 ref=0.075/0.082 idle=0.059/0.066 worst=-0.001 quadro=18 pe=foot.R vsidle=0.000 R=0,1,4,6,-0,-0,-0,-0,-0,-0,0,0,-0,-0,-0,-0,-0,-0,0 L=0,1,4,7,3,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,1,4,5,-4,-13,-13,-13,-13,-13,-12,-11,-9,-7,-5,-3,-2,-0,0
+FLOAT mob_convert attack max=0.051 quadro=3 quadros=1 fim=18 quadril=0.048 sola=0.053
+SINK  mob_convert attack end=18 ref=0.075/0.082 idle=0.059/0.066 worst=-0.001 quadro=17 pe=foot.R vsidle=0.000 R=0,2,5,2,-0,-0,-0,-0,-0,0,0,-0,-0,-0,-0,-0,-0,0 L=0,2,6,5,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,2,5,-1,-13,-13,-13,-13,-13,-12,-11,-9,-7,-5,-3,-2,-0,0
+FLOAT mob_convert block max=0.003 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.003
+SINK  mob_convert block end=33 ref=0.042/0.057 idle=0.059/0.066 worst=-0.002 quadro=23 pe=foot.R vsidle=-0.019 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-2,-2,-2,-2,-3,-3,-3,-3,-3,-3,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_convert cast max=0.064 quadro=8 quadros=3 fim=20 quadril=0.064 sola=0.064
+SINK  mob_convert cast end=20 ref=0.075/0.082 idle=0.059/0.066 worst=-0.000 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,5,6,6,2,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,5,6,6,2,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-2,-4,-2,2,5,6,6,1,-4,-4,-4,-4,-4,-3,-1,0,0,0,0
+FLOAT mob_convert die max=0.058 quadro=3 quadros=3 fim=30 quadril=0.051 sola=0.102
+SINK  mob_convert die end=30 ref=0.075/0.082 idle=0.059/0.066 worst=-0.293 quadro=10 pe=foot.L vsidle=-0.278 R=0,5,13,13,9,-1,-12,-20,-23,-24,-23,-21,-16,-10,-4,-2,-1,-1,-0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1 L=0,2,6,2,-3,-10,-17,-23,-28,-29,-29,-28,-23,-16,-10,-6,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,3,5,3,-3,-12,-22,-31,-38,-41,-40,-37,-34,-32,-33,-37,-38,-37,-34,-33,-34,-36,-38,-38,-38,-38,-38,-38,-38,-38
+FLOAT mob_convert hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.003
+SINK  mob_convert hit end=11 ref=0.075/0.082 idle=0.059/0.066 worst=-0.001 quadro=5 pe=foot.R vsidle=0.000 R=0,2,1,1,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-3,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_convert run max=0.027 quadro=15 quadros=1 fim=17 quadril=-0.039 sola=0.042
+SINK  mob_convert run end=17 ref=0.360/0.107 idle=0.059/0.066 worst=-0.254 quadro=8 pe=foot.R vsidle=0.000 R=0,-10,-22,-23,-18,-20,-23,-25,-25,-21,-16,-11,-9,-3,3,4,0 L=0,4,10,14,16,23,28,29,25,15,4,2,7,6,3,-0,0 H=0,-1,-4,-7,-8,-7,-4,-1,0,-1,-4,-7,-8,-7,-4,-1,0
+FLOAT mob_convert shout max=0.071 quadro=7 quadros=10 fim=21 quadril=0.064 sola=0.074
+SINK  mob_convert shout end=21 ref=0.075/0.082 idle=0.059/0.066 worst=-0.000 quadro=2 pe=foot.L vsidle=0.000 R=0,-0,0,-0,0,4,7,7,7,7,7,7,7,5,2,0,0,0,0,0,0 L=0,-0,0,-0,-0,3,8,8,8,8,8,8,8,7,3,1,1,0,0,0,0 H=0,-3,-10,-13,-8,1,6,6,6,6,6,6,6,5,2,0,0,0,0,0,0
+LOW   mob_convert attack min=-0.034 quadro=15 peca=mob_convert_parts
+DIE   mob_convert deitado=16 (0.62 s) cabeca: 1.05 1.11 1.06 0.85 0.63 0.62 0.72 0.54 0.33 0.42 0.43 0.35 0.33 0.33 0.33
+plant_feet mob_grave_hauler_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_grave_hauler_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_grave_hauler_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_grave_hauler_rig attack pernas-quadro=16 pior=0.037
+clear_ground mob_grave_hauler_rig die hand.R [(8, 6), (9, 18), (10, 18)]
+clear_ground mob_grave_hauler_rig attack hand.R [(5, 15), (6, 21), (7, 27)]
+CLIPS mob_grave_hauler attack:15 block:33 cast:20 die:30 hit:11 idle:49 run:17
+HELD  mob_grave_hauler wpn_main_mace2h:hand.R
+FLOAT mob_grave_hauler idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_grave_hauler idle min=0.255 quadro=42 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=49
+SINK  mob_grave_hauler idle end=49 ref=0.102/0.107 idle=0.102/0.107 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_grave_hauler attack max=0.029 quadro=4 quadros=1 fim=15 quadril=0.030 sola=0.022
+WPN   mob_grave_hauler attack min=0.036 quadro=6 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=15
+SINK  mob_grave_hauler attack end=15 ref=0.114/0.119 idle=0.102/0.107 worst=-0.000 quadro=14 pe=foot.R vsidle=0.000 R=0,0,3,4,0,0,-0,0,-0,-0,-0,-0,-0,-0,0 L=0,-0,1,3,4,3,2,1,-0,-0,-0,-0,-0,-0,0 H=0,-1,2,3,-6,-8,-8,-8,-7,-6,-5,-3,-1,-0,0
+FLOAT mob_grave_hauler block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_grave_hauler block min=0.384 quadro=10 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=33
+SINK  mob_grave_hauler block end=33 ref=0.089/0.098 idle=0.102/0.107 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.014 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_grave_hauler cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_grave_hauler cast min=0.156 quadro=15 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=20
+SINK  mob_grave_hauler cast end=20 ref=0.114/0.119 idle=0.102/0.107 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_grave_hauler die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.077
+WPN   mob_grave_hauler die min=-0.191 quadro=10 peca=wpn_main_mace2h osso=hand.R abaixo=5 fim=30
+SINK  mob_grave_hauler die end=30 ref=0.114/0.119 idle=0.102/0.107 worst=-0.233 quadro=11 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-18,-15,-11,-9,-8,-8,-7,-7,-6,-6,-7,-7,-8,-8,-8,-8,-8,-8,-8 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-19,-15,-12,-10,-10,-9,-9,-8,-8,-9,-9,-10,-10,-10,-10,-10,-10,-10 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-30,-28,-28,-30,-33,-35,-33,-31,-30,-31,-32,-34,-35,-35,-35,-35,-35,-35,-35
+FLOAT mob_grave_hauler hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_grave_hauler hit min=0.278 quadro=7 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=11
+SINK  mob_grave_hauler hit end=11 ref=0.114/0.119 idle=0.102/0.107 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_grave_hauler run max=0.016 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.025
+WPN   mob_grave_hauler run min=0.128 quadro=13 peca=wpn_main_mace2h osso=hand.R abaixo=0 fim=17
+SINK  mob_grave_hauler run end=17 ref=0.314/0.140 idle=0.102/0.107 worst=-0.176 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-17,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,17,10,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+LOW   mob_grave_hauler attack min=-0.009 quadro=9 peca=arm_leather_boots_boots
+DIE   mob_grave_hauler deitado=16 (0.62 s) cabeca: 0.99 1.05 1.01 0.84 0.65 0.65 0.73 0.53 0.31 0.40 0.41 0.33 0.31 0.31 0.31
+plant_feet mob_votive_blade_rig atk_1h_a pernas-quadro=8 pior=0.009
+plant_feet mob_votive_blade_rig atk_1h_b pernas-quadro=13 pior=0.020
+plant_feet mob_votive_blade_rig atk_thrust pernas-quadro=14 pior=0.047
+plant_feet mob_votive_blade_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_votive_blade_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_votive_blade_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_votive_blade_rig attack pernas-quadro=8 pior=0.009
+CLIPS mob_votive_blade atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+HELD  mob_votive_blade mob_votive_blade_elbowR:forearm.R mob_votive_blade_elbowL:forearm.L mob_votive_blade_bracerL:forearm.L mob_votive_blade_bracerrimL:forearm.L wpn_main_sword:hand.R
+FLOAT mob_votive_blade idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_votive_blade idle min=0.432 quadro=16 peca=wpn_main_sword osso=hand.R abaixo=0 fim=49
+SINK  mob_votive_blade idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_votive_blade atk_1h_a max=0.009 quadro=6 quadros=0 fim=16 quadril=-0.010 sola=0.004
+WPN   mob_votive_blade atk_1h_a min=0.432 quadro=2 peca=wpn_main_sword osso=hand.R abaixo=0 fim=16
+SINK  mob_votive_blade atk_1h_a end=16 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=7 pe=foot.L vsidle=0.000 R=0,0,0,0,1,1,0,0,-0,-0,-0,-0,0,0,0,0 L=0,0,0,0,1,1,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,0,0,-0,-1,-2,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_votive_blade atk_1h_b max=0.002 quadro=13 quadros=0 fim=16 quadril=0.002 sola=0.002
+WPN   mob_votive_blade atk_1h_b min=0.382 quadro=9 peca=wpn_main_sword osso=hand.R abaixo=0 fim=16
+SINK  mob_votive_blade atk_1h_b end=16 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=5 pe=foot.L vsidle=0.000 R=0,0,0,0,0,1,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,0,0,0,-0,0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,0,0,-0,-1,-2,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_votive_blade atk_thrust max=0.006 quadro=2 quadros=0 fim=16 quadril=0.005 sola=0.006
+WPN   mob_votive_blade atk_thrust min=0.457 quadro=12 peca=wpn_main_sword osso=hand.R abaixo=0 fim=16
+SINK  mob_votive_blade atk_thrust end=16 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=10 pe=foot.L vsidle=0.000 R=0,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0 L=0,1,0,-0,-0,0,0,0,0,-0,-0,0,0,0,0,0 H=0,0,-4,-5,-5,-6,-6,-6,-6,-4,-1,0,0,0,0,0
+FLOAT mob_votive_blade attack max=0.011 quadro=4 quadros=0 fim=14 quadril=-0.005 sola=0.006
+WPN   mob_votive_blade attack min=0.452 quadro=11 peca=wpn_main_sword osso=hand.R abaixo=0 fim=14
+SINK  mob_votive_blade attack end=14 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=5 pe=foot.L vsidle=0.000 R=0,0,0,1,0,0,-0,-0,-0,-0,0,0,0,0 L=0,0,0,1,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,0,-0,-2,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_votive_blade block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_votive_blade block min=0.583 quadro=9 peca=mob_votive_blade_bracerrimL osso=forearm.L abaixo=0 fim=33
+SINK  mob_votive_blade block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.015 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_votive_blade cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_votive_blade cast min=0.436 quadro=4 peca=wpn_main_sword osso=hand.R abaixo=0 fim=20
+SINK  mob_votive_blade cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_votive_blade die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.072
+WPN   mob_votive_blade die min=-0.017 quadro=9 peca=wpn_main_sword osso=hand.R abaixo=2 fim=30
+SINK  mob_votive_blade die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_votive_blade hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_votive_blade hit min=0.448 quadro=8 peca=wpn_main_sword osso=hand.R abaixo=0 fim=11
+SINK  mob_votive_blade hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_votive_blade run max=0.017 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.029
+WPN   mob_votive_blade run min=0.386 quadro=5 peca=wpn_main_sword osso=hand.R abaixo=0 fim=17
+SINK  mob_votive_blade run end=17 ref=0.275/0.099 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+LOW   mob_votive_blade attack min=-0.045 quadro=5 peca=arm_leather_boots_boots
+DIE   mob_votive_blade deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_votive_banner_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_votive_banner_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_votive_banner_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_votive_banner_rig atk_throw pernas-quadro=21 pior=0.024
+plant_feet mob_votive_banner_rig shout pernas-quadro=8 pior=0.039
+plant_feet mob_votive_banner_rig buff_focus pernas-quadro=20 pior=0.056
+plant_feet mob_votive_banner_rig attack pernas-quadro=8 pior=0.009
+clear_ground mob_votive_banner_rig atk_throw hand.R [(7, 39), (8, 24), (9, 21), (10, 33), (11, 63)]
+CLIPS mob_votive_banner atk_throw:16 attack:14 block:33 buff_focus:20 cast:20 die:30 hit:11 idle:49 run:17 shout:21
+HELD  mob_votive_banner mob_votive_banner_elbowR:forearm.R mob_votive_banner_elbowL:forearm.L mob_votive_banner_bracerL:forearm.L mob_votive_banner_bracerrimL:forearm.L wpn_main_mace:hand.R
+FLOAT mob_votive_banner idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_votive_banner idle min=0.390 quadro=17 peca=wpn_main_mace osso=hand.R abaixo=0 fim=49
+SINK  mob_votive_banner idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_votive_banner atk_throw max=0.006 quadro=4 quadros=0 fim=16 quadril=0.000 sola=0.000
+WPN   mob_votive_banner atk_throw min=0.022 quadro=10 peca=wpn_main_mace osso=hand.R abaixo=0 fim=16
+SINK  mob_votive_banner atk_throw end=16 ref=0.074/0.079 idle=0.062/0.067 worst=-0.002 quadro=15 pe=foot.L vsidle=0.000 R=0,-0,0,1,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,0,0,-1,-2,-3,-3,-3,-3,-3,-3,-2,-1,-0,0
+FLOAT mob_votive_banner attack max=0.011 quadro=4 quadros=0 fim=14 quadril=-0.005 sola=0.006
+WPN   mob_votive_banner attack min=0.370 quadro=8 peca=wpn_main_mace osso=hand.R abaixo=0 fim=14
+SINK  mob_votive_banner attack end=14 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=5 pe=foot.L vsidle=0.000 R=0,0,0,1,0,0,-0,-0,-0,-0,0,0,0,0 L=0,0,0,1,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,0,-0,-2,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_votive_banner block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_votive_banner block min=0.583 quadro=9 peca=mob_votive_banner_bracerrimL osso=forearm.L abaixo=0 fim=33
+SINK  mob_votive_banner block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.015 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_votive_banner buff_focus max=0.095 quadro=10 quadros=6 fim=20 quadril=0.090 sola=0.083
+WPN   mob_votive_banner buff_focus min=0.319 quadro=5 peca=wpn_main_mace osso=hand.R abaixo=0 fim=20
+SINK  mob_votive_banner buff_focus end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=19 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,0,0,3,7,9,9,8,6,2,0,-0,-0,-0,-0,-0,0 L=0,-0,0,-0,-0,0,2,8,10,10,9,6,3,1,-0,-0,-0,-0,-0,0 H=0,-2,-6,-10,-12,-8,1,7,9,9,8,5,2,-0,-2,-2,-2,-1,-0,0
+FLOAT mob_votive_banner cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_votive_banner cast min=0.410 quadro=4 peca=wpn_main_mace osso=hand.R abaixo=0 fim=20
+SINK  mob_votive_banner cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_votive_banner die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.072
+WPN   mob_votive_banner die min=-0.120 quadro=10 peca=wpn_main_mace osso=hand.R abaixo=2 fim=30
+SINK  mob_votive_banner die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_votive_banner hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_votive_banner hit min=0.406 quadro=8 peca=wpn_main_mace osso=hand.R abaixo=0 fim=11
+SINK  mob_votive_banner hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_votive_banner run max=0.017 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.029
+WPN   mob_votive_banner run min=0.351 quadro=5 peca=wpn_main_mace osso=hand.R abaixo=0 fim=17
+SINK  mob_votive_banner run end=17 ref=0.275/0.099 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+FLOAT mob_votive_banner shout max=0.055 quadro=7 quadros=9 fim=21 quadril=0.050 sola=0.057
+WPN   mob_votive_banner shout min=0.317 quadro=4 peca=wpn_main_mace osso=hand.R abaixo=0 fim=21
+SINK  mob_votive_banner shout end=21 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,3,5,5,5,5,5,5,5,4,2,0,0,0,0,0,0 L=0,-0,-0,-0,0,2,6,6,6,6,6,6,6,5,2,1,0,0,0,0,0 H=0,-3,-7,-10,-6,1,5,5,5,5,5,5,5,4,1,0,0,0,0,0,0
+LOW   mob_votive_banner attack min=-0.045 quadro=5 peca=arm_leather_boots_boots
+LOW   mob_votive_banner atk_throw min=-0.045 quadro=5 peca=arm_leather_boots_boots
+DIE   mob_votive_banner deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_votive_blade_elf_g2_rig atk_1h_a pernas-quadro=8 pior=0.009
+plant_feet mob_votive_blade_elf_g2_rig atk_1h_b pernas-quadro=13 pior=0.020
+plant_feet mob_votive_blade_elf_g2_rig atk_thrust pernas-quadro=14 pior=0.047
+plant_feet mob_votive_blade_elf_g2_rig block pernas-quadro=44 pior=0.016
+plant_feet mob_votive_blade_elf_g2_rig hit pernas-quadro=9 pior=0.026
+plant_feet mob_votive_blade_elf_g2_rig cast pernas-quadro=19 pior=0.035
+plant_feet mob_votive_blade_elf_g2_rig attack pernas-quadro=8 pior=0.009
+CLIPS mob_votive_blade_elf_g2 atk_1h_a:16 atk_1h_b:16 atk_thrust:16 attack:14 block:33 cast:20 die:30 hit:11 idle:49 run:17
+HELD  mob_votive_blade_elf_g2 mob_votive_blade_elf_g2_elbowR:forearm.R mob_votive_blade_elf_g2_bracerR:forearm.R mob_votive_blade_elf_g2_bracerrimR:forearm.R mob_votive_blade_elf_g2_elbowL:forearm.L mob_votive_blade_elf_g2_bracerL:forearm.L mob_votive_blade_elf_g2_bracerrimL:forearm.L wpn_main_sword:hand.R
+FLOAT mob_votive_blade_elf_g2 idle max=0.009 quadro=7 quadros=0 fim=49 quadril=0.008 sola=0.008
+WPN   mob_votive_blade_elf_g2 idle min=0.432 quadro=16 peca=wpn_main_sword osso=hand.R abaixo=0 fim=49
+SINK  mob_votive_blade_elf_g2 idle end=49 ref=0.062/0.067 idle=0.062/0.067 worst=-0.010 quadro=43 pe=foot.L vsidle=-0.010 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,0,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-0,-0,-1,-1,-1,-0,-0,-0,0,0,0,0,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_votive_blade_elf_g2 atk_1h_a max=0.009 quadro=6 quadros=0 fim=16 quadril=-0.010 sola=0.003
+WPN   mob_votive_blade_elf_g2 atk_1h_a min=0.432 quadro=2 peca=wpn_main_sword osso=hand.R abaixo=0 fim=16
+SINK  mob_votive_blade_elf_g2 atk_1h_a end=16 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=7 pe=foot.L vsidle=0.000 R=0,0,0,0,1,1,0,0,-0,-0,-0,-0,0,0,0,0 L=0,0,0,0,1,1,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,0,0,-0,-1,-2,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_votive_blade_elf_g2 atk_1h_b max=0.002 quadro=13 quadros=0 fim=16 quadril=0.002 sola=0.002
+WPN   mob_votive_blade_elf_g2 atk_1h_b min=0.382 quadro=9 peca=wpn_main_sword osso=hand.R abaixo=0 fim=16
+SINK  mob_votive_blade_elf_g2 atk_1h_b end=16 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=5 pe=foot.L vsidle=0.000 R=0,0,0,0,0,1,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,0,0,0,-0,0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,0,0,-0,-1,-2,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_votive_blade_elf_g2 atk_thrust max=0.006 quadro=2 quadros=0 fim=16 quadril=0.005 sola=0.006
+WPN   mob_votive_blade_elf_g2 atk_thrust min=0.457 quadro=12 peca=wpn_main_sword osso=hand.R abaixo=0 fim=16
+SINK  mob_votive_blade_elf_g2 atk_thrust end=16 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=10 pe=foot.L vsidle=0.000 R=0,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0 L=0,1,0,-0,-0,0,0,0,0,-0,-0,0,0,0,0,0 H=0,0,-4,-5,-5,-6,-6,-6,-6,-4,-1,0,0,0,0,0
+FLOAT mob_votive_blade_elf_g2 attack max=0.011 quadro=4 quadros=0 fim=14 quadril=-0.005 sola=0.005
+WPN   mob_votive_blade_elf_g2 attack min=0.452 quadro=11 peca=wpn_main_sword osso=hand.R abaixo=0 fim=14
+SINK  mob_votive_blade_elf_g2 attack end=14 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=5 pe=foot.L vsidle=0.000 R=0,0,0,1,0,0,-0,-0,-0,-0,0,0,0,0 L=0,0,0,1,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,0,-0,-2,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_votive_blade_elf_g2 block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+WPN   mob_votive_blade_elf_g2 block min=0.594 quadro=9 peca=mob_votive_blade_elf_g2_bracerrimL osso=forearm.L abaixo=0 fim=33
+SINK  mob_votive_blade_elf_g2 block end=33 ref=0.049/0.058 idle=0.062/0.067 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.014 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_votive_blade_elf_g2 cast max=0.050 quadro=8 quadros=3 fim=20 quadril=0.050 sola=0.050
+WPN   mob_votive_blade_elf_g2 cast min=0.436 quadro=4 peca=wpn_main_sword osso=hand.R abaixo=0 fim=20
+SINK  mob_votive_blade_elf_g2 cast end=20 ref=0.074/0.079 idle=0.062/0.067 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,4,5,5,1,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-1,-3,-2,2,4,5,5,1,-3,-3,-3,-3,-3,-2,-1,0,0,0,0
+FLOAT mob_votive_blade_elf_g2 die max=0.045 quadro=3 quadros=1 fim=30 quadril=0.040 sola=0.068
+WPN   mob_votive_blade_elf_g2 die min=-0.017 quadro=9 peca=wpn_main_sword osso=hand.R abaixo=2 fim=30
+SINK  mob_votive_blade_elf_g2 die end=30 ref=0.074/0.079 idle=0.062/0.067 worst=-0.233 quadro=10 pe=foot.L vsidle=-0.221 R=0,4,10,9,6,-2,-10,-16,-19,-19,-19,-17,-13,-9,-5,-3,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2 L=0,2,4,2,-2,-7,-13,-19,-22,-23,-23,-22,-18,-13,-8,-5,-5,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5 H=0,2,4,2,-2,-9,-17,-24,-30,-32,-31,-29,-26,-25,-26,-28,-30,-29,-27,-26,-26,-28,-29,-30,-30,-30,-30,-30,-30,-30
+FLOAT mob_votive_blade_elf_g2 hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.001
+WPN   mob_votive_blade_elf_g2 hit min=0.448 quadro=8 peca=wpn_main_sword osso=hand.R abaixo=0 fim=11
+SINK  mob_votive_blade_elf_g2 hit end=11 ref=0.074/0.079 idle=0.062/0.067 worst=-0.000 quadro=7 pe=foot.R vsidle=0.000 R=0,1,0,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_votive_blade_elf_g2 run max=0.016 quadro=15 quadros=0 fim=17 quadril=-0.030 sola=0.030
+WPN   mob_votive_blade_elf_g2 run min=0.385 quadro=5 peca=wpn_main_sword osso=hand.R abaixo=0 fim=17
+SINK  mob_votive_blade_elf_g2 run end=17 ref=0.275/0.100 idle=0.062/0.067 worst=-0.177 quadro=8 pe=foot.R vsidle=0.000 R=0,-7,-15,-17,-13,-14,-16,-18,-18,-15,-11,-8,-7,-2,2,3,0 L=0,3,7,10,11,15,19,20,18,11,2,1,4,4,2,-0,0 H=0,-1,-3,-5,-6,-5,-3,-1,0,-1,-3,-5,-6,-5,-3,-1,0
+LOW   mob_votive_blade_elf_g2 attack min=-0.043 quadro=5 peca=arm_leather_boots_boots
+DIE   mob_votive_blade_elf_g2 deitado=16 (0.62 s) cabeca: 0.99 0.94 0.93 0.82 0.68 0.67 0.67 0.41 0.18 0.27 0.28 0.20 0.18 0.18 0.18
+plant_feet mob_hargo_rig block pernas-quadro=43 pior=0.014
+plant_feet mob_hargo_rig jump pernas-quadro=4 pior=0.031
+plant_feet mob_hargo_rig dash pernas-quadro=9 pior=0.021
+plant_feet mob_hargo_rig hit pernas-quadro=8 pior=0.027
+plant_feet mob_hargo_rig cast pernas-quadro=18 pior=0.037
+plant_feet mob_hargo_rig cast_ground pernas-quadro=15 pior=0.066
+plant_feet mob_hargo_rig cast_channel pernas-quadro=30 pior=0.086
+plant_feet mob_hargo_rig cast_target pernas-quadro=18 pior=0.006
+plant_feet mob_hargo_rig atk_leap pernas-quadro=26 pior=0.119
+plant_feet mob_hargo_rig atk_charge pernas-quadro=13 pior=0.055
+plant_feet mob_hargo_rig atk_throw pernas-quadro=21 pior=0.026
+plant_feet mob_hargo_rig summon pernas-quadro=22 pior=0.052
+plant_feet mob_hargo_rig atk_sweep pernas-quadro=22 pior=0.026
+plant_feet mob_hargo_rig atk_claw pernas-quadro=25 pior=0.046
+plant_feet mob_hargo_rig shout pernas-quadro=6 pior=0.030
+plant_feet mob_hargo_rig cast_fire pernas-quadro=27 pior=0.026
+plant_feet mob_hargo_rig cast_ice pernas-quadro=11 pior=0.018
+plant_feet mob_hargo_rig cast_bolt pernas-quadro=14 pior=0.036
+plant_feet mob_hargo_rig cast_holy pernas-quadro=8 pior=0.039
+plant_feet mob_hargo_rig cast_shadow pernas-quadro=17 pior=0.090
+plant_feet mob_hargo_rig cast_nature pernas-quadro=14 pior=0.129
+plant_feet mob_hargo_rig buff_guard pernas-quadro=17 pior=0.069
+plant_feet mob_hargo_rig buff_focus pernas-quadro=20 pior=0.039
+plant_feet mob_hargo_rig atk_spin pernas-quadro=28 pior=0.076
+plant_feet mob_hargo_rig attack pernas-quadro=7 pior=0.043
+plant_feet mob_hargo_rig block pernas-quadro=33 pior=0.005
+plant_feet mob_hargo_rig jump pernas-quadro=2 pior=0.006
+plant_feet mob_hargo_rig dash pernas-quadro=12 pior=0.019
+plant_feet mob_hargo_rig hit pernas-quadro=5 pior=0.004
+plant_feet mob_hargo_rig cast pernas-quadro=19 pior=0.006
+plant_feet mob_hargo_rig cast_ground pernas-quadro=17 pior=0.021
+plant_feet mob_hargo_rig cast_channel pernas-quadro=34 pior=0.021
+plant_feet mob_hargo_rig cast_target pernas-quadro=17 pior=0.004
+plant_feet mob_hargo_rig atk_leap pernas-quadro=26 pior=0.034
+plant_feet mob_hargo_rig atk_charge pernas-quadro=15 pior=0.021
+plant_feet mob_hargo_rig atk_throw pernas-quadro=20 pior=0.006
+plant_feet mob_hargo_rig summon pernas-quadro=20 pior=0.013
+plant_feet mob_hargo_rig atk_sweep pernas-quadro=28 pior=0.017
+plant_feet mob_hargo_rig atk_claw pernas-quadro=26 pior=0.021
+plant_feet mob_hargo_rig shout pernas-quadro=7 pior=0.021
+plant_feet mob_hargo_rig cast_fire pernas-quadro=25 pior=0.017
+plant_feet mob_hargo_rig cast_ice pernas-quadro=13 pior=0.013
+plant_feet mob_hargo_rig cast_bolt pernas-quadro=19 pior=0.019
+plant_feet mob_hargo_rig cast_holy pernas-quadro=10 pior=0.025
+plant_feet mob_hargo_rig cast_shadow pernas-quadro=15 pior=0.034
+plant_feet mob_hargo_rig cast_nature pernas-quadro=14 pior=0.044
+plant_feet mob_hargo_rig buff_guard pernas-quadro=18 pior=0.032
+plant_feet mob_hargo_rig buff_focus pernas-quadro=18 pior=0.025
+plant_feet mob_hargo_rig atk_spin pernas-quadro=26 pior=0.017
+plant_feet mob_hargo_rig attack pernas-quadro=12 pior=0.019
+clear_ground mob_hargo_rig die hand.R [(12, 3), (16, 12), (17, 24), (18, 9), (19, 9), (20, 21), (21, 3), (22, 9), (23, 12), (24, 24), (25, 3), (26, 3), (27, 6), (28, 6), (29, 12), (30, 24)]
+clear_ground mob_hargo_rig dash hand.R [(2, 12), (3, 45), (4, 30), (5, 48), (6, 30), (7, 45)]
+clear_ground mob_hargo_rig cast hand.R [(17, 159), (16, 27)]
+clear_ground mob_hargo_rig cast_ground hand.R [(3, 81), (9, 84), (10, 90), (11, 27), (12, 24), (13, 48), (14, 96)]
+clear_ground mob_hargo_rig cast_channel hand.R [(3, 24), (4, 42)]
+clear_ground mob_hargo_rig cast_target hand.R [(6, 99)]
+clear_ground mob_hargo_rig atk_leap hand.R [(3, 48), (4, 51), (11, 69), (12, 93), (13, 27), (14, 27), (15, 51), (16, 102), (2, 15)]
+clear_ground mob_hargo_rig atk_charge hand.R [(1, 174), (2, 27), (14, 171), (12, 27), (13, 12)]
+clear_ground mob_hargo_rig atk_throw hand.R [(7, 33), (8, 24), (9, 24), (10, 48), (11, 90)]
+clear_ground mob_hargo_rig summon hand.R [(3, 33), (4, 75), (10, 132)]
+clear_ground mob_hargo_rig atk_sweep hand.R [(17, 126), (15, 105), (16, 15), (14, 36)]
+clear_ground mob_hargo_rig atk_claw hand.R [(2, 6), (5, 84), (6, 90), (7, 27), (8, 24), (9, 48), (10, 96), (12, 3)]
+clear_ground mob_hargo_rig shout hand.R [(3, 42), (4, 54), (16, 153), (17, 15), (18, 15), (19, 9)]
+clear_ground mob_hargo_rig cast_fire hand.R [(7, 45), (16, 159), (14, 66), (15, 6)]
+clear_ground mob_hargo_rig cast_ice hand.R [(17, 141), (15, 75), (14, 36), (16, 6)]
+clear_ground mob_hargo_rig cast_bolt hand.R [(3, 87), (6, 90), (7, 93), (8, 24), (9, 27), (10, 48), (11, 96), (4, 87)]
+clear_ground mob_hargo_rig cast_holy hand.R [(3, 30), (4, 42), (5, 15), (6, 45), (7, 6)]
+clear_ground mob_hargo_rig cast_shadow hand.R [(2, 18), (4, 48), (5, 54), (7, 123), (8, 93), (6, 180)]
+clear_ground mob_hargo_rig cast_nature hand.R [(3, 6), (4, 66), (5, 102), (6, 45), (7, 105), (17, 144), (18, 141), (19, 3), (16, 6), (15, 12)]
+clear_ground mob_hargo_rig buff_guard hand.R [(15, 165), (16, 3), (14, 18)]
+clear_ground mob_hargo_rig buff_focus hand.R [(4, 27), (5, 36)]
+clear_ground mob_hargo_rig atk_spin hand.R [(2, 21), (14, 6)]
+clear_ground mob_hargo_rig attack hand.R [(5, 48), (6, 12), (7, 15), (8, 24), (9, 48)]
+clear_ground mob_hargo_rig maul hand.R [(3, 105), (6, 87), (7, 90), (8, 27), (9, 24), (10, 48), (11, 96), (13, 3)]
+clear_ground mob_hargo_rig pounce hand.R [(2, 42), (3, 42), (4, 69), (9, 93), (10, 24), (11, 27), (12, 51), (13, 102)]
+clear_ground mob_hargo_rig slam hand.R [(8, 90), (9, 21), (10, 30), (11, 48), (12, 96)]
+clear_ground mob_hargo_rig roar hand.R [(3, 42), (4, 54), (16, 153), (17, 15), (18, 15), (19, 9)]
+clear_ground mob_hargo_rig brace hand.R [(15, 165), (16, 3), (14, 18)]
+plant_feet mob_hargo_rig maul pernas-quadro=1 pior=0.007
+CLIPS mob_hargo atk_charge:18 atk_claw:19 atk_leap:22 atk_spin:16 atk_sweep:22 atk_throw:16 attack:15 block:33 brace:19 buff_focus:20 buff_guard:19 cast:20 cast_bolt:19 cast_channel:24 cast_fire:21 cast_ground:22 cast_holy:21 cast_ice:21 cast_nature:22 cast_shadow:21 cast_target:18 dash:10 die:30 hit:11 idle:49 jump:12 maul:20 pounce:19 roar:21 run:17 shout:21 slam:20 summon:22
+HELD  mob_hargo -
+FLOAT mob_hargo idle max=0.011 quadro=7 quadros=0 fim=49 quadril=0.010 sola=0.010
+SINK  mob_hargo idle end=49 ref=0.120/0.126 idle=0.120/0.126 worst=-0.013 quadro=43 pe=foot.L vsidle=-0.013 R=0,0,0,1,1,1,1,1,1,1,1,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 L=0,0,1,1,1,1,1,1,1,1,1,1,1,0,0,-0,-0,-1,-1,-1,-1,-0,-0,-0,0,0,0,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-0,-0,0 H=0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0,0,0,1,1,1,1,1,1,1,0,0,0,-0,-0,-1,-1,-1,-1,-1,-1,-1,-0,-0,0
+FLOAT mob_hargo atk_charge max=0.015 quadro=5 quadros=0 fim=18 quadril=-0.048 sola=0.024
+SINK  mob_hargo atk_charge end=18 ref=0.120/0.148 idle=0.120/0.126 worst=-0.022 quadro=16 pe=foot.L vsidle=-0.000 R=0,0,0,0,1,0,0,0,6,12,11,7,3,1,-0,0,1,1 L=0,-2,-2,4,9,9,2,-2,-2,-0,0,-1,-2,-2,-2,-2,-1,-1 H=0,-4,-8,-7,-5,-7,-8,-7,-4,-1,0,1,1,1,2,3,4,5
+FLOAT mob_hargo atk_claw max=0.055 quadro=4 quadros=2 fim=19 quadril=0.048 sola=0.057
+SINK  mob_hargo atk_claw end=19 ref=0.134/0.141 idle=0.120/0.126 worst=-0.001 quadro=18 pe=foot.R vsidle=0.000 R=0,1,4,5,-0,-0,-0,-0,-0,-0,-0,0,0,-0,-0,-0,-0,-0,0 L=0,1,4,7,2,-0,-0,-0,-0,-0,-0,-0,0,-0,-0,-0,-0,-0,0 H=0,1,4,5,-4,-12,-12,-12,-12,-12,-12,-10,-9,-7,-5,-3,-1,-0,0
+FLOAT mob_hargo atk_leap max=0.572 quadro=7 quadros=7 fim=22 quadril=0.545 sola=0.568
+SINK  mob_hargo atk_leap end=22 ref=0.134/0.141 idle=0.120/0.126 worst=-0.000 quadro=21 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,12,44,61,61,59,53,19,-0,-0,-0,-0,-0,-0,-0,0,-0,-0,0 L=0,-0,-0,-0,8,40,57,57,55,49,15,-0,-0,-0,-0,-0,0,-0,-0,-0,-0,0 H=0,-4,-13,-17,2,36,54,54,52,46,11,-19,-19,-19,-19,-19,-18,-14,-10,-5,-1,0
+FLOAT mob_hargo atk_spin max=0.000 quadro=4 quadros=0 fim=16 quadril=-0.089 sola=0.000
+SINK  mob_hargo atk_spin end=16 ref=0.134/0.141 idle=0.120/0.126 worst=-0.002 quadro=15 pe=foot.L vsidle=0.000 R=0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,0,0,-0,-0,-0,-0,-0,-0,-0,-0,0,-0,-0,0 H=0,-5,-10,-9,-7,-6,-6,-6,-6,-6,-6,-6,-5,-3,-1,0
+FLOAT mob_hargo atk_sweep max=0.000 quadro=1 quadros=0 fim=22 quadril=0.000 sola=0.000
+SINK  mob_hargo atk_sweep end=22 ref=0.134/0.141 idle=0.120/0.126 worst=-0.002 quadro=2 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-0,-1,-2,-2,-3,-6,-10,-10,-10,-10,-10,-9,-8,-7,-5,-4,-2,-1,-1,-0,0
+FLOAT mob_hargo atk_throw max=0.007 quadro=4 quadros=0 fim=16 quadril=0.000 sola=0.001
+SINK  mob_hargo atk_throw end=16 ref=0.134/0.141 idle=0.120/0.126 worst=-0.001 quadro=5 pe=foot.L vsidle=0.000 R=0,-0,1,1,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,0,0,-1,-2,-4,-4,-4,-4,-4,-3,-2,-1,-0,0
+FLOAT mob_hargo attack max=0.036 quadro=3 quadros=2 fim=15 quadril=0.037 sola=0.033
+SINK  mob_hargo attack end=15 ref=0.134/0.141 idle=0.120/0.126 worst=-0.000 quadro=10 pe=foot.R vsidle=0.000 R=0,0,4,3,-0,-0,-0,-0,-0,-0,1,1,0,0,0 L=0,0,4,4,-0,-0,-0,-0,-0,-0,1,0,0,0,0 H=0,0,4,2,-11,-11,-11,-11,-11,-5,1,1,0,0,0
+FLOAT mob_hargo block max=0.002 quadro=29 quadros=0 fim=33 quadril=0.003 sola=0.002
+SINK  mob_hargo block end=33 ref=0.105/0.116 idle=0.120/0.126 worst=-0.002 quadro=25 pe=foot.R vsidle=-0.017 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,0,0,0,0,0,0 H=0,-0,-0,-1,-1,-1,-2,-2,-2,-2,-2,-3,-3,-3,-3,-2,-2,-2,-2,-2,-1,-1,-1,-0,-0,-0,0,0,0,0,0,0,0
+FLOAT mob_hargo brace max=0.068 quadro=3 quadros=3 fim=19 quadril=0.048 sola=0.065
+SINK  mob_hargo brace end=19 ref=0.134/0.141 idle=0.120/0.126 worst=-0.000 quadro=18 pe=foot.L vsidle=0.000 R=0,3,9,6,-0,-0,-0,0,-0,0,-0,0,-0,2,4,2,1,0,0 L=0,3,7,4,-0,-0,-0,0,-0,-0,-0,-0,-0,0,2,1,0,-0,0 H=0,2,5,-1,-12,-18,-18,-18,-18,-18,-17,-17,-12,-4,0,0,0,0,0
+FLOAT mob_hargo buff_focus max=0.115 quadro=10 quadros=7 fim=20 quadril=0.109 sola=0.105
+SINK  mob_hargo buff_focus end=20 ref=0.134/0.141 idle=0.120/0.126 worst=-0.001 quadro=19 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,0,-0,3,9,11,12,10,7,3,0,-0,-0,-0,-0,-0,0 L=0,-0,-0,0,-0,-0,2,10,12,13,11,8,4,1,-0,-0,-0,-0,-0,0 H=0,-2,-7,-12,-15,-9,1,8,11,11,9,6,2,-0,-2,-2,-2,-1,-0,0
+FLOAT mob_hargo buff_guard max=0.068 quadro=3 quadros=3 fim=19 quadril=0.048 sola=0.065
+SINK  mob_hargo buff_guard end=19 ref=0.134/0.141 idle=0.120/0.126 worst=-0.000 quadro=18 pe=foot.L vsidle=0.000 R=0,3,9,6,-0,-0,-0,0,-0,0,-0,0,-0,2,4,2,1,0,0 L=0,3,7,4,-0,-0,-0,0,-0,-0,-0,-0,-0,0,2,1,0,-0,0 H=0,2,5,-1,-12,-18,-18,-18,-18,-18,-17,-17,-12,-4,0,0,0,0,0
+FLOAT mob_hargo cast max=0.061 quadro=8 quadros=3 fim=20 quadril=0.061 sola=0.061
+SINK  mob_hargo cast end=20 ref=0.134/0.141 idle=0.120/0.126 worst=-0.001 quadro=16 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,2,5,6,6,2,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,1,5,6,6,2,-0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,-2,-4,-2,2,5,6,6,1,-4,-4,-4,-4,-4,-3,-1,0,0,0,0
+FLOAT mob_hargo cast_bolt max=0.067 quadro=5 quadros=3 fim=19 quadril=0.061 sola=0.069
+SINK  mob_hargo cast_bolt end=19 ref=0.134/0.141 idle=0.120/0.126 worst=-0.002 quadro=17 pe=foot.R vsidle=0.000 R=0,1,3,5,7,0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,1,3,6,8,3,-0,-0,-0,-0,0,0,0,-0,-0,-0,-0,-0,0 H=0,1,3,5,6,-2,-11,-11,-11,-10,-10,-9,-7,-5,-4,-2,-1,-0,0
+FLOAT mob_hargo cast_channel max=0.002 quadro=12 quadros=0 fim=24 quadril=0.000 sola=0.005
+SINK  mob_hargo cast_channel end=24 ref=0.134/0.141 idle=0.120/0.126 worst=-0.002 quadro=20 pe=foot.R vsidle=0.000 R=0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,0,-0,0,-0,-0,-0,-0,-0,0,1,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,-3,-8,-11,-8,-4,-1,-4,-9,-12,-6,0,-1,-2,-4,-5,-4,-4,-2,-2,-1,-0,-0,0
+FLOAT mob_hargo cast_fire max=0.000 quadro=9 quadros=0 fim=21 quadril=-0.096 sola=0.000
+SINK  mob_hargo cast_fire end=21 ref=0.134/0.141 idle=0.120/0.126 worst=-0.001 quadro=19 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,1,1,1,1,-0,-0,-0,-0,-0,-0,0 H=0,-0,-2,-3,-4,-4,-6,-10,-10,-9,-9,-8,-7,-6,-5,-4,-2,-1,-1,-0,0
+FLOAT mob_hargo cast_ground max=0.075 quadro=8 quadros=6 fim=22 quadril=0.073 sola=0.077
+SINK  mob_hargo cast_ground end=22 ref=0.134/0.141 idle=0.120/0.126 worst=-0.000 quadro=17 pe=foot.L vsidle=0.000 R=0,1,3,5,6,7,7,8,-0,0,0,0,0,0,0,-0,-0,1,0,0,0,0 L=0,1,3,5,7,8,8,8,-0,0,0,0,0,0,-0,-0,-0,1,1,0,0,0 H=0,1,2,4,6,7,7,7,-2,-12,-12,-12,-12,-12,-10,-6,-2,0,0,0,0,0
+FLOAT mob_hargo cast_holy max=0.152 quadro=13 quadros=10 fim=21 quadril=0.145 sola=0.154
+SINK  mob_hargo cast_holy end=21 ref=0.134/0.141 idle=0.120/0.126 worst=-0.000 quadro=2 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,0,0,3,13,14,15,15,15,15,14,11,7,4,2,1,0,0 L=0,-0,0,-0,-0,-0,1,14,15,16,16,16,16,15,12,8,4,2,1,0,0 H=0,-2,-7,-12,-14,-15,-2,12,13,14,14,15,15,13,10,7,4,2,0,0,0
+FLOAT mob_hargo cast_ice max=0.016 quadro=16 quadros=0 fim=21 quadril=-0.008 sola=0.017
+SINK  mob_hargo cast_ice end=21 ref=0.134/0.141 idle=0.120/0.126 worst=-0.001 quadro=3 pe=foot.L vsidle=0.000 R=0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,1,2,1,1,0,0,0 L=0,-0,-0,-0,-0,-0,1,3,3,3,3,3,3,3,4,4,3,2,1,0,0 H=0,-0,-0,-1,-2,-4,-6,-7,-7,-7,-7,-7,-7,-5,-3,-1,0,0,0,0,0
+FLOAT mob_hargo cast_nature max=0.091 quadro=13 quadros=8 fim=22 quadril=0.085 sola=0.093
+SINK  mob_hargo cast_nature end=22 ref=0.134/0.141 idle=0.120/0.126 worst=-0.000 quadro=2 pe=foot.L vsidle=0.000 R=0,-0,-0,0,-0,0,-0,0,8,9,9,9,9,8,6,3,1,0,0,0,0,0 L=0,-0,0,-0,-0,-0,0,0,9,10,10,10,10,9,7,4,2,1,0,0,0,0 H=0,-3,-11,-19,-24,-25,-25,-9,7,8,8,8,8,8,5,3,1,0,0,0,0,0
+FLOAT mob_hargo cast_shadow max=0.059 quadro=11 quadros=4 fim=21 quadril=0.036 sola=0.063
+SINK  mob_hargo cast_shadow end=21 ref=0.134/0.141 idle=0.120/0.126 worst=-0.002 quadro=18 pe=foot.R vsidle=0.000 R=0,-0,-0,0,0,-0,0,-0,2,5,6,5,2,1,1,0,-0,-0,-0,-0,0 L=0,-0,-0,0,0,0,-0,3,6,8,8,7,5,4,3,2,0,-0,-0,-0,0 H=0,-3,-10,-16,-19,-18,-13,-7,-2,2,4,2,0,-1,-1,-1,-1,-1,-1,-0,0
+FLOAT mob_hargo cast_target max=0.014 quadro=5 quadros=0 fim=18 quadril=0.000 sola=0.011
+SINK  mob_hargo cast_target end=18 ref=0.134/0.141 idle=0.120/0.126 worst=-0.002 quadro=7 pe=foot.R vsidle=0.000 R=0,0,1,1,2,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 L=0,0,1,1,1,1,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,0,0,0,0,-1,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-0,0
+FLOAT mob_hargo dash max=0.000 quadro=3 quadros=0 fim=10 quadril=-0.073 sola=0.002
+SINK  mob_hargo dash end=10 ref=0.120/0.169 idle=0.120/0.126 worst=-0.043 quadro=5 pe=foot.L vsidle=-0.000 R=0,0,0,0,13,0,0,0,0,0 L=0,1,5,-4,-4,-4,5,1,-1,-2 H=0,-4,-7,-5,-4,-5,-7,-5,-2,0
+FLOAT mob_hargo die max=0.055 quadro=3 quadros=3 fim=30 quadril=0.048 sola=0.085
+SINK  mob_hargo die end=30 ref=0.134/0.141 idle=0.120/0.126 worst=-0.277 quadro=10 pe=foot.L vsidle=-0.262 R=0,4,12,12,8,-1,-12,-19,-22,-23,-22,-20,-16,-11,-8,-6,-6,-6,-5,-5,-5,-5,-6,-6,-6,-6,-6,-6,-6,-6 L=0,2,5,2,-2,-9,-16,-22,-26,-28,-28,-26,-22,-17,-12,-10,-9,-8,-8,-8,-8,-8,-9,-9,-9,-9,-9,-9,-9,-9 H=0,3,5,3,-3,-11,-20,-29,-36,-39,-38,-35,-33,-32,-34,-39,-41,-39,-36,-35,-36,-38,-40,-41,-41,-41,-41,-41,-41,-41
+FLOAT mob_hargo hit max=0.001 quadro=8 quadros=0 fim=11 quadril=0.000 sola=0.005
+SINK  mob_hargo hit end=11 ref=0.134/0.141 idle=0.120/0.126 worst=-0.002 quadro=5 pe=foot.R vsidle=0.000 R=0,2,1,0,-0,-0,-0,0,0,0,0 L=0,-0,-0,-0,-0,-0,-0,0,0,0,0 H=0,0,-2,-2,-2,-1,-0,0,0,0,0
+FLOAT mob_hargo jump max=0.200 quadro=8 quadros=10 fim=12 quadril=0.121 sola=0.197
+SINK  mob_hargo jump end=12 ref=0.120/0.126 idle=0.120/0.126 worst=-0.001 quadro=2 pe=foot.R vsidle=-0.001 R=0,-0,4,6,11,17,23,26,26,26,26,26 L=0,-0,3,6,9,13,18,20,20,20,20,20 H=0,3,7,10,11,12,12,12,12,12,12,12
+FLOAT mob_hargo maul max=0.048 quadro=4 quadros=3 fim=20 quadril=0.045 sola=0.049
+SINK  mob_hargo maul end=20 ref=0.134/0.141 idle=0.120/0.126 worst=-0.001 quadro=19 pe=foot.R vsidle=0.000 R=0,1,3,5,5,-0,-0,-0,-0,-0,-0,-0,0,0,-0,-0,-0,-0,-0,0 L=0,1,3,5,6,2,-0,-0,-0,-0,-0,-0,-0,0,-0,-0,-0,-0,-0,0 H=0,1,3,4,4,-6,-12,-12,-12,-12,-12,-12,-10,-9,-7,-5,-3,-1,-0,0
+FLOAT mob_hargo pounce max=0.570 quadro=6 quadros=5 fim=19 quadril=0.543 sola=0.566
+SINK  mob_hargo pounce end=19 ref=0.134/0.141 idle=0.120/0.126 worst=-0.000 quadro=3 pe=foot.L vsidle=0.000 R=0,0,-0,15,56,61,58,35,-0,-0,-0,-0,-0,-0,-0,0,-0,-0,0 L=0,0,-0,12,52,57,54,31,-0,-0,-0,-0,-0,0,-0,-0,-0,-0,0 H=0,-7,-17,6,49,54,51,28,-19,-19,-19,-19,-19,-18,-14,-10,-5,-1,0
+FLOAT mob_hargo roar max=0.067 quadro=7 quadros=9 fim=21 quadril=0.061 sola=0.069
+SINK  mob_hargo roar end=21 ref=0.134/0.141 idle=0.120/0.126 worst=-0.001 quadro=5 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,4,7,7,7,7,7,7,7,5,2,0,0,0,0,0,0 L=0,-0,-0,-0,0,3,8,8,8,8,8,8,8,6,3,1,0,0,0,0,0 H=0,-3,-9,-12,-7,1,6,6,6,6,6,6,6,4,2,0,0,0,0,0,0
+FLOAT mob_hargo run max=0.024 quadro=15 quadros=1 fim=17 quadril=-0.036 sola=0.033
+SINK  mob_hargo run end=17 ref=0.395/0.166 idle=0.120/0.126 worst=-0.230 quadro=8 pe=foot.R vsidle=0.000 R=0,-9,-20,-22,-17,-18,-20,-23,-23,-19,-14,-10,-9,-3,3,4,0 L=0,4,9,13,14,20,26,26,23,14,3,1,6,5,2,-0,0 H=0,-1,-4,-6,-7,-6,-4,-1,0,-1,-4,-6,-7,-6,-4,-1,0
+FLOAT mob_hargo shout max=0.067 quadro=7 quadros=9 fim=21 quadril=0.061 sola=0.069
+SINK  mob_hargo shout end=21 ref=0.134/0.141 idle=0.120/0.126 worst=-0.001 quadro=5 pe=foot.R vsidle=0.000 R=0,-0,-0,-0,-0,4,7,7,7,7,7,7,7,5,2,0,0,0,0,0,0 L=0,-0,-0,-0,0,3,8,8,8,8,8,8,8,6,3,1,0,0,0,0,0 H=0,-3,-9,-12,-7,1,6,6,6,6,6,6,6,4,2,0,0,0,0,0,0
+FLOAT mob_hargo slam max=0.075 quadro=6 quadros=5 fim=20 quadril=0.073 sola=0.077
+SINK  mob_hargo slam end=20 ref=0.134/0.141 idle=0.120/0.126 worst=-0.000 quadro=15 pe=foot.L vsidle=0.000 R=0,1,4,6,7,8,3,0,0,0,0,0,0,-0,-0,1,0,0,0,0 L=0,1,4,7,8,8,3,0,0,0,0,0,-0,-0,-0,1,1,0,0,0 H=0,1,4,6,7,7,2,-12,-12,-12,-12,-12,-10,-6,-2,0,0,0,0,0
+FLOAT mob_hargo summon max=0.087 quadro=9 quadros=7 fim=22 quadril=0.085 sola=0.089
+SINK  mob_hargo summon end=22 ref=0.134/0.141 idle=0.120/0.126 worst=-0.001 quadro=21 pe=foot.R vsidle=0.000 R=0,1,2,4,6,8,8,9,9,1,0,0,0,0,0,0,-0,-0,-0,-0,-0,0 L=0,1,2,4,7,8,9,9,9,2,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0 H=0,1,2,4,6,7,8,8,8,1,-7,-7,-7,-7,-7,-7,-7,-5,-4,-2,-1,0
+LOW   mob_hargo attack min=0.012 quadro=10 peca=mob_hargo_parts
+LOW   mob_hargo atk_spin min=0.010 quadro=15 peca=mob_hargo_parts
+LOW   mob_hargo atk_sweep min=0.006 quadro=13 peca=mob_hargo_parts
+LOW   mob_hargo atk_throw min=0.007 quadro=5 peca=mob_hargo_parts
+DIE   mob_hargo deitado=17 (0.67 s) cabeca: 1.15 1.12 1.09 0.95 0.78 0.76 0.77 0.47 0.22 0.32 0.33 0.24 0.22 0.22 0.22
+mobs done
+MOB_WAVE_CHECK done 26
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

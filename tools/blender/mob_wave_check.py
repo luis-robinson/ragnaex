@@ -10,6 +10,10 @@ Sem --only: todos os humanoides do kit com clipes de monstro (mob_kit.build_all(
   CLIPS <modelo> <clipe>:<quadros> ...
   LOW   <modelo> <clipe> min=<m> quadro=<n> peca=<malha>     (ponto mais baixo de qualquer malha nos clipes de golpe tocados)
   SINK  <modelo> <clipe> ... worst=<m> (--survey: quanto o tornozelo desce abaixo do quadro 1, em TODOS os clipes; R/L/H em cm por quadro)
+  FLOAT <modelo> <clipe> max=<m> ... (--survey: quanto os DOIS tornozelos ficam acima da guarda ao mesmo tempo; quadros = quantos passam de 2 cm;
+                                   sola = o mesmo medido na malha dos pés: quanto a sola mais baixa fica acima de onde pisa no quadro 1)
+  HELD  <modelo> <malha>:<osso> ...  (--survey: malhas rígidas na mão/antebraço = armas, escudos, adereços)
+  WPN   <modelo> <clipe> min=<m> quadro=<n> peca=<malha> osso=<osso> abaixo=<quadros com a peça a mais de 5 mm sob o chão>
   DIE   <modelo> deitado=<quadro> (<s>) cabeca: <z por quadro, de 2 em 2>   (deitado = 1º quadro com o peito a <= 0,05 m do pouso)
 """
 import os
@@ -54,6 +58,67 @@ def _lowest(objs):
     return best
 
 
+HELD_BONES = ("hand.R", "hand.L", "forearm.R", "forearm.L")
+
+
+def held_meshes(rig):
+    """Malhas rígidas na mão ou no antebraço (arma, escudo, adereço): todos os vértices com peso >= 0,99 num osso só de
+    HELD_BONES. Luvas e mangas (pesos misturados) ficam fora. Devolve (malhas, {nome: osso})."""
+    out, bone_of = [], {}
+    for o in bpy.context.scene.objects:
+        if o.type != "MESH" or not o.data.vertices or not any(m.type == "ARMATURE" and m.object == rig for m in o.modifiers):
+            continue
+        names = {g.index: g.name for g in o.vertex_groups}
+        bones = set()
+        for v in o.data.vertices:
+            top = max(v.groups, key=lambda g: g.weight, default=None)
+            if top is None or top.weight < 0.99:
+                bones = None
+                break
+            bones.add(names[top.group])
+            if len(bones) > 1:
+                break
+        if bones and len(bones) == 1 and next(iter(bones)) in HELD_BONES:
+            out.append(o)
+            bone_of[o.name] = next(iter(bones))
+    return out, bone_of
+
+
+def _foot_masks(rig, feet):
+    """[(malha, {pé: índices dos vértices que pesam >= 0,5 no osso do pé})] das malhas presas ao rig."""
+    out = []
+    for o in bpy.context.scene.objects:
+        if o.type != "MESH" or not any(m.type == "ARMATURE" and m.object == rig for m in o.modifiers):
+            continue
+        by = {}
+        for b in feet:
+            if b in o.vertex_groups:
+                gi = o.vertex_groups[b].index
+                idx = [v.index for v in o.data.vertices if any(g.group == gi and g.weight >= 0.5 for g in v.groups)]
+                if idx:
+                    by[b] = np.array(idx)
+        if by:
+            out.append((o, by))
+    return out
+
+
+def _sole_z(masks, feet):
+    dg = bpy.context.evaluated_depsgraph_get()
+    low = {b: 1e9 for b in feet}
+    for o, by in masks:
+        e = o.evaluated_get(dg)
+        me = e.to_mesh()
+        co = np.empty(len(me.vertices) * 3, dtype=np.float32)
+        me.vertices.foreach_get("co", co)
+        e.to_mesh_clear()
+        mw = np.array(e.matrix_world)
+        z = (co.reshape(-1, 3) @ mw[:3, :3].T + mw[:3, 3])[:, 2]
+        for b, idx in by.items():
+            if idx.max() < len(z):
+                low[b] = min(low[b], float(z[idx].min()))
+    return [low[b] for b in feet]
+
+
 def survey(rig, name, tracks):
     """Tornozelos de TODOS os clipes contra o quadro 1 do próprio clipe (linhas SINK; cm por quadro: pé R, pé L, quadril)."""
     ad = rig.animation_data
@@ -62,6 +127,9 @@ def survey(rig, name, tracks):
     if len(feet) < 2 or "hips" not in rig.pose.bones:
         print("SINK ", name, "sem pernas do kit")
         return
+    held, bone_of = held_meshes(rig)
+    masks = _foot_masks(rig, feet)
+    print("HELD ", name, " ".join("%s:%s" % (o.name, bone_of[o.name]) for o in held) or "-")
     idle = None
     for clip in ["idle"] + sorted(n for n in tracks if n != "idle"):
         if clip not in tracks:
@@ -75,10 +143,12 @@ def survey(rig, name, tracks):
             pass
         end = int(round(act.frame_range[1]))
         rows = []
+        soles = []                                                    # ponto mais baixo da malha de cada pé, por quadro
         for f in range(1, end + 1):
             sc.frame_set(f)
             bpy.context.view_layer.update()
             rows.append([(rig.matrix_world @ rig.pose.bones[b].matrix).to_translation().z for b in feet + ["hips"]])
+            soles.append(_sole_z(masks, feet))
         if idle is None:
             idle = rows[0]
         ref = rows[0]
@@ -90,6 +160,21 @@ def survey(rig, name, tracks):
                 vsidle = min(vsidle, r[k] - idle[k])
                 if d < worst[0]:
                     worst = (d, i + 1, feet[k])
+        fl = [min(r[0] - ref[0], r[1] - ref[1]) for r in rows]        # os DOIS pés acima da guarda (quadro 1 do clipe): flutua
+        top = max(range(len(fl)), key=lambda i: fl[i])
+        print("FLOAT", name, clip, "max=%.3f quadro=%d quadros=%d fim=%d" % (max(0.0, fl[top]), top + 1, sum(1 for x in fl if x > 0.02), end),
+              "quadril=%.3f" % (rows[top][2] - ref[2]),
+              "sola=%.3f" % max(0.0, max(min(s[k] - soles[0][k] for k in (0, 1)) for s in soles)))
+        if held:
+            best = (1e9, 0, "")
+            under = 0
+            for f in range(1, end + 1):
+                sc.frame_set(f)
+                z, o = _lowest(held)
+                under += z < -0.005
+                if z < best[0]:
+                    best = (z, f, o)
+            print("WPN  ", name, clip, "min=%.3f quadro=%d peca=%s" % best, "osso=%s abaixo=%d fim=%d" % (bone_of[best[2]], under, end))
         print("SINK ", name, clip, "end=%d ref=%.3f/%.3f idle=%.3f/%.3f worst=%.3f quadro=%d pe=%s vsidle=%.3f" % (end, ref[0], ref[1], idle[0], idle[1], worst[0], worst[1], worst[2], vsidle),
               "R=" + ",".join("%.0f" % ((r[0] - ref[0]) * 100) for r in rows),
               "L=" + ",".join("%.0f" % ((r[1] - ref[1]) * 100) for r in rows),

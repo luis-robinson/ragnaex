@@ -1,0 +1,117 @@
+# 3ª passada (2026-12-14): arma/escudo/adereço da mão abaixo do chão e pés que flutuam, 106 humanoides
+# antes = a mesma árvore com MOB_HELD=0 MOB_FLOAT=0; depois = o que foi exportado
+
+## Verificações
+clipes e durações iguais (linhas CLIPS): True | modelos: 106
+quadril por quadro igual em todos os clipes (H das linhas SINK): True | pares modelo-clipe: 1544
+pior descida do tornozelo contra o quadro 1 do clipe, fora die/run/idle e os de chão = idle (dash/atk_charge/jump): antes -0.002 depois -0.002
+
+## 1. Peça da mão abaixo do chão (mínimo em m; <lim = modelos com a peça a mais de 5 mm sob o chão)
+clipe           mod |  <lim   pior a |  <lim   pior d | pior modelo antes (peça)
+cast_nature      24 |    18   -0.843 |    15   -0.583 | mob_tide_mother (mob_tide_mother_prong0)
+atk_leap         25 |    18   -0.794 |    15   -0.534 | mob_tide_mother (mob_tide_mother_prong0)
+cast_ground      25 |    17   -0.734 |    11   -0.473 | mob_tide_mother (mob_tide_mother_prong0)
+atk_claw         24 |    17   -0.733 |    14   -0.472 | mob_tide_mother (mob_tide_mother_prong0)
+cast_bolt        24 |    17   -0.720 |    11   -0.452 | mob_tide_mother (mob_tide_mother_prong0)
+cast_shadow      24 |    17   -0.693 |    11   -0.430 | mob_tide_mother (mob_tide_mother_prong0)
+atk_throw        26 |    17   -0.664 |    16   -0.389 | mob_tide_mother (mob_tide_mother_prong0)
+die              83 |    81   -0.555 |    81   -0.555 | mob_loyal_paladin (wpn_off_shield)   fora: o corpo deita e afunda
+summon           25 |    18   -0.509 |    10   -0.175 | mob_agitator_lord (wpn_main_mace2h)
+buff_guard       24 |     2   -0.406 |     2   -0.284 | mob_skeleton (wpn_off_shield)
+cast_channel     24 |     7   -0.306 |     1   -0.221 | mob_skeleton (wpn_off_shield)
+atk_sweep        30 |     3   -0.300 |     1   -0.217 | mob_skeleton (wpn_off_shield)
+cast             83 |     7   -0.292 |     3   -0.231 | mob_loyal_paladin (wpn_off_shield)
+run              83 |    12   -0.287 |     3   -0.148 | mob_loyal_paladin (wpn_off_shield)
+cast_ice         24 |     2   -0.281 |     1   -0.243 | mob_skeleton (wpn_off_shield)
+block            83 |     3   -0.280 |     0    0.000 | mob_loyal_paladin (wpn_off_shield)
+atk_charge       27 |     2   -0.278 |     2   -0.172 | mob_skeleton (wpn_off_shield)
+buff_focus       26 |     7   -0.246 |     2   -0.153 | mob_skeleton (wpn_off_shield)
+cast_fire        24 |     7   -0.238 |     1   -0.101 | mob_skeleton (wpn_off_shield)
+shout            33 |    10   -0.231 |     1   -0.205 | mob_skeleton (wpn_off_shield)
+cast_holy        24 |     8   -0.211 |     0    0.000 | mob_skeleton (wpn_off_shield)
+idle             83 |     4   -0.185 |     1   -0.009 | mob_orc_fire_archer (wpn_main_bow)
+cast_target      24 |     1   -0.066 |     0    0.001 | mob_crossbow_master (wpn_main_crossbow)
+attack           83 |     2   -0.051 |     0   -0.005 | mob_crossbow_master (wpn_main_crossbow)
+atk_spin         25 |     1   -0.051 |     1   -0.007 | mob_crossbow_master (wpn_main_crossbow)
+hit              83 |     2   -0.019 |     0    0.000 | mob_clan_guard (wpn_off_shield)
+pares modelo-clipe fora o die: antes 219 (em 34 modelos) -> depois 122 (em 19 modelos)
+
+### por modelo (fora o die)
+# depois: o giro tem teto de 35 graus por quadro e não leva a peça para trás do tronco; o que sobra é resíduo aceito
+modelo                     clipes   pior a clipe         | clipes   pior d clipe        
+mob_tide_mother                13   -0.843 cast_nature   |      7   -0.583 cast_nature  
+mob_durgash                     9   -0.719 cast_nature   |      8   -0.391 cast_nature  
+mob_ghar                        8   -0.661 cast_nature   |      8   -0.299 cast_nature  
+mob_agitator_lord               8   -0.628 cast_nature   |      8   -0.297 atk_throw    
+mob_bandit_chief                8   -0.628 cast_nature   |      8   -0.297 atk_throw    
+mob_elf_captain_sky             8   -0.621 cast_nature   |      5   -0.207 atk_throw    
+mob_death_knight                8   -0.621 cast_nature   |      5   -0.207 atk_throw    
+mob_elf_warden                  8   -0.621 cast_nature   |      5   -0.207 atk_throw    
+mob_crossbow_master            23   -0.484 atk_throw     |     12   -0.372 atk_throw    
+mob_lich                       13   -0.476 cast_nature   |      7   -0.307 cast_nature  
+mob_frost_mage                 13   -0.476 cast_nature   |      7   -0.307 cast_nature  
+mob_lich_king                  13   -0.476 cast_nature   |      7   -0.307 cast_nature  
+mob_elf_captain_sap            13   -0.476 cast_nature   |      7   -0.307 cast_nature  
+mob_ghoul_giant                 8   -0.465 cast_nature   |      8   -0.254 cast_nature  
+mob_shazka                      8   -0.464 cast_nature   |      1   -0.082 atk_throw    
+mob_skeleton                   20   -0.406 buff_guard    |     14   -0.284 buff_guard   
+mob_elf_king                    8   -0.322 cast_nature   |      0    0.001 -            
+mob_loyal_paladin               3   -0.292 cast          |      2   -0.231 cast         
+mob_skel_guard                  3   -0.292 cast          |      2   -0.231 cast         
+mob_shaman_caller               1   -0.287 summon        |      0    0.003 -            
+mob_orc_fire_archer             3   -0.201 cast          |      0    0.000 -            
+mob_elf_archer                  3   -0.154 cast          |      0    0.000 -            
+mob_elf_bowman                  3   -0.154 cast          |      0    0.000 -            
+mob_elf_captain_hunter          2   -0.074 cast_nature   |      0   -0.004 -            
+mob_goblin_impaler              1   -0.072 run           |      0    0.001 -            
+mob_goblin_lancer               1   -0.072 run           |      0    0.001 -            
+mob_naga_tide                   1   -0.071 run           |      0    0.002 -            
+mob_naga_warrior                1   -0.071 run           |      0    0.002 -            
+mob_shaman_shifter              1   -0.031 shout         |      0    0.000 -            
+mob_stone_shaman                1   -0.031 shout         |      0   -0.001 -            
+mob_troll_thrower               1   -0.029 run           |      0    0.000 -            
+mob_troll_brute                 1   -0.026 shout         |      0    0.002 -            
+mob_clan_guard                  3   -0.022 idle          |      1   -0.009 idle         
+mob_goblin_assassin             1   -0.018 atk_sweep     |      0    0.001 -            
+
+### resíduo: pares modelo-clipe ainda abaixo do chão, por profundidade
+0.005-0.05 m: antes  40  depois  13
+0.050-0.15 m: antes  23  depois  35
+0.150-0.30 m: antes  40  depois  57
+0.300-0.60 m: antes  95  depois  17
+0.600-9.00 m: antes  21  depois   0
+
+## 2. Pés que flutuam (os DOIS pés acima da guarda; tornoz = tornozelo, sola = ponto mais baixo da malha do pé; m)
+clipe           mod |  >2cm  tornoz    sola |  >2cm  tornoz    sola | mediana da sola a -> d
+atk_leap         38 |    38   0.784   0.775 |    38   0.784   0.775 | 0.467 -> 0.467   fora (FLOAT_SKIP)
+pounce            4 |     4   0.719   0.715 |     4   0.719   0.715 | 0.591 -> 0.591   fora (FLOAT_SKIP)
+jump             16 |    16   0.284   0.273 |    16   0.284   0.273 | 0.229 -> 0.229   fora (FLOAT_SKIP)
+atk_finisher      2 |     2   0.236   0.232 |     2   0.236   0.232 | 0.232 -> 0.232   fora (FLOAT_SKIP)
+cast_holy        34 |    34   0.205   0.206 |    34   0.193   0.165 | 0.127 -> 0.102
+buff_focus       37 |    36   0.156   0.144 |    28   0.144   0.120 | 0.083 -> 0.072
+die             106 |   106   0.076   0.127 |   106   0.076   0.127 | 0.072 -> 0.072   fora (FLOAT_SKIP)
+cast_nature      34 |    34   0.123   0.125 |    26   0.112   0.090 | 0.077 -> 0.052
+summon           35 |    35   0.118   0.119 |    27   0.110   0.092 | 0.074 -> 0.052
+cast_ground      39 |    38   0.101   0.103 |    29   0.094   0.075 | 0.064 -> 0.042
+slam              4 |     4   0.095   0.097 |     4   0.088   0.073 | 0.080 -> 0.059
+shout            53 |    52   0.092   0.093 |    42   0.081   0.062 | 0.057 -> 0.033
+cast_bolt        34 |    34   0.090   0.092 |    26   0.080   0.059 | 0.057 -> 0.033
+buff_guard       34 |    34   0.093   0.087 |    26   0.050   0.043 | 0.052 -> 0.024
+roar              4 |     4   0.084   0.087 |     4   0.074   0.059 | 0.072 -> 0.047
+cast_shadow      37 |    32   0.081   0.084 |    11   0.057   0.039 | 0.052 -> 0.019
+cast            106 |   106   0.083   0.083 |    85   0.077   0.057 | 0.050 -> 0.030
+brace             4 |     4   0.086   0.083 |     4   0.047   0.043 | 0.068 -> 0.037
+atk_claw         36 |    36   0.074   0.076 |    27   0.063   0.044 | 0.047 -> 0.023
+attack          106 |    17   0.067   0.069 |     4   0.059   0.038 | 0.009 -> 0.002
+buff_power        1 |     1   0.065   0.067 |     1   0.058   0.043 | 0.067 -> 0.043
+maul              4 |     4   0.061   0.062 |     3   0.053   0.038 | 0.051 -> 0.030
+run             106 |    98   0.044   0.058 |    98   0.044   0.058 | 0.029 -> 0.029   fora (FLOAT_SKIP)
+atk_charge       41 |    32   0.050   0.053 |    32   0.050   0.053 | 0.024 -> 0.024   fora (FLOAT_SKIP)
+cast_channel     37 |     1   0.025   0.035 |     0   0.023   0.015 | 0.004 -> 0.004
+atk_spin         37 |     1   0.036   0.033 |     0   0.033   0.020 | 0.000 -> 0.000
+cast_ice         34 |     5   0.023   0.024 |     0   0.003   0.002 | 0.014 -> 0.002
+pares modelo-clipe com a sola > 2 cm no ar, fora os clipes de FLOAT_SKIP: antes 512 -> depois 381
+
+## 3. Clipes tratados (linhas ground_feet / clear_held de after/fix_log.txt: clipe:modelos)
+ground_feet | modelos: 106 | cast:106 attack:85 shout:53 cast_ground:39 atk_throw:38 cast_target:37 cast_shadow:37 buff_focus:37 atk_claw:36 summon:35 cast_ice:34 cast_bolt:34 cast_holy:34 cast_nature:34 buff_guard:34 block:23 atk_thrust:13 cast_channel:13 atk_1h_a:8 maul:4 slam:4 roar:4 brace:4 atk_sweep:2 atk_dual_b:2 atk_spin:1 wall_counter:1 buff_power:1
+clear_held | modelos: 34 | atk_leap:18 cast_nature:18 summon:18 cast_ground:17 atk_claw:17 cast_shadow:17 atk_throw:17 cast_bolt:17 run:12 shout:10 cast_holy:8 cast:7 cast_channel:7 cast_fire:7 buff_focus:7 idle:4 block:3 atk_sweep:3 hit:2 atk_charge:2 cast_ice:2 buff_guard:2 attack:2 cast_target:1 atk_spin:1
