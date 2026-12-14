@@ -2,7 +2,8 @@
 cavaleiro = -Y. Cada uma sai como UMA malha (prop_kit.export_scene); `tint` recebe a cor do conjunto e `tint2` o destaque.
 
     pal_banner   Estandarte (Templário 45, nó tem_banner): mastro fincado atrás da sela (origem = pé do mastro), travessa no
-                 topo e gonfalão de duas pontas com o sol do Templário. O pano passa por cima da cabeça do cavaleiro (lê de cima).
+                 topo e gonfalão de duas pontas com o sol do Templário, voando para trás quase deitado (62 -> 80 graus fora do prumo): de
+                 cima (câmera de 52 graus) o pano mostra a face em qualquer direção do cavaleiro, nunca só a quina.
     pal_lance    Lança Pesada (Cruzado 40, nó cru_lance): lança de justa de 2,7 m ao longo de +Z, origem na empunhadura
                  (0,85 m da ponta de trás), guarda em cone à frente da mão, ponta de aço e flâmula. Em pé no estribo quando
                  guardada; na Carga Montada o jogo a deita na mão direita.
@@ -17,7 +18,13 @@ import chibi_kit as ck
 BANNER_H = 2.4          # altura do mastro
 BANNER_W = 0.62          # largura do pano
 BANNER_DROP = 0.6       # quanto o pano desce da travessa
-BANNER_BULGE = 0.33      # raio do arco do pano enfunado (m)
+BANNER_BULGE = 0.09      # barriga do pano enfunado: o meio sai tanto (m) para o lado de trás/cima
+BANNER_SWEEP = (62.0, 80.0)   # o pano voa para trás quase deitado: graus fora do prumo na travessa e nas pontas. A câmera
+                              # de 52 graus vê de quina o pano a 38 graus do prumo que voa para longe dela (e um pano em pé
+                              # em duas direções); o ângulo entre a câmera e o pano é |graus - 38|, então quanto mais deitado melhor
+BANNER_TURN = 45.0       # = MountGear.BANNER_TURN (giro do prop em volta do mastro no jogo): o pano voa nesta direção do
+                         # modelo para sair reto para TRÁS do cavaleiro depois do giro
+BANNER_FLUTTER = 8.0     # graus de onda ao longo do pano (as pontas levantam)
 LANCE_BACK = 0.85        # da empunhadura à ponta de trás
 LANCE_FRONT = 1.85       # da empunhadura à ponta de aço
 
@@ -56,18 +63,18 @@ def pal_banner(_m=None):
              ck.ball("finial", 0.05, V((0, 0, top + 0.03)), m["gold"], (1, 1, 1.5))]
     for sx in (-1, 1):
         parts.append(ck.ball("knob%d" % sx, 0.032, V((sx * (w + 0.07), 0, z1)), m["gold"]))
-    # gonfalão de duas pontas (rabo de andorinha) enfunado: curvo em planta, para mostrar pano de qualquer lado
-    cloth = []
-    cols = 10
+    # gonfalão de duas pontas (rabo de andorinha) ao vento: tudo é desenhado chato (x, z; y = folga da face) e depois levado
+    # para a superfície do pano por `fly` (voa para trás cada vez mais deitado, barriga no meio, uma ponta mais alta)
+    cols, nrows = 10, 7
     bm = bmesh.new()
     rows = []
     for k in range(cols + 1):
         x = -w + 2.0 * w * k / cols
         u = abs(abs(x) / w - 0.5) * 2.0                 # 0 no meio de cada ponta, 1 no centro e nas bordas
         zb = z0 - 0.2 + 0.18 * (1.0 - u)
-        rows.append((bm.verts.new((x, -0.035, z1)), bm.verts.new((x, -0.035, (z1 + zb) * 0.5)), bm.verts.new((x, -0.035, zb))))
+        rows.append([bm.verts.new((x, -0.035, z1 + (zb - z1) * r / (nrows - 1))) for r in range(nrows)])
     for k in range(cols):
-        for r in range(2):
+        for r in range(nrows - 1):
             bm.faces.new([rows[k][r], rows[k][r + 1], rows[k + 1][r + 1], rows[k + 1][r]])
     cloth_o = ck.mesh_from("cloth", bm, m["tint"])
     sol = cloth_o.modifiers.new("sol", "SOLIDIFY")
@@ -90,10 +97,29 @@ def pal_banner(_m=None):
             a0, a1 = d * 0.15, d * 0.25
             ray = [(a0.x - p.x * 0.03, cz + a0.y - p.y * 0.03), (a0.x + p.x * 0.03, cz + a0.y + p.y * 0.03), (a1.x, cz + a1.y)]
             flat.append(_sheet("ray%d_%s" % (k, tag), ray, y, 0.012, m["tint2"]))
-    for o in flat:                 # enfuna: o plano vira um arco de raio BANNER_BULGE (bordas para trás)
+    length = BANNER_DROP + 0.2
+    wind = V((math.sin(math.radians(BANNER_TURN)), math.cos(math.radians(BANNER_TURN)), 0.0))     # para onde o pano voa (modelo)
+
+    def fly(co):
+        """Ponto chato (x, folga, z) -> pano ao vento. s = quanto desceu da travessa; o perfil é integrado em passos."""
+        s = max(0.0, z1 - co.z)
+        lean = 1.0 + 0.06 * co.x / w                    # uma ponta voa mais alto que a outra
+        pos, steps = V((co.x, 0.0, z1)), 12
+        th = 0.0
+        for i in range(steps):
+            sm = s * (i + 0.5) / steps
+            q = min(1.0, sm / length)
+            th = math.radians(min(87.0, (BANNER_SWEEP[0] + (BANNER_SWEEP[1] - BANNER_SWEEP[0]) * q ** 0.8) * lean
+                                  + BANNER_FLUTTER * math.sin(math.tau * q * 1.1) * q))
+            pos += (wind * math.sin(th) + V((0, 0, -math.cos(th)))) * (s / steps)
+        n = V((0.0, math.cos(th), wind.y * math.sin(th))).normalized()      # normal do pano (lado de trás/cima)
+        q = min(1.0, s / length)
+        belly = BANNER_BULGE * math.sin(math.pi * min(1.0, q * 1.15) * 0.5) * (1.0 - (co.x / w) ** 2)
+        return pos + n * (co.y + belly)
+
+    for o in flat:
         for v in o.data.vertices:
-            a = v.co.x / BANNER_BULGE
-            v.co = V((BANNER_BULGE * math.sin(a), v.co.y + BANNER_BULGE * (1.0 - math.cos(a)), v.co.z))
+            v.co = fly(v.co.copy())
     parts += flat
     return parts
 

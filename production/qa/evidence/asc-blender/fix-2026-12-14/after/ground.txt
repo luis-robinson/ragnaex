@@ -1,0 +1,10 @@
+MODEL mob_elemental_storm_2 8 malhas 2064 tris clipes: attack die elem_arc elem_chain hit idle run
+BOUNDS mob_elemental_storm_2 [-0.86, -0.3, 0.55] [0.86, 0.53, 2.11]
+GROUND mob_elemental_storm_2 attack         0.531 (quadro 3) el_body/?
+GROUND mob_elemental_storm_2 die            -0.885 (quadro 21) el_head/?
+GROUND mob_elemental_storm_2 elem_arc       0.540 (quadro 5) el_body/?
+GROUND mob_elemental_storm_2 elem_chain     0.548 (quadro 1) el_body/?
+GROUND mob_elemental_storm_2 hit            0.467 (quadro 2) el_body/?
+GROUND mob_elemental_storm_2 idle           0.547 (quadro 45) el_body/?
+GROUND mob_elemental_storm_2 run            0.630 (quadro 14) el_body/?
+preview done

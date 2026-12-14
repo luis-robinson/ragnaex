@@ -10,6 +10,8 @@ por estágio Maior (`_2`) e Ancestral (`_3`), lido pelo jogo em `EntityView.elem
 
 MESMO rig e MESMOS clipes do elemental base (`bm.mob_actions(floating=True)` + `mob_kit.elemental_stage_clips`): só as malhas
 e os pivôs de cabeça/braço mudam (`mob_kit.pivots`: mesma direção e tamanho do osso, então duração e impacto não mudam).
+O Silfo tem 4 ossos A MAIS (`wing_up_r/l`, `wing_lo_r/l`, filhos do `body`): só as asas pesam neles e `_wing_clips` grava
+o bater em TODO clipe por cima das chaves do base (corpo, cabeça e braços não mudam; duração e impacto iguais).
 Peças por osso viram UMA malha (`el_<osso>`). Nada abaixo do chão fora do `die`: o que desce do corpo fica acima de ~0,5 m
 (o Pisão desce o corpo 0,44 m); o que fica mais baixo vai no osso `root`, que só o `die` mexe.
 
@@ -117,8 +119,11 @@ def _ring(name, c, r, tilt, mat, n=14, thick=0.022, roll=0.0):
     return out
 
 
-def _rig(cid, kind, parts, **piv):
-    arm = mk.lp.make_armature("rig_" + cid, mk.pivots(**piv))
+def _rig(cid, kind, parts, extra=None, **piv):
+    """`extra` = ossos a mais só deste modelo ({nome: (cabeça, ponta, pai)}); os clipes do base não os tocam."""
+    bones = mk.pivots(**piv)
+    bones.update(extra or {})
+    arm = mk.lp.make_armature("rig_" + cid, bones)
     parts.finish(arm)
     bm.mob_actions(arm, floating=True)
     mk.elemental_stage_clips(arm, kind)
@@ -362,6 +367,71 @@ def _storm_mats():
             ck.mat("m_el_storm_cloud", (0.35, 0.38, 0.6), 0.6, 0.3), ck.mat("glow_el_storm", (1.0, 0.95, 0.55), 0.3, GLOW_E))
 
 
+def _wing_bone(nm, sx):
+    return "wing_%s_%s" % (nm, "r" if sx > 0 else "l")
+
+
+# Gesto das asas por clipe de golpe: (quadro, varre, sobe) em graus do par de CIMA (varre + = ponta para a frente, sobe + =
+# ponta para cima); o par de baixo acompanha mais fraco (WING_LOW). Batida forte no quadro do impacto do clipe
+# (attack 5 = EntityView.IMPACT_FRAME, elem_arc 7 e elem_chain 8 = mob_kit.ELEM_STAGE_IMPACT); começa e acaba em repouso.
+WING_GESTURES = {
+    "attack": [(1, 0, 0), (3, -30, 22), (5, 36, -14), (7, 26, -8), (9, -12, 8), (11, 12, -4), (13, -5, 3), (16, 0, 0)],
+    "elem_arc": [(1, 0, 0), (3, -22, 14), (5, -34, 24), (7, 36, -14), (9, 24, -8), (11, -10, 6), (13, 8, -2), (16, 0, 0)],
+    "elem_chain": [(1, 0, 0), (3, -24, 18), (6, -38, 28), (8, 36, -16), (10, 26, -10), (12, -14, 8), (14, 12, -4), (16, -6, 2), (20, 0, 0)],
+}
+WING_LOW = (0.7, 0.6)            # par de baixo nos golpes: fração do varre e do sobe do par de cima
+WING_IDLE = (8, 16.0, 6.0)       # parado: batidas por laço, graus de varre e de sobe (o par de baixo bate ao contrário: tesoura)
+WING_RUN = (3, 22.0, 8.0, -18.0)  # correndo: batidas por laço, varre, sobe e o quanto as asas ficam deitadas para trás
+
+
+def _wing_clips(arm):
+    """Grava os 4 ossos de asa em TODO clipe do rig (osso sem chave num clipe herdaria no jogo a pose do clipe anterior).
+    As chaves entram nas Actions que `bm.mob_actions`/`mk.elemental_stage_clips` já criaram: os outros ossos não mudam."""
+    rz = lambda a: Euler((0, 0, math.radians(a)), "XYZ").to_matrix()
+    ry = lambda a: Euler((0, math.radians(a), 0), "XYZ").to_matrix()
+
+    def pose(sx, sweep, lift):           # giro no espaço do rig em repouso (Z = de pé, Y = para trás) -> eixos do osso
+        return rz(-sx * sweep) @ ry(-sx * lift)
+
+    ad = arm.animation_data
+    bpy.context.view_layer.objects.active = arm
+    for clip, track in ck._tracks(arm).items():
+        act = track.strips[0].action
+        end = int(round(act.frame_range[1]))
+        if clip == "idle":
+            n, sw, lf = WING_IDLE
+            up = [(f, sw * math.sin(ph), lf * math.sin(ph)) for f in range(1, end + 1) for ph in [(f - 1) / (end - 1) * math.tau * n]]
+            lo = [(f, -0.6 * s, 0.8 * l) for f, s, l in up]
+        elif clip == "run":
+            n, sw, lf, back = WING_RUN
+            up = [(f, back + sw * math.sin(ph), lf * math.sin(ph)) for f in range(1, end + 1) for ph in [(f - 1) / (end - 1) * math.tau * n]]
+            lo = [(f, back - 0.6 * (s - back), 0.8 * l) for f, s, l in up]
+        elif clip == "die":              # abre num susto, fecha para trás e fica murcha
+            up = [(1, 0, 0), (max(2, round(end * 0.2)), -22, 22), (round(end * 0.55), -48, -18), (end, -56, -26)]
+            lo = [(f, s * 0.8, -abs(l) * 0.5) for f, s, l in up]
+        elif clip == "hit":              # tranco: as asas vão para trás e voltam tremendo
+            up = [(1, -26, 16), (max(2, round(end * 0.4)), 10, -4), (max(3, round(end * 0.7)), -4, 2), (end, 0, 0)]
+            lo = [(f, s * WING_LOW[0], l * WING_LOW[1]) for f, s, l in up]
+        else:
+            up = [k for k in WING_GESTURES.get(clip, [(1, 0, 0), (end, 0, 0)]) if k[0] <= end]
+            lo = [(f, s * WING_LOW[0], l * WING_LOW[1]) for f, s, l in up]
+        ad.action = act
+        if getattr(ad, "action_slot", None) is None and getattr(act, "slots", None):
+            ad.action_slot = act.slots[0]
+        for nm, keys in (("up", up), ("lo", lo)):
+            for sx in (-1, 1):
+                pb = arm.pose.bones[_wing_bone(nm, sx)]
+                rest = arm.data.bones[pb.name].matrix_local.to_3x3()
+                pb.rotation_mode = "XYZ"
+                pb.location = (0, 0, 0)
+                for f, sweep, lift in keys:
+                    pb.rotation_euler = (rest.inverted() @ pose(sx, sweep, lift) @ rest).to_euler("XYZ")
+                    pb.keyframe_insert("rotation_euler", frame=f)
+                    pb.keyframe_insert("location", frame=f)
+                pb.rotation_euler = (0, 0, 0)
+        ad.action = None
+
+
 def sylph(cid="mob_elemental_storm_2"):
     """Silfo: duende do vento pequeno e leve: cabeça grande, corpo em gota, dois pares de asas em X, antenas de raio, cauda de brisa."""
     core, bolt, cloud, glow = _storm_mats()
@@ -384,11 +454,14 @@ def sylph(cid="mob_elemental_storm_2"):
     P.add("body", mk.blob("gem", 0.055, (0, -0.14, zc + 0.02), glow, (1, 0.6, 1.1), 1))
     P.add("body", _ring("breeze", (0, 0, zc - 0.1), 0.3, 0.35, wing, 12, 0.02, 0.2))            # anel de brisa
     back = V((0, 0.12, zc + 0.08))
+    wing_bones = {}
     for sx in (-1, 1):                       # asas: par de cima grande, par de baixo menor, veia de raio
         for nm, tipv, w in (("up", V((sx * 0.86, 0.34, 0.58)), 0.34), ("lo", V((sx * 0.66, 0.4, -0.2)), 0.24)):
             tp = back + tipv
-            P.add("body", ck.blade("wing_%s%d" % (nm, sx), back + V((sx * 0.04, 0, 0)), tp, w, 0.022, wing, V((0, 0.5, 1)) if nm == "up" else V((0, 0.5, -1)), 0.55))
-            P.add("body", ck.tube("vein_%s%d" % (nm, sx), back + V((sx * 0.06, -0.015, 0)), back + (tp - back) * 0.8 + V((0, -0.015, 0)), 0.02, 0.006, bolt, 5))
+            wb = _wing_bone(nm, sx)            # cada asa no seu osso (pivô na raiz da asa): `_wing_clips` bate as quatro
+            wing_bones[wb] = (tuple(back + V((sx * 0.04, 0, 0))), tuple(back + V((sx * 0.04, 0, 0.25))), "body")
+            P.add(wb, ck.blade("wing_%s%d" % (nm, sx), back + V((sx * 0.04, 0, 0)), tp, w, 0.022, wing, V((0, 0.5, 1)) if nm == "up" else V((0, 0.5, -1)), 0.55))
+            P.add(wb, ck.tube("vein_%s%d" % (nm, sx), back + V((sx * 0.06, -0.015, 0)), back + (tp - back) * 0.8 + V((0, -0.015, 0)), 0.02, 0.006, bolt, 5))
         sh = V((sx * 0.16, -0.02, zc + 0.06))
         P.add(_arm_bone(sx), ck.strand("arm%d" % sx, sh, 0.3, 0.08, 0.07, pale, taper=0.9, lean=(sx * 0.5, -0.3)),
               mk.blob("spark%d" % sx, 0.045, sh + V((sx * 0.16, -0.1, -0.3)), glow, cuts=1))
@@ -402,7 +475,9 @@ def sylph(cid="mob_elemental_storm_2"):
         P.add("head", _bolt("antenna%d" % sx, hc + V((sx * 0.09, -0.06, 0.2)), (sx * 0.45, -0.2, 1.0), (sx, 0, -0.3), 3, 0.15, 0.03, bolt, 0.06))
         P.add("head", mk.blob("antenna_tip%d" % sx, 0.045, hc + V((sx * 0.09, -0.06, 0.2)) + V((sx * 0.45, -0.2, 1.0)).normalized() * 0.47, glow, cuts=1))
     P.add("head", mk.eyes("e", [hc + V((sx * 0.1, -0.205, 0.0)) for sx in (-1, 1)], 0.06, m_eye, m_white))
-    return _rig(cid, "storm", P, head=(0, -0.02, zc + 0.16), arm_r=(0.16, -0.02, zc + 0.06), arm_l=(-0.16, -0.02, zc + 0.06))
+    arm = _rig(cid, "storm", P, extra=wing_bones, head=(0, -0.02, zc + 0.16), arm_r=(0.16, -0.02, zc + 0.06), arm_l=(-0.16, -0.02, zc + 0.06))
+    _wing_clips(arm)
+    return arm
 
 
 def tempest(cid="mob_elemental_storm_3"):
