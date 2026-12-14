@@ -12,7 +12,7 @@ const LANCE_MODEL := "res://assets/models/prop_pal_lance.glb"
 ## Lugar no kit (m; o boneco olha para +Z, a direita dele é -X) e inclinação (graus: X para trás, Z para o lado).
 const BANNER_AT := Vector3(0.3, 0.34, -0.42)
 const BANNER_TILT := Vector3(-9.0, 0.0, -4.0)
-const BANNER_TURN := 45.0                     # giro do pano em volta do mastro: de frente e de lado sempre mostra uma face
+const BANNER_TURN := 45.0                     # giro do pano em volta do mastro: de frente e de lado sempre mostra uma face (espelho: mount_props.BANNER_TURN; mudou = refazer prop_pal_banner)
 const BANNER_WAVE := 0.035                    # m de onda do pano ao vento
 const LANCE_AT := Vector3(-0.36, 0.5, -0.16)
 const LANCE_TILT := Vector3(-10.0, 0.0, 8.0)

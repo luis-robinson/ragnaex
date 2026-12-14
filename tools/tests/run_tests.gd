@@ -6787,6 +6787,11 @@ func _check_mounted_combat(gd, sim) -> void:
 ## Estandarte e lança de justa na sela (MountGear), golpes do par de Titã por fora do cavalo (RidePose) e as asas do Modo
 ## Arcano legíveis da câmera alta (BuffAura). Tempo e dano não mudam: o impacto de cada clipe fica no mesmo quadro.
 func _check_mounted_gear(gd, sim) -> void:
+	# --- espelho: o giro do estandarte no Blender (mount_props.BANNER_TURN) tem de ser o do jogo ---
+	var mp_re := RegEx.create_from_string("(?m)^BANNER_TURN\\s*=\\s*([\\d.]+)")
+	var mp_m := mp_re.search(FileAccess.get_file_as_string("res://tools/blender/mount_props.py"))
+	check(mp_m != null and is_equal_approx(float(mp_m.get_string(1)), MountGear.BANNER_TURN),
+		"estandarte: BANNER_TURN de mount_props.py espelha MountGear.BANNER_TURN (%.1f); mudou = refazer prop_pal_banner" % MountGear.BANNER_TURN)
 	# --- Pisotear: o clipe "rear" em toda montaria; patas de trás plantadas, frente no alto antes do impacto, no chão nele ---
 	var tr: SkillDef = gd.skills[Balance.MOUNT_TRAMPLE_SKILL]
 	var ch: SkillDef = gd.skills[Balance.MOUNT_CHARGE_SKILL]
