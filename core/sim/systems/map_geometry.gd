@@ -27,7 +27,8 @@ static func build_collider_grid(sim: WorldSim, m: Dictionary) -> void:
 		var size: Vector3 = ob.get("size", Vector3.ONE)
 		var circle: bool = kind in ["tree", "rock", "pillar", "well", "fountain", "lamp", "statue", "pine", "dead_tree", "stump", "hill"]
 		add_collider(sim, cols, grid, {"circle": circle, "x": pos.x, "z": pos.z, "cr": maxf(size.x, size.z) * 0.5,
-			"hx": size.x * 0.5, "hz": size.z * 0.5, "rot": deg_to_rad(float(ob.get("rot", 0.0))), "tall": size.y > 1.2})
+			"hx": size.x * 0.5, "hz": size.z * 0.5, "rot": deg_to_rad(float(ob.get("rot", 0.0))), "tall": size.y > 1.2,
+			"terrain": kind in Balance.DASH_GHOST_BLOCK_KINDS or ob.has("rift_seal") or ob.has("rift_gate")})
 	var bridges := water_crossings(def)
 	m["bridges"] = bridges
 	for w in def.water:
@@ -377,6 +378,36 @@ static func resolve_obstacles(sim: WorldSim, p: Vector3, r: float, m: Dictionary
 				var dx := hx - absf(rel.x)
 				var dz := hz - absf(rel.y)
 				if dx < dz:
+					rel.x = signf(rel.x) * hx if rel.x != 0.0 else hx
+				else:
+					rel.y = signf(rel.y) * hz if rel.y != 0.0 else hz
+				rel = rel.rotated(-rot)
+				p.x = c["x"] + rel.x
+				p.z = c["z"] + rel.y
+	return p
+
+## Como resolve_obstacles, só com o terreno (`terrain`: rocha, borda, muro, selo): o dash que atravessa objetos desliza nele.
+static func resolve_terrain(sim: WorldSim, p: Vector3, r: float, m: Dictionary) -> Vector3:
+	var cols: Array = m["colliders"]
+	for idx in nearby_colliders(sim, m, p):
+		var c: Dictionary = cols[idx]
+		if not c.get("terrain", false):
+			continue
+		if c["circle"]:
+			var cr: float = c["cr"]
+			var rel := Vector2(p.x - c["x"], p.z - c["z"])
+			var d := rel.length()
+			if d < cr + r:
+				rel = rel / d * (cr + r) if d > 0.0001 else Vector2(cr + r, 0.0)
+				p.x = c["x"] + rel.x
+				p.z = c["z"] + rel.y
+		else:
+			var rot: float = c["rot"]
+			var rel := Vector2(p.x - c["x"], p.z - c["z"]).rotated(rot)
+			var hx: float = c["hx"] + r
+			var hz: float = c["hz"] + r
+			if absf(rel.x) < hx and absf(rel.y) < hz:
+				if hx - absf(rel.x) < hz - absf(rel.y):
 					rel.x = signf(rel.x) * hx if rel.x != 0.0 else hx
 				else:
 					rel.y = signf(rel.y) * hz if rel.y != 0.0 else hz

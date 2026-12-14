@@ -1363,7 +1363,7 @@ func _apply_skill_body(e: SimEntity, s: SkillDef, m: Dictionary) -> void:
 			if not stopped:
 				reach += maxf(0.0, s.range - float(effects["dash"]))     # barrada, a sobra do golpe não fura a parede
 		else:
-			_move(e, d, m)
+			_dash_move(e, d, m)
 
 	# invocações
 	if effects.has("summon"):
@@ -2764,6 +2764,23 @@ func _move(e: SimEntity, delta: Vector3, m: Dictionary) -> void:
 	p = Vector3(clampf(p.x, -h.x, h.x), 0.0, clampf(p.z, -h.y, h.y))
 	e.position = MapGeometry.resolve_obstacles(self, p, e.radius, m)
 
+## Avanço de skill que não é investida (Piscar, salto, recuo, gancho): anda em passos de DASH_SKILL_STEP deslizando na
+## parede, como a investida, mas sem parar no raspão. De uma vez só, o empurrão de uma passada (resolve_obstacles) deixava o
+## corpo dentro da rocha seguinte ou do outro lado do muro (Elementalista preso fora do salão nas masmorras, 2026-12-14).
+## Passo que terminaria dentro de colisor ou não anda = para ali.
+func _dash_move(e: SimEntity, delta: Vector3, m: Dictionary) -> void:
+	_move(e, Vector3.ZERO, m)               # empurrão de multidão pode deixar colado na parede: sai antes
+	var steps := maxi(1, ceili(delta.length() / Balance.DASH_SKILL_STEP))
+	var step := delta / steps
+	for i in range(steps):
+		var before := e.position
+		_move(e, step, m)
+		if _resolve_obstacles(e.position, e.radius, m).distance_squared_to(e.position) > 0.0004:
+			e.position = before
+			return
+		if e.position.distance_squared_to(before) < 0.0001:
+			return
+
 ## Investida: anda reto em passos curtos e para no primeiro obstáculo, sem deslizar (a faixa do golpe é reta).
 ## Devolve true se foi barrada.
 func _charge(e: SimEntity, delta: Vector3, m: Dictionary) -> bool:
@@ -2794,13 +2811,39 @@ func charge_lands(e: SimEntity, s: SkillDef, t: SimEntity, m: Dictionary) -> boo
 	return to.length() <= lane + t.radius
 
 ## Movimento que atravessa obstáculos (dash "fantasma"); só resolve colisão se terminar dentro de um.
+## O terreno (Balance.DASH_GHOST_BLOCK_KINDS) segura como parede; objetos são atravessados e a chegada sai deles
+## (_ghost_land).
 func _move_ghost(e: SimEntity, delta: Vector3, m: Dictionary) -> void:
 	var def: MapDef = m["def"]
 	var p := e.position + delta
 	p.y = 0.0
-	e.position = def.clamp_inside(p, e.radius)
+	e.position = MapGeometry.resolve_terrain(self, def.clamp_inside(p, e.radius), e.radius, m)
 	if e.state_time + 1.0 / 60.0 >= e.state_duration:
-		e.position = MapGeometry.resolve_obstacles(self, e.position, e.radius, m)
+		_ghost_land(e, m)
+
+## Chegada do dash fantasma: empurra para fora dos colisores (várias passadas: objetos encostados); se ainda ficar dentro,
+## volta pela linha do dash de DASH_SKILL_STEP em DASH_SKILL_STEP até um ponto livre.
+func _ghost_land(e: SimEntity, m: Dictionary) -> void:
+	var p := e.position
+	for i in Balance.DASH_LAND_TRIES:
+		var q := MapGeometry.resolve_obstacles(self, p, e.radius, m)
+		if q.distance_squared_to(p) < 0.0001:
+			e.position = p
+			return
+		p = q
+	var back := -e.dash_dir
+	back.y = 0.0
+	if back.length() < 0.01:
+		e.position = p
+		return
+	back = back.normalized() * Balance.DASH_SKILL_STEP
+	var at := e.position
+	for i in ceili(Balance.DASH_DISTANCE * 2.0 / Balance.DASH_SKILL_STEP):
+		at += back
+		if MapGeometry.resolve_obstacles(self, at, e.radius, m).distance_squared_to(at) < 0.0001:
+			e.position = at
+			return
+	e.position = p
 
 # ----------------------------------------------------------------------------
 # DASH + EVOLUÇÕES

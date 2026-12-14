@@ -4682,6 +4682,8 @@ func run_all(gd, sim, balance, save) -> void:
 	_check_theme_dg_json(gd, sim)
 	_reseed(sim, "_check_theme_dg_follow")
 	_check_theme_dg_follow(gd, sim)
+	_reseed(sim, "_check_blink_walls")
+	_check_blink_walls(gd, sim)
 	_reseed(sim, "_check_theme_dg_door_ui")
 	_check_theme_dg_door_ui(gd, sim, save)
 	_reseed(sim, "_check_raid_group")
@@ -10188,13 +10190,15 @@ func _check_corsair(gd, sim) -> void:
 	check(str(a.buffs.filter(func(b): return b.get("id") == "lucky_dice")[0]["label"]) == first, "Dados da Sorte: determinístico pela semente da sim")
 	a.drop_buff("lucky_dice")
 	a.recompute_stats()
-	# Gancho: vai até o ponto mirado (não passa dele) e corta quem está lá
-	a.position = at
-	var spot := at + Vector3(6, 0, 0)
+	# Gancho: vai até o ponto mirado (não passa dele) e corta quem está lá. Faixa livre: o `at` fica a 5 m do muro da cidade
+	# e o gancho não atravessa parede (avanço em passos, _dash_move; antes passava por cima do muro de uma vez)
+	var lane := _free_lane(sim, m)
+	a.position = lane
+	var spot := lane + Vector3(6, 0, 0)
 	a.face_towards(spot)
 	a.skill_aim = spot
 	sim._apply_skill(a, gd.skills["ass_grapple"], m)
-	var moved: float = a.position.distance_to(at)
+	var moved: float = a.position.distance_to(lane)
 	check(moved > 4.5 and moved < 6.2, "Gancho puxa até o cursor (%.1f m de 6)" % moved)
 	# Bala Ricochete: salta entre inimigos, não provoca e não volta para a mão
 	a.position = at
@@ -52258,6 +52262,76 @@ func _check_theme_dg_json(gd, sim) -> void:
 ## jogador preso no corredor do atalho norte). BotDungeon: chefes viram objetivo (a linha do chefe do MapDef não tem
 ## spawner/salão), sala secreta fora da rota fica de fora, o centro do hub (pilar sólido) ganha folga. Seguidor do JOGADOR
 ## longe e sem linha anda pelo grafo dos salões (BotDungeon.catch_up), não reto contra a parede.
+## Piscar (e todo avanço de skill que não é investida) contra a rocha das masmorras: nunca termina dentro de colisor nem do
+## outro lado de uma parede. Antes: pulava 6 m de uma vez e o empurrão de uma passada (resolve_obstacles) deixava o corpo
+## dentro da rocha seguinte ou atrás do muro (Elementalista preso fora do salão nas sondas de masmorra, 2026-12-14).
+func _check_blink_walls(gd, sim) -> void:
+	var blink: SkillDef = gd.skills["ele_blink"]
+	var dist: float = float(blink.effects["dash"])
+	var maps := ["dg_cellars", "dg_conservatory", "rift_heart", "dg_brood", "dg_arena"]
+	var tried := 0
+	var bad := []
+	var ghost_tried := 0
+	var ghost_bad := []
+	for mid in maps:
+		if not sim.maps.has(mid):
+			continue
+		var m: Dictionary = sim.maps[mid]
+		var def: MapDef = m["def"]
+		var e: SimEntity = sim.spawn_bot(gd.classes["elementalist"], "Pisca", mid, def.spawn_point, 50)
+		e.brain = null
+		var cols: Array = m["colliders"]
+		var step := maxi(1, cols.size() / 60)
+		for ci in range(0, cols.size(), step):
+			var c: Dictionary = cols[ci]
+			if c["circle"]:
+				continue
+			for side in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+				var rot: float = c["rot"]
+				var half: float = c["hx"] if side.x != 0.0 else c["hz"]
+				var local: Vector2 = side * (half + e.radius + 0.05)
+				var w: Vector2 = local.rotated(-rot) + Vector2(c["x"], c["z"])
+				var start: Vector3 = Vector3(w.x, 0, w.y)
+				if not MapGeometry.is_walkable(sim, start, def, e.radius) or sim._resolve_obstacles(start, e.radius, m).distance_to(start) > 0.001:
+					continue
+				var into: Vector2 = (-side).rotated(-rot)
+				e.position = start
+				sim._dash_move(e, Vector3(into.x, 0, into.y) * dist, m)
+				tried += 1
+				var inside: bool = sim._resolve_obstacles(e.position, e.radius - 0.05, m).distance_to(e.position) > 0.01
+				var crossed: bool = not MapGeometry.line_walkable(sim, m, start, e.position, 0.0, e.radius - 0.1)
+				if inside or crossed:
+					bad.append("%s %s%s" % [mid, "dentro" if inside else "", "atravessou" if crossed else ""])
+				# dash de Translocação (fantasma, ×1,25): atravessa objeto, não a rocha/borda/muro; chega fora de colisor
+				e.position = start
+				e.dash_dir = Vector3(into.x, 0, into.y)
+				e.state_duration = Balance.DASH_TIME
+				var dt := 1.0 / 60.0
+				var gstep: Vector3 = e.dash_dir * (Balance.DASH_DISTANCE * 1.25 / Balance.DASH_TIME) * dt
+				var frames := ceili(Balance.DASH_TIME / dt)
+				for f in frames:
+					e.state_time = float(f + 1) * dt
+					sim._move_ghost(e, gstep, m)
+				ghost_tried += 1
+				var g_in: bool = sim._resolve_obstacles(e.position, e.radius - 0.05, m).distance_to(e.position) > 0.01
+				var g_cross: bool = _crosses_terrain(sim, m, start, e.position)
+				if g_in or g_cross:
+					ghost_bad.append("%s %s%s" % [mid, "dentro" if g_in else "", "atravessou" if g_cross else ""])
+		sim.despawn(e)
+	check(tried >= 40, "blink_walls: amostras de Piscar contra parede de masmorra (%d)" % tried)
+	check(bad.is_empty(), "blink_walls: Piscar nunca termina na rocha nem atrás da parede (%d de %d: %s)" % [bad.size(), tried, bad.slice(0, 6)])
+	check(ghost_tried >= 40 and ghost_bad.is_empty(), "blink_walls: dash de Translocação não termina na rocha nem atravessa o terreno (%d de %d: %s)" % [ghost_bad.size(), ghost_tried, ghost_bad.slice(0, 6)])
+
+## A linha a -> b passa por colisor de terreno (Balance.DASH_GHOST_BLOCK_KINDS)?
+func _crosses_terrain(sim, m: Dictionary, a: Vector3, b: Vector3) -> bool:
+	var d := b - a
+	var n := maxi(1, ceili(d.length() / 0.2))
+	for i in range(1, n):
+		var p: Vector3 = a + d * (float(i) / n)
+		if MapGeometry.resolve_terrain(sim, p, 0.05, m).distance_squared_to(p) > 0.0001:
+			return true
+	return false
+
 func _check_theme_dg_follow(gd, sim) -> void:
 	# bando do corredor da sala secreta (porta só do jogador) não vira objetivo do grupo de bots (Biblioteca: líder preso ~6 min)
 	for tid in ThemeDungeonsCatalog.DUNGEONS:

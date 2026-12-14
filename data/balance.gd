@@ -1595,6 +1595,11 @@ const DASH_DISTANCE := 3.8             # 2026-11-18 playtest: era 3,2 m / 0,18 s
 const DASH_TIME := 0.2
 const DASH_IFRAMES := 0.2             # s invulnerável a golpe direto depois de sair o dash (o dash inteiro; dano no tempo continua)
 const DASH_SKILL_STEP := 0.25          # investida anda em passos: para em parede e rio, não salta por cima
+## Dash que atravessa objetos (Translocação do Elementalista): passa por pedra, árvore, pilar, caixa...; terreno não
+## (rocha das masmorras = `hill`, borda = `cliff`, muro = `wall`, e os selos/portões da Fenda). Antes passava por tudo e
+## parava dentro da rocha ou do outro lado da parede do salão (2026-12-14).
+const DASH_GHOST_BLOCK_KINDS := ["hill", "cliff", "wall"]
+const DASH_LAND_TRIES := 4             # passadas do empurrão na chegada (colisores encostados); sem sair, volta pela linha
 const JUMP_VELOCITY := 6.2          # m/s para cima (Espaço): ~0,96 m de altura
 const JUMP_GRAVITY := 20.0          # m/s²: ~0,62 s no ar
 const DASH_COOLDOWN := 1.6
