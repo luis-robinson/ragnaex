@@ -27376,6 +27376,9 @@ func _check_horde_stats(gd) -> void:
 			# dos chefes 47+ do Ato III (facção); GDD m6-r2-r3-proposta, vida por Balance.R2_*/R3_*
 			if md.stat_role == "chefe" and (id.begins_with("boss_r2_") or id.begins_with("boss_r3_")):
 				top = 6.5 if k == "hp" else 2.5
+			# R3 Normal (2026-12-14): vida calibrada no boss_probe --party=5 (a Heroica é o eco do 60, não lê o mod): teto nomeado
+			if k == "hp" and md.stat_role == "chefe" and id.begins_with("boss_r3_"):
+				top = Balance.R3_BOSS_HP_MOD_MAX
 			# chefe de mundo (momentos-do-mundo §10): luta aberta de 8-15 pessoas, vida calibrada no boss_probe --party=8
 			if k == "hp" and MonstersCatalog.WORLD_BOSSES.has(id):
 				top = Balance.WORLD_BOSS_HP_MOD_MAX
